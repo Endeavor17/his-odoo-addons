@@ -173,7 +173,11 @@ class TestDeparture(HisHrCase):
         self.assertEqual(review.departure_id.notice_ack_id, review.ack_id)
 
     def test_teacher_departure_touches_no_campus_model(self):
-        models = [m for m in self.env.registry if m.startswith(("campus.", "insite."))]
+        models = [
+            m
+            for m in self.env.registry
+            if m.startswith(("campus.", "insite.")) and not self.env[m]._abstract and not self.env[m]._transient
+        ]
         before = {m: self.env[m].sudo().with_context(active_test=False).search([]).mapped("write_date") for m in models}
         departure = self._registered(self.teacher, effective_date=self.today)
         self.Departure._cron_departures(self.today)

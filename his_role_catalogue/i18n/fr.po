@@ -206,3 +206,63 @@ msgid ""
 msgstr ""
 "Tous les employés et le référentiel des personnes. Donne aussi Gestionnaire "
 "d'équipements (cœur d'Odoo)."
+
+#. module: his_role_catalogue
+#: model:his.role,description:his_role_catalogue.role_hr_it
+msgid "Badges, accounts and equipment at hiring; revocation at departure."
+msgstr "Badges, comptes et matériel à l'embauche ; révocation au départ."
+
+#. module: his_role_catalogue
+#: model:his.role,description:his_role_catalogue.role_hr_administration
+msgid "Employee files, contracts, deadlines, departures. Includes Employees administrator."
+msgstr "Dossiers des employés, contrats, échéances, départs. Inclut l'administration des Employés."
+
+#. module: his_role_catalogue
+#: model:his.role,description:his_role_catalogue.role_hr_manager
+msgid "Every HR file and decision; receives escalations."
+msgstr "Tous les dossiers et décisions RH ; reçoit les escalades."
+
+#. module: his_role_catalogue
+#: model:his.role,name:his_role_catalogue.role_hr_administration
+msgid "HR Administration"
+msgstr "RH administrative"
+
+#. module: his_role_catalogue
+#: model:his.role,name:his_role_catalogue.role_hr_manager
+msgid "HR Manager"
+msgstr "Responsable RH"
+
+#. module: his_role_catalogue
+#: model:his.role,name:his_role_catalogue.role_hr_payroll
+msgid "HR Payroll"
+msgstr "RH Paie"
+
+#. module: his_role_catalogue
+#: model:his.role,name:his_role_catalogue.role_hr_it
+msgid "IT Provisioning"
+msgstr "Service IT"
+
+#. module: his_role_catalogue
+#: model:his.role,description:his_role_catalogue.role_team_manager
+msgid "On manager positions: the HR files of their own team (reviews, departures)."
+msgstr "Sur les postes de responsable : les dossiers RH de son équipe (revues, départs)."
+
+#. module: his_role_catalogue
+#: model:his.role,description:his_role_catalogue.role_hr_payroll
+msgid "PC Paie, CNAS affiliation and reductions, final settlements."
+msgstr "PC Paie, affiliation et abattements CNAS, soldes de tout compte."
+
+#. module: his_role_catalogue
+#: model:his.role,description:his_role_catalogue.role_talent_acquisition
+msgid "Recruitment and the HR evaluation of contract reviews."
+msgstr "Recrutement et évaluation RH des revues de contrat."
+
+#. module: his_role_catalogue
+#: model:his.role,name:his_role_catalogue.role_talent_acquisition
+msgid "Talent Acquisition"
+msgstr "Chargé(e) de recrutement"
+
+#. module: his_role_catalogue
+#: model:his.role,name:his_role_catalogue.role_team_manager
+msgid "Team Manager"
+msgstr "Responsable d'équipe"
