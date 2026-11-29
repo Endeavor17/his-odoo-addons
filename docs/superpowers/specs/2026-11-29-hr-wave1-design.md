@@ -176,11 +176,16 @@ every other role:
 | Executive Director | Existing `role_executive_director`, extended: exceptions only |
 
 The existing `role_hr_officer` stays as it is and counts as "HR" below.
-Managers are not a role: a manager is whoever the employee's `parent_id` (or
-department manager) points to, and record rules follow that hierarchy. Every
-manager with a team has an internal account (section 2); the onboarding of a
-new manager therefore includes their account, which the existing
-position-to-role mechanism already handles.
+**Team Manager** (added while planning PR 1): the access-policy test of
+`his_access_base` forbids opening any `his_` model to every internal user, so
+managers reach their reports' records through a "Team Manager" role put on
+manager positions, like every other access. Record rules then limit it to
+the manager's own team (`employee_id child_of` the manager's employee). Which
+employee is whose manager still comes from `parent_id`. Every manager with a
+team has an internal account (section 2).
+
+HR Training and Attendance Officer roles arrive with PR 2, where their steps
+are built.
 
 Four confidentiality levels from the spec (column Y): **Public, HR, HR
 restricted, Sensitive.** Every document type and every sensitive field
