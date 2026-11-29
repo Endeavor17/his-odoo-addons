@@ -7,7 +7,7 @@ access_cnas_admin,cnas admin,model_his_hr_cnas_reduction,his_hr_dossier.group_hr
 access_departure_hr,departure hr,model_his_hr_departure,hr.group_hr_user,1,0,0,0
 access_departure_admin,departure admin,model_his_hr_departure,his_hr_dossier.group_hr_admin,1,1,1,1
 access_departure_manager,departure team manager,model_his_hr_departure,his_hr_dossier.group_hr_team_manager,1,1,0,0
-access_departure_it,departure it,model_his_hr_departure,his_hr_dossier.group_hr_it,1,0,0,0
+access_departure_it,departure it,model_his_hr_departure,his_hr_dossier.group_hr_it,1,1,0,0
 access_departure_line_hr,departure line hr,model_his_hr_departure_line,hr.group_hr_user,1,0,0,0
 access_departure_line_admin,departure line admin,model_his_hr_departure_line,his_hr_dossier.group_hr_admin,1,1,1,1
 access_departure_line_manager,departure line team manager,model_his_hr_departure_line,his_hr_dossier.group_hr_team_manager,1,1,0,0

@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0-20260926\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 14:27+0000\n"
-"PO-Revision-Date: 2026-11-29 14:27+0000\n"
+"POT-Creation-Date: 2026-11-29 17:36+0000\n"
+"PO-Revision-Date: 2026-11-29 17:36+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -15,6 +15,12 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: \n"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_departure.py:0
+msgid "%s already has a departure under way."
+msgstr "%s a déjà un départ en cours."
 
 #. module: his_hr_lifecycle
 #: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_departure_resignation_reply_document
@@ -59,6 +65,7 @@ msgid "A team manager only writes the handover note and ticks the checklist."
 msgstr "Une responsable d'équipe ne rédige que la passation et coche la liste."
 
 #. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure_line__access
 #: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_departure_line__kind__access
 msgid "Access"
 msgstr "Accès"
@@ -163,6 +170,11 @@ msgid "Attachment Count"
 msgstr "Nombre de pièces jointes"
 
 #. module: his_hr_lifecycle
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_departure_line__access__badge
+msgid "Badge"
+msgstr "Badge"
+
+#. module: his_hr_lifecycle
 #: model:survey.question.answer,value:his_hr_lifecycle.survey_contract_evaluation_a3
 msgid "Below expectations"
 msgstr "En dessous des attentes"
@@ -176,6 +188,12 @@ msgstr "Abattement de cotisation CNAS"
 #: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__decision_file
 msgid "CNAS Decision"
 msgstr "Décision CNAS"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__cnas_exit_done
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_departure_view_form
+msgid "CNAS Exit Declared"
+msgstr "Sortie CNAS déclarée"
 
 #. module: his_hr_lifecycle
 #: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.hr_employee_view_form_his_hr_lifecycle
@@ -208,8 +226,8 @@ msgstr "Abattement CNAS refusé"
 
 #. module: his_hr_lifecycle
 #: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_departure_view_form
-msgid "Cancel"
-msgstr "Annuler"
+msgid "Cancel Departure"
+msgstr "Annuler le départ"
 
 #. module: his_hr_lifecycle
 #: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_departure__state__cancelled
@@ -386,6 +404,11 @@ msgid "Departures"
 msgstr "Départs"
 
 #. module: his_hr_lifecycle
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_departure_line__access__directory
+msgid "Directory account"
+msgstr "Compte de l'annuaire"
+
+#. module: his_hr_lifecycle
 #: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__display_name
 #: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__display_name
 #: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_deadline__display_name
@@ -438,6 +461,11 @@ msgstr "Effectif"
 #: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__effective_date
 msgid "Effective Date"
 msgstr "Date effective"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_departure_line__access__email
+msgid "Email"
+msgstr "E-mail"
 
 #. module: his_hr_lifecycle
 #: model:ir.model,name:his_hr_lifecycle.model_hr_employee
@@ -573,6 +601,11 @@ msgstr "Icône Font Awesome, ex. fa-tasks"
 #: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_cnas_reduction_view_form
 msgid "Granted"
 msgstr "Accordé"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_departure_line__access__chats
+msgid "Group chats"
+msgstr "Discussions de groupe"
 
 #. module: his_hr_lifecycle
 #: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_contract_review_view_form
@@ -876,6 +909,17 @@ msgid "Number of messages with delivery error"
 msgstr "Nombre de messages en erreur d'envoi"
 
 #. module: his_hr_lifecycle
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_departure_line__access__odoo
+msgid "Odoo account"
+msgstr "Compte Odoo"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_departure.py:0
+msgid "Only HR Administration or Payroll declares the CNAS exit."
+msgstr "Seules la RH administrative ou la paie déclarent la sortie CNAS."
+
+#. module: his_hr_lifecycle
 #. odoo-python
 #: code:addons/his_hr_lifecycle/models/his_hr_departure.py:0
 msgid "Only HR Administration registers a departure."
@@ -917,6 +961,12 @@ msgstr "Organiser la passation et vérifier la restitution des biens"
 #: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_departure__reason__other
 msgid "Other"
 msgstr "Autre"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_departure_line.py:0
+msgid "Outside HR, a checklist line can only be ticked."
+msgstr "Hors RH, une ligne de la liste ne peut qu'être cochée."
 
 #. module: his_hr_lifecycle
 #: model:survey.question,title:his_hr_lifecycle.survey_contract_evaluation_q_rating
@@ -971,11 +1021,6 @@ msgstr "Fin de l'abattement le"
 #: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_cnas_reduction_view_form
 msgid "Refused"
 msgstr "Refusé"
-
-#. module: his_hr_lifecycle
-#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_departure_view_form
-msgid "Register"
-msgstr "Enregistrer"
 
 #. module: his_hr_lifecycle
 #: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.hr_employee_view_form_his_hr_departure
@@ -1072,6 +1117,11 @@ msgstr "Des biens de l'établissement restent à restituer. Merci de contacter l
 #: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__start_date
 msgid "Start Date"
 msgstr "Date de début"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_departure_view_form
+msgid "Start Departure"
+msgstr "Lancer le départ"
 
 #. module: his_hr_lifecycle
 #: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__state

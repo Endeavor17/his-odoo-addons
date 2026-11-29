@@ -106,6 +106,7 @@ class HisHrContractReview(models.Model):
             if not review.recommendation:
                 raise UserError(_("Choose a recommendation first."))
             review.sudo().write({"state": "evaluated"})
+            review.sudo().activity_ids.action_feedback()
             review.sudo().deadline_id.action_done()
 
     # --- Decision -----------------------------------------------------------
@@ -123,15 +124,17 @@ class HisHrContractReview(models.Model):
             ):
                 raise UserError(_("The new end date must be later than the current one."))
             review.sudo().write({"state": "decided", "decided_by_id": self.env.uid, "decided_on": fields.Date.today()})
+            # Decidee sans recommandation : l'evaluation demandee n'a plus d'objet.
+            review.sudo().activity_ids.action_feedback()
             # Clore l'echeance AVANT de deplacer la date : la nouvelle date doit
             # ouvrir une nouvelle echeance, pas rouvrir l'ancienne.
             review.sudo().deadline_id.action_done()
             if review.decision == "renew":
                 version.contract_date_end = review.new_end_date
             review._his_after_decision()
-            labels = dict(self._fields["decision"]._description_selection(self.env))
+            report = REPORTS[review.decision]
             ack = self.env["his.hr.acknowledgement"]._his_request(
-                review, labels[review.decision], REPORTS[review.decision], review.employee_id
+                review, self.env.ref(report).name, report, review.employee_id
             )
             review.sudo().write({"ack_id": ack.id, "state": "notified"})
 

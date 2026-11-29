@@ -35,7 +35,7 @@ class HisHrAcknowledgementController(http.Controller):
         if not ack or ack.state == "cancelled":
             return self._page(ack.browse(), status=404)
         if ack._his_sign(typed_name, request.httprequest.remote_addr):
-            return self._page(ack)
+            return self._page(ack, message="signed")
         if ack.state == "pending":
             return self._page(ack, message="name")
         return self._page(ack)

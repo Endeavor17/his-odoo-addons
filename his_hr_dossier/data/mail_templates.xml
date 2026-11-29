@@ -13,7 +13,7 @@
     <p>Hello <t t-out="object.employee_id.name"/>,</p>
     <p>The HR department sends you a document to read and acknowledge: <strong t-out="object.name"/>.</p>
     <p><a t-att-href="object.link_url" style="background:#003874;color:#ffffff;padding:10px 16px;text-decoration:none;border-radius:4px;">Open the document</a></p>
-    <p>This personal link is valid until <t t-out="object.expires_on"/>. Do not forward it.</p>
+    <p>This personal link is valid until <t t-out="object.expires_on" t-options="{'widget': 'date'}"/>. Do not forward it.</p>
 </div>
         </field>
     </record>

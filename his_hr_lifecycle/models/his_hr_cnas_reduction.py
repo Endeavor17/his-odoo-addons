@@ -2,6 +2,7 @@ from datetime import timedelta
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+from odoo.tools import format_date
 
 
 class HisHrCnasReduction(models.Model):
@@ -69,7 +70,9 @@ class HisHrCnasReduction(models.Model):
             if not cnas.decision_file or not cnas.reduction_end:
                 raise UserError(_("Attach the CNAS decision and set the end of the reduction."))
             cnas.write({"state": "granted", "decision_on": cnas.decision_on or fields.Date.today()})
-            cnas._his_tell_payroll(_("CNAS reduction granted until %s: update PC Paie", cnas.reduction_end))
+            cnas._his_tell_payroll(
+                _("CNAS reduction granted until %s: update PC Paie", format_date(self.env, cnas.reduction_end))
+            )
             self.env["his.hr.deadline"]._his_sync(cnas, "cnas_end", cnas.reduction_end, cnas.employee_id)
 
     def action_refused(self):

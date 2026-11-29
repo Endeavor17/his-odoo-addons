@@ -17,7 +17,8 @@
                 </t>
                 <t t-elif="ack.state in ('signed', 'paper')">
                     <h1>Thank you, <t t-out="first_name"/></h1>
-                    <p>This document is already acknowledged. Nothing more to do.</p>
+                    <p t-if="message == 'signed'">Your acknowledgement is recorded. Nothing more to do.</p>
+                    <p t-else="">This document is already acknowledged. Nothing more to do.</p>
                 </t>
                 <t t-elif="expired">
                     <h1>This link has expired</h1>

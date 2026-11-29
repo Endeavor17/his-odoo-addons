@@ -3,7 +3,7 @@ from datetime import timedelta
 
 from odoo import fields
 from odoo.addons.his_hr_dossier.tests.common import HisHrCase
-from odoo.exceptions import AccessError, UserError
+from odoo.exceptions import AccessError, UserError, ValidationError
 
 
 class TestDeparture(HisHrCase):
@@ -105,11 +105,49 @@ class TestDeparture(HisHrCase):
         self.assertEqual(departure.clearance_validated_by_id, self.manager_user)
         self.assertFalse(self.lots.his_holder_employee_id)
 
+    def test_tasks_follow_the_effective_date(self):
+        departure = self._registered()
+        departure.with_user(self.admin_user).effective_date = self.today + timedelta(days=5)
+        self.assertEqual(set(departure.activity_ids.mapped("date_deadline")), {self.today + timedelta(days=5)})
+
     def test_manager_writes_only_handover(self):
         departure = self._registered()
         departure.with_user(self.manager_user).write({"handover_note": "<p>Files moved</p>"})
         with self.assertRaises(AccessError):
             departure.with_user(self.manager_user).write({"effective_date": self.today})
+
+    def test_manager_ticks_the_checklist_from_the_form(self):
+        departure = self._registered()
+        asset = departure.line_ids.filtered(lambda line: line.kind == "asset")[:1]
+        departure.with_user(self.manager_user).write({"line_ids": [(1, asset.id, {"done": True})]})
+        self.assertTrue(asset.done)
+        self.assertEqual(asset.done_by_id, self.manager_user)
+        with self.assertRaises(AccessError):
+            departure.with_user(self.manager_user).write({"line_ids": [(1, asset.id, {"name": "Renamed"})]})
+
+    def test_it_ticks_access_lines_only(self):
+        departure = self._registered()
+        access = departure.line_ids.filtered(lambda line: line.access == "badge")
+        departure.with_user(self.it_user).write({"line_ids": [(1, access.id, {"done": True})]})
+        self.assertTrue(access.done)
+        asset = departure.line_ids.filtered(lambda line: line.kind == "asset")[:1]
+        with self.assertRaises(AccessError):
+            departure.with_user(self.it_user).write({"line_ids": [(1, asset.id, {"done": True})]})
+        with self.assertRaises(AccessError):
+            departure.with_user(self.it_user).write({"handover_note": "<p>No</p>"})
+
+    def test_access_lines_have_a_stable_key(self):
+        departure = self._registered()
+        access = departure.line_ids.filtered(lambda line: line.kind == "access")
+        self.assertEqual(set(access.mapped("access")), {"odoo", "email", "badge", "directory", "chats"})
+
+    def test_one_departure_under_way_per_employee(self):
+        departure = self._registered()
+        with self.assertRaises(ValidationError):
+            self._new()
+        departure.with_user(self.admin_user).action_cancel()
+        self.assertFalse(departure.activity_ids)
+        self._new()
 
     def test_effective_runs_native_departure(self):
         user = self._user_for(self.employee, "sara.user@his.test")
@@ -120,7 +158,7 @@ class TestDeparture(HisHrCase):
         self.assertEqual(self.employee.departure_date, self.today)
         self.assertEqual(self.employee.departure_reason_id, departure.departure_reason_id)
         self.assertFalse(user.active)
-        self.assertTrue(departure.line_ids.filtered(lambda line: line.name == "Odoo account").done)
+        self.assertTrue(departure.line_ids.filtered(lambda line: line.access == "odoo").done)
         self.assertTrue(departure.certificate_ack_id and departure.settlement_ack_id)
         cnas_exit = self.env["his.hr.deadline"].search(
             [("res_model", "=", departure._name), ("res_id", "=", departure.id), ("kind", "=", "cnas_exit")]
@@ -154,11 +192,23 @@ class TestDeparture(HisHrCase):
             ack.action_mark_paper()
         with self.assertRaises(UserError):
             departure.action_close()
-        self.env["his.hr.deadline"].search(
-            [("res_model", "=", departure._name), ("res_id", "=", departure.id), ("kind", "=", "cnas_exit")]
-        ).action_done()
+        with self.assertRaises(AccessError):
+            departure.with_user(self.manager_user).action_cnas_exit_declared()
+        departure.with_user(self.payroll_user).action_cnas_exit_declared()
+        self.assertTrue(departure.cnas_exit_done)
         departure.action_close()
+        self.assertFalse(departure.activity_ids)
         self.assertEqual(departure.state, "closed")
+
+    def test_certificate_without_job_title_reads_cleanly(self):
+        departure = self._registered(effective_date=self.today)
+        self.Departure._cron_departures(self.today)
+        html = (
+            self.env["ir.actions.report"]
+            ._render_qweb_html("his_hr_lifecycle.report_departure_work_certificate", departure.ids)[0]
+            .decode()
+        )
+        self.assertNotIn(" as .", " ".join(html.split()))
 
     def test_review_end_opens_departure(self):
         self.employee.version_id.sudo().contract_date_end = self.today + timedelta(days=20)

@@ -10,9 +10,11 @@ REASONS = [
     ("trial_failed", "Unsuccessful Probation"),
     ("other", "Other"),
 ]
-ACCESS_LINES = ["Odoo account", "Email", "Badge", "Directory account", "Group chats"]
-# Ce qu'une responsable d'equipe ecrit sur le depart d'un membre de son equipe.
-MANAGER_FIELDS = {"handover_note"}
+OPEN_STATES = ("draft", "in_progress", "effective")
+# Ce qu'une responsable d'equipe ecrit sur le depart d'un membre de son equipe ;
+# l'IT ne fait que cocher la liste (line_ids : chaque ligne garde ses propres droits).
+MANAGER_FIELDS = {"handover_note", "line_ids"}
+IT_FIELDS = {"line_ids"}
 
 
 class HisHrDeparture(models.Model):
@@ -61,10 +63,11 @@ class HisHrDeparture(models.Model):
     settlement_ack_id = fields.Many2one("his.hr.acknowledgement", string="Final Settlement Receipt", readonly=True)
     last_asset_reminder_on = fields.Date(readonly=True)
     review_id = fields.Many2one("his.hr.contract.review", readonly=True)
+    cnas_exit_done = fields.Boolean(string="CNAS Exit Declared", compute="_compute_cnas_exit_done")
 
     @api.depends("employee_id", "reason")
     def _compute_name(self):
-        labels = dict(REASONS)
+        labels = dict(self._fields["reason"]._description_selection(self.env))
         for dep in self:
             dep.name = "%s - %s" % (dep.employee_id.name or "", labels.get(dep.reason, ""))
 
@@ -73,16 +76,36 @@ class HisHrDeparture(models.Model):
         for dep in self:
             dep.departure_reason_id = dep.reason and self.env.ref("his_hr_lifecycle.departure_reason_%s" % dep.reason)
 
+    def _compute_cnas_exit_done(self):
+        for dep in self:
+            dep.cnas_exit_done = dep._his_cnas_exit().state == "done"
+
     @api.constrains("reason", "resignation_received_on")
     def _check_resignation_date(self):
         for dep in self:
             if dep.reason == "resignation" and not dep.resignation_received_on:
                 raise ValidationError(_("A resignation needs the date it was received: it starts the notice."))
 
+    @api.constrains("employee_id", "state")
+    def _check_one_open_departure(self):
+        for dep in self.filtered(lambda d: d.state in OPEN_STATES):
+            if self.search_count(
+                [("employee_id", "=", dep.employee_id.id), ("state", "in", OPEN_STATES), ("id", "!=", dep.id)]
+            ):
+                raise ValidationError(_("%s already has a departure under way.", dep.employee_id.name))
+
     def write(self, vals):
-        if not self.env.su and not self.env.user.has_group("hr.group_hr_user") and set(vals) - MANAGER_FIELDS:
-            raise AccessError(_("A team manager only writes the handover note and ticks the checklist."))
-        return super().write(vals)
+        user = self.env.user
+        if not self.env.su and not user.has_group("hr.group_hr_user"):
+            allowed = MANAGER_FIELDS if user.has_group("his_hr_dossier.group_hr_team_manager") else IT_FIELDS
+            if set(vals) - allowed:
+                raise AccessError(_("A team manager only writes the handover note and ticks the checklist."))
+        res = super().write(vals)
+        if "effective_date" in vals:
+            # Les taches des roles tombent a la date effective : elles la suivent.
+            for dep in self.filtered(lambda d: d.state == "in_progress"):
+                dep.sudo().activity_ids.write({"date_deadline": dep.effective_date})
+        return res
 
     # --- Outils -----------------------------------------------------------------
 
@@ -109,7 +132,10 @@ class HisHrDeparture(models.Model):
             lots = self.env["stock.lot"].sudo().search([("his_holder_employee_id", "=", emp.id)])
             Line.create(
                 [{"departure_id": dep.id, "kind": "asset", "name": lot.display_name, "lot_id": lot.id} for lot in lots]
-                + [{"departure_id": dep.id, "kind": "access", "name": name} for name in ACCESS_LINES]
+                + [
+                    {"departure_id": dep.id, "kind": "access", "access": key, "name": label}
+                    for key, label in Line._his_access_labels()
+                ]
                 + [{"departure_id": dep.id, "kind": "handover", "name": _("Handover of files and ongoing work")}]
             )
             if dep.review_id.ack_id:
@@ -215,7 +241,7 @@ class HisHrDeparture(models.Model):
         )
         wizard.action_register_departure()
         if user and not user.active:
-            self.line_ids.filtered(lambda line: line.name == "Odoo account").write({"done": True})
+            self.line_ids.filtered(lambda line: line.access == "odoo").write({"done": True})
         days = int(self.env["ir.config_parameter"].sudo().get_param("his_hr.cnas_exit_days", 10) or 10)
         self.env["his.hr.deadline"]._his_sync(self, "cnas_exit", self.effective_date + timedelta(days=days), emp)
         self.write(
@@ -232,13 +258,23 @@ class HisHrDeparture(models.Model):
 
     # --- Cloture ---------------------------------------------------------------------
 
+    def _his_cnas_exit(self):
+        return (
+            self.env["his.hr.deadline"]
+            .sudo()
+            .search([("res_model", "=", self._name), ("res_id", "=", self.id), ("kind", "=", "cnas_exit")], limit=1)
+        )
+
+    def action_cnas_exit_declared(self):
+        user = self.env.user
+        if not (user.has_group("his_hr_dossier.group_hr_admin") or user.has_group("his_hr_dossier.group_hr_payroll")):
+            raise AccessError(_("Only HR Administration or Payroll declares the CNAS exit."))
+        for dep in self:
+            dep._his_cnas_exit().action_done()
+
     def action_close(self):
         for dep in self.sudo():
-            cnas_exit = (
-                self.env["his.hr.deadline"]
-                .sudo()
-                .search([("res_model", "=", self._name), ("res_id", "=", dep.id), ("kind", "=", "cnas_exit")], limit=1)
-            )
+            cnas_exit = dep._his_cnas_exit()
             missing = []
             if not dep.clearance_validated_on:
                 missing.append(_("the clearance"))
@@ -249,6 +285,10 @@ class HisHrDeparture(models.Model):
             if missing:
                 raise UserError(_("Still missing before closing: %s.", ", ".join(missing)))
             dep.state = "closed"
+            # Dossier clos : plus aucune tache ne reste ouverte dessus.
+            dep.activity_ids.action_feedback()
 
     def action_cancel(self):
-        self.filtered(lambda d: d.state in ("draft", "in_progress")).write({"state": "cancelled"})
+        cancelled = self.filtered(lambda d: d.state in ("draft", "in_progress"))
+        cancelled.write({"state": "cancelled"})
+        cancelled.sudo().activity_ids.unlink()

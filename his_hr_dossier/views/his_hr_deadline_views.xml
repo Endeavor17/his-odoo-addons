@@ -11,6 +11,10 @@
                 <field name="owner_id" widget="many2one_avatar_user"/>
                 <field name="state" widget="badge"/>
                 <field name="activity_ids" widget="list_activity" optional="show"/>
+                <!-- Les echeances sans processus propre ; fins de contrat et depot CNAS se ferment par leur dossier. -->
+                <button name="action_done" type="object" string="Mark Done" icon="fa-check" class="btn-link"
+                    groups="his_hr_dossier.group_hr_admin"
+                    invisible="state in ('done', 'cancelled') or kind in ('trial_end', 'contract_end', 'cnas_filing')"/>
             </list>
         </field>
     </record>

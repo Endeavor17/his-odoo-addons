@@ -20,22 +20,22 @@
         <field name="arch" type="xml">
             <form>
                 <header>
-                    <button name="action_register" type="object" string="Register" class="btn-primary"
+                    <button name="action_register" type="object" string="Start Departure" class="btn-primary"
                         invisible="state != 'draft'" groups="his_hr_dossier.group_hr_admin"/>
                     <button name="action_validate_clearance" type="object" string="Validate Clearance"
-                        invisible="state not in ('in_progress', 'effective') or clearance_validated_on"/>
+                        invisible="state not in ('in_progress', 'effective') or clearance_validated_on"
+                        groups="his_hr_dossier.group_hr_admin,his_hr_dossier.group_hr_team_manager"/>
+                    <field name="cnas_exit_done" invisible="1"/>
+                    <button name="action_cnas_exit_declared" type="object" string="CNAS Exit Declared"
+                        invisible="state != 'effective' or cnas_exit_done"
+                        groups="his_hr_dossier.group_hr_admin,his_hr_dossier.group_hr_payroll"/>
                     <button name="action_close" type="object" string="Close" class="btn-primary"
                         invisible="state != 'effective'" groups="his_hr_dossier.group_hr_admin"/>
-                    <button name="action_cancel" type="object" string="Cancel"
+                    <button name="action_cancel" type="object" string="Cancel Departure"
                         invisible="state not in ('draft', 'in_progress')" groups="his_hr_dossier.group_hr_admin"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,in_progress,effective,closed"/>
                 </header>
                 <sheet>
-                    <div class="oe_button_box" name="button_box">
-                        <field name="notice_ack_id" widget="many2one_button" invisible="not notice_ack_id"/>
-                        <field name="certificate_ack_id" widget="many2one_button" invisible="not certificate_ack_id"/>
-                        <field name="settlement_ack_id" widget="many2one_button" invisible="not settlement_ack_id"/>
-                    </div>
                     <div class="oe_title"><h1><field name="name"/></h1></div>
                     <group>
                         <group>
@@ -54,6 +54,9 @@
                             <field name="leave_balance_days" groups="hr.group_hr_user"/>
                             <field name="overtime_hours" groups="hr.group_hr_user"/>
                             <field name="review_id" invisible="not review_id"/>
+                            <field name="notice_ack_id" invisible="not notice_ack_id"/>
+                            <field name="certificate_ack_id" invisible="not certificate_ack_id"/>
+                            <field name="settlement_ack_id" invisible="not settlement_ack_id"/>
                         </group>
                     </group>
                     <notebook>
@@ -63,7 +66,7 @@
                                     <field name="kind" readonly="1"/>
                                     <field name="name" readonly="1"/>
                                     <field name="lot_id" readonly="1" optional="hide"/>
-                                    <field name="done"/>
+                                    <field name="done" widget="boolean_toggle"/>
                                     <field name="done_by_id" optional="show"/>
                                     <field name="done_on" optional="show"/>
                                 </list>

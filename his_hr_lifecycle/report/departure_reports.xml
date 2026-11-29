@@ -14,8 +14,8 @@
                 <t t-set="emp" t-value="doc.employee_id.sudo()"/>
                 <h2>Reply to your resignation</h2>
                 <t t-call="his_hr_lifecycle.departure_letter_head"/>
-                <p>We acknowledge your resignation received on <t t-out="doc.resignation_received_on"/>.
-                    Your notice is <t t-out="doc.notice_days"/> days; your last working day is <t t-out="doc.effective_date"/>.</p>
+                <p>We acknowledge your resignation received on <t t-out="doc.resignation_received_on" t-options="{'widget': 'date'}"/>.
+                    Your notice is <t t-out="doc.notice_days"/> days; your last working day is <t t-out="doc.effective_date" t-options="{'widget': 'date'}"/>.</p>
             </div>
         </t></t></t>
     </template>
@@ -26,7 +26,7 @@
                 <t t-set="emp" t-value="doc.employee_id.sudo()"/>
                 <h2>Notice of end of contract</h2>
                 <t t-call="his_hr_lifecycle.departure_letter_head"/>
-                <p>Your employment ends on <t t-out="doc.effective_date"/>.</p>
+                <p>Your employment ends on <t t-out="doc.effective_date" t-options="{'widget': 'date'}"/>.</p>
             </div>
         </t></t></t>
     </template>
@@ -38,8 +38,8 @@
                 <h2>Work certificate</h2>
                 <t t-call="his_hr_lifecycle.departure_letter_head"/>
                 <p>We certify that the above-named person was employed by our institution from
-                    <t t-out="emp.current_version_id.contract_date_start or ''"/> to <t t-out="doc.effective_date"/>
-                    as <t t-out="emp.job_title or ''"/>.</p>
+                    <t t-out="emp.current_version_id.contract_date_start" t-options="{'widget': 'date'}"/> to <t t-out="doc.effective_date" t-options="{'widget': 'date'}"/>
+                    <t t-if="emp.job_title or emp.job_id">as <t t-out="emp.job_title or emp.job_id.name"/></t>.</p>
             </div>
         </t></t></t>
     </template>
@@ -50,7 +50,7 @@
                 <t t-set="emp" t-value="doc.employee_id.sudo()"/>
                 <h2>Final settlement receipt</h2>
                 <t t-call="his_hr_lifecycle.departure_letter_head"/>
-                <p>I acknowledge receipt of my final settlement on leaving the institution on <t t-out="doc.effective_date"/>.</p>
+                <p>I acknowledge receipt of my final settlement on leaving the institution on <t t-out="doc.effective_date" t-options="{'widget': 'date'}"/>.</p>
             </div>
         </t></t></t>
     </template>

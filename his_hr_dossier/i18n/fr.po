@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0-20260926\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 14:27+0000\n"
-"PO-Revision-Date: 2026-11-29 14:27+0000\n"
+"POT-Creation-Date: 2026-11-29 17:36+0000\n"
+"PO-Revision-Date: 2026-11-29 17:36+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -28,7 +28,7 @@ msgid ""
 "    <p>Hello <t t-out=\"object.employee_id.name\"/>,</p>\n"
 "    <p>The HR department sends you a document to read and acknowledge: <strong t-out=\"object.name\"/>.</p>\n"
 "    <p><a t-att-href=\"object.link_url\" style=\"background:#003874;color:#ffffff;padding:10px 16px;text-decoration:none;border-radius:4px;\">Open the document</a></p>\n"
-"    <p>This personal link is valid until <t t-out=\"object.expires_on\"/>. Do not forward it.</p>\n"
+"    <p>This personal link is valid until <t t-out=\"object.expires_on\" t-options=\"{'widget': 'date'}\"/>. Do not forward it.</p>\n"
 "</div>\n"
 "        "
 msgstr ""
@@ -36,7 +36,7 @@ msgstr ""
 "    <p>Bonjour <t t-out=\"object.employee_id.name\"/>,</p>\n"
 "    <p>Le service RH vous envoie un document à lire et à accuser : <strong t-out=\"object.name\"/>.</p>\n"
 "    <p><a t-att-href=\"object.link_url\" style=\"background:#003874;color:#ffffff;padding:10px 16px;text-decoration:none;border-radius:4px;\">Ouvrir le document</a></p>\n"
-"    <p>Ce lien personnel est valable jusqu'au <t t-out=\"object.expires_on\"/>. Ne le transférez pas.</p>\n"
+"    <p>Ce lien personnel est valable jusqu'au <t t-out=\"object.expires_on\" t-options=\"{'widget': 'date'}\"/>. Ne le transférez pas.</p>\n"
 "</div>\n"
 "        "
 
@@ -624,6 +624,11 @@ msgid "Link Url"
 msgstr "URL du lien"
 
 #. module: his_hr_dossier
+#: model_terms:ir.ui.view,arch_db:his_hr_dossier.his_hr_deadline_view_list
+msgid "Mark Done"
+msgstr "Marquer comme fait"
+
+#. module: his_hr_dossier
 #: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document__medical
 #: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document_type__medical
 msgid "Medical"
@@ -1034,3 +1039,8 @@ msgstr "Historique des échanges du site web"
 #: model_terms:ir.ui.view,arch_db:his_hr_dossier.res_config_settings_view_form_his_hr_dossier
 msgid "Who receives HR tasks"
 msgstr "Qui reçoit les tâches RH"
+
+#. module: his_hr_dossier
+#: model_terms:ir.ui.view,arch_db:his_hr_dossier.acknowledgement_page
+msgid "Your acknowledgement is recorded. Nothing more to do."
+msgstr "Votre accusé de réception est enregistré. Rien d'autre à faire."

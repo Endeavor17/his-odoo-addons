@@ -72,6 +72,19 @@ class TestDeadlines(HisHrCase):
         self.Deadline._cron_process(self.today)
         self.assertEqual(len(self._activities(dl)), 1)
 
+    def test_done_or_cancelled_leaves_no_open_task(self):
+        self._contract_end(self.employee, self.today + timedelta(days=20))
+        dl = self._deadline(self.employee)
+        self.Deadline._cron_process(self.today)
+        self.assertTrue(self._activities(dl))
+        dl.action_done()
+        self.assertFalse(self._activities(dl))
+        self._contract_end(self.employee, self.today + timedelta(days=25))
+        moved = self._deadline(self.employee)
+        self.Deadline._cron_process(self.today)
+        moved.action_cancel()
+        self.assertFalse(self._activities(moved))
+
     def test_not_yet_due_stays_open(self):
         self._contract_end(self.employee, self.today + timedelta(days=60))
         dl = self._deadline(self.employee)

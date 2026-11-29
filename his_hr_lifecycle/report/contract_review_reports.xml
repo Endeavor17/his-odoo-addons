@@ -16,8 +16,8 @@
                 <t t-set="emp" t-value="doc.employee_id.sudo()"/>
                 <h2>Confirmation of employment</h2>
                 <t t-call="his_hr_lifecycle.contract_review_letter_body"/>
-                <p>Following the evaluation of your probation period, we confirm your employment from <t t-out="doc.due_date"/>.</p>
-                <p>Date: <t t-out="doc.decided_on"/></p>
+                <p>Following the evaluation of your probation period, we confirm your employment from <t t-out="doc.due_date" t-options="{'widget': 'date'}"/>.</p>
+                <p>Date: <t t-out="doc.decided_on" t-options="{'widget': 'date'}"/></p>
             </div>
         </t></t></t>
     </template>
@@ -28,8 +28,8 @@
                 <t t-set="emp" t-value="doc.employee_id.sudo()"/>
                 <h2>Contract amendment: renewal</h2>
                 <t t-call="his_hr_lifecycle.contract_review_letter_body"/>
-                <p>Your fixed-term contract is renewed until <t t-out="doc.new_end_date"/>. Other terms are unchanged.</p>
-                <p>Date: <t t-out="doc.decided_on"/></p>
+                <p>Your fixed-term contract is renewed until <t t-out="doc.new_end_date" t-options="{'widget': 'date'}"/>. Other terms are unchanged.</p>
+                <p>Date: <t t-out="doc.decided_on" t-options="{'widget': 'date'}"/></p>
             </div>
         </t></t></t>
     </template>
@@ -40,8 +40,8 @@
                 <t t-set="emp" t-value="doc.employee_id.sudo()"/>
                 <h2>Notice of end of contract</h2>
                 <t t-call="his_hr_lifecycle.contract_review_letter_body"/>
-                <p>Your contract ends on <t t-out="doc.due_date"/> and will not be renewed.</p>
-                <p>Date: <t t-out="doc.decided_on"/></p>
+                <p>Your contract ends on <t t-out="doc.due_date" t-options="{'widget': 'date'}"/> and will not be renewed.</p>
+                <p>Date: <t t-out="doc.decided_on" t-options="{'widget': 'date'}"/></p>
             </div>
         </t></t></t>
     </template>

@@ -70,6 +70,21 @@ class TestContractReview(HisHrCase):
         self.Deadline._cron_process(self.today)
         self.assertEqual(self.env["mail.activity"].search_count([("res_model", "=", "his.hr.deadline")]), before)
 
+    def test_submit_closes_the_manager_tasks(self):
+        review, deadline = self._review_for(self.employee, days=10)
+        self.Deadline._cron_process(self.today)
+        self.assertTrue(review.activity_ids and deadline.activity_ids)
+        as_manager = review.with_user(self.manager_user)
+        as_manager.write({"recommendation": "confirm"})
+        as_manager.action_submit_recommendation()
+        self.assertFalse(review.activity_ids)
+        self.assertFalse(deadline.activity_ids)
+
+    def test_ack_is_named_after_the_letter(self):
+        review, _dl = self._review_for(self.employee)
+        self._decide(review, "confirm")
+        self.assertEqual(review.ack_id.name, self.env.ref("his_hr_lifecycle.report_contract_confirmation").name)
+
     def test_manager_cannot_decide_fields(self):
         review, _dl = self._review_for(self.employee)
         with self.assertRaises(AccessError):

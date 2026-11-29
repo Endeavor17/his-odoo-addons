@@ -2,8 +2,6 @@ from dateutil.relativedelta import relativedelta
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
-from .his_hr_document_type import CONFIDENTIALITY
-
 
 class HisHrDocument(models.Model):
     _name = "his.hr.document"
@@ -24,7 +22,7 @@ class HisHrDocument(models.Model):
     reject_reason = fields.Char()
     checked_by_id = fields.Many2one("res.users", string="Checked By", readonly=True)
     checked_on = fields.Date(readonly=True)
-    confidentiality = fields.Selection(CONFIDENTIALITY, related="type_id.confidentiality", store=True)
+    confidentiality = fields.Selection(related="type_id.confidentiality", store=True)
     medical = fields.Boolean(related="type_id.medical", store=True)
     retention_until = fields.Date(compute="_compute_retention_until", store=True)
     retention_flagged = fields.Boolean(readonly=True, copy=False)

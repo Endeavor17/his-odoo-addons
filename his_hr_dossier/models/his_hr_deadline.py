@@ -90,9 +90,13 @@ class HisHrDeadline(models.Model):
 
     def action_done(self):
         self.write({"state": "done"})
+        # Une echeance traitee ne laisse aucune tache ouverte derriere elle.
+        self.sudo().activity_ids.action_feedback()
 
     def action_cancel(self):
-        self.filtered(lambda d: d.state in OPEN_STATES).write({"state": "cancelled"})
+        cancelled = self.filtered(lambda d: d.state in OPEN_STATES)
+        cancelled.write({"state": "cancelled"})
+        cancelled.sudo().activity_ids.unlink()
 
     # --- Traitement quotidien -------------------------------------------------
 
