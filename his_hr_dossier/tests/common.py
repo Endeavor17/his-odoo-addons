@@ -39,6 +39,7 @@ class HisHrCase(TransactionCase):
                 "parent_id": cls.manager_emp.id,
                 "private_email": "sara@perso.test",
                 "contract_type_id": cdd.id,
+                "contract_date_start": "2026-01-01",
             }
         )
         cls.teacher = Employee.create(
@@ -47,6 +48,7 @@ class HisHrCase(TransactionCase):
                 "parent_id": cls.manager_emp.id,
                 "private_email": "tarek@perso.test",
                 "contract_type_id": cdd.id,
+                "contract_date_start": "2026-01-01",
             }
         )
         cls.teacher.person_id.sudo().type_personne = "enseignant"

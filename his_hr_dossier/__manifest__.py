@@ -26,6 +26,7 @@ decharges (_his_on_acknowledged) et les titulaires des roles RH de la societe.
         "views/res_config_settings_views.xml",
         "views/menus.xml",
         "views/his_hr_document_views.xml",
+        "views/his_hr_deadline_views.xml",
         "views/hr_employee_views.xml",
     ],
     "installable": True,
