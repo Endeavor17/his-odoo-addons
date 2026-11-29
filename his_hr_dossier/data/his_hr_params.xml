@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Valeurs du TO-BE ; modifiables dans les reglages, jamais ecrasees par
+         une mise a jour. Les delais CNAS sont a confirmer par le juridique. -->
+    <data noupdate="1">
+        <record id="param_deadline_alert_days" model="ir.config_parameter">
+            <field name="key">his_hr.deadline_alert_days</field>
+            <field name="value">30</field>
+        </record>
+        <record id="param_deadline_reminder_days" model="ir.config_parameter">
+            <field name="key">his_hr.deadline_reminder_days</field>
+            <field name="value">15</field>
+        </record>
+        <record id="param_deadline_escalation_days" model="ir.config_parameter">
+            <field name="key">his_hr.deadline_escalation_days</field>
+            <field name="value">7</field>
+        </record>
+        <record id="param_ack_expiry_days" model="ir.config_parameter">
+            <field name="key">his_hr.ack_expiry_days</field>
+            <field name="value">30</field>
+        </record>
+        <record id="param_cnas_filing_days" model="ir.config_parameter">
+            <field name="key">his_hr.cnas_filing_days</field>
+            <field name="value">10</field>
+        </record>
+        <record id="param_cnas_reminder_days" model="ir.config_parameter">
+            <field name="key">his_hr.cnas_reminder_days</field>
+            <field name="value">15</field>
+        </record>
+        <record id="param_cnas_exit_days" model="ir.config_parameter">
+            <field name="key">his_hr.cnas_exit_days</field>
+            <field name="value">10</field>
+        </record>
+        <record id="param_asset_reminder_days" model="ir.config_parameter">
+            <field name="key">his_hr.asset_reminder_days</field>
+            <field name="value">3</field>
+        </record>
+    </data>
+</odoo>

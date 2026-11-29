@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Roles RH (vague 1). Fichier a part et SANS forcecreate="0" : le
+         catalogue est deja installe sur le staging, et forcecreate="0" ne
+         cree un record qu'a la premiere installation. noupdate garde les
+         corrections de l'administrateur. -->
+    <data noupdate="1">
+        <record id="role_team_manager" model="his.role">
+            <field name="name">Team Manager</field>
+            <field name="description">On manager positions: the HR files of their own team (reviews, departures).</field>
+            <field name="group_ids" eval="[Command.set([ref('his_hr_dossier.group_hr_team_manager')])]"/>
+        </record>
+        <record id="role_hr_it" model="his.role">
+            <field name="name">IT Provisioning</field>
+            <field name="description">Badges, accounts and equipment at hiring; revocation at departure.</field>
+            <field name="group_ids" eval="[Command.set([ref('his_hr_dossier.group_hr_it')])]"/>
+        </record>
+        <record id="role_hr_payroll" model="his.role">
+            <field name="name">HR Payroll</field>
+            <field name="description">PC Paie, CNAS affiliation and reductions, final settlements.</field>
+            <field name="group_ids" eval="[Command.set([ref('his_hr_dossier.group_hr_payroll')])]"/>
+        </record>
+        <record id="role_talent_acquisition" model="his.role">
+            <field name="name">Talent Acquisition</field>
+            <field name="description">Recruitment and the HR evaluation of contract reviews.</field>
+            <field name="group_ids" eval="[Command.set([ref('his_hr_dossier.group_hr_talent')])]"/>
+        </record>
+        <record id="role_hr_administration" model="his.role">
+            <field name="name">HR Administration</field>
+            <field name="description">Employee files, contracts, deadlines, departures. Includes Employees administrator.</field>
+            <field name="group_ids" eval="[Command.set([ref('his_hr_dossier.group_hr_admin')])]"/>
+        </record>
+        <record id="role_hr_manager" model="his.role">
+            <field name="name">HR Manager</field>
+            <field name="description">Every HR file and decision; receives escalations.</field>
+            <field name="group_ids" eval="[Command.set([ref('his_hr_dossier.group_hr_head')])]"/>
+        </record>
+    </data>
+</odoo>

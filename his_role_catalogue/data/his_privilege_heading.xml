@@ -8,6 +8,9 @@
     <record id="his_access_base.res_groups_privilege_annuaire" model="res.groups.privilege">
         <field name="category_id" ref="his_access_base.module_category_his_access"/>
     </record>
+    <record id="his_hr_dossier.res_groups_privilege_hr_files" model="res.groups.privilege">
+        <field name="category_id" ref="his_access_base.module_category_his_access"/>
+    </record>
     <record id="his_hygiene.res_groups_privilege_hygiene" model="res.groups.privilege">
         <field name="category_id" ref="his_access_base.module_category_his_access"/>
     </record>

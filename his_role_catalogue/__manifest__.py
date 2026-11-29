@@ -1,7 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 {
     "name": "HIS Business Role Catalogue",
-    "version": "19.0.1.1.0",
+    "version": "19.0.1.2.0",
     "category": "Technical",
     "summary": "The starting list of HIS business roles: tills, meals, stock, purchase, accounting, HR, helpdesk, maintenance, hygiene",
     "description": """
@@ -23,6 +23,7 @@ contenu, Campus+ et recrutement.
         "helpdesk_mgmt",
         "his_access_base",
         "his_helpdesk_identity_bridge",
+        "his_hr_dossier",
         "his_hygiene",
         "his_meal_management",
         "his_person_core",
@@ -32,6 +33,7 @@ contenu, Campus+ et recrutement.
     ],
     "data": [
         "data/his_role_data.xml",
+        "data/his_hr_roles.xml",
         "data/his_privilege_heading.xml",
     ],
     "installable": True,
