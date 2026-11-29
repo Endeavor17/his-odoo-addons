@@ -30,6 +30,10 @@
         <!-- Questions provisoires : la RH les remplace. -->
         <record id="survey_exit_interview" model="survey.survey">
             <field name="title">Exit Interview</field>
+            <!-- Reponses sensibles : la regle du coeur ouvre aux agents d'enquete
+                 (le Recrutement) toute enquete sans restriction. Restreinte a
+                 OdooBot, seuls les gestionnaires d'enquete (Responsable RH) la lisent. -->
+            <field name="restrict_user_ids" eval="[(6, 0, [ref('base.user_root')])]"/>
             <field name="access_mode">token</field>
             <field name="users_login_required" eval="False"/>
         </record>

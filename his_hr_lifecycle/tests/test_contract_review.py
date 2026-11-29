@@ -77,13 +77,88 @@ class TestContractReview(HisHrCase):
         as_manager = review.with_user(self.manager_user)
         as_manager.write({"recommendation": "confirm"})
         as_manager.action_submit_recommendation()
-        self.assertFalse(review.activity_ids)
+        self.assertNotIn(self.manager_user, review.activity_ids.user_id)
         self.assertFalse(deadline.activity_ids)
 
     def test_ack_is_named_after_the_letter(self):
         review, _dl = self._review_for(self.employee)
         self._decide(review, "confirm")
         self.assertEqual(review.ack_id.name, self.env.ref("his_hr_lifecycle.report_contract_confirmation").name)
+
+    def test_submit_hands_the_decision_to_the_head(self):
+        review, _dl = self._review_for(self.employee)
+        as_manager = review.with_user(self.manager_user)
+        as_manager.write({"recommendation": "confirm"})
+        as_manager.action_submit_recommendation()
+        self.assertEqual(review.activity_ids.user_id, self.head_user)
+        self._decide(review, "confirm")
+        self.assertFalse(review.activity_ids)
+
+    def test_no_resubmit_or_second_decision(self):
+        review, _dl = self._review_for(self.employee)
+        self._decide(review, "confirm")
+        ack = review.ack_id
+        review.with_user(self.head_user).action_decide()
+        review.action_submit_recommendation()
+        self.assertEqual(review.state, "notified")
+        self.assertEqual(review.ack_id, ack)
+        with self.assertRaises(AccessError):
+            review.with_user(self.manager_user).write({"recommendation": "end"})
+
+    def test_only_the_evaluating_manager_recommends(self):
+        review, _dl = self._review_for(self.employee)
+        other = (
+            self.env["res.users"]
+            .with_context(no_reset_password=True)
+            .create(
+                {
+                    "name": "Other Manager",
+                    "login": "other.manager@his.test",
+                    "group_ids": [(6, 0, [self.env.ref("his_hr_dossier.group_hr_team_manager").id])],
+                }
+            )
+        )
+        self.manager_emp.parent_id = self.env["hr.employee"].create({"name": other.name, "user_id": other.id})
+        with self.assertRaises(AccessError):
+            review.with_user(other).write({"recommendation": "end"})
+
+    def test_manager_does_not_see_own_review(self):
+        self.manager_emp.parent_id = self.env["hr.employee"].create({"name": "Boss"})
+        # fin de contrat sans debut : refusee par le coeur
+        self.manager_emp.version_id.sudo().contract_date_start = "2026-01-01"
+        review, _dl = self._review_for(self.manager_emp)
+        self.assertTrue(review)
+        self.assertFalse(self.Review.with_user(self.manager_user).search([("id", "=", review.id)]))
+
+    def test_renew_probation_moves_trial_end(self):
+        version = self.employee.version_id.sudo()
+        version.trial_date_end = self.today + timedelta(days=20)
+        self.Deadline._cron_process(self.today)
+        review = self.Review.search([("employee_id", "=", self.employee.id), ("kind", "=", "trial_end")])
+        new_end = self.today + timedelta(days=110)
+        self._decide(review, "renew", new_end_date=new_end)
+        self.assertEqual(version.trial_date_end, new_end)
+        self.assertFalse(version.contract_date_end)
+        self.assertTrue(
+            self.Deadline.search(
+                [("employee_id", "=", self.employee.id), ("kind", "=", "trial_end"), ("state", "=", "open")]
+            )
+        )
+
+    def test_end_decision_stays_off_the_cv(self):
+        review, _dl = self._review_for(self.employee)
+        review.hr_evaluation = "<p>Weak</p>"
+        self._decide(review, "end")
+        review.ack_id._his_sign("Sara Salariee", "10.0.0.1")
+        self.assertEqual(review.state, "done")
+        self.assertFalse(self.env["hr.resume.line"].search([("employee_id", "=", self.employee.id)]))
+
+    def test_cancelled_deadline_cancels_the_review(self):
+        review, deadline = self._review_for(self.employee)
+        self.employee.version_id.sudo().contract_date_end = False
+        self.assertEqual(deadline.state, "cancelled")
+        self.assertEqual(review.state, "cancelled")
+        self.assertFalse(review.activity_ids)
 
     def test_manager_cannot_decide_fields(self):
         review, _dl = self._review_for(self.employee)
@@ -126,6 +201,7 @@ class TestContractReview(HisHrCase):
         self.assertEqual(review.state, "done")
         line = self.env["hr.resume.line"].search([("employee_id", "=", self.employee.id)])
         self.assertTrue(line.filtered(lambda r: "Contract review" in r.name))
+        self.assertNotIn("Meets expectations", line.description or "")
 
     def test_teacher_review(self):
         review, _dl = self._review_for(self.teacher)

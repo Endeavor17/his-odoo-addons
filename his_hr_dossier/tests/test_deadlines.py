@@ -85,6 +85,10 @@ class TestDeadlines(HisHrCase):
         moved.action_cancel()
         self.assertFalse(self._activities(moved))
 
+    def test_no_deadline_created_in_the_past(self):
+        self._contract_end(self.employee, self.today - timedelta(days=3))
+        self.assertFalse(self._deadline(self.employee))
+
     def test_not_yet_due_stays_open(self):
         self._contract_end(self.employee, self.today + timedelta(days=60))
         dl = self._deadline(self.employee)

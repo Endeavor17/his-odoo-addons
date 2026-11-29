@@ -1,3 +1,4 @@
+import logging
 from datetime import timedelta
 
 from markupsafe import Markup
@@ -10,6 +11,8 @@ REASONS = [
     ("trial_failed", "Unsuccessful Probation"),
     ("other", "Other"),
 ]
+_logger = logging.getLogger(__name__)
+
 OPEN_STATES = ("draft", "in_progress", "effective")
 # Ce qu'une responsable d'equipe ecrit sur le depart d'un membre de son equipe ;
 # l'IT ne fait que cocher la liste (line_ids : chaque ligne garde ses propres droits).
@@ -110,7 +113,10 @@ class HisHrDeparture(models.Model):
     # --- Outils -----------------------------------------------------------------
 
     def _his_manager_user(self):
-        return self.employee_id.sudo().parent_id.user_id.filtered("active") or self.env.company._his_hr_user("head")
+        return self.employee_id.sudo().parent_id.user_id.filtered("active") or self._his_company()._his_hr_user("head")
+
+    def _his_company(self):
+        return self.employee_id.company_id or self.env.company
 
     def _his_task(self, user, summary, date=None):
         self.activity_schedule(
@@ -126,9 +132,9 @@ class HisHrDeparture(models.Model):
         if not (self.env.su or self.env.user.has_group("his_hr_dossier.group_hr_admin")):
             raise AccessError(_("Only HR Administration registers a departure."))
         Line = self.env["his.hr.departure.line"].sudo()
-        company = self.env.company
         for dep in self.filtered(lambda d: d.state == "draft").sudo():
             emp = dep.employee_id
+            company = dep._his_company()
             lots = self.env["stock.lot"].sudo().search([("his_holder_employee_id", "=", emp.id)])
             Line.create(
                 [{"departure_id": dep.id, "kind": "asset", "name": lot.display_name, "lot_id": lot.id} for lot in lots]
@@ -177,6 +183,8 @@ class HisHrDeparture(models.Model):
 
     def action_validate_clearance(self):
         for dep in self:
+            if dep.state not in ("in_progress", "effective"):
+                raise UserError(_("The clearance is validated once the departure is registered."))
             is_manager = self.env.user in dep.employee_id.sudo().parent_id.user_id
             if not (self.env.su or is_manager or self.env.user.has_group("his_hr_dossier.group_hr_admin")):
                 raise AccessError(_("Only the employee's manager or HR Administration validates the clearance."))
@@ -192,10 +200,15 @@ class HisHrDeparture(models.Model):
     def _cron_departures(self, today=None):
         today = today or fields.Date.today()
         for dep in self.sudo().search([("state", "=", "in_progress"), ("effective_date", "<=", today)]):
-            dep._his_make_effective()
+            # Un depart en erreur (date, PDF) ne bloque pas tous les autres, chaque jour.
+            try:
+                with self.env.cr.savepoint():
+                    dep._his_make_effective()
+            except Exception:  # pylint: disable=broad-exception-caught
+                _logger.exception("Departure %s: could not make it effective", dep.id)
         days = int(self.env["ir.config_parameter"].sudo().get_param("his_hr.asset_reminder_days", 3) or 3)
-        admin = self.env.company._his_hr_user("admin")
         for dep in self.sudo().search([("state", "in", ("in_progress", "effective")), ("effective_date", "<=", today)]):
+            admin = dep._his_company()._his_hr_user("admin")
             if not dep.line_ids.filtered(lambda line: line.kind == "asset" and not line.done):
                 continue
             if dep.last_asset_reminder_on and dep.last_asset_reminder_on + timedelta(days=days) > today:
@@ -292,3 +305,7 @@ class HisHrDeparture(models.Model):
         cancelled = self.filtered(lambda d: d.state in ("draft", "in_progress"))
         cancelled.write({"state": "cancelled"})
         cancelled.sudo().activity_ids.unlink()
+        # Les lettres du depart lui-meme ; une lettre de fin venue d'une revue reste a la revue.
+        self.env["his.hr.acknowledgement"].sudo().search(
+            [("res_model", "=", self._name), ("res_id", "in", cancelled.ids)]
+        )._his_cancel_pending()

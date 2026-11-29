@@ -40,5 +40,5 @@ class HrEmployee(models.Model):
                 ).action_cancel()
                 continue
             version = emp.current_version_id
-            Deadline._his_sync(emp, "trial_end", version.trial_date_end, emp)
-            Deadline._his_sync(emp, "contract_end", version.contract_date_end, emp)
+            Deadline._his_sync(emp, "trial_end", version.trial_date_end, emp, skip_past=True)
+            Deadline._his_sync(emp, "contract_end", version.contract_date_end, emp, skip_past=True)

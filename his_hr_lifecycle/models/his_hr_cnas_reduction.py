@@ -62,7 +62,9 @@ class HisHrCnasReduction(models.Model):
 
     def _his_tell_payroll(self, summary):
         self.activity_schedule(
-            "mail.mail_activity_data_todo", summary=summary, user_id=self.env.company._his_hr_user("payroll").id
+            "mail.mail_activity_data_todo",
+            summary=summary,
+            user_id=(self.employee_id.company_id or self.env.company)._his_hr_user("payroll").id,
         )
 
     def action_granted(self):
@@ -87,8 +89,8 @@ class HisHrCnasReduction(models.Model):
         """Tant que la decision n'est pas recue, une relance par periode."""
         today = today or fields.Date.today()
         days = int(self.env["ir.config_parameter"].sudo().get_param("his_hr.cnas_reminder_days", 15) or 15)
-        user = self.env.company._his_hr_user("admin")
         for cnas in self.search([("state", "=", "filed")]):
+            user = (cnas.employee_id.company_id or self.env.company)._his_hr_user("admin")
             if cnas.last_reminder_on and cnas.last_reminder_on + timedelta(days=days) > today:
                 continue
             cnas.activity_schedule(

@@ -28,7 +28,8 @@
                 <t t-set="emp" t-value="doc.employee_id.sudo()"/>
                 <h2>Contract amendment: renewal</h2>
                 <t t-call="his_hr_lifecycle.contract_review_letter_body"/>
-                <p>Your fixed-term contract is renewed until <t t-out="doc.new_end_date" t-options="{'widget': 'date'}"/>. Other terms are unchanged.</p>
+                <p t-if="doc.kind == 'trial_end'">Your probation period is renewed until <t t-out="doc.new_end_date" t-options="{'widget': 'date'}"/>. Other terms are unchanged.</p>
+                <p t-else="">Your fixed-term contract is renewed until <t t-out="doc.new_end_date" t-options="{'widget': 'date'}"/>. Other terms are unchanged.</p>
                 <p>Date: <t t-out="doc.decided_on" t-options="{'widget': 'date'}"/></p>
             </div>
         </t></t></t>

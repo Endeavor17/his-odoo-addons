@@ -12,14 +12,14 @@
     <record id="rule_review_team_manager" model="ir.rule">
         <field name="name">Contract Review: the manager's team</field>
         <field name="model_id" ref="model_his_hr_contract_review"/>
-        <field name="domain_force">[('employee_id', 'child_of', user.employee_ids.ids)]</field>
+        <field name="domain_force">[('employee_id', 'child_of', user.employee_ids.ids), ('employee_id', 'not in', user.employee_ids.ids)]</field>
         <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_team_manager'))]"/>
     </record>
 
     <record id="rule_departure_team_manager" model="ir.rule">
         <field name="name">Departure: the manager's team</field>
         <field name="model_id" ref="model_his_hr_departure"/>
-        <field name="domain_force">[('employee_id', 'child_of', user.employee_ids.ids)]</field>
+        <field name="domain_force">[('employee_id', 'child_of', user.employee_ids.ids), ('employee_id', 'not in', user.employee_ids.ids)]</field>
         <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_team_manager'))]"/>
     </record>
     <record id="rule_departure_it" model="ir.rule">
@@ -31,7 +31,7 @@
     <record id="rule_departure_line_team_manager" model="ir.rule">
         <field name="name">Departure Line: the manager's team</field>
         <field name="model_id" ref="model_his_hr_departure_line"/>
-        <field name="domain_force">[('departure_id.employee_id', 'child_of', user.employee_ids.ids)]</field>
+        <field name="domain_force">[('departure_id.employee_id', 'child_of', user.employee_ids.ids), ('departure_id.employee_id', 'not in', user.employee_ids.ids)]</field>
         <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_team_manager'))]"/>
     </record>
     <record id="rule_departure_line_it" model="ir.rule">

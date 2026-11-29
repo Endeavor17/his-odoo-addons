@@ -235,6 +235,37 @@ class TestDeparture(HisHrCase):
         after = {m: self.env[m].sudo().with_context(active_test=False).search([]).mapped("write_date") for m in models}
         self.assertEqual(before, after)
 
+    def test_clearance_needs_a_registered_departure(self):
+        departure = self._new()
+        with self.assertRaises(UserError):
+            departure.with_user(self.manager_user).action_validate_clearance()
+
+    def test_cancel_cancels_the_departure_letters(self):
+        departure = self._registered()
+        departure.with_user(self.admin_user).action_cancel()
+        self.assertEqual(departure.notice_ack_id.state, "cancelled")
+
+    def test_exit_answers_hidden_from_talent(self):
+        talent = (
+            self.env["res.users"]
+            .with_context(no_reset_password=True)
+            .create(
+                {
+                    "name": "Tina Talent",
+                    "login": "talent.dep@his.test",
+                    "group_ids": [(6, 0, [self.env.ref("his_hr_dossier.group_hr_talent").id])],
+                }
+            )
+        )
+        departure = self._registered()
+        answer = departure.sudo().exit_input_id
+        self.assertFalse(self.env["survey.user_input"].with_user(talent).search([("id", "=", answer.id)]))
+        self.assertTrue(self.env["survey.user_input"].with_user(self.head_user).search([("id", "=", answer.id)]))
+
+    def test_cnas_file_needs_hr_administration(self):
+        with self.assertRaises(AccessError):
+            self.employee.with_user(self.manager_user).action_his_open_cnas_reduction()
+
     def test_exit_answers_hidden_from_hr_officer(self):
         departure = self._registered()
         with self.assertRaises(AccessError):

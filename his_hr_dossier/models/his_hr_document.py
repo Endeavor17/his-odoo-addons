@@ -69,11 +69,10 @@ class HisHrDocument(models.Model):
     def _cron_retention_review(self):
         """Signale, sans jamais supprimer : un humain archive ou detruit."""
         echus = self.search([("retention_until", "<", fields.Date.today()), ("retention_flagged", "=", False)])
-        user = self.env.company._his_hr_user("admin")
         for doc in echus:
             doc.activity_schedule(
                 "mail.mail_activity_data_todo",
                 summary=_("Retention period over: archive or destroy"),
-                user_id=user.id,
+                user_id=(doc.employee_id.company_id or self.env.company)._his_hr_user("admin").id,
             )
         echus.retention_flagged = True

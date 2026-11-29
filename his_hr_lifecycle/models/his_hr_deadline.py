@@ -14,6 +14,17 @@ class HisHrDeadline(models.Model):
             self.env["his.hr.contract.review"]._his_open_for_deadline(self)
         return super()._his_on_alert()
 
+    def action_cancel(self):
+        reviews = (
+            self.env["his.hr.contract.review"]
+            .sudo()
+            .search([("deadline_id", "in", self.ids), ("state", "in", ("sent", "evaluated"))])
+        )
+        res = super().action_cancel()
+        reviews.activity_ids.unlink()
+        reviews.write({"state": "cancelled"})
+        return res
+
     def _his_on_reminder(self):
         review = self._his_review() if self.kind in CONTRACT_KINDS else False
         if review:

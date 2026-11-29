@@ -1,6 +1,9 @@
+import logging
 from datetime import timedelta
 
 from odoo import _, api, fields, models
+
+_logger = logging.getLogger(__name__)
 
 KINDS = [
     ("trial_end", "End of Probation"),
@@ -60,10 +63,20 @@ class HisHrDeadline(models.Model):
 
     @api.model
     def _his_sync(
-        self, source, kind, date, employee, owner=None, alert_days=None, reminder_days=None, escalation_days=None
+        self,
+        source,
+        kind,
+        date,
+        employee,
+        owner=None,
+        alert_days=None,
+        reminder_days=None,
+        escalation_days=None,
+        skip_past=False,
     ):
         """Cree, deplace ou annule l'echeance (source, kind). Idempotent : la
-        rappeler avec la meme date ne change rien, meme une fois traitee."""
+        rappeler avec la meme date ne change rien, meme une fois traitee.
+        skip_past : ne cree jamais une echeance deja passee (salarie reintegre)."""
         Deadline = self.sudo()
         key = [("res_model", "=", source._name), ("res_id", "=", source.id), ("kind", "=", kind)]
         current = Deadline.search([*key, ("state", "in", OPEN_STATES)], limit=1)
@@ -72,9 +85,11 @@ class HisHrDeadline(models.Model):
             return current
         if not current and Deadline.search_count([*key, ("state", "=", "done"), ("date", "=", date)]):
             return Deadline.browse()
+        if not current and skip_past and date < fields.Date.today():
+            return Deadline.browse()
         vals = {
             "date": date,
-            "owner_id": (owner or self.env.company._his_hr_user("admin")).id,
+            "owner_id": (owner or (employee.company_id or self.env.company)._his_hr_user("admin")).id,
             "alert_days": self._his_param("deadline_alert_days") if alert_days is None else alert_days,
             "reminder_days": self._his_param("deadline_reminder_days") if reminder_days is None else reminder_days,
             "escalation_days": self._his_param("deadline_escalation_days")
@@ -106,26 +121,37 @@ class HisHrDeadline(models.Model):
         alerte, rappel et escalade le meme jour."""
         today = today or fields.Date.today()
         for dl in self.search([("state", "in", ("open", "alerted", "reminded"))]):
-            if dl.state == "open" and dl.date - timedelta(days=dl.alert_days) <= today:
-                dl._his_on_alert()
-                dl.state = "alerted"
-            elif dl.state == "alerted" and dl.date - timedelta(days=dl.reminder_days) <= today:
-                dl._his_on_reminder()
-                dl.state = "reminded"
-            elif dl.state == "reminded" and dl.date - timedelta(days=dl.escalation_days) <= today:
-                dl._his_on_escalation()
-                dl.state = "escalated"
+            # Une echeance en erreur ne bloque pas toutes les autres, chaque jour.
+            try:
+                with self.env.cr.savepoint():
+                    dl._his_step(today)
+            except Exception:  # pylint: disable=broad-exception-caught
+                _logger.exception("HR deadline %s: step failed", dl.id)
+
+    def _his_step(self, today):
+        if self.state == "open" and self.date - timedelta(days=self.alert_days) <= today:
+            self._his_on_alert()
+            self.state = "alerted"
+        elif self.state == "alerted" and self.date - timedelta(days=self.reminder_days) <= today:
+            self._his_on_reminder()
+            self.state = "reminded"
+        elif self.state == "reminded" and self.date - timedelta(days=self.escalation_days) <= today:
+            self._his_on_escalation()
+            self.state = "escalated"
 
     def _his_schedule(self, user, summary):
         self.activity_schedule(
             "mail.mail_activity_data_todo", date_deadline=self.date, summary=summary, user_id=user.id
         )
 
+    def _his_company(self):
+        return self.employee_id.company_id or self.env.company
+
     def _his_on_alert(self):
-        self._his_schedule(self.owner_id or self.env.company._his_hr_user("admin"), self.name)
+        self._his_schedule(self.owner_id or self._his_company()._his_hr_user("admin"), self.name)
 
     def _his_on_reminder(self):
-        self._his_schedule(self.owner_id or self.env.company._his_hr_user("admin"), _("Reminder: %s", self.name))
+        self._his_schedule(self.owner_id or self._his_company()._his_hr_user("admin"), _("Reminder: %s", self.name))
 
     def _his_on_escalation(self):
-        self._his_schedule(self.env.company._his_hr_user("head"), _("Escalation: %s", self.name))
+        self._his_schedule(self._his_company()._his_hr_user("head"), _("Escalation: %s", self.name))

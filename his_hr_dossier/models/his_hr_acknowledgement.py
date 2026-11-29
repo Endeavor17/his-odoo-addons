@@ -4,7 +4,7 @@ import secrets
 from datetime import timedelta
 
 from odoo import _, api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 
 
 def _normalize(name):
@@ -22,16 +22,17 @@ class HisHrAcknowledgement(models.Model):
     _order = "id desc"
 
     name = fields.Char(required=True)
-    employee_id = fields.Many2one("hr.employee", required=True, index=True, ondelete="cascade")
+    # restrict : une decharge signee est une preuve, elle survit au salarie.
+    employee_id = fields.Many2one("hr.employee", required=True, index=True, ondelete="restrict")
     res_model = fields.Char(string="Source Model", index=True)
     res_id = fields.Many2oneReference(string="Source", model_field="res_model", index=True)
     document = fields.Binary(attachment=True, readonly=True)
     document_name = fields.Char()
     document_sha256 = fields.Char(string="Document Fingerprint", readonly=True)
     token = fields.Char(readonly=True, copy=False, index=True, groups="base.group_system")
-    # Pas de groups= : le modele entier est reserve aux RH (ACL), et le gabarit
-    # de courriel doit pouvoir lire ces deux champs.
-    link_url = fields.Char(compute="_compute_link")
+    # Le lien vaut signature : seul l'administrateur le lit (le gabarit est
+    # rendu en sudo).
+    link_url = fields.Char(compute="_compute_link", groups="base.group_system")
     recipient_email = fields.Char(compute="_compute_link")
     expires_on = fields.Date(readonly=True)
     state = fields.Selection(
@@ -53,6 +54,21 @@ class HisHrAcknowledgement(models.Model):
     is_done = fields.Boolean(compute="_compute_is_done")
 
     _token_uniq = models.Constraint("unique(token)", "This link already exists.")
+
+    def write(self, vals):
+        # L'etat et les traces de signature ne changent que par les methodes (sudo).
+        if not self.env.su and set(vals) - {"paper_scan", "message_main_attachment_id"}:
+            raise AccessError(_("An acknowledgement only changes through its buttons."))
+        return super().write(vals)
+
+    def _his_is_expired(self):
+        self.ensure_one()
+        return self.state == "expired" or (
+            self.state == "pending" and self.expires_on and self.expires_on < fields.Date.today()
+        )
+
+    def _his_cancel_pending(self):
+        self.sudo().filtered(lambda a: a.state in ("pending", "expired")).write({"state": "cancelled"})
 
     @api.depends("state")
     def _compute_is_done(self):
@@ -110,7 +126,7 @@ class HisHrAcknowledgement(models.Model):
         nom tape n'est pas celui du salarie : jamais d'exception vers la page."""
         self.ensure_one()
         ack = self.sudo()
-        if ack.state != "pending" or (ack.expires_on and ack.expires_on < fields.Date.today()):
+        if ack.state != "pending" or ack._his_is_expired():
             return False
         if not typed_name or _normalize(typed_name) != _normalize(ack.employee_id.name):
             return False
@@ -126,7 +142,7 @@ class HisHrAcknowledgement(models.Model):
                 raise UserError(_("Attach the scan of the signed paper first."))
             if ack.state in ("signed", "paper"):
                 continue
-            ack.state = "paper"
+            ack.sudo().state = "paper"
             ack._his_notify_source()
 
     def _his_notify_source(self):
@@ -139,4 +155,6 @@ class HisHrAcknowledgement(models.Model):
 
     @api.model
     def _cron_expire(self):
-        self.search([("state", "=", "pending"), ("expires_on", "<", fields.Date.today())]).write({"state": "expired"})
+        self.sudo().search([("state", "=", "pending"), ("expires_on", "<", fields.Date.today())]).write(
+            {"state": "expired"}
+        )

@@ -5,7 +5,7 @@ from datetime import timedelta
 from unittest.mock import patch
 
 from odoo import fields
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 from odoo.tests import HttpCase, tagged
 
 from .common import HisHrCase
@@ -78,6 +78,27 @@ class TestAcknowledgement(HisHrCase):
         self.assertEqual(ack.state, "paper")
         self.assertTrue(ack.is_done)
 
+    def test_hr_officer_cannot_forge_a_signature(self):
+        ack = self._request()
+        officer = (
+            self.env["res.users"]
+            .with_context(no_reset_password=True)
+            .create(
+                {
+                    "name": "Tina Talent",
+                    "login": "talent.ack@his.test",
+                    "group_ids": [(6, 0, [self.env.ref("his_hr_dossier.group_hr_talent").id])],
+                }
+            )
+        )
+        with self.assertRaises(AccessError):
+            ack.with_user(officer).read(["link_url"])
+        with self.assertRaises(AccessError):
+            ack.with_user(officer).write({"state": "signed"})
+        with self.assertRaises(AccessError):
+            ack.with_user(self.admin_user).write({"state": "signed", "signed_name": "Sara Salariee"})
+        self.assertEqual(ack.state, "pending")
+
     def test_source_callback_called_once(self):
         Employee = type(self.env["hr.employee"])
         with patch.object(Employee, "_his_on_acknowledged", create=True) as callback:
@@ -127,3 +148,14 @@ class TestAcknowledgementPage(HttpCase):
     def test_pdf_download(self):
         page = self.url_open(self.url + "/pdf")
         self.assertEqual(page.status_code, 200)
+
+    def test_pdf_not_served_once_signed(self):
+        self._sign("Nadia Nouvelle")
+        self.assertEqual(self.url_open(self.url + "/pdf").status_code, 404)
+
+    def test_expired_by_date_says_expired(self):
+        # avant le passage du cron : la date suffit
+        self.ack.sudo().expires_on = fields.Date.today() - timedelta(days=1)
+        page = self.url_open(self.url)
+        self.assertIn("expired", page.text)
+        self.assertNotIn('name="typed_name"', page.text)
