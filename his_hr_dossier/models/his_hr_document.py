@@ -1,0 +1,81 @@
+from dateutil.relativedelta import relativedelta
+from odoo import _, api, fields, models
+from odoo.exceptions import UserError
+
+from .his_hr_document_type import CONFIDENTIALITY
+
+
+class HisHrDocument(models.Model):
+    _name = "his.hr.document"
+    _description = "HR Document"
+    _inherit = ["mail.thread", "mail.activity.mixin"]
+    _order = "employee_id, type_id"
+
+    employee_id = fields.Many2one("hr.employee", required=True, ondelete="cascade", index=True)
+    type_id = fields.Many2one("his.hr.document.type", string="Type", required=True, ondelete="restrict")
+    file = fields.Binary(attachment=True)
+    file_name = fields.Char()
+    state = fields.Selection(
+        [("missing", "Missing"), ("uploaded", "Uploaded"), ("rejected", "Rejected"), ("accepted", "Accepted")],
+        default="missing",
+        required=True,
+        tracking=True,
+    )
+    reject_reason = fields.Char()
+    checked_by_id = fields.Many2one("res.users", string="Checked By", readonly=True)
+    checked_on = fields.Date(readonly=True)
+    confidentiality = fields.Selection(CONFIDENTIALITY, related="type_id.confidentiality", store=True)
+    medical = fields.Boolean(related="type_id.medical", store=True)
+    retention_until = fields.Date(compute="_compute_retention_until", store=True)
+    retention_flagged = fields.Boolean(readonly=True, copy=False)
+
+    _employee_type_uniq = models.Constraint(
+        "unique(employee_id, type_id)", "This employee already has a document of this type."
+    )
+
+    @api.depends("checked_on", "create_date", "type_id.retention_months")
+    def _compute_retention_until(self):
+        for doc in self:
+            months = doc.type_id.retention_months
+            base = doc.checked_on or (doc.create_date and doc.create_date.date())
+            doc.retention_until = base + relativedelta(months=months) if months and base else False
+
+    @api.onchange("file")
+    def _onchange_file(self):
+        if self.file and self.state in ("missing", "rejected"):
+            self.state = "uploaded"
+
+    def action_accept(self):
+        self.write(
+            {
+                "state": "accepted",
+                "reject_reason": False,
+                "checked_by_id": self.env.uid,
+                "checked_on": fields.Date.today(),
+            }
+        )
+
+    def action_reject(self, reason=None):
+        if not (reason or "").strip():
+            raise UserError(_("Give the reason of the rejection: it is sent back to the person."))
+        self.write(
+            {
+                "state": "rejected",
+                "reject_reason": reason.strip(),
+                "checked_by_id": self.env.uid,
+                "checked_on": fields.Date.today(),
+            }
+        )
+
+    @api.model
+    def _cron_retention_review(self):
+        """Signale, sans jamais supprimer : un humain archive ou detruit."""
+        echus = self.search([("retention_until", "<", fields.Date.today()), ("retention_flagged", "=", False)])
+        user = self.env.company._his_hr_user("admin")
+        for doc in echus:
+            doc.activity_schedule(
+                "mail.mail_activity_data_todo",
+                summary=_("Retention period over: archive or destroy"),
+                user_id=user.id,
+            )
+        echus.retention_flagged = True

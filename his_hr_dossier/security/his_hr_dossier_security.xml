@@ -55,4 +55,31 @@
         <field name="privilege_id" ref="res_groups_privilege_hr_files"/>
         <field name="implied_ids" eval="[(4, ref('group_hr_admin')), (4, ref('group_hr_talent')), (4, ref('group_hr_payroll'))]"/>
     </record>
+
+    <!-- Niveaux de confidentialite (spec 6.2). Les regles de groupes
+         differents s'additionnent. -->
+    <record id="rule_doc_hr_user" model="ir.rule">
+        <field name="name">HR Document: HR levels</field>
+        <field name="model_id" ref="model_his_hr_document"/>
+        <field name="domain_force">[('confidentiality', 'in', ('public', 'hr'))]</field>
+        <field name="groups" eval="[(4, ref('hr.group_hr_user'))]"/>
+    </record>
+    <record id="rule_doc_hr_admin" model="ir.rule">
+        <field name="name">HR Document: HR Administration (restricted, medical)</field>
+        <field name="model_id" ref="model_his_hr_document"/>
+        <field name="domain_force">['|', ('confidentiality', 'in', ('public', 'hr', 'hr_restricted')), '&amp;', ('confidentiality', '=', 'sensitive'), ('medical', '=', True)]</field>
+        <field name="groups" eval="[(4, ref('group_hr_admin'))]"/>
+    </record>
+    <record id="rule_doc_hr_head" model="ir.rule">
+        <field name="name">HR Document: HR Manager sees all</field>
+        <field name="model_id" ref="model_his_hr_document"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('group_hr_head'))]"/>
+    </record>
+    <record id="rule_doc_team_manager" model="ir.rule">
+        <field name="name">HR Document: public documents of the manager's team</field>
+        <field name="model_id" ref="model_his_hr_document"/>
+        <field name="domain_force">[('confidentiality', '=', 'public'), ('employee_id', 'child_of', user.employee_ids.ids)]</field>
+        <field name="groups" eval="[(4, ref('group_hr_team_manager'))]"/>
+    </record>
 </odoo>

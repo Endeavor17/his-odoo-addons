@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="hr_employee_view_form_his_hr_dossier" model="ir.ui.view">
+        <field name="name">hr.employee.form.his_hr_dossier</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page name="his_hr_file" string="HR File" groups="hr.group_hr_user">
+                    <field name="his_document_ids" context="{'default_employee_id': id}">
+                        <list>
+                            <field name="type_id"/>
+                            <field name="confidentiality"/>
+                            <field name="state" widget="badge"/>
+                            <field name="checked_on"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

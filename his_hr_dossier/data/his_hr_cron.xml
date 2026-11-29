@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ir_cron_document_retention" model="ir.cron">
+        <field name="name">HR Files: documents past their retention period</field>
+        <field name="model_id" ref="model_his_hr_document"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_retention_review()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">weeks</field>
+        <field name="user_id" ref="base.user_root"/>
+    </record>
+</odoo>
