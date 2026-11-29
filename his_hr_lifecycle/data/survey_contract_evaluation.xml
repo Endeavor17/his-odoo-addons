@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Questions provisoires : la RH les remplace (noupdate). -->
+    <data noupdate="1">
+        <record id="survey_contract_evaluation" model="survey.survey">
+            <field name="title">Contract Evaluation</field>
+            <field name="access_mode">token</field>
+            <field name="users_login_required" eval="False"/>
+            <field name="description" type="html"><p>Your evaluation before the end of the probation period or of the fixed-term contract.</p></field>
+        </record>
+        <record id="survey_contract_evaluation_q_rating" model="survey.question">
+            <field name="survey_id" ref="survey_contract_evaluation"/>
+            <field name="sequence">10</field>
+            <field name="title">Overall, how does this person perform in the position?</field>
+            <field name="question_type">simple_choice</field>
+            <field name="constr_mandatory" eval="True"/>
+        </record>
+        <record id="survey_contract_evaluation_a1" model="survey.question.answer">
+            <field name="question_id" ref="survey_contract_evaluation_q_rating"/>
+            <field name="sequence">1</field>
+            <field name="value">Exceeds expectations</field>
+        </record>
+        <record id="survey_contract_evaluation_a2" model="survey.question.answer">
+            <field name="question_id" ref="survey_contract_evaluation_q_rating"/>
+            <field name="sequence">2</field>
+            <field name="value">Meets expectations</field>
+        </record>
+        <record id="survey_contract_evaluation_a3" model="survey.question.answer">
+            <field name="question_id" ref="survey_contract_evaluation_q_rating"/>
+            <field name="sequence">3</field>
+            <field name="value">Below expectations</field>
+        </record>
+        <record id="survey_contract_evaluation_q_strengths" model="survey.question">
+            <field name="survey_id" ref="survey_contract_evaluation"/>
+            <field name="sequence">20</field>
+            <field name="title">Strengths</field>
+            <field name="question_type">text_box</field>
+        </record>
+        <record id="survey_contract_evaluation_q_improve" model="survey.question">
+            <field name="survey_id" ref="survey_contract_evaluation"/>
+            <field name="sequence">30</field>
+            <field name="title">Areas to improve</field>
+            <field name="question_type">text_box</field>
+        </record>
+    </data>
+</odoo>

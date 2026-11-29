@@ -1,0 +1,152 @@
+from datetime import timedelta
+
+from markupsafe import Markup
+from odoo import _, api, fields, models
+from odoo.exceptions import AccessError, UserError
+from odoo.tools import html2plaintext
+
+DECISIONS = [("confirm", "Confirm"), ("renew", "Renew"), ("end", "Do Not Renew")]
+REPORTS = {
+    "confirm": "his_hr_lifecycle.report_contract_confirmation",
+    "renew": "his_hr_lifecycle.report_contract_amendment",
+    "end": "his_hr_lifecycle.report_contract_end_notice",
+}
+# Ce que la responsable d'equipe peut ecrire sur une revue de son equipe.
+MANAGER_FIELDS = {"recommendation", "manager_comment"}
+
+
+class HisHrContractReview(models.Model):
+    """W2-05 : evaluation a J-30 avant la fin d'essai ou de CDD, decision de la
+    Responsable RH, lettre generee, decharge, trace au CV interne."""
+
+    _name = "his.hr.contract.review"
+    _description = "Contract Review"
+    _inherit = ["mail.thread", "mail.activity.mixin"]
+    _order = "due_date desc, id desc"
+
+    name = fields.Char(compute="_compute_name")
+    employee_id = fields.Many2one("hr.employee", required=True, index=True, ondelete="cascade")
+    kind = fields.Selection(
+        [("trial_end", "End of Probation"), ("contract_end", "End of Fixed-Term Contract")], required=True
+    )
+    due_date = fields.Date(required=True)
+    deadline_id = fields.Many2one("his.hr.deadline", readonly=True, index=True)
+    manager_user_id = fields.Many2one("res.users", string="Evaluating Manager", readonly=True)
+    survey_input_id = fields.Many2one("survey.user_input", string="Manager Evaluation", readonly=True)
+    recommendation = fields.Selection(DECISIONS, tracking=True)
+    manager_comment = fields.Text()
+    hr_evaluation = fields.Html(string="HR Evaluation")
+    decision = fields.Selection(DECISIONS, tracking=True)
+    new_end_date = fields.Date(string="New End Date")
+    decided_by_id = fields.Many2one("res.users", readonly=True)
+    decided_on = fields.Date(readonly=True)
+    ack_id = fields.Many2one("his.hr.acknowledgement", string="Acknowledgement", readonly=True)
+    state = fields.Selection(
+        [
+            ("sent", "Sent to Manager"),
+            ("evaluated", "Evaluated"),
+            ("decided", "Decided"),
+            ("notified", "Notified"),
+            ("done", "Done"),
+        ],
+        default="sent",
+        required=True,
+        tracking=True,
+    )
+
+    @api.depends("kind", "employee_id")
+    def _compute_name(self):
+        labels = dict(self._fields["kind"]._description_selection(self.env))
+        for review in self:
+            review.name = "%s - %s" % (labels.get(review.kind, ""), review.employee_id.name or "")
+
+    def write(self, vals):
+        if not self.env.su and not self.env.user.has_group("hr.group_hr_user") and set(vals) - MANAGER_FIELDS:
+            raise AccessError(_("A team manager only gives the recommendation and a comment."))
+        return super().write(vals)
+
+    # --- Ouverture, depuis l'echeancier ------------------------------------
+
+    @api.model
+    def _his_open_for_deadline(self, deadline):
+        existing = self.sudo().search([("deadline_id", "=", deadline.id)], limit=1)
+        if existing:
+            return existing
+        emp = deadline.employee_id.sudo()
+        manager = emp.parent_id.user_id.filtered("active") or self.env.company._his_hr_user("head")
+        review = self.sudo().create(
+            {
+                "employee_id": emp.id,
+                "kind": deadline.kind,
+                "due_date": deadline.date,
+                "deadline_id": deadline.id,
+                "manager_user_id": manager.id,
+            }
+        )
+        review._his_send_evaluation()
+        return review
+
+    def _his_send_evaluation(self):
+        survey = self.env.ref("his_hr_lifecycle.survey_contract_evaluation").sudo()
+        for review in self.sudo():
+            answer = survey._create_answer(user=review.manager_user_id, check_attempts=False)
+            review.survey_input_id = answer
+            link = answer.get_base_url() + answer.get_start_url()
+            review.activity_schedule(
+                "mail.mail_activity_data_todo",
+                date_deadline=review.due_date - timedelta(days=review.deadline_id.escalation_days or 0),
+                summary=_("Evaluate %s before the end of the contract", review.employee_id.name),
+                note=Markup('<p><a href="%s">%s</a></p>') % (link, _("Open the evaluation form")),
+                user_id=review.manager_user_id.id,
+            )
+
+    def action_submit_recommendation(self):
+        for review in self:
+            if not review.recommendation:
+                raise UserError(_("Choose a recommendation first."))
+            review.sudo().write({"state": "evaluated"})
+            review.sudo().deadline_id.action_done()
+
+    # --- Decision -----------------------------------------------------------
+
+    def action_decide(self):
+        if not self.env.user.has_group("his_hr_dossier.group_hr_head"):
+            raise AccessError(_("Only the HR Manager decides on a contract."))
+        for review in self:
+            if not review.decision:
+                raise UserError(_("Choose the decision first."))
+            version = review.employee_id.sudo().current_version_id
+            if review.decision == "renew" and (
+                not review.new_end_date
+                or (version.contract_date_end and review.new_end_date <= version.contract_date_end)
+            ):
+                raise UserError(_("The new end date must be later than the current one."))
+            review.sudo().write({"state": "decided", "decided_by_id": self.env.uid, "decided_on": fields.Date.today()})
+            # Clore l'echeance AVANT de deplacer la date : la nouvelle date doit
+            # ouvrir une nouvelle echeance, pas rouvrir l'ancienne.
+            review.sudo().deadline_id.action_done()
+            if review.decision == "renew":
+                version.contract_date_end = review.new_end_date
+            review._his_after_decision()
+            labels = dict(self._fields["decision"]._description_selection(self.env))
+            ack = self.env["his.hr.acknowledgement"]._his_request(
+                review, labels[review.decision], REPORTS[review.decision], review.employee_id
+            )
+            review.sudo().write({"ack_id": ack.id, "state": "notified"})
+
+    def _his_after_decision(self):
+        """Point d'accroche : le depart (tache 7) se branche ici."""
+
+    def _his_on_acknowledged(self, ack):
+        for review in self.filtered(lambda r: r.ack_id == ack and r.state == "notified"):
+            labels = dict(self._fields["decision"]._description_selection(self.env))
+            title = _("Probation evaluation") if review.kind == "trial_end" else _("Contract review")
+            self.env["hr.resume.line"].sudo().create(
+                {
+                    "employee_id": review.employee_id.id,
+                    "name": "%s: %s" % (title, labels[review.decision]),
+                    "date_start": review.decided_on,
+                    "description": Markup("<p>%s</p>") % html2plaintext(review.hr_evaluation or ""),
+                }
+            )
+            review.sudo().state = "done"
