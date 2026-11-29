@@ -1,0 +1,142 @@
+import base64
+import hashlib
+import secrets
+from datetime import timedelta
+
+from odoo import _, api, fields, models
+from odoo.exceptions import UserError
+
+
+def _normalize(name):
+    return " ".join((name or "").split()).casefold()
+
+
+class HisHrAcknowledgement(models.Model):
+    """Une decharge : qui a accepte quoi, quand, depuis ou, et sur QUEL document
+    (empreinte du PDF montre). La valeur juridique de la decharge electronique
+    restant a confirmer, le scan papier complete l'etape tout autant."""
+
+    _name = "his.hr.acknowledgement"
+    _description = "HR Acknowledgement"
+    _inherit = ["mail.thread"]
+    _order = "id desc"
+
+    name = fields.Char(required=True)
+    employee_id = fields.Many2one("hr.employee", required=True, index=True, ondelete="cascade")
+    res_model = fields.Char(string="Source Model", index=True)
+    res_id = fields.Many2oneReference(string="Source", model_field="res_model", index=True)
+    document = fields.Binary(attachment=True, readonly=True)
+    document_name = fields.Char()
+    document_sha256 = fields.Char(string="Document Fingerprint", readonly=True)
+    token = fields.Char(readonly=True, copy=False, index=True, groups="base.group_system")
+    # Pas de groups= : le modele entier est reserve aux RH (ACL), et le gabarit
+    # de courriel doit pouvoir lire ces deux champs.
+    link_url = fields.Char(compute="_compute_link")
+    recipient_email = fields.Char(compute="_compute_link")
+    expires_on = fields.Date(readonly=True)
+    state = fields.Selection(
+        [
+            ("pending", "Pending"),
+            ("signed", "Signed Online"),
+            ("paper", "Signed on Paper"),
+            ("expired", "Expired"),
+            ("cancelled", "Cancelled"),
+        ],
+        default="pending",
+        required=True,
+        tracking=True,
+    )
+    signed_name = fields.Char(readonly=True)
+    signed_at = fields.Datetime(readonly=True)
+    signed_ip = fields.Char(string="Signed From", readonly=True)
+    paper_scan = fields.Binary(string="Signed Paper Scan", attachment=True)
+    is_done = fields.Boolean(compute="_compute_is_done")
+
+    _token_uniq = models.Constraint("unique(token)", "This link already exists.")
+
+    @api.depends("state")
+    def _compute_is_done(self):
+        for ack in self:
+            ack.is_done = ack.state in ("signed", "paper")
+
+    def _compute_link(self):
+        base = self.env["ir.config_parameter"].sudo().get_param("web.base.url")
+        for ack in self:
+            token = ack.sudo().token
+            ack.link_url = "%s/his/hr/ack/%s" % (base, token) if token else False
+            emp = ack.employee_id.sudo()
+            ack.recipient_email = emp.private_email or emp.work_email
+
+    # --- Demande ----------------------------------------------------------
+
+    def _his_new_token_vals(self):
+        days = int(self.env["ir.config_parameter"].sudo().get_param("his_hr.ack_expiry_days", 30) or 30)
+        return {"token": secrets.token_urlsafe(32), "expires_on": fields.Date.today() + timedelta(days=days)}
+
+    @api.model
+    def _his_request(self, record, name, report_xmlid, employee):
+        report = self.env.ref(report_xmlid)
+        pdf, _fmt = self.env["ir.actions.report"].sudo()._render_qweb_pdf(report, record.ids)
+        ack = self.sudo().create(
+            dict(
+                self._his_new_token_vals(),
+                name=name,
+                employee_id=employee.id,
+                res_model=record._name,
+                res_id=record.id,
+                document=base64.b64encode(pdf),
+                document_name="%s.pdf" % name,
+                document_sha256=hashlib.sha256(pdf).hexdigest(),
+            )
+        )
+        ack._his_send_link()
+        return ack.with_env(self.env)
+
+    def _his_send_link(self):
+        template = self.env.ref("his_hr_dossier.mail_template_ack_request").sudo()
+        for ack in self.sudo():
+            if ack.recipient_email:
+                template.send_mail(ack.id)
+
+    def action_resend(self):
+        for ack in self.filtered(lambda a: a.state in ("pending", "expired")):
+            ack.sudo().write(dict(self._his_new_token_vals(), state="pending"))
+            ack._his_send_link()
+
+    # --- Signature --------------------------------------------------------
+
+    def _his_sign(self, typed_name, ip):
+        """Signature par le lien. False si le lien n'est plus valable ou si le
+        nom tape n'est pas celui du salarie : jamais d'exception vers la page."""
+        self.ensure_one()
+        ack = self.sudo()
+        if ack.state != "pending" or (ack.expires_on and ack.expires_on < fields.Date.today()):
+            return False
+        if not typed_name or _normalize(typed_name) != _normalize(ack.employee_id.name):
+            return False
+        ack.write(
+            {"state": "signed", "signed_name": typed_name.strip(), "signed_at": fields.Datetime.now(), "signed_ip": ip}
+        )
+        ack._his_notify_source()
+        return True
+
+    def action_mark_paper(self):
+        for ack in self:
+            if not ack.paper_scan:
+                raise UserError(_("Attach the scan of the signed paper first."))
+            if ack.state in ("signed", "paper"):
+                continue
+            ack.state = "paper"
+            ack._his_notify_source()
+
+    def _his_notify_source(self):
+        for ack in self:
+            if not ack.res_model or ack.res_model not in self.env:
+                continue
+            source = self.env[ack.res_model].browse(ack.res_id).exists()
+            if source and hasattr(source, "_his_on_acknowledged"):
+                source._his_on_acknowledged(ack)
+
+    @api.model
+    def _cron_expire(self):
+        self.search([("state", "=", "pending"), ("expires_on", "<", fields.Date.today())]).write({"state": "expired"})

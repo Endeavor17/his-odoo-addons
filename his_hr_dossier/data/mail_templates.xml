@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mail_template_ack_request" model="mail.template">
+        <field name="name">HR Files: acknowledgement request</field>
+        <field name="model_id" ref="model_his_hr_acknowledgement"/>
+        <field name="subject">Document to acknowledge: {{ object.name }}</field>
+        <!-- use_default_to vaut True par defaut en 19 et ignore alors email_to. -->
+        <field name="use_default_to" eval="False"/>
+        <field name="email_to">{{ object.recipient_email }}</field>
+        <field name="auto_delete" eval="True"/>
+        <field name="body_html" type="html">
+<div>
+    <p>Hello <t t-out="object.employee_id.name"/>,</p>
+    <p>The HR department sends you a document to read and acknowledge: <strong t-out="object.name"/>.</p>
+    <p><a t-att-href="object.link_url" style="background:#003874;color:#ffffff;padding:10px 16px;text-decoration:none;border-radius:4px;">Open the document</a></p>
+    <p>This personal link is valid until <t t-out="object.expires_on"/>. Do not forward it.</p>
+</div>
+        </field>
+    </record>
+</odoo>
