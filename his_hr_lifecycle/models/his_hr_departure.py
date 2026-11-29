@@ -1,0 +1,254 @@
+from datetime import timedelta
+
+from markupsafe import Markup
+from odoo import _, api, fields, models
+from odoo.exceptions import AccessError, UserError, ValidationError
+
+REASONS = [
+    ("resignation", "Resignation"),
+    ("contract_end", "End of Fixed-Term Contract"),
+    ("trial_failed", "Unsuccessful Probation"),
+    ("other", "Other"),
+]
+ACCESS_LINES = ["Odoo account", "Email", "Badge", "Directory account", "Group chats"]
+# Ce qu'une responsable d'equipe ecrit sur le depart d'un membre de son equipe.
+MANAGER_FIELDS = {"handover_note"}
+
+
+class HisHrDeparture(models.Model):
+    """Le depart (p.4) : tous les motifs convergent ici. Se termine par
+    l'assistant de depart d'Odoo, pour que ses champs et l'archivage du compte
+    restent ceux du coeur."""
+
+    _name = "his.hr.departure"
+    _description = "Departure"
+    _inherit = ["mail.thread", "mail.activity.mixin"]
+    _order = "effective_date desc, id desc"
+
+    name = fields.Char(compute="_compute_name")
+    employee_id = fields.Many2one("hr.employee", required=True, index=True, ondelete="restrict", tracking=True)
+    reason = fields.Selection(REASONS, required=True, tracking=True)
+    departure_reason_id = fields.Many2one("hr.departure.reason", compute="_compute_departure_reason_id", store=True)
+    resignation_received_on = fields.Date(
+        string="Resignation Received On", help="The date stamped on the letter: the legal starting point."
+    )
+    notice_days = fields.Integer(string="Notice (days)")
+    effective_date = fields.Date(required=True, tracking=True)
+    state = fields.Selection(
+        [
+            ("draft", "Draft"),
+            ("in_progress", "In Progress"),
+            ("effective", "Effective"),
+            ("closed", "Closed"),
+            ("cancelled", "Cancelled"),
+        ],
+        default="draft",
+        required=True,
+        tracking=True,
+    )
+    line_ids = fields.One2many("his.hr.departure.line", "departure_id", string="Checklist")
+    clearance_validated_by_id = fields.Many2one("res.users", string="Clearance Validated By", readonly=True)
+    clearance_validated_on = fields.Date(readonly=True)
+    handover_note = fields.Html()
+    exit_reason_id = fields.Many2one("his.hr.exit.reason", string="Main Exit Reason", groups="hr.group_hr_user")
+    exit_input_id = fields.Many2one(
+        "survey.user_input", string="Exit Interview", readonly=True, groups="his_hr_dossier.group_hr_head"
+    )
+    leave_balance_days = fields.Float(string="Leave Balance (days)", groups="hr.group_hr_user")
+    overtime_hours = fields.Float(string="Unrecovered Overtime (hours)", groups="hr.group_hr_user")
+    notice_ack_id = fields.Many2one("his.hr.acknowledgement", string="Notice", readonly=True)
+    certificate_ack_id = fields.Many2one("his.hr.acknowledgement", string="Work Certificate", readonly=True)
+    settlement_ack_id = fields.Many2one("his.hr.acknowledgement", string="Final Settlement Receipt", readonly=True)
+    last_asset_reminder_on = fields.Date(readonly=True)
+    review_id = fields.Many2one("his.hr.contract.review", readonly=True)
+
+    @api.depends("employee_id", "reason")
+    def _compute_name(self):
+        labels = dict(REASONS)
+        for dep in self:
+            dep.name = "%s - %s" % (dep.employee_id.name or "", labels.get(dep.reason, ""))
+
+    @api.depends("reason")
+    def _compute_departure_reason_id(self):
+        for dep in self:
+            dep.departure_reason_id = dep.reason and self.env.ref("his_hr_lifecycle.departure_reason_%s" % dep.reason)
+
+    @api.constrains("reason", "resignation_received_on")
+    def _check_resignation_date(self):
+        for dep in self:
+            if dep.reason == "resignation" and not dep.resignation_received_on:
+                raise ValidationError(_("A resignation needs the date it was received: it starts the notice."))
+
+    def write(self, vals):
+        if not self.env.su and not self.env.user.has_group("hr.group_hr_user") and set(vals) - MANAGER_FIELDS:
+            raise AccessError(_("A team manager only writes the handover note and ticks the checklist."))
+        return super().write(vals)
+
+    # --- Outils -----------------------------------------------------------------
+
+    def _his_manager_user(self):
+        return self.employee_id.sudo().parent_id.user_id.filtered("active") or self.env.company._his_hr_user("head")
+
+    def _his_task(self, user, summary, date=None):
+        self.activity_schedule(
+            "mail.mail_activity_data_todo", summary=summary, user_id=user.id, date_deadline=date or fields.Date.today()
+        )
+
+    def _his_letter(self, name, report):
+        return self.env["his.hr.acknowledgement"]._his_request(self, name, report, self.employee_id)
+
+    # --- Enregistrement -----------------------------------------------------------
+
+    def action_register(self):
+        if not (self.env.su or self.env.user.has_group("his_hr_dossier.group_hr_admin")):
+            raise AccessError(_("Only HR Administration registers a departure."))
+        Line = self.env["his.hr.departure.line"].sudo()
+        company = self.env.company
+        for dep in self.filtered(lambda d: d.state == "draft").sudo():
+            emp = dep.employee_id
+            lots = self.env["stock.lot"].sudo().search([("his_holder_employee_id", "=", emp.id)])
+            Line.create(
+                [{"departure_id": dep.id, "kind": "asset", "name": lot.display_name, "lot_id": lot.id} for lot in lots]
+                + [{"departure_id": dep.id, "kind": "access", "name": name} for name in ACCESS_LINES]
+                + [{"departure_id": dep.id, "kind": "handover", "name": _("Handover of files and ongoing work")}]
+            )
+            if dep.review_id.ack_id:
+                notice = dep.review_id.ack_id
+            elif dep.reason == "resignation":
+                notice = dep._his_letter(
+                    _("Reply to your resignation"), "his_hr_lifecycle.report_departure_resignation_reply"
+                )
+            else:
+                notice = dep._his_letter(_("Notice of end of contract"), "his_hr_lifecycle.report_departure_end_notice")
+            dep.write({"notice_ack_id": notice.id, "state": "in_progress"})
+            dep._his_task(
+                dep._his_manager_user(), _("Organise the handover and check the return of assets"), dep.effective_date
+            )
+            dep._his_task(company._his_hr_user("it"), _("Revoke accesses on the effective date"), dep.effective_date)
+            dep._his_task(company._his_hr_user("payroll"), _("Prepare the final settlement"), dep.effective_date)
+            dep._his_send_exit_interview()
+
+    def _his_send_exit_interview(self):
+        survey = self.env.ref("his_hr_lifecycle.survey_exit_interview").sudo()
+        emp = self.employee_id.sudo()
+        email = emp.private_email or emp.work_email
+        answer = survey._create_answer(email=email or False, check_attempts=False)
+        self.exit_input_id = answer
+        if email:
+            link = answer.get_base_url() + answer.get_start_url()
+            self.env["mail.mail"].sudo().create(
+                {
+                    "subject": _("Your exit interview"),
+                    "email_to": email,
+                    "body_html": Markup("<p>%s</p><p><a href='%s'>%s</a></p>")
+                    % (_("Please tell us why you are leaving. Your answers stay confidential."), link, _("Answer")),
+                    "model": self._name,
+                    "res_id": self.id,
+                }
+            )
+
+    # --- Quitus -------------------------------------------------------------------
+
+    def action_validate_clearance(self):
+        for dep in self:
+            is_manager = self.env.user in dep.employee_id.sudo().parent_id.user_id
+            if not (self.env.su or is_manager or self.env.user.has_group("his_hr_dossier.group_hr_admin")):
+                raise AccessError(_("Only the employee's manager or HR Administration validates the clearance."))
+            assets = dep.sudo().line_ids.filtered(lambda line: line.kind == "asset")
+            if assets.filtered(lambda line: not line.done):
+                raise UserError(_("Every asset must be returned before the clearance."))
+            assets.lot_id.his_holder_employee_id = False
+            dep.sudo().write({"clearance_validated_by_id": self.env.uid, "clearance_validated_on": fields.Date.today()})
+
+    # --- Passage quotidien ------------------------------------------------------------
+
+    @api.model
+    def _cron_departures(self, today=None):
+        today = today or fields.Date.today()
+        for dep in self.sudo().search([("state", "=", "in_progress"), ("effective_date", "<=", today)]):
+            dep._his_make_effective()
+        days = int(self.env["ir.config_parameter"].sudo().get_param("his_hr.asset_reminder_days", 3) or 3)
+        admin = self.env.company._his_hr_user("admin")
+        for dep in self.sudo().search([("state", "in", ("in_progress", "effective")), ("effective_date", "<=", today)]):
+            if not dep.line_ids.filtered(lambda line: line.kind == "asset" and not line.done):
+                continue
+            if dep.last_asset_reminder_on and dep.last_asset_reminder_on + timedelta(days=days) > today:
+                continue
+            dep._his_task(admin, _("Assets not returned by %s", dep.employee_id.name))
+            dep._his_remind_employee()
+            dep.last_asset_reminder_on = today
+
+    def _his_remind_employee(self):
+        emp = self.employee_id.sudo()
+        email = emp.private_email or emp.work_email
+        if email:
+            self.env["mail.mail"].sudo().create(
+                {
+                    "subject": _("Assets to return"),
+                    "email_to": email,
+                    "body_html": Markup("<p>%s</p>")
+                    % _("Some company assets are still to be returned. Please contact HR."),
+                    "model": self._name,
+                    "res_id": self.id,
+                }
+            )
+
+    def _his_make_effective(self):
+        """L'assistant du coeur : il archive le salarie, archive son compte
+        seulement s'il n'est lie a aucun autre salarie actif, et pose les champs
+        de depart natifs."""
+        self.ensure_one()
+        emp = self.employee_id
+        user = emp.user_id
+        wizard = (
+            self.env["hr.departure.wizard"]
+            .sudo()
+            .with_context(employee_termination=True)
+            .create(
+                {
+                    "employee_ids": [(6, 0, emp.ids)],
+                    "departure_reason_id": self.departure_reason_id.id,
+                    "departure_date": self.effective_date,
+                    "remove_related_user": True,
+                }
+            )
+        )
+        wizard.action_register_departure()
+        if user and not user.active:
+            self.line_ids.filtered(lambda line: line.name == "Odoo account").write({"done": True})
+        days = int(self.env["ir.config_parameter"].sudo().get_param("his_hr.cnas_exit_days", 10) or 10)
+        self.env["his.hr.deadline"]._his_sync(self, "cnas_exit", self.effective_date + timedelta(days=days), emp)
+        self.write(
+            {
+                "certificate_ack_id": self._his_letter(
+                    _("Work certificate"), "his_hr_lifecycle.report_departure_work_certificate"
+                ).id,
+                "settlement_ack_id": self._his_letter(
+                    _("Final settlement receipt"), "his_hr_lifecycle.report_departure_settlement_receipt"
+                ).id,
+                "state": "effective",
+            }
+        )
+
+    # --- Cloture ---------------------------------------------------------------------
+
+    def action_close(self):
+        for dep in self.sudo():
+            cnas_exit = (
+                self.env["his.hr.deadline"]
+                .sudo()
+                .search([("res_model", "=", self._name), ("res_id", "=", dep.id), ("kind", "=", "cnas_exit")], limit=1)
+            )
+            missing = []
+            if not dep.clearance_validated_on:
+                missing.append(_("the clearance"))
+            if not (dep.certificate_ack_id.is_done and dep.settlement_ack_id.is_done):
+                missing.append(_("the acknowledged end-of-contract documents"))
+            if not cnas_exit or cnas_exit.state != "done":
+                missing.append(_("the CNAS exit declaration"))
+            if missing:
+                raise UserError(_("Still missing before closing: %s.", ", ".join(missing)))
+            dep.state = "closed"
+
+    def action_cancel(self):
+        self.filtered(lambda d: d.state in ("draft", "in_progress")).write({"state": "cancelled"})

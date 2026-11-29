@@ -23,9 +23,12 @@ enseignants alike ; ne lit ni n'ecrit jamais de donnee Campus+ ou InSite.
         "security/ir.model.access.csv",
         "data/survey_contract_evaluation.xml",
         "data/his_hr_lifecycle_cron.xml",
+        "data/his_hr_departure_data.xml",
         "report/contract_review_reports.xml",
+        "report/departure_reports.xml",
         "views/his_hr_contract_review_views.xml",
         "views/his_hr_cnas_reduction_views.xml",
+        "views/his_hr_departure_views.xml",
     ],
     "installable": True,
 }

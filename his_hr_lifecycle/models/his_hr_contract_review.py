@@ -41,6 +41,7 @@ class HisHrContractReview(models.Model):
     decided_by_id = fields.Many2one("res.users", readonly=True)
     decided_on = fields.Date(readonly=True)
     ack_id = fields.Many2one("his.hr.acknowledgement", string="Acknowledgement", readonly=True)
+    departure_id = fields.Many2one("his.hr.departure", readonly=True)
     state = fields.Selection(
         [
             ("sent", "Sent to Manager"),
@@ -135,7 +136,22 @@ class HisHrContractReview(models.Model):
             review.sudo().write({"ack_id": ack.id, "state": "notified"})
 
     def _his_after_decision(self):
-        """Point d'accroche : le depart (tache 7) se branche ici."""
+        """Une fin de contrat ouvre le depart, en brouillon : la RH
+        administrative l'enregistre (la lettre de fin est deja partie)."""
+        for review in self.filtered(lambda r: r.decision == "end" and not r.departure_id):
+            departure = (
+                self.env["his.hr.departure"]
+                .sudo()
+                .create(
+                    {
+                        "employee_id": review.employee_id.id,
+                        "reason": "trial_failed" if review.kind == "trial_end" else "contract_end",
+                        "effective_date": review.due_date,
+                        "review_id": review.id,
+                    }
+                )
+            )
+            review.sudo().departure_id = departure
 
     def _his_on_acknowledged(self, ack):
         for review in self.filtered(lambda r: r.ack_id == ack and r.state == "notified"):

@@ -26,12 +26,17 @@ class HrEmployee(models.Model):
 
     def _his_sync_contract_deadlines(self):
         """Fin d'essai et fin de CDD, lues sur la version courante. Un salarie
-        archive n'a plus d'echeance ouverte."""
+        archive n'a plus d'echeance de contrat ouverte ; ses autres echeances
+        (declaration de sortie CNAS...) survivent : elles naissent du depart."""
         Deadline = self.env["his.hr.deadline"]
         for emp in self.sudo().with_context(active_test=False):
             if not emp.active:
                 Deadline.sudo().search(
-                    [("employee_id", "=", emp.id), ("state", "in", ("open", "alerted", "reminded", "escalated"))]
+                    [
+                        ("employee_id", "=", emp.id),
+                        ("res_model", "=", "hr.employee"),
+                        ("state", "in", ("open", "alerted", "reminded", "escalated")),
+                    ]
                 ).action_cancel()
                 continue
             version = emp.current_version_id

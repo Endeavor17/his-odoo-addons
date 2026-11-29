@@ -13,6 +13,7 @@
     <template id="report_contract_confirmation_document">
         <t t-call="web.html_container"><t t-foreach="docs" t-as="doc"><t t-call="web.external_layout">
             <div class="page">
+                <t t-set="emp" t-value="doc.employee_id.sudo()"/>
                 <h2>Confirmation of employment</h2>
                 <t t-call="his_hr_lifecycle.contract_review_letter_body"/>
                 <p>Following the evaluation of your probation period, we confirm your employment from <t t-out="doc.due_date"/>.</p>
@@ -24,6 +25,7 @@
     <template id="report_contract_amendment_document">
         <t t-call="web.html_container"><t t-foreach="docs" t-as="doc"><t t-call="web.external_layout">
             <div class="page">
+                <t t-set="emp" t-value="doc.employee_id.sudo()"/>
                 <h2>Contract amendment: renewal</h2>
                 <t t-call="his_hr_lifecycle.contract_review_letter_body"/>
                 <p>Your fixed-term contract is renewed until <t t-out="doc.new_end_date"/>. Other terms are unchanged.</p>
@@ -35,6 +37,7 @@
     <template id="report_contract_end_notice_document">
         <t t-call="web.html_container"><t t-foreach="docs" t-as="doc"><t t-call="web.external_layout">
             <div class="page">
+                <t t-set="emp" t-value="doc.employee_id.sudo()"/>
                 <h2>Notice of end of contract</h2>
                 <t t-call="his_hr_lifecycle.contract_review_letter_body"/>
                 <p>Your contract ends on <t t-out="doc.due_date"/> and will not be renewed.</p>
