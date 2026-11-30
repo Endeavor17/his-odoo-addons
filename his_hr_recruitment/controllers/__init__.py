@@ -1,1 +1,1 @@
-from . import candidate
+from . import api_v1, candidate

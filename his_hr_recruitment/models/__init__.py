@@ -1,4 +1,5 @@
 from . import (
+    his_hr_api_request,
     his_hr_applicant_refuse_wizard,
     his_hr_headcount_plan,
     his_hr_hiring,

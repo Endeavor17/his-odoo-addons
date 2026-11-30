@@ -18,3 +18,4 @@ access_refuse_wizard_interviewer,his.hr.applicant.refuse.wizard interviewer,mode
 access_slot_talent,his.hr.interview.slot talent,model_his_hr_interview_slot,his_hr_dossier.group_hr_talent,1,1,1,1
 access_slot_team_manager,his.hr.interview.slot team manager,model_his_hr_interview_slot,his_hr_dossier.group_hr_team_manager,1,1,1,0
 access_applicant_director,hr.applicant director,hr_recruitment.model_hr_applicant,his_hr_dossier.group_hr_director,1,1,0,0
+access_api_request_talent,his.hr.api.request talent,model_his_hr_api_request,his_hr_dossier.group_hr_talent,1,0,0,0

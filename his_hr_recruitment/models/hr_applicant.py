@@ -697,6 +697,9 @@ class HrApplicant(models.Model):
                 ]
             )
         )
+        self.env["his.hr.api.request"].sudo().search(
+            [("create_date", "<", fields.Datetime.now() - timedelta(days=30))]
+        ).unlink()
         for app in candidates:
             keep = pool_months if app.his_pool_consent else months
             if app.refuse_date.date() + relativedelta(months=keep) > today:
