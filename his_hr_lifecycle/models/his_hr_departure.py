@@ -136,8 +136,19 @@ class HisHrDeparture(models.Model):
             emp = dep.employee_id
             company = dep._his_company()
             lots = self.env["stock.lot"].sudo().search([("his_holder_employee_id", "=", emp.id)])
+            # Les objets sans numero de serie remis a l'arrivee ; les actifs suivis
+            # viennent du detenteur du lot, jamais deux fois.
+            free = (
+                self.env["his.hr.asset.line"]
+                .sudo()
+                .search([("employee_id", "=", emp.id), ("lot_id", "=", False), ("returned_on", "=", False)])
+            )
             Line.create(
                 [{"departure_id": dep.id, "kind": "asset", "name": lot.display_name, "lot_id": lot.id} for lot in lots]
+                + [
+                    {"departure_id": dep.id, "kind": "asset", "name": item.name, "asset_line_id": item.id}
+                    for item in free
+                ]
                 + [
                     {"departure_id": dep.id, "kind": "access", "access": key, "name": label}
                     for key, label in Line._his_access_labels()
@@ -191,6 +202,13 @@ class HisHrDeparture(models.Model):
             assets = dep.sudo().line_ids.filtered(lambda line: line.kind == "asset")
             if assets.filtered(lambda line: not line.done):
                 raise UserError(_("Every asset must be returned before the clearance."))
+            self.env["his.hr.asset.line"].sudo().search(
+                [
+                    ("employee_id", "=", dep.employee_id.id),
+                    ("lot_id", "in", assets.lot_id.ids),
+                    ("returned_on", "=", False),
+                ]
+            ).returned_on = fields.Date.today()
             assets.lot_id.his_holder_employee_id = False
             dep.sudo().write({"clearance_validated_by_id": self.env.uid, "clearance_validated_on": fields.Date.today()})
 

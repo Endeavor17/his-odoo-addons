@@ -8,16 +8,6 @@ from .common import PDF, HisHiringCase
 
 
 class TestHiringSignature(HisHiringCase):
-    def _send(self, hiring):
-        self._complete(hiring)
-        hiring.action_send_contract()
-        return hiring.sudo().contract_ack_id
-
-    def _sign(self, hiring):
-        ack = self._send(hiring)
-        self.assertTrue(ack._his_sign(hiring.name, "10.0.0.9"))
-        return hiring
-
     def _acts(self, hiring, user):
         return hiring.sudo().activity_ids.filtered(lambda a: a.user_id == user)
 

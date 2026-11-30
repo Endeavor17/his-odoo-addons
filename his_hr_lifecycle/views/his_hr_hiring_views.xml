@@ -69,6 +69,9 @@
                         invisible="state not in ('collecting', 'checking')" groups="his_hr_dossier.group_hr_admin"/>
                     <button name="action_send_contract" type="object" string="Send Contract" class="btn-primary"
                         invisible="state != 'checking'" groups="his_hr_dossier.group_hr_admin"/>
+                    <button name="action_hand_over" type="object" string="Hand Over Assets" class="btn-primary"
+                        invisible="state != 'signed' or not employee_id or setup_error"
+                        groups="his_hr_dossier.group_hr_admin,his_hr_dossier.group_hr_it"/>
                     <button name="action_retry_setup" type="object" string="Retry Setup" class="btn-primary"
                         invisible="state != 'signed' or not setup_error" groups="his_hr_dossier.group_hr_admin"/>
                     <button name="action_cancel" type="object" string="Cancel Hiring"
@@ -138,6 +141,19 @@
                                         invisible="state not in ('uploaded', 'accepted')" groups="his_hr_dossier.group_hr_admin"/>
                                 </list>
                             </field>
+                        </page>
+                        <page string="Assets" name="assets" invisible="not employee_id">
+                            <field name="asset_line_ids" context="{'default_employee_id': employee_id}"
+                                readonly="state != 'signed'">
+                                <list editable="bottom">
+                                    <field name="employee_id" column_invisible="1"/>
+                                    <field name="lot_id" options="{'no_create': True}"/>
+                                    <field name="name"/>
+                                    <field name="handed_on"/>
+                                    <field name="returned_on" optional="hide"/>
+                                </list>
+                            </field>
+                            <field name="handover_ack_id" readonly="1" invisible="not handover_ack_id"/>
                         </page>
                     </notebook>
                 </sheet>

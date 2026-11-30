@@ -31,6 +31,35 @@
         <field name="print_report_name">'Contract - %s' % object.name</field>
     </record>
 
+    <template id="report_asset_handover_document">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="doc"><t t-call="web.external_layout">
+            <t t-set="h" t-value="doc.sudo()"/>
+            <div class="page">
+                <h2>Asset handover receipt</h2>
+                <p><strong t-out="h.name"/>, <t t-out="h.job_id.name"/>, registration number <t t-out="h.employee_id.matricule_affiche or ''"/>,
+                    received the items below and will return them when leaving.</p>
+                <table class="table table-sm">
+                    <thead><tr><th>Item</th><th>Serial number</th><th>Handed over on</th></tr></thead>
+                    <tbody>
+                        <tr t-foreach="h.asset_line_ids" t-as="line">
+                            <td t-out="line.name"/>
+                            <td t-out="line.lot_id.name or ''"/>
+                            <td t-out="line.handed_on" t-options="{'widget': 'date'}"/>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </t></t></t>
+    </template>
+
+    <record id="report_asset_handover" model="ir.actions.report">
+        <field name="name">Asset Handover Receipt</field>
+        <field name="model">his.hr.hiring</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">his_hr_lifecycle.report_asset_handover_document</field>
+        <field name="print_report_name">'Assets - %s' % object.name</field>
+    </record>
+
     <!-- Registre du personnel (Adm. 4) : un extrait, des salaries choisis dans la liste. -->
     <template id="report_personnel_register_document">
         <t t-call="web.html_container"><t t-call="web.external_layout">

@@ -48,6 +48,12 @@
         <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_team_manager'))]"/>
     </record>
     <!-- L'IT et le pointage ne voient une embauche qu'une fois signee : leur tache commence la. -->
+    <record id="rule_asset_line_team_manager" model="ir.rule">
+        <field name="name">Asset Handed Over: the manager's team</field>
+        <field name="model_id" ref="model_his_hr_asset_line"/>
+        <field name="domain_force">[('employee_id', 'child_of', user.employee_ids.ids), ('employee_id', 'not in', user.employee_ids.ids)]</field>
+        <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_team_manager'))]"/>
+    </record>
     <record id="rule_hiring_it_attendance" model="ir.rule">
         <field name="name">Hiring: IT and attendance see signed hirings</field>
         <field name="model_id" ref="model_his_hr_hiring"/>

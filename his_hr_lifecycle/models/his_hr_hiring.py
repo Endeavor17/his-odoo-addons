@@ -16,6 +16,8 @@ STATES = [
     ("done", "Done"),
     ("cancelled", "Cancelled"),
 ]
+# Ce que l'IT ecrit sur une embauche : la liste du materiel remis, rien d'autre.
+IT_FIELDS = {"asset_line_ids", "message_main_attachment_id"}
 # Etats ou le lien personnel de depot reste ouvert.
 UPLOAD_STATES = ("collecting", "checking")
 
@@ -78,6 +80,8 @@ class HisHrHiring(models.Model):
     employee_id = fields.Many2one("hr.employee", readonly=True, copy=False)
     setup_error = fields.Text(readonly=True, copy=False)
     medical_notified = fields.Boolean(readonly=True, copy=False)
+    asset_line_ids = fields.One2many("his.hr.asset.line", "hiring_id", string="Assets Handed Over")
+    handover_ack_id = fields.Many2one("his.hr.acknowledgement", string="Asset Receipt", readonly=True, copy=False)
     medical_emails = fields.Char(compute="_compute_medical_emails")
     medical_visit_date = fields.Date(compute="_compute_medical_visit_date")
 
@@ -274,6 +278,8 @@ class HisHrHiring(models.Model):
         self.sudo().filtered(lambda h: h.state == "checking").state = "collecting"
 
     def write(self, vals):
+        if not self.env.su and not self.env.user.has_group("his_hr_dossier.group_hr_admin") and set(vals) - IT_FIELDS:
+            raise AccessError(_("IT only records the assets handed over on a hiring."))
         res = super().write(vals)
         if "image_1920" in vals:
             self._his_check_complete()
@@ -329,6 +335,9 @@ class HisHrHiring(models.Model):
         est acquise quoi qu'il arrive ensuite ; une mise en place qui echoue
         est montree a la RH et se relance, jamais une page en erreur."""
         for hiring in self.sudo():
+            if ack == hiring.handover_ack_id and hiring.state == "signed":
+                hiring.state = "done"
+                continue
             if ack != hiring.contract_ack_id or hiring.state != "contract":
                 continue
             hiring.state = "signed"
@@ -479,3 +488,36 @@ class HisHrHiring(models.Model):
             "res_id": self.employee_id.id,
             "view_mode": "form",
         }
+
+    # --- Premier jour : remise du materiel (p.2 Δ13) ---------------------------
+
+    def action_hand_over(self):
+        if not (
+            self.env.su
+            or self.env.user.has_group("his_hr_dossier.group_hr_admin")
+            or self.env.user.has_group("his_hr_dossier.group_hr_it")
+        ):
+            raise AccessError(_("Only HR Administration or IT hands over assets."))
+        today = fields.Date.today()
+        for hiring in self.sudo():
+            if hiring.state != "signed" or not hiring.employee_id:
+                raise UserError(_("Assets are handed over once the contract is signed and the employee exists."))
+            lines = hiring.asset_line_ids.filtered(lambda line: not line.handed_on)
+            if not lines:
+                raise UserError(_("List the assets handed over first."))
+            for line in lines.filtered("lot_id"):
+                holder = line.lot_id.his_holder_employee_id
+                if holder and holder != hiring.employee_id and holder.active:
+                    raise UserError(
+                        _("%(lot)s is still held by %(holder)s.", lot=line.lot_id.display_name, holder=holder.name)
+                    )
+            lines.lot_id.his_holder_employee_id = hiring.employee_id
+            lines.handed_on = today
+            ack = self.env["his.hr.acknowledgement"]._his_request(
+                hiring,
+                _("Asset Handover - %s", hiring.name),
+                "his_hr_lifecycle.report_asset_handover",
+                hiring.employee_id,
+            )
+            lines.ack_id = ack
+            hiring.handover_ack_id = ack

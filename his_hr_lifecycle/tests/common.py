@@ -52,6 +52,16 @@ class HisHiringCase(HisHrCase):
             hiring.action_start()
         return hiring
 
+    def _send(self, hiring):
+        self._complete(hiring)
+        hiring.action_send_contract()
+        return hiring.sudo().contract_ack_id
+
+    def _sign(self, hiring):
+        ack = self._send(hiring)
+        assert ack._his_sign(hiring.name, "10.0.0.9")
+        return hiring
+
     def _complete(self, hiring):
         """Toutes les pieces deposees et acceptees, la photo posee."""
         hiring.sudo().image_1920 = base64.b64encode(PNG)
