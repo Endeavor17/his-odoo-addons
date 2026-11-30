@@ -1,6 +1,6 @@
 from dateutil.relativedelta import relativedelta
 from odoo import _, api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 
 
 class HisHrDocument(models.Model):
@@ -46,6 +46,9 @@ class HisHrDocument(models.Model):
             self.state = "uploaded"
 
     def action_accept(self):
+        # Le controle de fond est celui de l'Administration RH (p.2 Δ5).
+        if not (self.env.su or self.env.user.has_group("his_hr_dossier.group_hr_admin")):
+            raise AccessError(_("Only HR Administration accepts a document."))
         self.write(
             {
                 "state": "accepted",
@@ -72,9 +75,10 @@ class HisHrDocument(models.Model):
         """Signale, sans jamais supprimer : un humain archive ou detruit."""
         echus = self.search([("retention_until", "<", fields.Date.today()), ("retention_flagged", "=", False)])
         for doc in echus:
+            user = (doc.employee_id.company_id or self.env.company)._his_hr_user("admin")
             doc.activity_schedule(
                 "mail.mail_activity_data_todo",
-                summary=_("Retention period over: archive or destroy"),
-                user_id=(doc.employee_id.company_id or self.env.company)._his_hr_user("admin").id,
+                summary=user._his_lang_env()._("Retention period over: archive or destroy"),
+                user_id=user.id,
             )
         echus.retention_flagged = True

@@ -10,6 +10,7 @@ class ResConfigSettings(models.TransientModel):
     his_hr_payroll_user_id = fields.Many2one(related="company_id.his_hr_payroll_user_id", readonly=False)
     his_hr_training_user_id = fields.Many2one(related="company_id.his_hr_training_user_id", readonly=False)
     his_hr_attendance_user_id = fields.Many2one(related="company_id.his_hr_attendance_user_id", readonly=False)
+    his_hr_director_user_id = fields.Many2one(related="company_id.his_hr_director_user_id", readonly=False)
     his_hr_announcement_channel_id = fields.Many2one(
         related="company_id.his_hr_announcement_channel_id", readonly=False
     )

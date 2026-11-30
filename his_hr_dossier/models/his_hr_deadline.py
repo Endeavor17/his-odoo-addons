@@ -1,7 +1,7 @@
 import logging
 from datetime import timedelta
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 
 _logger = logging.getLogger(__name__)
 
@@ -151,7 +151,9 @@ class HisHrDeadline(models.Model):
         self._his_schedule(self.owner_id or self._his_company()._his_hr_user("admin"), self.name)
 
     def _his_on_reminder(self):
-        self._his_schedule(self.owner_id or self._his_company()._his_hr_user("admin"), _("Reminder: %s", self.name))
+        user = self.owner_id or self._his_company()._his_hr_user("admin")
+        self._his_schedule(user, user._his_lang_env()._("Reminder: %s", self.name))
 
     def _his_on_escalation(self):
-        self._his_schedule(self._his_company()._his_hr_user("head"), _("Escalation: %s", self.name))
+        user = self._his_company()._his_hr_user("head")
+        self._his_schedule(user, user._his_lang_env()._("Escalation: %s", self.name))

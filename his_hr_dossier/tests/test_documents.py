@@ -94,3 +94,10 @@ class TestDocuments(HisHrCase):
     def test_team_manager_cannot_write(self):
         with self.assertRaises(AccessError):
             self.docs[self.t_public].with_user(self.manager_user).write({"state": "accepted"})
+
+    def test_talent_cannot_accept_document(self):
+        doc = self.docs[self.t_all]
+        with self.assertRaises(AccessError):
+            doc.with_user(self.talent_user).action_accept()
+        doc.with_user(self.admin_user).action_accept()
+        self.assertEqual(doc.state, "accepted")

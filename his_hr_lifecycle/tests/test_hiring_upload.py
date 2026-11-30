@@ -86,3 +86,11 @@ class TestHiringUpload(HttpCase, HisHiringCase):
         self.assertTrue(first)
         self._post({"photo": ("me.pdf", PDF, "application/pdf")})
         self.assertEqual(self.hiring.sudo().image_1920, first)
+
+    def test_second_photo_and_accepted_doc_reported(self):
+        doc = self.docs[0]
+        self._post({"doc_%s" % doc.id: ("id.pdf", PDF, "application/pdf"), "photo": ("me.png", PNG)})
+        doc.action_accept()
+        page = self._post({"doc_%s" % doc.id: ("id2.pdf", PDF, "application/pdf"), "photo": ("me2.png", PNG)})
+        self.assertIn("already accepted", page.text)
+        self.assertIn("photo is already on file", page.text)

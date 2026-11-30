@@ -1,4 +1,4 @@
-from odoo import _, models
+from odoo import models
 
 CONTRACT_KINDS = ("trial_end", "contract_end")
 
@@ -29,5 +29,6 @@ class HisHrDeadline(models.Model):
         review = self._his_review() if self.kind in CONTRACT_KINDS else False
         if review:
             # W2-05 Δ4 : la relance de J-15 va a la responsable qui evalue.
-            return self._his_schedule(review.manager_user_id, _("Reminder: evaluate %s", self.employee_id.name))
+            user = review.manager_user_id
+            return self._his_schedule(user, user._his_lang_env()._("Reminder: evaluate %s", self.employee_id.name))
         return super()._his_on_reminder()

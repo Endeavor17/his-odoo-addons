@@ -69,6 +69,7 @@ class TestCatalogue(TransactionCase):
             "role_hr_manager": "group_hr_head",
             "role_hr_training": "group_hr_training",
             "role_attendance_officer": "group_hr_attendance",
+            "role_hr_director": "group_hr_director",
         }
         for role, group in pairs.items():
             self.assertIn(

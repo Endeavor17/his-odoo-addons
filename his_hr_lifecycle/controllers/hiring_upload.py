@@ -74,6 +74,7 @@ class HisHrHiringUpload(http.Controller):
                 continue
             if target is None:
                 if hiring.image_1920:
+                    refused.append((label, "photo_kept"))
                     continue
                 try:
                     # Un PNG tronque passe guess_mimetype mais pas PIL.
@@ -84,6 +85,7 @@ class HisHrHiringUpload(http.Controller):
                     continue
             else:
                 if target.state == "accepted":
+                    refused.append((label, "accepted"))
                     continue
                 target.write({"file": base64.b64encode(data), "file_name": storage.filename, "state": "uploaded"})
             received.append(label)

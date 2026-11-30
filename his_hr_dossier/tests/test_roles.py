@@ -35,3 +35,13 @@ class TestRoles(HisHrCase):
         # la Responsable RH est aussi membre du groupe Formation : le premier cree gagne
         self.assertEqual(company._his_hr_user("training"), self.head_user)
         self.assertEqual(company._his_hr_user("attendance"), self.attendance_user)
+
+    def test_role_holder_fallback_director(self):
+        self.assertEqual(self.env.company._his_hr_user("director"), self.director_user)
+        # la direction ne voit que les exceptions : pas un groupe RH
+        self.assertFalse(self.director_user.has_group("hr.group_hr_user"))
+
+    def test_lang_env_follows_user(self):
+        self.env["res.lang"]._activate_lang("fr_FR")
+        self.it_user.lang = "fr_FR"
+        self.assertEqual(self.it_user._his_lang_env().lang, "fr_FR")

@@ -99,7 +99,9 @@ class HisHrContractReview(models.Model):
             review.activity_schedule(
                 "mail.mail_activity_data_todo",
                 date_deadline=review.due_date - timedelta(days=review.deadline_id.escalation_days or 0),
-                summary=_("Evaluate %s before the end of the contract", review.employee_id.name),
+                summary=review.manager_user_id._his_lang_env()._(
+                    "Evaluate %s before the end of the contract", review.employee_id.name
+                ),
                 note=Markup('<p><a href="%s">%s</a></p>') % (link, _("Open the evaluation form")),
                 user_id=review.manager_user_id.id,
             )
@@ -117,11 +119,12 @@ class HisHrContractReview(models.Model):
             review.sudo().deadline_id.action_done()
             # L'echeance close, la decision a desormais une proprietaire.
             company = review.employee_id.company_id or self.env.company
+            head = company._his_hr_user("head")
             review.sudo().activity_schedule(
                 "mail.mail_activity_data_todo",
                 date_deadline=review.due_date,
-                summary=_("Decide on the contract of %s", review.employee_id.name),
-                user_id=company._his_hr_user("head").id,
+                summary=head._his_lang_env()._("Decide on the contract of %s", review.employee_id.name),
+                user_id=head.id,
             )
 
     # --- Decision -----------------------------------------------------------

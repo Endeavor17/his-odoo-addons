@@ -35,6 +35,14 @@
             <field name="description">Every HR file and decision; receives escalations.</field>
             <field name="group_ids" eval="[Command.set([ref('his_hr_dossier.group_hr_head')])]"/>
         </record>
+        <!-- A poser sur le poste de direction EN PLUS de role_executive_director :
+             ce dernier est noupdate + forcecreate="0", une modification n'atteindrait
+             jamais une base deja installee. -->
+        <record id="role_hr_director" model="his.role">
+            <field name="name">Executive Director (HR)</field>
+            <field name="description">Decides recruitment requests outside the plan and salary exceptions.</field>
+            <field name="group_ids" eval="[Command.set([ref('his_hr_dossier.group_hr_director')])]"/>
+        </record>
         <record id="role_hr_training" model="his.role">
             <field name="name">HR Training</field>
             <field name="description">Induction cohorts, kits and training history.</field>

@@ -231,3 +231,38 @@ class TestHiringSignature(HisHiringCase):
         with self.assertRaises(UserError):
             hiring.with_user(self.admin_user).unlink()
         self.assertEqual(len(emp.sudo().his_document_ids), 2)
+
+    # --- PR 3 : langue des taches, petits correctifs ---------------------------------
+
+    def _french(self, *users):
+        self.env["res.lang"]._activate_lang("fr_FR")
+        self.env["ir.module.module"]._load_module_terms(["his_hr_lifecycle", "his_hr_dossier"], ["fr_FR"])
+        for user in users:
+            user.lang = "fr_FR"
+
+    def test_setup_tasks_in_assignee_language(self):
+        # la signature arrive d'un navigateur anglais ; chaque tache suit la langue de sa destinataire
+        self._french(self.it_user, self.payroll_user, self.attendance_user)
+        hiring = self._sign(self._hiring().with_context(lang="en_US"))
+        name = hiring.name
+        self.assertEqual(self._acts(hiring, self.it_user).summary, "Badge, comptes et équipement pour %s" % name)
+        self.assertEqual(
+            self._acts(hiring, self.payroll_user).summary,
+            "Créer %s dans PC Paie et déclarer l'affiliation CNAS" % name,
+        )
+        self.assertEqual(self._acts(hiring, self.attendance_user).summary, "Fixer l'horaire de travail de %s" % name)
+        # la responsable reste en anglais : son texte aussi
+        self.assertTrue(self._acts(hiring, self.manager_user).summary.startswith("Prepare the welcome of"))
+
+    def test_rehire_takes_hiring_company(self):
+        other = self.env["res.company"].create({"name": "HIS Annexe"})
+        former = self.env["hr.employee"].create(
+            {"name": "Rachid Retour", "private_email": "rachid@perso.test", "company_id": other.id}
+        )
+        person = former.person_id
+        former.action_archive()
+        hiring = self._hiring(start=False, name="Rachid Retour", private_email="rachid@perso.test", phone=False)
+        hiring.sudo().person_id = person
+        hiring.action_start()
+        self._sign(hiring)
+        self.assertEqual(former.company_id, hiring.company_id)

@@ -29,6 +29,8 @@ class HisHrCase(TransactionCase):
         cls.manager_user = user("Mounia Manager", "manager.hr@his.test", "his_hr_dossier.group_hr_team_manager")
         cls.training_user = user("Farah Formation", "training.hr@his.test", "his_hr_dossier.group_hr_training")
         cls.attendance_user = user("Paul Pointage", "attendance.hr@his.test", "his_hr_dossier.group_hr_attendance")
+        cls.talent_user = user("Tarik Talent", "talent.hr@his.test", "his_hr_dossier.group_hr_talent")
+        cls.director_user = user("Driss Directeur", "director.hr@his.test", "his_hr_dossier.group_hr_director")
 
         Employee = cls.env["hr.employee"]
         for u in (

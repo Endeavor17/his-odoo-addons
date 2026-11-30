@@ -168,3 +168,29 @@ class TestHiring(HisHiringCase):
         other = self._hiring(name="Omar Autre", private_email="omar@perso.test", phone=False, manager_id=False)
         self.admin_user.group_ids = [(4, self.env.ref("his_hr_dossier.group_hr_team_manager").id)]
         self.assertIn(other, self.env["his.hr.hiring"].with_user(self.admin_user).search([]))
+
+    # --- PR 3 : petits correctifs de la relecture de la PR 2 -------------------------
+
+    def test_no_reminder_after_link_expired(self):
+        hiring = self._hiring()
+        hiring.sudo().token_expires_on = self.today + timedelta(days=2)
+        self.env["his.hr.hiring"]._cron_hiring_followup(today=self.today + timedelta(days=3))
+        # seul le lien initial est parti
+        self.assertEqual(self._mails(hiring), 1)
+
+    def test_cancel_voids_contract_ack(self):
+        hiring = self._hiring()
+        self._complete(hiring)
+        hiring.action_send_contract()
+        ack = hiring.sudo().contract_ack_id
+        hiring.with_user(self.admin_user).action_cancel()
+        self.assertEqual(ack.state, "cancelled")
+        self.assertFalse(ack._his_sign(hiring.name, "10.0.0.1"))
+
+    def test_mark_done_without_assets(self):
+        hiring = self._hiring()
+        self._complete(hiring)
+        hiring.action_send_contract()
+        hiring.sudo().contract_ack_id._his_sign(hiring.name, "10.0.0.1")
+        hiring.with_user(self.admin_user).action_mark_done()
+        self.assertEqual(hiring.state, "done")

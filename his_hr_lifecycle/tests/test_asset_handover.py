@@ -94,3 +94,12 @@ class TestAssetHandover(HisHiringCase):
         self._lines(hiring, {"name": "Office keys"})
         fields_spec = {f: {} for f in ("name", "state", "start_date")}
         self.assertTrue(hiring.with_user(self.attendance_user).web_read(fields_spec))
+
+    def test_departure_skips_items_never_handed_over(self):
+        hiring = self._sign(self._hiring())
+        self._lines(hiring, {"name": "Office keys"})
+        hiring.with_user(self.admin_user).action_hand_over()
+        self._lines(hiring, {"name": "Parking card (never handed over)"})
+        dep = self._departure(hiring.sudo().employee_id)
+        names = dep.sudo().line_ids.filtered(lambda line: line.kind == "asset").mapped("name")
+        self.assertEqual(names, ["Office keys"])
