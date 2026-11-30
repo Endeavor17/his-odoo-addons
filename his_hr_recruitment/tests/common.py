@@ -24,6 +24,10 @@ class HisRecruitmentCase(HisHiringCase):
         cls.env["his.hr.headcount.plan"].create({"job_id": cls.staff_job.id, "planned": 3})
         cls.env["his.hr.salary.grid"].create({"job_id": cls.staff_job.id, "wage_min": 60000, "wage_max": 90000})
 
+    def setUp(self):
+        super().setUp()
+        self.job_open = self._published_job()
+
     def _request(self, user=None, **kw):
         vals = {
             "job_title": "Purchasing Officer",
@@ -39,3 +43,21 @@ class HisRecruitmentCase(HisHiringCase):
         req.action_submit()
         req.with_user(self.head_user).action_check_plan()
         return req.job_id
+
+    def _published_job(self):
+        job = self._approved_job()
+        job.sudo().write({"his_pool_checked": True, "his_published": True})
+        return job
+
+    def _apply(self, job=None, **kw):
+        vals = {
+            "partner_name": "Nadia Candidate",
+            "email_from": "nadia@cand.test",
+            "partner_phone": "0661 00 00 01",
+            "job_id": (job or self.job_open).id,
+        }
+        vals.update(kw)
+        return self.env["hr.applicant"].sudo().create(vals)
+
+    def _mails_to(self, email):
+        return self.env["mail.mail"].search([("email_to", "ilike", email)])

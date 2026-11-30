@@ -14,3 +14,4 @@ access_plan_director,his.hr.headcount.plan director,model_his_hr_headcount_plan,
 access_grid_talent,his.hr.salary.grid talent,model_his_hr_salary_grid,his_hr_dossier.group_hr_talent,1,0,0,0
 access_grid_head,his.hr.salary.grid head,model_his_hr_salary_grid,his_hr_dossier.group_hr_head,1,1,1,1
 access_grid_director,his.hr.salary.grid director,model_his_hr_salary_grid,his_hr_dossier.group_hr_director,1,0,0,0
+access_refuse_wizard_interviewer,his.hr.applicant.refuse.wizard interviewer,model_his_hr_applicant_refuse_wizard,hr_recruitment.group_hr_recruitment_interviewer,1,1,1,0

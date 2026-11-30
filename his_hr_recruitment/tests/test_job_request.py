@@ -6,9 +6,6 @@ from .common import HisRecruitmentCase
 
 
 class TestJobRequest(HisRecruitmentCase):
-    def _mails_to(self, email):
-        return self.env["mail.mail"].search([("email_to", "ilike", email)])
-
     def test_window_closed_refuses_planned_request(self):
         self.env.company.write({"his_hr_request_window_start": False, "his_hr_request_window_end": False})
         with self.assertRaises(UserError):
@@ -124,6 +121,7 @@ class TestJobRequest(HisRecruitmentCase):
 
     def test_publish_needs_pool_check(self):
         job = self._approved_job()
+        job.sudo().write({"his_pool_checked": False, "his_published": False})
         with self.assertRaises(UserError):
             job.with_user(self.talent_user).action_his_publish()
         job.with_user(self.talent_user).his_pool_checked = True
@@ -154,4 +152,5 @@ class TestJobRequest(HisRecruitmentCase):
         groups = self.env["his.hr.job.request"]._read_group(
             [("state", "=", "approved"), ("year", "=", self.today.year)], ["job_id"], ["headcount:sum"]
         )
-        self.assertEqual(groups, [(self.staff_job, 2)])
+        # + la demande approuvee par setUp (poste publie de recette)
+        self.assertEqual(groups, [(self.staff_job, 3)])

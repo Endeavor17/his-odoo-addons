@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="hr_applicant_view_form_his_staff" model="ir.ui.view">
+        <field name="name">hr.applicant.form.his_staff</field>
+        <field name="model">hr.applicant</field>
+        <field name="inherit_id" ref="hr_recruitment.hr_applicant_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <field name="his_is_staff" invisible="1"/>
+                <button name="action_his_keep" type="object" string="Keep CV" class="btn-primary"
+                    invisible="his_state != 'review'"/>
+                <button name="action_his_open_reject" type="object" string="Reject CV"
+                    invisible="his_state != 'review'"/>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Staff Recruitment" name="his_staff" invisible="not his_is_staff">
+                    <group>
+                        <group>
+                            <field name="his_state"/>
+                            <field name="his_review_since"/>
+                            <field name="his_internal"/>
+                            <field name="his_employee_id" invisible="not his_internal" groups="hr.group_hr_user"/>
+                            <field name="his_seniority_months" invisible="not his_internal"/>
+                            <field name="his_seniority_ok" invisible="not his_internal"/>
+                        </group>
+                        <group>
+                            <field name="his_source"/>
+                            <field name="his_pool_consent"/>
+                            <field name="his_token_expires_on"/>
+                            <field name="his_birthdate" groups="hr.group_hr_user"/>
+                            <field name="his_address" groups="hr.group_hr_user"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="hr_applicant_view_kanban_his_staff" model="ir.ui.view">
+        <field name="name">hr.applicant.kanban.his_staff</field>
+        <field name="model">hr.applicant</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="his_state" default_order="his_internal desc, id desc" group_create="false"
+                group_delete="false" group_edit="false" records_draggable="false" quick_create="false">
+                <field name="his_internal"/>
+                <templates>
+                    <t t-name="card">
+                        <field name="partner_name" class="fw-bold"/>
+                        <field name="job_id" class="text-muted"/>
+                        <div>
+                            <span t-if="record.his_internal.raw_value" class="badge text-bg-info">Internal</span>
+                            <field name="create_date" widget="date" class="ms-1 small"/>
+                        </div>
+                        <footer><field name="activity_ids" widget="kanban_activity"/></footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="hr_applicant_view_list_his_staff" model="ir.ui.view">
+        <field name="name">hr.applicant.list.his_staff</field>
+        <field name="model">hr.applicant</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <list default_order="his_internal desc, id desc">
+                <field name="partner_name"/>
+                <field name="job_id"/>
+                <field name="his_internal"/>
+                <field name="his_state" widget="badge"/>
+                <field name="create_date" widget="date"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="his_hr_applicant_refuse_wizard_view_form" model="ir.ui.view">
+        <field name="name">his.hr.applicant.refuse.wizard.form</field>
+        <field name="model">his.hr.applicant.refuse.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="applicant_id" invisible="1"/>
+                    <field name="reason_id" options="{'no_create': True}"/>
+                </group>
+                <p class="text-muted">The candidate is told by email, and asked whether the CV may stay in the talent pool.</p>
+                <footer>
+                    <button name="action_refuse" type="object" string="Refuse" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_his_staff_applicants" model="ir.actions.act_window">
+        <field name="name">Applications</field>
+        <field name="res_model">hr.applicant</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('his_is_staff', '=', True)]</field>
+        <field name="context">{'create': False}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('hr_applicant_view_kanban_his_staff')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('hr_applicant_view_list_his_staff')})]"/>
+    </record>
+</odoo>

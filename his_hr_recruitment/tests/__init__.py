@@ -1,1 +1,1 @@
-from . import test_job_request
+from . import test_job_request, test_pipeline
