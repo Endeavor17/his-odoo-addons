@@ -16,7 +16,7 @@ class TestCatalogue(TransactionCase):
 
     def test_every_catalogue_role_loads_and_grants_no_sensitive_group(self):
         roles = self._roles_du_catalogue()
-        self.assertEqual(len(roles), 34, "un role du catalogue a disparu (ou a ete ajoute sans test)")
+        self.assertEqual(len(roles), 35, "un role du catalogue a disparu (ou a ete ajoute sans test)")
         interdits = self.env["hr.job"]._his_groupes_sensibles()
         for role in roles:
             self.assertFalse(role.granted_group_ids & interdits, role.name)
