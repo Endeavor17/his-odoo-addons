@@ -1,0 +1,16 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_request_hr,his.hr.job.request hr,model_his_hr_job_request,hr.group_hr_user,1,1,1,0
+access_request_head,his.hr.job.request head,model_his_hr_job_request,his_hr_dossier.group_hr_head,1,1,1,1
+access_request_team_manager,his.hr.job.request team manager,model_his_hr_job_request,his_hr_dossier.group_hr_team_manager,1,1,1,0
+access_request_director,his.hr.job.request director,model_his_hr_job_request,his_hr_dossier.group_hr_director,1,1,0,0
+access_opinion_talent,his.hr.job.request.opinion talent,model_his_hr_job_request_opinion,his_hr_dossier.group_hr_talent,1,1,1,0
+access_opinion_director,his.hr.job.request.opinion director,model_his_hr_job_request_opinion,his_hr_dossier.group_hr_director,1,0,0,0
+access_description_hr,his.hr.job.description hr,model_his_hr_job_description,hr.group_hr_user,1,0,0,0
+access_description_head,his.hr.job.description head,model_his_hr_job_description,his_hr_dossier.group_hr_head,1,1,1,1
+access_description_team_manager,his.hr.job.description team manager,model_his_hr_job_description,his_hr_dossier.group_hr_team_manager,1,0,0,0
+access_plan_talent,his.hr.headcount.plan talent,model_his_hr_headcount_plan,his_hr_dossier.group_hr_talent,1,0,0,0
+access_plan_head,his.hr.headcount.plan head,model_his_hr_headcount_plan,his_hr_dossier.group_hr_head,1,1,1,1
+access_plan_director,his.hr.headcount.plan director,model_his_hr_headcount_plan,his_hr_dossier.group_hr_director,1,0,0,0
+access_grid_talent,his.hr.salary.grid talent,model_his_hr_salary_grid,his_hr_dossier.group_hr_talent,1,0,0,0
+access_grid_head,his.hr.salary.grid head,model_his_hr_salary_grid,his_hr_dossier.group_hr_head,1,1,1,1
+access_grid_director,his.hr.salary.grid director,model_his_hr_salary_grid,his_hr_dossier.group_hr_director,1,0,0,0

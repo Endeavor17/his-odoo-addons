@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Delais du recrutement (spec 6.5) : valeurs du TO-BE, modifiables dans
+         les reglages. Les durees de conservation sont a confirmer par le juriste. -->
+    <data noupdate="1">
+        <record id="param_director_decision_days" model="ir.config_parameter">
+            <field name="key">his_hr.director_decision_days</field>
+            <field name="value">30</field>
+        </record>
+        <record id="param_director_reminder_days" model="ir.config_parameter">
+            <field name="key">his_hr.director_reminder_days</field>
+            <field name="value">7</field>
+        </record>
+        <record id="param_cv_review_days" model="ir.config_parameter">
+            <field name="key">his_hr.cv_review_days</field>
+            <field name="value">2</field>
+        </record>
+        <record id="param_cv_escalation_days" model="ir.config_parameter">
+            <field name="key">his_hr.cv_escalation_days</field>
+            <field name="value">4</field>
+        </record>
+        <record id="param_offer_reminder_days" model="ir.config_parameter">
+            <field name="key">his_hr.offer_reminder_days</field>
+            <field name="value">3</field>
+        </record>
+        <record id="param_internal_seniority_months" model="ir.config_parameter">
+            <field name="key">his_hr.internal_seniority_months</field>
+            <field name="value">12</field>
+        </record>
+        <record id="param_cv_retention_months" model="ir.config_parameter">
+            <field name="key">his_hr.cv_retention_months</field>
+            <field name="value">6</field>
+        </record>
+        <record id="param_cv_retention_pool_months" model="ir.config_parameter">
+            <field name="key">his_hr.cv_retention_pool_months</field>
+            <field name="value">24</field>
+        </record>
+        <record id="param_api_allowed_origins" model="ir.config_parameter">
+            <field name="key">his_hr.api_allowed_origins</field>
+            <field name="value"></field>
+        </record>
+        <record id="param_api_rate_ip" model="ir.config_parameter">
+            <field name="key">his_hr.api_rate_ip</field>
+            <field name="value">20</field>
+        </record>
+        <record id="param_api_rate_email" model="ir.config_parameter">
+            <field name="key">his_hr.api_rate_email</field>
+            <field name="value">3</field>
+        </record>
+        <record id="param_api_rate_window_minutes" model="ir.config_parameter">
+            <field name="key">his_hr.api_rate_window_minutes</field>
+            <field name="value">60</field>
+        </record>
+        <record id="param_api_max_cv_mb" model="ir.config_parameter">
+            <field name="key">his_hr.api_max_cv_mb</field>
+            <field name="value">5</field>
+        </record>
+    </data>
+</odoo>

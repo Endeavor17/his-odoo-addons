@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="hr_job_view_form_his_recruitment" model="ir.ui.view">
+        <field name="name">hr.job.form.his_recruitment</field>
+        <field name="model">hr.job</field>
+        <field name="inherit_id" ref="hr.view_hr_job_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_his_publish" type="object" string="Publish on the Website" class="btn-primary"
+                    invisible="not his_staff or his_published" groups="his_hr_dossier.group_hr_talent"/>
+                <button name="action_his_unpublish" type="object" string="Unpublish"
+                    invisible="not his_published" groups="his_hr_dossier.group_hr_talent"/>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Staff Recruitment" name="his_staff" invisible="not his_staff" groups="hr.group_hr_user">
+                    <group>
+                        <group>
+                            <field name="his_staff" readonly="1"/>
+                            <field name="his_request_id"/>
+                            <field name="his_requester_id"/>
+                            <field name="his_salary_min"/>
+                            <field name="his_salary_max"/>
+                            <field name="his_currency_id" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="his_pool_checked"/>
+                            <field name="his_published"/>
+                            <field name="his_closing_date"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_his_staff_jobs" model="ir.actions.act_window">
+        <field name="name">Staff Jobs</field>
+        <field name="res_model">hr.job</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('his_staff', '=', True)]</field>
+    </record>
+</odoo>

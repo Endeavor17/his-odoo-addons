@@ -15,6 +15,7 @@
                         <div class="row"><label for="his_hr_payroll_user_id" class="col-6"/><field name="his_hr_payroll_user_id" class="col-6"/></div>
                         <div class="row"><label for="his_hr_training_user_id" class="col-6"/><field name="his_hr_training_user_id" class="col-6"/></div>
                         <div class="row"><label for="his_hr_attendance_user_id" class="col-6"/><field name="his_hr_attendance_user_id" class="col-6"/></div>
+                        <div class="row"><label for="his_hr_talent_user_id" class="col-6"/><field name="his_hr_talent_user_id" class="col-6"/></div>
                         <div class="row"><label for="his_hr_director_user_id" class="col-6"/><field name="his_hr_director_user_id" class="col-6"/></div>
                     </setting>
                     <setting id="his_hr_deadline_days" string="Deadline calendar"

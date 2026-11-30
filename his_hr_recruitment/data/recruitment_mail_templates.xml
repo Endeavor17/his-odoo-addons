@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Libelles provisoires : la RH les reecrit, une mise a jour ne les ecrase pas.
+         use_default_to vaut True par defaut en 19 et ignore alors email_to. -->
+    <data noupdate="1">
+        <record id="mail_template_request_decision" model="mail.template">
+            <field name="name">HR Files: decision on a job request</field>
+            <field name="model_id" ref="model_his_hr_job_request"/>
+            <field name="subject">Your job request {{ object.job_title }}: {{ dict(object._fields['state'].selection).get(object.state) }}</field>
+            <field name="use_default_to" eval="False"/>
+            <field name="email_to">{{ object.requester_id.email }}</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+<div>
+    <p>Hello <t t-out="object.requester_id.name"/>,</p>
+    <p>Your job request <b t-out="object.job_title"/> is now: <b t-out="dict(object._fields['state'].selection).get(object.state)"/>.</p>
+    <div t-if="object.decision_note"><p>Decision:</p><t t-out="object.decision_note"/></div>
+</div>
+            </field>
+        </record>
+    </data>
+</odoo>
