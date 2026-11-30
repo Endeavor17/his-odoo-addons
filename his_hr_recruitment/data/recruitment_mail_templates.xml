@@ -116,5 +116,20 @@
 </div>
             </field>
         </record>
+
+        <record id="mail_template_evaluation_reminder" model="mail.template">
+            <field name="name">HR Files: interview evaluation reminder</field>
+            <field name="model_id" ref="hr_recruitment.model_hr_applicant"/>
+            <field name="subject">Reminder: your interview evaluation of {{ object.partner_name }}</field>
+            <field name="use_default_to" eval="False"/>
+            <field name="email_to">{{ object.his_late_evaluator_emails }}</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+<div>
+    <p>Hello,</p>
+    <p>The interview of <b t-out="object.partner_name"/> for <b t-out="object.job_id.name"/> is over: please fill in your evaluation grid and give your opinion in Odoo.</p>
+</div>
+            </field>
+        </record>
     </data>
 </odoo>

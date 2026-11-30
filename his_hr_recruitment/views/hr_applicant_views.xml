@@ -11,6 +11,10 @@
                     invisible="his_state != 'review'"/>
                 <button name="action_his_open_reject" type="object" string="Reject CV"
                     invisible="his_state != 'review'"/>
+                <button name="action_his_approve" type="object" string="Approve" class="btn-primary"
+                    invisible="his_state not in ('interview', 'evaluation')"/>
+                <button name="action_his_disapprove" type="object" string="Refuse"
+                    invisible="his_state not in ('interview', 'evaluation')"/>
             </xpath>
             <xpath expr="//notebook" position="inside">
                 <page string="Staff Recruitment" name="his_staff" invisible="not his_is_staff">
@@ -27,6 +31,10 @@
                             <field name="his_source"/>
                             <field name="his_pool_consent"/>
                             <field name="his_token_expires_on"/>
+                            <field name="his_talent_input_id"/>
+                            <field name="his_talent_verdict"/>
+                            <field name="his_manager_input_id"/>
+                            <field name="his_manager_verdict"/>
                             <field name="his_birthdate" groups="hr.group_hr_user"/>
                             <field name="his_address" groups="hr.group_hr_user"/>
                         </group>

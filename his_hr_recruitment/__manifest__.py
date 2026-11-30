@@ -27,6 +27,7 @@ acceptee devient une embauche par his.hr.hiring._his_create_from_vals.
         "data/his_hr_recruitment_cron.xml",
         "data/job_description_data.xml",
         "data/recruitment_mail_templates.xml",
+        "data/survey_staff_interview.xml",
         "views/res_config_settings_views.xml",
         "views/his_hr_job_request_views.xml",
         "views/his_hr_plan_grid_views.xml",
