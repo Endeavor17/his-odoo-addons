@@ -195,8 +195,12 @@ class HisHrJobRequest(models.Model):
                         "description": req.description,
                         "no_of_recruitment": req.headcount,
                         "company_id": req.company_id.id,
+                        # Sinon le recruteur serait qui approuve (directeur, OdooBot) : recette 2026-11-30.
+                        "user_id": req.company_id._his_hr_user("talent").id,
                     }
                 )
+            if not job.user_id.active:
+                job.user_id = req.company_id._his_hr_user("talent")
             job.write(
                 {
                     "his_staff": True,

@@ -11,6 +11,7 @@
                 .his-ack .btn-his-alt { background: #fff; color: var(--his-navy); border: 1px solid var(--his-navy); padding: .75rem 1.25rem; width: 100%; }
                 .his-ack .his-row { border-bottom: 1px solid #dee2e6; padding: .6rem 0; }
                 .his-ack .his-ok { color: var(--his-teal); font-weight: 600; }
+                .his-ack .form-check { padding-left: 1.75rem; }
             </style>
             <main class="his-ack">
                 <t t-if="mode == 'invalid'">

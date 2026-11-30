@@ -184,3 +184,25 @@ class TestOfferPage(HttpCase, HisRecruitmentCase):
         self.url_open(url + "/pool", data={"csrf_token": csrf, "answer": "yes"})
         self.assertTrue(app.his_pool_consent)
         self.assertIn("Nothing more to do", self.url_open(url).text)
+
+
+class TestFormsByRole(HisRecruitmentCase):
+    """Recette 2026-11-30 : un champ a groupes cite dans un invisible= fait
+    planter le formulaire entier pour qui n'a pas le groupe."""
+
+    def test_applicant_form_opens_for_each_role(self):
+        from odoo.tests import Form
+
+        app = self._terms(self._evaluated(), salary=150000)
+        app.with_user(self.talent_user).action_his_submit_salary()
+        for user in (self.manager_user, self.talent_user, self.head_user, self.director_user):
+            Form(app.with_user(user))
+
+    def test_request_form_opens_for_each_role(self):
+        from odoo.tests import Form
+
+        req = self._request(reason="outside", job_id=False, job_title="Archivist")
+        req.action_submit()
+        req.with_user(self.head_user).action_check_plan()
+        for user in (self.manager_user, self.talent_user, self.head_user, self.director_user):
+            Form(req.with_user(user))

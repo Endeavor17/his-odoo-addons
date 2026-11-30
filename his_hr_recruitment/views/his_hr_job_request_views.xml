@@ -27,7 +27,7 @@
                         </group>
                         <group>
                             <field name="requester_id"/>
-                            <field name="year"/>
+                            <field name="year" options="{'format': false}"/>
                             <field name="in_plan" invisible="state not in ('submitted', 'director')"
                                 groups="hr.group_hr_user"/>
                             <field name="director_due" invisible="not director_due"/>
@@ -92,7 +92,7 @@
                 <field name="requester_id"/>
                 <field name="reason"/>
                 <field name="headcount" sum="Total"/>
-                <field name="year"/>
+                <field name="year" options="{'format': false}"/>
                 <field name="director_due" optional="show"/>
                 <field name="state" widget="badge"/>
             </list>

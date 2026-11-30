@@ -5,7 +5,7 @@
         <field name="model">his.hr.headcount.plan</field>
         <field name="arch" type="xml">
             <list editable="bottom">
-                <field name="year"/>
+                <field name="year" options="{'format': false}"/>
                 <field name="job_id"/>
                 <field name="planned" sum="Total"/>
             </list>

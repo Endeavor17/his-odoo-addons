@@ -12,6 +12,14 @@
     <record id="his_hr_dossier.group_hr_head" model="res.groups">
         <field name="implied_ids" eval="[(4, ref('hr_recruitment.group_hr_recruitment_manager'))]"/>
     </record>
+    <!-- Le formulaire natif des candidatures charge des sous-vues reservees aux
+         interviewers (competences) : sans ce groupe, le directeur ne peut pas
+         ouvrir l'exception qu'on lui soumet. La regle d'interviewer du coeur ne
+         lui montre que les candidatures qu'il interviewe, soit aucune : avec la
+         regle ci-dessous, il ne voit toujours que ses exceptions. -->
+    <record id="his_hr_dossier.group_hr_director" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('hr_recruitment.group_hr_recruitment_interviewer'))]"/>
+    </record>
 
     <!-- Demandes de poste : la RH voit tout, la responsable ses propres
          demandes, le directeur les seules demandes qu'on lui a soumises. -->

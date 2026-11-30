@@ -27,6 +27,15 @@ class TestJobRequest(HisRecruitmentCase):
         self.assertIn(self.manager_user, job.interviewer_ids)
         self.assertEqual(job.no_of_recruitment, before + 1)
 
+    def test_new_job_recruiter_is_talent_holder(self):
+        # recette : le poste cree en sudo avait OdooBot pour recruteur
+        req = self._request(job_id=False, job_title="Archivist")
+        req.action_submit()
+        req.with_user(self.head_user).action_check_plan()
+        req.with_user(self.director_user).write({"decision": "recruit", "decision_note": "<p>Go</p>"})
+        req.with_user(self.director_user).action_decide()
+        self.assertEqual(req.job_id.user_id, self.talent_user)
+
     def test_new_job_title_creates_job_and_goes_to_director(self):
         req = self._request(job_id=False, job_title="Archivist")
         req.action_submit()
