@@ -77,6 +77,9 @@ class HisHrHiring(models.Model):
     contract_ack_id = fields.Many2one("his.hr.acknowledgement", string="Contract", readonly=True, copy=False)
     employee_id = fields.Many2one("hr.employee", readonly=True, copy=False)
     setup_error = fields.Text(readonly=True, copy=False)
+    medical_notified = fields.Boolean(readonly=True, copy=False)
+    medical_emails = fields.Char(compute="_compute_medical_emails")
+    medical_visit_date = fields.Date(compute="_compute_medical_visit_date")
 
     _token_uniq = models.Constraint("unique(token)", "This link already exists.")
 
@@ -92,6 +95,18 @@ class HisHrHiring(models.Model):
         for hiring in self:
             token = hiring.sudo().token
             hiring.upload_url = "%s/his/hr/hiring/%s" % (base, token) if token else False
+
+    def _compute_medical_emails(self):
+        for hiring in self:
+            h = hiring.sudo()
+            users = h._his_manager_user() | h.company_id._his_hr_user("attendance")
+            hiring.medical_emails = ",".join(filter(None, [h.private_email, *users.mapped("email")]))
+
+    @api.depends("start_date")
+    def _compute_medical_visit_date(self):
+        days = self._his_param("medical_visit_days", 30)
+        for hiring in self:
+            hiring.medical_visit_date = hiring.start_date and hiring.start_date + timedelta(days=days)
 
     @api.constrains("contract_type_id", "contract_end_date", "start_date", "trial_end_date")
     def _check_dates(self):
@@ -121,6 +136,10 @@ class HisHrHiring(models.Model):
         hiring.activity_schedule(
             "mail.mail_activity_data_todo", date_deadline=date_deadline, summary=summary, user_id=user.id
         )
+
+    def _his_manager_user(self):
+        self.ensure_one()
+        return self.manager_id.sudo().user_id.filtered("active") or self.company_id._his_hr_user("head")
 
     def _his_missing_document_types(self):
         self.ensure_one()
@@ -283,3 +302,180 @@ class HisHrHiring(models.Model):
                         hiring.escalated = True
             except Exception:  # pylint: disable=broad-exception-caught
                 _logger.exception("Hiring %s: follow-up failed", hiring.id)
+
+    # --- Contrat et signature (p.2 Δ6) -----------------------------------------
+
+    def action_send_contract(self):
+        self._his_check_admin()
+        Ack = self.env["his.hr.acknowledgement"]
+        for hiring in self:
+            if hiring.state != "checking":
+                raise UserError(_("The contract is sent once the file is complete."))
+            if hiring._his_missing_document_types() or hiring.sudo().document_ids.filtered(
+                lambda d: d.state != "accepted"
+            ):
+                raise UserError(_("Accept every document of %s before sending the contract.", hiring.name))
+            ack = Ack._his_request(
+                hiring,
+                _("Employment Contract - %s", hiring.name),
+                "his_hr_lifecycle.report_employment_contract",
+                signer_name=hiring.name,
+                signer_email=hiring.private_email,
+            )
+            hiring.sudo().write({"contract_ack_id": ack.id, "state": "contract", "token": False})
+
+    def _his_on_acknowledged(self, ack):
+        """Contrat signe (lien ou scan) : le declencheur unique. La signature
+        est acquise quoi qu'il arrive ensuite ; une mise en place qui echoue
+        est montree a la RH et se relance, jamais une page en erreur."""
+        for hiring in self.sudo():
+            if ack != hiring.contract_ack_id or hiring.state != "contract":
+                continue
+            hiring.state = "signed"
+            try:
+                with self.env.cr.savepoint():
+                    hiring._his_setup()
+            except Exception as error:  # pylint: disable=broad-exception-caught
+                _logger.exception("Hiring %s: setup after signature failed", hiring.id)
+                hiring.setup_error = str(error)
+                hiring._his_task(
+                    hiring.company_id._his_hr_user("admin"),
+                    _("Setup after signature failed for %s: fix and retry", hiring.name),
+                )
+
+    def action_retry_setup(self):
+        self._his_check_admin()
+        for hiring in self.sudo().filtered(lambda h: h.state == "signed" and h.setup_error):
+            hiring.setup_error = False
+            hiring._his_setup()
+
+    def _his_version_vals(self):
+        self.ensure_one()
+        vals = {
+            "contract_type_id": self.contract_type_id.id,
+            "contract_date_start": self.start_date,
+            "contract_date_end": self.contract_end_date,
+            "trial_date_end": self.trial_end_date,
+            "wage": self.wage,
+            "job_id": self.job_id.id,
+            "department_id": self.department_id.id,
+        }
+        if self.resource_calendar_id:
+            vals["resource_calendar_id"] = self.resource_calendar_id.id
+        return vals
+
+    def _his_create_employee(self):
+        """Le salarie, sur la fiche personne EXISTANTE. Un ancien salarie est
+        reintegre : meme fiche employe, nouvelle version de contrat (le modele
+        d'Odoo 19), jamais un second employe."""
+        self.ensure_one()
+        Employee = self.env["hr.employee"].sudo()
+        person = self.person_id
+        common = {"private_email": self.private_email, "parent_id": self.manager_id.id}
+        if self.image_1920:
+            common["image_1920"] = self.image_1920
+        former = Employee.with_context(active_test=False).search(
+            [("person_id", "=", person.id), ("active", "=", False)], order="id desc", limit=1
+        )
+        if former:
+            former.action_unarchive()
+            former.write(common)
+            # Datee d'aujourd'hui, comme la version d'un premier contrat : elle
+            # devient la version courante tout de suite, et l'echeancier (lu sur
+            # la version courante) voit deja la fin d'essai et la fin de CDD.
+            # Les dates du contrat, elles, restent celles de l'embauche.
+            version = former.create_version(dict(self._his_version_vals(), date_version=fields.Date.today()))
+            # create_version rend la version existante sans l'ecrire si la date est deja prise
+            version.write(self._his_version_vals())
+            return former
+        return Employee.create(
+            dict(
+                self._his_version_vals(),
+                **common,
+                name=self.name,
+                person_id=person.id,
+                work_contact_id=person.partner_id.id,
+                company_id=self.company_id.id,
+            )
+        )
+
+    def _his_move_documents(self, employee):
+        """Le classement numerique (Adm. 5) : les pieces passent au salarie. Un
+        salarie reintegre qui a deja une piece du meme type la voit remplacee
+        par la nouvelle, verifiee a l'embauche."""
+        existing = {d.type_id: d for d in employee.sudo().his_document_ids}
+        for doc in self.document_ids.filtered(lambda d: not d.employee_id):
+            old = existing.get(doc.type_id)
+            if old:
+                old.write(
+                    {
+                        "file": doc.file,
+                        "file_name": doc.file_name,
+                        "state": doc.state,
+                        "checked_by_id": doc.checked_by_id.id,
+                        "checked_on": doc.checked_on,
+                        "reject_reason": False,
+                    }
+                )
+                doc.unlink()
+            else:
+                doc.employee_id = employee
+
+    def _his_setup(self):
+        """Tout ce que declenche la signature (spec 6.3 etape 4). Chaque pas
+        est idempotent : une relance ne cree rien deux fois."""
+        self.ensure_one()
+        hiring = self.sudo()
+        person = hiring.person_id
+        if person.type_personne == "candidat":
+            person.type_personne = "employe"
+        person._his_attribuer_matricule(sequence_date=hiring.start_date)
+        employee = hiring.employee_id or hiring._his_create_employee()
+        hiring.employee_id = employee
+        hiring._his_move_documents(employee)
+        hiring.contract_ack_id.employee_id = employee
+
+        self.env["his.hr.deadline"]._his_sync(hiring, "medical_visit", hiring.medical_visit_date, employee)
+        if not hiring.medical_notified:
+            hiring._his_send("his_hr_lifecycle.mail_template_hiring_medical")
+            hiring.medical_notified = True
+
+        company = hiring.company_id
+        start = hiring.start_date
+        hiring._his_task(company._his_hr_user("it"), _("Badge, accounts and equipment for %s", hiring.name), start)
+        hiring._his_task(
+            hiring._his_manager_user(),
+            _("Prepare the welcome of %s: 30-60-90 day plan and a buddy", hiring.name),
+            start,
+        )
+        hiring._his_task(company._his_hr_user("attendance"), _("Set the working schedule of %s", hiring.name), start)
+        hiring._his_task(
+            company._his_hr_user("payroll"),
+            _("Create %s in PC Paie and declare the CNAS affiliation", hiring.name),
+            start,
+        )
+        if hiring.cnas_eligible:
+            self.env["his.hr.cnas.reduction"]._his_open_for(employee, start)
+        hiring._his_enrol_next_cohort()
+
+    def _his_enrol_next_cohort(self):
+        """Inscription a la prochaine session d'integration : voir la tache 5."""
+        return self.env["event.registration"]
+
+    def action_open_contract(self):
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "res_model": "his.hr.acknowledgement",
+            "res_id": self.contract_ack_id.id,
+            "view_mode": "form",
+        }
+
+    def action_open_employee(self):
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "res_model": "hr.employee",
+            "res_id": self.employee_id.id,
+            "view_mode": "form",
+        }
