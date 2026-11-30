@@ -1,10 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <!-- Libelles provisoires : la RH et le juridique fournissent le texte.
-         Les donnees viennent de la fiche d'embauche, jamais ressaisies. -->
+         Les donnees viennent de la fiche d'embauche, jamais ressaisies.
+         JAMAIS de sudo dans ces gabarits : /report/<format>/<rapport>/<ids> ne
+         verifie ni les groupes du rapport ni les droits sur les fiches ; ce sont
+         les droits de lecture (salaire, dates de contrat) qui protegent. La
+         decharge rend le PDF en sudo de son cote. -->
     <template id="report_employment_contract_document">
         <t t-call="web.html_container"><t t-foreach="docs" t-as="doc"><t t-call="web.external_layout">
-            <t t-set="h" t-value="doc.sudo()"/>
+            <t t-set="h" t-value="doc"/>
             <div class="page">
                 <h2>Employment contract</h2>
                 <p>Between <strong t-out="h.company_id.name"/>, the employer, and <strong t-out="h.name"/>, the employee.</p>
@@ -33,7 +37,7 @@
 
     <template id="report_asset_handover_document">
         <t t-call="web.html_container"><t t-foreach="docs" t-as="doc"><t t-call="web.external_layout">
-            <t t-set="h" t-value="doc.sudo()"/>
+            <t t-set="h" t-value="doc"/>
             <div class="page">
                 <h2>Asset handover receipt</h2>
                 <p><strong t-out="h.name"/>, <t t-out="h.job_id.name"/>, registration number <t t-out="h.employee_id.matricule_affiche or ''"/>,
@@ -71,7 +75,7 @@
                         <th>Contract type</th><th>Start</th><th>End</th>
                     </tr></thead>
                     <tbody>
-                        <tr t-foreach="docs.sudo().sorted('matricule_institutionnel')" t-as="emp">
+                        <tr t-foreach="docs.sorted('matricule_institutionnel')" t-as="emp">
                             <t t-set="v" t-value="emp.current_version_id"/>
                             <td t-out="emp.matricule_affiche or ''"/>
                             <td t-out="emp.name"/>

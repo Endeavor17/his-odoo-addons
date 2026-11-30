@@ -2,7 +2,7 @@ import base64
 from datetime import timedelta
 from unittest.mock import patch
 
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 
 from .common import PDF, HisHiringCase
 
@@ -177,6 +177,57 @@ class TestHiringSignature(HisHiringCase):
         self._sign(self._hiring())
         report = self.env.ref("his_hr_lifecycle.report_personnel_register")
         # en test, le moteur rend le HTML au lieu du PDF
-        content, _fmt = self.env["ir.actions.report"]._render_qweb_pdf(report, self.employee.ids)
+        content, _fmt = (
+            self.env["ir.actions.report"].with_user(self.admin_user)._render_qweb_pdf(report, self.employee.ids)
+        )
         self.assertIn(b"Personnel register", content)
         self.assertIn(self.employee.name.encode(), content)
+
+    # --- Relecture finale ---------------------------------------------------------
+
+    def _user(self, login, *groups):
+        return (
+            self.env["res.users"]
+            .with_context(no_reset_password=True)
+            .create({"name": login, "login": login, "group_ids": [(6, 0, [self.env.ref(g).id for g in groups])]})
+        )
+
+    def test_contract_report_hides_wage_from_talent(self):
+        # /report/... ne verifie ni les groupes ni les droits : le gabarit ne doit pas lire en sudo
+        hiring = self._hiring()
+        talent = self._user("talent.report@his.test", "his_hr_dossier.group_hr_talent")
+        Report = self.env["ir.actions.report"].with_user(talent)
+        with self.assertRaises(AccessError):
+            Report._render_qweb_html("his_hr_lifecycle.report_employment_contract", hiring.ids)
+
+    def test_register_refused_to_plain_user(self):
+        plain = self._user("plain.report@his.test", "base.group_user")
+        Report = self.env["ir.actions.report"].with_user(plain)
+        with self.assertRaises(AccessError):
+            Report._render_qweb_html("his_hr_lifecycle.report_personnel_register", self.employee.ids)
+
+    def test_contract_pdf_hidden_from_talent(self):
+        hiring = self._hiring()
+        ack = self._send(hiring)
+        talent = self._user("talent.ack2@his.test", "his_hr_dossier.group_hr_talent")
+        with self.assertRaises(AccessError):
+            ack.with_user(talent).read(["document"])
+        self.assertTrue(ack.with_user(self.payroll_user).read(["document"]))
+
+    def test_active_employee_at_signature_becomes_setup_error(self):
+        hiring = self._hiring()
+        ack = self._send(hiring)
+        # un salarie cree par un autre chemin entre le depart et la signature
+        self.env["hr.employee"].create({"name": "Yasmine Recrue", "person_id": hiring.sudo().person_id.id})
+        self.assertTrue(ack._his_sign(hiring.name, "10.0.0.9"))
+        self.assertTrue(hiring.setup_error)
+        self.assertEqual(
+            self.env["hr.employee"].sudo().search_count([("person_id", "=", hiring.sudo().person_id.id)]), 1
+        )
+
+    def test_signed_hiring_cannot_be_deleted(self):
+        hiring = self._sign(self._hiring())
+        emp = hiring.sudo().employee_id
+        with self.assertRaises(UserError):
+            hiring.with_user(self.admin_user).unlink()
+        self.assertEqual(len(emp.sudo().his_document_ids), 2)

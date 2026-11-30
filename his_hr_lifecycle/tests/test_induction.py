@@ -81,6 +81,16 @@ class TestInduction(HisHiringCase):
         self.assertFalse(self.env["product.category"].search_count([("parent_id", "=", services.id)]))
         self.env["product.template"].create({"name": "Service test", "type": "service", "categ_id": services.id})
 
+    def test_objection_is_not_undone(self):
+        hiring = self._hiring()
+        cohort = self._cohort(hiring.start_date + timedelta(days=5))
+        self._sign(hiring)
+        self._regs(hiring).action_cancel()
+        self.env["his.hr.hiring"]._cron_induction(today=self.today)
+        self.assertFalse(self._regs(hiring))
+        self.assertTrue(hiring.sudo().activity_ids.filtered(lambda a: a.user_id == self.training_user))
+        self.assertEqual(cohort.seats_taken, 0)
+
     def test_full_cohort_skipped(self):
         hiring = self._hiring()
         full = self._cohort(hiring.start_date + timedelta(days=5), seats=1)

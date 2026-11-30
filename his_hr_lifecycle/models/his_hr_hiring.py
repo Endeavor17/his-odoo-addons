@@ -150,9 +150,34 @@ class HisHrHiring(models.Model):
         self.ensure_one()
         return self.manager_id.sudo().user_id.filtered("active") or self.company_id._his_hr_user("head")
 
-    def _his_close_task(self, summary):
+    # Resumes des taches qu'on ferme ou dedoublonne : rendus dans la langue de
+    # la personne assignee, a la creation comme a la fermeture. Rendus dans la
+    # langue de l'appelant, ils ne se retrouvaient plus d'une etape a l'autre
+    # (depot en anglais depuis le navigateur, fermeture depuis l'interface RH).
+    def _his_summary_check(self):
+        return _("Check the file of %s", self.name)
+
+    def _his_summary_missing(self):
+        return _("Documents still missing from %s", self.name)
+
+    def _his_summary_no_cohort(self):
+        return _("No induction cohort with free seats after %s", fields.Date.to_string(self.start_date))
+
+    def _his_summary_cancelled_cohort(self):
+        return _("Induction registration of %s was cancelled: enrol by hand", self.name)
+
+    def _his_summary_for(self, user, method):
+        return getattr(self.with_context(lang=user.lang or self.env.lang), method)()
+
+    def _his_task_for(self, user, method, date_deadline=None):
+        self._his_task(user, self._his_summary_for(user, method), date_deadline)
+
+    def _his_close_task(self, method):
         """L'etape est finie : sa tache se ferme (marquee faite, pas supprimee)."""
-        self.sudo().activity_ids.filtered(lambda a: a.summary == summary).action_feedback()
+        for hiring in self.sudo():
+            hiring.activity_ids.filtered(
+                lambda a, h=hiring: a.summary == h._his_summary_for(a.user_id, method)
+            ).action_feedback()
 
     def _his_missing_document_types(self):
         self.ensure_one()
@@ -235,6 +260,15 @@ class HisHrHiring(models.Model):
             busy = self.env["hr.employee"].sudo().search([("person_id", "=", person.id)], limit=1)
             if busy:
                 raise UserError(_("%s is already an active employee: no second hiring.", busy.name))
+            under_way = self.sudo().search_count(
+                [
+                    ("person_id", "=", person.id),
+                    ("id", "!=", hiring.id),
+                    ("state", "in", ("collecting", "checking", "contract", "signed")),
+                ]
+            )
+            if under_way:
+                raise UserError(_("%s already has a hiring under way.", hiring.name))
             Doc = self.env["his.hr.document"].sudo()
             for doc_type in hiring._his_missing_document_types() - hiring.sudo().document_ids.type_id:
                 Doc.create({"hiring_id": hiring.id, "type_id": doc_type.id})
@@ -262,6 +296,13 @@ class HisHrHiring(models.Model):
             hiring.sudo().write(hiring._his_new_token_vals())
             hiring._his_send("his_hr_lifecycle.mail_template_hiring_upload")
 
+    @api.ondelete(at_uninstall=False)
+    def _unlink_only_draft_or_cancelled(self):
+        # Les pieces passees au salarie gardent leur lien vers l'embauche
+        # (cascade) : supprimer une embauche signee viderait son dossier.
+        if self.filtered(lambda h: h.state not in ("draft", "cancelled")):
+            raise UserError(_("Only a draft or cancelled hiring can be deleted."))
+
     def action_cancel(self):
         self._his_check_admin()
         self.filtered(lambda h: h.state not in ("signed", "done")).sudo().write({"state": "cancelled", "token": False})
@@ -280,8 +321,8 @@ class HisHrHiring(models.Model):
         for hiring in self.sudo().filtered(lambda h: h.state == "collecting"):
             if hiring._his_is_complete():
                 hiring.state = "checking"
-                hiring._his_close_task(_("Documents still missing from %s", hiring.name))
-                hiring._his_task(hiring.company_id._his_hr_user("admin"), _("Check the file of %s", hiring.name))
+                hiring._his_close_task("_his_summary_missing")
+                hiring._his_task_for(hiring.company_id._his_hr_user("admin"), "_his_summary_check")
 
     def _his_reopen(self):
         """Une piece refusee : la recrue doit en renvoyer une, le lien reste ouvert."""
@@ -311,10 +352,7 @@ class HisHrHiring(models.Model):
                         hiring._his_send("his_hr_lifecycle.mail_template_hiring_reminder")
                         hiring.last_reminder_on = today
                     if not hiring.escalated and hiring.link_sent_on + timedelta(days=escalate_after) <= today:
-                        hiring._his_task(
-                            hiring.company_id._his_hr_user("admin"),
-                            _("Documents still missing from %s", hiring.name),
-                        )
+                        hiring._his_task_for(hiring.company_id._his_hr_user("admin"), "_his_summary_missing")
                         hiring.escalated = True
             except Exception:  # pylint: disable=broad-exception-caught
                 _logger.exception("Hiring %s: follow-up failed", hiring.id)
@@ -339,7 +377,7 @@ class HisHrHiring(models.Model):
                 signer_email=hiring.private_email,
             )
             hiring.sudo().write({"contract_ack_id": ack.id, "state": "contract", "token": False})
-            hiring._his_close_task(_("Check the file of %s", hiring.name))
+            hiring._his_close_task("_his_summary_check")
 
     def _his_on_acknowledged(self, ack):
         """Contrat signe (lien ou scan) : le declencheur unique. La signature
@@ -391,6 +429,11 @@ class HisHrHiring(models.Model):
         self.ensure_one()
         Employee = self.env["hr.employee"].sudo()
         person = self.person_id
+        # Un salarie cree par un autre chemin depuis le depart : jamais deux
+        # employes actifs pour une personne (devient une erreur de mise en place).
+        active = Employee.search([("person_id", "=", person.id)], limit=1)
+        if active:
+            raise UserError(_("%s is already an active employee: the hiring cannot create a second one.", active.name))
         common = {"private_email": self.private_email, "parent_id": self.manager_id.id}
         if self.image_1920:
             common["image_1920"] = self.image_1920
@@ -497,6 +540,11 @@ class HisHrHiring(models.Model):
         for hiring in self.sudo().filtered("employee_id"):
             if hiring._his_registration():
                 continue
+            # Une inscription annulee est une objection de la Responsable RH (p.3 Δ5) :
+            # pas de reinscription automatique, la Formation choisit a la main.
+            if Reg.search_count([("his_hiring_id", "=", hiring.id), ("state", "=", "cancel")]):
+                hiring._his_task_for(hiring.company_id._his_hr_user("training"), "_his_summary_cancelled_cohort")
+                continue
             events = (
                 self.env["event.event"]
                 .sudo()
@@ -510,10 +558,7 @@ class HisHrHiring(models.Model):
             )
             event = next((e for e in events if not e.seats_limited or e.seats_available > 0), None)
             if not event:
-                hiring._his_task(
-                    hiring.company_id._his_hr_user("training"),
-                    _("No induction cohort with free seats after %s", fields.Date.to_string(hiring.start_date)),
-                )
+                hiring._his_task_for(hiring.company_id._his_hr_user("training"), "_his_summary_no_cohort")
                 continue
             emp = hiring.employee_id
             # import_file : le mail « apres inscription » part par le cron d'Event

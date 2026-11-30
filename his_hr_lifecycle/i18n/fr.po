@@ -37,8 +37,20 @@ msgstr "%s a déjà un départ en cours."
 #. module: his_hr_lifecycle
 #. odoo-python
 #: code:addons/his_hr_lifecycle/models/his_hr_hiring.py:0
+msgid "%s already has a hiring under way."
+msgstr "%s a déjà une embauche en cours."
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_hiring.py:0
 msgid "%s is already an active employee: no second hiring."
 msgstr "%s est déjà salarié(e) en activité : pas de seconde embauche."
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_hiring.py:0
+msgid "%s is already an active employee: the hiring cannot create a second one."
+msgstr "%s est déjà salarié(e) en activité : l'embauche ne peut pas en créer un second."
 
 #. module: his_hr_lifecycle
 #: model:ir.actions.report,print_report_name:his_hr_lifecycle.report_asset_handover
@@ -826,6 +838,7 @@ msgstr "Compte de l'annuaire"
 #: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_followup__display_name
 #: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__display_name
 #: model:ir.model.fields,field_description:his_hr_lifecycle.field_hr_employee__display_name
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_report_his_hr_lifecycle_report_personnel_register_document__display_name
 #: model:ir.model.fields,field_description:his_hr_lifecycle.field_stock_lot__display_name
 msgid "Display Name"
 msgstr "Nom affiché"
@@ -1317,6 +1330,7 @@ msgstr "J'accuse réception de mon solde de tout compte à mon départ de l'éta
 #: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_followup__id
 #: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__id
 #: model:ir.model.fields,field_description:his_hr_lifecycle.field_hr_employee__id
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_report_his_hr_lifecycle_report_personnel_register_document__id
 #: model:ir.model.fields,field_description:his_hr_lifecycle.field_stock_lot__id
 msgid "ID"
 msgstr "ID"
@@ -1390,6 +1404,12 @@ msgstr "Kit d'intégration"
 #: code:addons/his_hr_lifecycle/models/his_hr_hiring.py:0
 msgid "Induction participants: object before %s"
 msgstr "Participants à l'intégration : objection avant le %s"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_hiring.py:0
+msgid "Induction registration of %s was cancelled: enrol by hand"
+msgstr "L'inscription à l'intégration de %s a été annulée : inscrire à la main"
 
 #. module: his_hr_lifecycle
 #. odoo-python
@@ -1776,6 +1796,12 @@ msgstr "Seules la RH administrative ou la paie déclarent la sortie CNAS."
 
 #. module: his_hr_lifecycle
 #. odoo-python
+#: code:addons/his_hr_lifecycle/models/report_personnel_register.py:0
+msgid "Only HR Administration prints the personnel register."
+msgstr "Seule la RH administrative imprime le registre du personnel."
+
+#. module: his_hr_lifecycle
+#. odoo-python
 #: code:addons/his_hr_lifecycle/models/his_hr_departure.py:0
 msgid "Only HR Administration registers a departure."
 msgstr "Seule la RH administrative enregistre un départ."
@@ -1785,6 +1811,12 @@ msgstr "Seule la RH administrative enregistre un départ."
 #: code:addons/his_hr_lifecycle/models/his_hr_hiring.py:0
 msgid "Only HR Administration runs a hiring."
 msgstr "Seule la RH administrative mène une embauche."
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_hiring.py:0
+msgid "Only a draft or cancelled hiring can be deleted."
+msgstr "Seule une embauche en brouillon ou annulée peut être supprimée."
 
 #. module: his_hr_lifecycle
 #. odoo-python
@@ -1887,6 +1919,11 @@ msgstr "Personnel ou familial"
 #: model:ir.actions.report,name:his_hr_lifecycle.report_personnel_register
 msgid "Personnel Register"
 msgstr "Registre du personnel"
+
+#. module: his_hr_lifecycle
+#: model:ir.model,name:his_hr_lifecycle.model_report_his_hr_lifecycle_report_personnel_register_document
+msgid "Personnel Register Report"
+msgstr "Rapport du registre du personnel"
 
 #. module: his_hr_lifecycle
 #: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_personnel_register_document

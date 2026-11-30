@@ -11,5 +11,6 @@ from . import (
     his_hr_followup,
     his_hr_hiring,
     hr_employee,
+    report_personnel_register,
     stock_lot,
 )

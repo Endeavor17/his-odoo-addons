@@ -145,7 +145,8 @@
                                 </list>
                             </field>
                         </page>
-                        <page string="Assets" name="assets" invisible="not employee_id">
+                        <page string="Assets" name="assets" invisible="not employee_id"
+                            groups="hr.group_hr_user,his_hr_dossier.group_hr_it,his_hr_dossier.group_hr_team_manager">
                             <field name="asset_line_ids" context="{'default_employee_id': employee_id}"
                                 readonly="state != 'signed'">
                                 <list editable="bottom">

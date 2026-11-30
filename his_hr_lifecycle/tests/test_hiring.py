@@ -143,3 +143,28 @@ class TestHiring(HisHiringCase):
         visible = self.env["his.hr.hiring"].with_user(self.manager_user).search([])
         self.assertIn(mine, visible)
         self.assertNotIn(other, visible)
+
+    # --- Relecture finale ---------------------------------------------------------
+
+    def test_close_task_across_languages(self):
+        # la tache nait pendant le depot (langue du navigateur), se ferme depuis l'interface RH en francais
+        self.env["res.lang"]._activate_lang("fr_FR")
+        self.env["ir.module.module"]._load_module_terms(["his_hr_lifecycle"], ["fr_FR"])
+        self.admin_user.lang = "fr_FR"
+        hiring = self._hiring()
+        self._complete(hiring.with_context(lang="en_US"))
+        hiring.with_user(self.admin_user).with_context(lang="fr_FR").action_send_contract()
+        self.assertFalse(hiring.sudo().activity_ids.filtered(lambda a: a.user_id == self.admin_user))
+
+    def test_second_open_hiring_refused(self):
+        first = self._hiring()
+        second = self._hiring(start=False, name="Yasmine Bis", private_email="ybis@perso.test", phone=False)
+        second.sudo().person_id = first.sudo().person_id
+        with self.assertRaises(UserError):
+            second.action_start()
+
+    def test_hr_admin_who_manages_a_team_sees_all_hirings(self):
+        # les regles de groupes ne s'additionnent qu'entre groupes qui en ont une
+        other = self._hiring(name="Omar Autre", private_email="omar@perso.test", phone=False, manager_id=False)
+        self.admin_user.group_ids = [(4, self.env.ref("his_hr_dossier.group_hr_team_manager").id)]
+        self.assertIn(other, self.env["his.hr.hiring"].with_user(self.admin_user).search([]))

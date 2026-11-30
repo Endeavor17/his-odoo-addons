@@ -64,4 +64,38 @@
         <field name="domain_force">[('state', 'in', ('signed', 'done'))]</field>
         <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_it')), (4, ref('his_hr_dossier.group_hr_attendance'))]"/>
     </record>
+
+    <!-- Les regles de groupes ne s'additionnent qu'entre groupes qui en ont une :
+         une RH qui tient aussi un poste de responsable d'equipe ne verrait plus que
+         son equipe. Une regle « tout » pour la RH (et l'IT sur le materiel) le corrige. -->
+    <record id="rule_hiring_hr_all" model="ir.rule">
+        <field name="name">Hiring: HR sees all</field>
+        <field name="model_id" ref="model_his_hr_hiring"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('hr.group_hr_user'))]"/>
+    </record>
+    <record id="rule_asset_line_hr_all" model="ir.rule">
+        <field name="name">Asset Handed Over: HR and IT see all</field>
+        <field name="model_id" ref="model_his_hr_asset_line"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('hr.group_hr_user')), (4, ref('his_hr_dossier.group_hr_it'))]"/>
+    </record>
+    <record id="rule_departure_hr_all" model="ir.rule">
+        <field name="name">Departure: HR sees all</field>
+        <field name="model_id" ref="model_his_hr_departure"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('hr.group_hr_user'))]"/>
+    </record>
+    <record id="rule_departure_line_hr_all" model="ir.rule">
+        <field name="name">Departure Line: HR sees all</field>
+        <field name="model_id" ref="model_his_hr_departure_line"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('hr.group_hr_user'))]"/>
+    </record>
+    <record id="rule_review_hr_all" model="ir.rule">
+        <field name="name">Contract Review: HR sees all</field>
+        <field name="model_id" ref="model_his_hr_contract_review"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('hr.group_hr_user'))]"/>
+    </record>
 </odoo>

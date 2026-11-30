@@ -85,3 +85,12 @@ class TestAssetHandover(HisHiringCase):
         dep.with_user(self.admin_user).action_validate_clearance()
         self.assertEqual(laptop.returned_on, self.today)
         self.assertFalse(self.lot.sudo().his_holder_employee_id)
+
+    def test_attendance_form_has_no_asset_page(self):
+        # web_read lit les lignes du One2many sans repli : le pointage n'a pas acces au materiel
+        views = self.env["his.hr.hiring"].with_user(self.attendance_user).get_views([(False, "form")])
+        self.assertNotIn("asset_line_ids", views["views"]["form"]["arch"])
+        hiring = self._sign(self._hiring())
+        self._lines(hiring, {"name": "Office keys"})
+        fields_spec = {f: {} for f in ("name", "state", "start_date")}
+        self.assertTrue(hiring.with_user(self.attendance_user).web_read(fields_spec))

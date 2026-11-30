@@ -271,3 +271,8 @@ class TestDeparture(HisHrCase):
         with self.assertRaises(AccessError):
             departure.with_user(self.hr_officer).read(["exit_input_id"])
         departure.with_user(self.hr_officer).read(["exit_reason_id"])
+
+    def test_hr_admin_who_manages_a_team_sees_all_departures(self):
+        dep = self._new(employee=self.env["hr.employee"].create({"name": "Outside Team"}))
+        self.admin_user.group_ids = [(4, self.env.ref("his_hr_dossier.group_hr_team_manager").id)]
+        self.assertIn(dep, self.Departure.with_user(self.admin_user).search([]))

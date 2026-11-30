@@ -29,7 +29,10 @@ class HisHrAcknowledgement(models.Model):
     signer_email = fields.Char(readonly=True)
     res_model = fields.Char(string="Source Model", index=True)
     res_id = fields.Many2oneReference(string="Source", model_field="res_model", index=True)
-    document = fields.Binary(attachment=True, readonly=True)
+    # Le PDF peut porter le salaire (contrat) : RH administrative et paie seulement.
+    document = fields.Binary(
+        attachment=True, readonly=True, groups="his_hr_dossier.group_hr_admin,his_hr_dossier.group_hr_payroll"
+    )
     document_name = fields.Char()
     document_sha256 = fields.Char(string="Document Fingerprint", readonly=True)
     token = fields.Char(readonly=True, copy=False, index=True, groups="base.group_system")
