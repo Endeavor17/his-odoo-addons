@@ -150,6 +150,10 @@ class HisHrHiring(models.Model):
         self.ensure_one()
         return self.manager_id.sudo().user_id.filtered("active") or self.company_id._his_hr_user("head")
 
+    def _his_close_task(self, summary):
+        """L'etape est finie : sa tache se ferme (marquee faite, pas supprimee)."""
+        self.sudo().activity_ids.filtered(lambda a: a.summary == summary).action_feedback()
+
     def _his_missing_document_types(self):
         self.ensure_one()
         required = self.env["his.hr.document.type"].sudo()._his_required("hiring", self.contract_type_id)
@@ -276,6 +280,7 @@ class HisHrHiring(models.Model):
         for hiring in self.sudo().filtered(lambda h: h.state == "collecting"):
             if hiring._his_is_complete():
                 hiring.state = "checking"
+                hiring._his_close_task(_("Documents still missing from %s", hiring.name))
                 hiring._his_task(hiring.company_id._his_hr_user("admin"), _("Check the file of %s", hiring.name))
 
     def _his_reopen(self):
@@ -334,6 +339,7 @@ class HisHrHiring(models.Model):
                 signer_email=hiring.private_email,
             )
             hiring.sudo().write({"contract_ack_id": ack.id, "state": "contract", "token": False})
+            hiring._his_close_task(_("Check the file of %s", hiring.name))
 
     def _his_on_acknowledged(self, ack):
         """Contrat signe (lien ou scan) : le declencheur unique. La signature

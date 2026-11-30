@@ -138,10 +138,10 @@
                                         decoration-danger="state == 'rejected'" decoration-info="state == 'uploaded'"/>
                                     <field name="reject_reason" optional="show"/>
                                     <button name="action_accept" type="object" string="Accept" icon="fa-check"
-                                        invisible="state != 'uploaded'" groups="his_hr_dossier.group_hr_admin"/>
+                                        invisible="state != 'uploaded' or parent.state not in ('collecting', 'checking')" groups="his_hr_dossier.group_hr_admin"/>
                                     <button name="%(action_his_hr_document_reject_wizard)d" type="action" string="Reject"
                                         icon="fa-times" context="{'default_document_id': id}"
-                                        invisible="state not in ('uploaded', 'accepted')" groups="his_hr_dossier.group_hr_admin"/>
+                                        invisible="state not in ('uploaded', 'accepted') or parent.state not in ('collecting', 'checking')" groups="his_hr_dossier.group_hr_admin"/>
                                 </list>
                             </field>
                         </page>

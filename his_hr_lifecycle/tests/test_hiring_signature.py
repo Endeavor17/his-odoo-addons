@@ -22,6 +22,8 @@ class TestHiringSignature(HisHiringCase):
     def test_contract_ack_has_no_employee_yet(self):
         hiring = self._hiring()
         ack = self._send(hiring)
+        # le controle est fini : sa tache se ferme (recette 2026-11-30)
+        self.assertFalse(hiring.sudo().activity_ids.filtered(lambda a: a.user_id == self.admin_user))
         self.assertEqual(hiring.state, "contract")
         self.assertFalse(ack.employee_id)
         self.assertEqual(ack.signer_name, "Yasmine Recrue")

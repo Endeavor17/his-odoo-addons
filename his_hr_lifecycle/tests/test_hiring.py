@@ -92,6 +92,9 @@ class TestHiring(HisHiringCase):
         Hiring._cron_hiring_followup(today=self.today + timedelta(days=9))
         self.assertEqual(self._mails(hiring), 4)
         self.assertEqual(len(admin_acts()), 1)
+        # tout arrive : l'escalade se ferme, seule reste la tache de controle
+        self._complete(hiring)
+        self.assertEqual(admin_acts().mapped("summary"), ["Check the file of Yasmine Recrue"])
 
     def test_all_uploaded_moves_to_checking(self):
         hiring = self._hiring()
