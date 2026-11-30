@@ -40,4 +40,18 @@
         <field name="domain_force">[('kind', '=', 'access'), ('departure_id.state', 'in', ('in_progress', 'effective'))]</field>
         <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_it'))]"/>
     </record>
+
+    <record id="rule_hiring_team_manager" model="ir.rule">
+        <field name="name">Hiring: the manager's future team members</field>
+        <field name="model_id" ref="model_his_hr_hiring"/>
+        <field name="domain_force">[('manager_id', 'child_of', user.employee_ids.ids)]</field>
+        <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_team_manager'))]"/>
+    </record>
+    <!-- L'IT et le pointage ne voient une embauche qu'une fois signee : leur tache commence la. -->
+    <record id="rule_hiring_it_attendance" model="ir.rule">
+        <field name="name">Hiring: IT and attendance see signed hirings</field>
+        <field name="model_id" ref="model_his_hr_hiring"/>
+        <field name="domain_force">[('state', 'in', ('signed', 'done'))]</field>
+        <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_it')), (4, ref('his_hr_dossier.group_hr_attendance'))]"/>
+    </record>
 </odoo>

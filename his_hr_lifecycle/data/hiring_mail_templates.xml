@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Libelles provisoires : la RH les reecrit, une mise a jour ne les ecrase pas.
+         use_default_to vaut True par defaut en 19 et ignore alors email_to. -->
+    <data noupdate="1">
+        <record id="mail_template_hiring_upload" model="mail.template">
+            <field name="name">HR Files: hiring documents to send</field>
+            <field name="model_id" ref="model_his_hr_hiring"/>
+            <field name="subject">Welcome to HIS: your documents for {{ object.job_id.name }}</field>
+            <field name="use_default_to" eval="False"/>
+            <field name="email_to">{{ object.private_email }}</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+<div>
+    <p>Hello <t t-out="object.name"/>,</p>
+    <p>To prepare your contract, please send us your documents and a photo for your badge.</p>
+    <p><a t-att-href="object.upload_url" style="background:#003874;color:#ffffff;padding:10px 16px;text-decoration:none;border-radius:4px;">Send my documents</a></p>
+    <p>This personal link is valid until <t t-out="object.token_expires_on" t-options="{'widget': 'date'}"/>. Do not forward it.</p>
+</div>
+            </field>
+        </record>
+
+        <record id="mail_template_hiring_reminder" model="mail.template">
+            <field name="name">HR Files: hiring documents reminder</field>
+            <field name="model_id" ref="model_his_hr_hiring"/>
+            <field name="subject">Reminder: documents still missing for your hiring</field>
+            <field name="use_default_to" eval="False"/>
+            <field name="email_to">{{ object.private_email }}</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+<div>
+    <p>Hello <t t-out="object.name"/>,</p>
+    <p>Some documents are still missing from your file. Your contract can only be prepared once they are all received.</p>
+    <p><a t-att-href="object.upload_url" style="background:#003874;color:#ffffff;padding:10px 16px;text-decoration:none;border-radius:4px;">Send my documents</a></p>
+</div>
+            </field>
+        </record>
+
+        <record id="mail_template_hiring_rejected" model="mail.template">
+            <field name="name">HR Files: hiring document to send again</field>
+            <field name="model_id" ref="his_hr_dossier.model_his_hr_document"/>
+            <field name="subject">Please send again: {{ object.type_id.name }}</field>
+            <field name="use_default_to" eval="False"/>
+            <field name="email_to">{{ object.hiring_id.private_email }}</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+<div>
+    <p>Hello <t t-out="object.hiring_id.name"/>,</p>
+    <p>We could not accept this document: <strong t-out="object.type_id.name"/>.</p>
+    <p>Reason: <t t-out="object.reject_reason"/></p>
+    <p><a t-att-href="object.hiring_id.upload_url" style="background:#003874;color:#ffffff;padding:10px 16px;text-decoration:none;border-radius:4px;">Send it again</a></p>
+</div>
+            </field>
+        </record>
+    </data>
+</odoo>

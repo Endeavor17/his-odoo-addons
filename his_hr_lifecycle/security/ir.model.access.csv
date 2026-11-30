@@ -14,3 +14,9 @@ access_departure_line_manager,departure line team manager,model_his_hr_departure
 access_departure_line_it,departure line it,model_his_hr_departure_line,his_hr_dossier.group_hr_it,1,1,0,0
 access_exit_reason_hr,exit reason hr,model_his_hr_exit_reason,hr.group_hr_user,1,0,0,0
 access_exit_reason_admin,exit reason admin,model_his_hr_exit_reason,his_hr_dossier.group_hr_admin,1,1,1,1
+access_hiring_hr,hiring hr,model_his_hr_hiring,hr.group_hr_user,1,0,0,0
+access_hiring_admin,hiring admin,model_his_hr_hiring,his_hr_dossier.group_hr_admin,1,1,1,1
+access_hiring_manager,hiring team manager,model_his_hr_hiring,his_hr_dossier.group_hr_team_manager,1,0,0,0
+access_hiring_it,hiring it,model_his_hr_hiring,his_hr_dossier.group_hr_it,1,0,0,0
+access_hiring_attendance,hiring attendance,model_his_hr_hiring,his_hr_dossier.group_hr_attendance,1,0,0,0
+access_doc_reject_wizard_admin,document reject wizard admin,model_his_hr_document_reject_wizard,his_hr_dossier.group_hr_admin,1,1,1,1
