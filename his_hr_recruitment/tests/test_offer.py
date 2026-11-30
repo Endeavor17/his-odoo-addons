@@ -200,6 +200,7 @@ class TestFormsByRole(HisRecruitmentCase):
         # le formulaire natif porte les sous-vues de Campus+ (rejeu CI) : les candidatures
         # du personnel s'ouvrent dans le leur, depuis le menu comme depuis une activite
         self.assertEqual(app.get_formview_id(), view.id)
+        self.assertEqual(app.action_his_open_staff_form()["views"][0][0], view.id)
         for user in (self.manager_user, self.talent_user, self.head_user, self.director_user):
             Form(app.with_user(user), view=view)
 

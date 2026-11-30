@@ -2314,3 +2314,8 @@ msgstr "a le plaisir de vous proposer le poste suivant."
 #: code:addons/his_hr_recruitment/models/hr_applicant.py:0
 msgid "no registration number yet"
 msgstr "pas encore de matricule"
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.hr_applicant_view_form_his_staff
+msgid "Open in Staff Recruitment"
+msgstr "Ouvrir dans Recrutement du personnel"

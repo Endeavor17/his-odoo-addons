@@ -7,6 +7,8 @@
         <field name="arch" type="xml">
             <xpath expr="//header" position="inside">
                 <field name="his_is_staff" invisible="1"/>
+                <button name="action_his_open_staff_form" type="object" string="Open in Staff Recruitment"
+                    class="btn-primary" invisible="not his_is_staff"/>
             </xpath>
             <!-- Candidature du personnel : son propre deroule. Le refus natif sauterait
                  la notification et la boucle, le salarie vient de l'embauche, les

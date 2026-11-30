@@ -352,6 +352,11 @@ class HrApplicant(models.Model):
             except Exception:  # pylint: disable=broad-exception-caught
                 _logger.exception("Applicant %s: evaluation reminder failed", app.id)
 
+    def action_his_open_staff_form(self):
+        """Depuis le formulaire natif (lien generique) vers celui du personnel."""
+        self.ensure_one()
+        return self.get_formview_action()
+
     def get_formview_id(self, access_uid=None):
         """Activites, liens et mentions ouvrent le formulaire du personnel :
         le formulaire natif porte les sous-vues de Campus+ (voir la vue)."""
