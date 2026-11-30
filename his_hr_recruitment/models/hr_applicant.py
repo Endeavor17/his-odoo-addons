@@ -1,3 +1,4 @@
+import base64
 import logging
 import secrets
 from datetime import timedelta
@@ -24,6 +25,37 @@ HIS_STATES = [
     ("declined", "Declined"),
     ("refused", "Refused"),
 ]
+# Champs du deroule : ecrits par les boutons (sudo) seulement, jamais a la main
+# ni par RPC (relecture finale C1 : la liste deroulante sautait les controles).
+PROTECTED = {
+    "his_state",
+    "his_review_since",
+    "his_talent_input_id",
+    "his_manager_input_id",
+    "his_talent_verdict",
+    "his_manager_verdict",
+    "his_salary_decided_by_id",
+    "his_staff_person_id",
+    "his_staff_suggested_person_id",
+    "his_offer_sent_on",
+    "his_offer_pdf",
+    "his_hiring_id",
+    "his_hiring_error",
+    "his_token",
+    "his_token_expires_on",
+    "his_pool_answered",
+    "his_retention_listed",
+    "his_internal",
+}
+# Conditions de l'offre : modifiables a l'etape du salaire seulement.
+TERMS = {
+    "his_salary",
+    "his_contract_type_id",
+    "his_start_date",
+    "his_contract_end_date",
+    "his_trial_end_date",
+    "his_calendar_id",
+}
 # Etats ou une candidature est encore « dans la course » pour son poste.
 RUNNING = ("kept", "interview", "evaluation", "salary", "validation", "exception", "validated", "offer")
 
@@ -37,7 +69,13 @@ class HrApplicant(models.Model):
 
     his_is_staff = fields.Boolean(related="job_id.his_staff", store=True, string="Staff Recruitment")
     his_state = fields.Selection(
-        HIS_STATES, string="Staff Step", tracking=True, copy=False, index=True, group_expand="_his_expand_states"
+        HIS_STATES,
+        string="Staff Step",
+        tracking=True,
+        copy=False,
+        index=True,
+        readonly=True,
+        group_expand="_his_expand_states",
     )
     his_review_since = fields.Date(string="CV Received On", readonly=True, copy=False)
     his_review_reminded = fields.Boolean(readonly=True, copy=False)
@@ -98,8 +136,19 @@ class HrApplicant(models.Model):
         "his.person", string="Looks Like", readonly=True, copy=False, groups="hr.group_hr_user"
     )
     his_confirmed_new = fields.Boolean(
-        string="Confirmed New Person", copy=False, help="Tick when the suggested person is a namesake."
+        string="Confirmed New Person",
+        copy=False,
+        groups="hr.group_hr_user",
+        help="Tick when the suggested person is a namesake.",
     )
+    his_offer_pdf = fields.Binary(
+        string="Offer Letter",
+        attachment=True,
+        readonly=True,
+        copy=False,
+        groups="his_hr_dossier.group_hr_talent,his_hr_dossier.group_hr_admin,his_hr_dossier.group_hr_payroll,his_hr_dossier.group_hr_director",
+    )
+    his_offer_pdf_name = fields.Char(copy=False)
     his_offer_sent_on = fields.Date(readonly=True, copy=False)
     his_offer_reminded = fields.Boolean(readonly=True, copy=False)
     his_offer_expired_listed = fields.Boolean(readonly=True, copy=False)
@@ -303,6 +352,21 @@ class HrApplicant(models.Model):
             except Exception:  # pylint: disable=broad-exception-caught
                 _logger.exception("Applicant %s: evaluation reminder failed", app.id)
 
+    def get_formview_id(self, access_uid=None):
+        """Activites, liens et mentions ouvrent le formulaire du personnel :
+        le formulaire natif porte les sous-vues de Campus+ (voir la vue)."""
+        if len(self) == 1 and self.sudo().his_is_staff:
+            return self.env.ref("his_hr_recruitment.hr_applicant_view_form_his_staff_only").id
+        return super().get_formview_id(access_uid=access_uid)
+
+    def write(self, vals):
+        if not self.env.su:
+            if set(vals) & PROTECTED:
+                raise AccessError(_("This step changes through its buttons only."))
+            if set(vals) & TERMS and self.filtered(lambda a: a.his_is_staff and a.his_state != "salary"):
+                raise AccessError(_("The terms of the offer change at the salary step only."))
+        return super().write(vals)
+
     # --- Protection de l'identite (regle 8) -------------------------------------------
 
     def _inverse_partner_email(self):
@@ -360,15 +424,35 @@ class HrApplicant(models.Model):
             app._his_send_link("his_hr_recruitment.mail_template_applicant_book")
 
     def action_his_reject(self, reason_id):
-        self._his_check_requester_or_talent()
+        """Au tri, la demandeuse ou le Recrutement ; ensuite (desistement,
+        candidat ecarte), le Recrutement seul (relecture I3)."""
         reason = self.env["hr.applicant.refuse.reason"].sudo().browse(reason_id).exists()
         if not reason:
             raise UserError(_("Choose the reason of the refusal."))
+        talent = self.env.su or self.env.user.has_group("his_hr_dossier.group_hr_talent")
+        for app in self:
+            state = app.sudo().his_state
+            if state == "review":
+                app._his_check_requester_or_talent()
+            elif state in RUNNING:
+                if not talent:
+                    raise AccessError(_("After the CV review, only Talent Acquisition refuses a candidate."))
+            else:
+                raise UserError(_("This application cannot be refused any more."))
+            app.sudo()._his_refuse(reason)
+
+    def action_his_resend_link(self):
+        """Lien expire : le Recrutement renvoie la reservation ou l'offre."""
+        if not (self.env.su or self.env.user.has_group("his_hr_dossier.group_hr_talent")):
+            raise AccessError(_("Only Talent Acquisition sends a link again."))
         for app in self.sudo():
-            if app.his_state != "review":
-                raise UserError(_("This CV has already been reviewed."))
-            app._his_close(app._his_render_review())
-            app._his_refuse(reason)
+            if app.his_state == "kept":
+                app._his_send_link("his_hr_recruitment.mail_template_applicant_book")
+            elif app.his_state == "offer":
+                app.write({"his_offer_reminded": False, "his_offer_expired_listed": False})
+                app._his_send_offer_mail()
+            else:
+                raise UserError(_("There is no link to send at this step."))
 
     def action_his_open_reject(self):
         self.ensure_one()
@@ -383,8 +467,14 @@ class HrApplicant(models.Model):
 
     def _his_refuse(self, reason):
         """Refus notifie, avec la demande de consentement au vivier (loi 18-07)
-        tant qu'il n'est pas donne ; puis la boucle vers le candidat suivant."""
+        tant qu'il n'est pas donne ; puis la boucle vers le candidat suivant.
+        Les taches ouvertes se ferment, un creneau reserve se libere."""
         for app in self.sudo():
+            app.activity_ids.action_feedback()
+            slot = app._his_slot().filtered(lambda s: s.state == "booked")
+            if slot:
+                slot.calendar_event_id.active = False
+                slot.state = "cancelled"
             app.write(
                 {
                     "his_state": "refused",
@@ -488,7 +578,12 @@ class HrApplicant(models.Model):
                 raise AccessError(_("This validation belongs to another role."))
             sudo = app.sudo()
             sudo.his_salary_decided_by_id = self.env.uid
-            if not sudo._his_link_person():
+            internal = sudo.his_employee_id.filtered("active")
+            if internal:
+                # Salarie actif : mobilite d'emblee, sans passer par le matcheur
+                # (un salarie sans fiche personne serait sinon rapproche d'un autre).
+                sudo.his_staff_person_id = internal.person_id
+            elif not sudo._his_link_person():
                 person = sudo.his_staff_suggested_person_id
                 return {
                     "type": "ir.actions.client",
@@ -508,13 +603,23 @@ class HrApplicant(models.Model):
                     },
                 }
             sudo._his_close(sudo._his_render_validate())
-            employee = self.env["hr.employee"].sudo().search([("person_id", "=", sudo.his_staff_person_id.id)], limit=1)
+            # Un salarie actif, par la candidature (meme sans fiche personne) ou
+            # par la personne : mobilite, jamais une seconde embauche (relecture I4).
+            employee = internal or self.env["hr.employee"].sudo().search(
+                [("person_id", "=", sudo.his_staff_person_id.id)], limit=1
+            )
             if employee:
                 sudo.his_state = "mobility"
-                name = sudo.partner_name
-                sudo._his_task(
-                    sudo._his_company()._his_hr_user("admin"),
-                    lambda env, name=name: env._("Change the job of %s (internal mobility)", name),
+                admin = sudo._his_company()._his_hr_user("admin")
+                # Sur la fiche salarie, que l'Administration RH ouvre (relecture I5).
+                employee.activity_schedule(
+                    "mail.mail_activity_data_todo",
+                    summary=admin._his_lang_env()._(
+                        "Change the job of %(name)s to %(job)s (internal mobility)",
+                        name=employee.name,
+                        job=sudo.job_id.name,
+                    ),
+                    user_id=admin.id,
                 )
             else:
                 sudo.his_state = "validated"
@@ -541,39 +646,40 @@ class HrApplicant(models.Model):
     # --- Offre (p.2 Δ1-3) ------------------------------------------------------------------
 
     def action_his_send_offer(self):
-        if not (
-            self.env.su
-            or self.env.user.has_group("his_hr_dossier.group_hr_talent")
-            or self.env.user.has_group("his_hr_dossier.group_hr_admin")
-        ):
-            raise AccessError(_("Only Talent Acquisition or HR Administration sends an offer."))
+        if not (self.env.su or self.env.user.has_group("his_hr_dossier.group_hr_talent")):
+            raise AccessError(_("Only Talent Acquisition sends an offer."))
         report = self.env.ref("his_hr_recruitment.report_offer_letter")
-        template = self.env.ref("his_hr_recruitment.mail_template_offer").sudo()
         for app in self.sudo():
             if app.his_state != "validated":
                 raise UserError(_("An offer is sent once the candidate and the salary are validated."))
             pdf, _fmt = self.env["ir.actions.report"].sudo()._render_qweb_pdf(report, app.ids)
-            attachment = (
-                self.env["ir.attachment"]
-                .sudo()
-                .create(
-                    {
-                        "name": "Offer - %s.pdf" % app.partner_name,
-                        "raw": pdf,
-                        "res_model": app._name,
-                        "res_id": app.id,
-                        "mimetype": "application/pdf",
-                    }
-                )
+            # Le PDF porte le salaire : champ a groupes (relecture finale I1), jamais
+            # une piece jointe de la candidature, que la demandeuse lirait.
+            app.write(
+                {
+                    "his_state": "offer",
+                    "his_offer_sent_on": fields.Date.today(),
+                    "his_offer_reminded": False,
+                    "his_offer_pdf": base64.b64encode(pdf),
+                    "his_offer_pdf_name": "Offer - %s.pdf" % app.partner_name,
+                }
             )
-            app.write({"his_state": "offer", "his_offer_sent_on": fields.Date.today(), "his_offer_reminded": False})
-            app._his_send_link_with(template, attachment)
+            app._his_send_offer_mail()
 
-    def _his_send_link_with(self, template, attachment):
+    def _his_send_offer_mail(self):
+        """Nouveau lien et le courriel, PDF joint par une piece sans fiche
+        (lisible de son seul createur et de l'administrateur)."""
+        self.ensure_one()
         days = self._his_param("ack_expiry_days", 30)
         self.write(
             {"his_token": secrets.token_urlsafe(32), "his_token_expires_on": fields.Date.today() + timedelta(days=days)}
         )
+        attachment = (
+            self.env["ir.attachment"]
+            .sudo()
+            .create({"name": self.his_offer_pdf_name, "datas": self.his_offer_pdf, "mimetype": "application/pdf"})
+        )
+        template = self.env.ref("his_hr_recruitment.mail_template_offer").sudo()
         template.send_mail(self.id, email_values={"attachment_ids": [(4, attachment.id)]})
 
     def _his_hiring_vals(self):
@@ -635,12 +741,15 @@ class HrApplicant(models.Model):
         except Exception as error:  # pylint: disable=broad-exception-caught
             _logger.exception("Applicant %s: hiring could not start", app.id)
             app.his_hiring_error = str(error)
-            name = app.partner_name
-            app._his_task(
-                app._his_company()._his_hr_user("admin"),
-                lambda env, name=name: env._(
-                    "Offer accepted by %s but the hiring could not start: start it by hand", name
+            admin = app._his_company()._his_hr_user("admin")
+            # Sur le poste, que l'Administration RH ouvre (relecture I5).
+            app.job_id.activity_schedule(
+                "mail.mail_activity_data_todo",
+                summary=admin._his_lang_env()._(
+                    "Offer accepted by %s but the hiring could not start: start it by hand", app.partner_name
                 ),
+                note=Markup("<p>%s</p><p>%s</p>") % (app.email_from or "", str(error)),
+                user_id=admin.id,
             )
             return True
         name, start = app.partner_name, fields.Date.to_string(app.his_start_date)

@@ -28,8 +28,25 @@ STATES = [
     ("other", "Other Solution"),
     ("cancelled", "Cancelled"),
 ]
-# Ce que le directeur ecrit sur une demande : sa decision, rien d'autre.
-DIRECTOR_FIELDS = {"decision", "decision_note"}
+# Ce que le directeur ecrit sur une demande : sa decision, la fourchette et le budget.
+DIRECTOR_FIELDS = {"decision", "decision_note", "salary_min", "salary_max", "budget"}
+# Ce que la demandeuse n'ecrit jamais, meme sur son brouillon (relecture I7).
+DECIDED_FIELDS = {
+    "state",
+    "decision",
+    "decision_note",
+    "decided_by_id",
+    "decided_on",
+    "director_due",
+    "director_reminded",
+    "director_escalated",
+    "hired_count",
+    "requester_id",
+    "year",
+    "salary_min",
+    "salary_max",
+    "budget",
+}
 
 
 class HisHrJobRequest(models.Model):
@@ -74,7 +91,7 @@ class HisHrJobRequest(models.Model):
     director_due = fields.Date(string="Decision Due", readonly=True, copy=False)
     director_reminded = fields.Boolean(readonly=True, copy=False)
     director_escalated = fields.Boolean(readonly=True, copy=False)
-    state = fields.Selection(STATES, default="draft", required=True, tracking=True, copy=False)
+    state = fields.Selection(STATES, default="draft", required=True, tracking=True, copy=False, readonly=True)
 
     @api.model
     def _his_default_description(self):
@@ -115,13 +132,25 @@ class HisHrJobRequest(models.Model):
     def _his_is(self, xmlid):
         return self.env.su or self.env.user.has_group(xmlid)
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        hr = self.env.su or self.env.user.has_group("hr.group_hr_user")
+        if not hr and any(set(vals) & DECIDED_FIELDS for vals in vals_list):
+            raise AccessError(_("A request starts as a draft: the decision belongs to HR and the director."))
+        return super().create(vals_list)
+
     def write(self, vals):
         if not self.env.su and not self.env.user.has_group("hr.group_hr_user"):
             if self.env.user.has_group("his_hr_dossier.group_hr_director") and set(vals) <= DIRECTOR_FIELDS:
                 pass
-            elif self.filtered(lambda r: r.state != "draft"):
+            elif set(vals) & DECIDED_FIELDS or self.filtered(lambda r: r.state != "draft"):
                 raise AccessError(_("A submitted request is changed by HR only."))
-        return super().write(vals)
+        res = super().write(vals)
+        if {"salary_min", "salary_max"} & set(vals):
+            # Fourchette revue apres approbation : le poste suit.
+            for req in self.sudo().filtered(lambda r: r.state == "approved" and r.job_id):
+                req.job_id.write({"his_salary_min": req.salary_min, "his_salary_max": req.salary_max})
+        return res
 
     # --- Deroule --------------------------------------------------------------------
 

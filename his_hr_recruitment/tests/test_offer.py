@@ -78,7 +78,8 @@ class TestOffer(HisRecruitmentCase):
         app = self._validated(partner_name="Ines Interne", email_from="ines@his.test")
         self.assertEqual(app.his_state, "mobility")
         self.assertEqual(app.sudo().his_staff_person_id, emp.person_id)
-        self.assertEqual(len(self._acts(app, self.admin_user)), 1)
+        # relecture I5 : la tache est sur la fiche salarie, que l'Administration RH ouvre
+        self.assertEqual(len(self._acts(emp, self.admin_user)), 1)
         with self.assertRaises(UserError):
             app.with_user(self.talent_user).action_his_send_offer()
 
@@ -121,7 +122,7 @@ class TestOffer(HisRecruitmentCase):
         self.assertEqual(app.his_state, "accepted")
         self.assertFalse(app.sudo().his_hiring_id)
         self.assertTrue(app.sudo().his_hiring_error)
-        self.assertEqual(len(self._acts(app, self.admin_user)), 1)
+        self.assertEqual(len(self._acts(self.job_open, self.admin_user)), 1)
 
     def test_offer_reminder_and_expiry_once(self):
         app = self._offered()
@@ -195,8 +196,12 @@ class TestFormsByRole(HisRecruitmentCase):
 
         app = self._terms(self._evaluated(), salary=150000)
         app.with_user(self.talent_user).action_his_submit_salary()
+        view = self.env.ref("his_hr_recruitment.hr_applicant_view_form_his_staff_only")
+        # le formulaire natif porte les sous-vues de Campus+ (rejeu CI) : les candidatures
+        # du personnel s'ouvrent dans le leur, depuis le menu comme depuis une activite
+        self.assertEqual(app.get_formview_id(), view.id)
         for user in (self.manager_user, self.talent_user, self.head_user, self.director_user):
-            Form(app.with_user(user))
+            Form(app.with_user(user), view=view)
 
     def test_request_form_opens_for_each_role(self):
         from odoo.tests import Form

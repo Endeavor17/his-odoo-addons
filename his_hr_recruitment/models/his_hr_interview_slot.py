@@ -101,9 +101,24 @@ class HisHrInterviewSlot(models.Model):
             slot.state = "no_show"
             slot.calendar_event_id.active = False
             app = slot.applicant_id
+            # Les grilles de cet entretien n'ont plus d'objet : taches fermees,
+            # reponses non remplies supprimees ; le nouveau creneau en ouvre d'autres.
+            app._his_close(app._his_render_evaluate())
+            (app.his_talent_input_id | app.his_manager_input_id).filtered(lambda i: i.state != "done").unlink()
             if app.his_state in ("interview", "evaluation"):
                 app.his_state = "kept"
                 app._his_send_link("his_hr_recruitment.mail_template_applicant_book")
+
+    def write(self, vals):
+        # Un creneau reserve ne bouge pas (glisser-deposer de l'agenda) : le
+        # candidat et le rendez-vous garderaient l'ancienne heure.
+        if (
+            not self.env.su
+            and {"start", "duration", "job_id"} & set(vals)
+            and self.filtered(lambda s: s.state != "free")
+        ):
+            raise UserError(_("A booked slot does not move: record a no-show or cancel, then offer another time."))
+        return super().write(vals)
 
     def action_cancel(self):
         self.filtered(lambda s: s.state == "free").write({"state": "cancelled"})

@@ -33,7 +33,7 @@
                         <form method="post" t-attf-action="/his/hr/candidate/#{app.his_token}/book">
                             <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                             <h2 class="h5 mt-3">Choose your interview time</h2>
-                            <p t-if="not slots" class="text-muted">No time is open yet. We will email you as soon as there is one.</p>
+                            <p t-if="not slots" class="text-muted">No time is open yet. Please come back to this page in a few days.</p>
                             <div t-foreach="slots" t-as="slot" class="his-row form-check">
                                 <input class="form-check-input" type="radio" name="slot_id" t-att-value="slot[0]" t-att-id="'slot_%s' % slot[0]" required="required"/>
                                 <label class="form-check-label" t-att-for="'slot_%s' % slot[0]" t-out="slot[1]"/>

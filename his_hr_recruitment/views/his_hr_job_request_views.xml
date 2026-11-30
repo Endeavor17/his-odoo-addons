@@ -59,7 +59,7 @@
                         </page>
                         <page string="Decision" name="decision"
                             groups="his_hr_dossier.group_hr_head,his_hr_dossier.group_hr_director"
-                            invisible="state in ('draft', 'submitted')">
+                            invisible="state == 'draft'">
                             <group>
                                 <group>
                                     <field name="decision" readonly="state != 'director'"/>

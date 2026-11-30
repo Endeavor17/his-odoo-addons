@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0-20260926\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-30 11:33+0000\n"
-"PO-Revision-Date: 2026-11-30 11:33+0000\n"
+"POT-Creation-Date: 2026-11-30 12:17+0000\n"
+"PO-Revision-Date: 2026-11-30 12:17+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -226,6 +226,12 @@ msgid "<option value=\"\">-</option>"
 msgstr "<option value=\"\">-</option>"
 
 #. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/his_hr_interview_slot.py:0
+msgid "A booked slot does not move: record a no-show or cancel, then offer another time."
+msgstr "Un créneau réservé ne se déplace pas : enregistrez une absence ou annulez, puis proposez un autre créneau."
+
+#. module: his_hr_recruitment
 #: model_terms:ir.ui.view,arch_db:his_hr_recruitment.candidate_page
 msgid "A date could not be read. Please check the form."
 msgstr "Une date n'a pas pu être lue. Merci de vérifier le formulaire."
@@ -235,6 +241,12 @@ msgstr "Une date n'a pas pu être lue. Merci de vérifier le formulaire."
 #: code:addons/his_hr_recruitment/models/hr_applicant.py:0
 msgid "A fixed-term contract needs its end date."
 msgstr "Un CDD doit avoir sa date de fin."
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/his_hr_job_request.py:0
+msgid "A request starts as a draft: the decision belongs to HR and the director."
+msgstr "Une demande commence en brouillon : la décision revient aux RH et au directeur."
 
 #. module: his_hr_recruitment
 #. odoo-python
@@ -291,6 +303,12 @@ msgstr "Adresse"
 #. module: his_hr_recruitment
 #. odoo-python
 #: code:addons/his_hr_recruitment/models/hr_applicant.py:0
+msgid "After the CV review, only Talent Acquisition refuses a candidate."
+msgstr "Après le tri des CV, seul le Recrutement refuse un candidat."
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/hr_applicant.py:0
 msgid "Already in the register?"
 msgstr "Déjà dans le référentiel ?"
 
@@ -342,7 +360,7 @@ msgstr "Candidatures par e-mail"
 #. module: his_hr_recruitment
 #: model:ir.model.fields.selection,name:his_hr_recruitment.selection__hr_applicant__his_manager_verdict__approve
 #: model:ir.model.fields.selection,name:his_hr_recruitment.selection__hr_applicant__his_talent_verdict__approve
-#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.hr_applicant_view_form_his_staff
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.hr_applicant_view_form_his_staff_only
 msgid "Approve"
 msgstr "Approuver"
 
@@ -351,6 +369,11 @@ msgstr "Approuver"
 #: model_terms:ir.ui.view,arch_db:his_hr_recruitment.his_hr_job_request_view_search
 msgid "Approved"
 msgstr "Approuvée"
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.hr_applicant_view_form_his_staff_only
+msgid "Archived"
+msgstr "Archivé"
 
 #. module: his_hr_recruitment
 #: model_terms:ir.ui.view,arch_db:his_hr_recruitment.candidate_page
@@ -479,10 +502,15 @@ msgid "Cancelled"
 msgstr "Annulée"
 
 #. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.hr_applicant_view_form_his_staff_only
+msgid "Candidate"
+msgstr "Candidat"
+
+#. module: his_hr_recruitment
 #. odoo-python
 #: code:addons/his_hr_recruitment/models/hr_applicant.py:0
-msgid "Change the job of %s (internal mobility)"
-msgstr "Changer le poste de %s (mobilité interne)"
+msgid "Change the job of %(name)s to %(job)s (internal mobility)"
+msgstr "Changer le poste de %(name)s pour %(job)s (mobilité interne)"
 
 #. module: his_hr_recruitment
 #: model_terms:ir.ui.view,arch_db:his_hr_recruitment.his_hr_job_request_view_form
@@ -957,6 +985,11 @@ msgid "His Offer Expired Listed"
 msgstr "Offre expirée signalée"
 
 #. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_hr_applicant__his_offer_pdf_name
+msgid "His Offer Pdf Name"
+msgstr "Nom du PDF de l'offre"
+
+#. module: his_hr_recruitment
 #: model:ir.model.fields,field_description:his_hr_recruitment.field_hr_applicant__his_offer_reminded
 msgid "His Offer Reminded"
 msgstr "Offre relancée"
@@ -1193,7 +1226,7 @@ msgid "Job title"
 msgstr "Intitulé du poste"
 
 #. module: his_hr_recruitment
-#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.hr_applicant_view_form_his_staff
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.hr_applicant_view_form_his_staff_only
 msgid "Keep CV"
 msgstr "Retenir le CV"
 
@@ -1322,8 +1355,8 @@ msgstr "Toujours pas de décision du directeur sur la demande de poste %s"
 
 #. module: his_hr_recruitment
 #: model_terms:ir.ui.view,arch_db:his_hr_recruitment.candidate_page
-msgid "No time is open yet. We will email you as soon as there is one."
-msgstr "Aucun créneau n'est encore ouvert. Nous vous écrirons dès qu'il y en aura un."
+msgid "No time is open yet. Please come back to this page in a few days."
+msgstr "Aucun créneau n'est encore ouvert. Revenez sur cette page dans quelques jours."
 
 #. module: his_hr_recruitment
 #: model_terms:ir.ui.view,arch_db:his_hr_recruitment.candidate_page
@@ -1374,6 +1407,7 @@ msgstr "Nombre de messages avec erreur d'envoi"
 
 #. module: his_hr_recruitment
 #: model:ir.actions.report,name:his_hr_recruitment.report_offer_letter
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_hr_applicant__his_offer_pdf
 msgid "Offer Letter"
 msgstr "Lettre d'offre"
 
@@ -1449,12 +1483,6 @@ msgstr "Seules les RH confirment une fiche personne."
 
 #. module: his_hr_recruitment
 #. odoo-python
-#: code:addons/his_hr_recruitment/models/hr_applicant.py:0
-msgid "Only Talent Acquisition or HR Administration sends an offer."
-msgstr "Seuls le Recrutement ou l'Administration RH envoient une offre."
-
-#. module: his_hr_recruitment
-#. odoo-python
 #: code:addons/his_hr_recruitment/models/his_hr_interview_slot.py:0
 msgid "Only Talent Acquisition or an interviewer records a no-show."
 msgstr "Seuls le Recrutement ou un intervieweur enregistrent une absence."
@@ -1470,6 +1498,18 @@ msgstr "Seul le Recrutement propose le salaire."
 #: code:addons/his_hr_recruitment/models/hr_job.py:0
 msgid "Only Talent Acquisition publishes a job."
 msgstr "Seul le Recrutement publie un poste."
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/hr_applicant.py:0
+msgid "Only Talent Acquisition sends a link again."
+msgstr "Seul le Recrutement renvoie un lien."
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/hr_applicant.py:0
+msgid "Only Talent Acquisition sends an offer."
+msgstr "Seul le Recrutement envoie une offre."
 
 #. module: his_hr_recruitment
 #. odoo-python
@@ -1678,9 +1718,14 @@ msgstr "Appel de l'API de recrutement"
 #: model:ir.model.fields.selection,name:his_hr_recruitment.selection__hr_applicant__his_manager_verdict__refuse
 #: model:ir.model.fields.selection,name:his_hr_recruitment.selection__hr_applicant__his_talent_verdict__refuse
 #: model_terms:ir.ui.view,arch_db:his_hr_recruitment.his_hr_applicant_refuse_wizard_view_form
-#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.hr_applicant_view_form_his_staff
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.hr_applicant_view_form_his_staff_only
 msgid "Refuse"
 msgstr "Refuser"
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.hr_applicant_view_form_his_staff_only
+msgid "Refuse Candidate"
+msgstr "Refuser le candidat"
 
 #. module: his_hr_recruitment
 #: model:ir.model,name:his_hr_recruitment.model_his_hr_applicant_refuse_wizard
@@ -1700,7 +1745,7 @@ msgid "Refused"
 msgstr "Refusée"
 
 #. module: his_hr_recruitment
-#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.hr_applicant_view_form_his_staff
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.hr_applicant_view_form_his_staff_only
 msgid "Reject CV"
 msgstr "Rejeter le CV"
 
@@ -1825,9 +1870,14 @@ msgid "Schedule and Working Days"
 msgstr "Horaire et jours travaillés"
 
 #. module: his_hr_recruitment
-#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.hr_applicant_view_form_his_staff
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.hr_applicant_view_form_his_staff_only
 msgid "Send Offer"
 msgstr "Envoyer l'offre"
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.hr_applicant_view_form_his_staff_only
+msgid "Send the Link Again"
+msgstr "Renvoyer le lien"
 
 #. module: his_hr_recruitment
 #: model:ir.model.fields,field_description:his_hr_recruitment.field_hr_applicant__his_seniority_months
@@ -1858,7 +1908,7 @@ msgstr "Postes du personnel"
 #. module: his_hr_recruitment
 #: model:ir.model.fields,field_description:his_hr_recruitment.field_hr_applicant__his_is_staff
 #: model:ir.model.fields,field_description:his_hr_recruitment.field_hr_job__his_staff
-#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.hr_applicant_view_form_his_staff
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.hr_applicant_view_form_his_staff_only
 #: model_terms:ir.ui.view,arch_db:his_hr_recruitment.hr_job_view_form_his_recruitment
 msgid "Staff Recruitment"
 msgstr "Recrutement du personnel"
@@ -1928,7 +1978,7 @@ msgid "Submit"
 msgstr "Soumettre"
 
 #. module: his_hr_recruitment
-#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.hr_applicant_view_form_his_staff
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.hr_applicant_view_form_his_staff_only
 msgid "Submit Salary"
 msgstr "Soumettre le salaire"
 
@@ -1958,7 +2008,7 @@ msgid "Template Version"
 msgstr "Version du modèle"
 
 #. module: his_hr_recruitment
-#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.hr_applicant_view_form_his_staff
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.hr_applicant_view_form_his_staff_only
 msgid "Terms and Offer"
 msgstr "Conditions et offre"
 
@@ -2001,6 +2051,12 @@ msgid "The talent pool and internal candidates were reviewed before publishing."
 msgstr "Le vivier et les candidats internes ont été examinés avant publication."
 
 #. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/hr_applicant.py:0
+msgid "The terms of the offer change at the salary step only."
+msgstr "Les conditions de l'offre ne changent qu'à l'étape du salaire."
+
+#. module: his_hr_recruitment
 #: model_terms:ir.ui.view,arch_db:his_hr_recruitment.his_hr_job_request_view_form
 msgid "The written decision, sent to the requester."
 msgstr "La décision écrite, envoyée au demandeur."
@@ -2014,8 +2070,20 @@ msgstr "La fenêtre annuelle des demandes est fermée : seules les demandes de r
 #. module: his_hr_recruitment
 #. odoo-python
 #: code:addons/his_hr_recruitment/models/hr_applicant.py:0
+msgid "There is no link to send at this step."
+msgstr "Aucun lien à envoyer à cette étape."
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/hr_applicant.py:0
 msgid "This CV has already been reviewed."
 msgstr "Ce CV a déjà été trié."
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/hr_applicant.py:0
+msgid "This application cannot be refused any more."
+msgstr "Cette candidature ne peut plus être refusée."
 
 #. module: his_hr_recruitment
 #: model:ir.model.constraint,message:his_hr_recruitment.constraint_his_hr_interview_slot_job_start_uniq
@@ -2036,6 +2104,12 @@ msgstr "Ce lien a expiré"
 #: model_terms:ir.ui.view,arch_db:his_hr_recruitment.candidate_page
 msgid "This link is not valid"
 msgstr "Ce lien n'est pas valable"
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/hr_applicant.py:0
+msgid "This step changes through its buttons only."
+msgstr "Cette étape ne change que par ses boutons."
 
 #. module: his_hr_recruitment
 #: model_terms:ir.ui.view,arch_db:his_hr_recruitment.candidate_page
@@ -2085,17 +2159,17 @@ msgid "Urgent"
 msgstr "Urgent"
 
 #. module: his_hr_recruitment
-#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.hr_applicant_view_form_his_staff
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.hr_applicant_view_form_his_staff_only
 msgid "Use Suggested Person"
 msgstr "Utiliser la personne suggérée"
 
 #. module: his_hr_recruitment
-#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.hr_applicant_view_form_his_staff
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.hr_applicant_view_form_his_staff_only
 msgid "Validate Candidate and Salary"
 msgstr "Valider le candidat et le salaire"
 
 #. module: his_hr_recruitment
-#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.hr_applicant_view_form_his_staff
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.hr_applicant_view_form_his_staff_only
 msgid "Validate the Exception"
 msgstr "Valider l'exception"
 

@@ -7,24 +7,6 @@
         <field name="arch" type="xml">
             <xpath expr="//header" position="inside">
                 <field name="his_is_staff" invisible="1"/>
-                <button name="action_his_keep" type="object" string="Keep CV" class="btn-primary"
-                    invisible="his_state != 'review'"/>
-                <button name="action_his_open_reject" type="object" string="Reject CV"
-                    invisible="his_state != 'review'"/>
-                <button name="action_his_approve" type="object" string="Approve" class="btn-primary"
-                    invisible="his_state not in ('interview', 'evaluation')"/>
-                <button name="action_his_disapprove" type="object" string="Refuse"
-                    invisible="his_state not in ('interview', 'evaluation')"/>
-                <button name="action_his_submit_salary" type="object" string="Submit Salary" class="btn-primary"
-                    invisible="his_state != 'salary'" groups="his_hr_dossier.group_hr_talent"/>
-                <button name="action_his_validate" type="object" string="Validate Candidate and Salary" class="btn-primary"
-                    invisible="his_state != 'validation'" groups="his_hr_dossier.group_hr_head"/>
-                <button name="action_his_validate" type="object" string="Validate the Exception" class="btn-primary"
-                    invisible="his_state != 'exception'" groups="his_hr_dossier.group_hr_director"/>
-                <button name="action_his_use_suggested_person" type="object" string="Use Suggested Person"
-                    invisible="not his_staff_suggested_person_id" groups="hr.group_hr_user"/>
-                <button name="action_his_send_offer" type="object" string="Send Offer" class="btn-primary"
-                    invisible="his_state != 'validated'" groups="his_hr_dossier.group_hr_talent,his_hr_dossier.group_hr_admin"/>
             </xpath>
             <!-- Candidature du personnel : son propre deroule. Le refus natif sauterait
                  la notification et la boucle, le salarie vient de l'embauche, les
@@ -38,58 +20,121 @@
             <xpath expr="//header/field[@name='stage_id']" position="attributes">
                 <attribute name="invisible">(not active and not employee_id) or is_pool_applicant or his_is_staff</attribute>
             </xpath>
-            <xpath expr="//header" position="inside">
-                <field name="his_state" widget="statusbar" invisible="not his_is_staff"
-                    statusbar_visible="review,kept,interview,evaluation,salary,validated,offer,accepted"/>
-            </xpath>
-            <xpath expr="//notebook" position="inside">
-                <page string="Terms and Offer" name="his_terms" invisible="his_state not in ('salary', 'validation', 'exception', 'validated', 'mobility', 'offer', 'accepted', 'declined')">
+        </field>
+    </record>
+
+    <!-- Formulaire propre aux candidatures du personnel, NON herite du formulaire
+         natif : Campus+ y injecte des sous-vues (scores) reservees a ses groupes,
+         et une responsable d'equipe ou le directeur ne pourraient plus l'ouvrir
+         (rejeu CI 2026-11-30). get_formview_id y envoie les candidatures du personnel. -->
+    <record id="hr_applicant_view_form_his_staff_only" model="ir.ui.view">
+        <field name="name">hr.applicant.form.his_staff_only</field>
+        <field name="model">hr.applicant</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="his_is_staff" invisible="1"/>
+                    <field name="his_is_staff" invisible="1"/>
+                    <button name="action_his_keep" type="object" string="Keep CV" class="btn-primary"
+                        invisible="his_state != 'review'"/>
+                    <button name="action_his_open_reject" type="object" string="Reject CV"
+                        invisible="his_state != 'review'"/>
+                    <button name="action_his_approve" type="object" string="Approve" class="btn-primary"
+                        invisible="his_state not in ('interview', 'evaluation')"/>
+                    <button name="action_his_disapprove" type="object" string="Refuse"
+                        invisible="his_state not in ('interview', 'evaluation')"/>
+                    <button name="action_his_submit_salary" type="object" string="Submit Salary" class="btn-primary"
+                        invisible="his_state != 'salary'" groups="his_hr_dossier.group_hr_talent"/>
+                    <button name="action_his_validate" type="object" string="Validate Candidate and Salary" class="btn-primary"
+                        invisible="his_state != 'validation'" groups="his_hr_dossier.group_hr_head"/>
+                    <button name="action_his_validate" type="object" string="Validate the Exception" class="btn-primary"
+                        invisible="his_state != 'exception'" groups="his_hr_dossier.group_hr_director"/>
+                    <button name="action_his_use_suggested_person" type="object" string="Use Suggested Person"
+                        invisible="not his_staff_suggested_person_id" groups="hr.group_hr_user"/>
+                    <button name="action_his_send_offer" type="object" string="Send Offer" class="btn-primary"
+                        invisible="his_state != 'validated'" groups="his_hr_dossier.group_hr_talent"/>
+                    <button name="action_his_resend_link" type="object" string="Send the Link Again"
+                        invisible="his_state not in ('kept', 'offer')" groups="his_hr_dossier.group_hr_talent"/>
+                    <button name="action_his_open_reject" type="object" string="Refuse Candidate"
+                        invisible="his_state not in ('kept', 'interview', 'evaluation', 'salary', 'validation', 'exception', 'validated', 'offer')"
+                        groups="his_hr_dossier.group_hr_talent"/>
+                    <field name="his_state" widget="statusbar"
+                        statusbar_visible="review,kept,interview,evaluation,salary,validated,offer,accepted"/>
+                </header>
+                <sheet>
+                    <field name="active" invisible="1"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="partner_name" string="Candidate"/>
+                        <h1><field name="partner_name" readonly="1"/></h1>
+                    </div>
                     <group>
                         <group>
-                            <field name="his_currency_id" invisible="1"/>
-                            <field name="his_salary" groups="his_hr_dossier.group_hr_talent,his_hr_dossier.group_hr_admin,his_hr_dossier.group_hr_payroll,his_hr_dossier.group_hr_director" readonly="his_state != 'salary'"/>
-                            <field name="his_salary_in_grid" groups="his_hr_dossier.group_hr_talent,his_hr_dossier.group_hr_admin,his_hr_dossier.group_hr_payroll,his_hr_dossier.group_hr_director"/>
-                            <field name="his_contract_type_id" readonly="his_state != 'salary'"/>
-                            <field name="his_start_date" readonly="his_state != 'salary'"/>
-                            <field name="his_contract_end_date" readonly="his_state != 'salary'"/>
-                            <field name="his_trial_end_date" readonly="his_state != 'salary'"/>
-                            <field name="his_calendar_id" readonly="his_state != 'salary'"/>
+                            <field name="email_from" readonly="1" widget="email"/>
+                            <field name="partner_phone" readonly="1" widget="phone"/>
+                            <field name="job_id" readonly="1"/>
                         </group>
                         <group>
-                            <field name="his_salary_decided_by_id"/>
-                            <field name="his_staff_person_id" groups="hr.group_hr_user"/>
-                            <field name="his_staff_suggested_person_id" invisible="not his_staff_suggested_person_id" groups="hr.group_hr_user"/>
-                            <field name="his_confirmed_new" invisible="not his_staff_suggested_person_id" groups="hr.group_hr_user"/>
-                            <field name="his_offer_sent_on"/>
-                            <field name="his_hiring_id" groups="hr.group_hr_user"/>
-                            <field name="his_hiring_error" invisible="not his_hiring_error"/>
+                            <field name="user_id" readonly="1"/>
+                            <field name="company_id" invisible="1"/>
+                            <field name="refuse_reason_id" invisible="not refuse_reason_id" readonly="1"/>
                         </group>
                     </group>
-                </page>
-                <page string="Staff Recruitment" name="his_staff" invisible="not his_is_staff">
-                    <group>
-                        <group>
-                            <field name="his_state"/>
-                            <field name="his_review_since"/>
-                            <field name="his_internal"/>
-                            <field name="his_employee_id" invisible="not his_internal" groups="hr.group_hr_user"/>
-                            <field name="his_seniority_months" invisible="not his_internal"/>
-                            <field name="his_seniority_ok" invisible="not his_internal"/>
-                        </group>
-                        <group>
-                            <field name="his_source"/>
-                            <field name="his_pool_consent"/>
-                            <field name="his_token_expires_on"/>
-                            <field name="his_talent_input_id" groups="hr_recruitment.group_hr_recruitment_interviewer"/>
-                            <field name="his_talent_verdict"/>
-                            <field name="his_manager_input_id" groups="hr_recruitment.group_hr_recruitment_interviewer"/>
-                            <field name="his_manager_verdict"/>
-                            <field name="his_birthdate" groups="hr.group_hr_user"/>
-                            <field name="his_address" groups="hr.group_hr_user"/>
-                        </group>
-                    </group>
-                </page>
-            </xpath>
+                    <field name="applicant_properties" columns="2" readonly="1"/>
+                    <notebook>
+                        <page string="Terms and Offer" name="his_terms" invisible="his_state not in ('salary', 'validation', 'exception', 'validated', 'mobility', 'offer', 'accepted', 'declined')">
+                            <group>
+                                <group>
+                                    <field name="his_currency_id" invisible="1"/>
+                                    <field name="his_salary" groups="his_hr_dossier.group_hr_talent,his_hr_dossier.group_hr_admin,his_hr_dossier.group_hr_payroll,his_hr_dossier.group_hr_director" readonly="his_state != 'salary'"/>
+                                    <field name="his_salary_in_grid" groups="his_hr_dossier.group_hr_talent,his_hr_dossier.group_hr_admin,his_hr_dossier.group_hr_payroll,his_hr_dossier.group_hr_director"/>
+                                    <field name="his_contract_type_id" readonly="his_state != 'salary'"/>
+                                    <field name="his_start_date" readonly="his_state != 'salary'"/>
+                                    <field name="his_contract_end_date" readonly="his_state != 'salary'"/>
+                                    <field name="his_trial_end_date" readonly="his_state != 'salary'"/>
+                                    <field name="his_calendar_id" readonly="his_state != 'salary'"/>
+                                </group>
+                                <group>
+                                    <field name="his_salary_decided_by_id"/>
+                                    <field name="his_staff_person_id" groups="hr.group_hr_user"/>
+                                    <field name="his_staff_suggested_person_id" invisible="not his_staff_suggested_person_id" groups="hr.group_hr_user"/>
+                                    <field name="his_confirmed_new" invisible="not his_staff_suggested_person_id" groups="hr.group_hr_user"/>
+                                    <field name="his_offer_sent_on"/>
+                                    <field name="his_offer_pdf_name" invisible="1"/>
+                                    <field name="his_offer_pdf" filename="his_offer_pdf_name" invisible="not his_offer_pdf" groups="his_hr_dossier.group_hr_talent,his_hr_dossier.group_hr_admin,his_hr_dossier.group_hr_payroll,his_hr_dossier.group_hr_director"/>
+                                    <field name="his_hiring_id" groups="hr.group_hr_user"/>
+                                    <field name="his_hiring_error" invisible="not his_hiring_error"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Staff Recruitment" name="his_staff" invisible="not his_is_staff">
+                            <group>
+                                <group>
+                                    <field name="his_state"/>
+                                    <field name="his_review_since"/>
+                                    <field name="his_internal"/>
+                                    <field name="his_employee_id" invisible="not his_internal" groups="hr.group_hr_user"/>
+                                    <field name="his_seniority_months" invisible="not his_internal"/>
+                                    <field name="his_seniority_ok" invisible="not his_internal"/>
+                                </group>
+                                <group>
+                                    <field name="his_source"/>
+                                    <field name="his_pool_consent"/>
+                                    <field name="his_token_expires_on"/>
+                                    <field name="his_talent_input_id" groups="hr_recruitment.group_hr_recruitment_interviewer"/>
+                                    <field name="his_talent_verdict"/>
+                                    <field name="his_manager_input_id" groups="hr_recruitment.group_hr_recruitment_interviewer"/>
+                                    <field name="his_manager_verdict"/>
+                                    <field name="his_birthdate" groups="hr.group_hr_user"/>
+                                    <field name="his_address" groups="hr.group_hr_user"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
         </field>
     </record>
 
@@ -157,6 +202,7 @@
         <field name="context">{'create': False}</field>
         <field name="view_ids" eval="[(5, 0, 0),
             (0, 0, {'view_mode': 'kanban', 'view_id': ref('hr_applicant_view_kanban_his_staff')}),
-            (0, 0, {'view_mode': 'list', 'view_id': ref('hr_applicant_view_list_his_staff')})]"/>
+            (0, 0, {'view_mode': 'list', 'view_id': ref('hr_applicant_view_list_his_staff')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('hr_applicant_view_form_his_staff_only')})]"/>
     </record>
 </odoo>
