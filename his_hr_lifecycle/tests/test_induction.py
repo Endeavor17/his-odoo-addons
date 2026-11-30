@@ -1,5 +1,6 @@
 import base64
 from datetime import datetime, time, timedelta
+from unittest.mock import patch
 
 from .common import PNG, HisHiringCase
 
@@ -41,6 +42,44 @@ class TestInduction(HisHiringCase):
         self.assertEqual(regs.event_id, near)
         self.assertEqual(regs.partner_id, hiring.sudo().employee_id.work_contact_id)
         self.assertEqual(regs.his_employee_id, hiring.sudo().employee_id)
+
+    def test_enrolment_never_runs_event_mail_inline(self):
+        # Hors test, le mail « apres inscription » d'Event commite au milieu de
+        # la transaction et casse le savepoint de la signature (recette 2026-11-30).
+        hiring = self._hiring()
+        cohort = self._cohort(hiring.start_date + timedelta(days=5))
+        # les mails du type sont recalcules au flush : creer le mail apres
+        self.env.flush_all()
+        self.env["event.mail"].create(
+            {
+                "event_id": cohort.id,
+                "interval_type": "after_sub",
+                "interval_unit": "now",
+                "template_ref": "mail.template,%s" % self.env.ref("event.event_subscription").id,
+            }
+        )
+        self.env.flush_all()
+
+        calls = []
+
+        def ran_inline(scheduler):
+            # Event avale les exceptions de ses planificateurs : on compte les appels
+            calls.append(scheduler.ids)
+
+        # une fonction, pas un MagicMock : Odoo prendrait un mock pour un @api.ondelete
+        with patch.object(type(self.env["event.mail"]), "execute", ran_inline):
+            self._sign(hiring)
+        self.assertEqual(calls, [])
+        self.assertFalse(hiring.setup_error)
+        self.assertEqual(self._regs(hiring).event_id, cohort)
+
+    def test_event_install_keeps_services_a_leaf(self):
+        # event_product (installe avec Event) range « Events » sous « Services » ;
+        # la regle des categories feuilles (his_stock_mdm) refusait alors tout
+        # produit cree dans « Services » (CI 2026-11-30 : tours POS en erreur).
+        services = self.env.ref("product.product_category_services")
+        self.assertFalse(self.env["product.category"].search_count([("parent_id", "=", services.id)]))
+        self.env["product.template"].create({"name": "Service test", "type": "service", "categ_id": services.id})
 
     def test_full_cohort_skipped(self):
         hiring = self._hiring()

@@ -16,6 +16,9 @@ enseignants alike ; ne lit ni n'ecrit jamais de donnee Campus+ ou InSite.
         "survey",
         "hr_skills",
         "event",
+        # installe de toute facon avec Event (auto_install) ; explicite pour
+        # pouvoir corriger sa categorie (data/induction_data.xml)
+        "event_product",
         "hr_skills_event",
         "calendar",
         "his_patrimoine",

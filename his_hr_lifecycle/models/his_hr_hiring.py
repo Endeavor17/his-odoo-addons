@@ -510,7 +510,11 @@ class HisHrHiring(models.Model):
                 )
                 continue
             emp = hiring.employee_id
-            Reg.create(
+            # import_file : le mail « apres inscription » part par le cron d'Event
+            # au lieu d'etre execute ici. Execute ici, il commite au milieu de la
+            # transaction (hors test) et casse le savepoint de la signature :
+            # la page de signature tombait en erreur (recette 2026-11-30).
+            Reg.with_context(import_file=True).create(
                 {
                     "event_id": event.id,
                     "partner_id": emp.work_contact_id.id,
@@ -714,7 +718,9 @@ class HisHrHiring(models.Model):
             email = emp.private_email or emp.work_email
             if not email:
                 # Rien n'est enregistre : le passage suivant reessaie.
-                self.message_post(body=_("No email for %s: the %s-month follow-up waits.", emp.name, month))
+                self.message_post(
+                    body=_("No email for %(name)s: the %(months)s-month follow-up waits.", name=emp.name, months=month)
+                )
                 return
             survey = self.env.ref("his_hr_lifecycle.survey_followup_recruit").sudo()
             answer = survey._create_answer(email=email, check_attempts=False)
