@@ -352,6 +352,23 @@ class HrApplicant(models.Model):
             except Exception:  # pylint: disable=broad-exception-caught
                 _logger.exception("Applicant %s: evaluation reminder failed", app.id)
 
+    @api.model
+    def get_view(self, view_id=None, view_type="form", **options):
+        """Le coeur remplace tout formulaire par son formulaire d'interviewer pour
+        qui n'est qu'interviewer (responsable d'equipe, directeur) ; ce formulaire
+        porte les sous-vues de Campus+ qu'ils ne peuvent pas lire. Le formulaire
+        du personnel, demande explicitement, est garde tel quel."""
+        staff = self.env.ref("his_hr_recruitment.hr_applicant_view_form_his_staff_only", raise_if_not_found=False)
+        if view_type == "form" and staff and view_id == staff.id:
+            # On saute la seule surcharge de hr_recruitment, les autres restent.
+            core = next(
+                cls
+                for cls in type(self).__mro__
+                if cls.__module__ == "odoo.addons.hr_recruitment.models.hr_applicant" and "get_view" in vars(cls)
+            )
+            return super(core, self).get_view(view_id, view_type, **options)
+        return super().get_view(view_id, view_type, **options)
+
     def action_his_open_staff_form(self):
         """Depuis le formulaire natif (lien generique) vers celui du personnel."""
         self.ensure_one()
