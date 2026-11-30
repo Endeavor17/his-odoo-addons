@@ -34,6 +34,24 @@ class TestAcknowledgement(HisHrCase):
         self.assertIn("sara@perso.test", recipients)
         self.assertIn("/his/hr/ack/%s" % ack.sudo().token, mail.body_html)
 
+    def test_request_without_employee_uses_signer(self):
+        # une future recrue : pas encore de salarie, le signataire est donne
+        ack = self.env["his.hr.acknowledgement"]._his_request(
+            self.employee, "Contract", REPORT, signer_name="Nadia Nouvelle", signer_email="nadia@perso.test"
+        )
+        self.assertFalse(ack.employee_id)
+        self.assertEqual(ack.recipient_email, "nadia@perso.test")
+        mail = self.env["mail.mail"].search([("model", "=", "his.hr.acknowledgement"), ("res_id", "=", ack.id)])
+        recipients = " ".join([mail.email_to or "", *mail.recipient_ids.mapped("email")])
+        self.assertIn("nadia@perso.test", recipients)
+        self.assertFalse(ack._his_sign("Sara Salariee", "10.0.0.1"))
+        self.assertTrue(ack._his_sign("nadia nouvelle", "10.0.0.1"))
+
+    def test_request_with_employee_unchanged(self):
+        ack = self._request()
+        self.assertEqual(ack.signer_name, "Sara Salariee")
+        self.assertEqual(ack.signer_email, "sara@perso.test")
+
     def test_sign_with_matching_name(self):
         ack = self._request()
         self.assertTrue(ack._his_sign("  sara   SALARIEE ", "10.0.0.1"))

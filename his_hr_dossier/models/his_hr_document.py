@@ -9,7 +9,9 @@ class HisHrDocument(models.Model):
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _order = "employee_id, type_id"
 
-    employee_id = fields.Many2one("hr.employee", required=True, ondelete="cascade", index=True)
+    # Sans salarie tant que la recrue n'a pas signe (his_hr_lifecycle porte le
+    # second rattachement, a l'embauche, et la contrainte « l'un des deux »).
+    employee_id = fields.Many2one("hr.employee", ondelete="cascade", index=True)
     type_id = fields.Many2one("his.hr.document.type", string="Type", required=True, ondelete="restrict")
     file = fields.Binary(attachment=True)
     file_name = fields.Char()

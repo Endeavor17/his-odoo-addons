@@ -27,9 +27,18 @@ class HisHrCase(TransactionCase):
         cls.it_user = user("Ilyes IT", "it.hr@his.test", "his_hr_dossier.group_hr_it")
         cls.payroll_user = user("Pierre Paie", "payroll.hr@his.test", "his_hr_dossier.group_hr_payroll")
         cls.manager_user = user("Mounia Manager", "manager.hr@his.test", "his_hr_dossier.group_hr_team_manager")
+        cls.training_user = user("Farah Formation", "training.hr@his.test", "his_hr_dossier.group_hr_training")
+        cls.attendance_user = user("Paul Pointage", "attendance.hr@his.test", "his_hr_dossier.group_hr_attendance")
 
         Employee = cls.env["hr.employee"]
-        for u in (cls.head_user, cls.admin_user, cls.it_user, cls.payroll_user):
+        for u in (
+            cls.head_user,
+            cls.admin_user,
+            cls.it_user,
+            cls.payroll_user,
+            cls.training_user,
+            cls.attendance_user,
+        ):
             Employee.create({"name": u.name, "user_id": u.id})
         cls.manager_emp = Employee.create({"name": cls.manager_user.name, "user_id": cls.manager_user.id})
         cdd = ref("his_hr_base.contract_type_dz_cdd")
@@ -59,5 +68,7 @@ class HisHrCase(TransactionCase):
                 "his_hr_head_user_id": cls.head_user.id,
                 "his_hr_it_user_id": cls.it_user.id,
                 "his_hr_payroll_user_id": cls.payroll_user.id,
+                "his_hr_training_user_id": cls.training_user.id,
+                "his_hr_attendance_user_id": cls.attendance_user.id,
             }
         )

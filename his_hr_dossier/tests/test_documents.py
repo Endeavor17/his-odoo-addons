@@ -45,6 +45,15 @@ class TestDocuments(HisHrCase):
         self.assertIn(self.t_all, missing)
         self.assertNotIn(self.t_cdi, missing)
 
+    def test_required_types_helper(self):
+        Type = self.env["his.hr.document.type"]
+        cdd = self.env.ref("his_hr_base.contract_type_dz_cdd")
+        cdi = self.env.ref("his_hr_base.contract_type_dz_cdi")
+        self.assertIn(self.t_all, Type._his_required("contract", cdd))
+        self.assertNotIn(self.t_cdi, Type._his_required("contract", cdd))
+        self.assertIn(self.t_cdi, Type._his_required("contract", cdi))
+        self.assertNotIn(self.t_all, Type._his_required("hiring", cdd))
+
     def test_accepted_document_is_not_missing(self):
         self.docs[self.t_all].action_accept()
         self.assertNotIn(self.t_all, self.employee._his_missing_document_types("contract"))

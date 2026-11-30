@@ -19,6 +19,26 @@ msgid "Accountant"
 msgstr "Comptable"
 
 #. module: his_role_catalogue
+#: model:his.role,description:his_role_catalogue.role_hr_officer
+msgid "All employees and the people register. Also brings Equipment manager (Odoo core)."
+msgstr "Tous les employés et le référentiel des personnes. Donne aussi Gestionnaire d'équipements (cœur d'Odoo)."
+
+#. module: his_role_catalogue
+#: model:his.role,description:his_role_catalogue.role_executive_director
+msgid "Approves purchases; maintenance manager and reporter."
+msgstr "Approuve les achats ; responsable et déclarant de maintenance."
+
+#. module: his_role_catalogue
+#: model:his.role,name:his_role_catalogue.role_attendance_officer
+msgid "Attendance Officer"
+msgstr "Chargé du pointage"
+
+#. module: his_role_catalogue
+#: model:his.role,description:his_role_catalogue.role_hr_it
+msgid "Badges, accounts and equipment at hiring; revocation at departure."
+msgstr "Badges, comptes et matériel à l'embauche ; révocation au départ."
+
+#. module: his_role_catalogue
 #: model:his.role,name:his_role_catalogue.role_buyer
 msgid "Buyer"
 msgstr "Acheteur"
@@ -54,6 +74,16 @@ msgid "Directory Reader"
 msgstr "Lecteur de l'annuaire"
 
 #. module: his_role_catalogue
+#: model:his.role,description:his_role_catalogue.role_hr_administration
+msgid "Employee files, contracts, deadlines, departures. Includes Employees administrator."
+msgstr "Dossiers des employés, contrats, échéances, départs. Inclut l'administration des Employés."
+
+#. module: his_role_catalogue
+#: model:his.role,description:his_role_catalogue.role_hr_manager
+msgid "Every HR file and decision; receives escalations."
+msgstr "Tous les dossiers et décisions RH ; reçoit les escalades."
+
+#. module: his_role_catalogue
 #: model:his.role,name:his_role_catalogue.role_executive_director
 msgid "Executive Director"
 msgstr "Directeur exécutif"
@@ -64,19 +94,39 @@ msgid "Full accounting features. Accounting administrator stays assigned by hand
 msgstr "Toutes les fonctions comptables. L'administration de la comptabilité reste attribuée à la main."
 
 #. module: his_role_catalogue
+#: model:his.role,name:his_role_catalogue.role_hr_administration
+msgid "HR Administration"
+msgstr "RH administrative"
+
+#. module: his_role_catalogue
+#: model:his.role,name:his_role_catalogue.role_hr_manager
+msgid "HR Manager"
+msgstr "Responsable RH"
+
+#. module: his_role_catalogue
 #: model:his.role,name:his_role_catalogue.role_hr_officer
 msgid "HR Officer"
 msgstr "Chargé RH"
 
 #. module: his_role_catalogue
-#: model:his.role,name:his_role_catalogue.role_helpdesk_agent
-msgid "Helpdesk Technician"
-msgstr "Technicien assistance"
+#: model:his.role,name:his_role_catalogue.role_hr_payroll
+msgid "HR Payroll"
+msgstr "RH Paie"
+
+#. module: his_role_catalogue
+#: model:his.role,name:his_role_catalogue.role_hr_training
+msgid "HR Training"
+msgstr "RH Formation"
 
 #. module: his_role_catalogue
 #: model:his.role,name:his_role_catalogue.role_helpdesk_manager
 msgid "Helpdesk Manager"
 msgstr "Responsable assistance"
+
+#. module: his_role_catalogue
+#: model:his.role,name:his_role_catalogue.role_helpdesk_agent
+msgid "Helpdesk Technician"
+msgstr "Technicien assistance"
 
 #. module: his_role_catalogue
 #: model:his.role,name:his_role_catalogue.role_hygiene_manager
@@ -87,6 +137,16 @@ msgstr "Responsable hygiène"
 #: model:his.role,name:his_role_catalogue.role_hygiene_worker
 msgid "Hygiene Worker"
 msgstr "Agent d'hygiène"
+
+#. module: his_role_catalogue
+#: model:his.role,name:his_role_catalogue.role_hr_it
+msgid "IT Provisioning"
+msgstr "Service IT"
+
+#. module: his_role_catalogue
+#: model:his.role,description:his_role_catalogue.role_hr_training
+msgid "Induction cohorts, kits and training history."
+msgstr "Sessions d'intégration, kits et parcours de formation."
 
 #. module: his_role_catalogue
 #: model:his.role,name:his_role_catalogue.role_invoicing_clerk
@@ -119,6 +179,16 @@ msgid "On every till; closes a till whose cash gap is over the tolerance. Also b
 msgstr "Sur toutes les caisses ; ferme une caisse dont l'écart dépasse la tolérance. Donne aussi Inventaire (utilisateur)."
 
 #. module: his_role_catalogue
+#: model:his.role,description:his_role_catalogue.role_team_manager
+msgid "On manager positions: the HR files of their own team (reviews, departures)."
+msgstr "Sur les postes de responsable : les dossiers RH de son équipe (revues, départs)."
+
+#. module: his_role_catalogue
+#: model:his.role,description:his_role_catalogue.role_hr_payroll
+msgid "PC Paie, CNAS affiliation and reductions, final settlements."
+msgstr "PC Paie, affiliation et abattements CNAS, soldes de tout compte."
+
+#. module: his_role_catalogue
 #: model:his.role,name:his_role_catalogue.role_pos_supervisor
 msgid "POS Supervisor"
 msgstr "Superviseur caisses"
@@ -127,6 +197,11 @@ msgstr "Superviseur caisses"
 #: model:his.role,name:his_role_catalogue.role_purchase_requester
 msgid "Purchase Requester"
 msgstr "Demandeur d'achat"
+
+#. module: his_role_catalogue
+#: model:his.role,description:his_role_catalogue.role_talent_acquisition
+msgid "Recruitment and the HR evaluation of contract reviews."
+msgstr "Recrutement et évaluation RH des revues de contrat."
 
 #. module: his_role_catalogue
 #: model:his.role,name:his_role_catalogue.role_cashier_restaurant
@@ -149,6 +224,11 @@ msgid "Storekeeper"
 msgstr "Magasinier"
 
 #. module: his_role_catalogue
+#: model:his.role,name:his_role_catalogue.role_talent_acquisition
+msgid "Talent Acquisition"
+msgstr "Chargé(e) de recrutement"
+
+#. module: his_role_catalogue
 #: model:his.role,description:his_role_catalogue.role_cashier_cafeteria
 msgid "Taps their name at the Cafeteria till (PIN required)."
 msgstr "Tape son nom à la caisse Cafétéria (PIN obligatoire)."
@@ -162,6 +242,11 @@ msgstr "Tape son nom à la caisse Copy Center (PIN obligatoire)."
 #: model:his.role,description:his_role_catalogue.role_cashier_restaurant
 msgid "Taps their name at the Restaurant till (PIN required)."
 msgstr "Tape son nom à la caisse Restaurant (PIN obligatoire)."
+
+#. module: his_role_catalogue
+#: model:his.role,name:his_role_catalogue.role_team_manager
+msgid "Team Manager"
+msgstr "Responsable d'équipe"
 
 #. module: his_role_catalogue
 #: model:his.role,description:his_role_catalogue.role_counter_cafeteria
@@ -189,80 +274,11 @@ msgid "The n8n integration account."
 msgstr "Le compte de l'intégration n8n."
 
 #. module: his_role_catalogue
+#: model:his.role,description:his_role_catalogue.role_attendance_officer
+msgid "Working schedules of newcomers and medical visit dates. Not an HR role."
+msgstr "Horaires des nouveaux arrivants et dates de visite médicale. Pas un rôle RH."
+
+#. module: his_role_catalogue
 #: model:his.role,name:his_role_catalogue.role_n8n_service
 msgid "n8n Service"
 msgstr "Service n8n"
-
-#. module: his_role_catalogue
-#: model:his.role,description:his_role_catalogue.role_executive_director
-msgid "Approves purchases; maintenance manager and reporter."
-msgstr "Approuve les achats ; responsable et déclarant de maintenance."
-
-#. module: his_role_catalogue
-#: model:his.role,description:his_role_catalogue.role_hr_officer
-msgid ""
-"All employees and the people register. Also brings Equipment manager (Odoo "
-"core)."
-msgstr ""
-"Tous les employés et le référentiel des personnes. Donne aussi Gestionnaire "
-"d'équipements (cœur d'Odoo)."
-
-#. module: his_role_catalogue
-#: model:his.role,description:his_role_catalogue.role_hr_it
-msgid "Badges, accounts and equipment at hiring; revocation at departure."
-msgstr "Badges, comptes et matériel à l'embauche ; révocation au départ."
-
-#. module: his_role_catalogue
-#: model:his.role,description:his_role_catalogue.role_hr_administration
-msgid "Employee files, contracts, deadlines, departures. Includes Employees administrator."
-msgstr "Dossiers des employés, contrats, échéances, départs. Inclut l'administration des Employés."
-
-#. module: his_role_catalogue
-#: model:his.role,description:his_role_catalogue.role_hr_manager
-msgid "Every HR file and decision; receives escalations."
-msgstr "Tous les dossiers et décisions RH ; reçoit les escalades."
-
-#. module: his_role_catalogue
-#: model:his.role,name:his_role_catalogue.role_hr_administration
-msgid "HR Administration"
-msgstr "RH administrative"
-
-#. module: his_role_catalogue
-#: model:his.role,name:his_role_catalogue.role_hr_manager
-msgid "HR Manager"
-msgstr "Responsable RH"
-
-#. module: his_role_catalogue
-#: model:his.role,name:his_role_catalogue.role_hr_payroll
-msgid "HR Payroll"
-msgstr "RH Paie"
-
-#. module: his_role_catalogue
-#: model:his.role,name:his_role_catalogue.role_hr_it
-msgid "IT Provisioning"
-msgstr "Service IT"
-
-#. module: his_role_catalogue
-#: model:his.role,description:his_role_catalogue.role_team_manager
-msgid "On manager positions: the HR files of their own team (reviews, departures)."
-msgstr "Sur les postes de responsable : les dossiers RH de son équipe (revues, départs)."
-
-#. module: his_role_catalogue
-#: model:his.role,description:his_role_catalogue.role_hr_payroll
-msgid "PC Paie, CNAS affiliation and reductions, final settlements."
-msgstr "PC Paie, affiliation et abattements CNAS, soldes de tout compte."
-
-#. module: his_role_catalogue
-#: model:his.role,description:his_role_catalogue.role_talent_acquisition
-msgid "Recruitment and the HR evaluation of contract reviews."
-msgstr "Recrutement et évaluation RH des revues de contrat."
-
-#. module: his_role_catalogue
-#: model:his.role,name:his_role_catalogue.role_talent_acquisition
-msgid "Talent Acquisition"
-msgstr "Chargé(e) de recrutement"
-
-#. module: his_role_catalogue
-#: model:his.role,name:his_role_catalogue.role_team_manager
-msgid "Team Manager"
-msgstr "Responsable d'équipe"

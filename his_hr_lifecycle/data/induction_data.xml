@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- La RH reecrit le texte et les delais ; une mise a jour ne les ecrase pas.
+         Le delai du mail d'accueil doit rester egal au reglage
+         « Invitations and announcement (days before) » (README). -->
+    <!-- event_product (installe avec Event) range « Events » sous « Services » :
+         « Services » n'est plus une feuille et la regle des categories de
+         his_stock_mdm refuse alors tout produit cree dans « Services ». Hors
+         noupdate : reappliquee a chaque mise a jour ; la donnee d'event_product
+         est noupdate, elle ne revient pas. -->
+    <record id="event_product.product_category_events" model="product.category">
+        <field name="parent_id" eval="False"/>
+    </record>
+
+    <data noupdate="1">
+        <record id="mail_template_induction_welcome" model="mail.template">
+            <field name="name">HR Files: induction welcome</field>
+            <field name="model_id" ref="event.model_event_registration"/>
+            <field name="subject">Welcome to HIS: your induction on {{ object.event_id.date_begin.date() }}</field>
+            <field name="use_default_to" eval="False"/>
+            <field name="email_to">{{ object.email }}</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+<div>
+    <p>Hello <t t-out="object.name"/>,</p>
+    <p>Welcome! Your induction session <strong t-out="object.event_id.name"/> starts on
+        <t t-out="object.event_id.date_begin" t-options="{'widget': 'datetime'}"/>
+        <t t-if="object.event_id.address_id"> at <t t-out="object.event_id.address_id.display_name"/></t>.</p>
+    <p>You will meet the teams, receive your equipment and learn how things work at HIS.</p>
+</div>
+            </field>
+        </record>
+
+        <record id="event_type_induction" model="event.type">
+            <field name="name">Induction</field>
+            <field name="note">Induction cohort for new staff. Participants are enrolled automatically when their contract is signed.</field>
+        </record>
+        <record id="event_type_induction_mail_welcome" model="event.type.mail">
+            <field name="event_type_id" ref="event_type_induction"/>
+            <field name="interval_nbr">7</field>
+            <field name="interval_unit">days</field>
+            <field name="interval_type">before_event</field>
+            <field name="template_ref" eval="'mail.template,%s' % ref('mail_template_induction_welcome')"/>
+        </record>
+        <record id="event_type_induction_mail_reminder" model="event.type.mail">
+            <field name="event_type_id" ref="event_type_induction"/>
+            <field name="interval_nbr">1</field>
+            <field name="interval_unit">days</field>
+            <field name="interval_type">before_event</field>
+            <field name="template_ref" eval="'mail.template,%s' % ref('event.event_reminder')"/>
+        </record>
+    </data>
+</odoo>

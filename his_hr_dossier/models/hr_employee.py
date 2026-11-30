@@ -13,9 +13,7 @@ class HrEmployee(models.Model):
         celles deja acceptees."""
         self.ensure_one()
         emp = self.sudo()
-        contract_type = emp.current_version_id.contract_type_id
-        required = self.env["his.hr.document.type"].search([("stage", "=", stage)])
-        required = required.filtered(lambda t: not t.contract_type_ids or contract_type in t.contract_type_ids)
+        required = self.env["his.hr.document.type"]._his_required(stage, emp.current_version_id.contract_type_id)
         return required - emp.his_document_ids.filtered(lambda d: d.state == "accepted").type_id
 
     def write(self, vals):

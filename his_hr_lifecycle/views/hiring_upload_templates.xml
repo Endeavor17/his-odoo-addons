@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="hiring_upload_page" name="HR Hiring Documents">
+        <t t-call="web.frontend_layout">
+            <t t-set="no_header" t-value="True"/>
+            <t t-set="no_footer" t-value="True"/>
+            <style>
+                .his-ack { --his-navy: #003874; --his-teal: #00acc0; max-width: 34rem; margin: 2rem auto; padding: 0 1rem; }
+                .his-ack h1 { color: var(--his-navy); font-size: 1.5rem; }
+                .his-ack .btn-his { background: var(--his-navy); color: #fff; border: 0; padding: .75rem 1.25rem; width: 100%; }
+                .his-ack .his-row { border-bottom: 1px solid #dee2e6; padding: .75rem 0; }
+                .his-ack .his-ok { color: var(--his-teal); font-weight: 600; }
+            </style>
+            <main class="his-ack">
+                <t t-if="not hiring">
+                    <h1>This link is not valid</h1>
+                    <p>Ask the HR department for a new link.</p>
+                </t>
+                <t t-elif="expired">
+                    <h1>This link has expired</h1>
+                    <p>Ask the HR department to send it again.</p>
+                </t>
+                <t t-elif="not valid">
+                    <h1>Thank you, <t t-out="first_name"/></h1>
+                    <p>Your file is with the HR department. Nothing more to send through this link.</p>
+                </t>
+                <t t-else="">
+                    <h1>Hello <t t-out="first_name"/></h1>
+                    <div t-if="received" class="alert alert-success">
+                        Received: <t t-out="', '.join(received)"/>.
+                    </div>
+                    <div t-if="refused" class="alert alert-danger">
+                        <p class="mb-1">Not received:</p>
+                        <ul class="mb-0">
+                            <li t-foreach="refused" t-as="item">
+                                <t t-out="item[0]"/>:
+                                <t t-if="item[1] == 'too_large'">file too large (<t t-out="max_mb"/> MB at most).</t>
+                                <t t-else="">file type not accepted (PDF, JPEG or PNG only).</t>
+                            </li>
+                        </ul>
+                    </div>
+                    <t t-if="not rows and not need_photo">
+                        <p>Everything has been sent. The HR department checks your file and comes back to you.</p>
+                    </t>
+                    <t t-else="">
+                        <p>Please send the documents below (PDF, JPEG or PNG, <t t-out="max_mb"/> MB at most each).</p>
+                        <form method="post" enctype="multipart/form-data" t-attf-action="/his/hr/hiring/#{hiring.token}">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <div t-if="need_photo" class="his-row">
+                                <label for="photo" class="form-label">Photo for your badge (JPEG or PNG)</label>
+                                <input type="file" id="photo" name="photo" class="form-control" accept="image/jpeg,image/png"/>
+                            </div>
+                            <div t-foreach="rows" t-as="doc" class="his-row">
+                                <label t-att-for="'doc_%s' % doc.id" class="form-label"><t t-out="doc.type_id.name"/></label>
+                                <p t-if="doc.state == 'rejected'" class="text-danger mb-1">Please send it again: <t t-out="doc.reject_reason"/></p>
+                                <p t-if="doc.state == 'uploaded'" class="his-ok mb-1">Received. You can replace it until HR checks it.</p>
+                                <input type="file" t-att-id="'doc_%s' % doc.id" t-att-name="'doc_%s' % doc.id" class="form-control"
+                                    accept="application/pdf,image/jpeg,image/png"/>
+                            </div>
+                            <button type="submit" class="btn btn-his mt-3">Send</button>
+                        </form>
+                    </t>
+                </t>
+            </main>
+        </t>
+    </template>
+</odoo>

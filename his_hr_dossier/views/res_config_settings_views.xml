@@ -13,6 +13,8 @@
                         <div class="row"><label for="his_hr_head_user_id" class="col-6"/><field name="his_hr_head_user_id" class="col-6"/></div>
                         <div class="row"><label for="his_hr_it_user_id" class="col-6"/><field name="his_hr_it_user_id" class="col-6"/></div>
                         <div class="row"><label for="his_hr_payroll_user_id" class="col-6"/><field name="his_hr_payroll_user_id" class="col-6"/></div>
+                        <div class="row"><label for="his_hr_training_user_id" class="col-6"/><field name="his_hr_training_user_id" class="col-6"/></div>
+                        <div class="row"><label for="his_hr_attendance_user_id" class="col-6"/><field name="his_hr_attendance_user_id" class="col-6"/></div>
                     </setting>
                     <setting id="his_hr_deadline_days" string="Deadline calendar"
                         help="Days before each deadline: alert, reminder, escalation to the HR Manager">
@@ -22,8 +24,20 @@
                         <div class="row"><label for="his_hr_ack_expiry_days" class="col-6"/><field name="his_hr_ack_expiry_days" class="col-6"/></div>
                         <div class="row"><label for="his_hr_asset_reminder_days" class="col-6"/><field name="his_hr_asset_reminder_days" class="col-6"/></div>
                     </setting>
-                    <setting id="his_hr_cnas_days" string="CNAS delays"
+                    <setting id="his_hr_hiring_days" string="Hiring and induction"
+                        help="Reminders while documents are missing, induction cohort timeline, follow-up surveys">
+                        <div class="row"><label for="his_hr_hiring_reminder_days" class="col-6"/><field name="his_hr_hiring_reminder_days" class="col-6"/></div>
+                        <div class="row"><label for="his_hr_hiring_escalation_days" class="col-6"/><field name="his_hr_hiring_escalation_days" class="col-6"/></div>
+                        <div class="row"><label for="his_hr_upload_max_mb" class="col-6"/><field name="his_hr_upload_max_mb" class="col-6"/></div>
+                        <div class="row"><label for="his_hr_cohort_list_days" class="col-6"/><field name="his_hr_cohort_list_days" class="col-6"/></div>
+                        <div class="row"><label for="his_hr_cohort_objection_days" class="col-6"/><field name="his_hr_cohort_objection_days" class="col-6"/></div>
+                        <div class="row"><label for="his_hr_cohort_welcome_days" class="col-6"/><field name="his_hr_cohort_welcome_days" class="col-6"/></div>
+                        <div class="row"><label for="his_hr_followup_months" class="col-6"/><field name="his_hr_followup_months" class="col-6"/></div>
+                        <div class="row"><label for="his_hr_announcement_channel_id" class="col-6"/><field name="his_hr_announcement_channel_id" class="col-6"/></div>
+                    </setting>
+                    <setting id="his_hr_cnas_days" string="CNAS and medical delays"
                         help="To confirm by legal">
+                        <div class="row"><label for="his_hr_medical_visit_days" class="col-6"/><field name="his_hr_medical_visit_days" class="col-6"/></div>
                         <div class="row"><label for="his_hr_cnas_filing_days" class="col-6"/><field name="his_hr_cnas_filing_days" class="col-6"/></div>
                         <div class="row"><label for="his_hr_cnas_reminder_days" class="col-6"/><field name="his_hr_cnas_reminder_days" class="col-6"/></div>
                         <div class="row"><label for="his_hr_cnas_exit_days" class="col-6"/><field name="his_hr_cnas_exit_days" class="col-6"/></div>

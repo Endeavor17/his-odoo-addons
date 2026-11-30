@@ -22,6 +22,7 @@ class HisHrDepartureLine(models.Model):
         readonly=True,
     )
     lot_id = fields.Many2one("stock.lot", string="Asset")
+    asset_line_id = fields.Many2one("his.hr.asset.line", string="Item Handed Over", readonly=True)
     done = fields.Boolean()
     done_by_id = fields.Many2one("res.users", readonly=True)
     done_on = fields.Date(readonly=True)
@@ -35,4 +36,8 @@ class HisHrDepartureLine(models.Model):
             raise AccessError(_("Outside HR, a checklist line can only be ticked."))
         if vals.get("done"):
             vals = dict(vals, done_by_id=self.env.uid, done_on=fields.Date.today())
-        return super().write(vals)
+        res = super().write(vals)
+        if "done" in vals:
+            # Un objet libre rendu (ou repris) date sa ligne de remise.
+            self.sudo().asset_line_id.returned_on = fields.Date.today() if vals["done"] else False
+        return res

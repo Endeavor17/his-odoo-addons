@@ -6,7 +6,8 @@
         <field name="arch" type="xml">
             <list create="0">
                 <field name="create_date" string="Requested"/>
-                <field name="employee_id"/>
+                <field name="signer_name"/>
+                <field name="employee_id" optional="show"/>
                 <field name="name"/>
                 <field name="state" widget="badge" decoration-success="state in ('signed', 'paper')" decoration-warning="state == 'expired'"/>
                 <field name="signed_at" optional="show"/>
@@ -29,7 +30,8 @@
                     <group>
                         <group>
                             <field name="name" readonly="1"/>
-                            <field name="employee_id" readonly="1"/>
+                            <field name="signer_name"/>
+                            <field name="employee_id" readonly="1" invisible="not employee_id"/>
                             <field name="document" filename="document_name"/>
                             <field name="document_name" invisible="1"/>
                             <field name="document_sha256"/>
