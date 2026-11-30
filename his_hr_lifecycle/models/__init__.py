@@ -8,6 +8,7 @@ from . import (
     his_hr_departure_line,
     his_hr_document,
     his_hr_exit_reason,
+    his_hr_followup,
     his_hr_hiring,
     hr_employee,
     stock_lot,

@@ -85,6 +85,9 @@
                             string="Contract" invisible="not contract_ack_id"/>
                         <button name="action_open_employee" type="object" class="oe_stat_button" icon="fa-user"
                             string="Employee" invisible="not employee_id"/>
+                        <button name="action_open_followups" type="object" class="oe_stat_button" icon="fa-comments-o"
+                            string="Follow-ups" invisible="state not in ('signed', 'done')"
+                            groups="his_hr_dossier.group_hr_talent"/>
                     </div>
                     <field name="contract_ack_id" invisible="1"/>
                     <field name="employee_id" invisible="1"/>

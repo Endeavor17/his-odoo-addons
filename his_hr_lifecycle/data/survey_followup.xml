@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Questions provisoires : la RH les remplace (noupdate). Pas de restrict_user_ids :
+         le Recrutement lit les reponses par la regle du coeur (spec 6.3). -->
+    <data noupdate="1">
+        <record id="survey_followup_recruit" model="survey.survey">
+            <field name="title">Newcomer Follow-up</field>
+            <field name="access_mode">token</field>
+            <field name="users_login_required" eval="False"/>
+            <field name="description" type="html"><p>How you settle in at HIS, a few months after your arrival.</p></field>
+        </record>
+        <record id="survey_followup_recruit_q_rating" model="survey.question">
+            <field name="survey_id" ref="survey_followup_recruit"/>
+            <field name="sequence">10</field>
+            <field name="title">Overall, how do you feel in your new position?</field>
+            <field name="question_type">simple_choice</field>
+            <field name="constr_mandatory" eval="True"/>
+        </record>
+        <record id="survey_followup_recruit_q_rating_a1" model="survey.question.answer">
+            <field name="question_id" ref="survey_followup_recruit_q_rating"/>
+            <field name="sequence">1</field>
+            <field name="value">1 - Very poorly</field>
+        </record>
+        <record id="survey_followup_recruit_q_rating_a2" model="survey.question.answer">
+            <field name="question_id" ref="survey_followup_recruit_q_rating"/>
+            <field name="sequence">2</field>
+            <field name="value">2</field>
+        </record>
+        <record id="survey_followup_recruit_q_rating_a3" model="survey.question.answer">
+            <field name="question_id" ref="survey_followup_recruit_q_rating"/>
+            <field name="sequence">3</field>
+            <field name="value">3</field>
+        </record>
+        <record id="survey_followup_recruit_q_rating_a4" model="survey.question.answer">
+            <field name="question_id" ref="survey_followup_recruit_q_rating"/>
+            <field name="sequence">4</field>
+            <field name="value">4</field>
+        </record>
+        <record id="survey_followup_recruit_q_rating_a5" model="survey.question.answer">
+            <field name="question_id" ref="survey_followup_recruit_q_rating"/>
+            <field name="sequence">5</field>
+            <field name="value">5 - Very well</field>
+        </record>
+        <record id="survey_followup_recruit_q_helped" model="survey.question">
+            <field name="survey_id" ref="survey_followup_recruit"/>
+            <field name="sequence">20</field>
+            <field name="title">What helped you most?</field>
+            <field name="question_type">text_box</field>
+        </record>
+        <record id="survey_followup_recruit_q_missing" model="survey.question">
+            <field name="survey_id" ref="survey_followup_recruit"/>
+            <field name="sequence">30</field>
+            <field name="title">What was missing, or could be better?</field>
+            <field name="question_type">text_box</field>
+        </record>
+        <record id="survey_followup_manager" model="survey.survey">
+            <field name="title">Newcomer Follow-up (Manager)</field>
+            <field name="access_mode">token</field>
+            <field name="users_login_required" eval="False"/>
+            <field name="description" type="html"><p>How the newcomer of your team settles in.</p></field>
+        </record>
+        <record id="survey_followup_manager_q_rating" model="survey.question">
+            <field name="survey_id" ref="survey_followup_manager"/>
+            <field name="sequence">10</field>
+            <field name="title">How well is the newcomer integrated in the team?</field>
+            <field name="question_type">simple_choice</field>
+            <field name="constr_mandatory" eval="True"/>
+        </record>
+        <record id="survey_followup_manager_q_rating_a1" model="survey.question.answer">
+            <field name="question_id" ref="survey_followup_manager_q_rating"/>
+            <field name="sequence">1</field>
+            <field name="value">1 - Very poorly</field>
+        </record>
+        <record id="survey_followup_manager_q_rating_a2" model="survey.question.answer">
+            <field name="question_id" ref="survey_followup_manager_q_rating"/>
+            <field name="sequence">2</field>
+            <field name="value">2</field>
+        </record>
+        <record id="survey_followup_manager_q_rating_a3" model="survey.question.answer">
+            <field name="question_id" ref="survey_followup_manager_q_rating"/>
+            <field name="sequence">3</field>
+            <field name="value">3</field>
+        </record>
+        <record id="survey_followup_manager_q_rating_a4" model="survey.question.answer">
+            <field name="question_id" ref="survey_followup_manager_q_rating"/>
+            <field name="sequence">4</field>
+            <field name="value">4</field>
+        </record>
+        <record id="survey_followup_manager_q_rating_a5" model="survey.question.answer">
+            <field name="question_id" ref="survey_followup_manager_q_rating"/>
+            <field name="sequence">5</field>
+            <field name="value">5 - Very well</field>
+        </record>
+        <record id="survey_followup_manager_q_comments" model="survey.question">
+            <field name="survey_id" ref="survey_followup_manager"/>
+            <field name="sequence">20</field>
+            <field name="title">Comments for HR</field>
+            <field name="question_type">text_box</field>
+        </record>
+    </data>
+</odoo>

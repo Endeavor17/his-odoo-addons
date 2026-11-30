@@ -29,6 +29,7 @@ enseignants alike ; ne lit ni n'ecrit jamais de donnee Campus+ ou InSite.
         "data/his_hr_departure_data.xml",
         "data/hiring_mail_templates.xml",
         "data/induction_data.xml",
+        "data/survey_followup.xml",
         "report/contract_review_reports.xml",
         "report/departure_reports.xml",
         "report/hiring_reports.xml",
@@ -38,6 +39,7 @@ enseignants alike ; ne lit ni n'ecrit jamais de donnee Campus+ ou InSite.
         "views/his_hr_hiring_views.xml",
         "views/hiring_upload_templates.xml",
         "views/event_views.xml",
+        "views/his_hr_followup_views.xml",
     ],
     "installable": True,
 }

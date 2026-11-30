@@ -2,6 +2,7 @@ import logging
 import secrets
 from datetime import timedelta
 
+from dateutil.relativedelta import relativedelta
 from markupsafe import Markup
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
@@ -82,6 +83,9 @@ class HisHrHiring(models.Model):
     setup_error = fields.Text(readonly=True, copy=False)
     medical_notified = fields.Boolean(readonly=True, copy=False)
     asset_line_ids = fields.One2many("his.hr.asset.line", "hiring_id", string="Assets Handed Over")
+    followup_ids = fields.One2many(
+        "his.hr.followup", "hiring_id", string="Follow-ups", groups="his_hr_dossier.group_hr_talent"
+    )
     handover_ack_id = fields.Many2one("his.hr.acknowledgement", string="Asset Receipt", readonly=True, copy=False)
     medical_emails = fields.Char(compute="_compute_medical_emails")
     medical_visit_date = fields.Date(compute="_compute_medical_visit_date")
@@ -132,14 +136,14 @@ class HisHrHiring(models.Model):
         if not self.env.su and not self.env.user.has_group("his_hr_dossier.group_hr_admin"):
             raise AccessError(_("Only HR Administration runs a hiring."))
 
-    def _his_task(self, user, summary, date_deadline=None):
+    def _his_task(self, user, summary, date_deadline=None, note=None):
         """Une tache par resume : rejouer une etape ne la duplique pas."""
         self.ensure_one()
         hiring = self.sudo()
         if hiring.activity_ids.filtered(lambda a: a.summary == summary and a.user_id == user):
             return
         hiring.activity_schedule(
-            "mail.mail_activity_data_todo", date_deadline=date_deadline, summary=summary, user_id=user.id
+            "mail.mail_activity_data_todo", date_deadline=date_deadline, summary=summary, note=note, user_id=user.id
         )
 
     def _his_manager_user(self):
@@ -672,3 +676,81 @@ class HisHrHiring(models.Model):
             )
             lines.ack_id = ack
             hiring.handover_ack_id = ack
+
+    # --- Suivis a 1, 3 et 6 mois (W2-10 Δ6) ------------------------------------
+
+    @api.model
+    def _his_followup_months(self):
+        raw = self.env["ir.config_parameter"].sudo().get_param("his_hr.followup_months", "1,3,6") or ""
+        return sorted({int(m) for m in raw.split(",") if m.strip().isdigit()})
+
+    @api.model
+    def _cron_followups(self, today=None):
+        """Chaque suivi echu part une fois ; une arrivee deja ancienne recoit
+        seulement ceux qui sont dus, chacun une fois."""
+        today = today or fields.Date.today()
+        months = self._his_followup_months()
+        Follow = self.env["his.hr.followup"].sudo()
+        for hiring in self.sudo().search([("state", "in", ("signed", "done")), ("employee_id", "!=", False)]):
+            if not hiring.employee_id.active:
+                continue
+            done = {(f.months, f.respondent) for f in Follow.search([("hiring_id", "=", hiring.id)])}
+            for month in months:
+                if hiring.start_date + relativedelta(months=month) > today:
+                    continue
+                for respondent in ("recruit", "manager"):
+                    if (month, respondent) in done:
+                        continue
+                    try:
+                        with self.env.cr.savepoint():
+                            hiring._his_send_followup(month, respondent, today)
+                    except Exception:  # pylint: disable=broad-exception-caught
+                        _logger.exception("Hiring %s: follow-up %s/%s failed", hiring.id, month, respondent)
+
+    def _his_send_followup(self, month, respondent, today):
+        self.ensure_one()
+        emp = self.employee_id
+        if respondent == "recruit":
+            email = emp.private_email or emp.work_email
+            if not email:
+                # Rien n'est enregistre : le passage suivant reessaie.
+                self.message_post(body=_("No email for %s: the %s-month follow-up waits.", emp.name, month))
+                return
+            survey = self.env.ref("his_hr_lifecycle.survey_followup_recruit").sudo()
+            answer = survey._create_answer(email=email, check_attempts=False)
+        else:
+            user = self._his_manager_user()
+            survey = self.env.ref("his_hr_lifecycle.survey_followup_manager").sudo()
+            answer = survey._create_answer(user=user, check_attempts=False)
+        follow = (
+            self.env["his.hr.followup"]
+            .sudo()
+            .create(
+                {
+                    "hiring_id": self.id,
+                    "months": month,
+                    "respondent": respondent,
+                    "survey_input_id": answer.id,
+                    "sent_on": today,
+                }
+            )
+        )
+        if respondent == "recruit":
+            follow._his_mail_recruit(email)
+        else:
+            self._his_task(
+                user,
+                _("Answer the %(months)s-month follow-up of %(name)s", months=month, name=self.name),
+                today,
+                note=Markup("<a href='%s'>%s</a>") % (follow._his_link(), _("Open the questionnaire")),
+            )
+
+    def action_open_followups(self):
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "name": _("Follow-ups"),
+            "res_model": "his.hr.followup",
+            "view_mode": "list,form",
+            "domain": [("hiring_id", "=", self.id)],
+        }
