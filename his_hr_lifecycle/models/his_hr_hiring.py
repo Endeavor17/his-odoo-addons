@@ -2,6 +2,7 @@ import logging
 import secrets
 from datetime import timedelta
 
+from markupsafe import Markup
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 
@@ -467,9 +468,159 @@ class HisHrHiring(models.Model):
             self.env["his.hr.cnas.reduction"]._his_open_for(employee, start)
         hiring._his_enrol_next_cohort()
 
+    # --- Integration (p.3) ----------------------------------------------------
+
+    def _his_registration(self):
+        self.ensure_one()
+        return (
+            self.env["event.registration"]
+            .sudo()
+            .search([("his_hiring_id", "=", self.id), ("state", "!=", "cancel")], limit=1)
+        )
+
     def _his_enrol_next_cohort(self):
-        """Inscription a la prochaine session d'integration : voir la tache 5."""
-        return self.env["event.registration"]
+        """La prochaine session d'integration avec des places, apres l'arrivee
+        (p.3 Δ2). Sans session : la Formation est prevenue, et le passage
+        quotidien inscrit la recrue des qu'une session existe."""
+        induction = self.env.ref("his_hr_lifecycle.event_type_induction")
+        Reg = self.env["event.registration"].sudo()
+        for hiring in self.sudo().filtered("employee_id"):
+            if hiring._his_registration():
+                continue
+            events = (
+                self.env["event.event"]
+                .sudo()
+                .search(
+                    [
+                        ("event_type_id", "=", induction.id),
+                        ("date_begin", ">=", fields.Datetime.to_datetime(hiring.start_date)),
+                    ],
+                    order="date_begin",
+                )
+            )
+            event = next((e for e in events if not e.seats_limited or e.seats_available > 0), None)
+            if not event:
+                hiring._his_task(
+                    hiring.company_id._his_hr_user("training"),
+                    _("No induction cohort with free seats after %s", fields.Date.to_string(hiring.start_date)),
+                )
+                continue
+            emp = hiring.employee_id
+            Reg.create(
+                {
+                    "event_id": event.id,
+                    "partner_id": emp.work_contact_id.id,
+                    "name": emp.name,
+                    "email": hiring.private_email,
+                    "his_hiring_id": hiring.id,
+                    "his_employee_id": emp.id,
+                }
+            )
+
+    @api.model
+    def _cron_induction(self, today=None):
+        """Chaque jour : inscrire les recrues restees sans session, envoyer la
+        liste a la Responsable RH (elle peut objecter), puis a J-7 les
+        invitations et l'annonce aux equipes. Chaque envoi une seule fois."""
+        today = today or fields.Date.today()
+        hirings = self.sudo().search([("state", "in", ("signed", "done")), ("employee_id", "!=", False)])
+        for hiring in hirings.filtered(lambda h: not h._his_registration()):
+            try:
+                with self.env.cr.savepoint():
+                    hiring._his_enrol_next_cohort()
+            except Exception:  # pylint: disable=broad-exception-caught
+                _logger.exception("Hiring %s: induction enrolment failed", hiring.id)
+        induction = self.env.ref("his_hr_lifecycle.event_type_induction")
+        list_days = self._his_param("cohort_list_days", 10)
+        objection_days = self._his_param("cohort_objection_days", 5)
+        welcome_days = self._his_param("cohort_welcome_days", 7)
+        events = (
+            self.env["event.event"]
+            .sudo()
+            .search(
+                [
+                    ("event_type_id", "=", induction.id),
+                    ("date_begin", ">=", fields.Datetime.to_datetime(today)),
+                    "|",
+                    ("his_list_sent", "=", False),
+                    ("his_invites_sent", "=", False),
+                ]
+            )
+        )
+        for event in events:
+            try:
+                with self.env.cr.savepoint():
+                    days_left = (event.date_begin.date() - today).days
+                    if not event.his_list_sent and days_left <= list_days:
+                        self._his_send_cohort_list(event, objection_days)
+                    if not event.his_invites_sent and days_left <= welcome_days:
+                        self._his_invite_cohort(event)
+            except Exception:  # pylint: disable=broad-exception-caught
+                _logger.exception("Induction %s: daily step failed", event.id)
+
+    @api.model
+    def _his_send_cohort_list(self, event, objection_days):
+        participants = event._his_participants()
+        deadline = event.date_begin.date() - timedelta(days=objection_days)
+        names = Markup("").join(
+            Markup("<li>%s - %s</li>") % (reg.his_employee_id.name, reg.his_employee_id.job_id.name or "")
+            for reg in participants
+        )
+        event.activity_schedule(
+            "mail.mail_activity_data_todo",
+            date_deadline=deadline,
+            summary=_("Induction participants: object before %s", fields.Date.to_string(deadline)),
+            note=Markup("<p>%s</p><ul>%s</ul>")
+            % (_("To remove someone, cancel their registration before the deadline."), names),
+            user_id=(event.company_id or self.env.company)._his_hr_user("head").id,
+        )
+        event.his_list_sent = True
+
+    @api.model
+    def _his_invite_cohort(self, event):
+        """Invitations aux responsables et intervenants (accepter ou refuser,
+        nativement dans Agenda), puis l'annonce aux equipes avec la photo."""
+        participants = event._his_participants()
+        managers = participants.his_employee_id.parent_id.user_id.filtered("active").partner_id
+        attendees = managers | event.his_speaker_ids
+        if attendees and not event.his_calendar_event_id:
+            event.his_calendar_event_id = (
+                self.env["calendar.event"]
+                .sudo()
+                .create(
+                    {
+                        "name": event.name,
+                        "start": event.date_begin,
+                        "stop": event.date_end,
+                        "location": event.address_id.display_name or False,
+                        "partner_ids": [(6, 0, attendees.ids)],
+                        "description": _("Induction session: please welcome the newcomers."),
+                    }
+                )
+            )
+        channel = (event.company_id or self.env.company).his_hr_announcement_channel_id
+        if channel and participants:
+            attachments = self.env["ir.attachment"].sudo()
+            for emp in participants.his_employee_id.filtered("image_1920"):
+                attachments |= attachments.create(
+                    {
+                        "name": "%s.png" % emp.name,
+                        "datas": emp.image_1920,
+                        "res_model": "discuss.channel",
+                        "res_id": channel.id,
+                    }
+                )
+            lines = Markup("").join(
+                Markup("<li><b>%s</b> - %s</li>") % (emp.name, emp.job_id.name or "")
+                for emp in participants.his_employee_id
+            )
+            channel.sudo().message_post(
+                body=Markup("<p>%s</p><ul>%s</ul>") % (_("Please welcome our newcomers:"), lines),
+                attachment_ids=attachments.ids,
+                message_type="comment",
+                subtype_xmlid="mail.mt_comment",
+            )
+        event.his_invites_sent = True
 
     def action_open_contract(self):
         self.ensure_one()

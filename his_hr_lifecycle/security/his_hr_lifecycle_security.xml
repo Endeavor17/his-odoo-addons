@@ -6,7 +6,11 @@
         <field name="implied_ids" eval="[(4, ref('survey.group_survey_user'))]"/>
     </record>
     <record id="his_hr_dossier.group_hr_head" model="res.groups">
-        <field name="implied_ids" eval="[(4, ref('survey.group_survey_manager'))]"/>
+        <field name="implied_ids" eval="[(4, ref('survey.group_survey_manager')), (4, ref('event.group_event_manager'))]"/>
+    </record>
+    <!-- Les sessions d'integration sont des evenements : la Formation les tient. -->
+    <record id="his_hr_dossier.group_hr_training" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('event.group_event_user'))]"/>
     </record>
 
     <record id="rule_review_team_manager" model="ir.rule">

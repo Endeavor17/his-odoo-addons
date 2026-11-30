@@ -6,4 +6,5 @@ from . import (
     test_hiring,
     test_hiring_signature,
     test_hiring_upload,
+    test_induction,
 )

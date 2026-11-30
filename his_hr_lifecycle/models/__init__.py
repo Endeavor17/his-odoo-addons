@@ -1,4 +1,5 @@
 from . import (
+    event_event,
     his_hr_asset_line,
     his_hr_cnas_reduction,
     his_hr_contract_review,
