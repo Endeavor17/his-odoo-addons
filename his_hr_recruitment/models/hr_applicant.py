@@ -145,6 +145,10 @@ class HrApplicant(models.Model):
             if app.sudo().job_id.his_requester_id != self.env.user:
                 raise AccessError(_("Only the requester of the job or Talent Acquisition decides on this CV."))
 
+    def _his_open_evaluations(self):
+        """Grille d'evaluation partagee (tache 5)."""
+        return None
+
     # --- Protection de l'identite (regle 8) -------------------------------------------
 
     def _inverse_partner_email(self):

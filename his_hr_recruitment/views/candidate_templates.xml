@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="candidate_page" name="HR Candidate Page">
+        <t t-call="web.frontend_layout">
+            <t t-set="no_header" t-value="True"/>
+            <t t-set="no_footer" t-value="True"/>
+            <style>
+                .his-ack { --his-navy: #003874; --his-teal: #00acc0; max-width: 34rem; margin: 2rem auto; padding: 0 1rem; }
+                .his-ack h1 { color: var(--his-navy); font-size: 1.5rem; }
+                .his-ack .btn-his { background: var(--his-navy); color: #fff; border: 0; padding: .75rem 1.25rem; width: 100%; }
+                .his-ack .btn-his-alt { background: #fff; color: var(--his-navy); border: 1px solid var(--his-navy); padding: .75rem 1.25rem; width: 100%; }
+                .his-ack .his-row { border-bottom: 1px solid #dee2e6; padding: .6rem 0; }
+                .his-ack .his-ok { color: var(--his-teal); font-weight: 600; }
+            </style>
+            <main class="his-ack">
+                <t t-if="mode == 'invalid'">
+                    <h1>This link is not valid</h1>
+                    <p>Ask the HR department for a new link.</p>
+                </t>
+                <t t-elif="mode == 'expired'">
+                    <h1>This link has expired</h1>
+                    <p>Ask the HR department to send it again.</p>
+                </t>
+                <t t-else="">
+                    <h1>Hello <t t-out="first_name"/></h1>
+                    <p class="text-muted">Position: <t t-out="job"/></p>
+                    <div t-if="message == 'booked'" class="alert alert-success">Your interview is booked. A confirmation is on its way by email.</div>
+                    <div t-if="message == 'taken'" class="alert alert-warning">This time was just taken by another candidate. Please choose another one.</div>
+                    <div t-if="message == 'choose'" class="alert alert-warning">Please choose a time.</div>
+                    <div t-if="message == 'date'" class="alert alert-warning">A date could not be read. Please check the form.</div>
+                    <t t-if="mode == 'book'">
+                        <form method="post" t-attf-action="/his/hr/candidate/#{app.his_token}/book">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <h2 class="h5 mt-3">Choose your interview time</h2>
+                            <p t-if="not slots" class="text-muted">No time is open yet. We will email you as soon as there is one.</p>
+                            <div t-foreach="slots" t-as="slot" class="his-row form-check">
+                                <input class="form-check-input" type="radio" name="slot_id" t-att-value="slot[0]" t-att-id="'slot_%s' % slot[0]" required="required"/>
+                                <label class="form-check-label" t-att-for="'slot_%s' % slot[0]" t-out="slot[1]"/>
+                            </div>
+                            <h2 class="h5 mt-4">Your application form</h2>
+                            <div class="mb-2">
+                                <label class="form-label" for="degree_id">Highest degree</label>
+                                <select class="form-select" name="degree_id" id="degree_id">
+                                    <option value="">-</option>
+                                    <option t-foreach="degrees" t-as="degree" t-att-value="degree.id" t-out="degree.name"/>
+                                </select>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label" for="birthdate">Date of birth</label>
+                                <input class="form-control" type="date" name="birthdate" id="birthdate"/>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label" for="availability">Available from</label>
+                                <input class="form-control" type="date" name="availability" id="availability"/>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="address">Address</label>
+                                <textarea class="form-control" name="address" id="address" rows="2" maxlength="500"/>
+                            </div>
+                            <button t-if="slots" type="submit" class="btn btn-his">Book this time</button>
+                        </form>
+                    </t>
+                    <t t-elif="mode == 'done' and message != 'booked'">
+                        <p>Nothing more to do through this link. The HR department will contact you.</p>
+                    </t>
+                </t>
+            </main>
+        </t>
+    </template>
+</odoo>

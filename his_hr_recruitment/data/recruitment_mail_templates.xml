@@ -84,5 +84,37 @@
 </div>
             </field>
         </record>
+
+        <record id="mail_template_interview_confirmed" model="mail.template">
+            <field name="name">HR Files: interview confirmed</field>
+            <field name="model_id" ref="model_his_hr_interview_slot"/>
+            <field name="subject">Interview confirmed: {{ object.job_id.name }}</field>
+            <field name="use_default_to" eval="False"/>
+            <field name="email_to">{{ object.applicant_id.email_from }}</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+<div>
+    <p>Hello <t t-out="object.applicant_id.partner_name"/>,</p>
+    <p>Your interview for <b t-out="object.job_id.name"/> is confirmed on
+        <b t-out="format_datetime(object.start, tz=object._his_tz(), dt_format='EEEE d MMMM y, HH:mm')"/>.</p>
+    <p>If you cannot come, please tell us by replying to this email.</p>
+</div>
+            </field>
+        </record>
+
+        <record id="mail_template_interview_reminder" model="mail.template">
+            <field name="name">HR Files: interview tomorrow</field>
+            <field name="model_id" ref="model_his_hr_interview_slot"/>
+            <field name="subject">Reminder: interview for {{ object.job_id.name }} tomorrow</field>
+            <field name="use_default_to" eval="False"/>
+            <field name="email_to">{{ object.reminder_emails }}</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+<div>
+    <p>Reminder: interview of <b t-out="object.applicant_id.partner_name"/> for <b t-out="object.job_id.name"/> on
+        <b t-out="format_datetime(object.start, tz=object._his_tz(), dt_format='EEEE d MMMM y, HH:mm')"/>.</p>
+</div>
+            </field>
+        </record>
     </data>
 </odoo>

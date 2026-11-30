@@ -47,4 +47,18 @@
         <field name="domain_force">[(1, '=', 1)]</field>
         <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_director'))]"/>
     </record>
+
+    <!-- Creneaux : la responsable publie ceux des postes qu'elle a demandes. -->
+    <record id="rule_slot_team_manager" model="ir.rule">
+        <field name="name">Interview Slot: the requester's jobs</field>
+        <field name="model_id" ref="model_his_hr_interview_slot"/>
+        <field name="domain_force">[('job_id.his_requester_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_team_manager'))]"/>
+    </record>
+    <record id="rule_slot_talent" model="ir.rule">
+        <field name="name">Interview Slot: Talent Acquisition sees all</field>
+        <field name="model_id" ref="model_his_hr_interview_slot"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_talent'))]"/>
+    </record>
 </odoo>

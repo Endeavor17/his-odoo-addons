@@ -32,6 +32,8 @@ acceptee devient une embauche par his.hr.hiring._his_create_from_vals.
         "views/his_hr_plan_grid_views.xml",
         "views/hr_job_views.xml",
         "views/hr_applicant_views.xml",
+        "views/his_hr_interview_slot_views.xml",
+        "views/candidate_templates.xml",
         "views/menus.xml",
     ],
     "installable": True,
