@@ -1,6 +1,6 @@
 {
     "name": "HR Lifecycle - Groupe HIS-HTC-IRA",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.1.0",
     "category": "Human Resources",
     "summary": "Contract reviews before end of probation or fixed-term contract, CNAS reduction file, departure",
     "description": """

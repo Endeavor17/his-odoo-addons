@@ -35,5 +35,37 @@
             <field name="key">his_hr.asset_reminder_days</field>
             <field name="value">3</field>
         </record>
+        <record id="param_hiring_reminder_days" model="ir.config_parameter">
+            <field name="key">his_hr.hiring_reminder_days</field>
+            <field name="value">3</field>
+        </record>
+        <record id="param_hiring_escalation_days" model="ir.config_parameter">
+            <field name="key">his_hr.hiring_escalation_days</field>
+            <field name="value">6</field>
+        </record>
+        <record id="param_upload_max_mb" model="ir.config_parameter">
+            <field name="key">his_hr.upload_max_mb</field>
+            <field name="value">10</field>
+        </record>
+        <record id="param_medical_visit_days" model="ir.config_parameter">
+            <field name="key">his_hr.medical_visit_days</field>
+            <field name="value">30</field>
+        </record>
+        <record id="param_cohort_list_days" model="ir.config_parameter">
+            <field name="key">his_hr.cohort_list_days</field>
+            <field name="value">10</field>
+        </record>
+        <record id="param_cohort_objection_days" model="ir.config_parameter">
+            <field name="key">his_hr.cohort_objection_days</field>
+            <field name="value">5</field>
+        </record>
+        <record id="param_cohort_welcome_days" model="ir.config_parameter">
+            <field name="key">his_hr.cohort_welcome_days</field>
+            <field name="value">7</field>
+        </record>
+        <record id="param_followup_months" model="ir.config_parameter">
+            <field name="key">his_hr.followup_months</field>
+            <field name="value">1,3,6</field>
+        </record>
     </data>
 </odoo>

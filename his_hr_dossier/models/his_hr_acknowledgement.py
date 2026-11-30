@@ -23,7 +23,10 @@ class HisHrAcknowledgement(models.Model):
 
     name = fields.Char(required=True)
     # restrict : une decharge signee est une preuve, elle survit au salarie.
-    employee_id = fields.Many2one("hr.employee", required=True, index=True, ondelete="restrict")
+    # Vide pour une recrue qui n'est pas encore salariee : signer_* fait foi.
+    employee_id = fields.Many2one("hr.employee", index=True, ondelete="restrict")
+    signer_name = fields.Char(string="Signer", required=True, readonly=True)
+    signer_email = fields.Char(readonly=True)
     res_model = fields.Char(string="Source Model", index=True)
     res_id = fields.Many2oneReference(string="Source", model_field="res_model", index=True)
     document = fields.Binary(attachment=True, readonly=True)
@@ -33,7 +36,7 @@ class HisHrAcknowledgement(models.Model):
     # Le lien vaut signature : seul l'administrateur le lit (le gabarit est
     # rendu en sudo).
     link_url = fields.Char(compute="_compute_link", groups="base.group_system")
-    recipient_email = fields.Char(compute="_compute_link")
+    recipient_email = fields.Char(related="signer_email")
     expires_on = fields.Date(readonly=True)
     state = fields.Selection(
         [
@@ -80,8 +83,6 @@ class HisHrAcknowledgement(models.Model):
         for ack in self:
             token = ack.sudo().token
             ack.link_url = "%s/his/hr/ack/%s" % (base, token) if token else False
-            emp = ack.employee_id.sudo()
-            ack.recipient_email = emp.private_email or emp.work_email
 
     # --- Demande ----------------------------------------------------------
 
@@ -90,14 +91,19 @@ class HisHrAcknowledgement(models.Model):
         return {"token": secrets.token_urlsafe(32), "expires_on": fields.Date.today() + timedelta(days=days)}
 
     @api.model
-    def _his_request(self, record, name, report_xmlid, employee):
+    def _his_request(self, record, name, report_xmlid, employee=None, signer_name=None, signer_email=None):
+        """Demande une decharge. Sans salarie (recrue avant signature), le nom
+        et l'adresse du signataire sont donnes par l'appelant."""
+        emp = (employee or self.env["hr.employee"]).sudo()
         report = self.env.ref(report_xmlid)
         pdf, _fmt = self.env["ir.actions.report"].sudo()._render_qweb_pdf(report, record.ids)
         ack = self.sudo().create(
             dict(
                 self._his_new_token_vals(),
                 name=name,
-                employee_id=employee.id,
+                employee_id=emp.id,
+                signer_name=signer_name or emp.name,
+                signer_email=signer_email or emp.private_email or emp.work_email,
                 res_model=record._name,
                 res_id=record.id,
                 document=base64.b64encode(pdf),
@@ -128,7 +134,7 @@ class HisHrAcknowledgement(models.Model):
         ack = self.sudo()
         if ack.state != "pending" or ack._his_is_expired():
             return False
-        if not typed_name or _normalize(typed_name) != _normalize(ack.employee_id.name):
+        if not typed_name or _normalize(typed_name) != _normalize(ack.signer_name):
             return False
         ack.write(
             {"state": "signed", "signed_name": typed_name.strip(), "signed_at": fields.Datetime.now(), "signed_ip": ip}

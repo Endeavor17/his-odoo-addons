@@ -35,5 +35,15 @@
             <field name="description">Every HR file and decision; receives escalations.</field>
             <field name="group_ids" eval="[Command.set([ref('his_hr_dossier.group_hr_head')])]"/>
         </record>
+        <record id="role_hr_training" model="his.role">
+            <field name="name">HR Training</field>
+            <field name="description">Induction cohorts, kits and training history.</field>
+            <field name="group_ids" eval="[Command.set([ref('his_hr_dossier.group_hr_training')])]"/>
+        </record>
+        <record id="role_attendance_officer" model="his.role">
+            <field name="name">Attendance Officer</field>
+            <field name="description">Working schedules of newcomers and medical visit dates. Not an HR role.</field>
+            <field name="group_ids" eval="[Command.set([ref('his_hr_dossier.group_hr_attendance')])]"/>
+        </record>
     </data>
 </odoo>

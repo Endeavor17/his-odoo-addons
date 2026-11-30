@@ -21,3 +21,17 @@ class TestRoles(HisHrCase):
 
     def test_role_holder_configured_wins(self):
         self.assertEqual(self.env.company._his_hr_user("payroll"), self.payroll_user)
+
+    def test_head_holds_training(self):
+        self.assertTrue(self.head_user.has_group("his_hr_dossier.group_hr_training"))
+
+    def test_attendance_officer_is_not_hr(self):
+        # le pointage ne voit que l'horaire et les dates de visite (spec 6.2)
+        self.assertFalse(self.attendance_user.has_group("hr.group_hr_user"))
+
+    def test_role_holder_fallback_training(self):
+        company = self.env.company
+        company.his_hr_training_user_id = False
+        # la Responsable RH est aussi membre du groupe Formation : le premier cree gagne
+        self.assertEqual(company._his_hr_user("training"), self.head_user)
+        self.assertEqual(company._his_hr_user("attendance"), self.attendance_user)

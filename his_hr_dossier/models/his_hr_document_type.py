@@ -1,4 +1,4 @@
-from odoo import fields, models
+from odoo import api, fields, models
 
 CONFIDENTIALITY = [
     ("public", "Public"),
@@ -27,3 +27,10 @@ class HisHrDocumentType(models.Model):
         "hr.contract.type", string="Contract Types", help="Required for these contract types. Empty: for all."
     )
     active = fields.Boolean(default=True)
+
+    @api.model
+    def _his_required(self, stage, contract_type):
+        """Pieces exigees a cette etape pour ce type de contrat (vide : toutes)."""
+        return self.search([("stage", "=", stage)]).filtered(
+            lambda t: not t.contract_type_ids or contract_type in t.contract_type_ids
+        )

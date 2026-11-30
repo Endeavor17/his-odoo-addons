@@ -16,7 +16,7 @@ class HisHrAcknowledgementController(http.Controller):
     def _page(self, ack, message=None, status=200):
         values = {
             "ack": ack,
-            "first_name": (ack.employee_id.name or "").split()[0] if ack else "",
+            "first_name": (ack.signer_name or "").split()[0] if ack and ack.signer_name else "",
             "message": message,
             "expired": bool(ack and ack._his_is_expired()),
         }

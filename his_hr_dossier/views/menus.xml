@@ -5,7 +5,7 @@
          voir leurs dossiers RH sans voir tout l'annuaire. -->
     <menuitem id="menu_hr_files_root" name="HR Files" sequence="76"
         web_icon="hr,static/description/icon.png"
-        groups="group_hr_talent,group_hr_admin,group_hr_payroll,group_hr_it,group_hr_team_manager"/>
+        groups="group_hr_talent,group_hr_admin,group_hr_payroll,group_hr_it,group_hr_team_manager,group_hr_training,group_hr_attendance"/>
     <menuitem id="menu_hr_files_config" name="Configuration" parent="menu_hr_files_root"
         sequence="100" groups="group_hr_admin"/>
 </odoo>
