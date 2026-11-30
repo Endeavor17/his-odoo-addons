@@ -1,0 +1,1363 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* his_hr_lifecycle
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20260926\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-29 17:53+0000\n"
+"PO-Revision-Date: 2026-11-29 17:53+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_departure.py:0
+msgid "%s already has a departure under way."
+msgstr "%s a déjà un départ en cours."
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_departure_resignation_reply_document
+msgid ""
+".\n"
+"                    Your notice is"
+msgstr ""
+".\n"
+"                    Votre préavis est de"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_contract_amendment_document
+msgid ". Other terms are unchanged."
+msgstr ". Les autres conditions sont inchangées."
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.contract_review_letter_body
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.departure_letter_head
+msgid ""
+"<br/>\n"
+"            Registration number:"
+msgstr ""
+"<br/>\n"
+"            Matricule :"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_departure.py:0
+msgid "A resignation needs the date it was received: it starts the notice."
+msgstr "Une démission exige sa date de réception : elle fait courir le préavis."
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_contract_review.py:0
+msgid "A team manager only gives the recommendation and a comment."
+msgstr "Une responsable d'équipe ne donne que la recommandation et un commentaire."
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_departure.py:0
+msgid "A team manager only writes the handover note and ticks the checklist."
+msgstr "Une responsable d'équipe ne rédige que la passation et coche la liste."
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure_line__access
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_departure_line__kind__access
+msgid "Access"
+msgstr "Accès"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__ack_id
+msgid "Acknowledgement"
+msgstr "Décharge"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__message_needaction
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__message_needaction
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__message_needaction
+msgid "Action Needed"
+msgstr "Action requise"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_exit_reason__active
+msgid "Active"
+msgstr "Actif"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__activity_ids
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__activity_ids
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__activity_ids
+msgid "Activities"
+msgstr "Activités"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__activity_exception_decoration
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__activity_exception_decoration
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr "Décoration d'exception d'activité"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__activity_state
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__activity_state
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__activity_state
+msgid "Activity State"
+msgstr "État de l'activité"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__activity_type_icon
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__activity_type_icon
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__activity_type_icon
+msgid "Activity Type Icon"
+msgstr "Icône du type d'activité"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_departure.py:0
+msgid "Answer"
+msgstr "Répondre"
+
+#. module: his_hr_lifecycle
+#: model:survey.question,title:his_hr_lifecycle.survey_contract_evaluation_q_improve
+msgid "Areas to improve"
+msgstr "Axes d'amélioration"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure_line__lot_id
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_departure_line__kind__asset
+msgid "Asset"
+msgstr "Bien"
+
+#. module: his_hr_lifecycle
+#: model:ir.actions.act_window,name:his_hr_lifecycle.action_his_employee_assets
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.hr_employee_view_form_his_hr_departure
+msgid "Assets Held"
+msgstr "Biens détenus"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_departure.py:0
+msgid "Assets not returned by %s"
+msgstr "Biens non restitués par %s"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_departure.py:0
+msgid "Assets to return"
+msgstr "Biens à restituer"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_cnas_reduction.py:0
+msgid "Attach the CNAS decision and set the end of the reduction."
+msgstr "Joignez la décision CNAS et indiquez la fin de l'abattement."
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_cnas_reduction.py:0
+msgid "Attach the CNAS decision."
+msgstr "Joignez la décision CNAS."
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__message_attachment_count
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__message_attachment_count
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__message_attachment_count
+msgid "Attachment Count"
+msgstr "Nombre de pièces jointes"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_departure_line__access__badge
+msgid "Badge"
+msgstr "Badge"
+
+#. module: his_hr_lifecycle
+#: model:survey.question.answer,value:his_hr_lifecycle.survey_contract_evaluation_a3
+msgid "Below expectations"
+msgstr "En dessous des attentes"
+
+#. module: his_hr_lifecycle
+#: model:ir.model,name:his_hr_lifecycle.model_his_hr_cnas_reduction
+msgid "CNAS Contribution Reduction"
+msgstr "Abattement de cotisation CNAS"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__decision_file
+msgid "CNAS Decision"
+msgstr "Décision CNAS"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__cnas_exit_done
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_departure_view_form
+msgid "CNAS Exit Declared"
+msgstr "Sortie CNAS déclarée"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.hr_employee_view_form_his_hr_lifecycle
+msgid "CNAS Reduction"
+msgstr "Abattement CNAS"
+
+#. module: his_hr_lifecycle
+#: model:ir.actions.act_window,name:his_hr_lifecycle.action_his_hr_cnas_reduction
+#: model:ir.ui.menu,name:his_hr_lifecycle.menu_his_hr_cnas_reduction
+msgid "CNAS Reductions"
+msgstr "Abattements CNAS"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_cnas_reduction.py:0
+msgid "CNAS decision still awaited"
+msgstr "Décision CNAS toujours attendue"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_cnas_reduction.py:0
+msgid "CNAS reduction granted until %s: update PC Paie"
+msgstr "Abattement CNAS accordé jusqu'au %s : mettre à jour PC Paie"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_cnas_reduction.py:0
+msgid "CNAS reduction refused"
+msgstr "Abattement CNAS refusé"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_departure_view_form
+msgid "Cancel Departure"
+msgstr "Annuler le départ"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_contract_review__state__cancelled
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_departure__state__cancelled
+msgid "Cancelled"
+msgstr "Annulée"
+
+#. module: his_hr_lifecycle
+#: model:his.hr.exit.reason,name:his_hr_lifecycle.exit_reason_career
+msgid "Career growth"
+msgstr "Évolution de carrière"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__line_ids
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_departure_view_form
+msgid "Checklist"
+msgstr "Liste de contrôle"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_contract_review.py:0
+msgid "Choose a recommendation first."
+msgstr "Choisissez d'abord une recommandation."
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_contract_review.py:0
+msgid "Choose the decision first."
+msgstr "Choisissez d'abord la décision."
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__clearance_validated_by_id
+msgid "Clearance Validated By"
+msgstr "Quitus validé par"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__clearance_validated_on
+msgid "Clearance Validated On"
+msgstr "Quitus validé le"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_departure_view_form
+msgid "Close"
+msgstr "Clôturer"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_departure__state__closed
+msgid "Closed"
+msgstr "Clôturé"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_contract_review__decision__confirm
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_contract_review__recommendation__confirm
+msgid "Confirm"
+msgstr "Confirmer"
+
+#. module: his_hr_lifecycle
+#: model:ir.actions.report,name:his_hr_lifecycle.report_contract_confirmation
+msgid "Confirmation of Employment"
+msgstr "Confirmation d'embauche"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_contract_confirmation_document
+msgid "Confirmation of employment"
+msgstr "Confirmation d'embauche"
+
+#. module: his_hr_lifecycle
+#: model:ir.actions.report,name:his_hr_lifecycle.report_contract_amendment
+msgid "Contract Amendment"
+msgstr "Avenant au contrat"
+
+#. module: his_hr_lifecycle
+#: model:survey.survey,title:his_hr_lifecycle.survey_contract_evaluation
+msgid "Contract Evaluation"
+msgstr "Évaluation de contrat"
+
+#. module: his_hr_lifecycle
+#: model:ir.model,name:his_hr_lifecycle.model_his_hr_contract_review
+msgid "Contract Review"
+msgstr "Revue de contrat"
+
+#. module: his_hr_lifecycle
+#: model:ir.actions.act_window,name:his_hr_lifecycle.action_his_hr_contract_review
+#: model:ir.ui.menu,name:his_hr_lifecycle.menu_his_hr_contract_review
+msgid "Contract Reviews"
+msgstr "Revues de contrat"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_contract_amendment_document
+msgid "Contract amendment: renewal"
+msgstr "Avenant au contrat : renouvellement"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_contract_review.py:0
+msgid "Contract review"
+msgstr "Revue de contrat"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__create_uid
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__create_uid
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__create_uid
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure_line__create_uid
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_exit_reason__create_uid
+msgid "Created by"
+msgstr "Créé par"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__create_date
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__create_date
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__create_date
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure_line__create_date
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_exit_reason__create_date
+msgid "Created on"
+msgstr "Créé le"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_contract_amendment_document
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_contract_confirmation_document
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_contract_end_notice_document
+msgid "Date:"
+msgstr "Date :"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__deadline_id
+msgid "Deadline"
+msgstr "Échéance"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_contract_review.py:0
+msgid "Decide on the contract of %s"
+msgstr "Décider du contrat de %s"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_contract_review__state__decided
+msgid "Decided"
+msgstr "Décidée"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__decided_by_id
+msgid "Decided By"
+msgstr "Décidée par"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__decided_on
+msgid "Decided On"
+msgstr "Décidée le"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__decision
+msgid "Decision"
+msgstr "Décision"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__decision_on
+msgid "Decision On"
+msgstr "Décision le"
+
+#. module: his_hr_lifecycle
+#: model:ir.model,name:his_hr_lifecycle.model_his_hr_departure
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__departure_id
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure_line__departure_id
+msgid "Departure"
+msgstr "Départ"
+
+#. module: his_hr_lifecycle
+#: model:ir.model,name:his_hr_lifecycle.model_his_hr_departure_line
+msgid "Departure Checklist Line"
+msgstr "Ligne de la liste de départ"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__departure_reason_id
+msgid "Departure Reason"
+msgstr "Motif de départ"
+
+#. module: his_hr_lifecycle
+#: model:ir.actions.act_window,name:his_hr_lifecycle.action_his_hr_departure
+#: model:ir.ui.menu,name:his_hr_lifecycle.menu_his_hr_departure
+msgid "Departures"
+msgstr "Départs"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_departure_line__access__directory
+msgid "Directory account"
+msgstr "Compte de l'annuaire"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__display_name
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__display_name
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_deadline__display_name
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__display_name
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure_line__display_name
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_exit_reason__display_name
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_hr_employee__display_name
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_stock_lot__display_name
+msgid "Display Name"
+msgstr "Nom affiché"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_contract_review__decision__end
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_contract_review__recommendation__end
+msgid "Do Not Renew"
+msgstr "Ne pas renouveler"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure_line__done
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_contract_review__state__done
+msgid "Done"
+msgstr "Fait"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure_line__done_by_id
+msgid "Done By"
+msgstr "Fait par"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure_line__done_on
+msgid "Done On"
+msgstr "Fait le"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_departure__state__draft
+msgid "Draft"
+msgstr "Brouillon"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__due_date
+msgid "Due Date"
+msgstr "Échéance"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_departure__state__effective
+msgid "Effective"
+msgstr "Effectif"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__effective_date
+msgid "Effective Date"
+msgstr "Date effective"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_departure_line__access__email
+msgid "Email"
+msgstr "E-mail"
+
+#. module: his_hr_lifecycle
+#: model:ir.model,name:his_hr_lifecycle.model_hr_employee
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__employee_id
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__employee_id
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__employee_id
+msgid "Employee"
+msgstr "Employé"
+
+#. module: his_hr_lifecycle
+#: model:ir.actions.report,name:his_hr_lifecycle.report_contract_end_notice
+#: model:ir.actions.report,name:his_hr_lifecycle.report_departure_end_notice
+msgid "End of Contract Notice"
+msgstr "Notification de fin de contrat"
+
+#. module: his_hr_lifecycle
+#: model:hr.departure.reason,name:his_hr_lifecycle.departure_reason_contract_end
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_contract_review__kind__contract_end
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_departure__reason__contract_end
+msgid "End of Fixed-Term Contract"
+msgstr "Fin de CDD"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_contract_review__kind__trial_end
+msgid "End of Probation"
+msgstr "Fin de période d'essai"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_contract_review.py:0
+msgid "Evaluate %s before the end of the contract"
+msgstr "Évaluer %s avant la fin du contrat"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_contract_review__state__evaluated
+msgid "Evaluated"
+msgstr "Évaluée"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__manager_user_id
+msgid "Evaluating Manager"
+msgstr "Responsable évaluatrice"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_departure.py:0
+msgid "Every asset must be returned before the clearance."
+msgstr "Tous les biens doivent être restitués avant le quitus."
+
+#. module: his_hr_lifecycle
+#: model:survey.question.answer,value:his_hr_lifecycle.survey_contract_evaluation_a1
+msgid "Exceeds expectations"
+msgstr "Au-delà des attentes"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__exit_input_id
+#: model:survey.survey,title:his_hr_lifecycle.survey_exit_interview
+msgid "Exit Interview"
+msgstr "Entretien de sortie"
+
+#. module: his_hr_lifecycle
+#: model:ir.model,name:his_hr_lifecycle.model_his_hr_exit_reason
+msgid "Exit Reason"
+msgstr "Motif de sortie"
+
+#. module: his_hr_lifecycle
+#: model:ir.actions.act_window,name:his_hr_lifecycle.action_his_hr_exit_reason
+#: model:ir.ui.menu,name:his_hr_lifecycle.menu_his_hr_exit_reason
+msgid "Exit Reasons"
+msgstr "Motifs de sortie"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_cnas_reduction__state__filed
+msgid "Filed"
+msgstr "Déposé"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__filed_on
+msgid "Filed On"
+msgstr "Déposé le"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_cnas_reduction_view_form
+msgid "Filed at the CNAS"
+msgstr "Déposé à la CNAS"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__filing_due
+msgid "Filing Due"
+msgstr "Dépôt avant le"
+
+#. module: his_hr_lifecycle
+#: model:ir.actions.report,name:his_hr_lifecycle.report_departure_settlement_receipt
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__settlement_ack_id
+msgid "Final Settlement Receipt"
+msgstr "Reçu pour solde de tout compte"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_departure.py:0
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_departure_settlement_receipt_document
+msgid "Final settlement receipt"
+msgstr "Reçu pour solde de tout compte"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__message_follower_ids
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__message_follower_ids
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__message_follower_ids
+msgid "Followers"
+msgstr "Abonnés"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__message_partner_ids
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__message_partner_ids
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "Abonnés (partenaires)"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_contract_confirmation_document
+msgid "Following the evaluation of your probation period, we confirm your employment from"
+msgstr "À l'issue de l'évaluation de votre période d'essai, nous confirmons votre embauche à compter du"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_cnas_reduction__activity_type_icon
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_contract_review__activity_type_icon
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_departure__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr "Icône Font Awesome, ex. fa-tasks"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_cnas_reduction__state__granted
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_cnas_reduction_view_form
+msgid "Granted"
+msgstr "Accordé"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_departure_line__access__chats
+msgid "Group chats"
+msgstr "Discussions de groupe"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_contract_review_view_form
+msgid "HR"
+msgstr "RH"
+
+#. module: his_hr_lifecycle
+#: model:ir.model,name:his_hr_lifecycle.model_his_hr_deadline
+msgid "HR Deadline"
+msgstr "Échéance RH"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__hr_evaluation
+msgid "HR Evaluation"
+msgstr "Évaluation RH"
+
+#. module: his_hr_lifecycle
+#: model:ir.actions.server,name:his_hr_lifecycle.ir_cron_cnas_reminders_ir_actions_server
+msgid "HR Files: CNAS decisions still awaited"
+msgstr "Dossiers RH : décisions CNAS toujours attendues"
+
+#. module: his_hr_lifecycle
+#: model:ir.actions.server,name:his_hr_lifecycle.ir_cron_departures_ir_actions_server
+msgid "HR Files: departures (effective date, asset reminders)"
+msgstr "Dossiers RH : départs (date effective, relances des biens)"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_departure_line__kind__handover
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_departure_view_form
+msgid "Handover"
+msgstr "Passation"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__handover_note
+msgid "Handover Note"
+msgstr "Note de passation"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_departure.py:0
+msgid "Handover of files and ongoing work"
+msgstr "Passation des dossiers et du travail en cours"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__has_message
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__has_message
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__has_message
+msgid "Has Message"
+msgstr "A un message"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_stock_lot__his_holder_employee_id
+msgid "Held by"
+msgstr "Détenu par"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_departure_settlement_receipt_document
+msgid "I acknowledge receipt of my final settlement on leaving the institution on"
+msgstr "J'accuse réception de mon solde de tout compte à mon départ de l'établissement le"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__id
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__id
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_deadline__id
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__id
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure_line__id
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_exit_reason__id
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_hr_employee__id
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_stock_lot__id
+msgid "ID"
+msgstr "ID"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__activity_exception_icon
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__activity_exception_icon
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__activity_exception_icon
+msgid "Icon"
+msgstr "Icône"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_cnas_reduction__activity_exception_icon
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_contract_review__activity_exception_icon
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_departure__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr "Icône indiquant une activité en exception."
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_cnas_reduction__message_needaction
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_contract_review__message_needaction
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_departure__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "Si coché, de nouveaux messages demandent votre attention."
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_cnas_reduction__message_has_error
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_cnas_reduction__message_has_sms_error
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_contract_review__message_has_error
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_contract_review__message_has_sms_error
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_departure__message_has_error
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_departure__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "Si coché, certains messages ont une erreur d'envoi."
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_departure__state__in_progress
+msgid "In Progress"
+msgstr "En cours"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__message_is_follower
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__message_is_follower
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__message_is_follower
+msgid "Is Follower"
+msgstr "Est abonné"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__kind
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure_line__kind
+msgid "Kind"
+msgstr "Nature"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__last_asset_reminder_on
+msgid "Last Asset Reminder On"
+msgstr "Dernière relance des biens le"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__last_reminder_on
+msgid "Last Reminder On"
+msgstr "Dernière relance le"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__write_uid
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__write_uid
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__write_uid
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure_line__write_uid
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_exit_reason__write_uid
+msgid "Last Updated by"
+msgstr "Dernière modification par"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__write_date
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__write_date
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__write_date
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure_line__write_date
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_exit_reason__write_date
+msgid "Last Updated on"
+msgstr "Dernière modification le"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__leave_balance_days
+msgid "Leave Balance (days)"
+msgstr "Solde de congés (jours)"
+
+#. module: his_hr_lifecycle
+#: model:ir.model,name:his_hr_lifecycle.model_stock_lot
+msgid "Lot/Serial"
+msgstr "Lot/Numéro de série"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__exit_reason_id
+msgid "Main Exit Reason"
+msgstr "Motif principal de sortie"
+
+#. module: his_hr_lifecycle
+#: model:his.hr.exit.reason,name:his_hr_lifecycle.exit_reason_management
+msgid "Management"
+msgstr "Encadrement"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_contract_review_view_form
+msgid "Manager"
+msgstr "Responsable"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__manager_comment
+msgid "Manager Comment"
+msgstr "Commentaire de la responsable"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__survey_input_id
+msgid "Manager Evaluation"
+msgstr "Évaluation de la responsable"
+
+#. module: his_hr_lifecycle
+#: model:survey.question.answer,value:his_hr_lifecycle.survey_contract_evaluation_a2
+msgid "Meets expectations"
+msgstr "Conforme aux attentes"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__message_has_error
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__message_has_error
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__message_has_error
+msgid "Message Delivery error"
+msgstr "Erreur d'envoi du message"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__message_ids
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__message_ids
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__message_ids
+msgid "Messages"
+msgstr "Messages"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__my_activity_date_deadline
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__my_activity_date_deadline
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr "Échéance de mon activité"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__name
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__name
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure_line__name
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_exit_reason__name
+msgid "Name"
+msgstr "Nom"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__new_end_date
+msgid "New End Date"
+msgstr "Nouvelle date de fin"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__activity_calendar_event_id
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__activity_calendar_event_id
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__activity_calendar_event_id
+msgid "Next Activity Calendar Event"
+msgstr "Prochain événement d'agenda de l'activité"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__activity_date_deadline
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__activity_date_deadline
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr "Échéance de la prochaine activité"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__activity_summary
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__activity_summary
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__activity_summary
+msgid "Next Activity Summary"
+msgstr "Résumé de la prochaine activité"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__activity_type_id
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__activity_type_id
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__activity_type_id
+msgid "Next Activity Type"
+msgstr "Type de la prochaine activité"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__notice_ack_id
+msgid "Notice"
+msgstr "Notification"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__notice_days
+msgid "Notice (days)"
+msgstr "Préavis (jours)"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_departure.py:0
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_contract_end_notice_document
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_departure_end_notice_document
+msgid "Notice of end of contract"
+msgstr "Notification de fin de contrat"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_contract_review__state__notified
+msgid "Notified"
+msgstr "Notifiée"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__message_needaction_counter
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__message_needaction_counter
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__message_needaction_counter
+msgid "Number of Actions"
+msgstr "Nombre d'actions"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__message_has_error_counter
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__message_has_error_counter
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__message_has_error_counter
+msgid "Number of errors"
+msgstr "Nombre d'erreurs"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_cnas_reduction__message_needaction_counter
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_contract_review__message_needaction_counter
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_departure__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "Nombre de messages demandant une action"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_cnas_reduction__message_has_error_counter
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_contract_review__message_has_error_counter
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_departure__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "Nombre de messages en erreur d'envoi"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_departure_line__access__odoo
+msgid "Odoo account"
+msgstr "Compte Odoo"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/hr_employee.py:0
+msgid "Only HR Administration opens a CNAS reduction file."
+msgstr "Seule la RH administrative ouvre un dossier d'abattement CNAS."
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_departure.py:0
+msgid "Only HR Administration or Payroll declares the CNAS exit."
+msgstr "Seules la RH administrative ou la paie déclarent la sortie CNAS."
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_departure.py:0
+msgid "Only HR Administration registers a departure."
+msgstr "Seule la RH administrative enregistre un départ."
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_contract_review.py:0
+msgid "Only the HR Manager decides on a contract."
+msgstr "Seule la Responsable RH décide d'un contrat."
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_departure.py:0
+msgid "Only the employee's manager or HR Administration validates the clearance."
+msgstr "Seuls la responsable de l'employé ou la RH administrative valident le quitus."
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_contract_review.py:0
+msgid "Only the evaluating manager gives the recommendation, before it is sent."
+msgstr "Seule la responsable évaluatrice donne la recommandation, avant son envoi."
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_contract_review.py:0
+msgid "Only the evaluating manager submits the recommendation."
+msgstr "Seule la responsable évaluatrice transmet la recommandation."
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_contract_review_view_search
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_departure_view_search
+msgid "Open"
+msgstr "Ouverte"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_contract_review.py:0
+msgid "Open the evaluation form"
+msgstr "Ouvrir le formulaire d'évaluation"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_departure.py:0
+msgid "Organise the handover and check the return of assets"
+msgstr "Organiser la passation et vérifier la restitution des biens"
+
+#. module: his_hr_lifecycle
+#: model:his.hr.exit.reason,name:his_hr_lifecycle.exit_reason_other
+#: model:hr.departure.reason,name:his_hr_lifecycle.departure_reason_other
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_departure__reason__other
+msgid "Other"
+msgstr "Autre"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_departure_line.py:0
+msgid "Outside HR, a checklist line can only be ticked."
+msgstr "Hors RH, une ligne de la liste ne peut qu'être cochée."
+
+#. module: his_hr_lifecycle
+#: model:survey.question,title:his_hr_lifecycle.survey_contract_evaluation_q_rating
+msgid "Overall, how does this person perform in the position?"
+msgstr "Globalement, comment cette personne tient-elle le poste ?"
+
+#. module: his_hr_lifecycle
+#: model:his.hr.exit.reason,name:his_hr_lifecycle.exit_reason_personal
+msgid "Personal or family"
+msgstr "Personnel ou familial"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_departure.py:0
+msgid "Please tell us why you are leaving. Your answers stay confidential."
+msgstr "Dites-nous pourquoi vous partez. Vos réponses restent confidentielles."
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_departure.py:0
+msgid "Prepare the final settlement"
+msgstr "Préparer le solde de tout compte"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_contract_review.py:0
+msgid "Probation evaluation"
+msgstr "Évaluation de période d'essai"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__reason
+msgid "Reason"
+msgstr "Motif"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__recommendation
+msgid "Recommendation"
+msgstr "Recommandation"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_contract_review_view_form
+msgid "Record Decision"
+msgstr "Enregistrer la décision"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__reduction_end
+msgid "Reduction Ends On"
+msgstr "Fin de l'abattement le"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_cnas_reduction__state__refused
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_cnas_reduction_view_form
+msgid "Refused"
+msgstr "Refusé"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.hr_employee_view_form_his_hr_departure
+msgid "Register Departure"
+msgstr "Enregistrer un départ"
+
+#. module: his_hr_lifecycle
+#: model:his.hr.exit.reason,name:his_hr_lifecycle.exit_reason_relocation
+msgid "Relocation"
+msgstr "Déménagement"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_deadline.py:0
+msgid "Reminder: evaluate %s"
+msgstr "Relance : évaluer %s"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_contract_review__decision__renew
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_contract_review__recommendation__renew
+msgid "Renew"
+msgstr "Renouveler"
+
+#. module: his_hr_lifecycle
+#: model:ir.actions.report,name:his_hr_lifecycle.report_departure_resignation_reply
+msgid "Reply to Resignation"
+msgstr "Réponse à la démission"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_departure.py:0
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_departure_resignation_reply_document
+msgid "Reply to your resignation"
+msgstr "Réponse à votre démission"
+
+#. module: his_hr_lifecycle
+#: model:hr.departure.reason,name:his_hr_lifecycle.departure_reason_resignation
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_departure__reason__resignation
+msgid "Resignation"
+msgstr "Démission"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__resignation_received_on
+msgid "Resignation Received On"
+msgstr "Démission reçue le"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__activity_user_id
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__activity_user_id
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__activity_user_id
+msgid "Responsible User"
+msgstr "Utilisateur responsable"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__review_id
+msgid "Review"
+msgstr "Revue"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_departure.py:0
+msgid "Revoke accesses on the effective date"
+msgstr "Révoquer les accès à la date effective"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__message_has_sms_error
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__message_has_sms_error
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "Erreur d'envoi SMS"
+
+#. module: his_hr_lifecycle
+#: model:his.hr.exit.reason,name:his_hr_lifecycle.exit_reason_salary
+msgid "Salary"
+msgstr "Salaire"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_contract_review__state__sent
+msgid "Sent to Manager"
+msgstr "Envoyée à la responsable"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_exit_reason__sequence
+msgid "Sequence"
+msgstr "Séquence"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_departure.py:0
+msgid "Some company assets are still to be returned. Please contact HR."
+msgstr "Des biens de l'établissement restent à restituer. Merci de contacter la RH."
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__start_date
+msgid "Start Date"
+msgstr "Date de début"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_departure_view_form
+msgid "Start Departure"
+msgstr "Lancer le départ"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__state
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__state
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__state
+msgid "State"
+msgstr "État"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_cnas_reduction__activity_state
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_contract_review__activity_state
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_departure__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+"Statut selon les activités\n"
+"En retard : l'échéance est dépassée\n"
+"Aujourd'hui : l'activité est pour aujourd'hui\n"
+"Planifiée : activités futures."
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_departure.py:0
+msgid "Still missing before closing: %s."
+msgstr "Il manque encore avant la clôture : %s."
+
+#. module: his_hr_lifecycle
+#: model:survey.question,title:his_hr_lifecycle.survey_contract_evaluation_q_strengths
+msgid "Strengths"
+msgstr "Points forts"
+
+#. module: his_hr_lifecycle
+#: model:his.hr.exit.reason,name:his_hr_lifecycle.exit_reason_studies
+msgid "Studies"
+msgstr "Études"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_contract_review_view_form
+msgid "Submit Recommendation"
+msgstr "Transmettre la recommandation"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_departure.py:0
+msgid "The clearance is validated once the departure is registered."
+msgstr "Le quitus se valide une fois le départ lancé."
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_departure__resignation_received_on
+msgid "The date stamped on the letter: the legal starting point."
+msgstr "La date apposée sur la lettre : le point de départ juridique."
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,help:his_hr_lifecycle.field_stock_lot__his_holder_employee_id
+msgid "The employee this asset was handed over to. Listed on their departure checklist."
+msgstr "L'employé à qui ce bien a été remis. Repris dans sa liste de départ."
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_contract_review.py:0
+msgid "The new end date must be later than the current one."
+msgstr "La nouvelle date de fin doit être postérieure à l'actuelle."
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_cnas_reduction__state__to_file
+msgid "To File"
+msgstr "À déposer"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_cnas_reduction__activity_exception_decoration
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_contract_review__activity_exception_decoration
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_departure__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr "Type de l'activité en exception sur l'enregistrement."
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__overtime_hours
+msgid "Unrecovered Overtime (hours)"
+msgstr "Heures sup non récupérées (heures)"
+
+#. module: his_hr_lifecycle
+#: model:hr.departure.reason,name:his_hr_lifecycle.departure_reason_trial_failed
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_departure__reason__trial_failed
+msgid "Unsuccessful Probation"
+msgstr "Période d'essai non concluante"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_departure_view_form
+msgid "Validate Clearance"
+msgstr "Valider le quitus"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_departure_resignation_reply_document
+msgid "We acknowledge your resignation received on"
+msgstr "Nous accusons réception de votre démission reçue le"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_departure_work_certificate_document
+msgid "We certify that the above-named person was employed by our institution from"
+msgstr "Nous certifions que la personne susnommée a été employée par notre établissement du"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__website_message_ids
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__website_message_ids
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__website_message_ids
+msgid "Website Messages"
+msgstr "Messages du site web"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_cnas_reduction__website_message_ids
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_contract_review__website_message_ids
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_departure__website_message_ids
+msgid "Website communication history"
+msgstr "Historique des échanges du site web"
+
+#. module: his_hr_lifecycle
+#: model:survey.question,title:his_hr_lifecycle.survey_exit_interview_q_better
+msgid "What could we have done better?"
+msgstr "Qu'aurions-nous pu mieux faire ?"
+
+#. module: his_hr_lifecycle
+#: model:survey.question,title:his_hr_lifecycle.survey_exit_interview_q_reason
+msgid "What is the main reason you are leaving?"
+msgstr "Quelle est la principale raison de votre départ ?"
+
+#. module: his_hr_lifecycle
+#: model:ir.actions.report,name:his_hr_lifecycle.report_departure_work_certificate
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__certificate_ack_id
+msgid "Work Certificate"
+msgstr "Certificat de travail"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_departure.py:0
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_departure_work_certificate_document
+msgid "Work certificate"
+msgstr "Certificat de travail"
+
+#. module: his_hr_lifecycle
+#: model:his.hr.exit.reason,name:his_hr_lifecycle.exit_reason_workload
+msgid "Workload"
+msgstr "Charge de travail"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_contract_end_notice_document
+msgid "Your contract ends on"
+msgstr "Votre contrat prend fin le"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_departure_end_notice_document
+msgid "Your employment ends on"
+msgstr "Votre emploi prend fin le"
+
+#. module: his_hr_lifecycle
+#: model_terms:survey.survey,description:his_hr_lifecycle.survey_contract_evaluation
+msgid "Your evaluation before the end of the probation period or of the fixed-term contract."
+msgstr "Votre évaluation avant la fin de la période d'essai ou du CDD."
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_departure.py:0
+msgid "Your exit interview"
+msgstr "Votre entretien de sortie"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_contract_amendment_document
+msgid "Your fixed-term contract is renewed until"
+msgstr "Votre CDD est renouvelé jusqu'au"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_contract_amendment_document
+msgid "Your probation period is renewed until"
+msgstr "Votre période d'essai est renouvelée jusqu'au"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_contract_end_notice_document
+msgid "and will not be renewed."
+msgstr "et ne sera pas renouvelé."
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_departure_work_certificate_document
+msgid "as"
+msgstr "en qualité de"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_departure_resignation_reply_document
+msgid "days; your last working day is"
+msgstr "jours ; votre dernier jour de travail est le"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_departure.py:0
+msgid "the CNAS exit declaration"
+msgstr "la déclaration de sortie CNAS"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_departure.py:0
+msgid "the acknowledged end-of-contract documents"
+msgstr "les documents de fin de contrat accusés"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_departure.py:0
+msgid "the clearance"
+msgstr "le quitus"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_departure_work_certificate_document
+msgid "to"
+msgstr "au"

@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="module_category_hr_files" model="ir.module.category">
+        <field name="name">HR Files</field>
+        <field name="sequence">22</field>
+    </record>
+
+    <record id="res_groups_privilege_hr_files" model="res.groups.privilege">
+        <field name="name">HR Files</field>
+        <field name="category_id" ref="module_category_hr_files"/>
+    </record>
+
+    <!-- Accordes par le poste (his.role du catalogue), jamais a la main. -->
+    <record id="group_hr_team_manager" model="res.groups">
+        <field name="name">Team Manager</field>
+        <field name="sequence">10</field>
+        <field name="privilege_id" ref="res_groups_privilege_hr_files"/>
+        <field name="comment">Sees the HR files of their own team only.</field>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="group_hr_it" model="res.groups">
+        <field name="name">IT Provisioning</field>
+        <field name="sequence">20</field>
+        <field name="privilege_id" ref="res_groups_privilege_hr_files"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="group_hr_payroll" model="res.groups">
+        <field name="name">HR Payroll</field>
+        <field name="sequence">30</field>
+        <field name="privilege_id" ref="res_groups_privilege_hr_files"/>
+        <field name="implied_ids" eval="[(4, ref('hr.group_hr_user'))]"/>
+    </record>
+
+    <record id="group_hr_talent" model="res.groups">
+        <field name="name">Talent Acquisition</field>
+        <field name="sequence">40</field>
+        <field name="privilege_id" ref="res_groups_privilege_hr_files"/>
+        <field name="implied_ids" eval="[(4, ref('hr.group_hr_user'))]"/>
+    </record>
+
+    <!-- hr.group_hr_manager : les dates de contrat de hr.version lui sont
+         reservees dans le coeur (trial_date_end, contract_date_end). -->
+    <record id="group_hr_admin" model="res.groups">
+        <field name="name">HR Administration</field>
+        <field name="sequence">50</field>
+        <field name="privilege_id" ref="res_groups_privilege_hr_files"/>
+        <field name="implied_ids" eval="[(4, ref('hr.group_hr_manager'))]"/>
+    </record>
+
+    <record id="group_hr_head" model="res.groups">
+        <field name="name">HR Manager</field>
+        <field name="sequence">60</field>
+        <field name="privilege_id" ref="res_groups_privilege_hr_files"/>
+        <field name="implied_ids" eval="[(4, ref('group_hr_admin')), (4, ref('group_hr_talent')), (4, ref('group_hr_payroll'))]"/>
+    </record>
+
+    <!-- Niveaux de confidentialite (spec 6.2). Les regles de groupes
+         differents s'additionnent. -->
+    <record id="rule_doc_hr_user" model="ir.rule">
+        <field name="name">HR Document: HR levels</field>
+        <field name="model_id" ref="model_his_hr_document"/>
+        <field name="domain_force">[('confidentiality', 'in', ('public', 'hr'))]</field>
+        <field name="groups" eval="[(4, ref('hr.group_hr_user'))]"/>
+    </record>
+    <record id="rule_doc_hr_admin" model="ir.rule">
+        <field name="name">HR Document: HR Administration (restricted, medical)</field>
+        <field name="model_id" ref="model_his_hr_document"/>
+        <field name="domain_force">['|', ('confidentiality', 'in', ('public', 'hr', 'hr_restricted')), '&amp;', ('confidentiality', '=', 'sensitive'), ('medical', '=', True)]</field>
+        <field name="groups" eval="[(4, ref('group_hr_admin'))]"/>
+    </record>
+    <record id="rule_doc_hr_head" model="ir.rule">
+        <field name="name">HR Document: HR Manager sees all</field>
+        <field name="model_id" ref="model_his_hr_document"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('group_hr_head'))]"/>
+    </record>
+    <record id="rule_doc_team_manager" model="ir.rule">
+        <field name="name">HR Document: public documents of the manager's team</field>
+        <field name="model_id" ref="model_his_hr_document"/>
+        <field name="domain_force">[('confidentiality', '=', 'public'), ('employee_id', 'child_of', user.employee_ids.ids)]</field>
+        <field name="groups" eval="[(4, ref('group_hr_team_manager'))]"/>
+    </record>
+
+    <record id="rule_deadline_team_manager" model="ir.rule">
+        <field name="name">HR Deadline: the manager's team</field>
+        <field name="model_id" ref="model_his_hr_deadline"/>
+        <field name="domain_force">[('employee_id', 'child_of', user.employee_ids.ids)]</field>
+        <field name="groups" eval="[(4, ref('group_hr_team_manager'))]"/>
+    </record>
+</odoo>

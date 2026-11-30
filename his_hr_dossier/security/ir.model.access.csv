@@ -1,0 +1,12 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_doc_type_hr,doc type hr,model_his_hr_document_type,hr.group_hr_user,1,0,0,0
+access_doc_type_admin,doc type admin,model_his_hr_document_type,group_hr_admin,1,1,1,1
+access_doc_type_manager,doc type team manager,model_his_hr_document_type,group_hr_team_manager,1,0,0,0
+access_doc_hr,doc hr,model_his_hr_document,hr.group_hr_user,1,1,1,0
+access_doc_admin,doc admin,model_his_hr_document,group_hr_admin,1,1,1,1
+access_doc_manager,doc team manager,model_his_hr_document,group_hr_team_manager,1,0,0,0
+access_deadline_hr,deadline hr,model_his_hr_deadline,hr.group_hr_user,1,0,0,0
+access_deadline_admin,deadline admin,model_his_hr_deadline,group_hr_admin,1,1,1,1
+access_deadline_manager,deadline team manager,model_his_hr_deadline,group_hr_team_manager,1,0,0,0
+access_ack_hr,ack hr,model_his_hr_acknowledgement,hr.group_hr_user,1,0,0,0
+access_ack_admin,ack admin,model_his_hr_acknowledgement,group_hr_admin,1,1,1,1

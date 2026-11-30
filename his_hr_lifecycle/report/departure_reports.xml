@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Libelles provisoires : la RH et le juridique fournissent le texte. -->
+    <template id="departure_letter_head">
+        <t t-set="emp" t-value="doc.employee_id.sudo()"/>
+        <p><strong t-out="emp.name"/><br/>
+            <t t-out="emp.job_title or ''"/><br/>
+            Registration number: <t t-out="emp.matricule_affiche or ''"/></p>
+    </template>
+
+    <template id="report_departure_resignation_reply_document">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="doc"><t t-call="web.external_layout">
+            <div class="page">
+                <t t-set="emp" t-value="doc.employee_id.sudo()"/>
+                <h2>Reply to your resignation</h2>
+                <t t-call="his_hr_lifecycle.departure_letter_head"/>
+                <p>We acknowledge your resignation received on <t t-out="doc.resignation_received_on" t-options="{'widget': 'date'}"/>.
+                    Your notice is <t t-out="doc.notice_days"/> days; your last working day is <t t-out="doc.effective_date" t-options="{'widget': 'date'}"/>.</p>
+            </div>
+        </t></t></t>
+    </template>
+
+    <template id="report_departure_end_notice_document">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="doc"><t t-call="web.external_layout">
+            <div class="page">
+                <t t-set="emp" t-value="doc.employee_id.sudo()"/>
+                <h2>Notice of end of contract</h2>
+                <t t-call="his_hr_lifecycle.departure_letter_head"/>
+                <p>Your employment ends on <t t-out="doc.effective_date" t-options="{'widget': 'date'}"/>.</p>
+            </div>
+        </t></t></t>
+    </template>
+
+    <template id="report_departure_work_certificate_document">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="doc"><t t-call="web.external_layout">
+            <div class="page">
+                <t t-set="emp" t-value="doc.employee_id.sudo()"/>
+                <h2>Work certificate</h2>
+                <t t-call="his_hr_lifecycle.departure_letter_head"/>
+                <p>We certify that the above-named person was employed by our institution from
+                    <t t-out="emp.current_version_id.contract_date_start" t-options="{'widget': 'date'}"/> to <t t-out="doc.effective_date" t-options="{'widget': 'date'}"/>
+                    <t t-if="emp.job_title or emp.job_id">as <t t-out="emp.job_title or emp.job_id.name"/></t>.</p>
+            </div>
+        </t></t></t>
+    </template>
+
+    <template id="report_departure_settlement_receipt_document">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="doc"><t t-call="web.external_layout">
+            <div class="page">
+                <t t-set="emp" t-value="doc.employee_id.sudo()"/>
+                <h2>Final settlement receipt</h2>
+                <t t-call="his_hr_lifecycle.departure_letter_head"/>
+                <p>I acknowledge receipt of my final settlement on leaving the institution on <t t-out="doc.effective_date" t-options="{'widget': 'date'}"/>.</p>
+            </div>
+        </t></t></t>
+    </template>
+
+    <record id="report_departure_resignation_reply" model="ir.actions.report">
+        <field name="name">Reply to Resignation</field>
+        <field name="model">his.hr.departure</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">his_hr_lifecycle.report_departure_resignation_reply_document</field>
+    </record>
+    <record id="report_departure_end_notice" model="ir.actions.report">
+        <field name="name">End of Contract Notice</field>
+        <field name="model">his.hr.departure</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">his_hr_lifecycle.report_departure_end_notice_document</field>
+    </record>
+    <record id="report_departure_work_certificate" model="ir.actions.report">
+        <field name="name">Work Certificate</field>
+        <field name="model">his.hr.departure</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">his_hr_lifecycle.report_departure_work_certificate_document</field>
+    </record>
+    <record id="report_departure_settlement_receipt" model="ir.actions.report">
+        <field name="name">Final Settlement Receipt</field>
+        <field name="model">his.hr.departure</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">his_hr_lifecycle.report_departure_settlement_receipt_document</field>
+    </record>
+</odoo>

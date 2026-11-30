@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="his_hr_deadline_view_list" model="ir.ui.view">
+        <field name="name">his.hr.deadline.list</field>
+        <field name="model">his.hr.deadline</field>
+        <field name="arch" type="xml">
+            <list create="0" decoration-danger="state == 'escalated'" decoration-warning="state in ('alerted', 'reminded')" decoration-muted="state in ('done', 'cancelled')">
+                <field name="date"/>
+                <field name="kind"/>
+                <field name="employee_id"/>
+                <field name="owner_id" widget="many2one_avatar_user"/>
+                <field name="state" widget="badge"/>
+                <field name="activity_ids" widget="list_activity" optional="show"/>
+                <!-- Les echeances sans processus propre ; fins de contrat et depot CNAS se ferment par leur dossier. -->
+                <button name="action_done" type="object" string="Mark Done" icon="fa-check" class="btn-link"
+                    groups="his_hr_dossier.group_hr_admin"
+                    invisible="state in ('done', 'cancelled') or kind in ('trial_end', 'contract_end', 'cnas_filing')"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="his_hr_deadline_view_calendar" model="ir.ui.view">
+        <field name="name">his.hr.deadline.calendar</field>
+        <field name="model">his.hr.deadline</field>
+        <field name="arch" type="xml">
+            <calendar date_start="date" color="kind" mode="month" create="0" quick_create="0">
+                <field name="employee_id"/>
+                <field name="kind"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="his_hr_deadline_view_search" model="ir.ui.view">
+        <field name="name">his.hr.deadline.search</field>
+        <field name="model">his.hr.deadline</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="employee_id"/>
+                <filter name="open" string="Open" domain="[('state', 'in', ('open', 'alerted', 'reminded', 'escalated'))]"/>
+                <group>
+                    <filter name="by_kind" string="Kind" context="{'group_by': 'kind'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_his_hr_deadline" model="ir.actions.act_window">
+        <field name="name">Deadlines</field>
+        <field name="res_model">his.hr.deadline</field>
+        <field name="view_mode">list,calendar</field>
+        <field name="context">{'search_default_open': 1, 'search_default_by_kind': 1}</field>
+    </record>
+
+    <menuitem id="menu_his_hr_deadline" name="Deadlines" parent="menu_hr_files_root"
+        action="action_his_hr_deadline" sequence="10"
+        groups="hr.group_hr_user,group_hr_team_manager"/>
+</odoo>

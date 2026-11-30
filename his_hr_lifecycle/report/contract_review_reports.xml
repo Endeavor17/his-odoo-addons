@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Libelles provisoires : la RH et le juridique fournissent le texte.
+         Les donnees viennent de la fiche, jamais ressaisies. -->
+    <template id="contract_review_letter_body">
+        <t t-set="emp" t-value="doc.employee_id.sudo()"/>
+        <t t-set="version" t-value="emp.current_version_id"/>
+        <p><strong t-out="emp.name"/><br/>
+            <t t-out="emp.job_title or ''"/><br/>
+            Registration number: <t t-out="emp.matricule_affiche or ''"/></p>
+    </template>
+
+    <template id="report_contract_confirmation_document">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="doc"><t t-call="web.external_layout">
+            <div class="page">
+                <t t-set="emp" t-value="doc.employee_id.sudo()"/>
+                <h2>Confirmation of employment</h2>
+                <t t-call="his_hr_lifecycle.contract_review_letter_body"/>
+                <p>Following the evaluation of your probation period, we confirm your employment from <t t-out="doc.due_date" t-options="{'widget': 'date'}"/>.</p>
+                <p>Date: <t t-out="doc.decided_on" t-options="{'widget': 'date'}"/></p>
+            </div>
+        </t></t></t>
+    </template>
+
+    <template id="report_contract_amendment_document">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="doc"><t t-call="web.external_layout">
+            <div class="page">
+                <t t-set="emp" t-value="doc.employee_id.sudo()"/>
+                <h2>Contract amendment: renewal</h2>
+                <t t-call="his_hr_lifecycle.contract_review_letter_body"/>
+                <p t-if="doc.kind == 'trial_end'">Your probation period is renewed until <t t-out="doc.new_end_date" t-options="{'widget': 'date'}"/>. Other terms are unchanged.</p>
+                <p t-else="">Your fixed-term contract is renewed until <t t-out="doc.new_end_date" t-options="{'widget': 'date'}"/>. Other terms are unchanged.</p>
+                <p>Date: <t t-out="doc.decided_on" t-options="{'widget': 'date'}"/></p>
+            </div>
+        </t></t></t>
+    </template>
+
+    <template id="report_contract_end_notice_document">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="doc"><t t-call="web.external_layout">
+            <div class="page">
+                <t t-set="emp" t-value="doc.employee_id.sudo()"/>
+                <h2>Notice of end of contract</h2>
+                <t t-call="his_hr_lifecycle.contract_review_letter_body"/>
+                <p>Your contract ends on <t t-out="doc.due_date" t-options="{'widget': 'date'}"/> and will not be renewed.</p>
+                <p>Date: <t t-out="doc.decided_on" t-options="{'widget': 'date'}"/></p>
+            </div>
+        </t></t></t>
+    </template>
+
+    <record id="report_contract_confirmation" model="ir.actions.report">
+        <field name="name">Confirmation of Employment</field>
+        <field name="model">his.hr.contract.review</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">his_hr_lifecycle.report_contract_confirmation_document</field>
+    </record>
+    <record id="report_contract_amendment" model="ir.actions.report">
+        <field name="name">Contract Amendment</field>
+        <field name="model">his.hr.contract.review</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">his_hr_lifecycle.report_contract_amendment_document</field>
+    </record>
+    <record id="report_contract_end_notice" model="ir.actions.report">
+        <field name="name">End of Contract Notice</field>
+        <field name="model">his.hr.contract.review</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">his_hr_lifecycle.report_contract_end_notice_document</field>
+    </record>
+</odoo>

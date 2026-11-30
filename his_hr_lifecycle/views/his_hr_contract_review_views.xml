@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="his_hr_contract_review_view_list" model="ir.ui.view">
+        <field name="name">his.hr.contract.review.list</field>
+        <field name="model">his.hr.contract.review</field>
+        <field name="arch" type="xml">
+            <list create="0">
+                <field name="due_date"/>
+                <field name="employee_id"/>
+                <field name="kind"/>
+                <field name="manager_user_id" widget="many2one_avatar_user"/>
+                <field name="recommendation"/>
+                <field name="decision"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="his_hr_contract_review_view_form" model="ir.ui.view">
+        <field name="name">his.hr.contract.review.form</field>
+        <field name="model">his.hr.contract.review</field>
+        <field name="arch" type="xml">
+            <form create="0">
+                <header>
+                    <button name="action_submit_recommendation" type="object" string="Submit Recommendation"
+                        class="btn-primary" invisible="state != 'sent'"/>
+                    <button name="action_decide" type="object" string="Record Decision" class="btn-primary"
+                        invisible="state not in ('sent', 'evaluated')" groups="his_hr_dossier.group_hr_head"/>
+                    <field name="state" widget="statusbar" statusbar_visible="sent,evaluated,decided,notified,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="employee_id" readonly="1"/>
+                            <field name="kind" readonly="1"/>
+                            <field name="due_date" readonly="1"/>
+                            <field name="manager_user_id"/>
+                            <field name="survey_input_id" groups="hr.group_hr_user"/>
+                        </group>
+                        <group string="Manager">
+                            <field name="recommendation" readonly="state != 'sent'"/>
+                            <field name="manager_comment" readonly="state != 'sent'"/>
+                        </group>
+                    </group>
+                    <group string="HR" groups="hr.group_hr_user">
+                        <field name="hr_evaluation" readonly="state in ('notified', 'done')"/>
+                        <field name="decision" readonly="state not in ('sent', 'evaluated')"/>
+                        <field name="new_end_date" invisible="decision != 'renew'" required="decision == 'renew'"
+                            readonly="state not in ('sent', 'evaluated')"/>
+                        <field name="decided_by_id"/>
+                        <field name="decided_on"/>
+                        <field name="ack_id"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="his_hr_contract_review_view_search" model="ir.ui.view">
+        <field name="name">his.hr.contract.review.search</field>
+        <field name="model">his.hr.contract.review</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="employee_id"/>
+                <filter name="open" string="Open" domain="[('state', 'not in', ('done',))]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_his_hr_contract_review" model="ir.actions.act_window">
+        <field name="name">Contract Reviews</field>
+        <field name="res_model">his.hr.contract.review</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_open': 1}</field>
+    </record>
+
+    <menuitem id="menu_his_hr_contract_review" name="Contract Reviews" parent="his_hr_dossier.menu_hr_files_root"
+        action="action_his_hr_contract_review" sequence="20"
+        groups="hr.group_hr_user,his_hr_dossier.group_hr_team_manager"/>
+</odoo>

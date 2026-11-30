@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="his_hr_cnas_reduction_view_list" model="ir.ui.view">
+        <field name="name">his.hr.cnas.reduction.list</field>
+        <field name="model">his.hr.cnas.reduction</field>
+        <field name="arch" type="xml">
+            <list create="0">
+                <field name="employee_id"/>
+                <field name="start_date"/>
+                <field name="filing_due"/>
+                <field name="reduction_end"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="his_hr_cnas_reduction_view_form" model="ir.ui.view">
+        <field name="name">his.hr.cnas.reduction.form</field>
+        <field name="model">his.hr.cnas.reduction</field>
+        <field name="arch" type="xml">
+            <form create="0">
+                <header>
+                    <button name="action_filed" type="object" string="Filed at the CNAS" class="btn-primary" invisible="state != 'to_file'"/>
+                    <button name="action_granted" type="object" string="Granted" class="btn-primary" invisible="state != 'filed'"/>
+                    <button name="action_refused" type="object" string="Refused" invisible="state != 'filed'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="employee_id" readonly="1"/>
+                            <field name="start_date" readonly="state != 'to_file'"/>
+                            <field name="filing_due"/>
+                            <field name="filed_on"/>
+                        </group>
+                        <group>
+                            <field name="decision_file"/>
+                            <field name="decision_on"/>
+                            <field name="reduction_end"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_his_hr_cnas_reduction" model="ir.actions.act_window">
+        <field name="name">CNAS Reductions</field>
+        <field name="res_model">his.hr.cnas.reduction</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_his_hr_cnas_reduction" name="CNAS Reductions" parent="his_hr_dossier.menu_hr_files_root"
+        action="action_his_hr_cnas_reduction" sequence="30" groups="his_hr_dossier.group_hr_admin,his_hr_dossier.group_hr_payroll"/>
+
+    <record id="hr_employee_view_form_his_hr_lifecycle" model="ir.ui.view">
+        <field name="name">hr.employee.form.his_hr_lifecycle</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_his_open_cnas_reduction" type="object" string="CNAS Reduction"
+                    groups="his_hr_dossier.group_hr_admin"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
