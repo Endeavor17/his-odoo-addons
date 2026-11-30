@@ -13,8 +13,6 @@ class EventEvent(models.Model):
     his_kit_product_id = fields.Many2one(
         "product.product", string="Induction Kit", help="One unit is taken from stock for each participant who attends."
     )
-    his_list_sent = fields.Boolean(string="Participant List Sent", readonly=True, copy=False)
-    his_invites_sent = fields.Boolean(string="Invitations Sent", readonly=True, copy=False)
     his_calendar_event_id = fields.Many2one("calendar.event", string="Calendar Invitation", readonly=True, copy=False)
 
     @api.depends("event_type_id")
@@ -33,6 +31,10 @@ class EventRegistration(models.Model):
     his_hiring_id = fields.Many2one("his.hr.hiring", string="Hiring", index="btree_not_null", readonly=True)
     his_employee_id = fields.Many2one("hr.employee", string="Employee", readonly=True, groups="hr.group_hr_user")
     his_kit_move_id = fields.Many2one("stock.move", string="Kit Taken", readonly=True)
+    # Par inscription, pas par session : une recrue inscrite apres J-10 ou J-7
+    # est quand meme listee, annoncee et sa responsable invitee.
+    his_listed = fields.Boolean(string="Listed to HR Manager", readonly=True, copy=False)
+    his_announced = fields.Boolean(string="Announced", readonly=True, copy=False)
 
     def write(self, vals):
         res = super().write(vals)

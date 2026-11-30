@@ -139,6 +139,51 @@ class TestInduction(HisHiringCase):
         self.assertEqual(len(channel.message_ids), before + 1)
         self.assertEqual(self.env["calendar.event"].search_count([("name", "=", meeting.name)]), 1)
 
+    def test_empty_cohort_waits_and_late_joiners_are_announced(self):
+        # recette 2026-11-30 : le passage a J-7 avant toute inscription envoyait
+        # une invitation vide et marquait la session « envoyee » pour toujours.
+        channel = self.env["discuss.channel"].create({"name": "Newcomers"})
+        self.env.company.his_hr_announcement_channel_id = channel
+        cohort = self._cohort(self.today + timedelta(days=7), his_speaker_ids=[(6, 0, [self.speaker.id])])
+        Hiring = self.env["his.hr.hiring"]
+        posts = lambda: channel.message_ids.filtered(lambda m: m.message_type == "comment")  # noqa: E731
+        head_acts = lambda: cohort.sudo().activity_ids.filtered(lambda a: a.user_id == self.head_user)  # noqa: E731
+        Hiring._cron_induction(today=self.today)
+        self.assertFalse(cohort.sudo().his_calendar_event_id)
+        self.assertFalse(posts())
+        self.assertFalse(head_acts())
+        first = self._sign(self._hiring(start_date=self.today + timedelta(days=1)))
+        Hiring._cron_induction(today=self.today)
+        meeting = cohort.sudo().his_calendar_event_id
+        self.assertIn(self.manager_user.partner_id, meeting.partner_ids)
+        self.assertIn(self.speaker, meeting.partner_ids)
+        self.assertEqual(len(posts()), 1)
+        self.assertEqual(len(head_acts()), 1)
+        second = self._sign(
+            self._hiring(
+                name="Omar Second",
+                private_email="omar@perso.test",
+                phone=False,
+                start_date=self.today + timedelta(days=1),
+                manager_id=self.employee.id,
+            )
+        )
+        self.employee.user_id = (
+            self.env["res.users"]
+            .with_context(no_reset_password=True)
+            .create({"name": "Sara Salariee", "login": "sara.manager@his.test", "email": "sara.m@his.test"})
+        )
+        Hiring._cron_induction(today=self.today)
+        self.assertEqual(cohort.sudo().his_calendar_event_id, meeting)
+        self.assertIn(self.employee.user_id.partner_id, meeting.partner_ids)
+        self.assertEqual(len(posts()), 2)
+        self.assertIn(second.name, posts()[0].body)
+        self.assertNotIn(first.name, posts()[0].body)
+        self.assertEqual(len(head_acts()), 2)
+        Hiring._cron_induction(today=self.today)
+        self.assertEqual(len(posts()), 2)
+        self.assertEqual(len(head_acts()), 2)
+
     def test_attendance_adds_resume_line_and_consumes_kit(self):
         kit = self.env["product.product"].create({"name": "Welcome kit", "is_storable": True})
         stock = self.env["stock.warehouse"].search([("company_id", "=", self.env.company.id)], limit=1).lot_stock_id

@@ -555,9 +555,6 @@ class HisHrHiring(models.Model):
                 [
                     ("event_type_id", "=", induction.id),
                     ("date_begin", ">=", fields.Datetime.to_datetime(today)),
-                    "|",
-                    ("his_list_sent", "=", False),
-                    ("his_invites_sent", "=", False),
                 ]
             )
         )
@@ -565,16 +562,18 @@ class HisHrHiring(models.Model):
             try:
                 with self.env.cr.savepoint():
                     days_left = (event.date_begin.date() - today).days
-                    if not event.his_list_sent and days_left <= list_days:
-                        self._his_send_cohort_list(event, objection_days)
-                    if not event.his_invites_sent and days_left <= welcome_days:
-                        self._his_invite_cohort(event)
+                    participants = event._his_participants()
+                    to_list = participants.filtered(lambda r: not r.his_listed)
+                    if to_list and days_left <= list_days:
+                        self._his_send_cohort_list(event, to_list, objection_days)
+                    to_announce = participants.filtered(lambda r: not r.his_announced)
+                    if to_announce and days_left <= welcome_days:
+                        self._his_invite_cohort(event, participants, to_announce)
             except Exception:  # pylint: disable=broad-exception-caught
                 _logger.exception("Induction %s: daily step failed", event.id)
 
     @api.model
-    def _his_send_cohort_list(self, event, objection_days):
-        participants = event._his_participants()
+    def _his_send_cohort_list(self, event, participants, objection_days):
         deadline = event.date_begin.date() - timedelta(days=objection_days)
         names = Markup("").join(
             Markup("<li>%s - %s</li>") % (reg.his_employee_id.name, reg.his_employee_id.job_id.name or "")
@@ -588,16 +587,18 @@ class HisHrHiring(models.Model):
             % (_("To remove someone, cancel their registration before the deadline."), names),
             user_id=(event.company_id or self.env.company)._his_hr_user("head").id,
         )
-        event.his_list_sent = True
+        participants.his_listed = True
 
     @api.model
-    def _his_invite_cohort(self, event):
+    def _his_invite_cohort(self, event, participants, new):
         """Invitations aux responsables et intervenants (accepter ou refuser,
-        nativement dans Agenda), puis l'annonce aux equipes avec la photo."""
-        participants = event._his_participants()
+        nativement dans Agenda) ; la responsable d'une inscription tardive est
+        ajoutee a l'invitation existante. Puis l'annonce aux equipes, des seuls
+        nouveaux, avec leur photo."""
         managers = participants.his_employee_id.parent_id.user_id.filtered("active").partner_id
         attendees = managers | event.his_speaker_ids
-        if attendees and not event.his_calendar_event_id:
+        meeting = event.his_calendar_event_id
+        if not meeting and attendees:
             event.his_calendar_event_id = (
                 self.env["calendar.event"]
                 .sudo()
@@ -612,10 +613,12 @@ class HisHrHiring(models.Model):
                     }
                 )
             )
+        elif attendees - meeting.partner_ids:
+            meeting.sudo().partner_ids = [(4, partner.id) for partner in attendees - meeting.partner_ids]
         channel = (event.company_id or self.env.company).his_hr_announcement_channel_id
-        if channel and participants:
+        if channel:
             attachments = self.env["ir.attachment"].sudo()
-            for emp in participants.his_employee_id.filtered("image_1920"):
+            for emp in new.his_employee_id.filtered("image_1920"):
                 attachments |= attachments.create(
                     {
                         "name": "%s.png" % emp.name,
@@ -625,8 +628,7 @@ class HisHrHiring(models.Model):
                     }
                 )
             lines = Markup("").join(
-                Markup("<li><b>%s</b> - %s</li>") % (emp.name, emp.job_id.name or "")
-                for emp in participants.his_employee_id
+                Markup("<li><b>%s</b> - %s</li>") % (emp.name, emp.job_id.name or "") for emp in new.his_employee_id
             )
             channel.sudo().message_post(
                 body=Markup("<p>%s</p><ul>%s</ul>") % (_("Please welcome our newcomers:"), lines),
@@ -634,7 +636,7 @@ class HisHrHiring(models.Model):
                 message_type="comment",
                 subtype_xmlid="mail.mt_comment",
             )
-        event.his_invites_sent = True
+        new.his_announced = True
 
     def action_open_contract(self):
         self.ensure_one()

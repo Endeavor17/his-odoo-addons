@@ -316,6 +316,11 @@ msgid "Already in the register?"
 msgstr "Déjà au référentiel ?"
 
 #. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_event_registration__his_announced
+msgid "Announced"
+msgstr "Annoncé"
+
+#. module: his_hr_lifecycle
 #. odoo-python
 #: code:addons/his_hr_lifecycle/models/his_hr_departure.py:0
 #: code:addons/his_hr_lifecycle/models/his_hr_followup.py:0
@@ -1399,11 +1404,6 @@ msgid "Induction: %s"
 msgstr "Intégration : %s"
 
 #. module: his_hr_lifecycle
-#: model:ir.model.fields,field_description:his_hr_lifecycle.field_event_event__his_invites_sent
-msgid "Invitations Sent"
-msgstr "Invitations envoyées"
-
-#. module: his_hr_lifecycle
 #: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__message_is_follower
 #: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__message_is_follower
 #: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__message_is_follower
@@ -1494,6 +1494,11 @@ msgstr "Lien valable jusqu'au"
 #: code:addons/his_hr_lifecycle/models/his_hr_hiring.py:0
 msgid "List the assets handed over first."
 msgstr "Listez d'abord le matériel remis."
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_event_registration__his_listed
+msgid "Listed to HR Manager"
+msgstr "Listé à la Responsable RH"
 
 #. module: his_hr_lifecycle
 #: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__suggested_person_id
@@ -1857,11 +1862,6 @@ msgstr "Dans l'ensemble, comment vous sentez-vous dans votre nouveau poste ?"
 #: model:survey.question,title:his_hr_lifecycle.survey_contract_evaluation_q_rating
 msgid "Overall, how does this person perform in the position?"
 msgstr "Globalement, comment cette personne tient-elle le poste ?"
-
-#. module: his_hr_lifecycle
-#: model:ir.model.fields,field_description:his_hr_lifecycle.field_event_event__his_list_sent
-msgid "Participant List Sent"
-msgstr "Liste des participants envoyée"
 
 #. module: his_hr_lifecycle
 #: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_hiring_view_form

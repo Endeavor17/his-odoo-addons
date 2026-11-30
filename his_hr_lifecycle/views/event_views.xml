@@ -14,8 +14,6 @@
                             <field name="his_kit_product_id"/>
                         </group>
                         <group>
-                            <field name="his_list_sent"/>
-                            <field name="his_invites_sent"/>
                             <field name="his_calendar_event_id"/>
                         </group>
                     </group>

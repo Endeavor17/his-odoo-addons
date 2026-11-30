@@ -82,7 +82,7 @@
                 <sheet>
                     <div class="oe_button_box" name="button_box">
                         <button name="action_open_contract" type="object" class="oe_stat_button" icon="fa-file-text-o"
-                            string="Contract" invisible="not contract_ack_id"/>
+                            string="Contract" invisible="not contract_ack_id" groups="hr.group_hr_user"/>
                         <button name="action_open_employee" type="object" class="oe_stat_button" icon="fa-user"
                             string="Employee" invisible="not employee_id"/>
                         <button name="action_open_followups" type="object" class="oe_stat_button" icon="fa-comments-o"
