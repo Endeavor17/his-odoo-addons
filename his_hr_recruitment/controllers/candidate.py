@@ -25,7 +25,7 @@ class HisHrCandidate(http.Controller):
             return "book"
         if app.his_state == "offer":
             return "offer"
-        if app.his_state in ("refused", "declined") and not app.his_pool_consent:
+        if app.his_state in ("refused", "declined") and not app.his_pool_answered and not app.his_pool_consent:
             return "pool"
         return "done"
 
@@ -98,3 +98,23 @@ class HisHrCandidate(http.Controller):
         if not slot._his_book(app):
             return self._page(app, message="taken")
         return self._page(app, message="booked")
+
+    @http.route("/his/hr/candidate/<string:token>/offer", type="http", auth="public", methods=["POST"], sitemap=False)
+    def offer(self, token, answer=None, reason=None, **kw):
+        app = self._app(token)
+        if not app:
+            return self._page(app, status=404)
+        if self._mode(app) == "offer" and app._his_answer_offer(
+            answer, (reason or "")[:500], request.httprequest.remote_addr
+        ):
+            return self._page(app, message="accepted" if answer == "accept" else "declined")
+        return self._page(app)
+
+    @http.route("/his/hr/candidate/<string:token>/pool", type="http", auth="public", methods=["POST"], sitemap=False)
+    def pool(self, token, answer=None, **kw):
+        app = self._app(token)
+        if not app:
+            return self._page(app, status=404)
+        if self._mode(app) == "pool" and app._his_answer_pool(answer):
+            return self._page(app, message="pool")
+        return self._page(app)

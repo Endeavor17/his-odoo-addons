@@ -15,8 +15,41 @@
                     invisible="his_state not in ('interview', 'evaluation')"/>
                 <button name="action_his_disapprove" type="object" string="Refuse"
                     invisible="his_state not in ('interview', 'evaluation')"/>
+                <button name="action_his_submit_salary" type="object" string="Submit Salary" class="btn-primary"
+                    invisible="his_state != 'salary'" groups="his_hr_dossier.group_hr_talent"/>
+                <button name="action_his_validate" type="object" string="Validate Candidate and Salary" class="btn-primary"
+                    invisible="his_state != 'validation'" groups="his_hr_dossier.group_hr_head"/>
+                <button name="action_his_validate" type="object" string="Validate the Exception" class="btn-primary"
+                    invisible="his_state != 'exception'" groups="his_hr_dossier.group_hr_director"/>
+                <button name="action_his_use_suggested_person" type="object" string="Use Suggested Person"
+                    invisible="not his_staff_suggested_person_id" groups="hr.group_hr_user"/>
+                <button name="action_his_send_offer" type="object" string="Send Offer" class="btn-primary"
+                    invisible="his_state != 'validated'" groups="his_hr_dossier.group_hr_talent,his_hr_dossier.group_hr_admin"/>
             </xpath>
             <xpath expr="//notebook" position="inside">
+                <page string="Terms and Offer" name="his_terms" invisible="his_state not in ('salary', 'validation', 'exception', 'validated', 'mobility', 'offer', 'accepted', 'declined')">
+                    <group>
+                        <group>
+                            <field name="his_currency_id" invisible="1"/>
+                            <field name="his_salary" groups="his_hr_dossier.group_hr_talent,his_hr_dossier.group_hr_admin,his_hr_dossier.group_hr_payroll,his_hr_dossier.group_hr_director" readonly="his_state != 'salary'"/>
+                            <field name="his_salary_in_grid" groups="his_hr_dossier.group_hr_talent,his_hr_dossier.group_hr_admin,his_hr_dossier.group_hr_payroll,his_hr_dossier.group_hr_director"/>
+                            <field name="his_contract_type_id" readonly="his_state != 'salary'"/>
+                            <field name="his_start_date" readonly="his_state != 'salary'"/>
+                            <field name="his_contract_end_date" readonly="his_state != 'salary'"/>
+                            <field name="his_trial_end_date" readonly="his_state != 'salary'"/>
+                            <field name="his_calendar_id" readonly="his_state != 'salary'"/>
+                        </group>
+                        <group>
+                            <field name="his_salary_decided_by_id"/>
+                            <field name="his_staff_person_id" groups="hr.group_hr_user"/>
+                            <field name="his_staff_suggested_person_id" invisible="not his_staff_suggested_person_id" groups="hr.group_hr_user"/>
+                            <field name="his_confirmed_new" invisible="not his_staff_suggested_person_id"/>
+                            <field name="his_offer_sent_on"/>
+                            <field name="his_hiring_id" groups="hr.group_hr_user"/>
+                            <field name="his_hiring_error" invisible="not his_hiring_error"/>
+                        </group>
+                    </group>
+                </page>
                 <page string="Staff Recruitment" name="his_staff" invisible="not his_is_staff">
                     <group>
                         <group>
@@ -31,9 +64,9 @@
                             <field name="his_source"/>
                             <field name="his_pool_consent"/>
                             <field name="his_token_expires_on"/>
-                            <field name="his_talent_input_id"/>
+                            <field name="his_talent_input_id" groups="hr_recruitment.group_hr_recruitment_interviewer"/>
                             <field name="his_talent_verdict"/>
-                            <field name="his_manager_input_id"/>
+                            <field name="his_manager_input_id" groups="hr_recruitment.group_hr_recruitment_interviewer"/>
                             <field name="his_manager_verdict"/>
                             <field name="his_birthdate" groups="hr.group_hr_user"/>
                             <field name="his_address" groups="hr.group_hr_user"/>

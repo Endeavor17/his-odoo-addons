@@ -61,4 +61,13 @@
         <field name="domain_force">[(1, '=', 1)]</field>
         <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_talent'))]"/>
     </record>
+
+    <!-- Le directeur ne voit que les exceptions de salaire qu'on lui soumet,
+         et celles qu'il a tranchees (spec 6.2 : exceptions seulement). -->
+    <record id="rule_applicant_director" model="ir.rule">
+        <field name="name">Applicant: the director's salary exceptions</field>
+        <field name="model_id" ref="hr_recruitment.model_hr_applicant"/>
+        <field name="domain_force">['|', ('his_state', '=', 'exception'), ('his_salary_decided_by_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_director'))]"/>
+    </record>
 </odoo>

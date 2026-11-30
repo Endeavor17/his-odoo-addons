@@ -71,7 +71,8 @@ class HisRecruitmentCase(HisHiringCase):
         from odoo import fields as f
 
         app = self._kept(**kw)
-        start = start or f.Datetime.now().replace(microsecond=0) + timedelta(days=2)
+        taken = self.env["his.hr.interview.slot"].sudo().search_count([])
+        start = start or f.Datetime.now().replace(microsecond=0) + timedelta(days=2, hours=taken)
         slot = (
             self.env["his.hr.interview.slot"]
             .with_user(self.manager_user)
@@ -90,4 +91,26 @@ class HisRecruitmentCase(HisHiringCase):
         self._finish(app.sudo().his_manager_input_id)
         app.with_user(self.talent_user).action_his_verdict("approve")
         app.with_user(self.manager_user).action_his_verdict("approve")
+        return app
+
+    def _terms(self, app, salary=80000, **kw):
+        vals = {
+            "his_salary": salary,
+            "his_contract_type_id": self.cdi.id,
+            "his_start_date": self.today + timedelta(days=30),
+            "his_calendar_id": self.env.company.resource_calendar_id.id,
+        }
+        vals.update(kw)
+        app.sudo().write(vals)
+        return app
+
+    def _validated(self, **kw):
+        app = self._terms(self._evaluated(**kw))
+        app.with_user(self.talent_user).action_his_submit_salary()
+        app.with_user(self.head_user).action_his_validate()
+        return app
+
+    def _offered(self, **kw):
+        app = self._validated(**kw)
+        app.with_user(self.talent_user).action_his_send_offer()
         return app

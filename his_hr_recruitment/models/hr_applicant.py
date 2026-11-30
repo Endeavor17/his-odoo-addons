@@ -69,6 +69,45 @@ class HrApplicant(models.Model):
     his_eval_reminded_on = fields.Date(readonly=True, copy=False)
     his_late_evaluator_emails = fields.Char(compute="_compute_his_late_evaluator_emails")
 
+    # --- Salaire, conditions, offre (p.1 Δ10-12, p.2 Δ1-3) ---
+    his_currency_id = fields.Many2one(related="company_id.currency_id", string="Currency")
+    his_salary = fields.Monetary(
+        string="Proposed Salary",
+        currency_field="his_currency_id",
+        copy=False,
+        tracking=True,
+        groups="his_hr_dossier.group_hr_talent,his_hr_dossier.group_hr_admin,his_hr_dossier.group_hr_payroll,his_hr_dossier.group_hr_director",
+    )
+    his_salary_in_grid = fields.Boolean(
+        string="Within the Grid",
+        compute="_compute_his_salary_in_grid",
+        groups="his_hr_dossier.group_hr_talent,his_hr_dossier.group_hr_admin,his_hr_dossier.group_hr_payroll,his_hr_dossier.group_hr_director",
+    )
+    his_contract_type_id = fields.Many2one("hr.contract.type", string="Contract Type", copy=False)
+    his_start_date = fields.Date(string="Start Date", copy=False)
+    his_contract_end_date = fields.Date(string="Contract End Date", copy=False)
+    his_trial_end_date = fields.Date(string="End of Probation", copy=False)
+    his_calendar_id = fields.Many2one(
+        "resource.calendar", string="Schedule and Working Days", copy=False, help="Entered by the requester."
+    )
+    his_salary_decided_by_id = fields.Many2one("res.users", string="Salary Validated By", readonly=True, copy=False)
+    his_staff_person_id = fields.Many2one(
+        "his.person", string="Person Record", readonly=True, copy=False, groups="hr.group_hr_user"
+    )
+    his_staff_suggested_person_id = fields.Many2one(
+        "his.person", string="Looks Like", readonly=True, copy=False, groups="hr.group_hr_user"
+    )
+    his_confirmed_new = fields.Boolean(
+        string="Confirmed New Person", copy=False, help="Tick when the suggested person is a namesake."
+    )
+    his_offer_sent_on = fields.Date(readonly=True, copy=False)
+    his_offer_reminded = fields.Boolean(readonly=True, copy=False)
+    his_offer_expired_listed = fields.Boolean(readonly=True, copy=False)
+    his_hiring_id = fields.Many2one("his.hr.hiring", string="Hiring", readonly=True, copy=False)
+    his_hiring_error = fields.Text(readonly=True, copy=False)
+    his_pool_answered = fields.Boolean(readonly=True, copy=False)
+    his_retention_listed = fields.Boolean(readonly=True, copy=False)
+
     _his_token_uniq = models.Constraint("unique(his_token)", "This link already exists.")
 
     @api.model
@@ -393,3 +432,278 @@ class HrApplicant(models.Model):
                         app.his_review_escalated = True
             except Exception:  # pylint: disable=broad-exception-caught
                 _logger.exception("Applicant %s: CV review step failed", app.id)
+
+    # --- Salaire et validation (p.1 Δ10-11) ---------------------------------------------
+
+    def _compute_his_salary_in_grid(self):
+        Grid = self.env["his.hr.salary.grid"]
+        for app in self:
+            app.his_salary_in_grid = Grid._his_contains(app.job_id, app.sudo().his_salary)
+
+    def action_his_submit_salary(self):
+        if not (self.env.su or self.env.user.has_group("his_hr_dossier.group_hr_talent")):
+            raise AccessError(_("Only Talent Acquisition proposes the salary."))
+        cdd = self.env.ref("his_hr_base.contract_type_dz_cdd", raise_if_not_found=False)
+        for app in self.sudo():
+            if app.his_state != "salary":
+                raise UserError(_("The salary is proposed once both evaluations approve the candidate."))
+            if not (app.his_salary and app.his_contract_type_id and app.his_start_date and app.his_calendar_id):
+                raise UserError(_("Enter the salary, the contract type, the start date and the schedule first."))
+            if app.his_contract_type_id == cdd and not app.his_contract_end_date:
+                raise UserError(_("A fixed-term contract needs its end date."))
+            name = app.partner_name
+            app._his_close(lambda env, name=name: env._("Enter the schedule and working days of %s", name))
+            if app.his_salary_in_grid:
+                app.his_state = "validation"
+                user = app._his_company()._his_hr_user("head")
+            else:
+                app.his_state = "exception"
+                user = app._his_company()._his_hr_user("director")
+            app._his_task(user, app._his_render_validate())
+
+    def _his_render_validate(self):
+        name = self.partner_name
+        return lambda env: env._("Validate the candidate and the salary of %s", name)
+
+    def action_his_use_suggested_person(self):
+        if not (self.env.su or self.env.user.has_group("hr.group_hr_user")):
+            raise AccessError(_("Only HR confirms a person record."))
+        for app in self.sudo().filtered("his_staff_suggested_person_id"):
+            app.write(
+                {"his_staff_person_id": app.his_staff_suggested_person_id.id, "his_staff_suggested_person_id": False}
+            )
+
+    def action_his_validate(self):
+        """Candidat et salaire valides (la Responsable RH dans la grille, le
+        directeur hors grille) : rapprochement du referentiel, puis offre ou
+        mobilite interne."""
+        for app in self:
+            group = {
+                "validation": "his_hr_dossier.group_hr_head",
+                "exception": "his_hr_dossier.group_hr_director",
+            }.get(app.sudo().his_state)
+            if not group:
+                raise UserError(_("Nothing to validate on this application."))
+            if not (self.env.su or self.env.user.has_group(group)):
+                raise AccessError(_("This validation belongs to another role."))
+            sudo = app.sudo()
+            sudo.his_salary_decided_by_id = self.env.uid
+            if not sudo._his_link_person():
+                person = sudo.his_staff_suggested_person_id
+                return {
+                    "type": "ir.actions.client",
+                    "tag": "display_notification",
+                    "params": {
+                        "type": "warning",
+                        "sticky": True,
+                        "title": _("Already in the register?"),
+                        "message": _(
+                            "%(name)s looks like %(person)s (%(matricule)s). Use that person, or tick "
+                            "“Confirmed New Person” if it is a namesake, then validate again.",
+                            name=sudo.partner_name,
+                            person=person.display_name,
+                            matricule=person.matricule_institutionnel or _("no registration number yet"),
+                        ),
+                        "next": {"type": "ir.actions.client", "tag": "soft_reload"},
+                    },
+                }
+            sudo._his_close(sudo._his_render_validate())
+            employee = self.env["hr.employee"].sudo().search([("person_id", "=", sudo.his_staff_person_id.id)], limit=1)
+            if employee:
+                sudo.his_state = "mobility"
+                name = sudo.partner_name
+                sudo._his_task(
+                    sudo._his_company()._his_hr_user("admin"),
+                    lambda env, name=name: env._("Change the job of %s (internal mobility)", name),
+                )
+            else:
+                sudo.his_state = "validated"
+        return True
+
+    def _his_link_person(self):
+        """La meme personne, jamais une seconde fiche (regles 9 et 10)."""
+        self.ensure_one()
+        if self.his_staff_person_id:
+            return True
+        internal = self.his_employee_id.person_id
+        if internal:
+            self.his_staff_person_id = internal
+            return True
+        person, suggested = self.env["his.hr.hiring"]._his_match_person(
+            self.partner_name, self.email_from, self.partner_phone, self.his_confirmed_new
+        )
+        if suggested:
+            self.his_staff_suggested_person_id = suggested
+            return False
+        self.his_staff_person_id = person
+        return True
+
+    # --- Offre (p.2 Δ1-3) ------------------------------------------------------------------
+
+    def action_his_send_offer(self):
+        if not (
+            self.env.su
+            or self.env.user.has_group("his_hr_dossier.group_hr_talent")
+            or self.env.user.has_group("his_hr_dossier.group_hr_admin")
+        ):
+            raise AccessError(_("Only Talent Acquisition or HR Administration sends an offer."))
+        report = self.env.ref("his_hr_recruitment.report_offer_letter")
+        template = self.env.ref("his_hr_recruitment.mail_template_offer").sudo()
+        for app in self.sudo():
+            if app.his_state != "validated":
+                raise UserError(_("An offer is sent once the candidate and the salary are validated."))
+            pdf, _fmt = self.env["ir.actions.report"].sudo()._render_qweb_pdf(report, app.ids)
+            attachment = (
+                self.env["ir.attachment"]
+                .sudo()
+                .create(
+                    {
+                        "name": "Offer - %s.pdf" % app.partner_name,
+                        "raw": pdf,
+                        "res_model": app._name,
+                        "res_id": app.id,
+                        "mimetype": "application/pdf",
+                    }
+                )
+            )
+            app.write({"his_state": "offer", "his_offer_sent_on": fields.Date.today(), "his_offer_reminded": False})
+            app._his_send_link_with(template, attachment)
+
+    def _his_send_link_with(self, template, attachment):
+        days = self._his_param("ack_expiry_days", 30)
+        self.write(
+            {"his_token": secrets.token_urlsafe(32), "his_token_expires_on": fields.Date.today() + timedelta(days=days)}
+        )
+        template.send_mail(self.id, email_values={"attachment_ids": [(4, attachment.id)]})
+
+    def _his_hiring_vals(self):
+        self.ensure_one()
+        manager = self._his_requester().employee_ids[:1]
+        return {
+            "name": self.partner_name,
+            "private_email": self.email_from,
+            "phone": self.partner_phone,
+            "person_id": self.his_staff_person_id.id,
+            "applicant_id": self.id,
+            "company_id": self._his_company().id,
+            "job_id": self.job_id.id,
+            "department_id": self.job_id.department_id.id,
+            "manager_id": manager.id,
+            "contract_type_id": self.his_contract_type_id.id,
+            "start_date": self.his_start_date,
+            "contract_end_date": self.his_contract_end_date,
+            "trial_end_date": self.his_trial_end_date,
+            "wage": self.his_salary,
+            "resource_calendar_id": self.his_calendar_id.id,
+        }
+
+    def _his_answer_offer(self, answer, reason, ip):
+        """Reponse du candidat depuis sa page. Jamais d'exception vers la page :
+        une embauche qui ne demarre pas est montree a la RH (Review Focus 3)."""
+        self.ensure_one()
+        app = self.sudo()
+        if app.his_state != "offer" or not app._his_link_valid() or answer not in ("accept", "decline"):
+            return False
+        when = fields.Datetime.now()
+        if answer == "decline":
+            app.message_post(
+                body=_(
+                    "Offer declined online on %(when)s from %(ip)s. Reason: %(reason)s",
+                    when=when,
+                    ip=ip,
+                    reason=reason or "-",
+                )
+            )
+            app.write({"refuse_date": when})
+            app.write(
+                {
+                    "his_state": "declined",
+                    "refuse_reason_id": self.env.ref("his_hr_recruitment.refuse_reason_declined_offer").id,
+                    "active": False,
+                }
+            )
+            app._his_next_candidate_check()
+            return True
+        app.message_post(body=_("Offer accepted online on %(when)s from %(ip)s.", when=when, ip=ip))
+        app.write({"his_state": "accepted", "date_closed": when})
+        request = app.job_id.his_request_id
+        if request:
+            request.hired_count += 1
+        try:
+            with self.env.cr.savepoint():
+                app.his_hiring_id = self.env["his.hr.hiring"]._his_create_from_vals(app._his_hiring_vals())
+        except Exception as error:  # pylint: disable=broad-exception-caught
+            _logger.exception("Applicant %s: hiring could not start", app.id)
+            app.his_hiring_error = str(error)
+            name = app.partner_name
+            app._his_task(
+                app._his_company()._his_hr_user("admin"),
+                lambda env, name=name: env._(
+                    "Offer accepted by %s but the hiring could not start: start it by hand", name
+                ),
+            )
+            return True
+        name, start = app.partner_name, fields.Date.to_string(app.his_start_date)
+        arrival = lambda env, name=name, start=start: env._("%(name)s arrives on %(date)s", name=name, date=start)  # noqa: E731
+        for user in app._his_requester() | app._his_company()._his_hr_user("training"):
+            app._his_task(user, arrival, app.his_start_date)
+        return True
+
+    def _his_answer_pool(self, answer):
+        self.ensure_one()
+        app = self.sudo()
+        if app.his_pool_answered or app.his_state not in ("refused", "declined") or not app._his_link_valid():
+            return False
+        app.write({"his_pool_consent": answer == "yes", "his_pool_answered": True})
+        return True
+
+    @api.model
+    def _cron_offers_and_retention(self, today=None):
+        """Relance de l'offre a J+3, tache au Recrutement quand le lien expire,
+        puis la revue de conservation des CV (W2-06 Δ10) : rien n'est supprime."""
+        today = today or fields.Date.today()
+        remind = self._his_param("offer_reminder_days", 3)
+        template = self.env.ref("his_hr_recruitment.mail_template_offer_reminder").sudo()
+        for app in self.sudo().search([("his_state", "=", "offer"), ("his_offer_sent_on", "!=", False)]):
+            try:
+                with self.env.cr.savepoint():
+                    if not app.his_offer_reminded and app.his_offer_sent_on + timedelta(days=remind) <= today:
+                        template.send_mail(app.id)
+                        app.his_offer_reminded = True
+                    if (
+                        not app.his_offer_expired_listed
+                        and app.his_token_expires_on
+                        and app.his_token_expires_on < today
+                    ):
+                        name = app.partner_name
+                        app._his_task(
+                            app._his_recruiter(),
+                            lambda env, name=name: env._("Offer to %s unanswered: link expired", name),
+                        )
+                        app.his_offer_expired_listed = True
+            except Exception:  # pylint: disable=broad-exception-caught
+                _logger.exception("Applicant %s: offer follow-up failed", app.id)
+        months = self._his_param("cv_retention_months", 6)
+        pool_months = self._his_param("cv_retention_pool_months", 24)
+        candidates = (
+            self.sudo()
+            .with_context(active_test=False)
+            .search(
+                [
+                    ("his_is_staff", "=", True),
+                    ("his_state", "in", ("refused", "declined")),
+                    ("his_retention_listed", "=", False),
+                    ("refuse_date", "!=", False),
+                ]
+            )
+        )
+        for app in candidates:
+            keep = pool_months if app.his_pool_consent else months
+            if app.refuse_date.date() + relativedelta(months=keep) > today:
+                continue
+            name = app.partner_name
+            app._his_task(
+                app._his_company()._his_hr_user("talent"),
+                lambda env, name=name: env._("Retention over: delete the CV of %s", name),
+            )
+            app.his_retention_listed = True
