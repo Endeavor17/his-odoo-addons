@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Donne a chaque salarie par son poste (hr.job._his_groupes_du_poste). -->
+    <record id="group_hr_employee" model="res.groups">
+        <field name="name">Employee Self-Service</field>
+        <field name="sequence">5</field>
+        <field name="privilege_id" ref="his_hr_dossier.res_groups_privilege_hr_files"/>
+        <field name="comment">Own leave, declarations, anomalies, payslips and certificates. Nothing about anyone else.</field>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <!-- Les groupes natifs du Temps libre, par implication. -->
+    <record id="his_hr_dossier.group_hr_team_manager" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('hr_holidays.group_hr_holidays_responsible'))]"/>
+    </record>
+    <record id="his_hr_dossier.group_hr_admin" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('hr_holidays.group_hr_holidays_user'))]"/>
+    </record>
+
+    <record id="rule_doc_employee_own" model="ir.rule">
+        <field name="name">HR Document: the employee's own visible documents</field>
+        <field name="model_id" ref="his_hr_dossier.model_his_hr_document"/>
+        <field name="domain_force">[('employee_id.user_id', '=', user.id), ('type_id.employee_visible', '=', True)]</field>
+        <field name="groups" eval="[(4, ref('group_hr_employee'))]"/>
+    </record>
+    <record id="rule_doc_payroll_visible" model="ir.rule">
+        <field name="name">HR Document: payroll-visible documents (Adm. 26)</field>
+        <field name="model_id" ref="his_hr_dossier.model_his_hr_document"/>
+        <field name="domain_force">[('type_id.payroll_visible', '=', True)]</field>
+        <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_payroll'))]"/>
+    </record>
+</odoo>

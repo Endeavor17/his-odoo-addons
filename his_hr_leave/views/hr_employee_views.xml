@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_his_create_users" model="ir.actions.server">
+        <field name="name">Create Odoo Accounts</field>
+        <field name="model_id" ref="hr.model_hr_employee"/>
+        <field name="binding_model_id" ref="hr.model_hr_employee"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="group_ids" eval="[(4, ref('his_hr_dossier.group_hr_admin'))]"/>
+        <field name="state">code</field>
+        <field name="code">action = records.action_his_create_users()</field>
+    </record>
+</odoo>
