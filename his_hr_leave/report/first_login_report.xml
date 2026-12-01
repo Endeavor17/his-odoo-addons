@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_first_login" model="ir.actions.report">
+        <field name="name">First Login Sheet</field>
+        <field name="model">his.hr.first.login</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">his_hr_leave.report_first_login</field>
+        <field name="group_ids" eval="[(4, ref('his_hr_dossier.group_hr_admin'))]"/>
+    </record>
+
+    <template id="report_first_login">
+        <t t-call="web.html_container">
+            <t t-foreach="data.get('lines', [])" t-as="line">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>Your Odoo account</h2>
+                        <p><strong t-out="line['name']"/> <span t-if="line['matricule']">(<t t-out="line['matricule']"/>)</span></p>
+                        <table class="table table-sm">
+                            <tr><td>Address</td><td t-out="request and request.httprequest.host_url or ''"/></tr>
+                            <tr><td>Login</td><td><strong t-out="line['login']"/></td></tr>
+                            <tr><td>Password</td><td><strong t-out="line['password']"/></td></tr>
+                        </table>
+                        <p>Change this password at your first login (My Profile, Security). Keep this sheet private, then destroy it.</p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

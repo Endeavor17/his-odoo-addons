@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Listes de controle et procedures (Adm. 23, 25) : de la donnee, la RH les edite. -->
+    <data noupdate="1">
+        <record id="plan_absence_conformity" model="mail.activity.plan">
+            <field name="name">Absence certificate: conformity check</field>
+            <field name="res_model">hr.leave</field>
+        </record>
+        <record id="plan_absence_conformity_identity" model="mail.activity.plan.template">
+            <field name="plan_id" ref="plan_absence_conformity"/>
+            <field name="sequence">10</field>
+            <field name="summary">Check the identity</field>
+            <field name="responsible_type">on_demand</field>
+            <field name="activity_type_id" ref="mail.mail_activity_data_todo"/>
+        </record>
+        <record id="plan_absence_conformity_dates" model="mail.activity.plan.template">
+            <field name="plan_id" ref="plan_absence_conformity"/>
+            <field name="sequence">20</field>
+            <field name="summary">Check the dates</field>
+            <field name="responsible_type">on_demand</field>
+            <field name="activity_type_id" ref="mail.mail_activity_data_todo"/>
+        </record>
+        <record id="plan_absence_conformity_stamp" model="mail.activity.plan.template">
+            <field name="plan_id" ref="plan_absence_conformity"/>
+            <field name="sequence">30</field>
+            <field name="summary">Check the medical stamp</field>
+            <field name="responsible_type">on_demand</field>
+            <field name="activity_type_id" ref="mail.mail_activity_data_todo"/>
+        </record>
+        <record id="plan_absence_conformity_delay" model="mail.activity.plan.template">
+            <field name="plan_id" ref="plan_absence_conformity"/>
+            <field name="sequence">40</field>
+            <field name="summary">Check the transmission delay</field>
+            <field name="responsible_type">on_demand</field>
+            <field name="activity_type_id" ref="mail.mail_activity_data_todo"/>
+        </record>
+
+        <record id="plan_procedures_sick" model="mail.activity.plan">
+            <field name="name">Sick leave: procedures</field>
+            <field name="res_model">hr.leave</field>
+        </record>
+        <record id="plan_procedures_sick_todo" model="mail.activity.plan.template">
+            <field name="plan_id" ref="plan_procedures_sick"/>
+            <field name="summary">List the procedures for this absence type</field>
+            <field name="responsible_type">on_demand</field>
+            <field name="activity_type_id" ref="mail.mail_activity_data_todo"/>
+        </record>
+        <record id="plan_procedures_accident" model="mail.activity.plan">
+            <field name="name">Work accident: procedures</field>
+            <field name="res_model">hr.leave</field>
+        </record>
+        <record id="plan_procedures_accident_todo" model="mail.activity.plan.template">
+            <field name="plan_id" ref="plan_procedures_accident"/>
+            <field name="summary">List the procedures for this absence type</field>
+            <field name="responsible_type">on_demand</field>
+            <field name="activity_type_id" ref="mail.mail_activity_data_todo"/>
+        </record>
+        <record id="plan_procedures_maternity" model="mail.activity.plan">
+            <field name="name">Maternity: procedures</field>
+            <field name="res_model">hr.leave</field>
+        </record>
+        <record id="plan_procedures_maternity_todo" model="mail.activity.plan.template">
+            <field name="plan_id" ref="plan_procedures_maternity"/>
+            <field name="summary">List the procedures for this absence type</field>
+            <field name="responsible_type">on_demand</field>
+            <field name="activity_type_id" ref="mail.mail_activity_data_todo"/>
+        </record>
+
+        <record id="leave_type_sick" model="hr.leave.type">
+            <field name="his_conformity_plan_id" ref="plan_absence_conformity"/>
+            <field name="his_procedure_plan_id" ref="plan_procedures_sick"/>
+        </record>
+        <record id="leave_type_work_accident" model="hr.leave.type">
+            <field name="his_conformity_plan_id" ref="plan_absence_conformity"/>
+            <field name="his_procedure_plan_id" ref="plan_procedures_accident"/>
+        </record>
+        <record id="leave_type_maternity" model="hr.leave.type">
+            <field name="his_conformity_plan_id" ref="plan_absence_conformity"/>
+            <field name="his_procedure_plan_id" ref="plan_procedures_maternity"/>
+        </record>
+
+        <record id="doc_type_absence_certificate" model="his.hr.document.type">
+            <field name="name">Absence Certificate (sickness, work accident, maternity)</field>
+            <field name="stage">contract</field>
+            <field name="confidentiality">sensitive</field>
+            <field name="medical" eval="True"/>
+            <field name="multiple" eval="True"/>
+            <field name="employee_visible" eval="True"/>
+            <field name="payroll_visible" eval="True"/>
+            <field name="sequence">51</field>
+        </record>
+    </data>
+</odoo>

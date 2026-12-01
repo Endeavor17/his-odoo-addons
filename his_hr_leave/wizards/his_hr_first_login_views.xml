@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="his_hr_first_login_view_form" model="ir.ui.view">
+        <field name="name">his.hr.first.login.form</field>
+        <field name="model">his.hr.first.login</field>
+        <field name="arch" type="xml">
+            <form string="First Login Sheets">
+                <p>A new password is set for each account and printed once. Hand each sheet over in person.</p>
+                <field name="employee_ids" widget="many2many_tags"/>
+                <footer>
+                    <button name="action_print" type="object" string="Print" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_his_hr_first_login" model="ir.actions.act_window">
+        <field name="name">Print First Login Sheets</field>
+        <field name="res_model">his.hr.first.login</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="hr.model_hr_employee"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="group_ids" eval="[(4, ref('his_hr_dossier.group_hr_admin'))]"/>
+        <field name="context">{'default_employee_ids': active_ids}</field>
+    </record>
+</odoo>

@@ -1,0 +1,923 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* his_hr_leave
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20260926\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-01 15:22+0000\n"
+"PO-Revision-Date: 2026-12-01 15:22+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: his_hr_leave
+#. odoo-python
+#: code:addons/his_hr_leave/models/hr_employee.py:0
+msgid "%(count)s account(s) created."
+msgstr "%(count)s compte(s) créé(s)."
+
+#. module: his_hr_leave
+#. odoo-python
+#: code:addons/his_hr_leave/models/hr_leave.py:0
+msgid "%(name)s is absent (%(type)s) from %(start)s to %(end)s."
+msgstr "%(name)s est absent(e) (%(type)s) du %(start)s au %(end)s."
+
+#. module: his_hr_leave
+#: model:mail.template,body_html:his_hr_leave.mail_template_leave_certificate
+msgid ""
+"<div>\n"
+"    <p>Hello <t t-out=\"object.employee_id.name\"/>,</p>\n"
+"    <p>Your <t t-out=\"object.holiday_status_id.name\"/> from <t t-out=\"object.request_date_from\"/> to <t t-out=\"object.request_date_to\"/> is granted. Your leave certificate is attached. It is also in your documents in Odoo.</p>\n"
+"</div>\n"
+"            "
+msgstr ""
+"<div>\n"
+"    <p>Bonjour <t t-out=\"object.employee_id.name\"/>,</p>\n"
+"    <p>Votre <t t-out=\"object.holiday_status_id.name\"/> du <t t-out=\"object.request_date_from\"/> au <t t-out=\"object.request_date_to\"/> est accordé. Votre titre de congé est en pièce jointe. Il est aussi dans vos documents dans Odoo.</p>\n"
+"</div>\n"
+"            "
+
+#. module: his_hr_leave
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.his_hr_first_login_view_form
+msgid "A new password is set for each account and printed once. Hand each sheet over in person."
+msgstr "Un nouveau mot de passe est posé sur chaque compte et imprimé une seule fois. Remettez chaque fiche en main propre."
+
+#. module: his_hr_leave
+#: model:ir.model.fields,help:his_hr_leave.field_hr_leave_type__his_return_visit
+msgid "A return visit is organised before the end."
+msgstr "Une visite de reprise est organisée avant la fin."
+
+#. module: his_hr_leave
+#: model:his.hr.document.type,name:his_hr_leave.doc_type_absence_certificate
+msgid "Absence Certificate (sickness, work accident, maternity)"
+msgstr "Justificatif d'absence (maladie, accident du travail, maternité)"
+
+#. module: his_hr_leave
+#. odoo-python
+#: code:addons/his_hr_leave/models/hr_leave.py:0
+msgid "Absence of %s"
+msgstr "Absence de %s"
+
+#. module: his_hr_leave
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.report_work_accident
+msgid "Accident"
+msgstr "Accident"
+
+#. module: his_hr_leave
+#: model:ir.model.fields,field_description:his_hr_leave.field_his_hr_medical_visit__message_needaction
+msgid "Action Needed"
+msgstr "Action requise"
+
+#. module: his_hr_leave
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.report_first_login
+msgid "Address"
+msgstr "Adresse"
+
+#. module: his_hr_leave
+#: model:hr.leave.type,name:his_hr_leave.leave_type_annual
+msgid "Annual Leave"
+msgstr "Congé annuel"
+
+#. module: his_hr_leave
+#: model:ir.model.fields,field_description:his_hr_leave.field_hr_employee__his_annual_accruing
+#: model:ir.model.fields,field_description:his_hr_leave.field_res_users__his_annual_accruing
+msgid "Annual Leave Accruing"
+msgstr "Congé annuel en cours d'acquisition"
+
+#. module: his_hr_leave
+#. odoo-python
+#: code:addons/his_hr_leave/models/hr_employee.py:0
+msgid "Annual leave %(start)s - %(end)s"
+msgstr "Congé annuel %(start)s - %(end)s"
+
+#. module: his_hr_leave
+#: model:ir.model,name:his_hr_leave.model_ir_attachment
+msgid "Attachment"
+msgstr "Pièce jointe"
+
+#. module: his_hr_leave
+#: model:ir.model.fields,field_description:his_hr_leave.field_his_hr_medical_visit__message_attachment_count
+msgid "Attachment Count"
+msgstr "Nombre de pièces jointes"
+
+#. module: his_hr_leave
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.his_hr_first_login_view_form
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.his_hr_leave_refuse_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.his_hr_leave_register_view_form
+msgid "Cancel"
+msgstr "Annuler"
+
+#. module: his_hr_leave
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.hr_leave_view_form_his
+msgid "Certificate"
+msgstr "Justificatif"
+
+#. module: his_hr_leave
+#: model:ir.model.fields,field_description:his_hr_leave.field_res_config_settings__his_hr_sick_transmission_hours
+msgid "Certificate transmission (hours)"
+msgstr "Transmission du justificatif (heures)"
+
+#. module: his_hr_leave
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.report_first_login
+msgid "Change this password at your first login (My Profile, Security). Keep this sheet private, then destroy it."
+msgstr "Changez ce mot de passe à votre première connexion (Mon profil, Sécurité). Gardez cette fiche pour vous, puis détruisez-la."
+
+#. module: his_hr_leave
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.report_work_accident
+msgid "Circumstances"
+msgstr "Circonstances"
+
+#. module: his_hr_leave
+#: model:ir.model.fields,field_description:his_hr_leave.field_his_hr_leave_register__company_id
+msgid "Company"
+msgstr "Société"
+
+#. module: his_hr_leave
+#: model:ir.model,name:his_hr_leave.model_res_config_settings
+msgid "Config Settings"
+msgstr "Paramètres de configuration"
+
+#. module: his_hr_leave
+#: model:ir.model.fields,field_description:his_hr_leave.field_hr_leave_type__his_conformity_plan_id
+msgid "Conformity Checklist"
+msgstr "Liste de contrôle de conformité"
+
+#. module: his_hr_leave
+#: model:ir.model.fields,field_description:his_hr_leave.field_hr_leave_type__his_calendar_days
+msgid "Count Calendar Days"
+msgstr "Compter en jours calendaires"
+
+#. module: his_hr_leave
+#: model:ir.actions.server,name:his_hr_leave.action_his_create_users
+msgid "Create Odoo Accounts"
+msgstr "Créer les comptes Odoo"
+
+#. module: his_hr_leave
+#: model:ir.model.fields,field_description:his_hr_leave.field_his_hr_first_login__create_uid
+#: model:ir.model.fields,field_description:his_hr_leave.field_his_hr_leave_refuse_wizard__create_uid
+#: model:ir.model.fields,field_description:his_hr_leave.field_his_hr_leave_register__create_uid
+#: model:ir.model.fields,field_description:his_hr_leave.field_his_hr_medical_visit__create_uid
+msgid "Created by"
+msgstr "Créé par"
+
+#. module: his_hr_leave
+#: model:ir.model.fields,field_description:his_hr_leave.field_his_hr_first_login__create_date
+#: model:ir.model.fields,field_description:his_hr_leave.field_his_hr_leave_refuse_wizard__create_date
+#: model:ir.model.fields,field_description:his_hr_leave.field_his_hr_leave_register__create_date
+#: model:ir.model.fields,field_description:his_hr_leave.field_his_hr_medical_visit__create_date
+msgid "Created on"
+msgstr "Créé le"
+
+#. module: his_hr_leave
+#: model:ir.model.fields,field_description:his_hr_leave.field_his_hr_medical_visit__date
+msgid "Date"
+msgstr "Date"
+
+#. module: his_hr_leave
+#: model:ir.model.fields,field_description:his_hr_leave.field_his_hr_leave_register__date_from
+msgid "Date From"
+msgstr "Du"
+
+#. module: his_hr_leave
+#: model:ir.model.fields,field_description:his_hr_leave.field_his_hr_leave_register__date_to
+msgid "Date To"
+msgstr "Au"
+
+#. module: his_hr_leave
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.report_work_accident
+msgid "Date of birth"
+msgstr "Date de naissance"
+
+#. module: his_hr_leave
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.report_leave_certificate
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.report_leave_register
+msgid "Days"
+msgstr "Jours"
+
+#. module: his_hr_leave
+#: model:ir.model.fields,help:his_hr_leave.field_hr_leave_type__his_non_accruing
+msgid "Days of this type do not earn annual leave (unpaid leave). To validate."
+msgstr "Les jours de ce type n'ouvrent pas droit au congé annuel (congé sans solde). À valider."
+
+#. module: his_hr_leave
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.hr_leave_view_form_his
+msgid "Declaration Filed"
+msgstr "Déclaration déposée"
+
+#. module: his_hr_leave
+#: model:ir.model.fields,field_description:his_hr_leave.field_hr_leave__his_late
+msgid "Declared Late"
+msgstr "Déclaré en retard"
+
+#. module: his_hr_leave
+#: model:ir.model.fields,help:his_hr_leave.field_hr_leave__his_late
+msgid "Declared after the transmission delay (Adm. 23)."
+msgstr "Déclaré après le délai de transmission (Adm. 23)."
+
+#. module: his_hr_leave
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.hr_leave_view_form_his
+msgid "Declared after the transmission delay."
+msgstr "Déclaré après le délai de transmission."
+
+#. module: his_hr_leave
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.res_config_settings_view_form_his_hr_leave
+msgid "Delays to validate with HR and legal"
+msgstr "Délais à valider avec la RH et le juridique"
+
+#. module: his_hr_leave
+#: model:ir.model.fields,field_description:his_hr_leave.field_his_hr_deadline__display_name
+#: model:ir.model.fields,field_description:his_hr_leave.field_his_hr_document__display_name
+#: model:ir.model.fields,field_description:his_hr_leave.field_his_hr_document_type__display_name
+#: model:ir.model.fields,field_description:his_hr_leave.field_his_hr_first_login__display_name
+#: model:ir.model.fields,field_description:his_hr_leave.field_his_hr_hiring__display_name
+#: model:ir.model.fields,field_description:his_hr_leave.field_his_hr_leave_refuse_wizard__display_name
+#: model:ir.model.fields,field_description:his_hr_leave.field_his_hr_leave_register__display_name
+#: model:ir.model.fields,field_description:his_hr_leave.field_his_hr_medical_visit__display_name
+#: model:ir.model.fields,field_description:his_hr_leave.field_hr_employee__display_name
+#: model:ir.model.fields,field_description:his_hr_leave.field_hr_employee_public__display_name
+#: model:ir.model.fields,field_description:his_hr_leave.field_hr_job__display_name
+#: model:ir.model.fields,field_description:his_hr_leave.field_hr_leave__display_name
+#: model:ir.model.fields,field_description:his_hr_leave.field_hr_leave_type__display_name
+#: model:ir.model.fields,field_description:his_hr_leave.field_ir_attachment__display_name
+#: model:ir.model.fields,field_description:his_hr_leave.field_report_his_hr_leave_report_leave_register__display_name
+#: model:ir.model.fields,field_description:his_hr_leave.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:his_hr_leave.field_res_users__display_name
+msgid "Display Name"
+msgstr "Nom affiché"
+
+#. module: his_hr_leave
+#: model:ir.model.fields,help:his_hr_leave.field_hr_employee__his_annual_accruing
+#: model:ir.model.fields,help:his_hr_leave.field_res_users__his_annual_accruing
+msgid "Earned in the current reference year, usable from the next 1 July."
+msgstr "Acquis sur l'année de référence en cours, utilisable à partir du 1er juillet suivant."
+
+#. module: his_hr_leave
+#: model:ir.model,name:his_hr_leave.model_hr_employee
+#: model:ir.model.fields,field_description:his_hr_leave.field_his_hr_medical_visit__employee_id
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.report_leave_certificate
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.report_leave_register
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.report_work_accident
+msgid "Employee"
+msgstr "Salarié"
+
+#. module: his_hr_leave
+#: model:res.groups,name:his_hr_leave.group_hr_employee
+msgid "Employee Self-Service"
+msgstr "Libre-service salarié"
+
+#. module: his_hr_leave
+#. odoo-python
+#: code:addons/his_hr_leave/models/hr_employee.py:0
+msgid "Employee accounts"
+msgstr "Comptes des salariés"
+
+#. module: his_hr_leave
+#: model:ir.model.fields,field_description:his_hr_leave.field_his_hr_first_login__employee_ids
+msgid "Employees"
+msgstr "Salariés"
+
+#. module: his_hr_leave
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.report_work_accident
+msgid "Employer"
+msgstr "Employeur"
+
+#. module: his_hr_leave
+#: model:ir.model.fields,field_description:his_hr_leave.field_res_config_settings__his_hr_leave_escalation_hours
+msgid "Escalation to HR after (hours more)"
+msgstr "Escalade à la RH après (heures de plus)"
+
+#. module: his_hr_leave
+#. odoo-python
+#: code:addons/his_hr_leave/models/hr_leave.py:0
+msgid "Escalation: time off of %s waiting for approval"
+msgstr "Escalade : congé de %s en attente d'approbation"
+
+#. module: his_hr_leave
+#: model:ir.model.fields,help:his_hr_leave.field_hr_leave_type__his_calendar_days
+msgid "Every day between the first and the last day counts, weekends included (Loi 90-11 art. 41). Public holidays are left out unless 'Public Holiday Included' is set. To validate."
+msgstr "Chaque jour entre le premier et le dernier compte, week-ends compris (Loi 90-11 art. 41). Les jours fériés sont exclus sauf si « Jours fériés inclus » est coché. À valider."
+
+#. module: his_hr_leave
+#: model:hr.leave.type,name:his_hr_leave.leave_type_exceptional
+msgid "Exceptional Paid Leave (marriage, birth, death...)"
+msgstr "Absence exceptionnelle payée (mariage, naissance, décès...)"
+
+#. module: his_hr_leave
+#: model:ir.actions.report,name:his_hr_leave.action_report_first_login
+#: model:ir.model,name:his_hr_leave.model_his_hr_first_login
+msgid "First Login Sheet"
+msgstr "Fiche de première connexion"
+
+#. module: his_hr_leave
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.his_hr_first_login_view_form
+msgid "First Login Sheets"
+msgstr "Fiches de première connexion"
+
+#. module: his_hr_leave
+#: model:ir.model.fields.selection,name:his_hr_leave.selection__his_hr_medical_visit__result__fit
+#: model:ir.model.fields.selection,name:his_hr_leave.selection__hr_employee__his_fitness__fit
+#: model:ir.model.fields.selection,name:his_hr_leave.selection__hr_employee_public__his_fitness__fit
+msgid "Fit"
+msgstr "Apte"
+
+#. module: his_hr_leave
+#: model:ir.model.fields.selection,name:his_hr_leave.selection__his_hr_medical_visit__result__fit_restricted
+#: model:ir.model.fields.selection,name:his_hr_leave.selection__hr_employee__his_fitness__fit_restricted
+#: model:ir.model.fields.selection,name:his_hr_leave.selection__hr_employee_public__his_fitness__fit_restricted
+msgid "Fit With Restrictions"
+msgstr "Apte avec réserves"
+
+#. module: his_hr_leave
+#: model:ir.model.fields,field_description:his_hr_leave.field_hr_employee__his_fitness_date
+msgid "Fitness Checked On"
+msgstr "Aptitude constatée le"
+
+#. module: his_hr_leave
+#: model:ir.model.fields,field_description:his_hr_leave.field_hr_employee__his_fitness
+#: model:ir.model.fields,field_description:his_hr_leave.field_hr_employee_public__his_fitness
+msgid "Fitness for Work"
+msgstr "Aptitude au travail"
+
+#. module: his_hr_leave
+#: model:ir.model.fields,field_description:his_hr_leave.field_his_hr_medical_visit__message_follower_ids
+msgid "Followers"
+msgstr "Abonnés"
+
+#. module: his_hr_leave
+#: model:ir.model.fields,field_description:his_hr_leave.field_his_hr_medical_visit__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "Abonnés (partenaires)"
+
+#. module: his_hr_leave
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.report_leave_certificate
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.report_leave_register
+msgid "From"
+msgstr "Du"
+
+#. module: his_hr_leave
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.report_leave_certificate
+msgid "Granted on"
+msgstr "Accordé le"
+
+#. module: his_hr_leave
+#: model:ir.model,name:his_hr_leave.model_his_hr_deadline
+msgid "HR Deadline"
+msgstr "Échéance RH"
+
+#. module: his_hr_leave
+#: model:ir.model,name:his_hr_leave.model_his_hr_document
+msgid "HR Document"
+msgstr "Document RH"
+
+#. module: his_hr_leave
+#: model:ir.model,name:his_hr_leave.model_his_hr_document_type
+msgid "HR Document Type"
+msgstr "Type de document RH"
+
+#. module: his_hr_leave
+#: model:ir.actions.server,name:his_hr_leave.ir_cron_annual_allocation_ir_actions_server
+msgid "HR Files: annual leave of the past reference year (each 1 July)"
+msgstr "Dossiers RH : congé annuel de l'année de référence écoulée (chaque 1er juillet)"
+
+#. module: his_hr_leave
+#: model:ir.actions.server,name:his_hr_leave.ir_cron_leave_approval_deadline_ir_actions_server
+msgid "HR Files: time off waiting for approval (reminder, escalation)"
+msgstr "Dossiers RH : congés en attente d'approbation (relance, escalade)"
+
+#. module: his_hr_leave
+#: model:ir.model.fields,help:his_hr_leave.field_his_hr_document_type__payroll_visible
+msgid "HR Payroll reads these documents even when Sensitive (Adm. 26)."
+msgstr "La Paie RH lit ces documents même s'ils sont Sensibles (Adm. 26)."
+
+#. module: his_hr_leave
+#: model:mail.template,name:his_hr_leave.mail_template_leave_certificate
+msgid "HR: leave certificate"
+msgstr "RH : titre de congé"
+
+#. module: his_hr_leave
+#: model:ir.model.fields,field_description:his_hr_leave.field_his_hr_medical_visit__has_message
+msgid "Has Message"
+msgstr "A un message"
+
+#. module: his_hr_leave
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.hr_employee_public_view_form_his_leave
+msgid "Health"
+msgstr "Santé"
+
+#. module: his_hr_leave
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.report_work_accident
+msgid "Hired on"
+msgstr "Embauché le"
+
+#. module: his_hr_leave
+#: model:ir.model,name:his_hr_leave.model_his_hr_hiring
+#: model:ir.model.fields.selection,name:his_hr_leave.selection__his_hr_medical_visit__kind__hiring
+msgid "Hiring"
+msgstr "Embauche"
+
+#. module: his_hr_leave
+#: model:ir.model.fields,field_description:his_hr_leave.field_hr_leave__his_escalated
+msgid "His Escalated"
+msgstr "Escaladé"
+
+#. module: his_hr_leave
+#: model:ir.model.fields,field_description:his_hr_leave.field_hr_leave__his_reminded
+msgid "His Reminded"
+msgstr "Relancé"
+
+#. module: his_hr_leave
+#: model:ir.model.fields,field_description:his_hr_leave.field_his_hr_deadline__id
+#: model:ir.model.fields,field_description:his_hr_leave.field_his_hr_document__id
+#: model:ir.model.fields,field_description:his_hr_leave.field_his_hr_document_type__id
+#: model:ir.model.fields,field_description:his_hr_leave.field_his_hr_first_login__id
+#: model:ir.model.fields,field_description:his_hr_leave.field_his_hr_hiring__id
+#: model:ir.model.fields,field_description:his_hr_leave.field_his_hr_leave_refuse_wizard__id
+#: model:ir.model.fields,field_description:his_hr_leave.field_his_hr_leave_register__id
+#: model:ir.model.fields,field_description:his_hr_leave.field_his_hr_medical_visit__id
+#: model:ir.model.fields,field_description:his_hr_leave.field_hr_employee__id
+#: model:ir.model.fields,field_description:his_hr_leave.field_hr_employee_public__id
+#: model:ir.model.fields,field_description:his_hr_leave.field_hr_job__id
+#: model:ir.model.fields,field_description:his_hr_leave.field_hr_leave__id
+#: model:ir.model.fields,field_description:his_hr_leave.field_hr_leave_type__id
+#: model:ir.model.fields,field_description:his_hr_leave.field_ir_attachment__id
+#: model:ir.model.fields,field_description:his_hr_leave.field_report_his_hr_leave_report_leave_register__id
+#: model:ir.model.fields,field_description:his_hr_leave.field_res_config_settings__id
+#: model:ir.model.fields,field_description:his_hr_leave.field_res_users__id
+msgid "ID"
+msgstr "ID"
+
+#. module: his_hr_leave
+#: model:ir.model.fields,help:his_hr_leave.field_his_hr_medical_visit__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "Si coché, de nouveaux messages demandent votre attention."
+
+#. module: his_hr_leave
+#: model:ir.model.fields,help:his_hr_leave.field_his_hr_medical_visit__message_has_error
+#: model:ir.model.fields,help:his_hr_leave.field_his_hr_medical_visit__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "Si coché, certains messages ont une erreur d'envoi."
+
+#. module: his_hr_leave
+#: model:ir.model.fields,field_description:his_hr_leave.field_his_hr_medical_visit__message_is_follower
+msgid "Is Follower"
+msgstr "Est abonné"
+
+#. module: his_hr_leave
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.report_leave_certificate
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.report_work_accident
+msgid "Job"
+msgstr "Poste"
+
+#. module: his_hr_leave
+#: model:ir.model,name:his_hr_leave.model_hr_job
+msgid "Job Position"
+msgstr "Poste"
+
+#. module: his_hr_leave
+#: model:ir.model.fields,field_description:his_hr_leave.field_his_hr_deadline__kind
+#: model:ir.model.fields,field_description:his_hr_leave.field_his_hr_medical_visit__kind
+msgid "Kind"
+msgstr "Nature"
+
+#. module: his_hr_leave
+#: model:ir.model.fields,field_description:his_hr_leave.field_his_hr_first_login__write_uid
+#: model:ir.model.fields,field_description:his_hr_leave.field_his_hr_leave_refuse_wizard__write_uid
+#: model:ir.model.fields,field_description:his_hr_leave.field_his_hr_leave_register__write_uid
+#: model:ir.model.fields,field_description:his_hr_leave.field_his_hr_medical_visit__write_uid
+msgid "Last Updated by"
+msgstr "Dernière modification par"
+
+#. module: his_hr_leave
+#: model:ir.model.fields,field_description:his_hr_leave.field_his_hr_first_login__write_date
+#: model:ir.model.fields,field_description:his_hr_leave.field_his_hr_leave_refuse_wizard__write_date
+#: model:ir.model.fields,field_description:his_hr_leave.field_his_hr_leave_register__write_date
+#: model:ir.model.fields,field_description:his_hr_leave.field_his_hr_medical_visit__write_date
+msgid "Last Updated on"
+msgstr "Dernière modification le"
+
+#. module: his_hr_leave
+#: model:ir.model.fields,help:his_hr_leave.field_hr_leave_type__his_conformity_plan_id
+msgid "Launched for HR Administration at declaration."
+msgstr "Lancée pour l'Administration RH à la déclaration."
+
+#. module: his_hr_leave
+#: model:ir.ui.menu,name:his_hr_leave.menu_his_hr_leave
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.hr_employee_view_form_his_leave
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.res_users_view_form_preferences_his_leave
+msgid "Leave"
+msgstr "Congés"
+
+#. module: his_hr_leave
+#: model:his.hr.document.type,name:his_hr_leave.doc_type_leave_certificate
+#: model:ir.actions.report,name:his_hr_leave.action_report_leave_certificate
+#: model:ir.model.fields,field_description:his_hr_leave.field_hr_leave__his_certificate_document_id
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.report_leave_certificate
+msgid "Leave Certificate"
+msgstr "Titre de congé"
+
+#. module: his_hr_leave
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.res_config_settings_view_form_his_hr_leave
+msgid "Leave and absences"
+msgstr "Congés et absences"
+
+#. module: his_hr_leave
+#. odoo-python
+#: code:addons/his_hr_leave/models/hr_leave.py:0
+msgid "Leave certificate"
+msgstr "Titre de congé"
+
+#. module: his_hr_leave
+#: model:ir.actions.act_window,name:his_hr_leave.action_his_hr_leave_register
+#: model:ir.actions.report,name:his_hr_leave.action_report_leave_register
+#: model:ir.model,name:his_hr_leave.model_his_hr_leave_register
+#: model:ir.model,name:his_hr_leave.model_report_his_hr_leave_report_leave_register
+#: model:ir.ui.menu,name:his_hr_leave.menu_his_hr_leave_register
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.his_hr_leave_register_view_form
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.report_leave_register
+msgid "Legal Leave Register"
+msgstr "Registre légal des congés"
+
+#. module: his_hr_leave
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.report_first_login
+msgid "Login"
+msgstr "Identifiant"
+
+#. module: his_hr_leave
+#: model:ir.model.fields,field_description:his_hr_leave.field_res_config_settings__his_hr_leave_approval_hours
+msgid "Manager approval (hours)"
+msgstr "Approbation du responsable (heures)"
+
+#. module: his_hr_leave
+#: model:hr.leave.type,name:his_hr_leave.leave_type_maternity
+msgid "Maternity Leave"
+msgstr "Congé de maternité"
+
+#. module: his_hr_leave
+#: model:ir.model.fields,field_description:his_hr_leave.field_hr_leave__his_certificate
+#: model:ir.model.fields,field_description:his_hr_leave.field_hr_leave_type__his_certificate
+msgid "Medical Certificate"
+msgstr "Certificat médical"
+
+#. module: his_hr_leave
+#: model:ir.model,name:his_hr_leave.model_his_hr_medical_visit
+msgid "Medical Visit"
+msgstr "Visite médicale"
+
+#. module: his_hr_leave
+#: model:hr.leave.type,name:his_hr_leave.leave_type_medical_visit
+msgid "Medical Visit (CNAS, occupational health)"
+msgstr "Visite médicale (CNAS, médecine du travail)"
+
+#. module: his_hr_leave
+#: model:ir.actions.act_window,name:his_hr_leave.action_his_hr_medical_visit
+#: model:ir.ui.menu,name:his_hr_leave.menu_his_hr_medical_visit
+msgid "Medical Visits"
+msgstr "Visites médicales"
+
+#. module: his_hr_leave
+#: model:ir.model.fields,field_description:his_hr_leave.field_his_hr_medical_visit__message_has_error
+msgid "Message Delivery error"
+msgstr "Erreur d'envoi du message"
+
+#. module: his_hr_leave
+#: model:ir.model.fields,field_description:his_hr_leave.field_his_hr_medical_visit__message_ids
+msgid "Messages"
+msgstr "Messages"
+
+#. module: his_hr_leave
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.report_work_accident
+msgid "Name"
+msgstr "Nom"
+
+#. module: his_hr_leave
+#. odoo-python
+#: code:addons/his_hr_leave/wizards/his_hr_first_login.py:0
+msgid "No paper sheet for accounts already used or carrying roles (they reset their own password): %s"
+msgstr "Pas de fiche papier pour un compte déjà utilisé ou porteur de rôles (son titulaire change lui-même son mot de passe) : %s"
+
+#. module: his_hr_leave
+#: model:ir.model.fields,field_description:his_hr_leave.field_his_hr_medical_visit__message_needaction_counter
+msgid "Number of Actions"
+msgstr "Nombre d'actions"
+
+#. module: his_hr_leave
+#: model:ir.model.fields,field_description:his_hr_leave.field_his_hr_medical_visit__message_has_error_counter
+msgid "Number of errors"
+msgstr "Nombre d'erreurs"
+
+#. module: his_hr_leave
+#: model:ir.model.fields,help:his_hr_leave.field_his_hr_medical_visit__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "Nombre de messages demandant une action"
+
+#. module: his_hr_leave
+#: model:ir.model.fields,help:his_hr_leave.field_his_hr_medical_visit__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "Nombre de messages en erreur d'envoi"
+
+#. module: his_hr_leave
+#. odoo-python
+#: code:addons/his_hr_leave/models/hr_employee.py:0
+msgid "Only HR Administration creates employee accounts."
+msgstr "Seule l'Administration RH crée les comptes des salariés."
+
+#. module: his_hr_leave
+#. odoo-python
+#: code:addons/his_hr_leave/models/hr_leave.py:0
+msgid "Only HR Administration files the work accident declaration."
+msgstr "Seule l'Administration RH dépose la déclaration d'accident du travail."
+
+#. module: his_hr_leave
+#: model:ir.model.fields,help:his_hr_leave.field_hr_leave_type__his_return_min_days
+msgid "Only for an absence at least this long. To validate."
+msgstr "Seulement pour une absence au moins aussi longue. À valider."
+
+#. module: his_hr_leave
+#: model:ir.model.fields.selection,name:his_hr_leave.selection__his_hr_medical_visit__kind__other
+msgid "Other"
+msgstr "Autre"
+
+#. module: his_hr_leave
+#: model:res.groups,comment:his_hr_leave.group_hr_employee
+msgid "Own leave, declarations, anomalies, payslips and certificates. Nothing about anyone else."
+msgstr "Ses propres congés, déclarations, anomalies, bulletins et titres. Rien sur les autres."
+
+#. module: his_hr_leave
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.report_first_login
+msgid "Password"
+msgstr "Mot de passe"
+
+#. module: his_hr_leave
+#: model:ir.model.fields.selection,name:his_hr_leave.selection__his_hr_medical_visit__kind__periodic
+msgid "Periodic"
+msgstr "Périodique"
+
+#. module: his_hr_leave
+#. odoo-python
+#: code:addons/his_hr_leave/models/hr_leave.py:0
+msgid "Prepare the return of %s"
+msgstr "Préparer le retour de %s"
+
+#. module: his_hr_leave
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.his_hr_first_login_view_form
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.his_hr_leave_register_view_form
+msgid "Print"
+msgstr "Imprimer"
+
+#. module: his_hr_leave
+#: model:ir.actions.act_window,name:his_hr_leave.action_his_hr_first_login
+msgid "Print First Login Sheets"
+msgstr "Imprimer les fiches de première connexion"
+
+#. module: his_hr_leave
+#: model:ir.model.fields,field_description:his_hr_leave.field_hr_leave_type__his_procedure_plan_id
+msgid "Procedures"
+msgstr "Procédures"
+
+#. module: his_hr_leave
+#: model:ir.model,name:his_hr_leave.model_hr_employee_public
+msgid "Public Employee"
+msgstr "Salarié (fiche publique)"
+
+#. module: his_hr_leave
+#: model:ir.model.fields,field_description:his_hr_leave.field_his_hr_leave_refuse_wizard__reason
+msgid "Reason"
+msgstr "Motif"
+
+#. module: his_hr_leave
+#: model:ir.model.fields,field_description:his_hr_leave.field_res_config_settings__his_hr_leave_reference_month
+msgid "Reference year starts (month)"
+msgstr "Début de l'année de référence (mois)"
+
+#. module: his_hr_leave
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.his_hr_leave_refuse_wizard_view_form
+msgid "Refuse"
+msgstr "Refuser"
+
+#. module: his_hr_leave
+#. odoo-python
+#: code:addons/his_hr_leave/models/hr_leave.py:0
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.his_hr_leave_refuse_wizard_view_form
+msgid "Refuse Time Off"
+msgstr "Refuser le congé"
+
+#. module: his_hr_leave
+#: model:ir.model,name:his_hr_leave.model_his_hr_leave_refuse_wizard
+msgid "Refuse Time Off With a Reason"
+msgstr "Refuser un congé avec un motif"
+
+#. module: his_hr_leave
+#. odoo-python
+#: code:addons/his_hr_leave/models/hr_leave.py:0
+msgid "Refused: %s"
+msgstr "Refusé : %s"
+
+#. module: his_hr_leave
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.report_leave_certificate
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.report_leave_register
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.report_work_accident
+msgid "Registration number"
+msgstr "Matricule"
+
+#. module: his_hr_leave
+#. odoo-python
+#: code:addons/his_hr_leave/models/hr_leave.py:0
+msgid "Reminder: approve the time off of %s"
+msgstr "Relance : approuver le congé de %s"
+
+#. module: his_hr_leave
+#: model:ir.model.fields,field_description:his_hr_leave.field_his_hr_medical_visit__restrictions
+msgid "Restrictions"
+msgstr "Réserves"
+
+#. module: his_hr_leave
+#: model:ir.model.fields,field_description:his_hr_leave.field_his_hr_medical_visit__result
+msgid "Result"
+msgstr "Résultat"
+
+#. module: his_hr_leave
+#: model:ir.model.fields,field_description:his_hr_leave.field_hr_leave_type__his_return_min_days
+msgid "Return Visit From (days)"
+msgstr "Visite de reprise à partir de (jours)"
+
+#. module: his_hr_leave
+#: model:ir.model.fields.selection,name:his_hr_leave.selection__his_hr_medical_visit__kind__return
+msgid "Return to Work"
+msgstr "Reprise"
+
+#. module: his_hr_leave
+#: model:ir.model.fields,field_description:his_hr_leave.field_res_config_settings__his_hr_return_visit_days
+msgid "Return visit alert (days before)"
+msgstr "Alerte visite de reprise (jours avant)"
+
+#. module: his_hr_leave
+#: model:ir.model.fields,field_description:his_hr_leave.field_hr_leave_type__his_return_visit
+#: model:ir.model.fields.selection,name:his_hr_leave.selection__his_hr_deadline__kind__return_visit
+msgid "Return-to-Work Visit"
+msgstr "Visite de reprise"
+
+#. module: his_hr_leave
+#: model:ir.model.fields,field_description:his_hr_leave.field_his_hr_medical_visit__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "Erreur d'envoi SMS"
+
+#. module: his_hr_leave
+#: model:ir.model.fields,help:his_hr_leave.field_his_hr_leave_refuse_wizard__reason
+msgid "Sent to the employee."
+msgstr "Envoyé au salarié."
+
+#. module: his_hr_leave
+#: model:hr.leave.type,name:his_hr_leave.leave_type_sick
+msgid "Sick Leave"
+msgstr "Arrêt maladie"
+
+#. module: his_hr_leave
+#: model:ir.model.fields,help:his_hr_leave.field_hr_leave__his_certificate
+#: model:ir.model.fields,help:his_hr_leave.field_hr_leave_type__his_certificate
+msgid "Sick leave, work accident, maternity: the certificate goes to the employee file, never readable by the manager."
+msgstr "Arrêt maladie, accident du travail, maternité : le justificatif va au dossier du salarié, jamais lisible par le responsable."
+
+#. module: his_hr_leave
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.report_leave_register
+msgid "Signature"
+msgstr "Signature"
+
+#. module: his_hr_leave
+#. odoo-python
+#: code:addons/his_hr_leave/models/hr_employee.py:0
+msgid "Skipped:"
+msgstr "Ignorés :"
+
+#. module: his_hr_leave
+#: model:ir.model.fields,help:his_hr_leave.field_hr_leave_type__his_procedure_plan_id
+msgid "Social procedures for this absence type (Adm. 25)."
+msgstr "Procédures sociales pour ce type d'absence (Adm. 25)."
+
+#. module: his_hr_leave
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.report_work_accident
+msgid "Social security number"
+msgstr "Numéro de sécurité sociale"
+
+#. module: his_hr_leave
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.report_work_accident
+msgid "Stop from"
+msgstr "Arrêt du"
+
+#. module: his_hr_leave
+#: model:ir.model.fields,field_description:his_hr_leave.field_hr_leave_type__his_non_accruing
+msgid "Stops Annual Leave Accrual"
+msgstr "Suspend l'acquisition du congé annuel"
+
+#. module: his_hr_leave
+#: model:ir.model.fields,help:his_hr_leave.field_his_hr_document_type__employee_visible
+msgid "The employee reads their own documents of this type."
+msgstr "Le salarié lit ses propres documents de ce type."
+
+#. module: his_hr_leave
+#: model:ir.model,name:his_hr_leave.model_hr_leave
+#: model:ir.model.fields,field_description:his_hr_leave.field_his_hr_document__leave_id
+#: model:ir.model.fields,field_description:his_hr_leave.field_his_hr_leave_refuse_wizard__leave_ids
+msgid "Time Off"
+msgstr "Congé"
+
+#. module: his_hr_leave
+#: model:ir.model,name:his_hr_leave.model_hr_leave_type
+msgid "Time Off Type"
+msgstr "Type de congé"
+
+#. module: his_hr_leave
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.report_leave_certificate
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.report_leave_register
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.report_work_accident
+msgid "To"
+msgstr "Au"
+
+#. module: his_hr_leave
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.report_leave_certificate
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.report_leave_register
+msgid "Type"
+msgstr "Type"
+
+#. module: his_hr_leave
+#: model:ir.model.fields.selection,name:his_hr_leave.selection__his_hr_medical_visit__result__unfit
+#: model:ir.model.fields.selection,name:his_hr_leave.selection__hr_employee__his_fitness__unfit
+#: model:ir.model.fields.selection,name:his_hr_leave.selection__hr_employee_public__his_fitness__unfit
+msgid "Unfit"
+msgstr "Inapte"
+
+#. module: his_hr_leave
+#: model:hr.leave.type,name:his_hr_leave.leave_type_unpaid
+msgid "Unpaid Leave"
+msgstr "Congé sans solde"
+
+#. module: his_hr_leave
+#: model:ir.model,name:his_hr_leave.model_res_users
+msgid "User"
+msgstr "Utilisateur"
+
+#. module: his_hr_leave
+#: model:ir.model.fields,field_description:his_hr_leave.field_his_hr_document_type__payroll_visible
+msgid "Visible to Payroll"
+msgstr "Visible de la Paie"
+
+#. module: his_hr_leave
+#: model:ir.model.fields,field_description:his_hr_leave.field_his_hr_document_type__employee_visible
+msgid "Visible to the Employee"
+msgstr "Visible du salarié"
+
+#. module: his_hr_leave
+#: model:ir.model.fields,field_description:his_hr_leave.field_his_hr_medical_visit__website_message_ids
+msgid "Website Messages"
+msgstr "Messages du site web"
+
+#. module: his_hr_leave
+#: model:ir.model.fields,help:his_hr_leave.field_his_hr_medical_visit__website_message_ids
+msgid "Website communication history"
+msgstr "Historique des échanges du site web"
+
+#. module: his_hr_leave
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.his_hr_leave_refuse_wizard_view_form
+msgid "Why the request is refused, or what to correct"
+msgstr "Pourquoi la demande est refusée, ou ce qu'il faut corriger"
+
+#. module: his_hr_leave
+#: model:hr.leave.type,name:his_hr_leave.leave_type_work_accident
+msgid "Work Accident"
+msgstr "Accident du travail"
+
+#. module: his_hr_leave
+#: model:ir.model.fields.selection,name:his_hr_leave.selection__his_hr_deadline__kind__work_accident
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.report_work_accident
+msgid "Work Accident Declaration"
+msgstr "Déclaration d'accident du travail"
+
+#. module: his_hr_leave
+#: model:ir.actions.report,name:his_hr_leave.action_report_work_accident
+msgid "Work Accident Declaration (pre-filled)"
+msgstr "Déclaration d'accident du travail (pré-remplie)"
+
+#. module: his_hr_leave
+#: model:ir.model.fields,field_description:his_hr_leave.field_res_config_settings__his_hr_work_accident_hours
+msgid "Work accident declaration (hours)"
+msgstr "Déclaration d'accident du travail (heures)"
+
+#. module: his_hr_leave
+#. odoo-python
+#: code:addons/his_hr_leave/models/hr_leave.py:0
+msgid "Work accident declaration filed with the CNAS."
+msgstr "Déclaration d'accident du travail déposée à la CNAS."
+
+#. module: his_hr_leave
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.report_first_login
+msgid "Your Odoo account"
+msgstr "Votre compte Odoo"
+
+#. module: his_hr_leave
+#: model:mail.template,subject:his_hr_leave.mail_template_leave_certificate
+msgid "Your leave certificate"
+msgstr "Votre titre de congé"

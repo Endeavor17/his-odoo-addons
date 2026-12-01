@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_doc_employee,doc employee,his_hr_dossier.model_his_hr_document,group_hr_employee,1,0,0,0
+access_doc_type_employee,doc type employee,his_hr_dossier.model_his_hr_document_type,group_hr_employee,1,0,0,0
+access_first_login_admin,first login admin,model_his_hr_first_login,his_hr_dossier.group_hr_admin,1,1,1,0
+access_refuse_wizard_responsible,refuse wizard responsible,model_his_hr_leave_refuse_wizard,hr_holidays.group_hr_holidays_responsible,1,1,1,0
+access_register_admin,leave register admin,model_his_hr_leave_register,his_hr_dossier.group_hr_admin,1,1,1,0
+access_medical_visit_admin,medical visit admin,model_his_hr_medical_visit,his_hr_dossier.group_hr_admin,1,1,1,1

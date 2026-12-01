@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Ferme l'application Conges aux comptes sans role (politique du socle,
+         his_access_base) : chaque salarie l'a par le libre-service, les
+         responsables et la RH par leurs groupes Conges. Additif, comme le socle. -->
+    <record id="hr_holidays.menu_hr_holidays_root" model="ir.ui.menu">
+        <field name="group_ids" eval="[(3, ref('base.group_user')),
+                                       (4, ref('his_hr_leave.group_hr_employee')),
+                                       (4, ref('hr_holidays.group_hr_holidays_responsible')),
+                                       (4, ref('hr_holidays.group_hr_holidays_user'))]"/>
+    </record>
+
+    <menuitem id="menu_his_hr_leave" name="Leave" parent="his_hr_dossier.menu_hr_files_root" sequence="40"
+        groups="his_hr_dossier.group_hr_admin"/>
+    <menuitem id="menu_his_hr_leave_register" name="Legal Leave Register" parent="menu_his_hr_leave"
+        action="action_his_hr_leave_register" sequence="10"/>
+    <menuitem id="menu_his_hr_medical_visit" name="Medical Visits" parent="menu_his_hr_leave"
+        action="action_his_hr_medical_visit" sequence="20"/>
+</odoo>

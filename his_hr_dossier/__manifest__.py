@@ -1,6 +1,6 @@
 {
     "name": "HR Files - Groupe HIS-HTC-IRA",
-    "version": "19.0.1.2.0",
+    "version": "19.0.1.3.0",
     "category": "Human Resources",
     "summary": "HR core: roles, employee file, single deadline calendar, acknowledgements by personal link",
     "description": """
