@@ -282,3 +282,13 @@ msgstr "Horaires des nouveaux arrivants et dates de visite médicale. Pas un rô
 #: model:his.role,name:his_role_catalogue.role_n8n_service
 msgid "n8n Service"
 msgstr "Service n8n"
+
+#. module: his_role_catalogue
+#: model:his.role,name:his_role_catalogue.role_hr_director
+msgid "Executive Director (HR)"
+msgstr "Directeur exécutif (RH)"
+
+#. module: his_role_catalogue
+#: model:his.role,description:his_role_catalogue.role_hr_director
+msgid "Decides recruitment requests outside the plan and salary exceptions."
+msgstr "Décide des demandes de recrutement hors plan et des exceptions de salaire."

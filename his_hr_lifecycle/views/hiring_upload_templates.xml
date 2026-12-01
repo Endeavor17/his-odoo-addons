@@ -35,6 +35,8 @@
                             <li t-foreach="refused" t-as="item">
                                 <t t-out="item[0]"/>:
                                 <t t-if="item[1] == 'too_large'">file too large (<t t-out="max_mb"/> MB at most).</t>
+                                <t t-elif="item[1] == 'accepted'">this document is already accepted, nothing to send.</t>
+                                <t t-elif="item[1] == 'photo_kept'">your photo is already on file. Ask HR if it must change.</t>
                                 <t t-else="">file type not accepted (PDF, JPEG or PNG only).</t>
                             </li>
                         </ul>

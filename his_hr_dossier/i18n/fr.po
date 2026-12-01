@@ -6,12 +6,11 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0-20260926\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 17:53+0000\n"
-"PO-Revision-Date: 2026-11-29 17:53+0000\n"
+"POT-Creation-Date: 2026-11-30 11:33+0000\n"
+"PO-Revision-Date: 2026-11-30 11:33+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
-"Language: fr\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: \n"
@@ -286,6 +285,7 @@ msgstr "Départ"
 #: model:ir.model.fields,field_description:his_hr_dossier.field_hr_version__display_name
 #: model:ir.model.fields,field_description:his_hr_dossier.field_res_company__display_name
 #: model:ir.model.fields,field_description:his_hr_dossier.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:his_hr_dossier.field_res_users__display_name
 msgid "Display Name"
 msgstr "Nom affiché"
 
@@ -358,7 +358,7 @@ msgstr "Fin de CDD"
 #. module: his_hr_dossier
 #: model:ir.model.fields.selection,name:his_hr_dossier.selection__his_hr_deadline__kind__trial_end
 msgid "End of Probation"
-msgstr "Fin de période d'essai"
+msgstr "Fin de la période d'essai"
 
 #. module: his_hr_dossier
 #: model:ir.model.fields.selection,name:his_hr_dossier.selection__his_hr_deadline__state__escalated
@@ -380,6 +380,17 @@ msgstr "Jours d'escalade"
 #: code:addons/his_hr_dossier/models/his_hr_deadline.py:0
 msgid "Escalation: %s"
 msgstr "Escalade : %s"
+
+#. module: his_hr_dossier
+#: model:res.groups,name:his_hr_dossier.group_hr_director
+msgid "Executive Director (HR)"
+msgstr "Directeur exécutif (RH)"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_res_company__his_hr_director_user_id
+#: model:ir.model.fields,field_description:his_hr_dossier.field_res_config_settings__his_hr_director_user_id
+msgid "Executive Director (HR) Contact"
+msgstr "Contact Directeur exécutif (RH)"
 
 #. module: his_hr_dossier
 #: model:ir.model.fields.selection,name:his_hr_dossier.selection__his_hr_acknowledgement__state__expired
@@ -595,6 +606,7 @@ msgstr "J'accuse réception"
 #: model:ir.model.fields,field_description:his_hr_dossier.field_hr_version__id
 #: model:ir.model.fields,field_description:his_hr_dossier.field_res_company__id
 #: model:ir.model.fields,field_description:his_hr_dossier.field_res_config_settings__id
+#: model:ir.model.fields,field_description:his_hr_dossier.field_res_users__id
 msgid "ID"
 msgstr "ID"
 
@@ -695,7 +707,7 @@ msgstr "URL du lien"
 #. module: his_hr_dossier
 #: model_terms:ir.ui.view,arch_db:his_hr_dossier.his_hr_deadline_view_list
 msgid "Mark Done"
-msgstr "Marquer comme fait"
+msgstr "Marquer terminée"
 
 #. module: his_hr_dossier
 #: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document__medical
@@ -811,6 +823,12 @@ msgid "Objections until (days before)"
 msgstr "Objections jusqu'à (jours avant)"
 
 #. module: his_hr_dossier
+#. odoo-python
+#: code:addons/his_hr_dossier/models/his_hr_document.py:0
+msgid "Only HR Administration accepts a document."
+msgstr "Seule l'Administration RH accepte une pièce."
+
+#. module: his_hr_dossier
 #: model:ir.model.fields.selection,name:his_hr_dossier.selection__his_hr_deadline__state__open
 #: model_terms:ir.ui.view,arch_db:his_hr_dossier.his_hr_deadline_view_search
 msgid "Open"
@@ -864,7 +882,7 @@ msgstr "Refusée"
 #. module: his_hr_dossier
 #: model:ir.model.fields.selection,name:his_hr_dossier.selection__his_hr_deadline__state__reminded
 msgid "Reminded"
-msgstr "Relancée"
+msgstr "Rappelé"
 
 #. module: his_hr_dossier
 #: model:ir.model.fields,field_description:his_hr_dossier.field_res_config_settings__his_hr_deadline_reminder_days
@@ -1034,7 +1052,13 @@ msgstr ""
 #. module: his_hr_dossier
 #: model:res.groups,name:his_hr_dossier.group_hr_talent
 msgid "Talent Acquisition"
-msgstr "Chargé(e) de recrutement"
+msgstr "Recrutement"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_res_company__his_hr_talent_user_id
+#: model:ir.model.fields,field_description:his_hr_dossier.field_res_config_settings__his_hr_talent_user_id
+msgid "Talent Acquisition Contact"
+msgstr "Contact Recrutement"
 
 #. module: his_hr_dossier
 #: model:res.groups,name:his_hr_dossier.group_hr_team_manager
@@ -1074,7 +1098,7 @@ msgstr "Ce lien a expiré"
 #. module: his_hr_dossier
 #: model_terms:ir.ui.view,arch_db:his_hr_dossier.acknowledgement_page
 msgid "This link is not valid"
-msgstr "Ce lien n'est pas valide"
+msgstr "Ce lien n'est pas valable"
 
 #. module: his_hr_dossier
 #: model_terms:ir.ui.view,arch_db:his_hr_dossier.his_hr_document_view_search
@@ -1111,6 +1135,11 @@ msgstr "Saisissez votre nom complet, comme sur votre pièce d'identité"
 #: model:ir.model.fields.selection,name:his_hr_dossier.selection__his_hr_document__state__uploaded
 msgid "Uploaded"
 msgstr "Déposée"
+
+#. module: his_hr_dossier
+#: model:ir.model,name:his_hr_dossier.model_res_users
+msgid "User"
+msgstr "Utilisateur"
 
 #. module: his_hr_dossier
 #: model:ir.model,name:his_hr_dossier.model_hr_version

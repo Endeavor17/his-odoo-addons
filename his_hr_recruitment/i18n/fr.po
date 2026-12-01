@@ -1,0 +1,2321 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* his_hr_recruitment
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20260926\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-30 12:17+0000\n"
+"PO-Revision-Date: 2026-11-30 12:17+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/hr_applicant.py:0
+msgid "%(name)s arrives on %(date)s"
+msgstr "%(name)s arrive le %(date)s"
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/hr_applicant.py:0
+msgid "%(name)s looks like %(person)s (%(matricule)s). Use that person, or tick “Confirmed New Person” if it is a namesake, then validate again."
+msgstr "%(name)s ressemble à %(person)s (%(matricule)s). Utilisez cette personne, ou cochez « Nouvelle personne confirmée » s'il s'agit d'un homonyme, puis validez de nouveau."
+
+#. module: his_hr_recruitment
+#: model:ir.actions.report,print_report_name:his_hr_recruitment.report_offer_letter
+msgid "'Offer - %s' % object.partner_name"
+msgstr "'Offre - %s' % object.partner_name"
+
+#. module: his_hr_recruitment
+#: model:survey.question.answer,value:his_hr_recruitment.survey_staff_interview_q_communication_a1
+#: model:survey.question.answer,value:his_hr_recruitment.survey_staff_interview_q_motivation_a1
+#: model:survey.question.answer,value:his_hr_recruitment.survey_staff_interview_q_skills_a1
+msgid "1 - Insufficient"
+msgstr "1 - Insuffisant"
+
+#. module: his_hr_recruitment
+#: model:survey.question.answer,value:his_hr_recruitment.survey_staff_interview_q_communication_a5
+#: model:survey.question.answer,value:his_hr_recruitment.survey_staff_interview_q_motivation_a5
+#: model:survey.question.answer,value:his_hr_recruitment.survey_staff_interview_q_skills_a5
+msgid "5 - Excellent"
+msgstr "5 - Excellent"
+
+#. module: his_hr_recruitment
+#: model:mail.template,body_html:his_hr_recruitment.mail_template_interview_confirmed
+msgid ""
+"<div>\n"
+"    <p>Hello <t t-out=\"object.applicant_id.partner_name\"/>,</p>\n"
+"    <p>Your interview for <b t-out=\"object.job_id.name\"/> is confirmed on\n"
+"        <b t-out=\"format_datetime(object.start, tz=object._his_tz(), dt_format='EEEE d MMMM y, HH:mm')\"/>.</p>\n"
+"    <p>If you cannot come, please tell us by replying to this email.</p>\n"
+"</div>\n"
+"            "
+msgstr ""
+"<div>\n"
+"    <p>Bonjour <t t-out=\"object.applicant_id.partner_name\"/>,</p>\n"
+"    <p>Votre entretien pour <b t-out=\"object.job_id.name\"/> est confirmé le\n"
+"        <b t-out=\"format_datetime(object.start, tz=object._his_tz(), dt_format='EEEE d MMMM y, HH:mm')\"/>.</p>\n"
+"    <p>Si vous ne pouvez pas venir, merci de nous le dire en répondant à cet e-mail.</p>\n"
+"</div>\n"
+"            "
+
+#. module: his_hr_recruitment
+#: model:mail.template,body_html:his_hr_recruitment.mail_template_cv_review_reminder
+msgid ""
+"<div>\n"
+"    <p>Hello <t t-out=\"object.job_id.his_requester_id.name\"/>,</p>\n"
+"    <p>The CV of <b t-out=\"object.partner_name\"/> for <b t-out=\"object.job_id.name\"/> is waiting for you since <t t-out=\"object.his_review_since\" t-options=\"{'widget': 'date'}\"/>: keep it or reject it with a reason.</p>\n"
+"</div>\n"
+"            "
+msgstr ""
+"<div>\n"
+"    <p>Bonjour <t t-out=\"object.job_id.his_requester_id.name\"/>,</p>\n"
+"    <p>Le CV de <b t-out=\"object.partner_name\"/> pour <b t-out=\"object.job_id.name\"/> vous attend depuis le <t t-out=\"object.his_review_since\" t-options=\"{'widget': 'date'}\"/> : retenez-le ou rejetez-le avec un motif.</p>\n"
+"</div>\n"
+"            "
+
+#. module: his_hr_recruitment
+#: model:mail.template,body_html:his_hr_recruitment.mail_template_offer_reminder
+msgid ""
+"<div>\n"
+"    <p>Hello <t t-out=\"object.partner_name\"/>,</p>\n"
+"    <p>Our offer for <b t-out=\"object.job_id.name\"/> is waiting for your answer.</p>\n"
+"    <p><a t-att-href=\"object.his_candidate_url\" style=\"background:#003874;color:#ffffff;padding:10px 16px;text-decoration:none;border-radius:4px;\">Answer the offer</a></p>\n"
+"</div>\n"
+"            "
+msgstr ""
+"<div>\n"
+"    <p>Bonjour <t t-out=\"object.partner_name\"/>,</p>\n"
+"    <p>Notre offre pour <b t-out=\"object.job_id.name\"/> attend votre réponse.</p>\n"
+"    <p><a t-att-href=\"object.his_candidate_url\" style=\"background:#003874;color:#ffffff;padding:10px 16px;text-decoration:none;border-radius:4px;\">Répondre à l'offre</a></p>\n"
+"</div>\n"
+"            "
+
+#. module: his_hr_recruitment
+#: model:mail.template,body_html:his_hr_recruitment.mail_template_applicant_received
+msgid ""
+"<div>\n"
+"    <p>Hello <t t-out=\"object.partner_name\"/>,</p>\n"
+"    <p>Thank you for applying for <b t-out=\"object.job_id.name\"/>. We will come back to you within a few days.</p>\n"
+"</div>\n"
+"            "
+msgstr ""
+"<div>\n"
+"    <p>Bonjour <t t-out=\"object.partner_name\"/>,</p>\n"
+"    <p>Merci d'avoir postulé au poste <b t-out=\"object.job_id.name\"/>. Nous reviendrons vers vous dans quelques jours.</p>\n"
+"</div>\n"
+"            "
+
+#. module: his_hr_recruitment
+#: model:mail.template,body_html:his_hr_recruitment.mail_template_applicant_refused
+msgid ""
+"<div>\n"
+"    <p>Hello <t t-out=\"object.partner_name\"/>,</p>\n"
+"    <p>Thank you for your interest in <b t-out=\"object.job_id.name\"/>. We will not take your application further this time.</p>\n"
+"    <t t-if=\"not object.his_pool_consent\">\n"
+"        <p>May we keep your CV to contact you about future positions? Without your consent it is deleted after the legal period.</p>\n"
+"        <p><a t-att-href=\"object.his_candidate_url\" style=\"background:#003874;color:#ffffff;padding:10px 16px;text-decoration:none;border-radius:4px;\">Answer</a></p>\n"
+"    </t>\n"
+"</div>\n"
+"            "
+msgstr ""
+"<div>\n"
+"    <p>Bonjour <t t-out=\"object.partner_name\"/>,</p>\n"
+"    <p>Merci de votre intérêt pour le poste <b t-out=\"object.job_id.name\"/>. Nous ne donnerons pas suite à votre candidature cette fois-ci.</p>\n"
+"    <t t-if=\"not object.his_pool_consent\">\n"
+"        <p>Pouvons-nous garder votre CV pour vous contacter sur de futurs postes ? Sans votre accord, il est supprimé après le délai légal.</p>\n"
+"        <p><a t-att-href=\"object.his_candidate_url\" style=\"background:#003874;color:#ffffff;padding:10px 16px;text-decoration:none;border-radius:4px;\">Répondre</a></p>\n"
+"    </t>\n"
+"</div>\n"
+"            "
+
+#. module: his_hr_recruitment
+#: model:mail.template,body_html:his_hr_recruitment.mail_template_offer
+msgid ""
+"<div>\n"
+"    <p>Hello <t t-out=\"object.partner_name\"/>,</p>\n"
+"    <p>We are pleased to offer you the position of <b t-out=\"object.job_id.name\"/>. The offer letter is attached.</p>\n"
+"    <p><a t-att-href=\"object.his_candidate_url\" style=\"background:#003874;color:#ffffff;padding:10px 16px;text-decoration:none;border-radius:4px;\">Answer the offer</a></p>\n"
+"    <p>This personal link is valid until <t t-out=\"object.his_token_expires_on\" t-options=\"{'widget': 'date'}\"/>. Do not forward it.</p>\n"
+"</div>\n"
+"            "
+msgstr ""
+"<div>\n"
+"    <p>Bonjour <t t-out=\"object.partner_name\"/>,</p>\n"
+"    <p>Nous avons le plaisir de vous proposer le poste de <b t-out=\"object.job_id.name\"/>. La lettre d'offre est jointe.</p>\n"
+"    <p><a t-att-href=\"object.his_candidate_url\" style=\"background:#003874;color:#ffffff;padding:10px 16px;text-decoration:none;border-radius:4px;\">Répondre à l'offre</a></p>\n"
+"    <p>Ce lien personnel est valable jusqu'au <t t-out=\"object.his_token_expires_on\" t-options=\"{'widget': 'date'}\"/>. Ne le transférez pas.</p>\n"
+"</div>\n"
+"            "
+
+#. module: his_hr_recruitment
+#: model:mail.template,body_html:his_hr_recruitment.mail_template_applicant_book
+msgid ""
+"<div>\n"
+"    <p>Hello <t t-out=\"object.partner_name\"/>,</p>\n"
+"    <p>Your application for <b t-out=\"object.job_id.name\"/> was shortlisted. Please choose an interview time and complete your application form.</p>\n"
+"    <p><a t-att-href=\"object.his_candidate_url\" style=\"background:#003874;color:#ffffff;padding:10px 16px;text-decoration:none;border-radius:4px;\">Choose my interview time</a></p>\n"
+"    <p>This personal link is valid until <t t-out=\"object.his_token_expires_on\" t-options=\"{'widget': 'date'}\"/>. Do not forward it.</p>\n"
+"</div>\n"
+"            "
+msgstr ""
+"<div>\n"
+"    <p>Bonjour <t t-out=\"object.partner_name\"/>,</p>\n"
+"    <p>Votre candidature au poste <b t-out=\"object.job_id.name\"/> a été retenue. Merci de choisir un créneau d'entretien et de compléter votre fiche de candidature.</p>\n"
+"    <p><a t-att-href=\"object.his_candidate_url\" style=\"background:#003874;color:#ffffff;padding:10px 16px;text-decoration:none;border-radius:4px;\">Choisir mon créneau</a></p>\n"
+"    <p>Ce lien personnel est valable jusqu'au <t t-out=\"object.his_token_expires_on\" t-options=\"{'widget': 'date'}\"/>. Ne le transférez pas.</p>\n"
+"</div>\n"
+"            "
+
+#. module: his_hr_recruitment
+#: model:mail.template,body_html:his_hr_recruitment.mail_template_request_decision
+msgid ""
+"<div>\n"
+"    <p>Hello <t t-out=\"object.requester_id.name\"/>,</p>\n"
+"    <p>Your job request <b t-out=\"object.job_title\"/> is now: <b t-out=\"dict(object._fields['state'].selection).get(object.state)\"/>.</p>\n"
+"    <div t-if=\"object.decision_note\"><p>Decision:</p><t t-out=\"object.decision_note\"/></div>\n"
+"</div>\n"
+"            "
+msgstr ""
+"<div>\n"
+"    <p>Bonjour <t t-out=\"object.requester_id.name\"/>,</p>\n"
+"    <p>Votre demande de poste <b t-out=\"object.job_title\"/> est désormais : <b t-out=\"dict(object._fields['state'].selection).get(object.state)\"/>.</p>\n"
+"    <div t-if=\"object.decision_note\"><p>Décision :</p><t t-out=\"object.decision_note\"/></div>\n"
+"</div>\n"
+"            "
+
+#. module: his_hr_recruitment
+#: model:mail.template,body_html:his_hr_recruitment.mail_template_evaluation_reminder
+msgid ""
+"<div>\n"
+"    <p>Hello,</p>\n"
+"    <p>The interview of <b t-out=\"object.partner_name\"/> for <b t-out=\"object.job_id.name\"/> is over: please fill in your evaluation grid and give your opinion in Odoo.</p>\n"
+"</div>\n"
+"            "
+msgstr ""
+"<div>\n"
+"    <p>Bonjour,</p>\n"
+"    <p>L'entretien de <b t-out=\"object.partner_name\"/> pour <b t-out=\"object.job_id.name\"/> est terminé : merci de remplir votre grille d'évaluation et de donner votre avis dans Odoo.</p>\n"
+"</div>\n"
+"            "
+
+#. module: his_hr_recruitment
+#: model:mail.template,body_html:his_hr_recruitment.mail_template_interview_reminder
+msgid ""
+"<div>\n"
+"    <p>Reminder: interview of <b t-out=\"object.applicant_id.partner_name\"/> for <b t-out=\"object.job_id.name\"/> on\n"
+"        <b t-out=\"format_datetime(object.start, tz=object._his_tz(), dt_format='EEEE d MMMM y, HH:mm')\"/>.</p>\n"
+"</div>\n"
+"            "
+msgstr ""
+"<div>\n"
+"    <p>Rappel : entretien de <b t-out=\"object.applicant_id.partner_name\"/> pour <b t-out=\"object.job_id.name\"/> le\n"
+"        <b t-out=\"format_datetime(object.start, tz=object._his_tz(), dt_format='EEEE d MMMM y, HH:mm')\"/>.</p>\n"
+"</div>\n"
+"            "
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.candidate_page
+msgid "<option value=\"\">-</option>"
+msgstr "<option value=\"\">-</option>"
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/his_hr_interview_slot.py:0
+msgid "A booked slot does not move: record a no-show or cancel, then offer another time."
+msgstr "Un créneau réservé ne se déplace pas : enregistrez une absence ou annulez, puis proposez un autre créneau."
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.candidate_page
+msgid "A date could not be read. Please check the form."
+msgstr "Une date n'a pas pu être lue. Merci de vérifier le formulaire."
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/hr_applicant.py:0
+msgid "A fixed-term contract needs its end date."
+msgstr "Un CDD doit avoir sa date de fin."
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/his_hr_job_request.py:0
+msgid "A request starts as a draft: the decision belongs to HR and the director."
+msgstr "Une demande commence en brouillon : la décision revient aux RH et au directeur."
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/his_hr_job_request.py:0
+msgid "A submitted request is changed by HR only."
+msgstr "Une demande soumise n'est modifiée que par les RH."
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.candidate_page
+msgid "Accept the offer"
+msgstr "Accepter l'offre"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields.selection,name:his_hr_recruitment.selection__hr_applicant__his_state__accepted
+msgid "Accepted"
+msgstr "Acceptée"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_request__message_needaction
+msgid "Action Needed"
+msgstr "Action nécessaire"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_description__active
+msgid "Active"
+msgstr "Actif"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_request__activity_ids
+msgid "Activities"
+msgstr "Activités"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_request__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr "Décoration d'activité d'exception"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_request__activity_state
+msgid "Activity State"
+msgstr "Statut de l'activité"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_request__activity_type_icon
+msgid "Activity Type Icon"
+msgstr "Icône de type d'activité"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_hr_applicant__his_address
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.candidate_page
+msgid "Address"
+msgstr "Adresse"
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/hr_applicant.py:0
+msgid "After the CV review, only Talent Acquisition refuses a candidate."
+msgstr "Après le tri des CV, seul le Recrutement refuse un candidat."
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/hr_applicant.py:0
+msgid "Already in the register?"
+msgstr "Déjà dans le référentiel ?"
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/hr_applicant.py:0
+msgid "An offer is sent once the candidate and the salary are validated."
+msgstr "L'offre part une fois le candidat et le salaire validés."
+
+#. module: his_hr_recruitment
+#: model:ir.model,name:his_hr_recruitment.model_hr_applicant
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_api_request__applicant_id
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_applicant_refuse_wizard__applicant_id
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_interview_slot__applicant_id
+msgid "Applicant"
+msgstr "Candidat"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_hiring__applicant_id
+msgid "Application"
+msgstr "Candidature"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_hr_applicant__his_source
+msgid "Application Source"
+msgstr "Source de la candidature"
+
+#. module: his_hr_recruitment
+#: model:ir.actions.act_window,name:his_hr_recruitment.action_his_staff_applicants
+#: model:ir.ui.menu,name:his_hr_recruitment.menu_his_staff_applicants
+msgid "Applications"
+msgstr "Candidatures"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_hr_job__his_closing_date
+msgid "Applications Close On"
+msgstr "Candidatures closes le"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_res_config_settings__his_hr_api_rate_ip
+msgid "Applications per address"
+msgstr "Candidatures par adresse"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_res_config_settings__his_hr_api_rate_email
+msgid "Applications per email"
+msgstr "Candidatures par e-mail"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields.selection,name:his_hr_recruitment.selection__hr_applicant__his_manager_verdict__approve
+#: model:ir.model.fields.selection,name:his_hr_recruitment.selection__hr_applicant__his_talent_verdict__approve
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.hr_applicant_view_form_his_staff_only
+msgid "Approve"
+msgstr "Approuver"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields.selection,name:his_hr_recruitment.selection__his_hr_job_request__state__approved
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.his_hr_job_request_view_search
+msgid "Approved"
+msgstr "Approuvée"
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.hr_applicant_view_form_his_staff_only
+msgid "Archived"
+msgstr "Archivé"
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.candidate_page
+msgid "Ask the HR department for a new link."
+msgstr "Demandez un nouveau lien au service RH."
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.candidate_page
+msgid "Ask the HR department to send it again."
+msgstr "Demandez au service RH de vous le renvoyer."
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_request__message_attachment_count
+msgid "Attachment Count"
+msgstr "Nombre de pièces jointes"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_request_opinion__author_id
+msgid "Author"
+msgstr "Auteur"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields.selection,name:his_hr_recruitment.selection__his_hr_interview_slot__state__free
+msgid "Available"
+msgstr "Disponible"
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.candidate_page
+msgid "Available from"
+msgstr "Disponible à partir du"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields.selection,name:his_hr_recruitment.selection__his_hr_job_request__state__director
+#: model:ir.model.fields.selection,name:his_hr_recruitment.selection__hr_applicant__his_state__exception
+msgid "Awaiting Director"
+msgstr "Attente du directeur"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields.selection,name:his_hr_recruitment.selection__hr_applicant__his_state__validation
+msgid "Awaiting HR Manager"
+msgstr "Attente de la Responsable RH"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_description__body
+msgid "Body"
+msgstr "Contenu"
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.candidate_page
+msgid "Book this time"
+msgstr "Réserver ce créneau"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields.selection,name:his_hr_recruitment.selection__his_hr_interview_slot__state__booked
+msgid "Booked"
+msgstr "Réservé"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_request__budget
+msgid "Budget"
+msgstr "Budget"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_hr_applicant__his_review_since
+msgid "CV Received On"
+msgstr "CV reçu le"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields.selection,name:his_hr_recruitment.selection__hr_applicant__his_state__review
+msgid "CV Review"
+msgstr "Tri du CV"
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/hr_applicant.py:0
+msgid "CV of %s still not reviewed by the requester"
+msgstr "CV de %s toujours pas trié par le demandeur"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_res_config_settings__his_hr_cv_retention_months
+msgid "CV retention (months, to confirm by legal)"
+msgstr "Conservation des CV (mois, à confirmer par le juriste)"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_res_config_settings__his_hr_cv_retention_pool_months
+msgid "CV retention with pool consent (months, to confirm by legal)"
+msgstr "Conservation des CV avec accord vivier (mois, à confirmer par le juriste)"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_res_config_settings__his_hr_cv_review_days
+msgid "CV review (days)"
+msgstr "Tri des CV (jours)"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_res_config_settings__his_hr_cv_escalation_days
+msgid "CV review escalation (days)"
+msgstr "Escalade du tri des CV (jours)"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_res_config_settings__his_hr_api_max_cv_mb
+msgid "CV size limit (MB)"
+msgstr "Taille maximale du CV (Mo)"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_interview_slot__calendar_event_id
+msgid "Calendar Event"
+msgstr "Événement d'agenda"
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/hr_job.py:0
+msgid "Campus+ teacher recruitment has its own process: it cannot be a staff job."
+msgstr "Le recrutement des enseignants Campus+ a son propre processus : ce ne peut pas être un poste du personnel."
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.his_hr_applicant_refuse_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.his_hr_interview_slot_view_list
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.his_hr_job_request_view_form
+msgid "Cancel"
+msgstr "Annuler"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields.selection,name:his_hr_recruitment.selection__his_hr_interview_slot__state__cancelled
+#: model:ir.model.fields.selection,name:his_hr_recruitment.selection__his_hr_job_request__state__cancelled
+msgid "Cancelled"
+msgstr "Annulée"
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.hr_applicant_view_form_his_staff_only
+msgid "Candidate"
+msgstr "Candidat"
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/hr_applicant.py:0
+msgid "Change the job of %(name)s to %(job)s (internal mobility)"
+msgstr "Changer le poste de %(name)s pour %(job)s (mobilité interne)"
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.his_hr_job_request_view_form
+msgid "Check Against Plan"
+msgstr "Confronter au plan"
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/hr_job.py:0
+msgid "Check the talent pool and the internal candidates before publishing (p.1 Δ3)."
+msgstr "Vérifiez le vivier et les candidats internes avant de publier (p.1 Δ3)."
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/his_hr_job_request.py:0
+msgid "Choose a decision and write it down: the requester receives it."
+msgstr "Choisissez une décision et rédigez-la : le demandeur la reçoit."
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/hr_applicant.py:0
+msgid "Choose the reason of the refusal."
+msgstr "Choisissez le motif du refus."
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.candidate_page
+msgid "Choose your interview time"
+msgstr "Choisissez votre créneau d'entretien"
+
+#. module: his_hr_recruitment
+#: model:survey.question,title:his_hr_recruitment.survey_staff_interview_q_comments
+msgid "Comments"
+msgstr "Commentaires"
+
+#. module: his_hr_recruitment
+#: model:survey.question,title:his_hr_recruitment.survey_staff_interview_q_communication
+msgid "Communication"
+msgstr "Communication"
+
+#. module: his_hr_recruitment
+#: model:ir.model,name:his_hr_recruitment.model_res_company
+msgid "Companies"
+msgstr "Sociétés"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_request__company_id
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_salary_grid__company_id
+msgid "Company"
+msgstr "Société"
+
+#. module: his_hr_recruitment
+#: model:ir.model,name:his_hr_recruitment.model_res_config_settings
+msgid "Config Settings"
+msgstr "Paramètres de configuration"
+
+#. module: his_hr_recruitment
+#: model:ir.ui.menu,name:his_hr_recruitment.menu_his_recruitment_config
+msgid "Configuration"
+msgstr "Configuration"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_hr_applicant__his_confirmed_new
+msgid "Confirmed New Person"
+msgstr "Nouvelle personne confirmée"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_hr_applicant__his_contract_end_date
+msgid "Contract End Date"
+msgstr "Date de fin du contrat"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_hr_applicant__his_contract_type_id
+msgid "Contract Type"
+msgstr "Type de contrat"
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.report_offer_letter_document
+msgid "Contract type"
+msgstr "Type de contrat"
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.candidate_page
+msgid "Contract:"
+msgstr "Contrat :"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_api_request__create_uid
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_applicant_refuse_wizard__create_uid
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_headcount_plan__create_uid
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_interview_slot__create_uid
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_description__create_uid
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_request__create_uid
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_request_opinion__create_uid
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_salary_grid__create_uid
+msgid "Created by"
+msgstr "Créé par"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_api_request__create_date
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_applicant_refuse_wizard__create_date
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_headcount_plan__create_date
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_interview_slot__create_date
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_description__create_date
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_request__create_date
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_request_opinion__create_date
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_salary_grid__create_date
+msgid "Created on"
+msgstr "Créé le"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_request__currency_id
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_salary_grid__currency_id
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_hr_applicant__his_currency_id
+msgid "Currency"
+msgstr "Devise"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_hr_applicant__his_birthdate
+msgid "Date of Birth"
+msgstr "Date de naissance"
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.candidate_page
+msgid "Date of birth"
+msgstr "Date de naissance"
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.report_offer_letter_document
+msgid "Dear"
+msgstr "Bonjour"
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/his_hr_job_request.py:0
+msgid "Decide on the job request %s (outside the plan)"
+msgstr "Décider de la demande de poste %s (hors plan)"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_request__decided_by_id
+msgid "Decided By"
+msgstr "Décidée par"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_request__decided_on
+msgid "Decided On"
+msgstr "Décidée le"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_hr_job__his_salary_min
+msgid "Decided Salary From"
+msgstr "Salaire décidé de"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_hr_job__his_salary_max
+msgid "Decided Salary To"
+msgstr "Salaire décidé à"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_request__decision
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.his_hr_job_request_view_form
+msgid "Decision"
+msgstr "Décision"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_request__director_due
+msgid "Decision Due"
+msgstr "Décision attendue le"
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.candidate_page
+msgid "Decline the offer"
+msgstr "Refuser l'offre"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields.selection,name:his_hr_recruitment.selection__hr_applicant__his_state__declined
+msgid "Declined"
+msgstr "Déclinée"
+
+#. module: his_hr_recruitment
+#: model:hr.applicant.refuse.reason,name:his_hr_recruitment.refuse_reason_declined_offer
+msgid "Declined the offer"
+msgstr "A décliné l'offre"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_request__department_id
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.report_offer_letter_document
+msgid "Department"
+msgstr "Département"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_request__director_escalated
+msgid "Director Escalated"
+msgstr "Escaladée (directeur)"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_request__director_reminded
+msgid "Director Reminded"
+msgstr "Relancé (directeur)"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_res_config_settings__his_hr_director_decision_days
+msgid "Director decision (days)"
+msgstr "Décision du directeur (jours)"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_res_config_settings__his_hr_director_reminder_days
+msgid "Director reminder (days before)"
+msgstr "Relance du directeur (jours avant)"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_api_request__display_name
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_applicant_refuse_wizard__display_name
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_headcount_plan__display_name
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_hiring__display_name
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_interview_slot__display_name
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_description__display_name
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_request__display_name
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_request_opinion__display_name
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_salary_grid__display_name
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_hr_applicant__display_name
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_hr_job__display_name
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_res_company__display_name
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_res_config_settings__display_name
+msgid "Display Name"
+msgstr "Nom affiché"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields.selection,name:his_hr_recruitment.selection__his_hr_interview_slot__state__done
+msgid "Done"
+msgstr "Fait"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields.selection,name:his_hr_recruitment.selection__his_hr_job_request__state__draft
+msgid "Draft"
+msgstr "Brouillon"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_interview_slot__duration
+msgid "Duration"
+msgstr "Durée"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_api_request__email
+msgid "Email"
+msgstr "E-mail"
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.report_offer_letter_document
+msgid "End date"
+msgstr "Date de fin"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_hr_applicant__his_trial_end_date
+msgid "End of Probation"
+msgstr "Fin de la période d'essai"
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.report_offer_letter_document
+msgid "End of probation"
+msgstr "Fin de la période d'essai"
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/hr_applicant.py:0
+msgid "Enter the salary, the contract type, the start date and the schedule first."
+msgstr "Saisissez d'abord le salaire, le type de contrat, la date de début et l'horaire."
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/hr_applicant.py:0
+msgid "Enter the schedule and working days of %s"
+msgstr "Saisir l'horaire et les jours travaillés de %s"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,help:his_hr_recruitment.field_hr_applicant__his_calendar_id
+msgid "Entered by the requester."
+msgstr "Saisi par le demandeur."
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/hr_applicant.py:0
+msgid "Evaluate the interview of %s"
+msgstr "Évaluer l'entretien de %s"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields.selection,name:his_hr_recruitment.selection__hr_applicant__his_state__evaluation
+msgid "Evaluation"
+msgstr "Évaluation"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_request__job_id
+msgid "Existing Job Position"
+msgstr "Poste existant"
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/hr_applicant.py:0
+msgid "Fill in your evaluation grid first."
+msgstr "Remplissez d'abord votre grille d'évaluation."
+
+#. module: his_hr_recruitment
+#: model:survey.question,title:his_hr_recruitment.survey_staff_interview_q_skills
+msgid "Fit of skills and experience with the position"
+msgstr "Adéquation des compétences et de l'expérience au poste"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_request__message_follower_ids
+msgid "Followers"
+msgstr "Abonnés"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_request__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "Abonnés (Partenaires)"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,help:his_hr_recruitment.field_his_hr_job_request__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr "Icône Font Awesome, par ex. fa-tasks"
+
+#. module: his_hr_recruitment
+#: model:ir.actions.server,name:his_hr_recruitment.ir_cron_cv_review_ir_actions_server
+msgid "HR Files: CV review reminders"
+msgstr "Dossiers RH : relances du tri des CV"
+
+#. module: his_hr_recruitment
+#: model:mail.template,name:his_hr_recruitment.mail_template_cv_review_reminder
+msgid "HR Files: CV waiting for review"
+msgstr "Dossiers RH : CV en attente de tri"
+
+#. module: his_hr_recruitment
+#: model:mail.template,name:his_hr_recruitment.mail_template_applicant_refused
+msgid "HR Files: application not retained"
+msgstr "Dossiers RH : candidature non retenue"
+
+#. module: his_hr_recruitment
+#: model:mail.template,name:his_hr_recruitment.mail_template_applicant_received
+msgid "HR Files: application received"
+msgstr "Dossiers RH : candidature reçue"
+
+#. module: his_hr_recruitment
+#: model:mail.template,name:his_hr_recruitment.mail_template_applicant_book
+msgid "HR Files: book your interview"
+msgstr "Dossiers RH : réservez votre entretien"
+
+#. module: his_hr_recruitment
+#: model:mail.template,name:his_hr_recruitment.mail_template_request_decision
+msgid "HR Files: decision on a job request"
+msgstr "Dossiers RH : décision sur une demande de poste"
+
+#. module: his_hr_recruitment
+#: model:ir.actions.server,name:his_hr_recruitment.ir_cron_director_deadlines_ir_actions_server
+msgid "HR Files: director decisions on job requests"
+msgstr "Dossiers RH : décisions du directeur sur les demandes de poste"
+
+#. module: his_hr_recruitment
+#: model:mail.template,name:his_hr_recruitment.mail_template_interview_confirmed
+msgid "HR Files: interview confirmed"
+msgstr "Dossiers RH : entretien confirmé"
+
+#. module: his_hr_recruitment
+#: model:mail.template,name:his_hr_recruitment.mail_template_evaluation_reminder
+msgid "HR Files: interview evaluation reminder"
+msgstr "Dossiers RH : relance d'évaluation d'entretien"
+
+#. module: his_hr_recruitment
+#: model:ir.actions.server,name:his_hr_recruitment.ir_cron_evaluation_reminders_ir_actions_server
+msgid "HR Files: interview evaluation reminders"
+msgstr "Dossiers RH : relances d'évaluation d'entretien"
+
+#. module: his_hr_recruitment
+#: model:ir.actions.server,name:his_hr_recruitment.ir_cron_interview_reminders_ir_actions_server
+msgid "HR Files: interview reminders"
+msgstr "Dossiers RH : rappels d'entretien"
+
+#. module: his_hr_recruitment
+#: model:mail.template,name:his_hr_recruitment.mail_template_interview_reminder
+msgid "HR Files: interview tomorrow"
+msgstr "Dossiers RH : entretien demain"
+
+#. module: his_hr_recruitment
+#: model:mail.template,name:his_hr_recruitment.mail_template_offer
+msgid "HR Files: offer of employment"
+msgstr "Dossiers RH : offre d'emploi"
+
+#. module: his_hr_recruitment
+#: model:mail.template,name:his_hr_recruitment.mail_template_offer_reminder
+msgid "HR Files: offer reminder"
+msgstr "Dossiers RH : relance de l'offre"
+
+#. module: his_hr_recruitment
+#: model:ir.actions.server,name:his_hr_recruitment.ir_cron_offers_and_retention_ir_actions_server
+msgid "HR Files: offer reminders and CV retention"
+msgstr "Dossiers RH : relances d'offre et conservation des CV"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields.selection,name:his_hr_recruitment.selection__his_hr_job_request_opinion__role__head
+msgid "HR Manager"
+msgstr "Responsable RH"
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.his_hr_job_request_view_form
+msgid "HR Review"
+msgstr "Examen RH"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_request__has_message
+msgid "Has Message"
+msgstr "A un message"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_request__headcount
+msgid "Headcount"
+msgstr "Effectif"
+
+#. module: his_hr_recruitment
+#: model:ir.actions.act_window,name:his_hr_recruitment.action_his_headcount_plan
+#: model:ir.model,name:his_hr_recruitment.model_his_hr_headcount_plan
+#: model:ir.ui.menu,name:his_hr_recruitment.menu_his_headcount_plan
+msgid "Headcount Plan"
+msgstr "Plan d'effectifs"
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.candidate_page
+msgid "Hello"
+msgstr "Bonjour"
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.candidate_page
+msgid "Highest degree"
+msgstr "Diplôme le plus élevé"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_request__hired_count
+msgid "Hired Count"
+msgstr "Recrutés"
+
+#. module: his_hr_recruitment
+#: model:ir.model,name:his_hr_recruitment.model_his_hr_hiring
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_hr_applicant__his_hiring_id
+msgid "Hiring"
+msgstr "Embauche"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_hr_applicant__his_candidate_url
+msgid "His Candidate Url"
+msgstr "Lien du candidat"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_hr_job__his_currency_id
+msgid "His Currency"
+msgstr "Devise"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_hr_applicant__his_eval_reminded_on
+msgid "His Eval Reminded On"
+msgstr "Évaluation relancée le"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_hr_applicant__his_hiring_error
+msgid "His Hiring Error"
+msgstr "Erreur d'embauche"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_hr_applicant__his_late_evaluator_emails
+msgid "His Late Evaluator Emails"
+msgstr "E-mails des évaluateurs en retard"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_hr_applicant__his_offer_expired_listed
+msgid "His Offer Expired Listed"
+msgstr "Offre expirée signalée"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_hr_applicant__his_offer_pdf_name
+msgid "His Offer Pdf Name"
+msgstr "Nom du PDF de l'offre"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_hr_applicant__his_offer_reminded
+msgid "His Offer Reminded"
+msgstr "Offre relancée"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_hr_applicant__his_offer_sent_on
+msgid "His Offer Sent On"
+msgstr "Offre envoyée le"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_hr_applicant__his_pool_answered
+msgid "His Pool Answered"
+msgstr "Réponse vivier donnée"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_hr_applicant__his_retention_listed
+msgid "His Retention Listed"
+msgstr "Conservation signalée"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_hr_applicant__his_review_escalated
+msgid "His Review Escalated"
+msgstr "Tri escaladé"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_hr_applicant__his_review_reminded
+msgid "His Review Reminded"
+msgstr "Tri relancé"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_hr_applicant__his_token
+msgid "His Token"
+msgstr "Jeton"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_api_request__id
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_applicant_refuse_wizard__id
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_headcount_plan__id
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_hiring__id
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_interview_slot__id
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_description__id
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_request__id
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_request_opinion__id
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_salary_grid__id
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_hr_applicant__id
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_hr_job__id
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_res_company__id
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_res_config_settings__id
+msgid "ID"
+msgstr "ID"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_request__activity_exception_icon
+msgid "Icon"
+msgstr "Icône"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,help:his_hr_recruitment.field_his_hr_job_request__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr "Icône pour indiquer une activité d'exception."
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,help:his_hr_recruitment.field_his_hr_job_request__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "Si coché, de nouveaux messages demandent votre attention."
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,help:his_hr_recruitment.field_his_hr_job_request__message_has_error
+#: model:ir.model.fields,help:his_hr_recruitment.field_his_hr_job_request__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "Si coché, certains messages ont une erreur d'envoi."
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.candidate_page
+msgid "If you decline, you may tell us why (optional)"
+msgstr "Si vous refusez, vous pouvez nous dire pourquoi (facultatif)"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_request__in_plan
+msgid "In Plan"
+msgstr "Dans le plan"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,help:his_hr_recruitment.field_his_hr_interview_slot__duration
+msgid "In hours."
+msgstr "En heures."
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_hr_applicant__his_internal
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.hr_applicant_view_kanban_his_staff
+msgid "Internal"
+msgstr "Interne"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_hr_applicant__his_employee_id
+msgid "Internal Candidate"
+msgstr "Candidat interne"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields.selection,name:his_hr_recruitment.selection__hr_applicant__his_state__mobility
+msgid "Internal Mobility"
+msgstr "Mobilité interne"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields.selection,name:his_hr_recruitment.selection__his_hr_job_request__decision__mobility
+msgid "Internal mobility"
+msgstr "Mobilité interne"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_res_config_settings__his_hr_internal_seniority_months
+msgid "Internal seniority (months)"
+msgstr "Ancienneté interne (mois)"
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/his_hr_job_request.py:0
+msgid "Interview %(requester)s about the request %(job)s"
+msgstr "S'entretenir avec %(requester)s de la demande %(job)s"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields.selection,name:his_hr_recruitment.selection__hr_applicant__his_state__interview
+msgid "Interview Booked"
+msgstr "Entretien réservé"
+
+#. module: his_hr_recruitment
+#: model:ir.model,name:his_hr_recruitment.model_his_hr_interview_slot
+msgid "Interview Slot"
+msgstr "Créneau d'entretien"
+
+#. module: his_hr_recruitment
+#: model:ir.actions.act_window,name:his_hr_recruitment.action_his_interview_slot
+#: model:ir.ui.menu,name:his_hr_recruitment.menu_his_interview_slots
+msgid "Interview Slots"
+msgstr "Créneaux d'entretien"
+
+#. module: his_hr_recruitment
+#: model:mail.template,subject:his_hr_recruitment.mail_template_interview_confirmed
+msgid "Interview confirmed: {{ object.job_id.name }}"
+msgstr "Entretien confirmé : {{ object.job_id.name }}"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_request__interview_notes
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.his_hr_job_request_view_form
+msgid "Interview with the Requester"
+msgstr "Entretien avec le demandeur"
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/his_hr_interview_slot.py:0
+msgid "Interview: %(name)s (%(job)s)"
+msgstr "Entretien : %(name)s (%(job)s)"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_interview_slot__interviewer_ids
+msgid "Interviewers"
+msgstr "Intervieweurs"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_api_request__ip
+msgid "Ip"
+msgstr "Adresse IP"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_request__message_is_follower
+msgid "Is Follower"
+msgstr "Est un abonné"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_interview_slot__job_id
+msgid "Job"
+msgstr "Poste"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_request__description
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.his_hr_job_request_view_form
+msgid "Job Description"
+msgstr "Fiche de poste"
+
+#. module: his_hr_recruitment
+#: model:ir.model,name:his_hr_recruitment.model_his_hr_job_description
+msgid "Job Description Template"
+msgstr "Modèle de fiche de poste"
+
+#. module: his_hr_recruitment
+#: model:ir.actions.act_window,name:his_hr_recruitment.action_his_job_description
+#: model:ir.ui.menu,name:his_hr_recruitment.menu_his_job_description
+msgid "Job Description Templates"
+msgstr "Modèles de fiche de poste"
+
+#. module: his_hr_recruitment
+#: model:ir.model,name:his_hr_recruitment.model_hr_job
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_headcount_plan__job_id
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_salary_grid__job_id
+msgid "Job Position"
+msgstr "Poste"
+
+#. module: his_hr_recruitment
+#: model:ir.model,name:his_hr_recruitment.model_his_hr_job_request
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_hr_job__his_request_id
+msgid "Job Request"
+msgstr "Demande de poste"
+
+#. module: his_hr_recruitment
+#: model:ir.model,name:his_hr_recruitment.model_his_hr_job_request_opinion
+msgid "Job Request Opinion"
+msgstr "Avis sur une demande de poste"
+
+#. module: his_hr_recruitment
+#: model:ir.actions.act_window,name:his_hr_recruitment.action_his_job_request
+#: model:ir.ui.menu,name:his_hr_recruitment.menu_his_job_request
+msgid "Job Requests"
+msgstr "Demandes de poste"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_res_company__his_hr_request_window_end
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_res_config_settings__his_hr_request_window_end
+msgid "Job Requests Close On"
+msgstr "Demandes de poste closes le"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_res_company__his_hr_request_window_start
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_res_config_settings__his_hr_request_window_start
+msgid "Job Requests Open On"
+msgstr "Demandes de poste ouvertes le"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_request__job_title
+msgid "Job Title"
+msgstr "Intitulé du poste"
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.his_hr_job_request_view_form
+msgid "Job title"
+msgstr "Intitulé du poste"
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.hr_applicant_view_form_his_staff_only
+msgid "Keep CV"
+msgstr "Retenir le CV"
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/hr_applicant.py:0
+msgid "Keep or reject the CV of %s"
+msgstr "Retenir ou rejeter le CV de %s"
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.candidate_page
+msgid "Keep your CV?"
+msgstr "Garder votre CV ?"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_api_request__write_uid
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_applicant_refuse_wizard__write_uid
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_headcount_plan__write_uid
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_interview_slot__write_uid
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_description__write_uid
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_request__write_uid
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_request_opinion__write_uid
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_salary_grid__write_uid
+msgid "Last Updated by"
+msgstr "Dernière mise à jour par"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_api_request__write_date
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_applicant_refuse_wizard__write_date
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_headcount_plan__write_date
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_interview_slot__write_date
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_description__write_date
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_request__write_date
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_request_opinion__write_date
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_salary_grid__write_date
+msgid "Last Updated on"
+msgstr "Dernière mise à jour le"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_hr_applicant__his_token_expires_on
+msgid "Link Valid Until"
+msgstr "Lien valable jusqu'au"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_request__logistics
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.his_hr_job_request_view_form
+msgid "Logistics"
+msgstr "Logistique"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_hr_applicant__his_staff_suggested_person_id
+msgid "Looks Like"
+msgstr "Ressemble à"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_salary_grid__wage_max
+msgid "Maximum"
+msgstr "Maximum"
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.candidate_page
+msgid "May we keep your CV to contact you about future positions? Without your consent it is deleted after the legal period."
+msgstr "Pouvons-nous garder votre CV pour vous contacter sur de futurs postes ? Sans votre accord, il est supprimé après le délai légal."
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_request__message_has_error
+msgid "Message Delivery error"
+msgstr "Erreur d'envoi du message"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_request__message_ids
+msgid "Messages"
+msgstr "Messages"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_salary_grid__wage_min
+msgid "Minimum"
+msgstr "Minimum"
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.report_offer_letter_document
+msgid "Monthly gross salary"
+msgstr "Salaire mensuel brut"
+
+#. module: his_hr_recruitment
+#: model:survey.question,title:his_hr_recruitment.survey_staff_interview_q_motivation
+msgid "Motivation"
+msgstr "Motivation"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_request__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr "Échéance de mon activité"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_request__activity_calendar_event_id
+msgid "Next Activity Calendar Event"
+msgstr "Activité suivante de l'événement du calendrier"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_request__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr "Échéance de la prochaine activité"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_request__activity_summary
+msgid "Next Activity Summary"
+msgstr "Résumé de la prochaine activité"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_request__activity_type_id
+msgid "Next Activity Type"
+msgstr "Type de la prochaine activité"
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/hr_applicant.py:0
+msgid "No candidate left for %s: pick the next one or republish"
+msgstr "Plus aucun candidat pour %s : choisir le suivant ou republier"
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/his_hr_job_request.py:0
+msgid "No director decision yet on the job request %s"
+msgstr "Toujours pas de décision du directeur sur la demande de poste %s"
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.candidate_page
+msgid "No time is open yet. Please come back to this page in a few days."
+msgstr "Aucun créneau n'est encore ouvert. Revenez sur cette page dans quelques jours."
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.candidate_page
+msgid "No, thank you"
+msgstr "Non, merci"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields.selection,name:his_hr_recruitment.selection__his_hr_interview_slot__state__no_show
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.his_hr_interview_slot_view_list
+msgid "No-show"
+msgstr "Absent"
+
+#. module: his_hr_recruitment
+#: model:hr.applicant.refuse.reason,name:his_hr_recruitment.refuse_reason_not_fit
+msgid "Not a fit after the interview"
+msgstr "Ne convient pas après l'entretien"
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.candidate_page
+msgid "Nothing more to do through this link. The HR department will contact you."
+msgstr "Plus rien à faire par ce lien. Le service RH vous contactera."
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/hr_applicant.py:0
+msgid "Nothing to validate on this application."
+msgstr "Rien à valider sur cette candidature."
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_request__message_needaction_counter
+msgid "Number of Actions"
+msgstr "Nombre d'actions"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_request__message_has_error_counter
+msgid "Number of errors"
+msgstr "Nombre d'erreurs"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,help:his_hr_recruitment.field_his_hr_job_request__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "Nombre de messages nécessitant une action"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,help:his_hr_recruitment.field_his_hr_job_request__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "Nombre de messages avec erreur d'envoi"
+
+#. module: his_hr_recruitment
+#: model:ir.actions.report,name:his_hr_recruitment.report_offer_letter
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_hr_applicant__his_offer_pdf
+msgid "Offer Letter"
+msgstr "Lettre d'offre"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields.selection,name:his_hr_recruitment.selection__hr_applicant__his_state__offer
+msgid "Offer Sent"
+msgstr "Offre envoyée"
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/hr_applicant.py:0
+msgid "Offer accepted by %s but the hiring could not start: start it by hand"
+msgstr "Offre acceptée par %s mais l'embauche n'a pas pu démarrer : la lancer à la main"
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/hr_applicant.py:0
+msgid "Offer accepted online on %(when)s from %(ip)s."
+msgstr "Offre acceptée en ligne le %(when)s depuis %(ip)s."
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/hr_applicant.py:0
+msgid "Offer declined online on %(when)s from %(ip)s. Reason: %(reason)s"
+msgstr "Offre déclinée en ligne le %(when)s depuis %(ip)s. Motif : %(reason)s"
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.report_offer_letter_document
+msgid "Offer of employment"
+msgstr "Offre d'emploi"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_res_config_settings__his_hr_offer_reminder_days
+msgid "Offer reminder (days)"
+msgstr "Relance de l'offre (jours)"
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/hr_applicant.py:0
+msgid "Offer to %s unanswered: link expired"
+msgstr "Offre à %s sans réponse : lien expiré"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,help:his_hr_recruitment.field_his_hr_job_request__hired_count
+msgid "Offers accepted on this request."
+msgstr "Offres acceptées sur cette demande."
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.his_hr_job_request_view_form
+msgid "Office, computer, phone, access..."
+msgstr "Bureau, ordinateur, téléphone, accès..."
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,help:his_hr_recruitment.field_his_hr_job_request__logistics
+msgid "Office, computer, phone, access: what the new person needs on day one."
+msgstr "Bureau, ordinateur, téléphone, accès : ce dont la nouvelle personne a besoin le premier jour."
+
+#. module: his_hr_recruitment
+#: model:ir.model.constraint,message:his_hr_recruitment.constraint_his_hr_headcount_plan_year_job_uniq
+msgid "One plan line per job and year."
+msgstr "Une ligne de plan par poste et par année."
+
+#. module: his_hr_recruitment
+#: model:ir.model.constraint,message:his_hr_recruitment.constraint_his_hr_salary_grid_job_uniq
+msgid "One salary range per job."
+msgstr "Une fourchette de salaire par poste."
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/hr_applicant.py:0
+msgid "Only HR confirms a person record."
+msgstr "Seules les RH confirment une fiche personne."
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/his_hr_interview_slot.py:0
+msgid "Only Talent Acquisition or an interviewer records a no-show."
+msgstr "Seuls le Recrutement ou un intervieweur enregistrent une absence."
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/hr_applicant.py:0
+msgid "Only Talent Acquisition proposes the salary."
+msgstr "Seul le Recrutement propose le salaire."
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/hr_job.py:0
+msgid "Only Talent Acquisition publishes a job."
+msgstr "Seul le Recrutement publie un poste."
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/hr_applicant.py:0
+msgid "Only Talent Acquisition sends a link again."
+msgstr "Seul le Recrutement renvoie un lien."
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/hr_applicant.py:0
+msgid "Only Talent Acquisition sends an offer."
+msgstr "Seul le Recrutement envoie une offre."
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/hr_job.py:0
+msgid "Only Talent Acquisition unpublishes a job."
+msgstr "Seul le Recrutement dépublie un poste."
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/his_hr_interview_slot.py:0
+msgid "Only a booked slot can be a no-show."
+msgstr "Seul un créneau réservé peut être une absence."
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/hr_job.py:0
+msgid "Only an approved staff job is published."
+msgstr "Seul un poste du personnel approuvé est publié."
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/his_hr_job_request.py:0
+msgid "Only the Executive Director decides a request outside the plan."
+msgstr "Seul le Directeur exécutif décide d'une demande hors plan."
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/his_hr_job_request.py:0
+msgid "Only the HR Manager checks a request against the plan."
+msgstr "Seule la Responsable RH confronte une demande au plan."
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/hr_applicant.py:0
+msgid "Only the recruiter or the requester of the job gives an opinion."
+msgstr "Seuls le recruteur ou le demandeur du poste donnent un avis."
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/hr_applicant.py:0
+msgid "Only the requester of the job or Talent Acquisition decides on this CV."
+msgstr "Seuls le demandeur du poste ou le Recrutement décident de ce CV."
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/his_hr_job_request.py:0
+msgid "Only the requester or HR cancels a request."
+msgstr "Seuls le demandeur ou les RH annulent une demande."
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/his_hr_job_request.py:0
+msgid "Only the requester or HR submits a request."
+msgstr "Seuls le demandeur ou les RH soumettent une demande."
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/hr_applicant.py:0
+msgid "Open the evaluation grid"
+msgstr "Ouvrir la grille d'évaluation"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_request_opinion__body
+msgid "Opinion"
+msgstr "Avis"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_request__opinion_ids
+msgid "Opinions"
+msgstr "Avis"
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.res_config_settings_view_form_his_hr_recruitment
+msgid "Origins allowed to post applications (comma list; empty allows all: lock it down), rate limits, CV size"
+msgstr "Origines autorisées à envoyer des candidatures (liste séparée par des virgules ; vide autorise tout : à verrouiller), limites de débit, taille du CV"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields.selection,name:his_hr_recruitment.selection__his_hr_job_request__state__other
+msgid "Other Solution"
+msgstr "Autre solution"
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.candidate_page
+msgid "Our offer"
+msgstr "Notre offre"
+
+#. module: his_hr_recruitment
+#: model:mail.template,subject:his_hr_recruitment.mail_template_offer
+msgid "Our offer for {{ object.job_id.name }}"
+msgstr "Notre offre pour {{ object.job_id.name }}"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_api_request__outcome
+msgid "Outcome"
+msgstr "Résultat"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields.selection,name:his_hr_recruitment.selection__his_hr_job_request__reason__outside
+msgid "Outside the plan"
+msgstr "Hors plan"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_hr_applicant__his_staff_person_id
+msgid "Person Record"
+msgstr "Fiche personne"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_headcount_plan__planned
+msgid "Planned Headcount"
+msgstr "Effectif prévu"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields.selection,name:his_hr_recruitment.selection__his_hr_job_request__reason__plan
+msgid "Planned position"
+msgstr "Poste prévu"
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.report_offer_letter_document
+msgid "Please answer through the personal link sent with this letter. The employment contract follows your acceptance."
+msgstr "Merci de répondre par le lien personnel envoyé avec cette lettre. Le contrat de travail suit votre acceptation."
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.candidate_page
+msgid "Please choose a time."
+msgstr "Merci de choisir un créneau."
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.report_offer_letter_document
+msgid "Position"
+msgstr "Poste"
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.candidate_page
+msgid "Position:"
+msgstr "Poste :"
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.his_hr_job_request_view_form
+msgid "Private Opinions"
+msgstr "Avis privés"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_hr_applicant__his_salary
+msgid "Proposed Salary"
+msgstr "Salaire proposé"
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.hr_job_view_form_his_recruitment
+msgid "Publish on the Website"
+msgstr "Publier sur le site"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_hr_job__his_published
+msgid "Published on the Website"
+msgstr "Publié sur le site"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_res_config_settings__his_hr_api_rate_window_minutes
+msgid "Rate window (minutes)"
+msgstr "Fenêtre de comptage (minutes)"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_applicant_refuse_wizard__reason_id
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_request__reason
+msgid "Reason"
+msgstr "Motif"
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.his_hr_job_request_view_form
+msgid "Record Decision"
+msgstr "Enregistrer la décision"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields.selection,name:his_hr_recruitment.selection__his_hr_job_request__decision__recruit
+msgid "Recruit"
+msgstr "Recruter"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,help:his_hr_recruitment.field_hr_applicant__his_is_staff
+#: model:ir.model.fields,help:his_hr_recruitment.field_hr_job__his_staff
+msgid "Recruited through the staff pipeline (not Campus+)."
+msgstr "Recruté par le parcours du personnel (pas Campus+)."
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_hr_applicant__his_talent_input_id
+msgid "Recruiter Evaluation"
+msgstr "Évaluation du recruteur"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_hr_applicant__his_talent_verdict
+msgid "Recruiter Opinion"
+msgstr "Avis du recruteur"
+
+#. module: his_hr_recruitment
+#: model:ir.ui.menu,name:his_hr_recruitment.menu_his_recruitment
+msgid "Recruitment"
+msgstr "Recrutement"
+
+#. module: his_hr_recruitment
+#: model:ir.model,name:his_hr_recruitment.model_his_hr_api_request
+msgid "Recruitment API Call"
+msgstr "Appel de l'API de recrutement"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields.selection,name:his_hr_recruitment.selection__his_hr_job_request__decision__refuse
+#: model:ir.model.fields.selection,name:his_hr_recruitment.selection__hr_applicant__his_manager_verdict__refuse
+#: model:ir.model.fields.selection,name:his_hr_recruitment.selection__hr_applicant__his_talent_verdict__refuse
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.his_hr_applicant_refuse_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.hr_applicant_view_form_his_staff_only
+msgid "Refuse"
+msgstr "Refuser"
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.hr_applicant_view_form_his_staff_only
+msgid "Refuse Candidate"
+msgstr "Refuser le candidat"
+
+#. module: his_hr_recruitment
+#: model:ir.model,name:his_hr_recruitment.model_his_hr_applicant_refuse_wizard
+msgid "Refuse a Staff Candidate"
+msgstr "Refuser un candidat du personnel"
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/hr_applicant.py:0
+msgid "Refuse the Candidate"
+msgstr "Refuser le candidat"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields.selection,name:his_hr_recruitment.selection__his_hr_job_request__state__refused
+#: model:ir.model.fields.selection,name:his_hr_recruitment.selection__hr_applicant__his_state__refused
+msgid "Refused"
+msgstr "Refusée"
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.hr_applicant_view_form_his_staff_only
+msgid "Reject CV"
+msgstr "Rejeter le CV"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_interview_slot__reminded
+msgid "Reminded"
+msgstr "Rappelé"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_interview_slot__reminder_emails
+msgid "Reminder Emails"
+msgstr "E-mails du rappel"
+
+#. module: his_hr_recruitment
+#: model:mail.template,subject:his_hr_recruitment.mail_template_cv_review_reminder
+msgid "Reminder: a CV is waiting for your decision ({{ object.job_id.name }})"
+msgstr "Rappel : un CV attend votre décision ({{ object.job_id.name }})"
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/his_hr_job_request.py:0
+msgid "Reminder: decide on the job request %(job)s before %(date)s"
+msgstr "Rappel : décider de la demande de poste %(job)s avant le %(date)s"
+
+#. module: his_hr_recruitment
+#: model:mail.template,subject:his_hr_recruitment.mail_template_interview_reminder
+msgid "Reminder: interview for {{ object.job_id.name }} tomorrow"
+msgstr "Rappel : entretien pour {{ object.job_id.name }} demain"
+
+#. module: his_hr_recruitment
+#: model:mail.template,subject:his_hr_recruitment.mail_template_offer_reminder
+msgid "Reminder: our offer for {{ object.job_id.name }}"
+msgstr "Rappel : notre offre pour {{ object.job_id.name }}"
+
+#. module: his_hr_recruitment
+#: model:mail.template,subject:his_hr_recruitment.mail_template_evaluation_reminder
+msgid "Reminder: your interview evaluation of {{ object.partner_name }}"
+msgstr "Rappel : votre évaluation de l'entretien de {{ object.partner_name }}"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields.selection,name:his_hr_recruitment.selection__his_hr_job_request__decision__reorganisation
+msgid "Reorganisation"
+msgstr "Réorganisation"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields.selection,name:his_hr_recruitment.selection__his_hr_job_request__reason__replacement
+msgid "Replacement"
+msgstr "Remplacement"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_request_opinion__request_id
+msgid "Request"
+msgstr "Demande"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_request__requester_id
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_hr_job__his_requester_id
+msgid "Requester"
+msgstr "Demandeur"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_hr_applicant__his_manager_input_id
+msgid "Requester Evaluation"
+msgstr "Évaluation du demandeur"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_hr_applicant__his_manager_verdict
+msgid "Requester Opinion"
+msgstr "Avis du demandeur"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_request__activity_user_id
+msgid "Responsible User"
+msgstr "Utilisateur responsable"
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/hr_applicant.py:0
+msgid "Retention over: delete the CV of %s"
+msgstr "Délai de conservation échu : supprimer le CV de %s"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_request_opinion__role
+msgid "Role"
+msgstr "Rôle"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_request__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "Erreur d'envoi SMS"
+
+#. module: his_hr_recruitment
+#: model:ir.actions.act_window,name:his_hr_recruitment.action_his_salary_grid
+#: model:ir.model,name:his_hr_recruitment.model_his_hr_salary_grid
+#: model:ir.ui.menu,name:his_hr_recruitment.menu_his_salary_grid
+msgid "Salary Grid"
+msgstr "Grille de salaires"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_request__salary_max
+msgid "Salary Max"
+msgstr "Salaire max."
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_request__salary_min
+msgid "Salary Min"
+msgstr "Salaire min."
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields.selection,name:his_hr_recruitment.selection__hr_applicant__his_state__salary
+msgid "Salary Proposal"
+msgstr "Proposition de salaire"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_hr_applicant__his_salary_decided_by_id
+msgid "Salary Validated By"
+msgstr "Salaire validé par"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_hr_applicant__his_calendar_id
+msgid "Schedule and Working Days"
+msgstr "Horaire et jours travaillés"
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.hr_applicant_view_form_his_staff_only
+msgid "Send Offer"
+msgstr "Envoyer l'offre"
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.hr_applicant_view_form_his_staff_only
+msgid "Send the Link Again"
+msgstr "Renvoyer le lien"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_hr_applicant__his_seniority_months
+msgid "Seniority (months)"
+msgstr "Ancienneté (mois)"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_hr_applicant__his_seniority_ok
+msgid "Seniority Reached"
+msgstr "Ancienneté atteinte"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields.selection,name:his_hr_recruitment.selection__hr_applicant__his_state__kept
+msgid "Shortlisted"
+msgstr "Retenu"
+
+#. module: his_hr_recruitment
+#: model:survey.survey,title:his_hr_recruitment.survey_staff_interview
+msgid "Staff Interview Evaluation"
+msgstr "Évaluation d'entretien (personnel)"
+
+#. module: his_hr_recruitment
+#: model:ir.actions.act_window,name:his_hr_recruitment.action_his_staff_jobs
+#: model:ir.ui.menu,name:his_hr_recruitment.menu_his_staff_jobs
+msgid "Staff Jobs"
+msgstr "Postes du personnel"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_hr_applicant__his_is_staff
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_hr_job__his_staff
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.hr_applicant_view_form_his_staff_only
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.hr_job_view_form_his_recruitment
+msgid "Staff Recruitment"
+msgstr "Recrutement du personnel"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_hr_applicant__his_state
+msgid "Staff Step"
+msgstr "Étape (personnel)"
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.res_config_settings_view_form_his_hr_recruitment
+msgid "Staff recruitment"
+msgstr "Recrutement du personnel"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_interview_slot__start
+msgid "Start"
+msgstr "Début"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_hr_applicant__his_start_date
+msgid "Start Date"
+msgstr "Date de début"
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.report_offer_letter_document
+msgid "Start date"
+msgstr "Date de début"
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.candidate_page
+msgid "Start date:"
+msgstr "Date de début :"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_interview_slot__state
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_request__state
+msgid "State"
+msgstr "État"
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.his_hr_job_request_view_search
+msgid "Status"
+msgstr "Statut"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,help:his_hr_recruitment.field_his_hr_job_request__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+"Statut basé sur les activités\n"
+"En retard : la date d'échéance est déjà passée\n"
+"Aujourd'hui : la date de l'activité est aujourd'hui\n"
+"Planifiée : activités futures."
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_interview_slot__stop
+msgid "Stop"
+msgstr "Fin"
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.his_hr_job_request_view_form
+msgid "Submit"
+msgstr "Soumettre"
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.hr_applicant_view_form_his_staff_only
+msgid "Submit Salary"
+msgstr "Soumettre le salaire"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields.selection,name:his_hr_recruitment.selection__his_hr_job_request__state__submitted
+msgid "Submitted"
+msgstr "Soumise"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields.selection,name:his_hr_recruitment.selection__his_hr_job_request_opinion__role__talent
+msgid "Talent Acquisition"
+msgstr "Recrutement"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_hr_job__his_pool_checked
+msgid "Talent Pool Checked"
+msgstr "Vivier vérifié"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_hr_applicant__his_pool_consent
+msgid "Talent Pool Consent"
+msgstr "Accord pour le vivier"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_request__description_version_id
+msgid "Template Version"
+msgstr "Version du modèle"
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.hr_applicant_view_form_his_staff_only
+msgid "Terms and Offer"
+msgstr "Conditions et offre"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,help:his_hr_recruitment.field_hr_applicant__his_pool_consent
+msgid "The candidate agreed to keep the CV in the talent pool."
+msgstr "Le candidat accepte que son CV reste dans le vivier."
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.his_hr_applicant_refuse_wizard_view_form
+msgid "The candidate is told by email, and asked whether the CV may stay in the talent pool."
+msgstr "Le candidat est prévenu par e-mail, et on lui demande si son CV peut rester dans le vivier."
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.candidate_page
+msgid "The full offer letter is attached to our email."
+msgstr "La lettre d'offre complète est jointe à notre e-mail."
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/hr_applicant.py:0
+msgid "The interview is not waiting for an opinion."
+msgstr "L'entretien n'attend pas d'avis."
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/his_hr_salary_grid.py:0
+msgid "The minimum cannot exceed the maximum."
+msgstr "Le minimum ne peut pas dépasser le maximum."
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/hr_applicant.py:0
+msgid "The salary is proposed once both evaluations approve the candidate."
+msgstr "Le salaire est proposé une fois que les deux évaluations approuvent le candidat."
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,help:his_hr_recruitment.field_hr_job__his_pool_checked
+msgid "The talent pool and internal candidates were reviewed before publishing."
+msgstr "Le vivier et les candidats internes ont été examinés avant publication."
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/hr_applicant.py:0
+msgid "The terms of the offer change at the salary step only."
+msgstr "Les conditions de l'offre ne changent qu'à l'étape du salaire."
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.his_hr_job_request_view_form
+msgid "The written decision, sent to the requester."
+msgstr "La décision écrite, envoyée au demandeur."
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/his_hr_job_request.py:0
+msgid "The yearly request window is closed: only replacement or urgent requests are accepted."
+msgstr "La fenêtre annuelle des demandes est fermée : seules les demandes de remplacement ou urgentes sont acceptées."
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/hr_applicant.py:0
+msgid "There is no link to send at this step."
+msgstr "Aucun lien à envoyer à cette étape."
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/hr_applicant.py:0
+msgid "This CV has already been reviewed."
+msgstr "Ce CV a déjà été trié."
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/hr_applicant.py:0
+msgid "This application cannot be refused any more."
+msgstr "Cette candidature ne peut plus être refusée."
+
+#. module: his_hr_recruitment
+#: model:ir.model.constraint,message:his_hr_recruitment.constraint_his_hr_interview_slot_job_start_uniq
+msgid "This job already has a slot at that time."
+msgstr "Ce poste a déjà un créneau à cette heure."
+
+#. module: his_hr_recruitment
+#: model:ir.model.constraint,message:his_hr_recruitment.constraint_hr_applicant_his_token_uniq
+msgid "This link already exists."
+msgstr "Ce lien existe déjà."
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.candidate_page
+msgid "This link has expired"
+msgstr "Ce lien a expiré"
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.candidate_page
+msgid "This link is not valid"
+msgstr "Ce lien n'est pas valable"
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/hr_applicant.py:0
+msgid "This step changes through its buttons only."
+msgstr "Cette étape ne change que par ses boutons."
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.candidate_page
+msgid "This time was just taken by another candidate. Please choose another one."
+msgstr "Ce créneau vient d'être pris par un autre candidat. Merci d'en choisir un autre."
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/hr_applicant.py:0
+msgid "This validation belongs to another role."
+msgstr "Cette validation revient à un autre rôle."
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,help:his_hr_recruitment.field_hr_applicant__his_confirmed_new
+msgid "Tick when the suggested person is a namesake."
+msgstr "Cochez si la personne suggérée est un homonyme."
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.his_hr_job_request_view_search
+msgid "To Handle"
+msgstr "À traiter"
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.his_hr_headcount_plan_view_list
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.his_hr_job_request_view_list
+msgid "Total"
+msgstr "Total"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields.selection,name:his_hr_recruitment.selection__his_hr_job_request__decision__training
+msgid "Training"
+msgstr "Formation"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,help:his_hr_recruitment.field_his_hr_job_request__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr "Type de l'activité d'exception sur l'enregistrement."
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.hr_job_view_form_his_recruitment
+msgid "Unpublish"
+msgstr "Dépublier"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields.selection,name:his_hr_recruitment.selection__his_hr_job_request__reason__urgent
+msgid "Urgent"
+msgstr "Urgent"
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.hr_applicant_view_form_his_staff_only
+msgid "Use Suggested Person"
+msgstr "Utiliser la personne suggérée"
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.hr_applicant_view_form_his_staff_only
+msgid "Validate Candidate and Salary"
+msgstr "Valider le candidat et le salaire"
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.hr_applicant_view_form_his_staff_only
+msgid "Validate the Exception"
+msgstr "Valider l'exception"
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/hr_applicant.py:0
+msgid "Validate the candidate and the salary of %s"
+msgstr "Valider le candidat et le salaire de %s"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields.selection,name:his_hr_recruitment.selection__hr_applicant__his_state__validated
+msgid "Validated"
+msgstr "Validée"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_description__version
+msgid "Version"
+msgstr "Version"
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/his_hr_job_description.py:0
+msgid "Version %s"
+msgstr "Version %s"
+
+#. module: his_hr_recruitment
+#: model:mail.template,subject:his_hr_recruitment.mail_template_applicant_received
+msgid "We received your application for {{ object.job_id.name }}"
+msgstr "Nous avons reçu votre candidature pour {{ object.job_id.name }}"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_request__website_message_ids
+msgid "Website Messages"
+msgstr "Messages du site web"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,help:his_hr_recruitment.field_his_hr_job_request__website_message_ids
+msgid "Website communication history"
+msgstr "Historique des échanges sur le site web"
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.res_config_settings_view_form_his_hr_recruitment
+msgid "Website endpoint"
+msgstr "Point d'entrée du site"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_res_config_settings__his_hr_api_allowed_origins
+msgid "Website origins allowed"
+msgstr "Origines du site autorisées"
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.candidate_page
+msgid "Welcome! The HR department will email you the next steps (documents and contract)."
+msgstr "Bienvenue ! Le service RH vous enverra par e-mail les prochaines étapes (pièces et contrat)."
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_hr_applicant__his_salary_in_grid
+msgid "Within the Grid"
+msgstr "Dans la grille"
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.report_offer_letter_document
+msgid "Working hours"
+msgstr "Horaire de travail"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_request__decision_note
+msgid "Written Decision"
+msgstr "Décision écrite"
+
+#. module: his_hr_recruitment
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_headcount_plan__year
+#: model:ir.model.fields,field_description:his_hr_recruitment.field_his_hr_job_request__year
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.his_hr_job_request_view_search
+msgid "Year"
+msgstr "Année"
+
+#. module: his_hr_recruitment
+#: model:ir.actions.act_window,name:his_hr_recruitment.action_his_yearly_needs
+#: model:ir.ui.menu,name:his_hr_recruitment.menu_his_yearly_needs
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.his_hr_job_request_view_pivot
+msgid "Yearly Needs"
+msgstr "Besoins annuels"
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.res_config_settings_view_form_his_hr_recruitment
+msgid "Yearly request window (empty = closed), delays and CV retention (to confirm by legal)"
+msgstr "Fenêtre annuelle des demandes (vide = fermée), délais et conservation des CV (à confirmer par le juriste)"
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.candidate_page
+msgid "Yes, keep my CV"
+msgstr "Oui, gardez mon CV"
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.candidate_page
+msgid "Your answer is recorded. Thank you for your time."
+msgstr "Votre réponse est enregistrée. Merci pour votre temps."
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.candidate_page
+msgid "Your answer is recorded. Thank you."
+msgstr "Votre réponse est enregistrée. Merci."
+
+#. module: his_hr_recruitment
+#: model:mail.template,subject:his_hr_recruitment.mail_template_applicant_refused
+msgid "Your application for {{ object.job_id.name }}"
+msgstr "Votre candidature pour {{ object.job_id.name }}"
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.candidate_page
+msgid "Your application form"
+msgstr "Votre fiche de candidature"
+
+#. module: his_hr_recruitment
+#: model_terms:survey.survey,description:his_hr_recruitment.survey_staff_interview
+msgid "Your evaluation of the candidate after the interview."
+msgstr "Votre évaluation du candidat après l'entretien."
+
+#. module: his_hr_recruitment
+#: model:mail.template,subject:his_hr_recruitment.mail_template_applicant_book
+msgid "Your interview for {{ object.job_id.name }}: choose a time"
+msgstr "Votre entretien pour {{ object.job_id.name }} : choisissez un créneau"
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.candidate_page
+msgid "Your interview is booked. A confirmation is on its way by email."
+msgstr "Votre entretien est réservé. Une confirmation arrive par e-mail."
+
+#. module: his_hr_recruitment
+#: model:mail.template,subject:his_hr_recruitment.mail_template_request_decision
+msgid "Your job request {{ object.job_title }}: {{ dict(object._fields['state'].selection).get(object.state) }}"
+msgstr "Votre demande de poste {{ object.job_title }} : {{ dict(object._fields['state'].selection).get(object.state) }}"
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.report_offer_letter_document
+msgid "is pleased to offer you the following position."
+msgstr "a le plaisir de vous proposer le poste suivant."
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/hr_applicant.py:0
+msgid "no registration number yet"
+msgstr "pas encore de matricule"
+
+#. module: his_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:his_hr_recruitment.hr_applicant_view_form_his_staff
+msgid "Open in Staff Recruitment"
+msgstr "Ouvrir dans Recrutement du personnel"

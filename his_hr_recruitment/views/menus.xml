@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_his_recruitment" name="Recruitment" parent="his_hr_dossier.menu_hr_files_root" sequence="5"
+        groups="hr.group_hr_user,his_hr_dossier.group_hr_team_manager,his_hr_dossier.group_hr_director"/>
+    <menuitem id="menu_his_job_request" name="Job Requests" parent="menu_his_recruitment" sequence="10"
+        action="action_his_job_request"/>
+    <menuitem id="menu_his_yearly_needs" name="Yearly Needs" parent="menu_his_recruitment" sequence="15"
+        action="action_his_yearly_needs" groups="hr.group_hr_user,his_hr_dossier.group_hr_director"/>
+    <menuitem id="menu_his_staff_applicants" name="Applications" parent="menu_his_recruitment" sequence="25"
+        action="action_his_staff_applicants" groups="hr.group_hr_user,his_hr_dossier.group_hr_team_manager"/>
+    <menuitem id="menu_his_interview_slots" name="Interview Slots" parent="menu_his_recruitment" sequence="30"
+        action="action_his_interview_slot" groups="his_hr_dossier.group_hr_talent,his_hr_dossier.group_hr_team_manager"/>
+    <menuitem id="menu_his_staff_jobs" name="Staff Jobs" parent="menu_his_recruitment" sequence="20"
+        action="action_his_staff_jobs" groups="hr.group_hr_user"/>
+    <menuitem id="menu_his_recruitment_config" name="Configuration" parent="menu_his_recruitment"
+        sequence="90" groups="his_hr_dossier.group_hr_talent,his_hr_dossier.group_hr_director"/>
+    <menuitem id="menu_his_headcount_plan" name="Headcount Plan" parent="menu_his_recruitment_config"
+        sequence="10" action="action_his_headcount_plan"/>
+    <menuitem id="menu_his_salary_grid" name="Salary Grid" parent="menu_his_recruitment_config"
+        sequence="20" action="action_his_salary_grid"/>
+    <menuitem id="menu_his_job_description" name="Job Description Templates" parent="menu_his_recruitment_config"
+        sequence="30" action="action_his_job_description" groups="hr.group_hr_user"/>
+</odoo>

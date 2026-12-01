@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Les groupes du recrutement natif : le Recrutement tient les candidatures,
+         la responsable d'equipe les voit comme interviewer des postes qu'elle a
+         demandes (regle d'interviewer du coeur), la Responsable RH administre. -->
+    <record id="his_hr_dossier.group_hr_talent" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('hr_recruitment.group_hr_recruitment_user'))]"/>
+    </record>
+    <record id="his_hr_dossier.group_hr_team_manager" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('hr_recruitment.group_hr_recruitment_interviewer'))]"/>
+    </record>
+    <record id="his_hr_dossier.group_hr_head" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('hr_recruitment.group_hr_recruitment_manager'))]"/>
+    </record>
+    <!-- Le formulaire natif des candidatures charge des sous-vues reservees aux
+         interviewers (competences) : sans ce groupe, le directeur ne peut pas
+         ouvrir l'exception qu'on lui soumet. La regle d'interviewer du coeur ne
+         lui montre que les candidatures qu'il interviewe, soit aucune : avec la
+         regle ci-dessous, il ne voit toujours que ses exceptions. -->
+    <record id="his_hr_dossier.group_hr_director" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('hr_recruitment.group_hr_recruitment_interviewer'))]"/>
+    </record>
+
+    <!-- Demandes de poste : la RH voit tout, la responsable ses propres
+         demandes, le directeur les seules demandes qu'on lui a soumises. -->
+    <record id="rule_request_hr" model="ir.rule">
+        <field name="name">Job Request: HR sees all</field>
+        <field name="model_id" ref="model_his_hr_job_request"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('hr.group_hr_user'))]"/>
+    </record>
+    <record id="rule_request_team_manager" model="ir.rule">
+        <field name="name">Job Request: the requester's own</field>
+        <field name="model_id" ref="model_his_hr_job_request"/>
+        <field name="domain_force">[('requester_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_team_manager'))]"/>
+    </record>
+    <record id="rule_request_director" model="ir.rule">
+        <field name="name">Job Request: the director's exceptions</field>
+        <field name="model_id" ref="model_his_hr_job_request"/>
+        <field name="domain_force">[('director_due', '!=', False)]</field>
+        <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_director'))]"/>
+    </record>
+
+    <!-- Avis : chacun le sien, le directeur tous (W2-06 Δ3). -->
+    <record id="rule_opinion_author" model="ir.rule">
+        <field name="name">Job Request Opinion: the author's own</field>
+        <field name="model_id" ref="model_his_hr_job_request_opinion"/>
+        <field name="domain_force">[('author_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_talent'))]"/>
+    </record>
+    <record id="rule_opinion_director" model="ir.rule">
+        <field name="name">Job Request Opinion: the director reads all</field>
+        <field name="model_id" ref="model_his_hr_job_request_opinion"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_director'))]"/>
+    </record>
+
+    <!-- Creneaux : la responsable publie ceux des postes qu'elle a demandes. -->
+    <record id="rule_slot_team_manager" model="ir.rule">
+        <field name="name">Interview Slot: the requester's jobs</field>
+        <field name="model_id" ref="model_his_hr_interview_slot"/>
+        <field name="domain_force">[('job_id.his_requester_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_team_manager'))]"/>
+    </record>
+    <record id="rule_slot_talent" model="ir.rule">
+        <field name="name">Interview Slot: Talent Acquisition sees all</field>
+        <field name="model_id" ref="model_his_hr_interview_slot"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_talent'))]"/>
+    </record>
+
+    <!-- Le directeur ne voit que les exceptions de salaire qu'on lui soumet,
+         et celles qu'il a tranchees (spec 6.2 : exceptions seulement). -->
+    <record id="rule_applicant_director" model="ir.rule">
+        <field name="name">Applicant: the director's salary exceptions</field>
+        <field name="model_id" ref="hr_recruitment.model_hr_applicant"/>
+        <field name="domain_force">['|', ('his_state', '=', 'exception'), ('his_salary_decided_by_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_director'))]"/>
+    </record>
+</odoo>

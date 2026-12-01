@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Grille provisoire, partagee par le recruteur et la demandeuse (p.1 Δ8) :
+         la RH la remplace (noupdate) ou en pose une par poste (champ Survey du poste). -->
+    <data noupdate="1">
+        <record id="survey_staff_interview" model="survey.survey">
+            <field name="title">Staff Interview Evaluation</field>
+            <field name="access_mode">token</field>
+            <field name="users_login_required" eval="False"/>
+            <field name="description" type="html"><p>Your evaluation of the candidate after the interview.</p></field>
+        </record>
+        <record id="survey_staff_interview_q_skills" model="survey.question">
+            <field name="survey_id" ref="survey_staff_interview"/>
+            <field name="sequence">10</field>
+            <field name="title">Fit of skills and experience with the position</field>
+            <field name="question_type">simple_choice</field>
+            <field name="constr_mandatory" eval="True"/>
+        </record>
+        <record id="survey_staff_interview_q_skills_a1" model="survey.question.answer">
+            <field name="question_id" ref="survey_staff_interview_q_skills"/>
+            <field name="sequence">1</field>
+            <field name="value">1 - Insufficient</field>
+        </record>
+        <record id="survey_staff_interview_q_skills_a2" model="survey.question.answer">
+            <field name="question_id" ref="survey_staff_interview_q_skills"/>
+            <field name="sequence">2</field>
+            <field name="value">2</field>
+        </record>
+        <record id="survey_staff_interview_q_skills_a3" model="survey.question.answer">
+            <field name="question_id" ref="survey_staff_interview_q_skills"/>
+            <field name="sequence">3</field>
+            <field name="value">3</field>
+        </record>
+        <record id="survey_staff_interview_q_skills_a4" model="survey.question.answer">
+            <field name="question_id" ref="survey_staff_interview_q_skills"/>
+            <field name="sequence">4</field>
+            <field name="value">4</field>
+        </record>
+        <record id="survey_staff_interview_q_skills_a5" model="survey.question.answer">
+            <field name="question_id" ref="survey_staff_interview_q_skills"/>
+            <field name="sequence">5</field>
+            <field name="value">5 - Excellent</field>
+        </record>
+        <record id="survey_staff_interview_q_motivation" model="survey.question">
+            <field name="survey_id" ref="survey_staff_interview"/>
+            <field name="sequence">20</field>
+            <field name="title">Motivation</field>
+            <field name="question_type">simple_choice</field>
+            <field name="constr_mandatory" eval="True"/>
+        </record>
+        <record id="survey_staff_interview_q_motivation_a1" model="survey.question.answer">
+            <field name="question_id" ref="survey_staff_interview_q_motivation"/>
+            <field name="sequence">1</field>
+            <field name="value">1 - Insufficient</field>
+        </record>
+        <record id="survey_staff_interview_q_motivation_a2" model="survey.question.answer">
+            <field name="question_id" ref="survey_staff_interview_q_motivation"/>
+            <field name="sequence">2</field>
+            <field name="value">2</field>
+        </record>
+        <record id="survey_staff_interview_q_motivation_a3" model="survey.question.answer">
+            <field name="question_id" ref="survey_staff_interview_q_motivation"/>
+            <field name="sequence">3</field>
+            <field name="value">3</field>
+        </record>
+        <record id="survey_staff_interview_q_motivation_a4" model="survey.question.answer">
+            <field name="question_id" ref="survey_staff_interview_q_motivation"/>
+            <field name="sequence">4</field>
+            <field name="value">4</field>
+        </record>
+        <record id="survey_staff_interview_q_motivation_a5" model="survey.question.answer">
+            <field name="question_id" ref="survey_staff_interview_q_motivation"/>
+            <field name="sequence">5</field>
+            <field name="value">5 - Excellent</field>
+        </record>
+        <record id="survey_staff_interview_q_communication" model="survey.question">
+            <field name="survey_id" ref="survey_staff_interview"/>
+            <field name="sequence">30</field>
+            <field name="title">Communication</field>
+            <field name="question_type">simple_choice</field>
+            <field name="constr_mandatory" eval="True"/>
+        </record>
+        <record id="survey_staff_interview_q_communication_a1" model="survey.question.answer">
+            <field name="question_id" ref="survey_staff_interview_q_communication"/>
+            <field name="sequence">1</field>
+            <field name="value">1 - Insufficient</field>
+        </record>
+        <record id="survey_staff_interview_q_communication_a2" model="survey.question.answer">
+            <field name="question_id" ref="survey_staff_interview_q_communication"/>
+            <field name="sequence">2</field>
+            <field name="value">2</field>
+        </record>
+        <record id="survey_staff_interview_q_communication_a3" model="survey.question.answer">
+            <field name="question_id" ref="survey_staff_interview_q_communication"/>
+            <field name="sequence">3</field>
+            <field name="value">3</field>
+        </record>
+        <record id="survey_staff_interview_q_communication_a4" model="survey.question.answer">
+            <field name="question_id" ref="survey_staff_interview_q_communication"/>
+            <field name="sequence">4</field>
+            <field name="value">4</field>
+        </record>
+        <record id="survey_staff_interview_q_communication_a5" model="survey.question.answer">
+            <field name="question_id" ref="survey_staff_interview_q_communication"/>
+            <field name="sequence">5</field>
+            <field name="value">5 - Excellent</field>
+        </record>
+        <record id="survey_staff_interview_q_comments" model="survey.question">
+            <field name="survey_id" ref="survey_staff_interview"/>
+            <field name="sequence">40</field>
+            <field name="title">Comments</field>
+            <field name="question_type">text_box</field>
+        </record>
+    </data>
+    <record id="refuse_reason_not_fit" model="hr.applicant.refuse.reason">
+        <field name="name">Not a fit after the interview</field>
+    </record>
+    <record id="refuse_reason_declined_offer" model="hr.applicant.refuse.reason">
+        <field name="name">Declined the offer</field>
+    </record>
+</odoo>

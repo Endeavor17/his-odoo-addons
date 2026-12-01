@@ -6,12 +6,11 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0-20260926\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 17:53+0000\n"
-"PO-Revision-Date: 2026-11-29 17:53+0000\n"
+"POT-Creation-Date: 2026-11-30 11:33+0000\n"
+"PO-Revision-Date: 2026-11-30 11:33+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
-"Language: fr\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: \n"
@@ -234,7 +233,7 @@ msgstr "Une pièce appartient à un salarié ou à une embauche."
 #. odoo-python
 #: code:addons/his_hr_lifecycle/models/his_hr_hiring.py:0
 msgid "A fixed-term contract needs its end date."
-msgstr "Un CDD a besoin de sa date de fin."
+msgstr "Un CDD doit avoir sa date de fin."
 
 #. module: his_hr_lifecycle
 #. odoo-python
@@ -325,7 +324,7 @@ msgstr "Icône du type d'activité"
 #. odoo-python
 #: code:addons/his_hr_lifecycle/models/his_hr_hiring.py:0
 msgid "Already in the register?"
-msgstr "Déjà au référentiel ?"
+msgstr "Déjà dans le référentiel ?"
 
 #. module: his_hr_lifecycle
 #: model:ir.model.fields,field_description:his_hr_lifecycle.field_event_registration__his_announced
@@ -368,7 +367,7 @@ msgstr "Demandez un nouveau lien au service RH."
 #. module: his_hr_lifecycle
 #: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.hiring_upload_page
 msgid "Ask the HR department to send it again."
-msgstr "Demandez au service RH de le renvoyer."
+msgstr "Demandez au service RH de vous le renvoyer."
 
 #. module: his_hr_lifecycle
 #: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure_line__lot_id
@@ -976,7 +975,7 @@ msgstr "Fin de CDD"
 #: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__trial_end_date
 #: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_contract_review__kind__trial_end
 msgid "End of Probation"
-msgstr "Fin de période d'essai"
+msgstr "Fin de la période d'essai"
 
 #. module: his_hr_lifecycle
 #: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_employment_contract_document
@@ -1218,6 +1217,12 @@ msgstr "Dossiers RH : questionnaires de suivi des nouveaux arrivants"
 #: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_hiring_view_form
 msgid "Hand Over Assets"
 msgstr "Remettre le matériel"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_hiring.py:0
+msgid "Hand over the listed assets: the receipt closes the hiring."
+msgstr "Remettez le matériel listé : la décharge clôt l'embauche."
 
 #. module: his_hr_lifecycle
 #: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_asset_line__handed_on
@@ -1573,6 +1578,11 @@ msgid "Manager Evaluation"
 msgstr "Évaluation de la responsable"
 
 #. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_hiring_view_form
+msgid "Mark Done"
+msgstr "Marquer terminée"
+
+#. module: his_hr_lifecycle
 #: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__medical_emails
 msgid "Medical Emails"
 msgstr "Destinataires médicaux"
@@ -1820,6 +1830,12 @@ msgstr "Seule une embauche en brouillon ou annulée peut être supprimée."
 
 #. module: his_hr_lifecycle
 #. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_hiring.py:0
+msgid "Only a signed hiring whose employee exists can be closed."
+msgstr "Seule une embauche signée dont le salarié existe peut être close."
+
+#. module: his_hr_lifecycle
+#. odoo-python
 #: code:addons/his_hr_lifecycle/models/his_hr_contract_review.py:0
 msgid "Only the HR Manager decides on a contract."
 msgstr "Seule la Responsable RH décide d'un contrat."
@@ -2036,7 +2052,7 @@ msgstr "Fin de l'abattement le"
 #: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_cnas_reduction__state__refused
 #: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_cnas_reduction_view_form
 msgid "Refused"
-msgstr "Refusé"
+msgstr "Refusée"
 
 #. module: his_hr_lifecycle
 #: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.hr_employee_view_form_his_hr_departure
@@ -2246,7 +2262,7 @@ msgstr "Intervenants"
 #. module: his_hr_lifecycle
 #: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_personnel_register_document
 msgid "Start"
-msgstr "Arrivée"
+msgstr "Début"
 
 #. module: his_hr_lifecycle
 #: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__start_date
@@ -2262,7 +2278,7 @@ msgstr "Lancer le départ"
 #. module: his_hr_lifecycle
 #: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_employment_contract_document
 msgid "Start date"
-msgstr "Date d'arrivée"
+msgstr "Date de début"
 
 #. module: his_hr_lifecycle
 #: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__state
@@ -2432,7 +2448,7 @@ msgstr "Lien de dépôt"
 #. module: his_hr_lifecycle
 #: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_hiring_view_form
 msgid "Use Suggested Person"
-msgstr "Utiliser la personne proposée"
+msgstr "Utiliser la personne suggérée"
 
 #. module: his_hr_lifecycle
 #: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_hiring__image_1920
@@ -2531,7 +2547,7 @@ msgstr "Horaires de travail"
 #. module: his_hr_lifecycle
 #: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_employment_contract_document
 msgid "Working hours"
-msgstr "Horaires de travail"
+msgstr "Horaire de travail"
 
 #. module: his_hr_lifecycle
 #: model:his.hr.exit.reason,name:his_hr_lifecycle.exit_reason_workload
@@ -2630,6 +2646,16 @@ msgid "the clearance"
 msgstr "le quitus"
 
 #. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.hiring_upload_page
+msgid "this document is already accepted, nothing to send."
+msgstr "cette pièce est déjà acceptée, rien à envoyer."
+
+#. module: his_hr_lifecycle
 #: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_departure_work_certificate_document
 msgid "to"
 msgstr "au"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.hiring_upload_page
+msgid "your photo is already on file. Ask HR if it must change."
+msgstr "votre photo est déjà enregistrée. Demandez aux RH si elle doit changer."

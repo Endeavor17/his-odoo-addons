@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Modele provisoire : la RH le remplace par une nouvelle version. -->
+    <data noupdate="1">
+        <record id="job_description_v1" model="his.hr.job.description">
+            <field name="body" type="html">
+<div>
+    <h3>Purpose of the position</h3><p>Why this position exists.</p>
+    <h3>Main tasks</h3><ul><li>Task</li></ul>
+    <h3>Profile</h3><p>Education, experience, skills, languages.</p>
+    <h3>Working conditions</h3><p>Place, schedule, contract type.</p>
+</div>
+            </field>
+        </record>
+    </data>
+</odoo>

@@ -209,3 +209,19 @@ class TestInduction(HisHiringCase):
         self.assertEqual(len(lines), 1)
         self.assertEqual(lines.course_type, "onsite")
         self.assertEqual(kit.with_context(location=stock.id).qty_available, 4)
+
+    def test_enrolment_closes_no_cohort_task(self):
+        hiring = self._sign(self._hiring())
+        training = lambda: hiring.sudo().activity_ids.filtered(lambda a: a.user_id == self.training_user)  # noqa: E731
+        self.assertTrue(training())
+        self._cohort(hiring.start_date + timedelta(days=3))
+        self.env["his.hr.hiring"]._cron_induction(today=self.today)
+        self.assertFalse(training())
+
+    def test_cohort_of_other_company_skipped(self):
+        hiring = self._hiring()
+        other = self.env["res.company"].create({"name": "HIS Annexe"})
+        self._cohort(hiring.start_date + timedelta(days=1), company_id=other.id)
+        mine = self._cohort(hiring.start_date + timedelta(days=5))
+        self._sign(hiring)
+        self.assertEqual(self._regs(hiring).event_id, mine)

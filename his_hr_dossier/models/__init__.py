@@ -7,4 +7,5 @@ from . import (
     hr_version,
     res_company,
     res_config_settings,
+    res_users,
 )

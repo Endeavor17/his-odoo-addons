@@ -141,7 +141,14 @@ class HisHrDeparture(models.Model):
             free = (
                 self.env["his.hr.asset.line"]
                 .sudo()
-                .search([("employee_id", "=", emp.id), ("lot_id", "=", False), ("returned_on", "=", False)])
+                .search(
+                    [
+                        ("employee_id", "=", emp.id),
+                        ("lot_id", "=", False),
+                        ("handed_on", "!=", False),
+                        ("returned_on", "=", False),
+                    ]
+                )
             )
             Line.create(
                 [{"departure_id": dep.id, "kind": "asset", "name": lot.display_name, "lot_id": lot.id} for lot in lots]
@@ -164,11 +171,15 @@ class HisHrDeparture(models.Model):
             else:
                 notice = dep._his_letter(_("Notice of end of contract"), "his_hr_lifecycle.report_departure_end_notice")
             dep.write({"notice_ack_id": notice.id, "state": "in_progress"})
+            # Chaque resume dans la langue de sa destinataire.
+            manager, it, payroll = dep._his_manager_user(), company._his_hr_user("it"), company._his_hr_user("payroll")
             dep._his_task(
-                dep._his_manager_user(), _("Organise the handover and check the return of assets"), dep.effective_date
+                manager,
+                manager._his_lang_env()._("Organise the handover and check the return of assets"),
+                dep.effective_date,
             )
-            dep._his_task(company._his_hr_user("it"), _("Revoke accesses on the effective date"), dep.effective_date)
-            dep._his_task(company._his_hr_user("payroll"), _("Prepare the final settlement"), dep.effective_date)
+            dep._his_task(it, it._his_lang_env()._("Revoke accesses on the effective date"), dep.effective_date)
+            dep._his_task(payroll, payroll._his_lang_env()._("Prepare the final settlement"), dep.effective_date)
             dep._his_send_exit_interview()
 
     def _his_send_exit_interview(self):
@@ -231,7 +242,7 @@ class HisHrDeparture(models.Model):
                 continue
             if dep.last_asset_reminder_on and dep.last_asset_reminder_on + timedelta(days=days) > today:
                 continue
-            dep._his_task(admin, _("Assets not returned by %s", dep.employee_id.name))
+            dep._his_task(admin, admin._his_lang_env()._("Assets not returned by %s", dep.employee_id.name))
             dep._his_remind_employee()
             dep.last_asset_reminder_on = today
 

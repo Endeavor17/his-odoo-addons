@@ -276,3 +276,16 @@ class TestDeparture(HisHrCase):
         dep = self._new(employee=self.env["hr.employee"].create({"name": "Outside Team"}))
         self.admin_user.group_ids = [(4, self.env.ref("his_hr_dossier.group_hr_team_manager").id)]
         self.assertIn(dep, self.Departure.with_user(self.admin_user).search([]))
+
+    def test_departure_tasks_in_assignee_language(self):
+        self.env["res.lang"]._activate_lang("fr_FR")
+        self.env["ir.module.module"]._load_module_terms(["his_hr_lifecycle"], ["fr_FR"])
+        self.it_user.lang = "fr_FR"
+        dep = self._registered()
+        acts = dep.sudo().activity_ids
+        self.assertEqual(
+            acts.filtered(lambda a: a.user_id == self.it_user).summary, "Révoquer les accès à la date effective"
+        )
+        self.assertEqual(
+            acts.filtered(lambda a: a.user_id == self.payroll_user).summary, "Prepare the final settlement"
+        )

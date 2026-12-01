@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_his_hr_recruitment" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.his_hr_recruitment</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="his_hr_dossier.res_config_settings_view_form_his_hr_dossier"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@name='his_hr_files_setting_container']" position="inside">
+                <setting id="his_hr_recruitment_days" company_dependent="1" string="Staff recruitment"
+                    help="Yearly request window (empty = closed), delays and CV retention (to confirm by legal)">
+                    <div class="row"><label for="his_hr_request_window_start" class="col-6"/><field name="his_hr_request_window_start" class="col-6"/></div>
+                    <div class="row"><label for="his_hr_request_window_end" class="col-6"/><field name="his_hr_request_window_end" class="col-6"/></div>
+                    <div class="row"><label for="his_hr_director_decision_days" class="col-6"/><field name="his_hr_director_decision_days" class="col-6"/></div>
+                    <div class="row"><label for="his_hr_director_reminder_days" class="col-6"/><field name="his_hr_director_reminder_days" class="col-6"/></div>
+                    <div class="row"><label for="his_hr_cv_review_days" class="col-6"/><field name="his_hr_cv_review_days" class="col-6"/></div>
+                    <div class="row"><label for="his_hr_cv_escalation_days" class="col-6"/><field name="his_hr_cv_escalation_days" class="col-6"/></div>
+                    <div class="row"><label for="his_hr_offer_reminder_days" class="col-6"/><field name="his_hr_offer_reminder_days" class="col-6"/></div>
+                    <div class="row"><label for="his_hr_internal_seniority_months" class="col-6"/><field name="his_hr_internal_seniority_months" class="col-6"/></div>
+                    <div class="row"><label for="his_hr_cv_retention_months" class="col-6"/><field name="his_hr_cv_retention_months" class="col-6"/></div>
+                    <div class="row"><label for="his_hr_cv_retention_pool_months" class="col-6"/><field name="his_hr_cv_retention_pool_months" class="col-6"/></div>
+                </setting>
+                <setting id="his_hr_recruitment_api" string="Website endpoint"
+                    help="Origins allowed to post applications (comma list; empty allows all: lock it down), rate limits, CV size">
+                    <div class="row"><label for="his_hr_api_allowed_origins" class="col-6"/><field name="his_hr_api_allowed_origins" class="col-6"/></div>
+                    <div class="row"><label for="his_hr_api_rate_ip" class="col-6"/><field name="his_hr_api_rate_ip" class="col-6"/></div>
+                    <div class="row"><label for="his_hr_api_rate_email" class="col-6"/><field name="his_hr_api_rate_email" class="col-6"/></div>
+                    <div class="row"><label for="his_hr_api_rate_window_minutes" class="col-6"/><field name="his_hr_api_rate_window_minutes" class="col-6"/></div>
+                    <div class="row"><label for="his_hr_api_max_cv_mb" class="col-6"/><field name="his_hr_api_max_cv_mb" class="col-6"/></div>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+</odoo>

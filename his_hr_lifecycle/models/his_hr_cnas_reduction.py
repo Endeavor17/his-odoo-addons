@@ -60,12 +60,10 @@ class HisHrCnasReduction(models.Model):
             cnas.write({"state": "filed", "filed_on": fields.Date.today()})
             cnas._his_deadline("cnas_filing").action_done()
 
-    def _his_tell_payroll(self, summary):
-        self.activity_schedule(
-            "mail.mail_activity_data_todo",
-            summary=summary,
-            user_id=(self.employee_id.company_id or self.env.company)._his_hr_user("payroll").id,
-        )
+    def _his_tell_payroll(self, render):
+        """render(env) -> resume, rendu dans la langue de la paie."""
+        user = (self.employee_id.company_id or self.env.company)._his_hr_user("payroll")
+        self.activity_schedule("mail.mail_activity_data_todo", summary=render(user._his_lang_env()), user_id=user.id)
 
     def action_granted(self):
         for cnas in self:
@@ -73,7 +71,9 @@ class HisHrCnasReduction(models.Model):
                 raise UserError(_("Attach the CNAS decision and set the end of the reduction."))
             cnas.write({"state": "granted", "decision_on": cnas.decision_on or fields.Date.today()})
             cnas._his_tell_payroll(
-                _("CNAS reduction granted until %s: update PC Paie", format_date(self.env, cnas.reduction_end))
+                lambda env, c=cnas: env._(
+                    "CNAS reduction granted until %s: update PC Paie", format_date(env, c.reduction_end)
+                )
             )
             self.env["his.hr.deadline"]._his_sync(cnas, "cnas_end", cnas.reduction_end, cnas.employee_id)
 
@@ -82,7 +82,7 @@ class HisHrCnasReduction(models.Model):
             if not cnas.decision_file:
                 raise UserError(_("Attach the CNAS decision."))
             cnas.write({"state": "refused", "decision_on": cnas.decision_on or fields.Date.today()})
-            cnas._his_tell_payroll(_("CNAS reduction refused"))
+            cnas._his_tell_payroll(lambda env: env._("CNAS reduction refused"))
 
     @api.model
     def _cron_remind_pending(self, today=None):
@@ -94,6 +94,8 @@ class HisHrCnasReduction(models.Model):
             if cnas.last_reminder_on and cnas.last_reminder_on + timedelta(days=days) > today:
                 continue
             cnas.activity_schedule(
-                "mail.mail_activity_data_todo", summary=_("CNAS decision still awaited"), user_id=user.id
+                "mail.mail_activity_data_todo",
+                summary=user._his_lang_env()._("CNAS decision still awaited"),
+                user_id=user.id,
             )
             cnas.last_reminder_on = today

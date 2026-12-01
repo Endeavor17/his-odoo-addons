@@ -204,32 +204,42 @@ class HisHrHiring(models.Model):
         for hiring in self.sudo().filtered("suggested_person_id"):
             hiring.write({"person_id": hiring.suggested_person_id.id, "suggested_person_id": False})
 
-    def _his_link_person(self):
+    @api.model
+    def _his_match_person(self, name, email, phone, confirmed_new):
         """La meme personne, jamais une seconde fiche : le matcheur du
-        referentiel propose, un humain confirme (his_person_core)."""
-        self.ensure_one()
-        hiring = self.sudo()
-        if hiring.person_id:
-            return True
+        referentiel propose, un humain confirme (his_person_core). Rend
+        (personne creee, vide) ou (vide, personne suggeree). Partage avec le
+        recrutement (his_hr_recruitment)."""
         Person = self.env["his.person"].sudo()
-        if not hiring.confirmed_new:
-            match = Person._find_or_flag_match(
-                {"name": hiring.name, "email": hiring.private_email, "phone": hiring.phone}, types=None
-            )
+        if not confirmed_new:
+            match = Person._find_or_flag_match({"name": name, "email": email, "phone": phone}, types=None)
             if match["person"]:
-                # Pas d'exception : elle annulerait la suggestion qu'on veut montrer.
-                hiring.suggested_person_id = match["person"]
-                return False
-        hiring.person_id = Person.create(
+                return Person, match["person"]
+        person = Person.create(
             {
-                "name": hiring.name,
-                "email_personnel": hiring.private_email,
-                "phone": hiring.phone,
+                "name": name,
+                "email_personnel": email,
+                "phone": phone,
                 "type_personne": "candidat",
                 "source_system": "odoo_hr",
                 "match_method": "new",
             }
         )
+        return person, Person
+
+    def _his_link_person(self):
+        self.ensure_one()
+        hiring = self.sudo()
+        if hiring.person_id:
+            return True
+        person, suggested = self._his_match_person(
+            hiring.name, hiring.private_email, hiring.phone, hiring.confirmed_new
+        )
+        if suggested:
+            # Pas d'exception : elle annulerait la suggestion qu'on veut montrer.
+            hiring.suggested_person_id = suggested
+            return False
+        hiring.person_id = person
         return True
 
     def action_start(self):
@@ -305,7 +315,20 @@ class HisHrHiring(models.Model):
 
     def action_cancel(self):
         self._his_check_admin()
-        self.filtered(lambda h: h.state not in ("signed", "done")).sudo().write({"state": "cancelled", "token": False})
+        cancelled = self.filtered(lambda h: h.state not in ("signed", "done")).sudo()
+        cancelled.write({"state": "cancelled", "token": False})
+        # Le contrat envoye ne doit plus pouvoir etre signe (relecture PR 2).
+        cancelled.contract_ack_id._his_cancel_pending()
+
+    def action_mark_done(self):
+        """Embauche sans materiel a remettre : la RH la clot a la main."""
+        self._his_check_admin()
+        for hiring in self.sudo():
+            if hiring.state != "signed" or not hiring.employee_id or hiring.setup_error:
+                raise UserError(_("Only a signed hiring whose employee exists can be closed."))
+            if hiring.asset_line_ids:
+                raise UserError(_("Hand over the listed assets: the receipt closes the hiring."))
+            hiring.state = "done"
 
     # --- Pieces ------------------------------------------------------------------
 
@@ -348,7 +371,12 @@ class HisHrHiring(models.Model):
                 with self.env.cr.savepoint():
                     if hiring._his_is_complete():
                         continue
-                    if (hiring.last_reminder_on or hiring.link_sent_on) + timedelta(days=every) <= today:
+                    # Lien expire : relancer n'enverrait qu'un lien mort, l'escalade suffit.
+                    expired = hiring.token_expires_on and hiring.token_expires_on < today
+                    if (
+                        not expired
+                        and (hiring.last_reminder_on or hiring.link_sent_on) + timedelta(days=every) <= today
+                    ):
                         hiring._his_send("his_hr_lifecycle.mail_template_hiring_reminder")
                         hiring.last_reminder_on = today
                     if not hiring.escalated and hiring.link_sent_on + timedelta(days=escalate_after) <= today:
@@ -396,9 +424,9 @@ class HisHrHiring(models.Model):
             except Exception as error:  # pylint: disable=broad-exception-caught
                 _logger.exception("Hiring %s: setup after signature failed", hiring.id)
                 hiring.setup_error = str(error)
+                admin = hiring.company_id._his_hr_user("admin")
                 hiring._his_task(
-                    hiring.company_id._his_hr_user("admin"),
-                    _("Setup after signature failed for %s: fix and retry", hiring.name),
+                    admin, admin._his_lang_env()._("Setup after signature failed for %s: fix and retry", hiring.name)
                 )
 
     def action_retry_setup(self):
@@ -441,6 +469,7 @@ class HisHrHiring(models.Model):
             [("person_id", "=", person.id), ("active", "=", False)], order="id desc", limit=1
         )
         if former:
+            common["company_id"] = self.company_id.id
             former.action_unarchive()
             former.write(common)
             # Datee d'aujourd'hui, comme la version d'un premier contrat : elle
@@ -505,18 +534,23 @@ class HisHrHiring(models.Model):
 
         company = hiring.company_id
         start = hiring.start_date
-        hiring._his_task(company._his_hr_user("it"), _("Badge, accounts and equipment for %s", hiring.name), start)
-        hiring._his_task(
-            hiring._his_manager_user(),
-            _("Prepare the welcome of %s: 30-60-90 day plan and a buddy", hiring.name),
-            start,
-        )
-        hiring._his_task(company._his_hr_user("attendance"), _("Set the working schedule of %s", hiring.name), start)
-        hiring._his_task(
-            company._his_hr_user("payroll"),
-            _("Create %s in PC Paie and declare the CNAS affiliation", hiring.name),
-            start,
-        )
+        name = hiring.name
+        # Chaque resume dans la langue de sa destinataire, pas dans celle du
+        # navigateur qui signe (recette staging 2026-11-30).
+        tasks = [
+            (company._his_hr_user("it"), lambda env: env._("Badge, accounts and equipment for %s", name)),
+            (
+                hiring._his_manager_user(),
+                lambda env: env._("Prepare the welcome of %s: 30-60-90 day plan and a buddy", name),
+            ),
+            (company._his_hr_user("attendance"), lambda env: env._("Set the working schedule of %s", name)),
+            (
+                company._his_hr_user("payroll"),
+                lambda env: env._("Create %s in PC Paie and declare the CNAS affiliation", name),
+            ),
+        ]
+        for user, render in tasks:
+            hiring._his_task(user, render(user._his_lang_env()), start)
         if hiring.cnas_eligible:
             self.env["his.hr.cnas.reduction"]._his_open_for(employee, start)
         hiring._his_enrol_next_cohort()
@@ -552,6 +586,8 @@ class HisHrHiring(models.Model):
                     [
                         ("event_type_id", "=", induction.id),
                         ("date_begin", ">=", fields.Datetime.to_datetime(hiring.start_date)),
+                        ("company_id", "in", [False, hiring.company_id.id]),
+                        ("stage_id.pipe_end", "=", False),
                     ],
                     order="date_begin",
                 )
@@ -575,6 +611,7 @@ class HisHrHiring(models.Model):
                     "his_employee_id": emp.id,
                 }
             )
+            hiring._his_close_task("_his_summary_no_cohort")
 
     @api.model
     def _cron_induction(self, today=None):
@@ -620,6 +657,8 @@ class HisHrHiring(models.Model):
     @api.model
     def _his_send_cohort_list(self, event, participants, objection_days):
         deadline = event.date_begin.date() - timedelta(days=objection_days)
+        head = (event.company_id or self.env.company)._his_hr_user("head")
+        env = head._his_lang_env()
         names = Markup("").join(
             Markup("<li>%s - %s</li>") % (reg.his_employee_id.name, reg.his_employee_id.job_id.name or "")
             for reg in participants
@@ -627,10 +666,10 @@ class HisHrHiring(models.Model):
         event.activity_schedule(
             "mail.mail_activity_data_todo",
             date_deadline=deadline,
-            summary=_("Induction participants: object before %s", fields.Date.to_string(deadline)),
+            summary=env._("Induction participants: object before %s", fields.Date.to_string(deadline)),
             note=Markup("<p>%s</p><ul>%s</ul>")
-            % (_("To remove someone, cancel their registration before the deadline."), names),
-            user_id=(event.company_id or self.env.company)._his_hr_user("head").id,
+            % (env._("To remove someone, cancel their registration before the deadline."), names),
+            user_id=head.id,
         )
         participants.his_listed = True
 
@@ -797,11 +836,12 @@ class HisHrHiring(models.Model):
         if respondent == "recruit":
             follow._his_mail_recruit(email)
         else:
+            env = user._his_lang_env()
             self._his_task(
                 user,
-                _("Answer the %(months)s-month follow-up of %(name)s", months=month, name=self.name),
+                env._("Answer the %(months)s-month follow-up of %(name)s", months=month, name=self.name),
                 today,
-                note=Markup("<a href='%s'>%s</a>") % (follow._his_link(), _("Open the questionnaire")),
+                note=Markup("<a href='%s'>%s</a>") % (follow._his_link(), env._("Open the questionnaire")),
             )
 
     def action_open_followups(self):

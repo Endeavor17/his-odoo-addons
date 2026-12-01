@@ -8,6 +8,8 @@ _ROLES = {
     "payroll": ("his_hr_payroll_user_id", "his_hr_dossier.group_hr_payroll"),
     "training": ("his_hr_training_user_id", "his_hr_dossier.group_hr_training"),
     "attendance": ("his_hr_attendance_user_id", "his_hr_dossier.group_hr_attendance"),
+    "talent": ("his_hr_talent_user_id", "his_hr_dossier.group_hr_talent"),
+    "director": ("his_hr_director_user_id", "his_hr_dossier.group_hr_director"),
 }
 
 
@@ -20,6 +22,8 @@ class ResCompany(models.Model):
     his_hr_payroll_user_id = fields.Many2one("res.users", string="HR Payroll Contact")
     his_hr_training_user_id = fields.Many2one("res.users", string="HR Training Contact")
     his_hr_attendance_user_id = fields.Many2one("res.users", string="Attendance Officer Contact")
+    his_hr_talent_user_id = fields.Many2one("res.users", string="Talent Acquisition Contact")
+    his_hr_director_user_id = fields.Many2one("res.users", string="Executive Director (HR) Contact")
     his_hr_announcement_channel_id = fields.Many2one(
         "discuss.channel",
         string="Newcomer Announcements",

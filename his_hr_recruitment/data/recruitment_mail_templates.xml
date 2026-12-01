@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Libelles provisoires : la RH les reecrit, une mise a jour ne les ecrase pas.
+         use_default_to vaut True par defaut en 19 et ignore alors email_to. -->
+    <data noupdate="1">
+        <record id="mail_template_request_decision" model="mail.template">
+            <field name="name">HR Files: decision on a job request</field>
+            <field name="model_id" ref="model_his_hr_job_request"/>
+            <field name="subject">Your job request {{ object.job_title }}: {{ dict(object._fields['state'].selection).get(object.state) }}</field>
+            <field name="use_default_to" eval="False"/>
+            <field name="email_to">{{ object.requester_id.email }}</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+<div>
+    <p>Hello <t t-out="object.requester_id.name"/>,</p>
+    <p>Your job request <b t-out="object.job_title"/> is now: <b t-out="dict(object._fields['state'].selection).get(object.state)"/>.</p>
+    <div t-if="object.decision_note"><p>Decision:</p><t t-out="object.decision_note"/></div>
+</div>
+            </field>
+        </record>
+
+        <record id="mail_template_applicant_received" model="mail.template">
+            <field name="name">HR Files: application received</field>
+            <field name="model_id" ref="hr_recruitment.model_hr_applicant"/>
+            <field name="subject">We received your application for {{ object.job_id.name }}</field>
+            <field name="use_default_to" eval="False"/>
+            <field name="email_to">{{ object.email_from }}</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+<div>
+    <p>Hello <t t-out="object.partner_name"/>,</p>
+    <p>Thank you for applying for <b t-out="object.job_id.name"/>. We will come back to you within a few days.</p>
+</div>
+            </field>
+        </record>
+
+        <record id="mail_template_applicant_book" model="mail.template">
+            <field name="name">HR Files: book your interview</field>
+            <field name="model_id" ref="hr_recruitment.model_hr_applicant"/>
+            <field name="subject">Your interview for {{ object.job_id.name }}: choose a time</field>
+            <field name="use_default_to" eval="False"/>
+            <field name="email_to">{{ object.email_from }}</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+<div>
+    <p>Hello <t t-out="object.partner_name"/>,</p>
+    <p>Your application for <b t-out="object.job_id.name"/> was shortlisted. Please choose an interview time and complete your application form.</p>
+    <p><a t-att-href="object.his_candidate_url" style="background:#003874;color:#ffffff;padding:10px 16px;text-decoration:none;border-radius:4px;">Choose my interview time</a></p>
+    <p>This personal link is valid until <t t-out="object.his_token_expires_on" t-options="{'widget': 'date'}"/>. Do not forward it.</p>
+</div>
+            </field>
+        </record>
+
+        <record id="mail_template_applicant_refused" model="mail.template">
+            <field name="name">HR Files: application not retained</field>
+            <field name="model_id" ref="hr_recruitment.model_hr_applicant"/>
+            <field name="subject">Your application for {{ object.job_id.name }}</field>
+            <field name="use_default_to" eval="False"/>
+            <field name="email_to">{{ object.email_from }}</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+<div>
+    <p>Hello <t t-out="object.partner_name"/>,</p>
+    <p>Thank you for your interest in <b t-out="object.job_id.name"/>. We will not take your application further this time.</p>
+    <t t-if="not object.his_pool_consent">
+        <p>May we keep your CV to contact you about future positions? Without your consent it is deleted after the legal period.</p>
+        <p><a t-att-href="object.his_candidate_url" style="background:#003874;color:#ffffff;padding:10px 16px;text-decoration:none;border-radius:4px;">Answer</a></p>
+    </t>
+</div>
+            </field>
+        </record>
+
+        <record id="mail_template_cv_review_reminder" model="mail.template">
+            <field name="name">HR Files: CV waiting for review</field>
+            <field name="model_id" ref="hr_recruitment.model_hr_applicant"/>
+            <field name="subject">Reminder: a CV is waiting for your decision ({{ object.job_id.name }})</field>
+            <field name="use_default_to" eval="False"/>
+            <field name="email_to">{{ object.job_id.his_requester_id.email }}</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+<div>
+    <p>Hello <t t-out="object.job_id.his_requester_id.name"/>,</p>
+    <p>The CV of <b t-out="object.partner_name"/> for <b t-out="object.job_id.name"/> is waiting for you since <t t-out="object.his_review_since" t-options="{'widget': 'date'}"/>: keep it or reject it with a reason.</p>
+</div>
+            </field>
+        </record>
+
+        <record id="mail_template_interview_confirmed" model="mail.template">
+            <field name="name">HR Files: interview confirmed</field>
+            <field name="model_id" ref="model_his_hr_interview_slot"/>
+            <field name="subject">Interview confirmed: {{ object.job_id.name }}</field>
+            <field name="use_default_to" eval="False"/>
+            <field name="email_to">{{ object.applicant_id.email_from }}</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+<div>
+    <p>Hello <t t-out="object.applicant_id.partner_name"/>,</p>
+    <p>Your interview for <b t-out="object.job_id.name"/> is confirmed on
+        <b t-out="format_datetime(object.start, tz=object._his_tz(), dt_format='EEEE d MMMM y, HH:mm')"/>.</p>
+    <p>If you cannot come, please tell us by replying to this email.</p>
+</div>
+            </field>
+        </record>
+
+        <record id="mail_template_interview_reminder" model="mail.template">
+            <field name="name">HR Files: interview tomorrow</field>
+            <field name="model_id" ref="model_his_hr_interview_slot"/>
+            <field name="subject">Reminder: interview for {{ object.job_id.name }} tomorrow</field>
+            <field name="use_default_to" eval="False"/>
+            <field name="email_to">{{ object.reminder_emails }}</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+<div>
+    <p>Reminder: interview of <b t-out="object.applicant_id.partner_name"/> for <b t-out="object.job_id.name"/> on
+        <b t-out="format_datetime(object.start, tz=object._his_tz(), dt_format='EEEE d MMMM y, HH:mm')"/>.</p>
+</div>
+            </field>
+        </record>
+
+        <record id="mail_template_evaluation_reminder" model="mail.template">
+            <field name="name">HR Files: interview evaluation reminder</field>
+            <field name="model_id" ref="hr_recruitment.model_hr_applicant"/>
+            <field name="subject">Reminder: your interview evaluation of {{ object.partner_name }}</field>
+            <field name="use_default_to" eval="False"/>
+            <field name="email_to">{{ object.his_late_evaluator_emails }}</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+<div>
+    <p>Hello,</p>
+    <p>The interview of <b t-out="object.partner_name"/> for <b t-out="object.job_id.name"/> is over: please fill in your evaluation grid and give your opinion in Odoo.</p>
+</div>
+            </field>
+        </record>
+
+        <record id="mail_template_offer" model="mail.template">
+            <field name="name">HR Files: offer of employment</field>
+            <field name="model_id" ref="hr_recruitment.model_hr_applicant"/>
+            <field name="subject">Our offer for {{ object.job_id.name }}</field>
+            <field name="use_default_to" eval="False"/>
+            <field name="email_to">{{ object.email_from }}</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+<div>
+    <p>Hello <t t-out="object.partner_name"/>,</p>
+    <p>We are pleased to offer you the position of <b t-out="object.job_id.name"/>. The offer letter is attached.</p>
+    <p><a t-att-href="object.his_candidate_url" style="background:#003874;color:#ffffff;padding:10px 16px;text-decoration:none;border-radius:4px;">Answer the offer</a></p>
+    <p>This personal link is valid until <t t-out="object.his_token_expires_on" t-options="{'widget': 'date'}"/>. Do not forward it.</p>
+</div>
+            </field>
+        </record>
+
+        <record id="mail_template_offer_reminder" model="mail.template">
+            <field name="name">HR Files: offer reminder</field>
+            <field name="model_id" ref="hr_recruitment.model_hr_applicant"/>
+            <field name="subject">Reminder: our offer for {{ object.job_id.name }}</field>
+            <field name="use_default_to" eval="False"/>
+            <field name="email_to">{{ object.email_from }}</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+<div>
+    <p>Hello <t t-out="object.partner_name"/>,</p>
+    <p>Our offer for <b t-out="object.job_id.name"/> is waiting for your answer.</p>
+    <p><a t-att-href="object.his_candidate_url" style="background:#003874;color:#ffffff;padding:10px 16px;text-decoration:none;border-radius:4px;">Answer the offer</a></p>
+</div>
+            </field>
+        </record>
+    </data>
+</odoo>

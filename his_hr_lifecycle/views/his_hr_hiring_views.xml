@@ -72,6 +72,9 @@
                     <button name="action_hand_over" type="object" string="Hand Over Assets" class="btn-primary"
                         invisible="state != 'signed' or not employee_id or setup_error"
                         groups="his_hr_dossier.group_hr_admin,his_hr_dossier.group_hr_it"/>
+                    <button name="action_mark_done" type="object" string="Mark Done"
+                        invisible="state != 'signed' or not employee_id or setup_error or asset_line_ids"
+                        groups="his_hr_dossier.group_hr_admin"/>
                     <button name="action_retry_setup" type="object" string="Retry Setup" class="btn-primary"
                         invisible="state != 'signed' or not setup_error" groups="his_hr_dossier.group_hr_admin"/>
                     <button name="action_cancel" type="object" string="Cancel Hiring"

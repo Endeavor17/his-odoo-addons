@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="his_hr_headcount_plan_view_list" model="ir.ui.view">
+        <field name="name">his.hr.headcount.plan.list</field>
+        <field name="model">his.hr.headcount.plan</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="year" options="{'format': false}"/>
+                <field name="job_id"/>
+                <field name="planned" sum="Total"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_his_headcount_plan" model="ir.actions.act_window">
+        <field name="name">Headcount Plan</field>
+        <field name="res_model">his.hr.headcount.plan</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <record id="his_hr_salary_grid_view_list" model="ir.ui.view">
+        <field name="name">his.hr.salary.grid.list</field>
+        <field name="model">his.hr.salary.grid</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="job_id"/>
+                <field name="wage_min"/>
+                <field name="wage_max"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="company_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_his_salary_grid" model="ir.actions.act_window">
+        <field name="name">Salary Grid</field>
+        <field name="res_model">his.hr.salary.grid</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <record id="his_hr_job_description_view_list" model="ir.ui.view">
+        <field name="name">his.hr.job.description.list</field>
+        <field name="model">his.hr.job.description</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="version"/>
+                <field name="create_date"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+    <record id="his_hr_job_description_view_form" model="ir.ui.view">
+        <field name="name">his.hr.job.description.form</field>
+        <field name="model">his.hr.job.description</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group><field name="version"/><field name="active"/></group>
+                    <field name="body"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_his_job_description" model="ir.actions.act_window">
+        <field name="name">Job Description Templates</field>
+        <field name="res_model">his.hr.job.description</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'active_test': False}</field>
+    </record>
+</odoo>

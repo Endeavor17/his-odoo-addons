@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Libelles provisoires : la RH et le juridique fournissent le texte.
+         Rendu en sudo par action_his_send_offer seulement ; pas de liaison au
+         menu Imprimer (le salaire y figure). -->
+    <template id="report_offer_letter_document">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="a"><t t-call="web.external_layout">
+            <div class="page">
+                <h2>Offer of employment</h2>
+                <p>Dear <strong t-out="a.partner_name"/>,</p>
+                <p><strong t-out="a.company_id.name or a.env.company.name"/> is pleased to offer you the following position.</p>
+                <table class="table table-sm">
+                    <tr><td>Position</td><td t-out="a.job_id.name"/></tr>
+                    <tr t-if="a.job_id.department_id"><td>Department</td><td t-out="a.job_id.department_id.name"/></tr>
+                    <tr><td>Contract type</td><td t-out="a.his_contract_type_id.name"/></tr>
+                    <tr><td>Start date</td><td t-out="a.his_start_date" t-options="{'widget': 'date'}"/></tr>
+                    <tr t-if="a.his_contract_end_date"><td>End date</td><td t-out="a.his_contract_end_date" t-options="{'widget': 'date'}"/></tr>
+                    <tr t-if="a.his_trial_end_date"><td>End of probation</td><td t-out="a.his_trial_end_date" t-options="{'widget': 'date'}"/></tr>
+                    <tr t-if="a.his_calendar_id"><td>Working hours</td><td t-out="a.his_calendar_id.name"/></tr>
+                    <tr><td>Monthly gross salary</td><td t-out="a.his_salary" t-options="{'widget': 'monetary', 'display_currency': a.his_currency_id}"/></tr>
+                </table>
+                <p>Please answer through the personal link sent with this letter. The employment contract follows your acceptance.</p>
+            </div>
+        </t></t></t>
+    </template>
+
+    <record id="report_offer_letter" model="ir.actions.report">
+        <field name="name">Offer Letter</field>
+        <field name="model">hr.applicant</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">his_hr_recruitment.report_offer_letter_document</field>
+        <field name="print_report_name">'Offer - %s' % object.partner_name</field>
+        <field name="group_ids" eval="[(4, ref('his_hr_dossier.group_hr_talent'))]"/>
+    </record>
+</odoo>
