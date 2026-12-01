@@ -22,3 +22,9 @@ class HrLeaveType(models.Model):
         string="Stops Annual Leave Accrual",
         help="Days of this type do not earn annual leave (unpaid leave). To validate.",
     )
+    his_conformity_plan_id = fields.Many2one(
+        "mail.activity.plan", string="Conformity Checklist", help="Launched for HR Administration at declaration."
+    )
+    his_procedure_plan_id = fields.Many2one(
+        "mail.activity.plan", string="Procedures", help="Social procedures for this absence type (Adm. 25)."
+    )

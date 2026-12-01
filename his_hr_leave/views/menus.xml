@@ -4,4 +4,6 @@
         groups="his_hr_dossier.group_hr_admin"/>
     <menuitem id="menu_his_hr_leave_register" name="Legal Leave Register" parent="menu_his_hr_leave"
         action="action_his_hr_leave_register" sequence="10"/>
+    <menuitem id="menu_his_hr_medical_visit" name="Medical Visits" parent="menu_his_hr_leave"
+        action="action_his_hr_medical_visit" sequence="20"/>
 </odoo>

@@ -19,6 +19,25 @@ class HrEmployee(models.Model):
         help="Earned in the current reference year, usable from the next 1 July.",
     )
 
+    his_fitness = fields.Selection(
+        [("fit", "Fit"), ("fit_restricted", "Fit With Restrictions"), ("unfit", "Unfit")],
+        string="Fitness for Work",
+        compute="_compute_his_fitness",
+        groups="his_hr_dossier.group_hr_team_manager,hr.group_hr_user",
+    )
+    his_fitness_date = fields.Date(
+        string="Fitness Checked On",
+        compute="_compute_his_fitness",
+        groups="his_hr_dossier.group_hr_team_manager,hr.group_hr_user",
+    )
+
+    def _compute_his_fitness(self):
+        Visit = self.env["his.hr.medical.visit"].sudo()
+        for emp in self:
+            visit = Visit.search([("employee_id", "=", emp.id), ("result", "!=", False)], limit=1)
+            emp.his_fitness = visit.result
+            emp.his_fitness_date = visit.date
+
     # --- Droit annuel (Loi 90-11 art. 41) : 2,5 jours par mois, 30 au plus --
 
     @api.model

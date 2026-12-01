@@ -1,10 +1,12 @@
 import base64
 import logging
+import math
 from datetime import datetime, time, timedelta
 
 import pytz
 
 from odoo import _, api, fields, models
+from odoo.exceptions import AccessError
 
 _logger = logging.getLogger(__name__)
 
@@ -17,6 +19,10 @@ class HrLeave(models.Model):
     )
     his_reminded = fields.Boolean(readonly=True, copy=False)
     his_escalated = fields.Boolean(readonly=True, copy=False)
+    his_late = fields.Boolean(
+        string="Declared Late", readonly=True, copy=False, help="Declared after the transmission delay (Adm. 23)."
+    )
+    his_certificate = fields.Boolean(related="holiday_status_id.his_certificate")
 
     @api.model
     def _his_param(self, key, default):
@@ -71,6 +77,134 @@ class HrLeave(models.Model):
                 found.add(day)
             day += timedelta(days=1)
         return found
+
+    # --- Declaration d'un arret (W2-03) ----------------------------------------
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        leaves = super().create(vals_list)
+        leaves.filtered(lambda lv: lv.holiday_status_id.his_certificate and lv.employee_id)._his_on_declared()
+        return leaves
+
+    def write(self, vals):
+        res = super().write(vals)
+        if vals.get("state") in ("refuse", "cancel"):
+            self._his_cancel_deadlines()
+        return res
+
+    def _his_on_declared(self):
+        hours = self._his_param("sick_transmission_hours", 48)
+        accident_hours = self._his_param("work_accident_hours", 48)
+        now = fields.Datetime.now()
+        for leave in self.sudo():
+            company = leave.employee_id.company_id or self.env.company
+            admin = company._his_hr_user("admin")
+            if leave.date_from and now - leave.date_from > timedelta(hours=hours):
+                leave.his_late = True
+            leave_type = leave.holiday_status_id
+            for plan in leave_type.his_conformity_plan_id | leave_type.his_procedure_plan_id:
+                for step in plan.template_ids:
+                    leave.activity_schedule(
+                        activity_type_id=step.activity_type_id.id or self.env.ref("mail.mail_activity_data_todo").id,
+                        summary=step.summary,
+                        note=step.note,
+                        user_id=admin.id,
+                    )
+            manager = leave.employee_id.parent_id.user_id
+            if manager:
+                # Type et dates seulement : jamais la piece ni le diagnostic.
+                leave.message_notify(
+                    partner_ids=manager.partner_id.ids,
+                    subject=_("Absence of %s", leave.employee_id.name),
+                    body=_(
+                        "%(name)s is absent (%(type)s) from %(start)s to %(end)s.",
+                        name=leave.employee_id.name,
+                        type=leave_type.name,
+                        start=leave.request_date_from,
+                        end=leave.request_date_to,
+                    ),
+                )
+            if leave_type == self.env.ref("his_hr_leave.leave_type_work_accident"):
+                days = math.ceil(accident_hours / 24)
+                self.env["his.hr.deadline"]._his_sync(
+                    leave,
+                    "work_accident",
+                    fields.Date.context_today(self) + timedelta(days=days),
+                    leave.employee_id,
+                    owner=admin,
+                    alert_days=days,
+                    reminder_days=1,
+                    escalation_days=0,
+                )
+        self._his_move_certificates()
+
+    def _his_move_certificates(self):
+        """Les pieces d'un arret quittent le conge pour le dossier du salarie :
+        la responsable lit le conge, jamais le certificat (Sensible, medical)."""
+        cert_type = self.env.ref("his_hr_leave.doc_type_absence_certificate")
+        Attachment = self.env["ir.attachment"].sudo()
+        Doc = self.env["his.hr.document"].sudo()
+        for leave in self.sudo().filtered(lambda lv: lv.holiday_status_id.his_certificate and lv.employee_id):
+            attachments = Attachment.search([("res_model", "=", "hr.leave"), ("res_id", "=", leave.id)])
+            if not attachments:
+                continue
+            doc = Doc.search([("leave_id", "=", leave.id), ("type_id", "=", cert_type.id)], limit=1) or Doc.create(
+                {"employee_id": leave.employee_id.id, "type_id": cert_type.id, "leave_id": leave.id}
+            )
+            if not doc.file:
+                first = attachments[0]
+                doc.write({"file": first.datas, "file_name": first.name, "state": "uploaded"})
+            attachments.write({"res_model": "his.hr.document", "res_id": doc.id})
+
+    def action_his_open_certificate(self):
+        self.ensure_one()
+        doc = self.env["his.hr.document"].search([("leave_id", "=", self.id)], limit=1)
+        return {
+            "type": "ir.actions.act_window",
+            "res_model": "his.hr.document",
+            "res_id": doc.id,
+            "view_mode": "form",
+        }
+
+    def action_his_work_accident_filed(self):
+        if not self.env.user.has_group("his_hr_dossier.group_hr_admin"):
+            raise AccessError(_("Only HR Administration files the work accident declaration."))
+        deadlines = self.env["his.hr.deadline"].sudo().search(
+            [("res_model", "=", "hr.leave"), ("res_id", "in", self.ids), ("kind", "=", "work_accident")]
+        )
+        deadlines.filtered(lambda d: d.state not in ("done", "cancelled")).action_done()
+        for leave in self.sudo():
+            leave.message_post(body=_("Work accident declaration filed with the CNAS."))
+
+    def _his_cancel_deadlines(self):
+        for leave in self.sudo():
+            for kind in ("work_accident", "return_visit"):
+                self.env["his.hr.deadline"]._his_sync(leave, kind, False, leave.employee_id)
+
+    def _his_plan_return(self):
+        """Arret assez long : visite de reprise a l'echeancier et retour prepare
+        par la responsable, J-5 (W2-03 Δ7, Δ9)."""
+        lead = self._his_param("return_visit_days", 5)
+        for leave in self.sudo():
+            leave_type = leave.holiday_status_id
+            if not leave_type.his_return_visit or leave.number_of_days < leave_type.his_return_min_days:
+                continue
+            company = leave.employee_id.company_id or self.env.company
+            self.env["his.hr.deadline"]._his_sync(
+                leave,
+                "return_visit",
+                leave.request_date_to,
+                leave.employee_id,
+                owner=company._his_hr_user("admin"),
+                alert_days=lead,
+            )
+            manager = leave.employee_id.parent_id.user_id or company._his_hr_user("head")
+            leave.activity_schedule(
+                "mail.mail_activity_data_todo",
+                date_deadline=leave.request_date_to - timedelta(days=lead),
+                summary=manager._his_lang_env()._("Prepare the return of %s", leave.employee_id.name),
+                user_id=manager.id,
+            )
 
     # --- Approbation ----------------------------------------------------------
 
@@ -141,7 +275,13 @@ class HrLeave(models.Model):
 
     def _action_validate(self, check_state=True):
         res = super()._action_validate(check_state=check_state)
-        self.filtered("employee_id")._his_generate_certificate()
+        # Le titre de conge est pour les conges, pas pour un arret ni une visite.
+        self.filtered(
+            lambda lv: lv.employee_id
+            and not lv.holiday_status_id.his_certificate
+            and lv.holiday_status_id.request_unit != "hour"
+        )._his_generate_certificate()
+        self.filtered("employee_id")._his_plan_return()
         return res
 
     def _his_generate_certificate(self):

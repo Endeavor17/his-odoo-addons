@@ -69,4 +69,43 @@
             </t>
         </t>
     </template>
+
+    <record id="action_report_work_accident" model="ir.actions.report">
+        <field name="name">Work Accident Declaration (pre-filled)</field>
+        <field name="model">hr.leave</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">his_hr_leave.report_work_accident</field>
+        <field name="group_ids" eval="[(4, ref('his_hr_dossier.group_hr_admin'))]"/>
+    </record>
+
+    <!-- Libelles provisoires : le formulaire CNAS sera repris quand la RH le fournira. -->
+    <template id="report_work_accident">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="leave">
+                <t t-set="emp" t-value="leave.employee_id.sudo()"/>
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>Work Accident Declaration</h2>
+                        <h4>Employer</h4>
+                        <p><t t-out="emp.company_id.name"/><br/><t t-out="emp.company_id.street or ''"/> <t t-out="emp.company_id.city or ''"/></p>
+                        <h4>Employee</h4>
+                        <table class="table table-sm">
+                            <tr><td>Name</td><td t-out="emp.name"/></tr>
+                            <tr><td>Registration number</td><td t-out="emp.matricule_institutionnel or ''"/></tr>
+                            <tr><td>Social security number</td><td t-out="emp.ssnid or ''"/></tr>
+                            <tr><td>Date of birth</td><td t-out="emp.birthday or ''"/></tr>
+                            <tr><td>Job</td><td t-out="emp.job_id.name or ''"/></tr>
+                            <tr><td>Hired on</td><td t-out="emp.contract_date_start or ''"/></tr>
+                        </table>
+                        <h4>Accident</h4>
+                        <table class="table table-sm">
+                            <tr><td>Stop from</td><td t-out="leave.request_date_from"/></tr>
+                            <tr><td>To</td><td t-out="leave.request_date_to"/></tr>
+                            <tr><td>Circumstances</td><td t-out="leave.private_name or ''"/></tr>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
 </odoo>
