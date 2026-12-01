@@ -1,5 +1,5 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
-from datetime import date
+from datetime import date, timedelta
 
 from odoo.tests import TransactionCase, new_test_user
 
@@ -115,7 +115,8 @@ class HisPurchaseCase(TransactionCase):
                 {
                     "requester_id": employee.id,
                     "justification": "The printer of room 12 is empty.",
-                    "date_required": date(2026, 11, 30),
+                    # Relatif : une date fixe est devenue « passee » le 2026-12-01 (145 erreurs CI).
+                    "date_required": date.today() + timedelta(days=30),
                     "line_ids": [(0, 0, line) for line in lines],
                     **vals,
                 }

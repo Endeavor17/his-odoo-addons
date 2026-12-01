@@ -1,7 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 """Demande d'achat : creation, soumission, approbation, droits (AT-01 a AT-03)."""
 
-from datetime import date
+from datetime import date, timedelta
 
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import Form, tagged
@@ -185,7 +185,7 @@ class TestRequest(HisPurchaseCase):
         # champs calcules ; la garde refusait toute demande neuve du demandeur.
         with Form(self.env["his.purchase.request"].with_user(self.requester)) as form:
             form.justification = "The printer of room 12 is empty."
-            form.date_required = date(2026, 11, 30)
+            form.date_required = date.today() + timedelta(days=30)
             with form.line_ids.new() as line:
                 line.product_id = self.toner
                 line.product_qty = 2
