@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Valeurs par defaut a valider (spec vague 2, 6.3). noupdate : la RH les ajuste. -->
+    <data noupdate="1">
+        <record id="leave_type_annual" model="hr.leave.type">
+            <field name="name">Annual Leave</field>
+            <field name="sequence">1</field>
+            <field name="company_id" eval="False"/>
+            <field name="requires_allocation" eval="True"/>
+            <field name="leave_validation_type">manager</field>
+            <field name="request_unit">half_day</field>
+            <field name="his_calendar_days" eval="True"/>
+        </record>
+        <record id="leave_type_unpaid" model="hr.leave.type">
+            <field name="name">Unpaid Leave</field>
+            <field name="sequence">5</field>
+            <field name="company_id" eval="False"/>
+            <field name="requires_allocation" eval="False"/>
+            <field name="leave_validation_type">both</field>
+            <field name="request_unit">half_day</field>
+            <field name="his_calendar_days" eval="True"/>
+        </record>
+        <record id="leave_type_exceptional" model="hr.leave.type">
+            <field name="name">Exceptional Paid Leave (marriage, birth, death...)</field>
+            <field name="sequence">6</field>
+            <field name="company_id" eval="False"/>
+            <field name="requires_allocation" eval="False"/>
+            <field name="leave_validation_type">both</field>
+            <field name="request_unit">day</field>
+            <field name="support_document" eval="True"/>
+            <field name="his_calendar_days" eval="True"/>
+        </record>
+        <record id="leave_type_maternity" model="hr.leave.type">
+            <field name="name">Maternity Leave</field>
+            <field name="sequence">10</field>
+            <field name="company_id" eval="False"/>
+            <field name="requires_allocation" eval="False"/>
+            <field name="leave_validation_type">hr</field>
+            <field name="request_unit">day</field>
+            <field name="support_document" eval="True"/>
+            <field name="his_calendar_days" eval="True"/>
+            <field name="his_certificate" eval="True"/>
+        </record>
+        <record id="leave_type_sick" model="hr.leave.type">
+            <field name="name">Sick Leave</field>
+            <field name="sequence">11</field>
+            <field name="company_id" eval="False"/>
+            <field name="requires_allocation" eval="False"/>
+            <field name="leave_validation_type">hr</field>
+            <field name="request_unit">day</field>
+            <field name="support_document" eval="True"/>
+            <field name="his_calendar_days" eval="True"/>
+            <field name="his_certificate" eval="True"/>
+            <field name="his_return_visit" eval="True"/>
+            <field name="his_return_min_days">21</field>
+        </record>
+        <record id="leave_type_work_accident" model="hr.leave.type">
+            <field name="name">Work Accident</field>
+            <field name="sequence">12</field>
+            <field name="company_id" eval="False"/>
+            <field name="requires_allocation" eval="False"/>
+            <field name="leave_validation_type">hr</field>
+            <field name="request_unit">day</field>
+            <field name="support_document" eval="True"/>
+            <field name="his_calendar_days" eval="True"/>
+            <field name="his_certificate" eval="True"/>
+            <field name="his_return_visit" eval="True"/>
+            <field name="his_return_min_days">21</field>
+        </record>
+        <record id="leave_type_medical_visit" model="hr.leave.type">
+            <field name="name">Medical Visit (CNAS, occupational health)</field>
+            <field name="sequence">20</field>
+            <field name="company_id" eval="False"/>
+            <field name="requires_allocation" eval="False"/>
+            <field name="leave_validation_type">no_validation</field>
+            <field name="request_unit">hour</field>
+        </record>
+
+        <record id="doc_type_leave_certificate" model="his.hr.document.type">
+            <field name="name">Leave Certificate</field>
+            <field name="stage">contract</field>
+            <field name="confidentiality">hr</field>
+            <field name="multiple" eval="True"/>
+            <field name="employee_visible" eval="True"/>
+            <field name="sequence">50</field>
+        </record>
+    </data>
+</odoo>

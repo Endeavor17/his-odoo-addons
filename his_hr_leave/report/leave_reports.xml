@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_leave_certificate" model="ir.actions.report">
+        <field name="name">Leave Certificate</field>
+        <field name="model">hr.leave</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">his_hr_leave.report_leave_certificate</field>
+        <field name="binding_model_id" ref="hr_holidays.model_hr_leave"/>
+        <field name="group_ids" eval="[(4, ref('hr.group_hr_user'))]"/>
+    </record>
+
+    <template id="report_leave_certificate">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="leave">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>Leave Certificate</h2>
+                        <table class="table table-sm">
+                            <tr><td>Employee</td><td><strong t-out="leave.employee_id.name"/></td></tr>
+                            <tr><td>Registration number</td><td t-out="leave.employee_id.matricule_institutionnel or ''"/></tr>
+                            <tr><td>Job</td><td t-out="leave.employee_id.job_id.name or ''"/></tr>
+                            <tr><td>Type</td><td t-out="leave.holiday_status_id.name"/></tr>
+                            <tr><td>From</td><td t-out="leave.request_date_from"/></tr>
+                            <tr><td>To</td><td t-out="leave.request_date_to"/></tr>
+                            <tr><td>Days</td><td t-out="leave.number_of_days"/></tr>
+                        </table>
+                        <p>Granted on <t t-out="context_timestamp(datetime.datetime.now()).date()"/>.</p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_report_leave_register" model="ir.actions.report">
+        <field name="name">Legal Leave Register</field>
+        <field name="model">his.hr.leave.register</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">his_hr_leave.report_leave_register</field>
+    </record>
+
+    <template id="report_leave_register">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="register">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>Legal Leave Register</h2>
+                        <p><t t-out="register.date_from"/> - <t t-out="register.date_to"/></p>
+                        <table class="table table-sm table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Registration number</th><th>Employee</th><th>Type</th>
+                                    <th>From</th><th>To</th><th>Days</th><th>Signature</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="leaves" t-as="leave">
+                                    <td t-out="leave.employee_id.matricule_institutionnel or ''"/>
+                                    <td t-out="leave.employee_id.name"/>
+                                    <td t-out="leave.holiday_status_id.name"/>
+                                    <td t-out="leave.request_date_from"/>
+                                    <td t-out="leave.request_date_to"/>
+                                    <td t-out="leave.number_of_days"/>
+                                    <td style="width: 25%"/>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

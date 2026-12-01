@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_his_hr_leave" name="Leave" parent="his_hr_dossier.menu_hr_files_root" sequence="40"
+        groups="his_hr_dossier.group_hr_admin"/>
+    <menuitem id="menu_his_hr_leave_register" name="Legal Leave Register" parent="menu_his_hr_leave"
+        action="action_his_hr_leave_register" sequence="10"/>
+</odoo>
