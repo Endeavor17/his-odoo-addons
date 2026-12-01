@@ -26,11 +26,14 @@ class HisHrDocument(models.Model):
     checked_on = fields.Date(readonly=True)
     confidentiality = fields.Selection(related="type_id.confidentiality", store=True)
     medical = fields.Boolean(related="type_id.medical", store=True)
+    # precompute : la valeur doit etre la a l'INSERT, l'index partiel la lit.
+    multiple = fields.Boolean(related="type_id.multiple", store=True, precompute=True)
     retention_until = fields.Date(compute="_compute_retention_until", store=True)
     retention_flagged = fields.Boolean(readonly=True, copy=False)
 
-    _employee_type_uniq = models.Constraint(
-        "unique(employee_id, type_id)", "This employee already has a document of this type."
+    # Unique par type, sauf les pieces repetees (vague 2) : index partiel.
+    _employee_type_uniq = models.UniqueIndex(
+        "(employee_id, type_id) WHERE multiple IS NOT TRUE", "This employee already has a document of this type."
     )
 
     @api.depends("checked_on", "create_date", "type_id.retention_months")

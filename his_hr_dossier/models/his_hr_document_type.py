@@ -26,6 +26,10 @@ class HisHrDocumentType(models.Model):
     contract_type_ids = fields.Many2many(
         "hr.contract.type", string="Contract Types", help="Required for these contract types. Empty: for all."
     )
+    multiple = fields.Boolean(
+        string="Several per Employee",
+        help="Repeated documents (payslips, leave certificates, sick notes): no limit of one per employee.",
+    )
     active = fields.Boolean(default=True)
 
     @api.model

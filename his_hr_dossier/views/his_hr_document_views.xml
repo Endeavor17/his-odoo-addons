@@ -82,6 +82,7 @@
                 <field name="confidentiality"/>
                 <field name="medical"/>
                 <field name="retention_months"/>
+                <field name="multiple"/>
                 <field name="contract_type_ids" widget="many2many_tags"/>
             </list>
         </field>

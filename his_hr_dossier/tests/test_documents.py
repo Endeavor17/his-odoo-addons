@@ -1,6 +1,8 @@
+from psycopg2.errors import UniqueViolation
 from dateutil.relativedelta import relativedelta
 from odoo import fields
 from odoo.exceptions import AccessError, UserError
+from odoo.tools import mute_logger
 
 from .common import HisHrCase
 
@@ -101,3 +103,18 @@ class TestDocuments(HisHrCase):
             doc.with_user(self.talent_user).action_accept()
         doc.with_user(self.admin_user).action_accept()
         self.assertEqual(doc.state, "accepted")
+
+    # --- Plusieurs pieces d'un meme type (vague 2 : titres, justificatifs, bulletins)
+
+    def test_multiple_type_allows_several_documents(self):
+        payslip = self.env["his.hr.document.type"].create(
+            {"name": "Payslip", "stage": "contract", "confidentiality": "hr_restricted", "multiple": True}
+        )
+        Doc = self.env["his.hr.document"]
+        first = Doc.create({"employee_id": self.employee.id, "type_id": payslip.id})
+        second = Doc.create({"employee_id": self.employee.id, "type_id": payslip.id})
+        self.assertEqual(len(first | second), 2)
+
+    def test_single_type_still_unique(self):
+        with mute_logger("odoo.sql_db"), self.assertRaises(UniqueViolation), self.cr.savepoint():
+            self.env["his.hr.document"].create({"employee_id": self.employee.id, "type_id": self.t_all.id})
