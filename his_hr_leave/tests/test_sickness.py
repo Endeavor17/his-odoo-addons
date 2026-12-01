@@ -84,7 +84,7 @@ class TestSickness(HisLeaveCase):
 
     def test_not_conform_refuse_with_reason_notifies_employee(self):
         leave = self._declare(self.sick, self.today + timedelta(days=11), self.today + timedelta(days=12))
-        action = leave.with_user(self.admin_user).action_refuse()
+        action = leave.with_user(self.admin_user).action_his_refuse()
         wizard = (
             self.env["his.hr.leave.refuse.wizard"]
             .with_user(self.admin_user)

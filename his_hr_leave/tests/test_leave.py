@@ -82,7 +82,7 @@ class TestLeave(HisLeaveCase):
 
     def test_refuse_requires_reason(self):
         leave = self._leave(self.annual, date(2027, 4, 18), date(2027, 4, 19))
-        action = leave.with_user(self.manager_user).action_refuse()
+        action = leave.with_user(self.manager_user).action_his_refuse()
         self.assertEqual(action["res_model"], "his.hr.leave.refuse.wizard")
         self.assertEqual(leave.state, "confirm")
         wizard = (

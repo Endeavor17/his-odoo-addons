@@ -14,6 +14,7 @@
         "views/hr_employee_views.xml",
         "data/his_hr_leave_params.xml",
         "data/hr_leave_type_data.xml",
+        "data/hr_leave_type_archive.xml",
         "data/his_hr_leave_cron.xml",
         "data/mail_templates.xml",
         "data/mail_activity_plan_data.xml",

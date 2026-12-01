@@ -1,6 +1,7 @@
 import secrets
 
-from odoo import fields, models
+from odoo import _, fields, models
+from odoo.exceptions import UserError
 
 
 class HisHrFirstLogin(models.TransientModel):
@@ -14,7 +15,27 @@ class HisHrFirstLogin(models.TransientModel):
 
     employee_ids = fields.Many2many("hr.employee", string="Employees", required=True)
 
+    def _his_not_eligible(self):
+        """Comptes qu'une fiche papier ne doit jamais reprendre : deja utilises,
+        ou porteurs d'un droit au-dela du libre-service (prise de controle)."""
+        base = self.env.ref("base.group_user") | self.env.ref("his_hr_leave.group_hr_employee")
+        allowed = base | base.all_implied_ids
+        names = []
+        for emp in self.employee_ids.sudo():
+            user = emp.user_id
+            if user and (user.login_date or user.all_group_ids - allowed):
+                names.append(emp.name)
+        return names
+
     def action_print(self):
+        refused = self._his_not_eligible()
+        if refused:
+            raise UserError(
+                _(
+                    "No paper sheet for accounts already used or carrying roles (they reset their own password): %s",
+                    ", ".join(refused),
+                )
+            )
         lines = []
         for emp in self.employee_ids.sudo():
             user, _reason = emp._his_ensure_user()

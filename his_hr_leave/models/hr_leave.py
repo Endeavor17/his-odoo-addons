@@ -4,7 +4,7 @@ import math
 from datetime import datetime, time, timedelta
 
 import pytz
-from odoo import _, api, fields, models
+from odoo import Command, _, api, fields, models
 from odoo.exceptions import AccessError
 
 _logger = logging.getLogger(__name__)
@@ -86,9 +86,28 @@ class HrLeave(models.Model):
         return leaves
 
     def write(self, vals):
+        was_certificate = {lv.id: lv.holiday_status_id.his_certificate for lv in self}
         res = super().write(vals)
         if vals.get("state") in ("refuse", "cancel"):
             self._his_cancel_deadlines()
+        if "holiday_status_id" in vals:
+            # Un conge bascule en arret apres coup : parcours d'un arret, piece comprise.
+            became = self.filtered(
+                lambda lv: lv.holiday_status_id.his_certificate and lv.employee_id and not was_certificate[lv.id]
+            )
+            became._his_on_declared()
+            (self - became)._his_move_certificates()
+        return res
+
+    def _message_post_after_hook(self, message, msg_vals):
+        res = super()._message_post_after_hook(message, msg_vals)
+        # Chatter ou courriel : la piece part au dossier et quitte le message,
+        # sinon la responsable la lirait (et la recevrait) avec le fil.
+        if self.holiday_status_id.his_certificate and message.attachment_ids:
+            self._his_move_certificates()
+            message.sudo().attachment_ids = [Command.clear()]
+            if self.sudo().message_main_attachment_id:
+                self.sudo().message_main_attachment_id = False
         return res
 
     def _his_on_declared(self):
@@ -217,18 +236,20 @@ class HrLeave(models.Model):
             responsible = (self.employee_id.company_id or self.env.company)._his_hr_user("admin")
         return responsible
 
+    def action_his_refuse(self):
+        """Les boutons Refuser des vues ouvrent l'assistant : tout refus a un
+        motif (W2-01). action_refuse reste native pour les appels internes."""
+        return {
+            "type": "ir.actions.act_window",
+            "name": _("Refuse Time Off"),
+            "res_model": "his.hr.leave.refuse.wizard",
+            "view_mode": "form",
+            "target": "new",
+            "context": {"default_leave_ids": [(6, 0, self.ids)]},
+        }
+
     def action_refuse(self):
-        # Tout refus a un motif (W2-01) : sans motif, on ouvre l'assistant.
         reason = self.env.context.get("his_refuse_reason")
-        if not reason and not self.env.su:
-            return {
-                "type": "ir.actions.act_window",
-                "name": _("Refuse Time Off"),
-                "res_model": "his.hr.leave.refuse.wizard",
-                "view_mode": "form",
-                "target": "new",
-                "context": {"default_leave_ids": [(6, 0, self.ids)]},
-            }
         res = super().action_refuse()
         if reason:
             for leave in self.sudo():

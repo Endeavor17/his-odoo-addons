@@ -22,4 +22,69 @@
             </xpath>
         </field>
     </record>
+
+    <record id="hr_employee_public_view_form_his_leave" model="ir.ui.view">
+        <field name="name">hr.employee.public.form.his.leave</field>
+        <field name="model">hr.employee.public</field>
+        <field name="inherit_id" ref="hr.hr_employee_public_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='location']" position="before">
+                <group string="Health" invisible="not his_fitness">
+                    <field name="his_fitness"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="res_users_view_form_preferences_his_leave" model="ir.ui.view">
+        <field name="name">res.users.preferences.his.leave</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form_simple_modif"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <group string="Leave">
+                    <field name="his_annual_accruing" readonly="1"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Les boutons Refuser ouvrent l'assistant du motif ; action_refuse reste
+         native pour les appels internes (generation, contrats, jours feries). -->
+    <record id="hr_leave_view_form_his_refuse" model="ir.ui.view">
+        <field name="name">hr.leave.form.his.refuse</field>
+        <field name="model">hr.leave</field>
+        <field name="inherit_id" ref="hr_holidays.hr_leave_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="(//button[@name='action_refuse'])[1]" position="attributes">
+                <attribute name="name">action_his_refuse</attribute>
+            </xpath>
+        </field>
+    </record>
+    <record id="hr_leave_view_tree_his_refuse" model="ir.ui.view">
+        <field name="name">hr.leave.list.his.refuse</field>
+        <field name="model">hr.leave</field>
+        <field name="inherit_id" ref="hr_holidays.hr_leave_view_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="(//button[@name='action_refuse'])[1]" position="attributes">
+                <attribute name="name">action_his_refuse</attribute>
+            </xpath>
+            <xpath expr="(//button[@name='action_refuse'])[1]" position="attributes">
+                <attribute name="name">action_his_refuse</attribute>
+            </xpath>
+        </field>
+    </record>
+    <record id="hr_leave_view_kanban_his_refuse" model="ir.ui.view">
+        <field name="name">hr.leave.kanban.his.refuse</field>
+        <field name="model">hr.leave</field>
+        <field name="inherit_id" ref="hr_holidays.hr_leave_view_kanban"/>
+        <field name="arch" type="xml">
+            <xpath expr="(//button[@name='action_refuse'])[1]" position="attributes">
+                <attribute name="name">action_his_refuse</attribute>
+            </xpath>
+            <xpath expr="(//button[@name='action_refuse'])[1]" position="attributes">
+                <attribute name="name">action_his_refuse</attribute>
+            </xpath>
+        </field>
+    </record>
 </odoo>
