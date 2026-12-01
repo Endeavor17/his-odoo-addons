@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0-20260926\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 15:51+0000\n"
-"PO-Revision-Date: 2026-12-01 15:51+0000\n"
+"POT-Creation-Date: 2026-12-01 16:07+0000\n"
+"PO-Revision-Date: 2026-12-01 16:07+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -28,6 +28,12 @@ msgstr "%(created)s pointage(s) importé(s), %(duplicates)s déjà présent(s), 
 #: code:addons/his_hr_time/models/his_hr_time_alert.py:0
 msgid "%(name)s is over an attendance threshold in %(month)s"
 msgstr "%(name)s dépasse un seuil de pointage en %(month)s"
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_overtime_request.py:0
+msgid "A decided request cannot be changed: make a new one."
+msgstr "Une demande tranchée ne se modifie plus : faites-en une nouvelle."
 
 #. module: his_hr_time
 #. odoo-python
@@ -315,9 +321,11 @@ msgstr "Sens"
 #: model:ir.model.fields,field_description:his_hr_time.field_hr_attendance__display_name
 #: model:ir.model.fields,field_description:his_hr_time.field_hr_attendance_overtime_line__display_name
 #: model:ir.model.fields,field_description:his_hr_time.field_hr_employee__display_name
+#: model:ir.model.fields,field_description:his_hr_time.field_hr_leave__display_name
 #: model:ir.model.fields,field_description:his_hr_time.field_hr_version__display_name
 #: model:ir.model.fields,field_description:his_hr_time.field_res_config_settings__display_name
 #: model:ir.model.fields,field_description:his_hr_time.field_resource_calendar__display_name
+#: model:ir.model.fields,field_description:his_hr_time.field_resource_calendar_leaves__display_name
 msgid "Display Name"
 msgstr "Nom affiché"
 
@@ -483,9 +491,11 @@ msgstr "A un message"
 #: model:ir.model.fields,field_description:his_hr_time.field_hr_attendance__id
 #: model:ir.model.fields,field_description:his_hr_time.field_hr_attendance_overtime_line__id
 #: model:ir.model.fields,field_description:his_hr_time.field_hr_employee__id
+#: model:ir.model.fields,field_description:his_hr_time.field_hr_leave__id
 #: model:ir.model.fields,field_description:his_hr_time.field_hr_version__id
 #: model:ir.model.fields,field_description:his_hr_time.field_res_config_settings__id
 #: model:ir.model.fields,field_description:his_hr_time.field_resource_calendar__id
+#: model:ir.model.fields,field_description:his_hr_time.field_resource_calendar_leaves__id
 msgid "ID"
 msgstr "ID"
 
@@ -567,6 +577,12 @@ msgstr "Nom du justificatif"
 #: model:ir.ui.menu,name:his_hr_time.menu_his_hr_absence_reason
 msgid "Justification Reasons"
 msgstr "Motifs de justification"
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_time_anomaly.py:0
+msgid "Justification of %s to accept or refuse"
+msgstr "Justification de %s à accepter ou refuser"
 
 #. module: his_hr_time
 #: model:ir.model.fields.selection,name:his_hr_time.selection__his_hr_time_anomaly__state__justified
@@ -878,6 +894,12 @@ msgid ""
 msgstr "Les pointages avant cette heure comptent pour la journée de travail précédente. Mettez 12 pour un poste de nuit de 20 h à 6 h : tout le poste fait une seule journée."
 
 #. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_time_alert.py:0
+msgid "Punches imported."
+msgstr "Pointages importés."
+
+#. module: his_hr_time
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_anomaly_justify__reason_id
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__reason
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_shift_change__reason
@@ -911,6 +933,11 @@ msgstr "Refusée"
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__requested_by_id
 msgid "Requested By"
 msgstr "Demandée par"
+
+#. module: his_hr_time
+#: model:ir.model,name:his_hr_time.model_resource_calendar_leaves
+msgid "Resource Time Off Detail"
+msgstr "Détail des absences de la ressource"
 
 #. module: his_hr_time
 #: model:ir.model,name:his_hr_time.model_resource_calendar
@@ -1061,6 +1088,11 @@ msgstr "Seuil"
 #: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_time_alert_view_search
 msgid "Thresholds"
 msgstr "Seuils"
+
+#. module: his_hr_time
+#: model:ir.model,name:his_hr_time.model_hr_leave
+msgid "Time Off"
+msgstr "Congé"
 
 #. module: his_hr_time
 #: model:ir.model.fields,field_description:his_hr_time.field_hr_employee__his_time_tracked

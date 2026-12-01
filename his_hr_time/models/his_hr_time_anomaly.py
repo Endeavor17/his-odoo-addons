@@ -88,19 +88,47 @@ class HisHrTimeAnomaly(models.Model):
     # --- Rapprochement quotidien ------------------------------------------------
 
     @api.model
-    def _cron_his_match_yesterday(self):
-        self._his_match_day(fields.Date.context_today(self) - timedelta(days=1))
+    def _his_start_date(self):
+        """Premier jour controle (pose a l'installation) : l'historique d'un
+        lecteur importe d'un coup ne cree pas d'anomalies d'avant la mise en service."""
+        value = self.env["ir.config_parameter"].sudo().get_param("his_hr.matching_start_date")
+        return fields.Date.to_date(value) if value else None
 
     @api.model
-    def _his_match_day(self, work_date, employees=None):
+    def _cron_his_match_yesterday(self):
+        """La veille, et les jours encore dans le delai de reponse : un poste de
+        nuit fini apres 6 h, un conge ou un import tardif s'y retrouvent."""
+        today = fields.Date.context_today(self)
+        days = self._his_param("anomaly_response_days", 2) + 2
+        for back in range(days, 0, -1):
+            self._his_match_day(today - timedelta(days=back), alert=back == 1)
+
+    @api.model
+    def _his_rematch(self, first, last, employees=None):
+        """Recontrole des jours passes apres un changement (conge, jour ferie,
+        changement d'horaire), sans alerte « pas de donnees »."""
+        start = self._his_start_date()
+        day = max(first, start) if start else first
+        last = min(last, fields.Date.context_today(self) - timedelta(days=1))
+        while day <= last:
+            self._his_match_day(day, employees, alert=False)
+            day += timedelta(days=1)
+
+    @api.model
+    def _his_match_day(self, work_date, employees=None, alert=True):
         """Compare un jour de travail a l'horaire. Les anomalies encore ouvertes
         sont recalculees (gardees si toujours vraies, pour ne pas renotifier) ;
         celles deja justifiees ou decidees restent. Sans aucun pointage importe
-        ce jour-la pour la societe : aucune anomalie, une alerte au pointage."""
+        ce jour-la pour la societe : aucune anomalie, et une alerte au pointage
+        si quelqu'un etait attendu. Une journee pas encore finie attend."""
+        start = self._his_start_date()
+        if start and work_date < start:
+            return self.browse()
         tracked = self.env["hr.employee"]._his_time_tracked_on(work_date)
         if employees is not None:
             tracked &= employees.sudo()
         Anomaly = self.sudo()
+        Alert = self.env["his.hr.time.alert"]
         Punch = self.env["his.hr.punch"].sudo()
         existing = Anomaly.search([("employee_id", "in", tracked.ids), ("work_date", "=", work_date)]).grouped(
             "employee_id"
@@ -108,10 +136,16 @@ class HisHrTimeAnomaly(models.Model):
         created = Anomaly.browse()
         for company, emps in tracked.grouped("company_id").items():
             if not Punch.search_count([("work_date", "=", work_date), ("company_id", "=", company.id)], limit=1):
-                self.env["his.hr.time.alert"]._his_no_data(company, work_date)
+                if alert and any(Anomaly._his_expected_intervals(emp, work_date)[0] for emp in emps):
+                    Alert._his_no_data(company, work_date)
                 continue
+            if employees is None:
+                Alert._his_data_arrived(company, work_date)
             for emp in emps:
-                found = {vals["kind"]: vals for vals in emp._his_day_anomalies_vals(work_date)}
+                found = emp._his_day_anomalies_vals(work_date)
+                if found is None:
+                    continue
+                found = {vals["kind"]: vals for vals in found}
                 mine = existing.get(emp, Anomaly)
                 decided = mine.filtered(lambda a: a.state != "open")
                 for anomaly in mine - decided:
@@ -244,6 +278,17 @@ class HisHrTimeAnomaly(models.Model):
             }
         )
         self.sudo().activity_ids.unlink()
+        if self._his_notify_on():
+            for anomaly in self.sudo():
+                officer = anomaly.employee_id.company_id._his_hr_user("attendance")
+                anomaly.activity_schedule(
+                    "mail.mail_activity_data_todo",
+                    date_deadline=fields.Date.context_today(self) + timedelta(days=2),
+                    user_id=officer.id,
+                    summary=officer._his_lang_env()._(
+                        "Justification of %s to accept or refuse", anomaly.employee_id.name
+                    ),
+                )
         return True
 
     def action_his_open_justify(self):
@@ -274,3 +319,4 @@ class HisHrTimeAnomaly(models.Model):
         if self.filtered(lambda a: a.state != "justified"):
             raise UserError(_("Only justified anomalies can be refused."))
         self.write({"state": "refused"})
+        self.activity_ids.unlink()

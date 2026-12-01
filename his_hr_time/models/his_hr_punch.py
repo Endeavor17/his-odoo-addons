@@ -5,6 +5,8 @@ import pytz
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
+from .hr_employee import HIS_DOUBLE_BADGE_MINUTES
+
 _logger = logging.getLogger(__name__)
 
 _FORMATS = (
@@ -37,14 +39,30 @@ class HisHrPunch(models.Model):
 
     _his_punch_uniq = models.UniqueIndex("(personnel_id, timestamp, COALESCE(device, ''))")
 
-    @api.depends("timestamp", "employee_id", "employee_id.resource_calendar_id.his_day_start_hour")
+    @api.depends("timestamp", "employee_id")
     def _compute_work_date(self):
+        """Jour de travail = date locale, sauf avant l'heure de debut de journee
+        de l'horaire de la VEILLE (poste de nuit) : horaire en vigueur ce
+        jour-la, changement d'horaire compris, pas l'horaire actuel."""
         default_calendar = self.env.company.sudo().resource_calendar_id
+        Shift = self.env["his.hr.shift.change"]
         for punch in self:
             employee = punch.employee_id.sudo()
-            calendar = employee.resource_calendar_id or default_calendar
-            local = pytz.utc.localize(punch.timestamp).astimezone(his_tz(calendar, employee)).replace(tzinfo=None)
-            punch.work_date = (local - timedelta(hours=calendar.his_day_start_hour or 0)).date()
+            local = pytz.utc.localize(punch.timestamp).astimezone(
+                his_tz(employee.resource_calendar_id or default_calendar, employee)
+            )
+            day = local.date()
+            previous = day - timedelta(days=1)
+            calendar = default_calendar
+            if employee:
+                calendar = (
+                    Shift._his_calendar_for(employee, previous)
+                    or employee._get_version(previous).resource_calendar_id
+                    or employee.resource_calendar_id
+                    or default_calendar
+                )
+            start = calendar.his_day_start_hour or 0
+            punch.work_date = previous if local.hour + local.minute / 60 < start else day
 
     @api.model
     def _his_parse_timestamp(self, value, tz):
@@ -129,12 +147,17 @@ class HisHrPunch(models.Model):
     def _his_after_import(self):
         """Les presences des jours touches sont refaites ; les jours deja passes
         sont recompares a l'horaire (un import tardif corrige les anomalies)."""
-        matched = self.filtered("employee_id")
+        Anomaly = self.env["his.hr.time.anomaly"]
+        start = Anomaly._his_start_date()
+        matched = self.filtered(lambda p: p.employee_id and (not start or p.work_date >= start))
         pairs = {(p.employee_id, p.work_date) for p in matched}
         self._his_rebuild_attendances(pairs)
         today = fields.Date.context_today(self)
         for day in sorted({d for _emp, d in pairs if d < today}):
-            self.env["his.hr.time.anomaly"]._his_match_day(day)
+            day_punches = matched.filtered(lambda p, day=day: p.work_date == day)
+            # Le jour avait deja des pointages : seuls les salaries touches changent.
+            had_data = self.sudo().search_count([("work_date", "=", day), ("id", "not in", self.ids)], limit=1)
+            Anomaly._his_match_day(day, day_punches.employee_id if had_data else None)
 
     @api.model
     def _his_rebuild_attendances(self, pairs):
@@ -149,7 +172,9 @@ class HisHrPunch(models.Model):
             mine = Attendance.search(
                 [("employee_id", "=", employee.id), ("his_from_punches", "=", True), ("his_work_date", "=", day)]
             )
-            if len(punches) < 2:
+            if len(punches) < 2 or punches[-1].timestamp - punches[0].timestamp < timedelta(
+                minutes=HIS_DOUBLE_BADGE_MINUTES
+            ):
                 mine.unlink()
                 continue
             check_in, check_out = punches[0].timestamp, punches[-1].timestamp
@@ -172,10 +197,10 @@ class HisHrPunch(models.Model):
                 with self.env.cr.savepoint():
                     if mine:
                         if (mine[0].check_in, mine[0].check_out) != (check_in, check_out):
-                            mine[0].write(vals)
+                            mine[0].with_context(his_rebuild=True).write(vals)
                         mine[1:].unlink()
                     else:
-                        Attendance.create(
+                        Attendance.with_context(his_rebuild=True).create(
                             {**vals, "employee_id": employee.id, "his_from_punches": True, "his_work_date": day}
                         )
             except ValidationError:

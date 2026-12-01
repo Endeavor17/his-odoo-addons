@@ -2,6 +2,7 @@ import base64
 from datetime import date
 
 from odoo.exceptions import AccessError
+from odoo.tests.common import freeze_time
 
 from .common import MONDAY, HisTimeCase, utc
 
@@ -83,11 +84,25 @@ class TestPunches(HisTimeCase):
     def test_night_shift_is_one_work_day(self):
         night = self._calendar("Night", (0, 20, 24), (1, 0, 6), day_start=12)
         self.employee.resource_calendar_id = night
-        self._punch("2027-03-08 19:58:00", "2027-03-09 06:03:00")
+        # A 10 h, la nuit de lundi (jusqu'a mardi midi) n'est pas finie : pas de controle.
+        self._punch("2027-03-08 19:58:00")
+        self.assertFalse(self._anomalies(self.employee))
+        self._punch("2027-03-09 06:03:00")
         att = self._attendances()
         self.assertEqual(len(att), 1)
         self.assertEqual(att.his_work_date, MONDAY)
-        self.assertFalse(self.Anomaly._his_match_day(MONDAY).filtered(lambda a: a.employee_id == self.employee))
+        with freeze_time("2027-03-09 13:00:00"):
+            self.Anomaly._his_match_day(MONDAY)
+        self.assertFalse(self._anomalies(self.employee))
+
+    def test_officer_correction_is_kept(self):
+        self._punch("2027-03-08 07:55:00", "2027-03-08 17:05:00")
+        att = self._attendances()
+        att.with_user(self.attendance_user).check_out = utc(2027, 3, 8, 17, 30)
+        self.assertFalse(att.his_from_punches)
+        self._punch("2027-03-08 18:00:00")
+        self.assertEqual(self._attendances(), att)
+        self.assertEqual(att.check_out, utc(2027, 3, 8, 17, 30))
 
     def test_reimport_is_idempotent(self):
         rows = self._rows("2027-03-08 07:55:00", "2027-03-08 17:05:00")

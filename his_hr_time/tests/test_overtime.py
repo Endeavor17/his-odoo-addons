@@ -85,6 +85,27 @@ class TestOvertime(HisTimeCase):
         request = self._request()
         with self.assertRaises(AccessError):
             request.with_user(self.manager_user).write({"state": "approved"})
+        # Ni detourner une demande approuvee vers soi, ni en gonfler les heures.
+        for vals in ({"employee_id": self.manager_emp.id}, {"hours": 10}, {"date": SATURDAY + timedelta(days=1)}):
+            with self.assertRaises(AccessError):
+                request.with_user(self.manager_user).write(vals)
+        self.assertEqual(request.requested_by_id, self.manager_user)
+
+    def test_weekday_overtime_beyond_40_hours_preapproved(self):
+        # Semaine du 15 mars : 9 h par jour (pause deduite), 45 h ; la regle des
+        # 40 h date l'excedent en fin de semaine, la demande est du mardi.
+        self._request(day=date(2027, 3, 16), hours=5)
+        for day in range(15, 20):
+            self._punch("2027-03-%02d 08:00:00" % day, "2027-03-%02d 18:00:00" % day)
+        lines = self.env["hr.attendance.overtime.line"].search(
+            [
+                ("employee_id", "=", self.employee.id),
+                ("date", ">=", date(2027, 3, 15)),
+                ("date", "<=", date(2027, 3, 21)),
+            ]
+        )
+        self.assertTrue(lines)
+        self.assertEqual(set(lines.mapped("status")), {"approved"})
 
     def test_hr_manager_approves_above_threshold(self):
         self.env["ir.config_parameter"].sudo().set_param("his_hr.overtime_hr_threshold_hours", 5)

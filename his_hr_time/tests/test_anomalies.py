@@ -11,7 +11,7 @@ class TestAnomalies(HisTimeCase):
     def _day_with_data(self):
         """Lundi : la salariee arrive a 8 h 30 et part a 16 h, l'enseignant ne pointe pas."""
         self._punch("2027-03-08 08:30:00", "2027-03-08 16:00:00")
-        return self.Anomaly._his_match_day(MONDAY)
+        return self.Anomaly.sudo().search([("work_date", "=", MONDAY)])
 
     def test_absence_late_early_missing(self):
         self.manager_emp.write({"his_zk_personnel_id": "1003", "tz": "Africa/Algiers"})
@@ -35,6 +35,69 @@ class TestAnomalies(HisTimeCase):
         alert = self.env["his.hr.time.alert"].search([("kind", "=", "no_data"), ("date", "=", MONDAY)])
         self.assertEqual(len(alert), 1)
         self.assertEqual(alert.activity_ids.user_id, self.attendance_user)
+        # Les pointages arrivent : l'alerte est close.
+        self._punch("2027-03-08 08:00:00", "2027-03-08 17:00:00")
+        self.assertFalse(alert.activity_ids)
+        self.assertTrue(self._anomalies(self.teacher))
+
+    def test_no_alert_when_nobody_is_expected(self):
+        self.Anomaly._his_match_day(date(2027, 3, 7))  # dimanche
+        self.assertFalse(self.env["his.hr.time.alert"].search([("kind", "=", "no_data")]))
+
+    def test_leave_entered_after_the_check_clears_the_anomaly(self):
+        self._day_with_data()
+        self.assertEqual(self._anomalies(self.teacher).kind, "absence")
+        # Arret declare le lendemain (delai de 48 h) : l'absence disparait.
+        sick = self.env["hr.leave"].create(
+            {
+                "employee_id": self.teacher.id,
+                "holiday_status_id": self.env.ref("his_hr_leave.leave_type_sick").id,
+                "request_date_from": MONDAY,
+                "request_date_to": MONDAY,
+            }
+        )
+        self.assertFalse(self._anomalies(self.teacher))
+        # Arret annule : l'absence revient.
+        sick.sudo().action_refuse()
+        self.assertEqual(self._anomalies(self.teacher).kind, "absence")
+
+    def test_public_holiday_entered_after_the_check_clears_the_anomaly(self):
+        self._day_with_data()
+        self.assertTrue(self._anomalies(self.teacher))
+        holiday = self.env["resource.calendar.leaves"].create(
+            {"name": "Moved holiday", "date_from": utc(2027, 3, 8, 0), "date_to": utc(2027, 3, 8, 23, 59)}
+        )
+        self.assertFalse(self._anomalies(self.teacher))
+        self.assertFalse(self._anomalies(self.employee))
+        holiday.unlink()
+        self.assertTrue(self._anomalies(self.teacher))
+
+    def test_nothing_before_the_matching_start_date(self):
+        self.env["ir.config_parameter"].sudo().set_param("his_hr.matching_start_date", "2027-03-08")
+        self._punch("2027-03-05 08:30:00", "2027-03-05 16:00:00")
+        self.assertFalse(self.Anomaly.sudo().search([("work_date", "=", date(2027, 3, 5))]))
+        self.assertFalse(self.env["hr.attendance"].search([("employee_id", "=", self.employee.id)]))
+
+    def test_double_badge_is_a_missing_punch(self):
+        self._punch("2027-03-08 08:00:00", "2027-03-08 08:02:00")
+        self.assertEqual(self._anomalies(self.employee).kind, "missing_punch")
+        self.assertFalse(self.env["hr.attendance"].search([("employee_id", "=", self.employee.id)]))
+
+    def test_feeder_import_of_a_past_day_raises_anomalies(self):
+        feeder = (
+            self.env["res.users"]
+            .with_context(no_reset_password=True)
+            .create(
+                {
+                    "name": "Turnstile Feeder",
+                    "login": "feeder2@his.test",
+                    "group_ids": [(6, 0, [self.env.ref("his_hr_time.group_hr_time_feed").id])],
+                }
+            )
+        )
+        self.Punch.with_user(feeder).his_import_rows(self._rows("2027-03-08 08:30:00", "2027-03-08 17:00:00"))
+        self.assertEqual(self._anomalies(self.employee).kind, "late")
+        self.assertEqual(self._anomalies(self.teacher).kind, "absence")
 
     def test_public_holiday_and_leave_cover(self):
         self.env["resource.calendar.leaves"].create(
@@ -156,6 +219,7 @@ class TestAnomalies(HisTimeCase):
             late.with_user(self.employee_user).action_his_accept()
         late.with_user(self.attendance_user).action_his_accept()
         self.assertEqual(late.state, "accepted")
+        self.assertFalse(late.activity_ids)
         with self.assertRaises(UserError):
             early.with_user(self.attendance_user).action_his_refuse()
         early.with_user(self.attendance_user).decision_note = "No strike that day"

@@ -54,6 +54,7 @@ class HisHrOvertimeRequest(models.Model):
     def create(self, vals_list):
         for vals in vals_list:
             vals.pop("state", None)
+            vals["requested_by_id"] = self.env.uid
         requests = super().create(vals_list)
         threshold = self.env["hr.leave"]._his_param("overtime_hr_threshold_hours", 0)
         for request in requests.sudo():
@@ -63,6 +64,7 @@ class HisHrOvertimeRequest(models.Model):
                 request.activity_schedule(
                     "mail.mail_activity_data_todo",
                     user_id=head.id,
+                    date_deadline=fields.Date.context_today(self) + timedelta(days=2),
                     summary=head._his_lang_env()._(
                         "Overtime above %(hours)s h this month for %(name)s: approve or refuse",
                         hours=threshold,
@@ -75,12 +77,25 @@ class HisHrOvertimeRequest(models.Model):
         return requests
 
     def write(self, vals):
-        if "state" in vals and not self.env.su:
-            raise AccessError(_("Use the Approve and Refuse buttons."))
+        if not self.env.su:
+            if {"state", "requested_by_id"} & vals.keys():
+                raise AccessError(_("Use the Approve and Refuse buttons."))
+            # Une demande decidee ne se modifie plus par la responsable : elle
+            # approuverait apres coup des heures (ou les siennes) sans controle.
+            if (
+                {"employee_id", "date", "hours", "kind"} & vals.keys()
+                and self.filtered("state")
+                and not self._his_is_officer()
+            ):
+                raise AccessError(_("A decided request cannot be changed: make a new one."))
         res = super().write(vals)
         if {"date", "hours", "employee_id"} & vals.keys():
             self.filtered(lambda r: r.state == "approved")._his_apply()
         return res
+
+    def _his_is_officer(self):
+        user = self.env.user
+        return user.has_group("his_hr_dossier.group_hr_attendance") or user.has_group("his_hr_dossier.group_hr_admin")
 
     def _his_month_hours(self):
         self.ensure_one()
@@ -104,9 +119,16 @@ class HisHrOvertimeRequest(models.Model):
         )
 
     def _his_apply(self):
-        self.env["hr.attendance.overtime.line"].sudo().search(
-            [("employee_id", "in", self.employee_id.ids), ("date", "in", self.mapped("date"))]
-        )._his_apply_preapproval()
+        Line = self.env["hr.attendance.overtime.line"].sudo()
+        for request in self:
+            monday = request.date - timedelta(days=request.date.weekday())
+            Line.search(
+                [
+                    ("employee_id", "=", request.employee_id.id),
+                    ("date", ">=", monday),
+                    ("date", "<=", monday + timedelta(days=6)),
+                ]
+            )._his_apply_preapproval()
 
     def _his_check_head(self):
         if not self.env.user.has_group("his_hr_dossier.group_hr_head"):

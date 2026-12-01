@@ -1,14 +1,17 @@
-"""Le monde des tests pointage : celui des conges, l'horaire standard de la
-societe (lun-ven 8-12 / 13-17) en heure d'Alger, un identifiant ZKTeco pour la
+"""Le monde des tests pointage, le mardi 9 mars 2027 a 10 h : celui des conges,
+l'horaire standard de la societe (lun-ven 8-12 / 13-17) en heure d'Alger, un identifiant ZKTeco pour la
 salariee (1001) et l'enseignant (1002)."""
 
 from datetime import date, datetime
 
 import pytz
 from odoo.addons.his_hr_leave.tests.common import HisLeaveCase
+from odoo.tests.common import freeze_time
 
 TZ = pytz.timezone("Africa/Algiers")
 MONDAY = date(2027, 3, 8)
+# Le lendemain matin : lundi est passe (controle a l'import), samedi a venir.
+NOW = "2027-03-09 10:00:00"
 
 
 def utc(*args):
@@ -20,6 +23,8 @@ class HisTimeCase(HisLeaveCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        cls.startClassPatcher(freeze_time(NOW))
+        cls.env["ir.config_parameter"].sudo().set_param("his_hr.matching_start_date", "2027-01-01")
         cls.calendar = cls.env.company.resource_calendar_id
         cls.calendar.tz = "Africa/Algiers"
         for emp, pid in ((cls.employee, "1001"), (cls.teacher, "1002")):

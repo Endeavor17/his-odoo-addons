@@ -1,9 +1,10 @@
 from datetime import date, timedelta
 
 from odoo import fields
-from odoo.exceptions import ValidationError
+from odoo.exceptions import AccessError, ValidationError
+from odoo.tests.common import freeze_time
 
-from .common import MONDAY, HisTimeCase
+from .common import MONDAY, HisTimeCase, utc
 
 
 class TestShiftsAndCounters(HisTimeCase):
@@ -36,6 +37,28 @@ class TestShiftsAndCounters(HisTimeCase):
         self._shift(kind="swap", employee_id=self.employee.id, other_employee_id=self.teacher.id)
         self.assertFalse(self._anomalies(self.employee))
         self.assertFalse(self._anomalies(self.teacher))
+
+    def test_manager_cannot_change_own_shift(self):
+        with self.assertRaises(AccessError):
+            self._shift(kind="schedule", employee_id=self.manager_emp.id, calendar_id=self.afternoon.id)
+        with self.assertRaises(AccessError):
+            self._shift(kind="swap", employee_id=self.employee.id, other_employee_id=self.manager_emp.id)
+
+    def test_shift_change_into_night_redates_punches(self):
+        night = self._calendar("Night", *[(d, 20, 24) for d in range(7)], *[(d, 0, 6) for d in range(7)], day_start=12)
+        with freeze_time("2027-03-09 13:00:00"):
+            self._punch("2027-03-08 19:58:00", "2027-03-09 06:03:00")
+            self.assertNotEqual(*self.Punch.search([("personnel_id", "=", "1001")]).mapped("work_date"))
+            self._shift(kind="schedule", employee_id=self.employee.id, calendar_id=night.id)
+            self.assertEqual(set(self.Punch.search([("personnel_id", "=", "1001")]).mapped("work_date")), {MONDAY})
+            att = self.env["hr.attendance"].search([("employee_id", "=", self.employee.id)])
+            self.assertEqual((att.check_in, att.check_out), (utc(2027, 3, 8, 19, 58), utc(2027, 3, 9, 6, 3)))
+            self.assertFalse(self._anomalies(self.employee))
+
+    def test_shift_change_can_be_extended_later(self):
+        change = self._shift(kind="schedule", employee_id=self.employee.id, calendar_id=self.afternoon.id)
+        with freeze_time("2027-03-20 10:00:00"):
+            change.date_to = date(2027, 3, 22)
 
     def test_shift_change_after_deadline_refused(self):
         old = fields.Date.today() - timedelta(days=10)
@@ -74,11 +97,11 @@ class TestShiftsAndCounters(HisTimeCase):
         Param.set_param("his_hr.threshold_unjustified_days", 1)
         Param.set_param("his_hr.threshold_late_count", 5)
         Alert = self.env["his.hr.time.alert"]
-        Alert._cron_his_monthly(today=date(2027, 4, 1))
+        Alert._cron_his_monthly(today=date(2027, 4, 8))
         alert = Alert.search([("employee_id", "=", self.employee.id)])
         self.assertEqual((alert.kind, alert.value, alert.date), ("unjustified", 2, date(2027, 3, 1)))
         self.assertEqual(alert.activity_ids.user_id, self.manager_user | self.admin_user)
-        Alert._cron_his_monthly(today=date(2027, 4, 1))
+        Alert._cron_his_monthly(today=date(2027, 4, 8))
         self.assertEqual(Alert.search_count([("employee_id", "=", self.employee.id)]), 1)
         # Le salarie ne voit pas les alertes ; sa responsable si.
         self.assertEqual(Alert.with_user(self.manager_user).search([("employee_id", "=", self.employee.id)]), alert)

@@ -26,8 +26,6 @@ class HisHrShiftChange(models.Model):
 
     @api.constrains("kind", "employee_id", "other_employee_id", "calendar_id", "date_from", "date_to")
     def _check_his_shift_change(self):
-        today = fields.Date.context_today(self)
-        days = self.env["hr.leave"]._his_param("anomaly_response_days", 2)
         for change in self:
             if change.date_to < change.date_from:
                 raise ValidationError(_("The end date is before the start date."))
@@ -37,7 +35,13 @@ class HisHrShiftChange(models.Model):
                 not change.other_employee_id or change.other_employee_id == change.employee_id
             ):
                 raise ValidationError(_("Choose the colleague the shift is swapped with."))
-            # shortcut: delai en jours calendaires, comme les urgences.
+
+    @api.constrains("date_from")
+    def _check_his_deadline(self):
+        today = fields.Date.context_today(self)
+        days = self.env["hr.leave"]._his_param("anomaly_response_days", 2)
+        for change in self:
+            # shortcut: delai en jours calendaires, comme les urgences ; a aligner si la RH le demande.
             if change.date_from < today - timedelta(days=days):
                 raise ValidationError(
                     _("A shift change is recorded at the latest %(days)s days after the work.", days=days)
@@ -65,11 +69,25 @@ class HisHrShiftChange(models.Model):
         return other._get_version(day).resource_calendar_id or other.resource_calendar_id
 
     def _his_rematch(self, before=None):
-        """Les jours deja passes, ou deja compares, sont recompares."""
+        """Les pointages sont redates (un poste de nuit change le jour de
+        travail), les presences refaites, puis les jours deja passes, ou deja
+        compares, recompares."""
         today = fields.Date.context_today(self)
         Anomaly = self.env["his.hr.time.anomaly"].sudo()
+        Punch = self.env["his.hr.punch"].sudo()
         spans = [(c.employee_id | c.other_employee_id, c.date_from, c.date_to) for c in self.sudo()] + (before or [])
         for employees, first, last in spans:
+            punches = Punch.search(
+                [
+                    ("employee_id", "in", employees.ids),
+                    ("work_date", ">=", first - timedelta(days=1)),
+                    ("work_date", "<=", last + timedelta(days=1)),
+                ]
+            )
+            old_pairs = {(p.employee_id, p.work_date) for p in punches}
+            self.env.add_to_compute(Punch._fields["work_date"], punches)
+            punches.flush_recordset(["work_date"])
+            Punch._his_rebuild_attendances(old_pairs | {(p.employee_id, p.work_date) for p in punches})
             matched = set(
                 Anomaly.search(
                     [("employee_id", "in", employees.ids), ("work_date", ">=", first), ("work_date", "<=", last)]

@@ -1,8 +1,10 @@
-from datetime import date
+from datetime import date, timedelta
 
 import pytz
 from dateutil.relativedelta import relativedelta
 from odoo import api, fields, models
+
+HIS_DOUBLE_BADGE_MINUTES = 5
 
 
 class HrEmployee(models.Model):
@@ -94,6 +96,8 @@ class HrEmployee(models.Model):
         if not expected:
             return []
         _tz, start, end = window
+        if end > pytz.utc.localize(fields.Datetime.now()):
+            return None  # journee (de nuit) pas encore finie
         stamps = (
             self.env["his.hr.punch"]
             .sudo()
@@ -122,7 +126,8 @@ class HrEmployee(models.Model):
             minutes = sum((stop - begin).total_seconds() for begin, stop, _rec in expected) // 60
             return [{**base, "kind": "absence", "minutes": int(minutes), "first_punch": False, "last_punch": False}]
         base.update(first_punch=stamps[0], last_punch=stamps[-1])
-        if len(stamps) == 1:
+        # Deux passages a quelques minutes (badge passe deux fois) : un seul pointage.
+        if len(stamps) == 1 or stamps[-1] - stamps[0] < timedelta(minutes=HIS_DOUBLE_BADGE_MINUTES):
             return [{**base, "kind": "missing_punch", "minutes": 0}]
         tolerance = Anomaly._his_tolerance()
         result = []

@@ -3,6 +3,8 @@ from datetime import date
 from dateutil.relativedelta import relativedelta
 from odoo import api, fields, models
 
+HIS_THRESHOLD_DAY = 8
+
 
 class HisHrTimeAlert(models.Model):
     _name = "his.hr.time.alert"
@@ -40,13 +42,22 @@ class HisHrTimeAlert(models.Model):
         )
 
     @api.model
+    def _his_data_arrived(self, company, day):
+        """Les pointages du jour sont arrives : l'alerte « pas de donnees » est close."""
+        self.sudo().search(
+            [("kind", "=", "no_data"), ("company_id", "=", company.id), ("date", "=", day)]
+        ).activity_ids.action_feedback(feedback=self.env._("Punches imported."))
+
+    @api.model
     def _cron_his_monthly(self, today=None):
-        """Le 1er du mois : seuils du mois ecoule. Le 1er decembre : rappel des
-        jours feries de l'annee suivante (fetes religieuses mobiles)."""
+        """Seuils du mois ecoule, a partir du 8 : les justifications du mois
+        sont alors tranchees ; repris chaque jour si un passage manque (une
+        alerte par mois et par nature). Le 1er decembre : rappel des jours
+        feries de l'annee suivante (fetes religieuses mobiles)."""
         today = today or fields.Date.context_today(self)
-        if today.day != 1:
-            return
-        if today.month == 12:
+        if today.day >= HIS_THRESHOLD_DAY:
+            self._his_check_thresholds(today - relativedelta(months=1))
+        if today.day == 1 and today.month == 12:
             for company in self.env["res.company"].sudo().search([]):
                 if self.sudo().search_count(
                     [("kind", "=", "public_holidays"), ("company_id", "=", company.id), ("date", "=", today)]
@@ -60,7 +71,6 @@ class HisHrTimeAlert(models.Model):
                     user_id=admin.id,
                     summary=admin._his_lang_env()._("Enter the public holidays of %s", today.year + 1),
                 )
-        self._his_check_thresholds(today - relativedelta(months=1))
 
     @api.model
     def _his_check_thresholds(self, month_day):
