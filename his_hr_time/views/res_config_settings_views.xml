@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_his_hr_time" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.his_hr_time</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="his_hr_dossier.res_config_settings_view_form_his_hr_dossier"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@name='his_hr_files_setting_container']" position="inside">
+                <setting id="his_hr_time_attendance" string="Attendance"
+                    help="Turnstile anomalies and overtime: values to validate with HR">
+                    <div class="row"><label for="his_hr_anomaly_notify" class="col-6"/><field name="his_hr_anomaly_notify" class="col-6"/></div>
+                    <div class="row"><label for="his_hr_late_tolerance_minutes" class="col-6"/><field name="his_hr_late_tolerance_minutes" class="col-6"/></div>
+                    <div class="row"><label for="his_hr_anomaly_response_days" class="col-6"/><field name="his_hr_anomaly_response_days" class="col-6"/></div>
+                    <div class="row"><label for="his_hr_threshold_unjustified_days" class="col-6"/><field name="his_hr_threshold_unjustified_days" class="col-6"/></div>
+                    <div class="row"><label for="his_hr_threshold_late_count" class="col-6"/><field name="his_hr_threshold_late_count" class="col-6"/></div>
+                    <div class="row"><label for="his_hr_overtime_hr_threshold_hours" class="col-6"/><field name="his_hr_overtime_hr_threshold_hours" class="col-6"/></div>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+</odoo>

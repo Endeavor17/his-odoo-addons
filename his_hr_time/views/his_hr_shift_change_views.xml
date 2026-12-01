@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="his_hr_shift_change_view_list" model="ir.ui.view">
+        <field name="name">his.hr.shift.change.list</field>
+        <field name="model">his.hr.shift.change</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="kind"/>
+                <field name="employee_id"/>
+                <field name="other_employee_id"/>
+                <field name="calendar_id"/>
+            </list>
+        </field>
+    </record>
+    <record id="his_hr_shift_change_view_form" model="ir.ui.view">
+        <field name="name">his.hr.shift.change.form</field>
+        <field name="model">his.hr.shift.change</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="kind" widget="radio"/>
+                            <field name="employee_id" options="{'no_create': True}"/>
+                            <field name="other_employee_id" invisible="kind != 'swap'" required="kind == 'swap'"
+                                options="{'no_create': True}"/>
+                            <field name="calendar_id" invisible="kind != 'schedule'" required="kind == 'schedule'"
+                                options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                        </group>
+                    </group>
+                    <field name="reason" placeholder="Why the shift changes"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="action_his_hr_shift_change" model="ir.actions.act_window">
+        <field name="name">Shift Changes</field>
+        <field name="res_model">his.hr.shift.change</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

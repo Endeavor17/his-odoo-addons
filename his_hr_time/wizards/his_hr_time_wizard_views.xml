@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="his_hr_anomaly_justify_view_form" model="ir.ui.view">
+        <field name="name">his.hr.anomaly.justify.form</field>
+        <field name="model">his.hr.anomaly.justify</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="anomaly_ids" widget="many2many_tags" readonly="1"/>
+                    <field name="reason_id" options="{'no_create': True, 'no_open': True}"/>
+                    <field name="note"/>
+                    <field name="file" filename="filename"/>
+                    <field name="filename" invisible="1"/>
+                </group>
+                <footer>
+                    <button name="action_justify" type="object" string="Send" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="his_hr_punch_import_view_form" model="ir.ui.view">
+        <field name="name">his.hr.punch.import.form</field>
+        <field name="model">his.hr.punch.import</field>
+        <field name="arch" type="xml">
+            <form>
+                <div class="alert alert-success" role="status" invisible="not result">
+                    <field name="result"/>
+                </div>
+                <group invisible="result">
+                    <field name="file" filename="filename"/>
+                    <field name="filename" invisible="1"/>
+                    <field name="columns"/>
+                </group>
+                <footer>
+                    <button name="action_import" type="object" string="Import" class="btn-primary" invisible="result"/>
+                    <button special="cancel" string="Close"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_his_hr_punch_import" model="ir.actions.act_window">
+        <field name="name">Import Punches</field>
+        <field name="res_model">his.hr.punch.import</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

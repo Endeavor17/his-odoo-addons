@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Compte de service du lecteur des tourniquets : depose des pointages, rien d'autre. -->
+    <record id="group_hr_time_feed" model="res.groups">
+        <field name="name">Turnstile Feed</field>
+        <field name="sequence">90</field>
+        <field name="privilege_id" ref="his_hr_dossier.res_groups_privilege_hr_files"/>
+        <field name="comment">Service account of the campus turnstile reader: creates punches only.</field>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <!-- Le pointage natif suit le role : l'agent de pointage gere toutes les
+         presences, la direction RH administre les baremes. -->
+    <record id="his_hr_dossier.group_hr_attendance" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('hr_attendance.group_hr_attendance_user'))]"/>
+    </record>
+    <record id="his_hr_dossier.group_hr_head" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('his_hr_dossier.group_hr_attendance')), (4, ref('hr_attendance.group_hr_attendance_manager'))]"/>
+    </record>
+
+    <!-- Anomalies : les siennes, celles de l'equipe, toutes pour le pointage et l'administration RH. -->
+    <record id="rule_anomaly_own" model="ir.rule">
+        <field name="name">Attendance anomaly: own</field>
+        <field name="model_id" ref="model_his_hr_time_anomaly"/>
+        <field name="domain_force">[('employee_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('his_hr_leave.group_hr_employee'))]"/>
+    </record>
+    <record id="rule_anomaly_team" model="ir.rule">
+        <field name="name">Attendance anomaly: the manager's team</field>
+        <field name="model_id" ref="model_his_hr_time_anomaly"/>
+        <field name="domain_force">[('employee_id', 'child_of', user.employee_ids.ids)]</field>
+        <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_team_manager'))]"/>
+    </record>
+    <record id="rule_anomaly_all" model="ir.rule">
+        <field name="name">Attendance anomaly: attendance and HR administration</field>
+        <field name="model_id" ref="model_his_hr_time_anomaly"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_attendance')), (4, ref('his_hr_dossier.group_hr_admin'))]"/>
+    </record>
+
+    <!-- Demandes d'heures supplementaires et changements d'horaire : la
+         responsable pour son equipe, jamais pour elle-meme. -->
+    <record id="rule_overtime_team" model="ir.rule">
+        <field name="name">Overtime request: the manager's team, not themselves</field>
+        <field name="model_id" ref="model_his_hr_overtime_request"/>
+        <field name="domain_force">[('employee_id', 'child_of', user.employee_ids.ids), ('employee_id', 'not in', user.employee_ids.ids)]</field>
+        <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_team_manager'))]"/>
+    </record>
+    <record id="rule_overtime_all" model="ir.rule">
+        <field name="name">Overtime request: attendance and HR administration</field>
+        <field name="model_id" ref="model_his_hr_overtime_request"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_attendance')), (4, ref('his_hr_dossier.group_hr_admin'))]"/>
+    </record>
+    <record id="rule_shift_team" model="ir.rule">
+        <field name="name">Shift change: the manager's team</field>
+        <field name="model_id" ref="model_his_hr_shift_change"/>
+        <field name="domain_force">[('employee_id', 'child_of', user.employee_ids.ids), '|', ('other_employee_id', '=', False), ('other_employee_id', 'child_of', user.employee_ids.ids)]</field>
+        <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_team_manager'))]"/>
+    </record>
+    <record id="rule_shift_all" model="ir.rule">
+        <field name="name">Shift change: attendance and HR administration</field>
+        <field name="model_id" ref="model_his_hr_shift_change"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_attendance')), (4, ref('his_hr_dossier.group_hr_admin'))]"/>
+    </record>
+    <record id="rule_alert_team" model="ir.rule">
+        <field name="name">Attendance alert: the manager's team</field>
+        <field name="model_id" ref="model_his_hr_time_alert"/>
+        <field name="domain_force">[('employee_id', 'child_of', user.employee_ids.ids)]</field>
+        <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_team_manager'))]"/>
+    </record>
+    <record id="rule_alert_all" model="ir.rule">
+        <field name="name">Attendance alert: attendance and HR administration</field>
+        <field name="model_id" ref="model_his_hr_time_alert"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_attendance')), (4, ref('his_hr_dossier.group_hr_admin'))]"/>
+    </record>
+</odoo>

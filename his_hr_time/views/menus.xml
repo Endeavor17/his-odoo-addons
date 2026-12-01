@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Le salarie justifie depuis l'application Conges, son libre-service. -->
+    <menuitem id="menu_his_my_anomalies" name="My Attendance Anomalies" parent="hr_holidays.menu_hr_holidays_root"
+        action="action_his_hr_time_anomaly_mine" sequence="90" groups="his_hr_leave.group_hr_employee"/>
+
+    <menuitem id="menu_his_hr_time" name="Attendance" parent="his_hr_dossier.menu_hr_files_root" sequence="45"
+        groups="his_hr_dossier.group_hr_attendance,his_hr_dossier.group_hr_admin,his_hr_dossier.group_hr_team_manager"/>
+    <menuitem id="menu_his_hr_time_anomaly" name="Anomalies" parent="menu_his_hr_time"
+        action="action_his_hr_time_anomaly" sequence="10"/>
+    <menuitem id="menu_his_hr_overtime_request" name="Overtime Requests" parent="menu_his_hr_time"
+        action="action_his_hr_overtime_request" sequence="20"/>
+    <menuitem id="menu_his_hr_shift_change" name="Shift Changes" parent="menu_his_hr_time"
+        action="action_his_hr_shift_change" sequence="30"/>
+    <menuitem id="menu_his_hr_time_alert" name="Alerts" parent="menu_his_hr_time"
+        action="action_his_hr_time_alert" sequence="40"/>
+    <menuitem id="menu_his_hr_punch_import" name="Import Punches" parent="menu_his_hr_time"
+        action="action_his_hr_punch_import" sequence="50"
+        groups="his_hr_dossier.group_hr_attendance,his_hr_dossier.group_hr_admin"/>
+    <menuitem id="menu_his_hr_punch" name="Turnstile Punches" parent="menu_his_hr_time"
+        action="action_his_hr_punch" sequence="60"
+        groups="his_hr_dossier.group_hr_attendance,his_hr_dossier.group_hr_admin"/>
+    <menuitem id="menu_his_hr_absence_reason" name="Justification Reasons" parent="menu_his_hr_time"
+        action="action_his_hr_absence_reason" sequence="70"
+        groups="his_hr_dossier.group_hr_attendance,his_hr_dossier.group_hr_admin"/>
+</odoo>

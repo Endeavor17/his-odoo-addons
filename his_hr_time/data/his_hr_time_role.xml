@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Role de service : se pose sur le compte du lecteur des tourniquets
+         (type de compte « Service »), jamais sur un poste. -->
+    <record id="role_turnstile_feed" model="his.role">
+        <field name="name">Turnstile Feed</field>
+        <field name="kind">service</field>
+        <field name="description">The campus program that sends the ZKTeco turnstile punches to Odoo.</field>
+        <field name="group_ids" eval="[Command.set([ref('group_hr_time_feed')])]"/>
+    </record>
+</odoo>
