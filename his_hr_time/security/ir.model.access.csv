@@ -1,0 +1,26 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_punch_feed,punch feed,model_his_hr_punch,group_hr_time_feed,1,0,1,0
+access_punch_attendance,punch attendance,model_his_hr_punch,his_hr_dossier.group_hr_attendance,1,0,1,0
+access_punch_admin,punch admin,model_his_hr_punch,his_hr_dossier.group_hr_admin,1,0,1,0
+access_punch_head,punch head,model_his_hr_punch,his_hr_dossier.group_hr_head,1,1,1,1
+access_anomaly_employee,anomaly employee,model_his_hr_time_anomaly,his_hr_leave.group_hr_employee,1,0,0,0
+access_anomaly_manager,anomaly manager,model_his_hr_time_anomaly,his_hr_dossier.group_hr_team_manager,1,0,0,0
+access_anomaly_attendance,anomaly attendance,model_his_hr_time_anomaly,his_hr_dossier.group_hr_attendance,1,1,0,0
+access_anomaly_admin,anomaly admin,model_his_hr_time_anomaly,his_hr_dossier.group_hr_admin,1,1,0,0
+access_reason_employee,reason employee,model_his_hr_absence_reason,his_hr_leave.group_hr_employee,1,0,0,0
+access_reason_attendance,reason attendance,model_his_hr_absence_reason,his_hr_dossier.group_hr_attendance,1,1,1,1
+access_reason_admin,reason admin,model_his_hr_absence_reason,his_hr_dossier.group_hr_admin,1,1,1,1
+access_overtime_manager,overtime manager,model_his_hr_overtime_request,his_hr_dossier.group_hr_team_manager,1,1,1,0
+access_overtime_attendance,overtime attendance,model_his_hr_overtime_request,his_hr_dossier.group_hr_attendance,1,1,1,0
+access_overtime_admin,overtime admin,model_his_hr_overtime_request,his_hr_dossier.group_hr_admin,1,1,1,1
+access_shift_manager,shift manager,model_his_hr_shift_change,his_hr_dossier.group_hr_team_manager,1,1,1,1
+access_shift_attendance,shift attendance,model_his_hr_shift_change,his_hr_dossier.group_hr_attendance,1,1,1,1
+access_shift_admin,shift admin,model_his_hr_shift_change,his_hr_dossier.group_hr_admin,1,1,1,1
+access_alert_attendance,alert attendance,model_his_hr_time_alert,his_hr_dossier.group_hr_attendance,1,1,0,0
+access_alert_admin,alert admin,model_his_hr_time_alert,his_hr_dossier.group_hr_admin,1,1,0,0
+access_alert_manager,alert manager,model_his_hr_time_alert,his_hr_dossier.group_hr_team_manager,1,0,0,0
+access_justify_employee,justify employee,model_his_hr_anomaly_justify,his_hr_leave.group_hr_employee,1,1,1,0
+access_justify_attendance,justify attendance,model_his_hr_anomaly_justify,his_hr_dossier.group_hr_attendance,1,1,1,0
+access_justify_admin,justify admin,model_his_hr_anomaly_justify,his_hr_dossier.group_hr_admin,1,1,1,0
+access_punch_import_attendance,punch import attendance,model_his_hr_punch_import,his_hr_dossier.group_hr_attendance,1,1,1,0
+access_punch_import_admin,punch import admin,model_his_hr_punch_import,his_hr_dossier.group_hr_admin,1,1,1,0

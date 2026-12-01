@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Valeurs a valider avec la RH (spec 6.6), sources dans le README. -->
+    <data noupdate="1">
+        <record id="param_late_tolerance_minutes" model="ir.config_parameter">
+            <field name="key">his_hr.late_tolerance_minutes</field>
+            <field name="value">10</field>
+        </record>
+        <record id="param_anomaly_response_days" model="ir.config_parameter">
+            <field name="key">his_hr.anomaly_response_days</field>
+            <field name="value">2</field>
+        </record>
+        <record id="param_anomaly_notify" model="ir.config_parameter">
+            <field name="key">his_hr.anomaly_notify</field>
+            <field name="value">False</field>
+        </record>
+        <record id="param_threshold_unjustified_days" model="ir.config_parameter">
+            <field name="key">his_hr.threshold_unjustified_days</field>
+            <field name="value">0</field>
+        </record>
+        <record id="param_threshold_late_count" model="ir.config_parameter">
+            <field name="key">his_hr.threshold_late_count</field>
+            <field name="value">0</field>
+        </record>
+        <record id="param_overtime_hr_threshold_hours" model="ir.config_parameter">
+            <field name="key">his_hr.overtime_hr_threshold_hours</field>
+            <field name="value">0</field>
+        </record>
+        <record id="param_punch_columns" model="ir.config_parameter">
+            <field name="key">his_hr.punch_columns</field>
+            <field name="value">personnel_id,timestamp,device,direction</field>
+        </record>
+    </data>
+</odoo>

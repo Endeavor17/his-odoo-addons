@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Bareme a valider (Loi 90-11 art. 22 et 31 : 40 h par semaine, +50 % au
+         moins) ; le taux des jours de repos et feries reste a fixer par la RH. -->
+    <data noupdate="1">
+        <record id="ruleset_dz" model="hr.attendance.overtime.ruleset">
+            <field name="name">Algeria (to validate)</field>
+            <field name="company_id" eval="False"/>
+            <field name="country_id" eval="False"/>
+            <field name="rate_combination_mode">max</field>
+        </record>
+        <record id="rule_dz_week" model="hr.attendance.overtime.rule">
+            <field name="name">Beyond 40 hours a week</field>
+            <field name="base_off">quantity</field>
+            <field name="quantity_period">week</field>
+            <field name="expected_hours_from_contract" eval="False"/>
+            <field name="expected_hours">40</field>
+            <field name="paid" eval="True"/>
+            <field name="amount_rate">1.5</field>
+            <field name="employer_tolerance">0.25</field>
+            <field name="employee_tolerance">0.25</field>
+            <field name="ruleset_id" ref="ruleset_dz"/>
+        </record>
+        <record id="rule_dz_rest_days" model="hr.attendance.overtime.rule">
+            <field name="name">Weekly rest days and public holidays</field>
+            <field name="base_off">timing</field>
+            <field name="timing_type">non_work_days</field>
+            <field name="timing_start">0</field>
+            <field name="timing_stop">24</field>
+            <field name="paid" eval="True"/>
+            <field name="amount_rate">2.0</field>
+            <field name="ruleset_id" ref="ruleset_dz"/>
+        </record>
+    </data>
+</odoo>
