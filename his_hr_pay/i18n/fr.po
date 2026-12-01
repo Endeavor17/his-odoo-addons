@@ -1,0 +1,1015 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* his_hr_pay
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20260926\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-01 16:44+0000\n"
+"PO-Revision-Date: 2026-12-01 16:44+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: his_hr_pay
+#. odoo-python
+#: code:addons/his_hr_pay/wizards/his_hr_payslip_upload.py:0
+msgid "%(filed)s payslip(s) filed."
+msgstr "%(filed)s bulletin(s) rangé(s)."
+
+#. module: his_hr_pay
+#. odoo-python
+#: code:addons/his_hr_pay/models/his_hr_pay_sheet.py:0
+msgid ""
+"A locked pay sheet is reopened by the HR Manager before it is recomputed."
+msgstr "Une feuille verrouillée est rouverte par la direction RH avant d'être recalculée."
+
+#. module: his_hr_pay
+#: model:ir.model.constraint,message:his_hr_pay.constraint_his_hr_pay_item_his_code_uniq
+msgid "A pay item with this code already exists."
+msgstr "Un élément de paie porte déjà ce code."
+
+#. module: his_hr_pay
+#: model:ir.model,name:his_hr_pay.model_his_hr_absence_reason
+msgid "Absence Justification Reason"
+msgstr "Motif de justification d'absence"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_sheet__message_needaction
+msgid "Action Needed"
+msgstr "Action requise"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_item__active
+msgid "Active"
+msgstr "Actif"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_sheet__activity_ids
+msgid "Activities"
+msgstr "Activités"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_sheet__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr "Décoration d'activité d'exception"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_sheet__activity_state
+msgid "Activity State"
+msgstr "Statut de l'activité"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_sheet__activity_type_icon
+msgid "Activity Type Icon"
+msgstr "Icône de type d'activité"
+
+#. module: his_hr_pay
+#: model:his.hr.pay.item,name:his_hr_pay.item_annual
+msgid "Annual leave"
+msgstr "Congé annuel"
+
+#. module: his_hr_pay
+#: model:ir.model.fields.selection,name:his_hr_pay.selection__his_hr_pay_issue__kind__open_anomaly
+msgid "Anomaly still to justify"
+msgstr "Anomalie encore à justifier"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,help:his_hr_pay.field_his_hr_pay_sheet__month
+msgid "Any day of the month; stored as its first day."
+msgstr "N'importe quel jour du mois ; enregistré comme son premier jour."
+
+#. module: his_hr_pay
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_sheet__message_attachment_count
+msgid "Attachment Count"
+msgstr "Nombre de pièces jointes"
+
+#. module: his_hr_pay
+#: model:ir.model,name:his_hr_pay.model_hr_attendance
+msgid "Attendance"
+msgstr "Pointage"
+
+#. module: his_hr_pay
+#: model:ir.model,name:his_hr_pay.model_his_hr_time_anomaly
+msgid "Attendance Anomaly"
+msgstr "Anomalie de pointage"
+
+#. module: his_hr_pay
+#: model:ir.model,name:his_hr_pay.model_hr_attendance_overtime_line
+msgid "Attendance Overtime Line"
+msgstr "Ligne d'heures supplémentaires"
+
+#. module: his_hr_pay
+#: model_terms:ir.ui.view,arch_db:his_hr_pay.his_hr_pay_reason_view_form
+msgid "Cancel"
+msgstr "Annuler"
+
+#. module: his_hr_pay
+#. odoo-python
+#: code:addons/his_hr_pay/models/his_hr_pay_sheet.py:0
+msgid "Check and lock the pay sheet of %s"
+msgstr "Vérifier et verrouiller la feuille de paie de %s"
+
+#. module: his_hr_pay
+#: model_terms:ir.ui.view,arch_db:his_hr_pay.his_hr_payslip_upload_view_form
+msgid "Close"
+msgstr "Fermer"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_item__code
+msgid "Code"
+msgstr "Code"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_sheet__company_id
+msgid "Company"
+msgstr "Société"
+
+#. module: his_hr_pay
+#: model_terms:ir.ui.view,arch_db:his_hr_pay.his_hr_pay_reason_view_form
+msgid "Confirm"
+msgstr "Confirmer"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_export__create_uid
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_export_row__create_uid
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_issue__create_uid
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_item__create_uid
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_line__create_uid
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_reason__create_uid
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_sheet__create_uid
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_payslip_upload__create_uid
+msgid "Created by"
+msgstr "Créé par"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_export__create_date
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_export_row__create_date
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_issue__create_date
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_item__create_date
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_line__create_date
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_reason__create_date
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_sheet__create_date
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_payslip_upload__create_date
+msgid "Created on"
+msgstr "Créé le"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_export__date
+msgid "Date"
+msgstr "Date"
+
+#. module: his_hr_pay
+#: model:ir.model.fields.selection,name:his_hr_pay.selection__his_hr_pay_item__unit__days
+msgid "Days"
+msgstr "Jours"
+
+#. module: his_hr_pay
+#: model:ir.model,name:his_hr_pay.model_his_hr_departure
+msgid "Departure"
+msgstr "Départ"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_issue__description
+msgid "Description"
+msgstr "Description"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_absence_reason__display_name
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_departure__display_name
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_export__display_name
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_export_row__display_name
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_issue__display_name
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_item__display_name
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_line__display_name
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_reason__display_name
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_sheet__display_name
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_payslip_upload__display_name
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_time_anomaly__display_name
+#: model:ir.model.fields,field_description:his_hr_pay.field_hr_attendance__display_name
+#: model:ir.model.fields,field_description:his_hr_pay.field_hr_attendance_overtime_line__display_name
+#: model:ir.model.fields,field_description:his_hr_pay.field_hr_employee__display_name
+#: model:ir.model.fields,field_description:his_hr_pay.field_hr_leave__display_name
+#: model:ir.model.fields,field_description:his_hr_pay.field_hr_leave_type__display_name
+#: model:ir.model.fields,field_description:his_hr_pay.field_hr_version__display_name
+msgid "Display Name"
+msgstr "Nom affiché"
+
+#. module: his_hr_pay
+#: model:ir.model,name:his_hr_pay.model_hr_employee
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_export_row__employee_id
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_issue__employee_id
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_line__employee_id
+msgid "Employee"
+msgstr "Employé"
+
+#. module: his_hr_pay
+#: model:ir.model,name:his_hr_pay.model_hr_version
+msgid "Employee Contract"
+msgstr "Contrat du salarié"
+
+#. module: his_hr_pay
+#: model:his.hr.pay.item,name:his_hr_pay.item_exceptional
+msgid "Exceptional leave"
+msgstr "Absence exceptionnelle"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_export_row__export_id
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_sheet__export_ids
+msgid "Export"
+msgstr "Export"
+
+#. module: his_hr_pay
+#: model_terms:ir.ui.view,arch_db:his_hr_pay.his_hr_pay_sheet_view_form
+msgid "Export to PC Paie"
+msgstr "Exporter vers PC Paie"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_sheet__exported
+msgid "Exported"
+msgstr "Exportée"
+
+#. module: his_hr_pay
+#. odoo-python
+#: code:addons/his_hr_pay/models/his_hr_pay_export.py:0
+msgid "Exported to PC Paie: %s row(s)."
+msgstr "Exportée vers PC Paie : %s ligne(s)."
+
+#. module: his_hr_pay
+#: model_terms:ir.ui.view,arch_db:his_hr_pay.his_hr_pay_sheet_view_form
+msgid "Exports"
+msgstr "Exports"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_export__file
+msgid "File"
+msgstr "Fichier"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_export__file_name
+msgid "File Name"
+msgstr "Nom du fichier"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_payslip_upload__filename
+msgid "Filename"
+msgstr "Nom du fichier"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_sheet__message_follower_ids
+msgid "Followers"
+msgstr "Abonnés"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_sheet__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "Abonnés (partenaires)"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,help:his_hr_pay.field_his_hr_pay_sheet__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr "Icône Font Awesome, par ex. fa-tasks"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,help:his_hr_pay.field_his_hr_pay_item__overtime_rate
+msgid "For overtime items: the rate of the overtime rule (1.5 = +50 %)."
+msgstr "Pour les heures supplémentaires : le taux de la règle (1,5 = +50 %)."
+
+#. module: his_hr_pay
+#. odoo-python
+#: code:addons/his_hr_pay/models/his_hr_pay_sheet.py:0
+msgid "Give the reason for reopening the month."
+msgstr "Indiquez le motif de réouverture du mois."
+
+#. module: his_hr_pay
+#. odoo-python
+#: code:addons/his_hr_pay/models/his_hr_pay_export.py:0
+msgid "Give these pay items their PC Paie rubric first: %s"
+msgstr "Renseignez d'abord la rubrique PC Paie de ces éléments : %s"
+
+#. module: his_hr_pay
+#: model:ir.actions.server,name:his_hr_pay.ir_cron_monthly_sheet_ir_actions_server
+msgid "HR Files: monthly pay sheet of the month just ended"
+msgstr "Dossiers RH : feuille de paie du mois écoulé"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_sheet__has_message
+msgid "Has Message"
+msgstr "A un message"
+
+#. module: his_hr_pay
+#: model:ir.model.fields.selection,name:his_hr_pay.selection__his_hr_pay_item__unit__hours
+msgid "Hours"
+msgstr "Heures"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_absence_reason__id
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_departure__id
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_export__id
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_export_row__id
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_issue__id
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_item__id
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_line__id
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_reason__id
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_sheet__id
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_payslip_upload__id
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_time_anomaly__id
+#: model:ir.model.fields,field_description:his_hr_pay.field_hr_attendance__id
+#: model:ir.model.fields,field_description:his_hr_pay.field_hr_attendance_overtime_line__id
+#: model:ir.model.fields,field_description:his_hr_pay.field_hr_employee__id
+#: model:ir.model.fields,field_description:his_hr_pay.field_hr_leave__id
+#: model:ir.model.fields,field_description:his_hr_pay.field_hr_leave_type__id
+#: model:ir.model.fields,field_description:his_hr_pay.field_hr_version__id
+msgid "ID"
+msgstr "ID"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_sheet__activity_exception_icon
+msgid "Icon"
+msgstr "Icône"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,help:his_hr_pay.field_his_hr_pay_sheet__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr "Icône pour indiquer une activité d'exception."
+
+#. module: his_hr_pay
+#: model:ir.model.fields,help:his_hr_pay.field_his_hr_pay_sheet__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "Si coché, de nouveaux messages demandent votre attention."
+
+#. module: his_hr_pay
+#: model:ir.model.fields,help:his_hr_pay.field_his_hr_pay_sheet__message_has_error
+#: model:ir.model.fields,help:his_hr_pay.field_his_hr_pay_sheet__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "Si coché, certains messages ont une erreur d'envoi."
+
+#. module: his_hr_pay
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_sheet__message_is_follower
+msgid "Is Follower"
+msgstr "Est abonné"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_sheet__issue_count
+msgid "Issue Count"
+msgstr "Points à vérifier"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_export_row__item_id
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_line__item_id
+msgid "Item"
+msgstr "Désignation"
+
+#. module: his_hr_pay
+#: model:ir.model.fields.selection,name:his_hr_pay.selection__his_hr_pay_issue__kind__undecided
+msgid "Justification to decide"
+msgstr "Justification à trancher"
+
+#. module: his_hr_pay
+#: model:his.hr.pay.item,name:his_hr_pay.item_absence_paid
+msgid "Justified paid absence"
+msgstr "Absence justifiée payée"
+
+#. module: his_hr_pay
+#: model:his.hr.pay.item,name:his_hr_pay.item_absence_unpaid
+msgid "Justified unpaid absence"
+msgstr "Absence justifiée non payée"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_issue__kind
+msgid "Kind"
+msgstr "Nature"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_export__write_uid
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_export_row__write_uid
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_issue__write_uid
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_item__write_uid
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_line__write_uid
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_reason__write_uid
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_sheet__write_uid
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_payslip_upload__write_uid
+msgid "Last Updated by"
+msgstr "Dernière mise à jour par"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_export__write_date
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_export_row__write_date
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_issue__write_date
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_item__write_date
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_line__write_date
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_reason__write_date
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_sheet__write_date
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_payslip_upload__write_date
+msgid "Last Updated on"
+msgstr "Dernière mise à jour le"
+
+#. module: his_hr_pay
+#: model:his.hr.pay.item,name:his_hr_pay.item_late_minutes
+msgid "Late and early minutes"
+msgstr "Minutes de retard et de départ anticipé"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_departure__leave_balance_days
+msgid "Leave Balance (days)"
+msgstr "Solde de congés (jours)"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_sheet__line_ids
+msgid "Line"
+msgstr "Ligne"
+
+#. module: his_hr_pay
+#: model_terms:ir.ui.view,arch_db:his_hr_pay.his_hr_pay_sheet_view_form
+msgid "Lines"
+msgstr "Lignes"
+
+#. module: his_hr_pay
+#: model_terms:ir.ui.view,arch_db:his_hr_pay.his_hr_pay_sheet_view_form
+msgid "Lock"
+msgstr "Verrouiller"
+
+#. module: his_hr_pay
+#: model:ir.model.fields.selection,name:his_hr_pay.selection__his_hr_pay_reason__mode__force
+msgid "Lock Anyway"
+msgstr "Verrouiller quand même"
+
+#. module: his_hr_pay
+#. odoo-python
+#: code:addons/his_hr_pay/models/his_hr_pay_sheet.py:0
+msgid "Lock despite the points to check"
+msgstr "Verrouiller malgré les points à vérifier"
+
+#. module: his_hr_pay
+#. odoo-python
+#: code:addons/his_hr_pay/models/his_hr_pay_export.py:0
+msgid "Lock the pay sheet before exporting it."
+msgstr "Verrouillez la feuille de paie avant de l'exporter."
+
+#. module: his_hr_pay
+#: model:ir.model.fields.selection,name:his_hr_pay.selection__his_hr_pay_sheet__state__locked
+msgid "Locked"
+msgstr "Verrouillée"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_sheet__force_reason
+msgid "Locked Despite"
+msgstr "Verrouillée malgré"
+
+#. module: his_hr_pay
+#. odoo-python
+#: code:addons/his_hr_pay/models/his_hr_pay_sheet.py:0
+msgid "Locked despite %(count)s point(s) to check: %(reason)s"
+msgstr "Verrouillée malgré %(count)s point(s) à vérifier : %(reason)s"
+
+#. module: his_hr_pay
+#: model:his.hr.pay.item,name:his_hr_pay.item_maternity
+msgid "Maternity leave"
+msgstr "Congé de maternité"
+
+#. module: his_hr_pay
+#: model:his.hr.pay.item,name:his_hr_pay.item_medical_visit
+msgid "Medical visit"
+msgstr "Visite médicale"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_sheet__message_has_error
+msgid "Message Delivery error"
+msgstr "Erreur d'envoi du message"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_sheet__message_ids
+msgid "Messages"
+msgstr "Messages"
+
+#. module: his_hr_pay
+#: model:ir.model.fields.selection,name:his_hr_pay.selection__his_hr_pay_item__unit__minutes
+msgid "Minutes"
+msgstr "Minutes"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_reason__mode
+msgid "Mode"
+msgstr "Mode"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_sheet__month
+msgid "Month"
+msgstr "Mois"
+
+#. module: his_hr_pay
+#. odoo-python
+#: code:addons/his_hr_pay/models/his_hr_pay_sheet.py:0
+msgid "Month reopened: %s"
+msgstr "Mois rouvert : %s"
+
+#. module: his_hr_pay
+#: model:ir.model,name:his_hr_pay.model_his_hr_pay_sheet
+msgid "Monthly Pay Sheet"
+msgstr "Feuille de paie mensuelle"
+
+#. module: his_hr_pay
+#: model:ir.actions.act_window,name:his_hr_pay.action_his_hr_pay_sheet
+#: model:ir.ui.menu,name:his_hr_pay.menu_his_hr_pay_sheet
+msgid "Monthly Pay Sheets"
+msgstr "Feuilles de paie mensuelles"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_sheet__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr "Échéance de mon activité"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_item__name
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_sheet__name
+msgid "Name"
+msgstr "Nom"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_sheet__activity_calendar_event_id
+msgid "Next Activity Calendar Event"
+msgstr "Activité suivante de l'événement du calendrier"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_sheet__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr "Échéance de la prochaine activité"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_sheet__activity_summary
+msgid "Next Activity Summary"
+msgstr "Résumé de la prochaine activité"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_sheet__activity_type_id
+msgid "Next Activity Type"
+msgstr "Type de la prochaine activité"
+
+#. module: his_hr_pay
+#: model:ir.model.fields.selection,name:his_hr_pay.selection__his_hr_pay_issue__kind__no_schedule
+msgid "No working schedule"
+msgstr "Pas d'horaire de travail"
+
+#. module: his_hr_pay
+#. odoo-python
+#: code:addons/his_hr_pay/wizards/his_hr_payslip_upload.py:0
+msgid "Not filed:"
+msgstr "Non rangés :"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_sheet__message_needaction_counter
+msgid "Number of Actions"
+msgstr "Nombre d'actions"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_sheet__message_has_error_counter
+msgid "Number of errors"
+msgstr "Nombre d'erreurs"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,help:his_hr_pay.field_his_hr_pay_sheet__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "Nombre de messages demandant une action"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,help:his_hr_pay.field_his_hr_pay_sheet__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "Nombre de messages en erreur d'envoi"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,field_description:his_hr_pay.field_hr_employee__his_on_pay_sheet
+#: model:ir.model.fields,field_description:his_hr_pay.field_hr_version__his_on_pay_sheet
+msgid "On Monthly Pay Sheet"
+msgstr "Sur la feuille de paie"
+
+#. module: his_hr_pay
+#. odoo-python
+#: code:addons/his_hr_pay/models/his_hr_pay_export.py:0
+msgid "Only HR Payroll exports the pay sheet."
+msgstr "Seule la paie exporte la feuille de paie."
+
+#. module: his_hr_pay
+#. odoo-python
+#: code:addons/his_hr_pay/wizards/his_hr_payslip_upload.py:0
+msgid "Only HR Payroll uploads payslips."
+msgstr "Seule la paie envoie les bulletins."
+
+#. module: his_hr_pay
+#. odoo-python
+#: code:addons/his_hr_pay/models/his_hr_pay_sheet.py:0
+msgid "Only a locked pay sheet can be reopened."
+msgstr "Seule une feuille verrouillée peut être rouverte."
+
+#. module: his_hr_pay
+#. odoo-python
+#: code:addons/his_hr_pay/models/his_hr_pay_sheet.py:0
+msgid "Only the HR Manager reopens a locked month."
+msgstr "Seule la direction RH rouvre un mois verrouillé."
+
+#. module: his_hr_pay
+#. odoo-python
+#: code:addons/his_hr_pay/models/his_hr_pay_sheet.py:0
+msgid ""
+"Only the attendance officer or the HR Manager computes and locks the pay "
+"sheet."
+msgstr "Seuls l'agent de pointage et la direction RH calculent et verrouillent la feuille de paie."
+
+#. module: his_hr_pay
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_export_row__origin_period
+msgid "Origin Period"
+msgstr "Mois d'origine"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_item__overtime_rate
+msgid "Overtime Rate"
+msgstr "Taux d'heures supplémentaires"
+
+#. module: his_hr_pay
+#: model:his.hr.pay.item,name:his_hr_pay.item_overtime_150
+msgid "Overtime at 150 %"
+msgstr "Heures supplémentaires à 150 %"
+
+#. module: his_hr_pay
+#: model:his.hr.pay.item,name:his_hr_pay.item_overtime_200
+msgid "Overtime at 200 % (rest days, public holidays)"
+msgstr "Heures supplémentaires à 200 % (repos, jours fériés)"
+
+#. module: his_hr_pay
+#: model:ir.model.fields.selection,name:his_hr_pay.selection__his_hr_pay_issue__kind__missing_rate
+msgid "Overtime rate without pay item"
+msgstr "Taux d'heures supplémentaires sans élément de paie"
+
+#. module: his_hr_pay
+#: model:ir.model.fields.selection,name:his_hr_pay.selection__his_hr_pay_issue__kind__overtime
+msgid "Overtime to approve"
+msgstr "Heures supplémentaires à approuver"
+
+#. module: his_hr_pay
+#: model:ir.model,name:his_hr_pay.model_his_hr_pay_export
+msgid "PC Paie Export"
+msgstr "Export PC Paie"
+
+#. module: his_hr_pay
+#: model:ir.model,name:his_hr_pay.model_his_hr_pay_export_row
+msgid "PC Paie Export Row"
+msgstr "Ligne d'export PC Paie"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_item__rubric_code
+msgid "PC Paie Rubric"
+msgstr "Rubrique PC Paie"
+
+#. module: his_hr_pay
+#: model:ir.model,name:his_hr_pay.model_his_hr_pay_item
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_absence_reason__his_pay_item_id
+#: model:ir.model.fields,field_description:his_hr_pay.field_hr_leave_type__his_pay_item_id
+msgid "Pay Item"
+msgstr "Élément de paie"
+
+#. module: his_hr_pay
+#: model:ir.actions.act_window,name:his_hr_pay.action_his_hr_pay_item
+#: model:ir.ui.menu,name:his_hr_pay.menu_his_hr_pay_item
+msgid "Pay Items"
+msgstr "Éléments de paie"
+
+#. module: his_hr_pay
+#: model:ir.model,name:his_hr_pay.model_his_hr_pay_line
+msgid "Pay Sheet Line"
+msgstr "Ligne de feuille de paie"
+
+#. module: his_hr_pay
+#: model:ir.model,name:his_hr_pay.model_his_hr_pay_issue
+msgid "Pay Sheet Point to Check"
+msgstr "Point à vérifier de la feuille de paie"
+
+#. module: his_hr_pay
+#. odoo-python
+#: code:addons/his_hr_pay/models/his_hr_pay_sheet.py:0
+msgid "Pay sheet %s"
+msgstr "Feuille de paie %s"
+
+#. module: his_hr_pay
+#: model:ir.ui.menu,name:his_hr_pay.menu_his_hr_pay
+msgid "Payroll"
+msgstr "Paie"
+
+#. module: his_hr_pay
+#. odoo-python
+#: code:addons/his_hr_pay/models/his_hr_pay_sheet.py:0
+msgid ""
+"Payroll month %s is locked: the HR Manager reopens it before any change."
+msgstr "Le mois de paie %s est verrouillé : la direction RH le rouvre avant tout changement."
+
+#. module: his_hr_pay
+#: model:his.hr.document.type,name:his_hr_pay.doc_type_payslip
+msgid "Payslip"
+msgstr "Bulletin de paie"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_export_row__period
+msgid "Period"
+msgstr "Période"
+
+#. module: his_hr_pay
+#. odoo-python
+#: code:addons/his_hr_pay/models/his_hr_pay_sheet.py:0
+msgid ""
+"Points remain to check: resolve them or give the reason to lock anyway."
+msgstr "Il reste des points à vérifier : réglez-les ou donnez le motif pour verrouiller quand même."
+
+#. module: his_hr_pay
+#: model:ir.model.fields.selection,name:his_hr_pay.selection__his_hr_pay_issue__kind__unmatched_punch
+msgid "Punches without employee"
+msgstr "Pointages sans salarié"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_export_row__quantity
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_line__quantity
+msgid "Quantity"
+msgstr "Quantité"
+
+#. module: his_hr_pay
+#. odoo-python
+#: code:addons/his_hr_pay/models/his_hr_pay_sheet.py:0
+msgid "Rate %s"
+msgstr "Taux %s"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_reason__reason
+msgid "Reason"
+msgstr "Motif"
+
+#. module: his_hr_pay
+#: model:ir.model,name:his_hr_pay.model_his_hr_pay_reason
+msgid "Reason to Lock or Reopen a Pay Sheet"
+msgstr "Motif de verrouillage ou de réouverture d'une feuille de paie"
+
+#. module: his_hr_pay
+#: model_terms:ir.ui.view,arch_db:his_hr_pay.his_hr_pay_sheet_view_form
+msgid "Recompute"
+msgstr "Recalculer"
+
+#. module: his_hr_pay
+#: model:ir.model.fields.selection,name:his_hr_pay.selection__his_hr_pay_reason__mode__reopen
+#: model_terms:ir.ui.view,arch_db:his_hr_pay.his_hr_pay_sheet_view_form
+msgid "Reopen"
+msgstr "Rouvrir"
+
+#. module: his_hr_pay
+#. odoo-python
+#: code:addons/his_hr_pay/models/his_hr_pay_sheet.py:0
+msgid "Reopen the month"
+msgstr "Rouvrir le mois"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_sheet__activity_user_id
+msgid "Responsible User"
+msgstr "Utilisateur responsable"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_payslip_upload__result
+msgid "Result"
+msgstr "Résultat"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_export__row_ids
+msgid "Row"
+msgstr "Ligne"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_sheet__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "Erreur d'envoi SMS"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_item__sequence
+msgid "Sequence"
+msgstr "Séquence"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_export__sheet_id
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_issue__sheet_id
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_line__sheet_id
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_reason__sheet_id
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_payslip_upload__sheet_id
+msgid "Sheet"
+msgstr "Feuille"
+
+#. module: his_hr_pay
+#: model:his.hr.pay.item,name:his_hr_pay.item_sick
+msgid "Sick leave"
+msgstr "Arrêt maladie"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_sheet__state
+msgid "State"
+msgstr "État"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,help:his_hr_pay.field_his_hr_pay_sheet__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr "Statut basé sur les activités\nEn retard : la date d'échéance est déjà passée\nAujourd'hui : la date de l'activité est aujourd'hui\nPlanifiée : activités futures."
+
+#. module: his_hr_pay
+#: model:ir.model.fields,help:his_hr_pay.field_hr_employee__his_on_pay_sheet
+#: model:ir.model.fields,help:his_hr_pay.field_hr_version__his_on_pay_sheet
+msgid ""
+"Switch off for staff paid outside the monthly sheet (hourly-paid teachers)."
+msgstr "À décocher pour le personnel payé hors feuille mensuelle (enseignants vacataires)."
+
+#. module: his_hr_pay
+#. odoo-python
+#: code:addons/his_hr_pay/wizards/his_hr_payslip_upload.py:0
+msgid "The file is not a ZIP archive."
+msgstr "Le fichier n'est pas une archive ZIP."
+
+#. module: his_hr_pay
+#. odoo-python
+#: code:addons/his_hr_pay/models/his_hr_pay_sheet.py:0
+msgid "The month of a pay sheet cannot change."
+msgstr "Le mois d'une feuille de paie ne change pas."
+
+#. module: his_hr_pay
+#: model:ir.model.fields,help:his_hr_pay.field_his_hr_pay_export_row__origin_period
+msgid ""
+"The month the quantity belongs to: earlier than the period for a catch-up."
+msgstr "Le mois auquel la quantité appartient : antérieur à la période pour un rappel."
+
+#. module: his_hr_pay
+#: model:ir.model.fields,help:his_hr_pay.field_his_hr_pay_export_row__period
+msgid "The month this export pays."
+msgstr "Le mois que paie cet export."
+
+#. module: his_hr_pay
+#: model:ir.model.fields,help:his_hr_pay.field_his_hr_pay_item__rubric_code
+msgid "The rubric code PC Paie expects for this item. To fill by payroll."
+msgstr "Le code de rubrique attendu par PC Paie pour cet élément. À remplir par la paie."
+
+#. module: his_hr_pay
+#. odoo-python
+#: code:addons/his_hr_pay/models/his_hr_pay_export.py:0
+msgid "These employees have no registration number: %s"
+msgstr "Ces salariés n'ont pas de matricule : %s"
+
+#. module: his_hr_pay
+#: model:ir.model.constraint,message:his_hr_pay.constraint_his_hr_pay_sheet_his_month_uniq
+msgid "This month already has a pay sheet."
+msgstr "Ce mois a déjà une feuille de paie."
+
+#. module: his_hr_pay
+#. odoo-python
+#: code:addons/his_hr_pay/models/his_hr_pay_export.py:0
+msgid ""
+"This month was already exported: corrections go out with the next month's "
+"export."
+msgstr "Ce mois a déjà été exporté : les corrections partent avec l'export du mois suivant."
+
+#. module: his_hr_pay
+#. odoo-python
+#: code:addons/his_hr_pay/models/his_hr_pay_sheet.py:0
+msgid "This pay sheet is already locked."
+msgstr "Cette feuille de paie est déjà verrouillée."
+
+#. module: his_hr_pay
+#: model:ir.model,name:his_hr_pay.model_hr_leave
+msgid "Time Off"
+msgstr "Congé"
+
+#. module: his_hr_pay
+#: model:ir.model,name:his_hr_pay.model_hr_leave_type
+msgid "Time Off Type"
+msgstr "Type de congé"
+
+#. module: his_hr_pay
+#: model:ir.model.fields.selection,name:his_hr_pay.selection__his_hr_pay_issue__kind__leave
+msgid "Time off to approve"
+msgstr "Congé à approuver"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_reason__issue_ids
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_sheet__issue_ids
+#: model:ir.model.fields.selection,name:his_hr_pay.selection__his_hr_pay_sheet__state__draft
+#: model_terms:ir.ui.view,arch_db:his_hr_pay.his_hr_pay_sheet_view_form
+msgid "To Check"
+msgstr "À contrôler"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,help:his_hr_pay.field_his_hr_pay_sheet__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr "Type de l'activité d'exception sur l'enregistrement."
+
+#. module: his_hr_pay
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_item__unit
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_line__unit
+msgid "Unit"
+msgstr "Unité"
+
+#. module: his_hr_pay
+#: model:his.hr.pay.item,name:his_hr_pay.item_absence_unjustified
+msgid "Unjustified absence"
+msgstr "Absence injustifiée"
+
+#. module: his_hr_pay
+#: model:his.hr.pay.item,name:his_hr_pay.item_unpaid
+msgid "Unpaid leave"
+msgstr "Congé sans solde"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_departure__overtime_hours
+msgid "Unrecovered Overtime (hours)"
+msgstr "Heures sup non récupérées (heures)"
+
+#. module: his_hr_pay
+#: model_terms:ir.ui.view,arch_db:his_hr_pay.his_hr_payslip_upload_view_form
+msgid "Upload"
+msgstr "Dépôt"
+
+#. module: his_hr_pay
+#: model:ir.actions.act_window,name:his_hr_pay.action_his_hr_payslip_upload
+#: model:ir.model,name:his_hr_pay.model_his_hr_payslip_upload
+#: model_terms:ir.ui.view,arch_db:his_hr_pay.his_hr_pay_sheet_view_form
+msgid "Upload Payslips"
+msgstr "Envoyer les bulletins"
+
+#. module: his_hr_pay
+#. odoo-python
+#: code:addons/his_hr_pay/wizards/his_hr_payslip_upload.py:0
+msgid "Upload the payslips of a month once it is exported to PC Paie."
+msgstr "Envoyez les bulletins d'un mois une fois celui-ci exporté vers PC Paie."
+
+#. module: his_hr_pay
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_export__user_id
+msgid "User"
+msgstr "Utilisateur"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_sheet__website_message_ids
+msgid "Website Messages"
+msgstr "Messages du site web"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,help:his_hr_pay.field_his_hr_pay_sheet__website_message_ids
+msgid "Website communication history"
+msgstr "Historique des échanges sur le site web"
+
+#. module: his_hr_pay
+#: model:ir.model.fields,help:his_hr_pay.field_his_hr_absence_reason__his_pay_item_id
+msgid "Where an accepted absence with this reason goes on the pay sheet."
+msgstr "Où va, sur la feuille de paie, une absence acceptée avec ce motif."
+
+#. module: his_hr_pay
+#: model:ir.model.fields,help:his_hr_pay.field_hr_leave_type__his_pay_item_id
+msgid "Where this leave goes on the monthly pay sheet."
+msgstr "Où va ce congé sur la feuille de paie mensuelle."
+
+#. module: his_hr_pay
+#: model_terms:ir.ui.view,arch_db:his_hr_pay.his_hr_pay_reason_view_form
+msgid "Why, for the record"
+msgstr "Pourquoi, pour mémoire"
+
+#. module: his_hr_pay
+#: model:his.hr.pay.item,name:his_hr_pay.item_work_accident
+msgid "Work accident"
+msgstr "Accident du travail"
+
+#. module: his_hr_pay
+#: model:his.hr.pay.item,name:his_hr_pay.item_worked_days
+msgid "Worked days"
+msgstr "Jours travaillés"
+
+#. module: his_hr_pay
+#. odoo-python
+#: code:addons/his_hr_pay/wizards/his_hr_payslip_upload.py:0
+msgid "Your payslip of %s is available in your documents."
+msgstr "Votre bulletin de paie de %s est disponible dans vos documents."
+
+#. module: his_hr_pay
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_payslip_upload__file
+msgid "ZIP of Payslips"
+msgstr "ZIP des bulletins"
+
+#. module: his_hr_pay
+#. odoo-python
+#: code:addons/his_hr_pay/models/his_hr_pay_sheet.py:0
+msgid "ZK personnel ID %s"
+msgstr "Identifiant ZK %s"
+
+#. module: his_hr_pay
+#. odoo-python
+#: code:addons/his_hr_pay/wizards/his_hr_payslip_upload.py:0
+msgid "no registration number"
+msgstr "aucun matricule"
+
+#. module: his_hr_pay
+#. odoo-python
+#: code:addons/his_hr_pay/wizards/his_hr_payslip_upload.py:0
+msgid "several"
+msgstr "plusieurs"

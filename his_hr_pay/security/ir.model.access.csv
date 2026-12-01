@@ -1,0 +1,22 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_item_payroll,item payroll,model_his_hr_pay_item,his_hr_dossier.group_hr_payroll,1,1,1,0
+access_item_attendance,item attendance,model_his_hr_pay_item,his_hr_dossier.group_hr_attendance,1,0,0,0
+access_item_admin,item admin,model_his_hr_pay_item,his_hr_dossier.group_hr_admin,1,0,0,0
+access_sheet_attendance,sheet attendance,model_his_hr_pay_sheet,his_hr_dossier.group_hr_attendance,1,1,1,0
+access_sheet_payroll,sheet payroll,model_his_hr_pay_sheet,his_hr_dossier.group_hr_payroll,1,0,0,0
+access_sheet_admin,sheet admin,model_his_hr_pay_sheet,his_hr_dossier.group_hr_admin,1,0,0,0
+access_line_attendance,line attendance,model_his_hr_pay_line,his_hr_dossier.group_hr_attendance,1,0,0,0
+access_line_payroll,line payroll,model_his_hr_pay_line,his_hr_dossier.group_hr_payroll,1,0,0,0
+access_line_admin,line admin,model_his_hr_pay_line,his_hr_dossier.group_hr_admin,1,0,0,0
+access_issue_attendance,issue attendance,model_his_hr_pay_issue,his_hr_dossier.group_hr_attendance,1,0,0,0
+access_issue_payroll,issue payroll,model_his_hr_pay_issue,his_hr_dossier.group_hr_payroll,1,0,0,0
+access_issue_admin,issue admin,model_his_hr_pay_issue,his_hr_dossier.group_hr_admin,1,0,0,0
+access_export_payroll,export payroll,model_his_hr_pay_export,his_hr_dossier.group_hr_payroll,1,0,0,0
+access_export_attendance,export attendance,model_his_hr_pay_export,his_hr_dossier.group_hr_attendance,1,0,0,0
+access_export_admin,export admin,model_his_hr_pay_export,his_hr_dossier.group_hr_admin,1,0,0,0
+access_export_row_payroll,export row payroll,model_his_hr_pay_export_row,his_hr_dossier.group_hr_payroll,1,0,0,0
+access_export_row_attendance,export row attendance,model_his_hr_pay_export_row,his_hr_dossier.group_hr_attendance,1,0,0,0
+access_export_row_admin,export row admin,model_his_hr_pay_export_row,his_hr_dossier.group_hr_admin,1,0,0,0
+access_reason_attendance,pay reason attendance,model_his_hr_pay_reason,his_hr_dossier.group_hr_attendance,1,1,1,0
+access_reason_head,pay reason head,model_his_hr_pay_reason,his_hr_dossier.group_hr_head,1,1,1,0
+access_payslip_upload_payroll,payslip upload payroll,model_his_hr_payslip_upload,his_hr_dossier.group_hr_payroll,1,1,1,0

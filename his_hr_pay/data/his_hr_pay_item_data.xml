@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Codes de rubrique PC Paie vides : a remplir par la paie. -->
+    <data noupdate="1">
+        <record id="item_worked_days" model="his.hr.pay.item">
+            <field name="code">WORKED</field>
+            <field name="name">Worked days</field>
+            <field name="unit">days</field>
+            <field name="sequence">10</field>
+        </record>
+        <record id="item_annual" model="his.hr.pay.item">
+            <field name="code">ANNUAL</field>
+            <field name="name">Annual leave</field>
+            <field name="unit">days</field>
+            <field name="sequence">20</field>
+        </record>
+        <record id="item_unpaid" model="his.hr.pay.item">
+            <field name="code">UNPAID</field>
+            <field name="name">Unpaid leave</field>
+            <field name="unit">days</field>
+            <field name="sequence">21</field>
+        </record>
+        <record id="item_exceptional" model="his.hr.pay.item">
+            <field name="code">EXCEPT</field>
+            <field name="name">Exceptional leave</field>
+            <field name="unit">days</field>
+            <field name="sequence">22</field>
+        </record>
+        <record id="item_sick" model="his.hr.pay.item">
+            <field name="code">SICK</field>
+            <field name="name">Sick leave</field>
+            <field name="unit">days</field>
+            <field name="sequence">23</field>
+        </record>
+        <record id="item_work_accident" model="his.hr.pay.item">
+            <field name="code">ACCIDENT</field>
+            <field name="name">Work accident</field>
+            <field name="unit">days</field>
+            <field name="sequence">24</field>
+        </record>
+        <record id="item_maternity" model="his.hr.pay.item">
+            <field name="code">MATERNITY</field>
+            <field name="name">Maternity leave</field>
+            <field name="unit">days</field>
+            <field name="sequence">25</field>
+        </record>
+        <record id="item_medical_visit" model="his.hr.pay.item">
+            <field name="code">MEDVISIT</field>
+            <field name="name">Medical visit</field>
+            <field name="unit">hours</field>
+            <field name="sequence">26</field>
+        </record>
+        <record id="item_absence_paid" model="his.hr.pay.item">
+            <field name="code">ABS_PAID</field>
+            <field name="name">Justified paid absence</field>
+            <field name="unit">days</field>
+            <field name="sequence">30</field>
+        </record>
+        <record id="item_absence_unpaid" model="his.hr.pay.item">
+            <field name="code">ABS_UNPAID</field>
+            <field name="name">Justified unpaid absence</field>
+            <field name="unit">days</field>
+            <field name="sequence">31</field>
+        </record>
+        <record id="item_absence_unjustified" model="his.hr.pay.item">
+            <field name="code">ABS_UNJUST</field>
+            <field name="name">Unjustified absence</field>
+            <field name="unit">days</field>
+            <field name="sequence">32</field>
+        </record>
+        <record id="item_late_minutes" model="his.hr.pay.item">
+            <field name="code">LATE</field>
+            <field name="name">Late and early minutes</field>
+            <field name="unit">minutes</field>
+            <field name="sequence">40</field>
+        </record>
+        <record id="item_overtime_150" model="his.hr.pay.item">
+            <field name="code">OT150</field>
+            <field name="name">Overtime at 150 %</field>
+            <field name="unit">hours</field>
+            <field name="overtime_rate">1.5</field>
+            <field name="sequence">50</field>
+        </record>
+        <record id="item_overtime_200" model="his.hr.pay.item">
+            <field name="code">OT200</field>
+            <field name="name">Overtime at 200 % (rest days, public holidays)</field>
+            <field name="unit">hours</field>
+            <field name="overtime_rate">2.0</field>
+            <field name="sequence">51</field>
+        </record>
+    </data>
+    <!-- Liens poses sur des enregistrements d'autres modules (forcecreate="0" : jamais recrees s'ils ont ete supprimes). -->
+    <data noupdate="1">
+        <record id="his_hr_leave.leave_type_annual" model="hr.leave.type" forcecreate="0">
+            <field name="his_pay_item_id" ref="item_annual"/>
+        </record>
+        <record id="his_hr_leave.leave_type_unpaid" model="hr.leave.type" forcecreate="0">
+            <field name="his_pay_item_id" ref="item_unpaid"/>
+        </record>
+        <record id="his_hr_leave.leave_type_exceptional" model="hr.leave.type" forcecreate="0">
+            <field name="his_pay_item_id" ref="item_exceptional"/>
+        </record>
+        <record id="his_hr_leave.leave_type_sick" model="hr.leave.type" forcecreate="0">
+            <field name="his_pay_item_id" ref="item_sick"/>
+        </record>
+        <record id="his_hr_leave.leave_type_work_accident" model="hr.leave.type" forcecreate="0">
+            <field name="his_pay_item_id" ref="item_work_accident"/>
+        </record>
+        <record id="his_hr_leave.leave_type_maternity" model="hr.leave.type" forcecreate="0">
+            <field name="his_pay_item_id" ref="item_maternity"/>
+        </record>
+        <record id="his_hr_leave.leave_type_medical_visit" model="hr.leave.type" forcecreate="0">
+            <field name="his_pay_item_id" ref="item_medical_visit"/>
+        </record>
+        <record id="his_hr_time.reason_medical" model="his.hr.absence.reason" forcecreate="0">
+            <field name="his_pay_item_id" ref="item_absence_paid"/>
+        </record>
+        <record id="his_hr_time.reason_family" model="his.hr.absence.reason" forcecreate="0">
+            <field name="his_pay_item_id" ref="item_absence_unpaid"/>
+        </record>
+        <record id="his_hr_time.reason_transport" model="his.hr.absence.reason" forcecreate="0">
+            <field name="his_pay_item_id" ref="item_absence_paid"/>
+        </record>
+        <record id="his_hr_time.reason_badge" model="his.hr.absence.reason" forcecreate="0">
+            <field name="his_pay_item_id" ref="item_absence_paid"/>
+        </record>
+        <record id="his_hr_time.reason_other" model="his.hr.absence.reason" forcecreate="0">
+            <field name="his_pay_item_id" ref="item_absence_unpaid"/>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_his_hr_pay" name="Payroll" parent="his_hr_dossier.menu_hr_files_root" sequence="47"
+        groups="his_hr_dossier.group_hr_attendance,his_hr_dossier.group_hr_payroll,his_hr_dossier.group_hr_admin"/>
+    <menuitem id="menu_his_hr_pay_sheet" name="Monthly Pay Sheets" parent="menu_his_hr_pay"
+        action="action_his_hr_pay_sheet" sequence="10"/>
+    <menuitem id="menu_his_hr_pay_item" name="Pay Items" parent="menu_his_hr_pay"
+        action="action_his_hr_pay_item" sequence="20"/>
+</odoo>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Pas de nouveau groupe : pointage (calcul, verrou), paie (export,
+         bulletins, rubriques), direction RH (reouverture). -->
+</odoo>
