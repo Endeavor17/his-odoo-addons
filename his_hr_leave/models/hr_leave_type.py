@@ -18,3 +18,7 @@ class HrLeaveType(models.Model):
     his_return_min_days = fields.Integer(
         string="Return Visit From (days)", help="Only for an absence at least this long. To validate."
     )
+    his_non_accruing = fields.Boolean(
+        string="Stops Annual Leave Accrual",
+        help="Days of this type do not earn annual leave (unpaid leave). To validate.",
+    )

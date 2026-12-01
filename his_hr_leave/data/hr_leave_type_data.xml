@@ -13,6 +13,7 @@
         </record>
         <record id="leave_type_unpaid" model="hr.leave.type">
             <field name="name">Unpaid Leave</field>
+            <field name="his_non_accruing" eval="True"/>
             <field name="sequence">5</field>
             <field name="company_id" eval="False"/>
             <field name="requires_allocation" eval="False"/>
