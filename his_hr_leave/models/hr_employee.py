@@ -2,7 +2,6 @@ import logging
 from datetime import date, timedelta
 
 from dateutil.relativedelta import relativedelta
-
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError
 
@@ -51,14 +50,18 @@ class HrEmployee(models.Model):
         """Jours qui n'ouvrent pas droit au conge annuel (conge sans solde ici ;
         le pointage ajoute les absences injustifiees)."""
         self.ensure_one()
-        leaves = self.env["hr.leave"].sudo().search(
-            [
-                ("employee_id", "=", self.id),
-                ("state", "=", "validate"),
-                ("holiday_status_id.his_non_accruing", "=", True),
-                ("request_date_from", "<=", date_to),
-                ("request_date_to", ">=", date_from),
-            ]
+        leaves = (
+            self.env["hr.leave"]
+            .sudo()
+            .search(
+                [
+                    ("employee_id", "=", self.id),
+                    ("state", "=", "validate"),
+                    ("holiday_status_id.his_non_accruing", "=", True),
+                    ("request_date_from", "<=", date_to),
+                    ("request_date_to", ">=", date_from),
+                ]
+            )
         )
         return float(
             sum((min(lv.request_date_to, date_to) - max(lv.request_date_from, date_from)).days + 1 for lv in leaves)

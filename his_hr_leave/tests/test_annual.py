@@ -14,12 +14,8 @@ class TestAnnual(HisLeaveCase):
         )
 
     def test_reference_period_runs_july_to_june(self):
-        self.assertEqual(
-            self.worker._his_reference_period(date(2027, 3, 15)), (date(2026, 7, 1), date(2027, 6, 30))
-        )
-        self.assertEqual(
-            self.worker._his_reference_period(date(2027, 7, 1)), (date(2027, 7, 1), date(2028, 6, 30))
-        )
+        self.assertEqual(self.worker._his_reference_period(date(2027, 3, 15)), (date(2026, 7, 1), date(2027, 6, 30)))
+        self.assertEqual(self.worker._his_reference_period(date(2027, 7, 1)), (date(2027, 7, 1), date(2028, 6, 30)))
 
     def test_entitlement_full_year_is_30(self):
         self.assertEqual(self.worker._his_entitlement(date(2026, 7, 1), date(2027, 6, 30)), 30)

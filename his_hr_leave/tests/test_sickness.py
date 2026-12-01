@@ -1,5 +1,5 @@
 import base64
-from datetime import date, timedelta
+from datetime import timedelta
 
 from odoo import fields
 from odoo.exceptions import AccessError
@@ -43,8 +43,10 @@ class TestSickness(HisLeaveCase):
         return leave
 
     def _deadline(self, leave, kind):
-        return self.env["his.hr.deadline"].sudo().search(
-            [("res_model", "=", "hr.leave"), ("res_id", "=", leave.id), ("kind", "=", kind)]
+        return (
+            self.env["his.hr.deadline"]
+            .sudo()
+            .search([("res_model", "=", "hr.leave"), ("res_id", "=", leave.id), ("kind", "=", kind)])
         )
 
     def test_manager_cannot_read_certificate(self):
@@ -55,8 +57,8 @@ class TestSickness(HisLeaveCase):
         doc = self.env["his.hr.document"].sudo().search([("leave_id", "=", leave.id)])
         self.assertEqual(doc.type_id, self.cert_type)
         self.assertTrue(doc.file)
-        attachments = self.env["ir.attachment"].sudo().search(
-            [("res_model", "=", "his.hr.document"), ("res_id", "=", doc.id)]
+        attachments = (
+            self.env["ir.attachment"].sudo().search([("res_model", "=", "his.hr.document"), ("res_id", "=", doc.id)])
         )
         self.assertTrue(attachments)
         # La responsable voit le conge (type, dates), jamais la piece.

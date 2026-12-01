@@ -1,8 +1,8 @@
-from psycopg2.errors import UniqueViolation
 from dateutil.relativedelta import relativedelta
 from odoo import fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tools import mute_logger
+from psycopg2.errors import UniqueViolation
 
 from .common import HisHrCase
 

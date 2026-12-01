@@ -10,4 +10,5 @@ from . import (
     hr_leave_type,
     ir_attachment,
     report_leave_register,
+    res_config_settings,
 )

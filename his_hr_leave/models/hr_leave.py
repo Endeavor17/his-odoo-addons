@@ -4,7 +4,6 @@ import math
 from datetime import datetime, time, timedelta
 
 import pytz
-
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError
 
@@ -169,8 +168,10 @@ class HrLeave(models.Model):
     def action_his_work_accident_filed(self):
         if not self.env.user.has_group("his_hr_dossier.group_hr_admin"):
             raise AccessError(_("Only HR Administration files the work accident declaration."))
-        deadlines = self.env["his.hr.deadline"].sudo().search(
-            [("res_model", "=", "hr.leave"), ("res_id", "in", self.ids), ("kind", "=", "work_accident")]
+        deadlines = (
+            self.env["his.hr.deadline"]
+            .sudo()
+            .search([("res_model", "=", "hr.leave"), ("res_id", "in", self.ids), ("kind", "=", "work_accident")])
         )
         deadlines.filtered(lambda d: d.state not in ("done", "cancelled")).action_done()
         for leave in self.sudo():
@@ -277,9 +278,11 @@ class HrLeave(models.Model):
         res = super()._action_validate(check_state=check_state)
         # Le titre de conge est pour les conges, pas pour un arret ni une visite.
         self.filtered(
-            lambda lv: lv.employee_id
-            and not lv.holiday_status_id.his_certificate
-            and lv.holiday_status_id.request_unit != "hour"
+            lambda lv: (
+                lv.employee_id
+                and not lv.holiday_status_id.his_certificate
+                and lv.holiday_status_id.request_unit != "hour"
+            )
         )._his_generate_certificate()
         self.filtered("employee_id")._his_plan_return()
         return res
@@ -296,11 +299,17 @@ class HrLeave(models.Model):
             if doc:
                 doc.write(vals)
             else:
-                doc = self.env["his.hr.document"].sudo().create(
-                    dict(vals, employee_id=leave.employee_id.id, type_id=doc_type.id, leave_id=leave.id)
+                doc = (
+                    self.env["his.hr.document"]
+                    .sudo()
+                    .create(dict(vals, employee_id=leave.employee_id.id, type_id=doc_type.id, leave_id=leave.id))
                 )
                 leave.his_certificate_document_id = doc
-            attachment = self.env["ir.attachment"].sudo().create(
-                {"name": name, "datas": base64.b64encode(pdf), "res_model": "his.hr.document", "res_id": doc.id}
+            attachment = (
+                self.env["ir.attachment"]
+                .sudo()
+                .create(
+                    {"name": name, "datas": base64.b64encode(pdf), "res_model": "his.hr.document", "res_id": doc.id}
+                )
             )
             template.sudo().send_mail(leave.id, email_values={"attachment_ids": [(4, attachment.id)]})

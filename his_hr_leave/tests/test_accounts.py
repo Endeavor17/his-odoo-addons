@@ -1,6 +1,5 @@
-from odoo.exceptions import AccessError
-
 from odoo.addons.his_hr_lifecycle.tests.common import HisHiringCase
+from odoo.exceptions import AccessError
 
 from .common import HisLeaveCase
 

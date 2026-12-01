@@ -1169,3 +1169,15 @@ msgstr "Qui reçoit les tâches RH"
 #: model_terms:ir.ui.view,arch_db:his_hr_dossier.acknowledgement_page
 msgid "Your acknowledgement is recorded. Nothing more to do."
 msgstr "Votre accusé de réception est enregistré. Rien d'autre à faire."
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,help:his_hr_dossier.field_his_hr_document__multiple
+#: model:ir.model.fields,help:his_hr_dossier.field_his_hr_document_type__multiple
+msgid "Repeated documents (payslips, leave certificates, sick notes): no limit of one per employee."
+msgstr "Documents répétés (bulletins, titres de congé, arrêts) : pas de limite d'un par salarié."
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document__multiple
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document_type__multiple
+msgid "Several per Employee"
+msgstr "Plusieurs par salarié"

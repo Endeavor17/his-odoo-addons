@@ -20,6 +20,7 @@
         "report/leave_reports.xml",
         "views/his_hr_medical_visit_views.xml",
         "wizards/his_hr_leave_views.xml",
+        "views/res_config_settings_views.xml",
         "views/menus.xml",
     ],
     "post_init_hook": "post_init_hook",
