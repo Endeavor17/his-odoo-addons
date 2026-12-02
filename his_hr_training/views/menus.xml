@@ -4,6 +4,8 @@
               groups="his_hr_dossier.group_hr_training,his_hr_dossier.group_hr_head,his_hr_dossier.group_hr_director"/>
     <menuitem id="menu_his_training_need" name="Needs" parent="menu_his_training_root" sequence="10"
               action="action_his_hr_training_need"/>
+    <menuitem id="menu_his_training_plan" name="Plans" parent="menu_his_training_root" sequence="20"
+              action="action_his_hr_training_plan"/>
     <menuitem id="menu_his_training_session" name="Sessions" parent="menu_his_training_root" sequence="30"
               action="action_his_training_session"/>
     <menuitem id="menu_his_room_calendar" name="Room Calendar" parent="menu_his_training_root" sequence="40"

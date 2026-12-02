@@ -19,3 +19,12 @@ access_action_talent,development action talent,model_his_hr_development_action,h
 access_action_head,development action head,model_his_hr_development_action,his_hr_dossier.group_hr_head,1,1,1,1
 access_action_manager,development action manager,model_his_hr_development_action,his_hr_dossier.group_hr_team_manager,1,1,0,0
 access_action_employee,development action employee,model_his_hr_development_action,his_hr_leave.group_hr_employee,1,0,0,0
+access_plan_training,training plan training,model_his_hr_training_plan,his_hr_dossier.group_hr_training,1,1,1,0
+access_plan_head,training plan head,model_his_hr_training_plan,his_hr_dossier.group_hr_head,1,1,1,1
+access_plan_director,training plan director,model_his_hr_training_plan,his_hr_dossier.group_hr_director,1,0,0,0
+access_plan_line_training,training plan line training,model_his_hr_training_plan_line,his_hr_dossier.group_hr_training,1,1,1,1
+access_plan_line_head,training plan line head,model_his_hr_training_plan_line,his_hr_dossier.group_hr_head,1,1,1,1
+access_plan_line_director,training plan line director,model_his_hr_training_plan_line,his_hr_dossier.group_hr_director,1,0,0,0
+access_reason_training,training reason training,model_his_hr_training_reason,his_hr_dossier.group_hr_training,1,1,1,0
+access_reason_head,training reason head,model_his_hr_training_reason,his_hr_dossier.group_hr_head,1,1,1,0
+access_reason_director,training reason director,model_his_hr_training_reason,his_hr_dossier.group_hr_director,1,1,1,0

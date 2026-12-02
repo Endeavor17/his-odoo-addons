@@ -12,6 +12,7 @@ class EventEvent(models.Model):
 
     his_room_id = fields.Many2one("his.hr.training.room", string="Room", index="btree_not_null")
     his_is_training = fields.Boolean(compute="_compute_his_is_training", store=True)
+    his_plan_line_id = fields.Many2one("his.hr.training.plan.line", string="Plan Line", index="btree_not_null")
     his_theme_id = fields.Many2one("his.hr.training.theme", string="Theme")
     his_provider_kind = fields.Selection(PROVIDER_KINDS, string="Provider Kind")
     his_provider_id = fields.Many2one("res.partner", string="Provider")

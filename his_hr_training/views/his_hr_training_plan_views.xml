@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="his_hr_training_plan_view_list" model="ir.ui.view">
+        <field name="name">his.hr.training.plan.list</field>
+        <field name="model">his.hr.training.plan</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="year"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="budget"/>
+                <field name="estimated_total"/>
+                <field name="committed_amount"/>
+                <field name="remaining"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+    <record id="his_hr_training_plan_view_form" model="ir.ui.view">
+        <field name="name">his.hr.training.plan.form</field>
+        <field name="model">his.hr.training.plan</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_submit" type="object" string="Submit" class="btn-primary"
+                            invisible="state != 'draft'"
+                            groups="his_hr_dossier.group_hr_training,his_hr_dossier.group_hr_head"/>
+                    <button name="action_approve" type="object" string="Approve" class="btn-primary"
+                            invisible="state != 'submitted'"
+                            groups="his_hr_dossier.group_hr_head,his_hr_dossier.group_hr_director"/>
+                    <button name="action_open_refuse" type="object" string="Refuse"
+                            invisible="state != 'submitted'"
+                            groups="his_hr_dossier.group_hr_head,his_hr_dossier.group_hr_director"/>
+                    <button name="action_reset" type="object" string="Back to Draft" invisible="state != 'refused'"
+                            groups="his_hr_dossier.group_hr_training,his_hr_dossier.group_hr_head"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,submitted,approved"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="display_name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="year" readonly="state != 'draft'"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="budget" readonly="state not in ('draft', 'refused')"/>
+                        </group>
+                        <group>
+                            <field name="estimated_total"/>
+                            <field name="committed_amount"/>
+                            <field name="remaining"/>
+                            <field name="decision_due" invisible="state != 'submitted'"/>
+                            <field name="head_approved_by_id" invisible="not head_approved_by_id"/>
+                            <field name="director_approved_by_id" invisible="not director_approved_by_id"/>
+                            <field name="refusal_reason" invisible="state != 'refused'"/>
+                        </group>
+                    </group>
+                    <field name="line_ids">
+                        <list editable="bottom" decoration-warning="outside_plan">
+                            <field name="name"/>
+                            <field name="theme_id"/>
+                            <field name="quarter"/>
+                            <field name="provider_kind"/>
+                            <field name="headcount"/>
+                            <field name="currency_id" column_invisible="True"/>
+                            <field name="estimated_cost"/>
+                            <field name="outside_plan"/>
+                            <button name="action_create_session" type="object" string="Create Session"
+                                    icon="fa-calendar-plus-o"/>
+                        </list>
+                    </field>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="his_hr_training_plan_line_view_form" model="ir.ui.view">
+        <field name="name">his.hr.training.plan.line.form</field>
+        <field name="model">his.hr.training.plan.line</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="plan_id"/>
+                            <field name="name"/>
+                            <field name="theme_id"/>
+                            <field name="quarter"/>
+                        </group>
+                        <group>
+                            <field name="provider_kind"/>
+                            <field name="headcount"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="estimated_cost"/>
+                            <field name="outside_plan"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Needs" name="needs">
+                            <field name="need_ids"/>
+                        </page>
+                        <page string="Sessions" name="sessions">
+                            <field name="session_ids"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_his_hr_training_plan" model="ir.actions.act_window">
+        <field name="name">Training Plans</field>
+        <field name="res_model">his.hr.training.plan</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="his_hr_training_reason_view_form" model="ir.ui.view">
+        <field name="name">his.hr.training.reason.form</field>
+        <field name="model">his.hr.training.reason</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="reason" placeholder="Why?"/>
+                <footer>
+                    <button name="action_confirm" type="object" string="Confirm" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

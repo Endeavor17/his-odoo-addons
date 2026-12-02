@@ -41,6 +41,7 @@ class HisHrTrainingNeed(models.Model):
     source = fields.Selection(SOURCES, required=True, default="hr", readonly=True)
     requested_by_id = fields.Many2one("res.users", default=lambda self: self.env.user, readonly=True)
     state = fields.Selection(STATES, default="open", required=True, readonly=True, tracking=True)
+    plan_line_id = fields.Many2one("his.hr.training.plan.line", string="Plan Line", index="btree_not_null")
     job_request_id = fields.Many2one("his.hr.job.request", readonly=True, index="btree_not_null")
     development_action_id = fields.Many2one("his.hr.development.action", readonly=True, index="btree_not_null")
     company_id = fields.Many2one("res.company", required=True, default=lambda self: self.env.company)
@@ -118,8 +119,15 @@ class HisHrTrainingNeed(models.Model):
                 raise AccessError(_("You cannot cancel this training need."))
             if need.state == "done":
                 raise UserError(_("%s is done.", need.name))
-            need.sudo().state = "cancelled"
+            need.sudo().write({"state": "cancelled", "plan_line_id": False})
             need.sudo().activity_ids.unlink()
+
+    def write(self, vals):
+        res = super().write(vals)
+        if "plan_line_id" in vals and "state" not in vals:
+            for need in self.filtered(lambda n: n.state in ("open", "planned")):
+                need.sudo().state = "planned" if need.plan_line_id else "open"
+        return res
 
     # --- Ecarts de competences ---------------------------------------------------
 
