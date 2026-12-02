@@ -25,6 +25,12 @@
                 <button name="action_his_request_order" type="object" string="Request Purchase Order" class="btn-primary"
                         invisible="not his_is_training or his_training_state != 'ready' or his_order_id or his_provider_kind == 'inhouse'"
                         groups="his_hr_dossier.group_hr_training,his_hr_dossier.group_hr_head"/>
+                <button name="action_his_mark_done" type="object" string="Mark Done" class="btn-primary"
+                        invisible="not his_is_training or his_training_state != 'confirmed'"
+                        groups="his_hr_dossier.group_hr_training,his_hr_dossier.group_hr_head"/>
+                <button name="action_his_close" type="object" string="Close Training" class="btn-primary"
+                        invisible="not his_is_training or his_training_state != 'done'"
+                        groups="his_hr_dossier.group_hr_training,his_hr_dossier.group_hr_head"/>
                 <button name="action_his_cancel" type="object" string="Cancel Training"
                         invisible="not his_is_training or his_training_state not in ('draft', 'documents', 'exception', 'ready', 'confirmed')"
                         groups="his_hr_dossier.group_hr_training,his_hr_dossier.group_hr_head"
@@ -53,6 +59,8 @@
                             <field name="his_cost" invisible="his_provider_kind == 'inhouse'"/>
                             <field name="his_order_id" invisible="not his_order_id"/>
                             <field name="his_order_due" invisible="not his_order_id"/>
+                            <field name="his_evaluation_survey_id"/>
+                            <field name="his_report_attachment_id" invisible="not his_report_attachment_id"/>
                         </group>
                     </group>
                     <div class="alert alert-warning" role="alert" invisible="not his_exception_reasons or his_training_state not in ('draft', 'documents', 'exception')">
@@ -68,7 +76,24 @@
                     </group>
                 </page>
                 <page string="Participants" name="his_participants" invisible="not his_is_training">
-                    <field name="registration_ids" context="{'list_view_ref': 'his_hr_training.event_registration_view_list_his_team'}"/>
+                    <field name="registration_ids">
+                        <list editable="bottom" create="0" decoration-muted="state == 'cancel'" decoration-danger="his_no_show">
+                            <field name="name" readonly="1"/>
+                            <field name="state" readonly="1"/>
+                            <field name="his_confirm_state" widget="badge"/>
+                            <field name="his_ack"/>
+                            <field name="his_no_show"/>
+                            <field name="his_certificate_file" filename="his_certificate_name"/>
+                            <field name="his_certificate_name" column_invisible="True"/>
+                            <field name="his_no_certificate"/>
+                            <field name="his_currency_id" column_invisible="True"/>
+                            <field name="his_cost_share" optional="hide"/>
+                            <button name="action_set_done" type="object" string="Attended" icon="fa-check"
+                                    invisible="state not in ('open', 'draft')"/>
+                            <button name="action_his_confirm" type="object" string="Confirm" icon="fa-user-check"
+                                    invisible="his_confirm_state != 'pending' or state == 'cancel'"/>
+                        </list>
+                    </field>
                     <group>
                         <field name="his_invited_on" invisible="not his_invited_on"/>
                     </group>

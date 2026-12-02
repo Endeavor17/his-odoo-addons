@@ -9,7 +9,9 @@ from . import (
     his_hr_training_room,
     his_hr_training_theme,
     his_supplier_document,
+    hr_resume_line,
     purchase_order,
     res_config_settings,
     res_partner,
+    survey_survey,
 )

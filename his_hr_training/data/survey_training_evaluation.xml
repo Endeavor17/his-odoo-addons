@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Questionnaire par defaut (noupdate) : la RH le modifie ; chaque session confirmee en recoit une copie. -->
+    <data noupdate="1">
+        <record id="survey_training_evaluation" model="survey.survey">
+            <field name="title">Training Evaluation</field>
+            <field name="access_mode">public</field>
+            <field name="users_login_required" eval="False"/>
+            <field name="scoring_type">scoring_without_answers</field>
+            <field name="description" type="html"><p>Your opinion on the training you attended. The trainer and your manager do not see individual answers.</p></field>
+        </record>
+        <record id="survey_training_evaluation_q_content" model="survey.question">
+            <field name="survey_id" ref="survey_training_evaluation"/>
+            <field name="sequence">10</field>
+            <field name="title">The content matched what I needed.</field>
+            <field name="question_type">simple_choice</field>
+            <field name="constr_mandatory" eval="True"/>
+        </record>
+        <record id="survey_training_evaluation_q_content_a1" model="survey.question.answer">
+            <field name="question_id" ref="survey_training_evaluation_q_content"/>
+            <field name="sequence">1</field>
+            <field name="value">1 - Strongly disagree</field>
+            <field name="answer_score">1</field>
+        </record>
+        <record id="survey_training_evaluation_q_content_a2" model="survey.question.answer">
+            <field name="question_id" ref="survey_training_evaluation_q_content"/>
+            <field name="sequence">2</field>
+            <field name="value">2</field>
+            <field name="answer_score">2</field>
+        </record>
+        <record id="survey_training_evaluation_q_content_a3" model="survey.question.answer">
+            <field name="question_id" ref="survey_training_evaluation_q_content"/>
+            <field name="sequence">3</field>
+            <field name="value">3</field>
+            <field name="answer_score">3</field>
+        </record>
+        <record id="survey_training_evaluation_q_content_a4" model="survey.question.answer">
+            <field name="question_id" ref="survey_training_evaluation_q_content"/>
+            <field name="sequence">4</field>
+            <field name="value">4</field>
+            <field name="answer_score">4</field>
+        </record>
+        <record id="survey_training_evaluation_q_content_a5" model="survey.question.answer">
+            <field name="question_id" ref="survey_training_evaluation_q_content"/>
+            <field name="sequence">5</field>
+            <field name="value">5 - Strongly agree</field>
+            <field name="answer_score">5</field>
+        </record>
+        <record id="survey_training_evaluation_q_trainer" model="survey.question">
+            <field name="survey_id" ref="survey_training_evaluation"/>
+            <field name="sequence">20</field>
+            <field name="title">The trainer explained clearly.</field>
+            <field name="question_type">simple_choice</field>
+            <field name="constr_mandatory" eval="True"/>
+        </record>
+        <record id="survey_training_evaluation_q_trainer_a1" model="survey.question.answer">
+            <field name="question_id" ref="survey_training_evaluation_q_trainer"/>
+            <field name="sequence">1</field>
+            <field name="value">1 - Strongly disagree</field>
+            <field name="answer_score">1</field>
+        </record>
+        <record id="survey_training_evaluation_q_trainer_a2" model="survey.question.answer">
+            <field name="question_id" ref="survey_training_evaluation_q_trainer"/>
+            <field name="sequence">2</field>
+            <field name="value">2</field>
+            <field name="answer_score">2</field>
+        </record>
+        <record id="survey_training_evaluation_q_trainer_a3" model="survey.question.answer">
+            <field name="question_id" ref="survey_training_evaluation_q_trainer"/>
+            <field name="sequence">3</field>
+            <field name="value">3</field>
+            <field name="answer_score">3</field>
+        </record>
+        <record id="survey_training_evaluation_q_trainer_a4" model="survey.question.answer">
+            <field name="question_id" ref="survey_training_evaluation_q_trainer"/>
+            <field name="sequence">4</field>
+            <field name="value">4</field>
+            <field name="answer_score">4</field>
+        </record>
+        <record id="survey_training_evaluation_q_trainer_a5" model="survey.question.answer">
+            <field name="question_id" ref="survey_training_evaluation_q_trainer"/>
+            <field name="sequence">5</field>
+            <field name="value">5 - Strongly agree</field>
+            <field name="answer_score">5</field>
+        </record>
+        <record id="survey_training_evaluation_q_organisation" model="survey.question">
+            <field name="survey_id" ref="survey_training_evaluation"/>
+            <field name="sequence">30</field>
+            <field name="title">The organisation (room, timing, materials) was good.</field>
+            <field name="question_type">simple_choice</field>
+            <field name="constr_mandatory" eval="True"/>
+        </record>
+        <record id="survey_training_evaluation_q_organisation_a1" model="survey.question.answer">
+            <field name="question_id" ref="survey_training_evaluation_q_organisation"/>
+            <field name="sequence">1</field>
+            <field name="value">1 - Strongly disagree</field>
+            <field name="answer_score">1</field>
+        </record>
+        <record id="survey_training_evaluation_q_organisation_a2" model="survey.question.answer">
+            <field name="question_id" ref="survey_training_evaluation_q_organisation"/>
+            <field name="sequence">2</field>
+            <field name="value">2</field>
+            <field name="answer_score">2</field>
+        </record>
+        <record id="survey_training_evaluation_q_organisation_a3" model="survey.question.answer">
+            <field name="question_id" ref="survey_training_evaluation_q_organisation"/>
+            <field name="sequence">3</field>
+            <field name="value">3</field>
+            <field name="answer_score">3</field>
+        </record>
+        <record id="survey_training_evaluation_q_organisation_a4" model="survey.question.answer">
+            <field name="question_id" ref="survey_training_evaluation_q_organisation"/>
+            <field name="sequence">4</field>
+            <field name="value">4</field>
+            <field name="answer_score">4</field>
+        </record>
+        <record id="survey_training_evaluation_q_organisation_a5" model="survey.question.answer">
+            <field name="question_id" ref="survey_training_evaluation_q_organisation"/>
+            <field name="sequence">5</field>
+            <field name="value">5 - Strongly agree</field>
+            <field name="answer_score">5</field>
+        </record>
+        <record id="survey_training_evaluation_q_usefulness" model="survey.question">
+            <field name="survey_id" ref="survey_training_evaluation"/>
+            <field name="sequence">40</field>
+            <field name="title">I will use what I learned in my job.</field>
+            <field name="question_type">simple_choice</field>
+            <field name="constr_mandatory" eval="True"/>
+        </record>
+        <record id="survey_training_evaluation_q_usefulness_a1" model="survey.question.answer">
+            <field name="question_id" ref="survey_training_evaluation_q_usefulness"/>
+            <field name="sequence">1</field>
+            <field name="value">1 - Strongly disagree</field>
+            <field name="answer_score">1</field>
+        </record>
+        <record id="survey_training_evaluation_q_usefulness_a2" model="survey.question.answer">
+            <field name="question_id" ref="survey_training_evaluation_q_usefulness"/>
+            <field name="sequence">2</field>
+            <field name="value">2</field>
+            <field name="answer_score">2</field>
+        </record>
+        <record id="survey_training_evaluation_q_usefulness_a3" model="survey.question.answer">
+            <field name="question_id" ref="survey_training_evaluation_q_usefulness"/>
+            <field name="sequence">3</field>
+            <field name="value">3</field>
+            <field name="answer_score">3</field>
+        </record>
+        <record id="survey_training_evaluation_q_usefulness_a4" model="survey.question.answer">
+            <field name="question_id" ref="survey_training_evaluation_q_usefulness"/>
+            <field name="sequence">4</field>
+            <field name="value">4</field>
+            <field name="answer_score">4</field>
+        </record>
+        <record id="survey_training_evaluation_q_usefulness_a5" model="survey.question.answer">
+            <field name="question_id" ref="survey_training_evaluation_q_usefulness"/>
+            <field name="sequence">5</field>
+            <field name="value">5 - Strongly agree</field>
+            <field name="answer_score">5</field>
+        </record>
+        <record id="survey_training_evaluation_q_overall" model="survey.question">
+            <field name="survey_id" ref="survey_training_evaluation"/>
+            <field name="sequence">50</field>
+            <field name="title">Overall, I am satisfied with this training.</field>
+            <field name="question_type">simple_choice</field>
+            <field name="constr_mandatory" eval="True"/>
+        </record>
+        <record id="survey_training_evaluation_q_overall_a1" model="survey.question.answer">
+            <field name="question_id" ref="survey_training_evaluation_q_overall"/>
+            <field name="sequence">1</field>
+            <field name="value">1 - Strongly disagree</field>
+            <field name="answer_score">1</field>
+        </record>
+        <record id="survey_training_evaluation_q_overall_a2" model="survey.question.answer">
+            <field name="question_id" ref="survey_training_evaluation_q_overall"/>
+            <field name="sequence">2</field>
+            <field name="value">2</field>
+            <field name="answer_score">2</field>
+        </record>
+        <record id="survey_training_evaluation_q_overall_a3" model="survey.question.answer">
+            <field name="question_id" ref="survey_training_evaluation_q_overall"/>
+            <field name="sequence">3</field>
+            <field name="value">3</field>
+            <field name="answer_score">3</field>
+        </record>
+        <record id="survey_training_evaluation_q_overall_a4" model="survey.question.answer">
+            <field name="question_id" ref="survey_training_evaluation_q_overall"/>
+            <field name="sequence">4</field>
+            <field name="value">4</field>
+            <field name="answer_score">4</field>
+        </record>
+        <record id="survey_training_evaluation_q_overall_a5" model="survey.question.answer">
+            <field name="question_id" ref="survey_training_evaluation_q_overall"/>
+            <field name="sequence">5</field>
+            <field name="value">5 - Strongly agree</field>
+            <field name="answer_score">5</field>
+        </record>
+        <record id="survey_training_evaluation_q_comment" model="survey.question">
+            <field name="survey_id" ref="survey_training_evaluation"/>
+            <field name="sequence">60</field>
+            <field name="title">Comments or suggestions</field>
+            <field name="question_type">text_box</field>
+        </record>
+    </data>
+</odoo>

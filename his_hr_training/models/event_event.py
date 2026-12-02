@@ -1,4 +1,5 @@
 from datetime import timedelta
+from urllib.parse import quote_plus
 
 from markupsafe import Markup
 from odoo import _, api, fields, models
@@ -55,6 +56,13 @@ class EventEvent(models.Model):
     his_order_due = fields.Datetime(string="Order Due", readonly=True, copy=False)
     his_order_reminded = fields.Boolean(readonly=True, copy=False)
     his_order_escalated = fields.Boolean(readonly=True, copy=False)
+    his_evaluation_survey_id = fields.Many2one(
+        "survey.survey",
+        string="Evaluation Survey",
+        default=lambda self: self.env.ref("his_hr_training.survey_training_evaluation", raise_if_not_found=False),
+    )
+    his_evaluations_sent = fields.Boolean(readonly=True, copy=False)
+    his_report_attachment_id = fields.Many2one("ir.attachment", string="Training Report", readonly=True, copy=False)
     his_invited_on = fields.Datetime(string="Invited On", readonly=True, copy=False)
     his_j1_sent = fields.Boolean(readonly=True, copy=False)
 
@@ -425,7 +433,17 @@ class EventEvent(models.Model):
 
     def _his_on_confirmed(self):
         for event in self.sudo():
+            event._his_own_survey()
             event._his_invite(event.registration_ids.filtered(lambda r: r.state != "cancel"))
+
+    def _his_own_survey(self):
+        """Une copie du questionnaire par session : les reponses par QR code
+        (feuille de presence) restent attribuables a cette session."""
+        template = self.env.ref("his_hr_training.survey_training_evaluation", raise_if_not_found=False)
+        for event in self.sudo():
+            source = event.his_evaluation_survey_id or template
+            if source and (source == template or source.his_training_event_ids - event):
+                event.his_evaluation_survey_id = source.copy({"title": _("Evaluation: %s", event.name)})
 
     def _his_invite(self, registrations):
         """Une invitation d'agenda par session ; l'accepter vaut accuse de reception."""
@@ -530,6 +548,7 @@ class EventEvent(models.Model):
         Event._his_cron_confirmations(now)
         Event.search([("his_training_state", "=", "ready")])._his_try_confirm()
         Event._his_cron_invitations(now)
+        Event._his_cron_evaluations(now)
 
     @api.model
     def _his_cron_confirmations(self, now):
@@ -598,3 +617,157 @@ class EventEvent(models.Model):
                     )
                 )
                 event.his_j1_sent = True
+
+    # --- Presence, evaluation, rapport, cloture (W2-07 Δ9-11) -------------------------
+
+    def action_his_mark_done(self):
+        self._his_check_training_user()
+        for event in self.sudo().filtered(lambda e: e.his_training_state == "confirmed"):
+            event._his_set_state("done")
+            absent = event.registration_ids.filtered(lambda r: r.state not in ("done", "cancel"))
+            absent.write({"his_no_show": True})
+            for reg in absent:
+                if reg._his_on_leave():
+                    continue
+                manager = reg._his_manager_user()
+                if manager:
+                    reg.message_notify(
+                        partner_ids=manager.partner_id.ids,
+                        subject=event.name,
+                        body=manager._his_lang_env()._(
+                            "%(name)s did not attend %(session)s and had no approved leave that day.",
+                            name=reg.name,
+                            session=event.name,
+                        ),
+                    )
+
+    @api.model
+    def _his_cron_evaluations(self, now):
+        days = param(self.env, "training_evaluation_days", 1)
+        for event in self.sudo().search(
+            [("his_training_state", "in", ("done", "closed")), ("his_evaluations_sent", "=", False)]
+        ):
+            if event.date_end.date() + timedelta(days=days) <= now.date():
+                event._his_send_evaluations()
+        report_days = param(self.env, "training_report_days", 2)
+        for event in self.sudo().search(
+            [
+                ("his_training_state", "in", ("done", "closed")),
+                ("his_evaluations_sent", "=", True),
+                ("his_report_attachment_id", "=", False),
+            ]
+        ):
+            answers = event.registration_ids.his_evaluation_input_id
+            all_done = bool(answers) and all(a.state == "done" for a in answers)
+            if all_done or event.date_end.date() + timedelta(days=report_days) <= now.date():
+                event._his_make_report()
+
+    def _his_survey_url(self):
+        self.ensure_one()
+        survey = self.sudo().his_evaluation_survey_id
+        return survey.get_base_url() + survey.get_start_url() if survey else ""
+
+    def _his_survey_qr_src(self):
+        """Le QR code de la feuille de presence : le questionnaire de la session."""
+        return "/report/barcode/?barcode_type=QR&value=%s&width=150&height=150" % quote_plus(self._his_survey_url())
+
+    def _his_send_evaluations(self):
+        for event in self.sudo():
+            event._his_own_survey()
+            survey = event.his_evaluation_survey_id
+            for reg in event.registration_ids.filtered(lambda r: r.state == "done" and not r.his_evaluation_input_id):
+                user = reg.his_employee_id.user_id
+                answer = survey._create_answer(
+                    user=user if user else False,
+                    partner=reg.partner_id if not user else False,
+                    check_attempts=False,
+                )
+                reg.his_evaluation_input_id = answer
+                link = answer.get_base_url() + answer.get_start_url()
+                reg._his_notify(
+                    Markup("<p>%s</p><p><a href='%s'>%s</a></p>")
+                    % (_("How was %s? Two minutes of your time help us improve.", event.name), link, _("Answer"))
+                )
+            event.his_evaluations_sent = True
+
+    def _his_report_data(self):
+        self.ensure_one()
+        regs = self.sudo().registration_ids.filtered(lambda r: r.state != "cancel")
+        attended = regs.filtered(lambda r: r.state == "done")
+        survey = self.sudo().his_evaluation_survey_id
+        answers = self.env["survey.user_input"].sudo().search([("survey_id", "=", survey.id), ("state", "=", "done")])
+        questions = []
+        for question in survey.question_ids.filtered(lambda q: q.question_type == "simple_choice"):
+            lines = answers.user_input_line_ids.filtered(
+                lambda line, q=question: line.question_id == q and not line.skipped
+            )
+            questions.append((question.title, sum(lines.mapped("answer_score")) / len(lines) if lines else 0.0))
+        comments = [
+            line.value_text_box
+            for line in answers.user_input_line_ids
+            if line.question_id.question_type == "text_box" and line.value_text_box
+        ]
+        return {
+            "attendance_rate": round(100.0 * len(attended) / len(regs), 2) if regs else 0.0,
+            "response_rate": round(100.0 * len(answers) / len(attended), 2) if attended else 0.0,
+            "questions": questions,
+            "score": round(sum(answers.mapped("scoring_percentage")) / len(answers), 2) if answers else 0.0,
+            "comments": comments,
+        }
+
+    def _his_make_report(self):
+        Report = self.env["ir.actions.report"].sudo()
+        for event in self.sudo():
+            pdf = Report._render_qweb_pdf("his_hr_training.report_training_evaluation", event.ids)[0]
+            event.his_report_attachment_id = (
+                self.env["ir.attachment"]
+                .sudo()
+                .create(
+                    {
+                        "name": _("Training report - %s.pdf", event.name),
+                        "raw": pdf,
+                        "res_model": "event.event",
+                        "res_id": event.id,
+                        "mimetype": "application/pdf",
+                    }
+                )
+            )
+            company = event._his_company()
+            head = company._his_hr_user("head")
+            event._his_task(head, head._his_lang_env()._("Review the training report: %s", event.name))
+            director = company._his_hr_user("director")
+            event.message_notify(
+                partner_ids=director.partner_id.ids,
+                subject=event.name,
+                body=director._his_lang_env()._("The training report of %s is available.", event.name),
+                attachment_ids=event.his_report_attachment_id.ids,
+            )
+
+    def action_his_close(self):
+        self._his_check_training_user()
+        for event in self.sudo():
+            if event.his_training_state != "done":
+                raise UserError(_("%s is not done yet.", event.name))
+            if not event.his_report_attachment_id:
+                raise UserError(_("The training report of %s is not generated yet.", event.name))
+            attended = event.registration_ids.filtered(lambda r: r.state == "done")
+            missing = attended.filtered(lambda r: not r.his_certificate_doc_id and not r.his_no_certificate)
+            if missing:
+                raise UserError(
+                    _("Attach the certificate, or tick “No Certificate”, for: %s.", ", ".join(missing.mapped("name")))
+                )
+            order = event.his_order_id
+            if order and order._his_awaits_service():
+                period = "%s - %s" % (
+                    fields.Date.to_string(event.date_begin.date()),
+                    fields.Date.to_string(event.date_end.date()),
+                )
+                order.with_user(self.env.user)._his_certify_service(
+                    period, _("Training session %s closed.", event.name)
+                )
+            if order and order.state in ("purchase", "done") and order._his_awaits_service():
+                raise UserError(_("Confirm the service done on %s before closing.", order.name))
+            amount = order._his_amount_company() if order and order.state in ("purchase", "done") else 0.0
+            share = amount / len(attended) if attended else 0.0
+            attended.write({"his_cost_share": share})
+            event._his_set_state("closed")

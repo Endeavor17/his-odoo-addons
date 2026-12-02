@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Attestation de formation : au dossier du salarie, lisible par lui (Adm. 21-22). -->
+        <record id="doc_type_training_certificate" model="his.hr.document.type">
+            <field name="name">Training Certificate</field>
+            <field name="stage">contract</field>
+            <field name="confidentiality">hr</field>
+            <field name="multiple" eval="True"/>
+            <field name="employee_visible" eval="True"/>
+            <field name="sequence">70</field>
+        </record>
+    </data>
+</odoo>

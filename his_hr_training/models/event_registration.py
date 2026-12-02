@@ -28,6 +28,18 @@ class EventRegistration(models.Model):
     his_confirmed_by_id = fields.Many2one("res.users", string="Confirmed By", readonly=True, copy=False)
     his_ack = fields.Selection(ACK_STATES, string="Invitation", compute="_compute_his_ack")
     his_ack_reminded = fields.Boolean(readonly=True, copy=False)
+    his_no_show = fields.Boolean(string="No-show", readonly=True, copy=False)
+    his_evaluation_input_id = fields.Many2one("survey.user_input", string="Evaluation", readonly=True, copy=False)
+    his_certificate_file = fields.Binary(string="Certificate", attachment=True, copy=False)
+    his_certificate_name = fields.Char(string="Certificate File Name", copy=False)
+    his_certificate_doc_id = fields.Many2one(
+        "his.hr.document", string="Certificate Document", readonly=True, copy=False
+    )
+    his_no_certificate = fields.Boolean(string="No Certificate", copy=False)
+    his_currency_id = fields.Many2one(related="event_id.his_currency_id")
+    his_cost_share = fields.Monetary(
+        string="Training Cost Share", currency_field="his_currency_id", readonly=True, copy=False
+    )
 
     def _compute_his_ack(self):
         for reg in self:
@@ -46,6 +58,44 @@ class EventRegistration(models.Model):
             if event.his_training_state == "confirmed" and event.his_calendar_event_id:
                 event._his_invite(mine)
         return regs
+
+    def write(self, vals):
+        res = super().write(vals)
+        if vals.get("his_certificate_file"):
+            self.filtered(lambda r: r.event_id.his_is_training and r.his_employee_id)._his_file_certificate()
+        return res
+
+    def _his_on_attended(self):
+        res = super()._his_on_attended()
+        for reg in self.sudo().filtered(lambda r: r.event_id.his_is_training):
+            reg.his_need_ids.filtered(lambda n: n.state in ("open", "planned")).write({"state": "done"})
+        return res
+
+    def _his_file_certificate(self):
+        """L'attestation entre au dossier du salarie (Adm. 21) et a son parcours (Adm. 22)."""
+        doc_type = self.env.ref("his_hr_training.doc_type_training_certificate")
+        Document = self.env["his.hr.document"].sudo()
+        for reg in self.sudo():
+            vals = {
+                "file": reg.his_certificate_file,
+                "file_name": reg.his_certificate_name or "%s.pdf" % reg.event_id.name,
+            }
+            if reg.his_certificate_doc_id:
+                reg.his_certificate_doc_id.write(vals)
+            else:
+                reg.his_certificate_doc_id = Document.create(
+                    dict(
+                        vals,
+                        employee_id=reg.his_employee_id.id,
+                        type_id=doc_type.id,
+                        state="accepted",
+                        checked_by_id=self.env.uid,
+                        checked_on=fields.Date.context_today(self),
+                    )
+                )
+            self.env["hr.resume.line"].sudo().search(
+                [("employee_id", "=", reg.his_employee_id.id), ("event_id", "=", reg.event_id.id)]
+            ).his_certificate_doc_id = reg.his_certificate_doc_id
 
     # --- Responsable ---------------------------------------------------------------
 
@@ -120,6 +170,24 @@ class EventRegistration(models.Model):
             "target": "new",
             "context": {"default_registration_id": self.id},
         }
+
+    def _his_on_leave(self):
+        """Une absence approuvee couvre-t-elle la session ?"""
+        self.ensure_one()
+        event = self.event_id
+        return bool(
+            self.env["hr.leave"]
+            .sudo()
+            .search_count(
+                [
+                    ("employee_id", "=", self.his_employee_id.id),
+                    ("state", "=", "validate"),
+                    ("date_from", "<", event.date_end),
+                    ("date_to", ">", event.date_begin),
+                ],
+                limit=1,
+            )
+        )
 
     def get_formview_id(self, access_uid=None):
         """La responsable (sans droits Evenements) ouvre la fiche RH du participant."""
