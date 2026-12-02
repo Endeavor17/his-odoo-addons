@@ -40,7 +40,8 @@ class TestRating(HisQvpCase):
         campaign._his_close()
         with self.assertRaises(UserError):
             rating.with_user(self.manager_user).write({"score": "3"})
-        self.assertEqual(rating.with_user(self.talent_user).score, "2")
+        self.env.invalidate_all()
+        self.assertEqual(rating.with_user(self.talent_user).read(["score"])[0]["score"], "2")
 
     def test_talent_view_figures(self):
         jan = self._campaign(self.employee, month=date(2027, 1, 1))

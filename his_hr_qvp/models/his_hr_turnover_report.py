@@ -1,4 +1,5 @@
 import base64
+import logging
 from datetime import date
 
 from dateutil.relativedelta import relativedelta
@@ -15,6 +16,7 @@ DIMENSIONS = [
     ("year", "Year"),
 ]
 GONE = ("effective", "closed")
+_logger = logging.getLogger(__name__)
 
 
 def _quarter_start(year, quarter):
@@ -78,6 +80,9 @@ class HisHrTurnoverReport(models.Model):
         present = Employee.browse()
         for emp in Employee.search([("company_id", "=", company.id)]):
             first = emp._get_first_contract_date()
+            # Archive sans depart enregistre : parti a une date inconnue, plus compte (relecture M2).
+            if not emp.active and emp not in gone:
+                continue
             if first and first <= day and not (emp in gone and gone[emp] < day):
                 present |= emp
         return present
@@ -202,7 +207,7 @@ class HisHrTurnoverReport(models.Model):
     def _his_factor(self):
         raw = self.env["ir.config_parameter"].sudo().get_param("his_hr.turnover_replacement_factor")
         try:
-            return float(raw) if raw not in (None, False, "") else None
+            return float(str(raw).replace(",", ".")) if raw not in (None, False, "") else None
         except ValueError:
             return None
 
@@ -274,14 +279,23 @@ class HisHrTurnoverReport(models.Model):
 
     @api.model
     def _his_cron_generate(self, today):
-        """Du 1er au 5e jour d'un trimestre : le rapport du trimestre precedent, s'il manque."""
+        """Le premier mois d'un trimestre : le rapport du trimestre precedent, s'il manque.
+        Une societe en echec (PDF) n'empeche pas les autres et est reessayee le lendemain ;
+        une societe sans salarie n'a pas de rapport (relecture I3)."""
         current = _quarter_start(today.year, (today.month - 1) // 3 + 1)
-        if (today - current).days > 4:
+        if today >= current + relativedelta(months=1):
             return
         previous = current - relativedelta(months=3)
         quarter = (previous.month - 1) // 3 + 1
+        Employee = self.env["hr.employee"].sudo().with_context(active_test=False)
         for company in self.env["res.company"].sudo().search([]):
-            self._his_generate(company, previous.year, quarter)
+            if not Employee.search_count([("company_id", "=", company.id)], limit=1):
+                continue
+            try:
+                with self.env.cr.savepoint():
+                    self._his_generate(company, previous.year, quarter)
+            except Exception:  # pylint: disable=broad-exception-caught
+                _logger.exception("Turnover report of %s failed", company.name)
 
     @api.model
     def action_his_generate(self, year, quarter):
@@ -344,6 +358,11 @@ class HisHrTurnoverAction(models.Model):
         if not self.env.su and ("state" in vals or self.filtered(lambda a: a.state != "proposed")):
             raise UserError(_("An action changes once proposed only through its buttons."))
         return super().write(vals)
+
+    @api.ondelete(at_uninstall=False)
+    def _unlink_only_proposed(self):
+        if not self.env.su and self.filtered(lambda a: a.state != "proposed"):
+            raise UserError(_("Only a proposed action can be deleted."))
 
     def _his_check_director(self):
         if not (self.env.su or self.env.user.has_group("his_hr_dossier.group_hr_director")):

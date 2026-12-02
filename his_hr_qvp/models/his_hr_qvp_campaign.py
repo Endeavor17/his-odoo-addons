@@ -156,7 +156,8 @@ class HisHrQvpCampaign(models.Model):
                 steps.append((company, lambda c=company: self._his_create(c, month, today)._his_open()))
         reminder = param(self.env, "qvp_reminder_days", 7)
         for campaign in self.sudo().search([("state", "=", "open"), ("reminded", "=", False)]):
-            if campaign.opened_on + timedelta(days=reminder) <= today:
+            # Pas de relance pour un mois deja termine (relecture M6).
+            if campaign.opened_on + timedelta(days=reminder) <= today and campaign.close_date >= today:
                 steps.append((campaign, campaign._his_remind))
         # Le dernier jour compte en entier : la campagne se clot le lendemain.
         for campaign in self.sudo().search([("state", "=", "open"), ("close_date", "<", today)]):

@@ -15,6 +15,35 @@
         <field name="domain_force">[('survey_id.survey_type', '!=', 'his_qvp')]</field>
     </record>
 
+    <!-- Le verrou ci-dessus tient au type du questionnaire : personne ne le change ni ne le
+         supprime hors sudo, sinon un utilisateur Sondages rouvrirait toutes les reponses
+         (relecture C1). Les questions restent modifiables par la RH. -->
+    <record id="rule_survey_qvp_locked" model="ir.rule">
+        <field name="name">Survey: the QVP survey itself is changed in sudo only</field>
+        <field name="model_id" ref="survey.model_survey_survey"/>
+        <field name="domain_force">[('survey_type', '!=', 'his_qvp')]</field>
+        <field name="perm_read" eval="False"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+    <!-- Resultats d'equipe : la formation RH ne lit que les equipes rouges, pour sa tache de
+         formation managériale ; Talent (donc la Responsable RH) et le directeur lisent tout
+         (relecture I1, lecon PR 1 C1). -->
+    <record id="rule_team_result_training" model="ir.rule">
+        <field name="name">QVP Team Result: HR Training reads red teams</field>
+        <field name="model_id" ref="model_his_hr_qvp_team_result"/>
+        <field name="domain_force">[('colour', '=', 'red')]</field>
+        <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_training'))]"/>
+    </record>
+    <record id="rule_team_result_all" model="ir.rule">
+        <field name="name">QVP Team Result: Talent, HR Manager and Director read all</field>
+        <field name="model_id" ref="model_his_hr_qvp_team_result"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_talent')), (4, ref('his_hr_dossier.group_hr_director'))]"/>
+    </record>
+
     <!-- Notes des responsables : chacun les siennes ; Talent (et la Responsable RH) toutes,
          meme quand ils sont aussi responsables d'equipe (lecon PR 1 C1). -->
     <record id="rule_rating_manager" model="ir.rule">

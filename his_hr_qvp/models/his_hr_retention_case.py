@@ -50,8 +50,10 @@ class HisHrRetentionCase(models.Model):
     solution_ids = fields.One2many("his.hr.retention.solution", "case_id", string="Solutions")
 
     def write(self, vals):
-        if not self.env.su and "state" in vals:
-            raise UserError(_("A retention case changes status through its buttons."))
+        # Apres la creation, Talent n'ecrit que l'entretien ; le reste suit les boutons (relecture M3).
+        keys = {k for k in vals if not k.startswith(("message_", "activity_"))}
+        if not self.env.su and keys - {"interview_date", "summary", "solution_ids"}:
+            raise UserError(_("A retention case changes through its buttons."))
         return super().write(vals)
 
     def _his_check_talent(self):
@@ -227,3 +229,14 @@ class HisHrRetentionSolution(models.Model):
     due_date = fields.Date()
     development_action_id = fields.Many2one("his.hr.development.action", readonly=True)
     mobility_request_id = fields.Many2one("his.hr.mobility.request", readonly=True)
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        if not self.env.su and any({"development_action_id", "mobility_request_id"} & set(v) for v in vals_list):
+            raise UserError(_("The follow-up of a solution is created by the interview."))
+        return super().create(vals_list)
+
+    def write(self, vals):
+        if not self.env.su and {"development_action_id", "mobility_request_id", "case_id"} & set(vals):
+            raise UserError(_("The follow-up of a solution is created by the interview."))
+        return super().write(vals)

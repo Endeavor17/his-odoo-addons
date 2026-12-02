@@ -124,4 +124,5 @@ class TestTurnover(HisQvpCase):
         report = self.Report._his_generate(self.co, 2027, 1)
         with self.assertRaises(AccessError):
             report.with_user(self.manager_user).read(["rate"])
-        self.assertEqual(report.with_user(self.director_user).rate, 10.0)
+        self.env.invalidate_all()
+        self.assertEqual(report.with_user(self.director_user).read(["rate"])[0]["rate"], 10.0)

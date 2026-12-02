@@ -12,6 +12,11 @@ class SurveySurvey(models.Model):
 class SurveyUserInput(models.Model):
     _inherit = "survey.user_input"
 
+    def _notify_new_participation_subscribers(self):
+        # Qui a repondu a la QVP ne s'annonce a personne (relecture M1).
+        qvp = self.filtered(lambda i: i.survey_id.survey_type == "his_qvp")
+        return super(SurveyUserInput, self - qvp)._notify_new_participation_subscribers()
+
     def _mark_done(self):
         res = super()._mark_done()
         self.env["his.hr.qvp.answer"].sudo().search([("user_input_id", "in", self.ids)])._his_record()

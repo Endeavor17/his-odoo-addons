@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0-20260926\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 15:01+0000\n"
-"PO-Revision-Date: 2026-12-02 15:01+0000\n"
+"POT-Creation-Date: 2026-12-02 15:16+0000\n"
+"PO-Revision-Date: 2026-12-02 15:16+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: fr\n"
@@ -56,8 +56,8 @@ msgstr "Un responsable n'écrit que la note et l'exemple."
 #. module: his_hr_qvp
 #. odoo-python
 #: code:addons/his_hr_qvp/models/his_hr_retention_case.py:0
-msgid "A retention case changes status through its buttons."
-msgstr "Un dossier de rétention change de statut par ses boutons."
+msgid "A retention case changes through its buttons."
+msgstr "Un dossier de rétention change par ses boutons."
 
 #. module: his_hr_qvp
 #: model_terms:ir.ui.view,arch_db:his_hr_qvp.his_hr_turnover_report_view_form
@@ -71,6 +71,7 @@ msgstr "Acceptée"
 
 #. module: his_hr_qvp
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_campaign__message_needaction
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_result__message_needaction
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_case__message_needaction
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__message_needaction
 msgid "Action Needed"
@@ -78,6 +79,7 @@ msgstr "Action requise"
 
 #. module: his_hr_qvp
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_campaign__activity_ids
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_result__activity_ids
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_case__activity_ids
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__activity_ids
 msgid "Activities"
@@ -85,6 +87,7 @@ msgstr "Activités"
 
 #. module: his_hr_qvp
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_campaign__activity_exception_decoration
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_result__activity_exception_decoration
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_case__activity_exception_decoration
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__activity_exception_decoration
 msgid "Activity Exception Decoration"
@@ -92,6 +95,7 @@ msgstr "Décoration d'exception d'activité"
 
 #. module: his_hr_qvp
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_campaign__activity_state
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_result__activity_state
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_case__activity_state
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__activity_state
 msgid "Activity State"
@@ -99,6 +103,7 @@ msgstr "État de l'activité"
 
 #. module: his_hr_qvp
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_campaign__activity_type_icon
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_result__activity_type_icon
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_case__activity_type_icon
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__activity_type_icon
 msgid "Activity Type Icon"
@@ -173,6 +178,7 @@ msgstr "Voulez-vous ajouter quelque chose ?"
 
 #. module: his_hr_qvp
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_campaign__message_attachment_count
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_result__message_attachment_count
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_case__message_attachment_count
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__message_attachment_count
 msgid "Attachment Count"
@@ -514,6 +520,7 @@ msgstr "Suivez les actions de rétention de %s"
 
 #. module: his_hr_qvp
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_campaign__message_follower_ids
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_result__message_follower_ids
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_case__message_follower_ids
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__message_follower_ids
 msgid "Followers"
@@ -521,6 +528,7 @@ msgstr "Abonnés"
 
 #. module: his_hr_qvp
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_campaign__message_partner_ids
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_result__message_partner_ids
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_case__message_partner_ids
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__message_partner_ids
 msgid "Followers (Partners)"
@@ -528,6 +536,7 @@ msgstr "Abonnés (partenaires)"
 
 #. module: his_hr_qvp
 #: model:ir.model.fields,help:his_hr_qvp.field_his_hr_qvp_campaign__activity_type_icon
+#: model:ir.model.fields,help:his_hr_qvp.field_his_hr_qvp_team_result__activity_type_icon
 #: model:ir.model.fields,help:his_hr_qvp.field_his_hr_retention_case__activity_type_icon
 #: model:ir.model.fields,help:his_hr_qvp.field_his_hr_turnover_report__activity_type_icon
 msgid "Font awesome icon e.g. fa-tasks"
@@ -577,6 +586,7 @@ msgstr "Dossiers RH : qualité de vie au travail (campagnes, signaux de rétenti
 
 #. module: his_hr_qvp
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_campaign__has_message
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_result__has_message
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_case__has_message
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__has_message
 msgid "Has Message"
@@ -638,6 +648,7 @@ msgstr "ID"
 
 #. module: his_hr_qvp
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_campaign__activity_exception_icon
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_result__activity_exception_icon
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_case__activity_exception_icon
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__activity_exception_icon
 msgid "Icon"
@@ -645,6 +656,7 @@ msgstr "Icône"
 
 #. module: his_hr_qvp
 #: model:ir.model.fields,help:his_hr_qvp.field_his_hr_qvp_campaign__activity_exception_icon
+#: model:ir.model.fields,help:his_hr_qvp.field_his_hr_qvp_team_result__activity_exception_icon
 #: model:ir.model.fields,help:his_hr_qvp.field_his_hr_retention_case__activity_exception_icon
 #: model:ir.model.fields,help:his_hr_qvp.field_his_hr_turnover_report__activity_exception_icon
 msgid "Icon to indicate an exception activity."
@@ -652,6 +664,7 @@ msgstr "Icône indiquant une activité en exception."
 
 #. module: his_hr_qvp
 #: model:ir.model.fields,help:his_hr_qvp.field_his_hr_qvp_campaign__message_needaction
+#: model:ir.model.fields,help:his_hr_qvp.field_his_hr_qvp_team_result__message_needaction
 #: model:ir.model.fields,help:his_hr_qvp.field_his_hr_retention_case__message_needaction
 #: model:ir.model.fields,help:his_hr_qvp.field_his_hr_turnover_report__message_needaction
 msgid "If checked, new messages require your attention."
@@ -660,6 +673,8 @@ msgstr "Si coché, de nouveaux messages demandent votre attention."
 #. module: his_hr_qvp
 #: model:ir.model.fields,help:his_hr_qvp.field_his_hr_qvp_campaign__message_has_error
 #: model:ir.model.fields,help:his_hr_qvp.field_his_hr_qvp_campaign__message_has_sms_error
+#: model:ir.model.fields,help:his_hr_qvp.field_his_hr_qvp_team_result__message_has_error
+#: model:ir.model.fields,help:his_hr_qvp.field_his_hr_qvp_team_result__message_has_sms_error
 #: model:ir.model.fields,help:his_hr_qvp.field_his_hr_retention_case__message_has_error
 #: model:ir.model.fields,help:his_hr_qvp.field_his_hr_retention_case__message_has_sms_error
 #: model:ir.model.fields,help:his_hr_qvp.field_his_hr_turnover_report__message_has_error
@@ -700,6 +715,7 @@ msgstr "Invités"
 
 #. module: his_hr_qvp
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_campaign__message_is_follower
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_result__message_is_follower
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_case__message_is_follower
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__message_is_follower
 msgid "Is Follower"
@@ -819,6 +835,7 @@ msgstr "Manuelle"
 
 #. module: his_hr_qvp
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_campaign__message_has_error
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_result__message_has_error
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_case__message_has_error
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__message_has_error
 msgid "Message Delivery error"
@@ -826,6 +843,7 @@ msgstr "Erreur d'envoi du message"
 
 #. module: his_hr_qvp
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_campaign__message_ids
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_result__message_ids
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_case__message_ids
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__message_ids
 msgid "Messages"
@@ -863,6 +881,7 @@ msgstr "Mois"
 
 #. module: his_hr_qvp
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_campaign__my_activity_date_deadline
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_result__my_activity_date_deadline
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_case__my_activity_date_deadline
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__my_activity_date_deadline
 msgid "My Activity Deadline"
@@ -908,6 +927,7 @@ msgstr "Suivi du nouvel arrivant"
 
 #. module: his_hr_qvp
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_campaign__activity_calendar_event_id
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_result__activity_calendar_event_id
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_case__activity_calendar_event_id
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__activity_calendar_event_id
 msgid "Next Activity Calendar Event"
@@ -915,6 +935,7 @@ msgstr "Prochain événement d'agenda de l'activité"
 
 #. module: his_hr_qvp
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_campaign__activity_date_deadline
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_result__activity_date_deadline
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_case__activity_date_deadline
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__activity_date_deadline
 msgid "Next Activity Deadline"
@@ -922,6 +943,7 @@ msgstr "Échéance de la prochaine activité"
 
 #. module: his_hr_qvp
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_campaign__activity_summary
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_result__activity_summary
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_case__activity_summary
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__activity_summary
 msgid "Next Activity Summary"
@@ -929,6 +951,7 @@ msgstr "Résumé de la prochaine activité"
 
 #. module: his_hr_qvp
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_campaign__activity_type_id
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_result__activity_type_id
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_case__activity_type_id
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__activity_type_id
 msgid "Next Activity Type"
@@ -961,6 +984,7 @@ msgstr "Non renseigné"
 
 #. module: his_hr_qvp
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_campaign__message_needaction_counter
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_result__message_needaction_counter
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_case__message_needaction_counter
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__message_needaction_counter
 msgid "Number of Actions"
@@ -968,6 +992,7 @@ msgstr "Nombre d'actions"
 
 #. module: his_hr_qvp
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_campaign__message_has_error_counter
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_result__message_has_error_counter
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_case__message_has_error_counter
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__message_has_error_counter
 msgid "Number of errors"
@@ -975,6 +1000,7 @@ msgstr "Nombre d'erreurs"
 
 #. module: his_hr_qvp
 #: model:ir.model.fields,help:his_hr_qvp.field_his_hr_qvp_campaign__message_needaction_counter
+#: model:ir.model.fields,help:his_hr_qvp.field_his_hr_qvp_team_result__message_needaction_counter
 #: model:ir.model.fields,help:his_hr_qvp.field_his_hr_retention_case__message_needaction_counter
 #: model:ir.model.fields,help:his_hr_qvp.field_his_hr_turnover_report__message_needaction_counter
 msgid "Number of messages requiring action"
@@ -982,6 +1008,7 @@ msgstr "Nombre de messages demandant une action"
 
 #. module: his_hr_qvp
 #: model:ir.model.fields,help:his_hr_qvp.field_his_hr_qvp_campaign__message_has_error_counter
+#: model:ir.model.fields,help:his_hr_qvp.field_his_hr_qvp_team_result__message_has_error_counter
 #: model:ir.model.fields,help:his_hr_qvp.field_his_hr_retention_case__message_has_error_counter
 #: model:ir.model.fields,help:his_hr_qvp.field_his_hr_turnover_report__message_has_error_counter
 msgid "Number of messages with delivery error"
@@ -1023,6 +1050,12 @@ msgstr "Seuls les Talents ou la Responsable RH produisent un rapport de turnover
 #: code:addons/his_hr_qvp/models/his_hr_retention_case.py:0
 msgid "Only Talent Acquisition runs retention cases."
 msgstr "Seuls les Talents mènent les dossiers de rétention."
+
+#. module: his_hr_qvp
+#. odoo-python
+#: code:addons/his_hr_qvp/models/his_hr_turnover_report.py:0
+msgid "Only a proposed action can be deleted."
+msgstr "Seule une action proposée se supprime."
 
 #. module: his_hr_qvp
 #. odoo-python
@@ -1342,6 +1375,7 @@ msgstr "Taux de réponse (%)"
 
 #. module: his_hr_qvp
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_campaign__activity_user_id
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_result__activity_user_id
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_case__activity_user_id
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__activity_user_id
 msgid "Responsible User"
@@ -1398,6 +1432,7 @@ msgstr "Entretien de rétention avec %s"
 
 #. module: his_hr_qvp
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_campaign__message_has_sms_error
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_result__message_has_sms_error
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_case__message_has_sms_error
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__message_has_sms_error
 msgid "SMS Delivery error"
@@ -1465,6 +1500,7 @@ msgstr "État"
 
 #. module: his_hr_qvp
 #: model:ir.model.fields,help:his_hr_qvp.field_his_hr_qvp_campaign__activity_state
+#: model:ir.model.fields,help:his_hr_qvp.field_his_hr_qvp_team_result__activity_state
 #: model:ir.model.fields,help:his_hr_qvp.field_his_hr_retention_case__activity_state
 #: model:ir.model.fields,help:his_hr_qvp.field_his_hr_turnover_report__activity_state
 msgid ""
@@ -1569,6 +1605,12 @@ msgstr "Les chiffres d'un rapport de turnover sont figés : ils ne changent jama
 
 #. module: his_hr_qvp
 #. odoo-python
+#: code:addons/his_hr_qvp/models/his_hr_retention_case.py:0
+msgid "The follow-up of a solution is created by the interview."
+msgstr "Le suivi d'une solution est créé par l'entretien."
+
+#. module: his_hr_qvp
+#. odoo-python
 #: code:addons/his_hr_qvp/models/his_hr_qvp_rating.py:0
 msgid "The month is closed: the rating of %s is locked."
 msgstr "Le mois est clos : la note de %s est figée."
@@ -1667,6 +1709,7 @@ msgstr "Rapports de turnover"
 
 #. module: his_hr_qvp
 #: model:ir.model.fields,help:his_hr_qvp.field_his_hr_qvp_campaign__activity_exception_decoration
+#: model:ir.model.fields,help:his_hr_qvp.field_his_hr_qvp_team_result__activity_exception_decoration
 #: model:ir.model.fields,help:his_hr_qvp.field_his_hr_retention_case__activity_exception_decoration
 #: model:ir.model.fields,help:his_hr_qvp.field_his_hr_turnover_report__activity_exception_decoration
 msgid "Type of the exception activity on record."
@@ -1700,6 +1743,7 @@ msgstr "Réponse"
 
 #. module: his_hr_qvp
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_campaign__website_message_ids
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_result__website_message_ids
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_case__website_message_ids
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__website_message_ids
 msgid "Website Messages"
@@ -1707,6 +1751,7 @@ msgstr "Messages du site web"
 
 #. module: his_hr_qvp
 #: model:ir.model.fields,help:his_hr_qvp.field_his_hr_qvp_campaign__website_message_ids
+#: model:ir.model.fields,help:his_hr_qvp.field_his_hr_qvp_team_result__website_message_ids
 #: model:ir.model.fields,help:his_hr_qvp.field_his_hr_retention_case__website_message_ids
 #: model:ir.model.fields,help:his_hr_qvp.field_his_hr_turnover_report__website_message_ids
 msgid "Website communication history"

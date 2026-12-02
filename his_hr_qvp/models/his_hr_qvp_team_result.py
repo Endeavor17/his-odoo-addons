@@ -9,6 +9,7 @@ class HisHrQvpTeamResult(models.Model):
     repondants : ni score, ni couleur, ni detail par question (Loi 18-07)."""
 
     _name = "his.hr.qvp.team.result"
+    _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = "QVP Team Result"
     _order = "month desc, department_id"
 
@@ -22,7 +23,13 @@ class HisHrQvpTeamResult(models.Model):
     enough = fields.Boolean(string="Enough Answers", readonly=True)
     score = fields.Float(string="Score (%)", readonly=True, aggregator="avg")
     colour = fields.Selection(COLOURS, readonly=True)
-    line_ids = fields.One2many("his.hr.qvp.team.line", "result_id", string="Per Question", readonly=True)
+    line_ids = fields.One2many(
+        "his.hr.qvp.team.line",
+        "result_id",
+        string="Per Question",
+        readonly=True,
+        groups="his_hr_dossier.group_hr_talent,his_hr_dossier.group_hr_director",
+    )
 
     _campaign_department_uniq = models.Constraint(
         "unique(campaign_id, department_id)", "One result per team and month."
@@ -55,7 +62,8 @@ class HisHrQvpTeamResult(models.Model):
             result = self.sudo().create(vals)
             results |= result
             if result.colour == "red" and department:
-                department.sudo().activity_schedule(
+                # Sur le resultat, pas sur le departement que tout le personnel lit (relecture I1).
+                result.activity_schedule(
                     "mail.mail_activity_data_todo",
                     summary=training._his_lang_env()._(
                         "Consider managerial training for %(manager)s (team %(team)s)",

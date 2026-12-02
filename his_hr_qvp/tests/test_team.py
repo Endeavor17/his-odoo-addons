@@ -29,12 +29,11 @@ class TestTeam(HisQvpCase):
         for emp in team[:4]:
             self._reply(self._answer_of(campaign, emp), value=1)
         campaign._his_close()
+        self.env.invalidate_all()
         result = self._result(campaign, self.dept_b).with_user(self.director_user)
         self.assertEqual((result.respondents, result.enough), (4, False))
         self.assertFalse(result.score or result.colour or result.line_ids)
-        self.assertFalse(
-            self.receiving_emp.activity_ids | self.dept_b.activity_ids, "no training task under the minimum"
-        )
+        self.assertFalse(result.sudo().activity_ids | self.dept_b.activity_ids, "no training task under the minimum")
 
     def test_red_team_tasks_training(self):
         team = self._staff(5, self.dept_b)
@@ -43,7 +42,7 @@ class TestTeam(HisQvpCase):
             self._reply(self._answer_of(campaign, emp), value=2)
         campaign._his_close()
         self.assertEqual(self._result(campaign, self.dept_b).colour, "red")
-        task = self.dept_b.activity_ids.filtered(lambda a: a.user_id == self.training_user)
+        task = self._result(campaign, self.dept_b).activity_ids.filtered(lambda a: a.user_id == self.training_user)
         self.assertIn("Rachid Accueil", task.summary)
 
     def test_close_idempotent(self):
@@ -55,7 +54,7 @@ class TestTeam(HisQvpCase):
         campaign.sudo().state = "open"
         campaign._his_close()
         self.assertEqual(len(self._result(campaign, self.dept_b)), 1)
-        self.assertEqual(len(self.dept_b.activity_ids), 1)
+        self.assertEqual(len(self._result(campaign, self.dept_b).activity_ids), 1)
 
     def test_director_reads_results_not_answers(self):
         team = self._staff(5, self.dept_b)
@@ -63,7 +62,9 @@ class TestTeam(HisQvpCase):
         for emp in team:
             self._reply(self._answer_of(campaign, emp), value=3)
         campaign._his_close()
-        self.assertEqual(self._result(campaign, self.dept_b).with_user(self.director_user).score, 60)
+        result = self._result(campaign, self.dept_b)
+        self.env.invalidate_all()
+        self.assertEqual(result.with_user(self.director_user).read(["score"])[0]["score"], 60)
         with self.assertRaises(AccessError):
             self.env["his.hr.qvp.answer"].with_user(self.director_user).search([])
         for user in (self.manager_user, self.receiving_user):

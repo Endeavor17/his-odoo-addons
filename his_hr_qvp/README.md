@@ -22,7 +22,9 @@ ouverts à la main fonctionnent.
 - **Confidentialité** : les réponses du questionnaire QVP sont fermées à **tous** par deux règles
   globales (gestionnaires et utilisateurs Sondages compris : Campus+, recrutement, formation). Le
   résultat personnel (score, couleur, intention de rester, commentaire) est lu par Talent et la
-  Responsable RH seulement (QVP Campaigns > réponses).
+  Responsable RH seulement (QVP Campaigns > réponses). Le questionnaire lui-même (titre, type) ne
+  se modifie ni ne se supprime hors administration technique : changer son type rouvrirait les
+  réponses. Les questions restent modifiables par la RH. Personne n'est averti de qui a répondu.
 - **Satisfaction des responsables** : le même jour, chaque responsable a une tâche « Rate your
   team » et l'écran Dossiers RH > Rate My Team : une note de 1 à 5 par collaborateur direct, avec
   un exemple concret obligatoire. Modifiable jusqu'à la clôture, figée ensuite. Le salarié ne la
@@ -34,7 +36,8 @@ ouverts à la main fonctionnent.
   répondants, taux, score, couleur et moyenne par question. **Moins de 5 répondants : ni score,
   ni couleur, ni détail.** Lu par Talent, la Responsable RH et le Directeur ; les responsables
   d'équipe ne le voient pas. Une équipe rouge (au-dessus du minimum) donne à la formation RH la
-  tâche « Consider managerial training for <responsable> » (Rec. 38).
+  tâche « Consider managerial training for <responsable> » (Rec. 38), posée sur le résultat de
+  l'équipe : la formation RH lit les équipes rouges seulement.
 - **Signaux de rétention** (W2-10 Δ3, Rec. 43, alertes allumées), comptés à la clôture pour chaque
   invité :
   - QVP rouge ;
@@ -53,8 +56,9 @@ ouverts à la main fonctionnent.
   dossier se clôt quand elles sont terminées.
 - **Écarts aux suivis** (W2-10 Δ6) : sur la liste des suivis 1/3/6 mois, « Add Development
   Action » ouvre une action pour le salarié.
-- **Turnover trimestriel** (W2-10 Δ4-5, Rec. 44) : du 1er au 5e jour d'un trimestre, le rapport du
-  trimestre précédent est produit et **figé** (Quality of Work Life > Generate pour un trimestre
+- **Turnover trimestriel** (W2-10 Δ4-5, Rec. 44) : pendant le premier mois d'un trimestre, le
+  rapport du trimestre précédent est produit (une société en échec est réessayée le lendemain, une
+  société sans salarié n'en a pas) et **figé** (Quality of Work Life > Generate pour un trimestre
   passé). Il contient :
   - les effectifs au début, à la fin et en moyenne ;
   - les départs effectifs par motif et par motif principal ;
@@ -113,5 +117,6 @@ ouverts à la main fonctionnent.
 - Le score d'une réponse est celui du module Sondages : toutes les réponses à 1 donnent 20 %.
 - Une réponse arrivée après la clôture est gardée mais ne compte pas dans la photo de l'équipe.
 - L'effectif à une date compte les salariés dont le premier contrat a commencé et qui ne sont pas
-  partis ; un salarié sans date de contrat n'est pas compté.
+  partis ; un salarié sans date de contrat n'est pas compté, ni un salarié archivé sans départ
+  enregistré.
 - Le responsable d'un départ est le responsable enregistré sur la fiche au moment du rapport.

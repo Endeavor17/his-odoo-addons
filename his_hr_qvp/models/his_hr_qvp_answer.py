@@ -16,7 +16,7 @@ class HisHrQvpAnswer(models.Model):
     employee_id = fields.Many2one("hr.employee", required=True, ondelete="cascade", index=True)
     department_id = fields.Many2one("hr.department", string="Department at Invitation")
     # Le questionnaire brut reste ferme a tous (regle globale) : seul le code le lit, en sudo.
-    user_input_id = fields.Many2one("survey.user_input", groups="base.group_system")
+    user_input_id = fields.Many2one("survey.user_input", groups="base.group_system", index="btree_not_null")
     state = fields.Selection([("invited", "Invited"), ("done", "Answered")], default="invited", required=True)
     counted = fields.Boolean(help="Answered before the campaign closed: part of the team results.")
     score = fields.Float(string="Score (%)")
