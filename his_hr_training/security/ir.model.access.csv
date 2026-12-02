@@ -1,0 +1,11 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_theme_hr,training theme hr,model_his_hr_training_theme,hr.group_hr_user,1,0,0,0
+access_theme_training,training theme training,model_his_hr_training_theme,his_hr_dossier.group_hr_training,1,1,1,1
+access_theme_manager,training theme manager,model_his_hr_training_theme,his_hr_dossier.group_hr_team_manager,1,0,0,0
+access_theme_employee,training theme employee,model_his_hr_training_theme,his_hr_leave.group_hr_employee,1,0,0,0
+access_room_hr,training room hr,model_his_hr_training_room,hr.group_hr_user,1,0,0,0
+access_room_training,training room training,model_his_hr_training_room,his_hr_dossier.group_hr_training,1,1,1,1
+access_room_manager,training room manager,model_his_hr_training_room,his_hr_dossier.group_hr_team_manager,1,0,0,0
+access_room_employee,training room employee,model_his_hr_training_room,his_hr_leave.group_hr_employee,1,0,0,0
+access_room_event_user,training room event user,model_his_hr_training_room,event.group_event_user,1,0,0,0
+access_supplier_document_training,supplier document training,his_purchase_finance.model_his_supplier_document,his_hr_dossier.group_hr_training,1,1,1,1

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- La RH formation tient le referentiel des prestataires : contacts et agrements. -->
+    <record id="his_hr_dossier.group_hr_training" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('base.group_partner_manager')), (4, ref('survey.group_survey_user'))]"/>
+    </record>
+
+    <record id="rule_supplier_document_training_read" model="ir.rule">
+        <field name="name">Supplier Document: HR Training reads the supplier file</field>
+        <field name="model_id" ref="his_purchase_finance.model_his_supplier_document"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_training'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_supplier_document_training_write" model="ir.rule">
+        <field name="name">Supplier Document: HR Training files training approvals only</field>
+        <field name="model_id" ref="his_purchase_finance.model_his_supplier_document"/>
+        <field name="domain_force">[('doc_type', '=', 'training_approval')]</field>
+        <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_training'))]"/>
+        <field name="perm_read" eval="False"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+</odoo>

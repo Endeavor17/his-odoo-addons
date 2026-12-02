@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="event_type_training" model="event.type">
+            <field name="name">Training</field>
+            <field name="note">Continuous training session (approved school, HTC or in-house).</field>
+        </record>
+    </data>
+</odoo>

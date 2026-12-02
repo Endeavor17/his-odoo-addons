@@ -21,6 +21,12 @@ class EventEvent(models.Model):
         for event in self:
             event.his_is_induction = bool(induction) and event.event_type_id == induction
 
+    def _his_records_history(self):
+        """La presence a cette session entre-t-elle au parcours du salarie ?
+        L'integration ici ; la formation continue (his_hr_training) l'etend."""
+        self.ensure_one()
+        return self.his_is_induction
+
     def _his_participants(self):
         return self.sudo().registration_ids.filtered(lambda r: r.state != "cancel" and r.his_employee_id)
 
@@ -39,7 +45,7 @@ class EventRegistration(models.Model):
     def write(self, vals):
         res = super().write(vals)
         if vals.get("state") == "done":
-            self.sudo().filtered(lambda r: r.event_id.his_is_induction and r.his_employee_id)._his_on_attended()
+            self.sudo().filtered(lambda r: r.event_id._his_records_history() and r.his_employee_id)._his_on_attended()
         return res
 
     def _his_on_attended(self):

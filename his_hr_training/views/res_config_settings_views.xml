@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_his_hr_training" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.his_hr_training</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="his_hr_dossier.res_config_settings_view_form_his_hr_dossier"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@name='his_hr_files_setting_container']" position="inside">
+                <setting id="his_hr_training_delays" string="Training (to validate)"
+                    help="Deadlines and required documents to validate with HR">
+                    <div class="row"><label for="his_hr_training_exception_hours" class="col-6"/><field name="his_hr_training_exception_hours" class="col-6"/></div>
+                    <div class="row"><label for="his_hr_training_confirm_hours" class="col-6"/><field name="his_hr_training_confirm_hours" class="col-6"/></div>
+                    <div class="row"><label for="his_hr_training_order_hours" class="col-6"/><field name="his_hr_training_order_hours" class="col-6"/></div>
+                    <div class="row"><label for="his_hr_training_ack_hours" class="col-6"/><field name="his_hr_training_ack_hours" class="col-6"/></div>
+                    <div class="row"><label for="his_hr_training_evaluation_days" class="col-6"/><field name="his_hr_training_evaluation_days" class="col-6"/></div>
+                    <div class="row"><label for="his_hr_training_report_days" class="col-6"/><field name="his_hr_training_report_days" class="col-6"/></div>
+                    <div class="row"><label for="his_hr_training_cost_tolerance" class="col-6"/><field name="his_hr_training_cost_tolerance" class="col-6"/></div>
+                    <div class="row"><label for="his_hr_training_docs_school" class="col-6"/><field name="his_hr_training_docs_school" class="col-6"/></div>
+                    <div class="row"><label for="his_hr_training_docs_htc" class="col-6"/><field name="his_hr_training_docs_htc" class="col-6"/></div>
+                    <div class="row"><label for="his_hr_training_docs_inhouse" class="col-6"/><field name="his_hr_training_docs_inhouse" class="col-6"/></div>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+</odoo>

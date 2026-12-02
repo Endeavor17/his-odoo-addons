@@ -1,0 +1,20 @@
+{
+    "name": "HR Training - Groupe HIS-HTC-IRA",
+    "version": "19.0.1.0.0",
+    "category": "Human Resources",
+    "summary": "Continuous training: needs, yearly plan, sessions with approved schools and HTC, evaluations",
+    "author": "Groupe HIS-HTC-IRA",
+    "license": "LGPL-3",
+    "depends": ["his_hr_lifecycle", "his_hr_recruitment", "his_hr_leave", "his_purchase_finance"],
+    "data": [
+        "security/his_hr_training_security.xml",
+        "security/ir.model.access.csv",
+        "data/his_hr_training_params.xml",
+        "data/event_type_data.xml",
+        "views/his_hr_training_config_views.xml",
+        "views/event_event_views.xml",
+        "views/res_config_settings_views.xml",
+        "views/menus.xml",
+    ],
+    "installable": True,
+}
