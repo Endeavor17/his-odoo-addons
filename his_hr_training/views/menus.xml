@@ -15,6 +15,9 @@
     <menuitem id="menu_his_training_my_needs" name="Training Needs" parent="his_hr_dossier.menu_hr_files_root" sequence="46"
               action="action_his_hr_training_need"
               groups="his_hr_dossier.group_hr_team_manager,his_hr_leave.group_hr_employee"/>
+    <menuitem id="menu_his_team_training" name="Team Training" parent="his_hr_dossier.menu_hr_files_root" sequence="47"
+              action="action_his_team_training"
+              groups="his_hr_dossier.group_hr_team_manager,his_hr_leave.group_hr_employee"/>
     <menuitem id="menu_his_training_config" name="Training" parent="his_hr_dossier.menu_hr_files_config" sequence="40"
               groups="his_hr_dossier.group_hr_training,his_hr_dossier.group_hr_head"/>
     <menuitem id="menu_his_training_theme" name="Themes" parent="menu_his_training_config" sequence="10"

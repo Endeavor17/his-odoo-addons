@@ -63,7 +63,7 @@ class TestOrder(HisTrainingCase):
 
     def test_confirmed_order_confirms_session(self):
         session = self._ready()
-        self._register(session, self.employee)
+        self._register(session, self.employee).with_user(self.manager_user).action_his_confirm()
         order = self._order(session)
         self._confirm_order(order)
         self.assertEqual(order.state, "purchase")
@@ -98,6 +98,5 @@ class TestOrder(HisTrainingCase):
         self.assertEqual(session.his_training_state, "ready")
         with self.assertRaises(UserError):
             self._order(session)
-        self._register(session, self.employee)
-        session._his_try_confirm()
+        self._register(session, self.employee).with_user(self.manager_user).action_his_confirm()
         self.assertEqual(session.his_training_state, "confirmed")

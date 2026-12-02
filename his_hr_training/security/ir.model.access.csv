@@ -34,3 +34,9 @@ access_document_director,training document director,model_his_hr_training_docume
 access_order_wizard_training,training order wizard training,model_his_hr_training_order,his_hr_dossier.group_hr_training,1,1,1,0
 access_order_wizard_head,training order wizard head,model_his_hr_training_order,his_hr_dossier.group_hr_head,1,1,1,0
 access_event_director,event director,event.model_event_event,his_hr_dossier.group_hr_director,1,0,0,0
+access_event_manager,event team manager,event.model_event_event,his_hr_dossier.group_hr_team_manager,1,0,0,0
+access_event_employee,event employee,event.model_event_event,his_hr_leave.group_hr_employee,1,0,0,0
+access_registration_manager,registration team manager,event.model_event_registration,his_hr_dossier.group_hr_team_manager,1,0,0,0
+access_registration_employee,registration employee,event.model_event_registration,his_hr_leave.group_hr_employee,1,0,0,0
+access_replace_manager,training replace manager,model_his_hr_training_replace,his_hr_dossier.group_hr_team_manager,1,1,1,0
+access_replace_training,training replace training,model_his_hr_training_replace,his_hr_dossier.group_hr_training,1,1,1,0

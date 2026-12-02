@@ -14,6 +14,7 @@
         "data/product_data.xml",
         "data/his_hr_training_cron.xml",
         "views/his_hr_training_config_views.xml",
+        "views/event_registration_views.xml",
         "views/event_event_views.xml",
         "views/his_hr_training_need_views.xml",
         "views/his_hr_training_plan_views.xml",

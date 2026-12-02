@@ -55,6 +55,8 @@ class EventEvent(models.Model):
     his_order_due = fields.Datetime(string="Order Due", readonly=True, copy=False)
     his_order_reminded = fields.Boolean(readonly=True, copy=False)
     his_order_escalated = fields.Boolean(readonly=True, copy=False)
+    his_invited_on = fields.Datetime(string="Invited On", readonly=True, copy=False)
+    his_j1_sent = fields.Boolean(readonly=True, copy=False)
 
     @api.depends("event_type_id")
     def _compute_his_is_training(self):
@@ -340,10 +342,121 @@ class EventEvent(models.Model):
             event._his_on_cancel()
 
     def _his_on_ready(self):
-        """Hook : la session vient d'etre autorisee (participants, tache suivante)."""
+        for event in self:
+            event._his_ask_managers(
+                event.registration_ids.filtered(lambda r: r.state != "cancel" and not r.his_confirm_state)
+            )
+            event._his_try_confirm()
 
     def _his_on_cancel(self):
-        """Hook : la session est annulee (invitation)."""
+        self.sudo().his_calendar_event_id.unlink()
+
+    # --- Participants (W2-07 Δ7) ------------------------------------------------------
+
+    def _his_register(self, employee, needs=None, confirmed_by=None):
+        self.ensure_one()
+        employee = employee.sudo()
+        partner = employee.user_id.partner_id or employee.work_contact_id
+        vals = {
+            "event_id": self.id,
+            "partner_id": partner.id,
+            "name": employee.name,
+            "email": partner.email,
+            "his_employee_id": employee.id,
+            "his_need_ids": [(6, 0, needs.ids)] if needs else False,
+        }
+        if confirmed_by:
+            vals.update(his_confirm_state="confirmed", his_confirmed_by_id=confirmed_by.id)
+        return self.env["event.registration"].sudo().create(vals)
+
+    def action_his_register_needs(self, needs):
+        """Inscrit les salaries des besoins (un par salarie, besoins regroupes)."""
+        self._his_check_training_user()
+        self.ensure_one()
+        for employee in needs.employee_id:
+            mine = needs.filtered(lambda n, employee=employee: n.employee_id == employee)
+            reg = self.registration_ids.filtered(lambda r, e=employee: r.his_employee_id == e and r.state != "cancel")
+            if reg:
+                reg.sudo().his_need_ids = [(4, n.id) for n in mine]
+            else:
+                self._his_register(employee, mine)
+
+    def _his_ask_managers(self, registrations):
+        """Chaque responsable confirme ou remplace ses participants sous 48 h :
+        une tache par responsable et par session."""
+        self.ensure_one()
+        if not registrations:
+            return
+        due = fields.Datetime.now() + timedelta(hours=param(self.env, "training_confirm_hours", 48))
+        registrations.sudo().write(
+            {
+                "his_confirm_state": "pending",
+                "his_confirm_due": due,
+                "his_confirm_reminded": False,
+                "his_confirm_escalated": False,
+            }
+        )
+        company = self._his_company()
+        by_user = {}
+        for reg in registrations.sudo():
+            by_user.setdefault(reg._his_manager_user() or company._his_hr_user("training"), reg)
+        for user, reg in by_user.items():
+            prefix = user._his_lang_env()._("Confirm or replace")
+            open_task = self.sudo().registration_ids.activity_ids.filtered(
+                lambda a, user=user, prefix=prefix: a.user_id == user and (a.summary or "").startswith(prefix)
+            )
+            if open_task:
+                continue
+            reg.activity_schedule(
+                "mail.mail_activity_data_todo",
+                summary=user._his_lang_env()._(
+                    "Confirm or replace your team's participants: %(session)s", session=self.name
+                ),
+                user_id=user.id,
+                date_deadline=due.date(),
+            )
+
+    def _his_participants_confirmed(self):
+        self.ensure_one()
+        active = self.registration_ids.filtered(lambda r: r.state != "cancel")
+        return bool(active) and all(r.his_confirm_state == "confirmed" for r in active)
+
+    # --- Invitations (W2-07 Δ8) ---------------------------------------------------------
+
+    def _his_on_confirmed(self):
+        for event in self.sudo():
+            event._his_invite(event.registration_ids.filtered(lambda r: r.state != "cancel"))
+
+    def _his_invite(self, registrations):
+        """Une invitation d'agenda par session ; l'accepter vaut accuse de reception."""
+        self.ensure_one()
+        partners = registrations.sudo().partner_id
+        if not partners:
+            return
+        meeting = self.his_calendar_event_id
+        if not meeting:
+            organiser = self._his_company()._his_hr_user("training")
+            self.sudo().write(
+                {
+                    "his_calendar_event_id": self.env["calendar.event"]
+                    .sudo()
+                    .create(
+                        {
+                            "name": self.name,
+                            "start": self.date_begin,
+                            "stop": self.date_end,
+                            "location": self.his_room_id.name or False,
+                            "user_id": organiser.id,
+                            "partner_ids": [(6, 0, partners.ids)],
+                            "description": _("Training session. Accepting this invitation confirms you received it."),
+                        }
+                    )
+                    .id,
+                    "his_invited_on": fields.Datetime.now(),
+                }
+            )
+        elif partners - meeting.partner_ids:
+            meeting.sudo().partner_ids = [(4, p.id) for p in partners - meeting.partner_ids]
 
     # --- Bon de commande (W2-07 Δ5) ---------------------------------------------------
 
@@ -358,10 +471,6 @@ class EventEvent(models.Model):
             "context": {"default_event_id": self.id},
         }
 
-    def _his_participants_confirmed(self):
-        self.ensure_one()
-        return bool(self.registration_ids.filtered(lambda r: r.state != "cancel"))
-
     def _his_order_ok(self):
         self.ensure_one()
         if self.his_currency_id.is_zero(self.his_cost):
@@ -375,9 +484,6 @@ class EventEvent(models.Model):
             if event._his_order_ok() and event.his_room_id and event._his_participants_confirmed():
                 event._his_set_state("confirmed")
                 event._his_on_confirmed()
-
-    def _his_on_confirmed(self):
-        """Hook : invitations (tache 5)."""
 
     # --- Echeances ---------------------------------------------------------------
 
@@ -421,4 +527,74 @@ class EventEvent(models.Model):
                 head = event._his_company()._his_hr_user("head")
                 event._his_task(head, head._his_lang_env()._("Training order late at Finance: %s", order.name))
                 event.his_order_escalated = True
+        Event._his_cron_confirmations(now)
         Event.search([("his_training_state", "=", "ready")])._his_try_confirm()
+        Event._his_cron_invitations(now)
+
+    @api.model
+    def _his_cron_confirmations(self, now):
+        Reg = self.env["event.registration"].sudo()
+        pending = Reg.search(
+            [
+                ("his_confirm_state", "=", "pending"),
+                ("his_confirm_due", "<=", now),
+                ("state", "!=", "cancel"),
+                ("event_id.his_training_state", "in", ("ready", "confirmed")),
+            ]
+        )
+        for event in pending.event_id:
+            regs = pending.filtered(lambda r, event=event: r.event_id == event)
+            company = event._his_company()
+            to_remind = regs.filtered(lambda r: not r.his_confirm_reminded)
+            reminded_users = set()
+            for reg in to_remind:
+                user = reg._his_manager_user() or company._his_hr_user("training")
+                if user.id not in reminded_users:
+                    reg.activity_schedule(
+                        "mail.mail_activity_data_todo",
+                        summary=user._his_lang_env()._(
+                            "Reminder: confirm or replace your team's participants: %s", event.name
+                        ),
+                        user_id=user.id,
+                    )
+                    reminded_users.add(user.id)
+            to_remind.his_confirm_reminded = True
+            late = regs.filtered(
+                lambda r: (
+                    r.his_confirm_reminded
+                    and not r.his_confirm_escalated
+                    and r.his_confirm_due + timedelta(hours=24) <= now
+                )
+            )
+            if late:
+                user = company._his_hr_user("training")
+                event._his_task(
+                    user,
+                    user._his_lang_env()._(
+                        "Participants still unconfirmed for %(session)s: %(names)s",
+                        session=event.name,
+                        names=", ".join(late.mapped("name")),
+                    ),
+                )
+                late.his_confirm_escalated = True
+
+    @api.model
+    def _his_cron_invitations(self, now):
+        hours = param(self.env, "training_ack_hours", 48)
+        for event in self.sudo().search([("his_training_state", "=", "confirmed"), ("his_invited_on", "!=", False)]):
+            active = event.registration_ids.filtered(lambda r: r.state != "cancel")
+            if event.his_invited_on + timedelta(hours=hours) <= now:
+                silent = active.filtered(lambda r: not r.his_ack_reminded and r.his_ack == "needsAction")
+                for reg in silent:
+                    reg._his_notify(_("Please accept the invitation to %s: it confirms you received it.", event.name))
+                silent.his_ack_reminded = True
+            day = event.date_begin.date()
+            if not event.his_j1_sent and day - timedelta(days=1) <= now.date() < day:
+                active._his_notify(
+                    _(
+                        "Reminder: %(session)s starts tomorrow at %(room)s.",
+                        session=event.name,
+                        room=event.his_room_id.name or "",
+                    )
+                )
+                event.his_j1_sent = True

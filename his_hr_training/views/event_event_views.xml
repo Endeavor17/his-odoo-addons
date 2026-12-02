@@ -67,6 +67,12 @@
                         <field name="his_refusal_reason"/>
                     </group>
                 </page>
+                <page string="Participants" name="his_participants" invisible="not his_is_training">
+                    <field name="registration_ids" context="{'list_view_ref': 'his_hr_training.event_registration_view_list_his_team'}"/>
+                    <group>
+                        <field name="his_invited_on" invisible="not his_invited_on"/>
+                    </group>
+                </page>
                 <page string="Training File" name="his_training_file" invisible="not his_is_training">
                     <div class="alert alert-info" role="alert" invisible="not his_missing_documents">
                         <strong>Missing: </strong><field name="his_missing_documents" class="d-inline"/>
