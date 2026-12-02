@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_his_training_root" name="Training" parent="his_hr_dossier.menu_hr_files_root" sequence="45"
+              groups="his_hr_dossier.group_hr_training,his_hr_dossier.group_hr_head,his_hr_dossier.group_hr_director"/>
+    <menuitem id="menu_his_training_need" name="Needs" parent="menu_his_training_root" sequence="10"
+              action="action_his_hr_training_need"/>
+    <menuitem id="menu_his_training_plan" name="Plans" parent="menu_his_training_root" sequence="20"
+              action="action_his_hr_training_plan"/>
+    <menuitem id="menu_his_training_session" name="Sessions" parent="menu_his_training_root" sequence="30"
+              action="action_his_training_session"/>
+    <menuitem id="menu_his_room_calendar" name="Room Calendar" parent="menu_his_training_root" sequence="40"
+              action="action_his_room_calendar"/>
+    <menuitem id="menu_his_development_action" name="Development Plan" parent="menu_his_training_root" sequence="50"
+              action="action_his_hr_development_action"/>
+    <menuitem id="menu_his_training_my_needs" name="Training Needs" parent="his_hr_dossier.menu_hr_files_root" sequence="46"
+              action="action_his_hr_training_need"
+              groups="his_hr_dossier.group_hr_team_manager,his_hr_leave.group_hr_employee"/>
+    <menuitem id="menu_his_team_training" name="Team Training" parent="his_hr_dossier.menu_hr_files_root" sequence="47"
+              action="action_his_team_training"
+              groups="his_hr_dossier.group_hr_team_manager,his_hr_leave.group_hr_employee"/>
+    <menuitem id="menu_his_training_config" name="Training" parent="his_hr_dossier.menu_hr_files_config" sequence="40"
+              groups="his_hr_dossier.group_hr_training,his_hr_dossier.group_hr_head"/>
+    <menuitem id="menu_his_training_theme" name="Themes" parent="menu_his_training_config" sequence="10"
+              action="action_his_hr_training_theme"/>
+    <menuitem id="menu_his_training_provider" name="Providers" parent="menu_his_training_config" sequence="20"
+              action="action_his_hr_training_provider"/>
+    <menuitem id="menu_his_trainer" name="Trainers" parent="menu_his_training_config" sequence="30"
+              action="action_his_hr_trainer"/>
+    <menuitem id="menu_his_training_room" name="Rooms" parent="menu_his_training_config" sequence="40"
+              action="action_his_hr_training_room"/>
+</odoo>

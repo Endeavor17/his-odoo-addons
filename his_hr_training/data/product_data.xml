@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Categorie feuille a la racine : regle MDM (categorie sans enfants). -->
+        <record id="product_category_training" model="product.category">
+            <field name="name">Training Services</field>
+        </record>
+        <record id="product_training_service" model="product.product">
+            <field name="name">Training services</field>
+            <field name="type">service</field>
+            <field name="categ_id" ref="product_category_training"/>
+            <field name="purchase_ok" eval="True"/>
+            <field name="sale_ok" eval="False"/>
+            <field name="list_price">0</field>
+        </record>
+    </data>
+</odoo>

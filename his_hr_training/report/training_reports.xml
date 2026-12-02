@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_training_evaluation_document">
+        <t t-call="web.external_layout">
+            <t t-set="data" t-value="doc._his_report_data()"/>
+            <div class="page">
+                <h2>Training report: <t t-out="doc.name"/></h2>
+                <p>
+                    <t t-out="doc.date_begin" t-options="{'widget': 'date'}"/> -
+                    <t t-out="doc.date_end" t-options="{'widget': 'date'}"/>
+                    <t t-if="doc.his_provider_id"> · <t t-out="doc.his_provider_id.name"/></t>
+                    <t t-if="doc.his_trainer_id"> · <t t-out="doc.his_trainer_id.name"/></t>
+                </p>
+                <table class="table table-sm">
+                    <tr><td>Attendance rate</td><td class="text-end"><t t-out="data['attendance_rate']"/> %</td></tr>
+                    <tr><td>Response rate</td><td class="text-end"><t t-out="data['response_rate']"/> %</td></tr>
+                    <tr><td><strong>Overall satisfaction</strong></td><td class="text-end"><strong><t t-out="data['score']"/> %</strong></td></tr>
+                </table>
+                <h4>Average per question (out of 5)</h4>
+                <table class="table table-sm">
+                    <tr t-foreach="data['questions']" t-as="q">
+                        <td><t t-out="q[0]"/></td>
+                        <td class="text-end"><t t-out="'%.2f' % q[1]"/></td>
+                    </tr>
+                </table>
+                <t t-if="data['comments']">
+                    <h4>Comments</h4>
+                    <ul><li t-foreach="data['comments']" t-as="c"><t t-out="c"/></li></ul>
+                </t>
+            </div>
+        </t>
+    </template>
+    <template id="report_training_evaluation_main">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="his_hr_training.report_training_evaluation_document"/>
+            </t>
+        </t>
+    </template>
+    <record id="report_training_evaluation" model="ir.actions.report">
+        <field name="name">Training Report</field>
+        <field name="model">event.event</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">his_hr_training.report_training_evaluation_main</field>
+        <field name="report_file">his_hr_training.report_training_evaluation_main</field>
+        <field name="print_report_name">'Training report - %s' % object.name</field>
+    </record>
+
+    <template id="report_training_attendance_document">
+        <t t-call="web.external_layout">
+            <t t-set="survey" t-value="doc.his_evaluation_survey_id"/>
+            <t t-set="survey_url" t-value="doc._his_survey_url()"/>
+            <div class="page">
+                <h2>Attendance sheet: <t t-out="doc.name"/></h2>
+                <p>
+                    <t t-out="doc.date_begin" t-options="{'widget': 'datetime'}"/>
+                    <t t-if="doc.his_room_id"> · <t t-out="doc.his_room_id.name"/></t>
+                </p>
+                <table class="table table-bordered">
+                    <thead><tr><th>Participant</th><th style="width: 40%">Signature</th></tr></thead>
+                    <tbody>
+                        <tr t-foreach="doc.registration_ids.filtered(lambda r: r.state != 'cancel')" t-as="reg">
+                            <td><t t-out="reg.name"/></td><td style="height: 40px"/>
+                        </tr>
+                    </tbody>
+                </table>
+                <div t-if="survey_url" class="mt-4">
+                    <p>After the training, scan to give your opinion:</p>
+                    <img t-att-src="doc._his_survey_qr_src()"
+                         style="width: 150px; height: 150px;"/>
+                    <p class="small"><t t-out="survey_url"/></p>
+                </div>
+            </div>
+        </t>
+    </template>
+    <template id="report_training_attendance_main">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="his_hr_training.report_training_attendance_document"/>
+            </t>
+        </t>
+    </template>
+    <record id="report_training_attendance" model="ir.actions.report">
+        <field name="name">Attendance Sheet</field>
+        <field name="model">event.event</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">his_hr_training.report_training_attendance_main</field>
+        <field name="report_file">his_hr_training.report_training_attendance_main</field>
+        <field name="print_report_name">'Attendance sheet - %s' % object.name</field>
+        <field name="binding_model_id" ref="event.model_event_event"/>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>

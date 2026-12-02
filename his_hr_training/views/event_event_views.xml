@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="event_event_view_form_his_training" model="ir.ui.view">
+        <field name="name">event.event.form.his_training</field>
+        <field name="model">event.event</field>
+        <field name="inherit_id" ref="event.view_event_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <field name="his_is_training" invisible="1"/>
+                <button name="action_his_collect_documents" type="object" string="Collect Documents" class="btn-primary"
+                        invisible="not his_is_training or his_training_state != 'draft'"
+                        groups="his_hr_dossier.group_hr_training,his_hr_dossier.group_hr_head"/>
+                <button name="action_his_request_documents" type="object" string="Request Missing Documents"
+                        invisible="not his_is_training or his_training_state != 'documents' or not his_missing_documents"
+                        groups="his_hr_dossier.group_hr_training,his_hr_dossier.group_hr_head"/>
+                <button name="action_his_check" type="object" string="Check" class="btn-primary"
+                        invisible="not his_is_training or his_training_state != 'documents'"
+                        groups="his_hr_dossier.group_hr_training,his_hr_dossier.group_hr_head"/>
+                <button name="action_his_approve_exception" type="object" string="Approve Exception" class="btn-primary"
+                        invisible="not his_is_training or his_training_state != 'exception'"
+                        groups="his_hr_dossier.group_hr_head,his_hr_dossier.group_hr_director"/>
+                <button name="action_his_open_refuse" type="object" string="Refuse"
+                        invisible="not his_is_training or his_training_state != 'exception'"
+                        groups="his_hr_dossier.group_hr_head,his_hr_dossier.group_hr_director"/>
+                <field name="his_order_resend" invisible="1"/>
+                <button name="action_his_open_register" type="object" string="Register Participants"
+                        invisible="not his_is_training or his_training_state not in ('draft', 'documents', 'exception', 'ready', 'confirmed')"
+                        groups="his_hr_dossier.group_hr_training,his_hr_dossier.group_hr_head"/>
+                <button name="action_his_request_order" type="object" string="Request Purchase Order" class="btn-primary"
+                        invisible="not his_is_training or his_training_state != 'ready' or (his_order_id and not his_order_resend) or his_provider_kind == 'inhouse'"
+                        groups="his_hr_dossier.group_hr_training,his_hr_dossier.group_hr_head"/>
+                <button name="action_his_mark_done" type="object" string="Mark Done" class="btn-primary"
+                        invisible="not his_is_training or his_training_state != 'confirmed'"
+                        groups="his_hr_dossier.group_hr_training,his_hr_dossier.group_hr_head"/>
+                <button name="action_his_close" type="object" string="Close Training" class="btn-primary"
+                        invisible="not his_is_training or his_training_state != 'done'"
+                        groups="his_hr_dossier.group_hr_training,his_hr_dossier.group_hr_head"/>
+                <button name="action_his_cancel" type="object" string="Cancel Training"
+                        invisible="not his_is_training or his_training_state not in ('draft', 'documents', 'exception', 'ready', 'confirmed')"
+                        groups="his_hr_dossier.group_hr_training,his_hr_dossier.group_hr_head"
+                        confirm="Cancel this training session?"/>
+            </xpath>
+            <xpath expr="//div[hasclass('oe_title')]" position="before">
+                <div invisible="not his_is_training">
+                    <field name="his_training_state" widget="statusbar"
+                           statusbar_visible="draft,documents,ready,confirmed,done,closed"/>
+                </div>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Training" name="his_training" invisible="not his_is_training">
+                    <field name="his_currency_id" invisible="1"/>
+                    <group>
+                        <group>
+                            <field name="his_theme_id"/>
+                            <field name="his_provider_kind" readonly="his_training_state not in ('draft', 'documents')"/>
+                            <field name="his_provider_id" invisible="his_provider_kind == 'inhouse'"
+                                   readonly="his_training_state not in ('draft', 'documents')"
+                                   domain="[('his_training_provider', '=', his_provider_kind)]"/>
+                            <field name="his_trainer_id" domain="[('his_is_trainer', '=', True)]"/>
+                        </group>
+                        <group>
+                            <field name="his_plan_line_id" readonly="his_training_state not in ('draft', 'documents')"/>
+                            <field name="his_room_id"/>
+                            <field name="his_cost" invisible="his_provider_kind == 'inhouse'"
+                                   readonly="his_training_state not in ('draft', 'documents')"/>
+                            <field name="his_order_id" invisible="not his_order_id"/>
+                            <field name="his_order_due" invisible="not his_order_id"/>
+                            <field name="his_evaluation_survey_id"/>
+                            <field name="his_report_attachment_id" invisible="not his_report_attachment_id"/>
+                        </group>
+                    </group>
+                    <div class="alert alert-warning" role="alert" invisible="not his_exception_reasons or his_training_state not in ('draft', 'documents', 'exception')">
+                        <field name="his_exception_reasons"/>
+                    </div>
+                    <group invisible="his_training_state != 'exception'">
+                        <field name="his_exception_due"/>
+                        <field name="his_exception_head_by_id"/>
+                        <field name="his_exception_director_by_id"/>
+                    </group>
+                    <group invisible="his_training_state != 'refused'">
+                        <field name="his_refusal_reason"/>
+                    </group>
+                </page>
+                <page string="Participants" name="his_participants" invisible="not his_is_training">
+                    <field name="registration_ids">
+                        <list editable="bottom" create="0" decoration-muted="state == 'cancel'" decoration-danger="his_no_show">
+                            <field name="name" readonly="1"/>
+                            <field name="state" readonly="1"/>
+                            <field name="his_confirm_state" widget="badge"/>
+                            <field name="his_ack"/>
+                            <field name="his_no_show"/>
+                            <field name="his_certificate_file" filename="his_certificate_name"/>
+                            <field name="his_certificate_name" column_invisible="True"/>
+                            <field name="his_no_certificate"/>
+                            <field name="his_currency_id" column_invisible="True"/>
+                            <field name="his_cost_share" optional="hide"/>
+                            <button name="action_set_done" type="object" string="Attended" icon="fa-check"
+                                    invisible="state not in ('open', 'draft')"/>
+                            <button name="action_his_confirm" type="object" string="Confirm" icon="fa-user-check"
+                                    invisible="his_confirm_state != 'pending' or state == 'cancel'"/>
+                        </list>
+                    </field>
+                    <group>
+                        <field name="his_invited_on" invisible="not his_invited_on"/>
+                    </group>
+                </page>
+                <page string="Training File" name="his_training_file" invisible="not his_is_training">
+                    <div class="alert alert-info" role="alert" invisible="not his_missing_documents">
+                        <strong>Missing: </strong><field name="his_missing_documents" class="d-inline"/>
+                    </div>
+                    <field name="his_document_ids">
+                        <list editable="bottom">
+                            <field name="kind"/>
+                            <field name="file" filename="file_name"/>
+                            <field name="file_name" column_invisible="True"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+            <xpath expr="//notebook" position="before">
+                <group invisible="his_is_training">
+                    <field name="his_room_id"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Fiche de session pour qui n'a pas les droits Evenements (Directeur, responsables, salaries) -->
+    <record id="event_event_view_form_his_session" model="ir.ui.view">
+        <field name="name">event.event.form.his_session</field>
+        <field name="model">event.event</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <form create="0" delete="0" edit="0">
+                <header>
+                    <button name="action_his_approve_exception" type="object" string="Approve Exception" class="btn-primary"
+                            invisible="his_training_state != 'exception'"
+                            groups="his_hr_dossier.group_hr_head,his_hr_dossier.group_hr_director"/>
+                    <button name="action_his_open_refuse" type="object" string="Refuse"
+                            invisible="his_training_state != 'exception'"
+                            groups="his_hr_dossier.group_hr_head,his_hr_dossier.group_hr_director"/>
+                    <field name="his_training_state" widget="statusbar"
+                           statusbar_visible="documents,ready,confirmed,done,closed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="date_begin" readonly="1"/>
+                            <field name="date_end" readonly="1"/>
+                            <field name="his_room_id" readonly="1" options="{'no_open': True}"/>
+                            <field name="his_theme_id" readonly="1" options="{'no_open': True}"/>
+                        </group>
+                        <group>
+                            <field name="his_provider_kind" readonly="1"/>
+                            <field name="his_provider_id" readonly="1" options="{'no_open': True}"/>
+                            <field name="his_trainer_id" readonly="1" options="{'no_open': True}"/>
+                            <field name="his_currency_id" invisible="1"/>
+                            <field name="his_cost" readonly="1"/>
+                            <field name="his_plan_line_id" readonly="1" options="{'no_open': True}"/>
+                        </group>
+                    </group>
+                    <div class="alert alert-warning" role="alert" invisible="his_training_state != 'exception'">
+                        <field name="his_exception_reasons"/>
+                    </div>
+                    <group invisible="his_training_state != 'exception'">
+                        <field name="his_exception_due"/>
+                        <field name="his_exception_head_by_id" options="{'no_open': True}"/>
+                        <field name="his_exception_director_by_id" options="{'no_open': True}"/>
+                    </group>
+                    <group invisible="not his_report_attachment_id">
+                        <field name="his_report_attachment_id" widget="many2one_binary"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="event_event_view_calendar_his_room" model="ir.ui.view">
+        <field name="name">event.event.calendar.his_room</field>
+        <field name="model">event.event</field>
+        <field name="arch" type="xml">
+            <calendar string="Rooms" date_start="date_begin" date_stop="date_end" color="his_room_id" mode="week">
+                <field name="name"/>
+                <field name="his_room_id" filters="1"/>
+            </calendar>
+        </field>
+    </record>
+    <record id="action_his_room_calendar" model="ir.actions.act_window">
+        <field name="name">Room Calendar</field>
+        <field name="res_model">event.event</field>
+        <field name="view_mode">calendar,list,form</field>
+        <field name="view_id" ref="event_event_view_calendar_his_room"/>
+        <field name="domain">[('his_room_id', '!=', False), ('kanban_state', '!=', 'cancel')]</field>
+    </record>
+
+    <record id="action_his_training_session" model="ir.actions.act_window">
+        <field name="name">Training Sessions</field>
+        <field name="res_model">event.event</field>
+        <field name="view_mode">list,form,calendar</field>
+        <field name="domain">[('his_is_training', '=', True)]</field>
+        <field name="context" eval="{'default_event_type_id': ref('his_hr_training.event_type_training')}"/>
+    </record>
+</odoo>
