@@ -1,6 +1,24 @@
-from odoo import _, api, fields, models
-from odoo.exceptions import ValidationError
+from datetime import timedelta
 
+from markupsafe import Markup
+from odoo import _, api, fields, models
+from odoo.exceptions import AccessError, UserError, ValidationError
+
+from .common import param
+from .his_hr_training_document import DOC_KINDS
+
+STATES = [
+    ("draft", "Draft"),
+    ("documents", "Documents"),
+    ("exception", "Exception"),
+    ("ready", "Ready"),
+    ("confirmed", "Confirmed"),
+    ("done", "Done"),
+    ("closed", "Closed"),
+    ("refused", "Refused"),
+    ("cancelled", "Cancelled"),
+]
+BEFORE_DONE = ("draft", "documents", "exception", "ready", "confirmed")
 PROVIDER_KINDS = [("school", "Approved School"), ("htc", "HTC (internal)"), ("inhouse", "In-house (no cost)")]
 
 
@@ -19,6 +37,24 @@ class EventEvent(models.Model):
     his_trainer_id = fields.Many2one("res.partner", string="Trainer")
     his_currency_id = fields.Many2one("res.currency", compute="_compute_his_currency_id", string="Training Currency")
     his_cost = fields.Monetary(string="Cost (excl. tax)", currency_field="his_currency_id")
+    his_training_state = fields.Selection(
+        STATES, string="Training Status", default="draft", required=True, readonly=True, copy=False, tracking=True
+    )
+    his_document_ids = fields.One2many("his.hr.training.document", "event_id", string="Documents")
+    his_missing_documents = fields.Text(compute="_compute_his_missing_documents")
+    his_exception_reasons = fields.Text(compute="_compute_his_exception_reasons")
+    his_exception_due = fields.Datetime(string="Exception Due", readonly=True, copy=False)
+    his_exception_head_by_id = fields.Many2one("res.users", string="Approved by HR Manager", readonly=True, copy=False)
+    his_exception_director_by_id = fields.Many2one(
+        "res.users", string="Approved by Director", readonly=True, copy=False
+    )
+    his_exception_reminded = fields.Boolean(readonly=True, copy=False)
+    his_exception_escalated = fields.Boolean(readonly=True, copy=False)
+    his_refusal_reason = fields.Text(readonly=True, copy=False)
+    his_order_id = fields.Many2one("purchase.order", string="Purchase Order", readonly=True, copy=False)
+    his_order_due = fields.Datetime(string="Order Due", readonly=True, copy=False)
+    his_order_reminded = fields.Boolean(readonly=True, copy=False)
+    his_order_escalated = fields.Boolean(readonly=True, copy=False)
 
     @api.depends("event_type_id")
     def _compute_his_is_training(self):
@@ -30,6 +66,17 @@ class EventEvent(models.Model):
     def _compute_his_currency_id(self):
         for event in self:
             event.his_currency_id = (event.company_id or self.env.company).currency_id
+
+    @api.depends("his_document_ids.kind", "his_trainer_id", "his_provider_id", "his_provider_kind", "date_begin")
+    def _compute_his_missing_documents(self):
+        labels = dict(DOC_KINDS)
+        for event in self:
+            event.his_missing_documents = ", ".join(str(labels.get(k, k)) for k in event._his_missing_document_kinds())
+
+    @api.depends("his_plan_line_id", "his_cost", "date_begin")
+    def _compute_his_exception_reasons(self):
+        for event in self:
+            event.his_exception_reasons = "\n".join(event._his_exception_list())
 
     def _his_records_history(self):
         return super()._his_records_history() or self.his_is_training
@@ -74,3 +121,304 @@ class EventEvent(models.Model):
                     ),
                 }
             }
+
+    # --- Statut -------------------------------------------------------------------
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        if not self.env.context.get("his_training_state"):
+            for vals in vals_list:
+                if vals.get("his_training_state", "draft") != "draft":
+                    raise UserError(_("The training status changes through its buttons only."))
+        return super().create(vals_list)
+
+    def write(self, vals):
+        if "his_training_state" in vals and not self.env.context.get("his_training_state"):
+            raise UserError(_("The training status changes through its buttons only."))
+        return super().write(vals)
+
+    def _his_set_state(self, state, **vals):
+        self.sudo().with_context(his_training_state=True).write(dict(vals, his_training_state=state))
+
+    def _his_is_hr_training(self):
+        user = self.env.user
+        return (
+            self.env.su
+            or user.has_group("his_hr_dossier.group_hr_training")
+            or user.has_group("his_hr_dossier.group_hr_head")
+        )
+
+    def _his_check_training_user(self):
+        if not self._his_is_hr_training():
+            raise AccessError(_("Only HR Training runs training sessions."))
+
+    def _his_task(self, user, summary, date=None):
+        self.sudo().activity_schedule(
+            "mail.mail_activity_data_todo", summary=summary, user_id=user.id, date_deadline=date
+        )
+
+    def _his_company(self):
+        return self.company_id or self.env.company
+
+    # --- Pieces du prestataire (W2-07 Δ4) ------------------------------------------
+
+    def _his_missing_document_kinds(self):
+        """Pieces exigees (reglage par type de prestataire) encore absentes. Le CV
+        du formateur et l'agrement de l'ecole viennent du dossier deja connu :
+        envoyes une fois, pas a chaque session."""
+        self.ensure_one()
+        if not self.his_provider_kind:
+            return []
+        required = [
+            k.strip() for k in param(self.env, "training_docs_%s" % self.his_provider_kind, "").split(",") if k.strip()
+        ]
+        present = set(self.his_document_ids.filtered("file").mapped("kind"))
+        missing = []
+        for kind in required:
+            if kind == "approval":
+                day = self.date_begin.date() if self.date_begin else fields.Date.context_today(self)
+                if not (self.his_provider_id and self.his_provider_id._his_training_approval_valid(day)):
+                    missing.append(kind)
+            elif kind == "trainer_cv":
+                if kind not in present and not self.his_trainer_id.sudo().his_trainer_cv:
+                    missing.append(kind)
+            elif kind not in present:
+                missing.append(kind)
+        return missing
+
+    def action_his_collect_documents(self):
+        self._his_check_training_user()
+        for event in self.filtered(lambda e: e.his_training_state == "draft"):
+            if not event.his_provider_kind:
+                raise UserError(_("Choose the provider kind of %s.", event.name))
+            if event.his_provider_kind != "inhouse" and not event.his_provider_id:
+                raise UserError(_("Choose the provider of %s.", event.name))
+            event._his_set_state("documents")
+
+    def action_his_request_documents(self):
+        """Courriel au prestataire : la liste de ce qui manque encore."""
+        self._his_check_training_user()
+        for event in self:
+            missing = event._his_missing_document_kinds()
+            partner = event.his_provider_id
+            if not missing or not partner.email:
+                continue
+            labels = dict(DOC_KINDS)
+            items = Markup("").join(Markup("<li>%s</li>") % labels[k] for k in missing)
+            event.sudo().message_post(
+                body=Markup("<p>%s</p><ul>%s</ul>")
+                % (_("To prepare the training session %s, please send us:", event.name), items),
+                partner_ids=partner.ids,
+                subtype_xmlid="mail.mt_comment",
+            )
+
+    # --- Plan, budget et exception (W2-07 Δ2) ---------------------------------------
+
+    def _his_plan(self):
+        self.ensure_one()
+        if self.his_plan_line_id:
+            return self.his_plan_line_id.plan_id
+        if not self.date_begin:
+            return self.env["his.hr.training.plan"]
+        return (
+            self.env["his.hr.training.plan"]
+            .sudo()
+            .search([("company_id", "=", self._his_company().id), ("year", "=", self.date_begin.year)], limit=1)
+        )
+
+    def _his_exception_list(self):
+        """Pourquoi la session sort du plan pre-autorise ; vide si elle y est."""
+        self.ensure_one()
+        reasons = []
+        line = self.his_plan_line_id.sudo()
+        plan = self._his_plan().sudo()
+        if not line:
+            reasons.append(_("The session is not in the training plan."))
+        elif line.plan_id.state != "approved":
+            reasons.append(_("The training plan is not approved."))
+        elif line.outside_plan:
+            reasons.append(_("The plan line was added after the plan was approved."))
+        currency = self.his_currency_id
+        if currency.is_zero(self.his_cost):
+            return reasons
+        if line:
+            tolerance = param(self.env, "training_cost_tolerance", 0.0)
+            ceiling = line.estimated_cost * (1 + tolerance / 100.0)
+            if currency.compare_amounts(self.his_cost, ceiling) > 0:
+                reasons.append(
+                    _(
+                        "The cost %(cost)s is above the plan line estimate %(estimate)s.",
+                        cost=currency.format(self.his_cost),
+                        estimate=currency.format(line.estimated_cost),
+                    )
+                )
+        if plan and currency.compare_amounts(self.his_cost + plan._his_committed(self), plan.budget) > 0:
+            reasons.append(
+                _(
+                    "The cost %(cost)s exceeds the remaining yearly budget %(remaining)s.",
+                    cost=currency.format(self.his_cost),
+                    remaining=currency.format(plan.budget - plan._his_committed(self)),
+                )
+            )
+        return reasons
+
+    def action_his_check(self):
+        self._his_check_training_user()
+        for event in self.filtered(lambda e: e.his_training_state == "documents"):
+            missing = event.his_missing_documents
+            if missing:
+                raise UserError(_("%(session)s still lacks: %(missing)s.", session=event.name, missing=missing))
+            reasons = event._his_exception_list()
+            if not reasons:
+                event._his_set_state("ready")
+                event._his_on_ready()
+                continue
+            due = fields.Datetime.now() + timedelta(hours=param(self.env, "training_exception_hours", 72))
+            event._his_set_state(
+                "exception",
+                his_exception_due=due,
+                his_exception_reminded=False,
+                his_exception_escalated=False,
+                his_exception_head_by_id=False,
+                his_exception_director_by_id=False,
+            )
+            event.sudo().message_post(body=_("Exception to approve: %s", " ".join(reasons)))
+            for role in ("head", "director"):
+                user = event._his_company()._his_hr_user(role)
+                event._his_task(
+                    user,
+                    user._his_lang_env()._("Approve the training exception: %s", event.name),
+                    due.date(),
+                )
+
+    def _his_approver_roles(self):
+        user = self.env.user
+        roles = []
+        if user.has_group("his_hr_dossier.group_hr_head"):
+            roles.append("head")
+        if user.has_group("his_hr_dossier.group_hr_director"):
+            roles.append("director")
+        return roles
+
+    def action_his_approve_exception(self):
+        roles = self._his_approver_roles()
+        if not roles:
+            raise AccessError(_("Only the HR Manager and the Executive Director approve a training exception."))
+        for event in self.filtered(lambda e: e.his_training_state == "exception").sudo():
+            event.write({"his_exception_%s_by_id" % role: self.env.uid for role in roles})
+            event.activity_ids.filtered(lambda a: a.user_id == self.env.user).action_feedback()
+            if event.his_exception_head_by_id and event.his_exception_director_by_id:
+                event.activity_ids.unlink()
+                event._his_set_state("ready")
+                event._his_on_ready()
+
+    def action_his_refuse(self, reason):
+        if not self._his_approver_roles():
+            raise AccessError(_("Only the HR Manager and the Executive Director refuse a training exception."))
+        if not (reason or "").strip():
+            raise UserError(_("Explain why the session is refused."))
+        for event in self.filtered(lambda e: e.his_training_state == "exception").sudo():
+            event.activity_ids.unlink()
+            event._his_set_state("refused", his_refusal_reason=reason)
+            event.registration_ids.filtered(lambda r: r.state != "cancel").action_cancel()
+            event.message_post(body=_("Session refused: %s", reason))
+
+    def action_his_open_refuse(self):
+        return self.env["his.hr.training.reason"]._his_open(self, "action_his_refuse", _("Refuse the Session"))
+
+    def action_his_cancel(self):
+        self._his_check_training_user()
+        for event in self.filtered(lambda e: e.his_training_state in BEFORE_DONE).sudo():
+            event.activity_ids.unlink()
+            event._his_set_state("cancelled", kanban_state="cancel")
+            event.registration_ids.filtered(lambda r: r.state != "cancel").action_cancel()
+            order = event.his_order_id
+            if order and order.state in ("draft", "sent"):
+                order.button_cancel()
+            elif order and order.state not in ("cancel",):
+                order.message_post(body=_("The training session %s was cancelled.", event.name))
+            event._his_on_cancel()
+
+    def _his_on_ready(self):
+        """Hook : la session vient d'etre autorisee (participants, tache suivante)."""
+
+    def _his_on_cancel(self):
+        """Hook : la session est annulee (invitation)."""
+
+    # --- Bon de commande (W2-07 Δ5) ---------------------------------------------------
+
+    def action_his_request_order(self):
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "name": _("Request Purchase Order"),
+            "res_model": "his.hr.training.order",
+            "view_mode": "form",
+            "target": "new",
+            "context": {"default_event_id": self.id},
+        }
+
+    def _his_participants_confirmed(self):
+        self.ensure_one()
+        return bool(self.registration_ids.filtered(lambda r: r.state != "cancel"))
+
+    def _his_order_ok(self):
+        self.ensure_one()
+        if self.his_currency_id.is_zero(self.his_cost):
+            return True
+        return self.his_order_id.state in ("purchase", "done")
+
+    def _his_try_confirm(self):
+        """Pret → confirme : commande confirmee (ou sans cout), salle,
+        participants confirmes. Puis les invitations partent."""
+        for event in self.sudo().filtered(lambda e: e.his_training_state == "ready"):
+            if event._his_order_ok() and event.his_room_id and event._his_participants_confirmed():
+                event._his_set_state("confirmed")
+                event._his_on_confirmed()
+
+    def _his_on_confirmed(self):
+        """Hook : invitations (tache 5)."""
+
+    # --- Echeances ---------------------------------------------------------------
+
+    @api.model
+    def _his_cron_sessions(self, now):
+        Event = self.sudo()
+        for event in Event.search([("his_training_state", "=", "exception"), ("his_exception_due", "<=", now)]):
+            company = event._his_company()
+            if not event.his_exception_reminded:
+                if not event.his_exception_head_by_id:
+                    user = company._his_hr_user("head")
+                    event._his_task(
+                        user, user._his_lang_env()._("Reminder: approve the training exception: %s", event.name)
+                    )
+                if not event.his_exception_director_by_id:
+                    user = company._his_hr_user("director")
+                    event._his_task(
+                        user, user._his_lang_env()._("Reminder: approve the training exception: %s", event.name)
+                    )
+                event.his_exception_reminded = True
+            elif not event.his_exception_escalated and event.his_exception_due + timedelta(hours=24) <= now:
+                user = company._his_hr_user("director")
+                event._his_task(user, user._his_lang_env()._("Overdue: training exception for %s", event.name))
+                event.his_exception_escalated = True
+        for event in Event.search(
+            [("his_training_state", "=", "ready"), ("his_order_due", "<=", now), ("his_order_id", "!=", False)]
+        ):
+            order = event.his_order_id
+            if order.state in ("purchase", "done", "cancel"):
+                continue
+            if not event.his_order_reminded:
+                order.sudo().message_post(
+                    body=_(
+                        "The training session %(session)s needed this order by %(due)s.",
+                        session=event.name,
+                        due=fields.Datetime.to_string(event.his_order_due),
+                    ),
+                )
+                event.his_order_reminded = True
+            elif not event.his_order_escalated and event.his_order_due + timedelta(hours=24) <= now:
+                head = event._his_company()._his_hr_user("head")
+                event._his_task(head, head._his_lang_env()._("Training order late at Finance: %s", order.name))
+                event.his_order_escalated = True
+        Event.search([("his_training_state", "=", "ready")])._his_try_confirm()

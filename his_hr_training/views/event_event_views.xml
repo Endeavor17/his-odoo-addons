@@ -5,9 +5,39 @@
         <field name="model">event.event</field>
         <field name="inherit_id" ref="event.view_event_form"/>
         <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <field name="his_is_training" invisible="1"/>
+                <button name="action_his_collect_documents" type="object" string="Collect Documents" class="btn-primary"
+                        invisible="not his_is_training or his_training_state != 'draft'"
+                        groups="his_hr_dossier.group_hr_training,his_hr_dossier.group_hr_head"/>
+                <button name="action_his_request_documents" type="object" string="Request Missing Documents"
+                        invisible="not his_is_training or his_training_state != 'documents' or not his_missing_documents"
+                        groups="his_hr_dossier.group_hr_training,his_hr_dossier.group_hr_head"/>
+                <button name="action_his_check" type="object" string="Check" class="btn-primary"
+                        invisible="not his_is_training or his_training_state != 'documents'"
+                        groups="his_hr_dossier.group_hr_training,his_hr_dossier.group_hr_head"/>
+                <button name="action_his_approve_exception" type="object" string="Approve Exception" class="btn-primary"
+                        invisible="not his_is_training or his_training_state != 'exception'"
+                        groups="his_hr_dossier.group_hr_head,his_hr_dossier.group_hr_director"/>
+                <button name="action_his_open_refuse" type="object" string="Refuse"
+                        invisible="not his_is_training or his_training_state != 'exception'"
+                        groups="his_hr_dossier.group_hr_head,his_hr_dossier.group_hr_director"/>
+                <button name="action_his_request_order" type="object" string="Request Purchase Order" class="btn-primary"
+                        invisible="not his_is_training or his_training_state != 'ready' or his_order_id or his_provider_kind == 'inhouse'"
+                        groups="his_hr_dossier.group_hr_training,his_hr_dossier.group_hr_head"/>
+                <button name="action_his_cancel" type="object" string="Cancel Training"
+                        invisible="not his_is_training or his_training_state not in ('draft', 'documents', 'exception', 'ready', 'confirmed')"
+                        groups="his_hr_dossier.group_hr_training,his_hr_dossier.group_hr_head"
+                        confirm="Cancel this training session?"/>
+            </xpath>
+            <xpath expr="//div[hasclass('oe_title')]" position="before">
+                <div invisible="not his_is_training">
+                    <field name="his_training_state" widget="statusbar"
+                           statusbar_visible="draft,documents,ready,confirmed,done,closed"/>
+                </div>
+            </xpath>
             <xpath expr="//notebook" position="inside">
                 <page string="Training" name="his_training" invisible="not his_is_training">
-                    <field name="his_is_training" invisible="1"/>
                     <field name="his_currency_id" invisible="1"/>
                     <group>
                         <group>
@@ -18,10 +48,36 @@
                             <field name="his_trainer_id" domain="[('his_is_trainer', '=', True)]"/>
                         </group>
                         <group>
+                            <field name="his_plan_line_id"/>
                             <field name="his_room_id"/>
                             <field name="his_cost" invisible="his_provider_kind == 'inhouse'"/>
+                            <field name="his_order_id" invisible="not his_order_id"/>
+                            <field name="his_order_due" invisible="not his_order_id"/>
                         </group>
                     </group>
+                    <div class="alert alert-warning" role="alert" invisible="not his_exception_reasons or his_training_state not in ('draft', 'documents', 'exception')">
+                        <field name="his_exception_reasons"/>
+                    </div>
+                    <group invisible="his_training_state != 'exception'">
+                        <field name="his_exception_due"/>
+                        <field name="his_exception_head_by_id"/>
+                        <field name="his_exception_director_by_id"/>
+                    </group>
+                    <group invisible="his_training_state != 'refused'">
+                        <field name="his_refusal_reason"/>
+                    </group>
+                </page>
+                <page string="Training File" name="his_training_file" invisible="not his_is_training">
+                    <div class="alert alert-info" role="alert" invisible="not his_missing_documents">
+                        <strong>Missing: </strong><field name="his_missing_documents" class="d-inline"/>
+                    </div>
+                    <field name="his_document_ids">
+                        <list editable="bottom">
+                            <field name="kind"/>
+                            <field name="file" filename="file_name"/>
+                            <field name="file_name" column_invisible="True"/>
+                        </list>
+                    </field>
                 </page>
             </xpath>
             <xpath expr="//notebook" position="before">

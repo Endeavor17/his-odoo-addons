@@ -5,6 +5,7 @@ import base64
 from datetime import datetime
 
 from odoo.addons.his_hr_leave.tests.common import HisLeaveCase
+from odoo.tests import new_test_user
 from odoo.tests.common import freeze_time
 
 PDF = b"%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n"
@@ -47,6 +48,22 @@ class HisTrainingCase(HisLeaveCase):
                 "his_training_provider": "htc",
             }
         )
+        # Le dossier fournisseur (Finance) est hors sujet ici : valide, sans pieces exigees.
+        (cls.school | cls.htc).write({"his_documents_exempt": True, "his_supplier_status": "validated"})
+        cls.env.company.his_finance_confirms = True
+        cls.finance_user = new_test_user(
+            cls.env,
+            login="finance.training@his.test",
+            name="Fatima Finance",
+            groups="base.group_user,his_purchase_finance.group_finance",
+            email="finance.training@his.test",
+        )
+        cls.purchase_manager = new_test_user(
+            cls.env,
+            login="pm.training@his.test",
+            name="Paul Achats",
+            groups="base.group_user,purchase.group_purchase_manager",
+        )
         cls.theme = cls.env["his.hr.training.theme"].create({"name": "Excel avance"})
         cls.trainer = Partner.create(
             {
@@ -78,3 +95,59 @@ class HisTrainingCase(HisLeaveCase):
         }
         vals.update(kw)
         return self.env["event.event"].create(vals)
+
+    def _doc(self, session, kind):
+        return self.env["his.hr.training.document"].create(
+            {"event_id": session.id, "kind": kind, "file": PDF64, "file_name": "%s.pdf" % kind}
+        )
+
+    def _approved_plan(self, budget=200000, cost=60000):
+        plan = self.env["his.hr.training.plan"].search([("year", "=", 2027)])
+        if plan:
+            return plan
+        plan = self.env["his.hr.training.plan"].create(
+            {
+                "year": 2027,
+                "budget": budget,
+                "line_ids": [(0, 0, {"name": "Excel", "theme_id": self.theme.id, "estimated_cost": cost})],
+            }
+        )
+        plan.action_submit()
+        plan.with_user(self.head_user).action_approve()
+        plan.with_user(self.director_user).action_approve()
+        return plan
+
+    def _ready(self, **kw):
+        """Session du plan, pieces completes, verifiee : prete."""
+        plan = self._approved_plan()
+        session = self._session(his_plan_line_id=plan.line_ids.id, **kw)
+        session.with_user(self.training_user).action_his_collect_documents()
+        for kind in ("proforma", "technical_sheet"):
+            self._doc(session, kind)
+        session.with_user(self.training_user).action_his_check()
+        return session
+
+    def _register(self, session, employee):
+        return self.env["event.registration"].create(
+            {
+                "event_id": session.id,
+                "partner_id": (employee.user_id.partner_id or employee.work_contact_id).id,
+                "his_employee_id": employee.id,
+            }
+        )
+
+    def _order(self, session, criterion="quality", note="Approved school chosen in the plan."):
+        wizard = (
+            self.env["his.hr.training.order"]
+            .with_user(self.training_user)
+            .create({"event_id": session.id, "criterion": criterion, "note": note})
+        )
+        wizard.action_confirm()
+        return session.his_order_id
+
+    def _confirm_order(self, order):
+        """Confirmee par la Finance, puis approuvee si la validation en deux temps l'exige."""
+        order.with_user(self.finance_user).button_confirm()
+        if order.state == "to approve":
+            order.with_user(self.purchase_manager).button_approve()
+        return order

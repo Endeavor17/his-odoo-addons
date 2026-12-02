@@ -178,7 +178,7 @@ class HisHrTrainingPlan(models.Model):
 
     @api.model
     def _his_cron_steps(self, now):
-        """Les etapes des sessions, ajoutees par les taches suivantes."""
+        self.env["event.event"]._his_cron_sessions(now)
 
     @api.model
     def _his_cron_plans(self, today):

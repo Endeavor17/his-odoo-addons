@@ -1,7 +1,9 @@
 from . import (
     event_event,
+    event_registration,
     his_hr_development_action,
     his_hr_job_request,
+    his_hr_training_document,
     his_hr_training_need,
     his_hr_training_plan,
     his_hr_training_room,

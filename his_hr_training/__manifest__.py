@@ -11,6 +11,7 @@
         "security/ir.model.access.csv",
         "data/his_hr_training_params.xml",
         "data/event_type_data.xml",
+        "data/product_data.xml",
         "data/his_hr_training_cron.xml",
         "views/his_hr_training_config_views.xml",
         "views/event_event_views.xml",

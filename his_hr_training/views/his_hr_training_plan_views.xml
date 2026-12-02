@@ -125,4 +125,23 @@
             </form>
         </field>
     </record>
+
+    <record id="his_hr_training_order_view_form" model="ir.ui.view">
+        <field name="name">his.hr.training.order.form</field>
+        <field name="model">his.hr.training.order</field>
+        <field name="arch" type="xml">
+            <form>
+                <p>The request for quotation goes to Finance with the proforma as the supplier's quote.</p>
+                <group>
+                    <field name="event_id" readonly="1"/>
+                    <field name="criterion"/>
+                    <field name="note" placeholder="Why this provider? Required for an exception to the 3-quote rule."/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Send to Finance" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
 </odoo>
