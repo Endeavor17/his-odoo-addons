@@ -1,3 +1,4 @@
+import logging
 from datetime import timedelta
 from urllib.parse import quote_plus
 
@@ -20,6 +21,26 @@ STATES = [
     ("cancelled", "Cancelled"),
 ]
 BEFORE_DONE = ("draft", "documents", "exception", "ready", "confirmed")
+# Champs du circuit : ecrits par les boutons (en sudo), jamais par l'ecran ni par RPC.
+SUDO_ONLY_FIELDS = {
+    "his_exception_due",
+    "his_exception_head_by_id",
+    "his_exception_director_by_id",
+    "his_exception_reminded",
+    "his_exception_escalated",
+    "his_refusal_reason",
+    "his_order_id",
+    "his_order_due",
+    "his_order_reminded",
+    "his_order_escalated",
+    "his_invited_on",
+    "his_j1_sent",
+    "his_evaluations_sent",
+    "his_report_attachment_id",
+}
+# Ce que la verification des pieces a approuve (plan, budget) : fige ensuite.
+LOCKED_AFTER_CHECK = {"his_cost", "his_plan_line_id", "his_provider_id", "his_provider_kind"}
+_logger = logging.getLogger(__name__)
 PROVIDER_KINDS = [("school", "Approved School"), ("htc", "HTC (internal)"), ("inhouse", "In-house (no cost)")]
 
 
@@ -63,6 +84,9 @@ class EventEvent(models.Model):
     )
     his_evaluations_sent = fields.Boolean(readonly=True, copy=False)
     his_report_attachment_id = fields.Many2one("ir.attachment", string="Training Report", readonly=True, copy=False)
+    his_order_resend = fields.Boolean(
+        compute="_compute_his_order_resend", help="The order was returned or cancelled by Finance: send it again."
+    )
     his_invited_on = fields.Datetime(string="Invited On", readonly=True, copy=False)
     his_j1_sent = fields.Boolean(readonly=True, copy=False)
 
@@ -83,6 +107,14 @@ class EventEvent(models.Model):
         for event in self:
             event.his_missing_documents = ", ".join(str(labels.get(k, k)) for k in event._his_missing_document_kinds())
 
+    @api.depends("his_order_id.state", "his_order_id.his_sent_to_finance_on")
+    def _compute_his_order_resend(self):
+        for event in self:
+            order = event.sudo().his_order_id
+            event.his_order_resend = bool(order) and (
+                order.state == "cancel" or (order.state in ("draft", "sent") and not order.his_sent_to_finance_on)
+            )
+
     @api.depends("his_plan_line_id", "his_cost", "date_begin")
     def _compute_his_exception_reasons(self):
         for event in self:
@@ -92,7 +124,7 @@ class EventEvent(models.Model):
         return super()._his_records_history() or self.his_is_training
 
     def _his_is_cancelled(self):
-        return self.kanban_state == "cancel"
+        return self.kanban_state == "cancel" or self.his_training_state in ("refused", "cancelled")
 
     @api.constrains("his_room_id", "date_begin", "date_end", "kanban_state")
     def _check_his_room_overlap(self):
@@ -136,19 +168,50 @@ class EventEvent(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        if not self.env.context.get("his_training_state"):
-            for vals in vals_list:
-                if vals.get("his_training_state", "draft") != "draft":
-                    raise UserError(_("The training status changes through its buttons only."))
+        for vals in vals_list:
+            if not self.env.su and SUDO_ONLY_FIELDS & set(vals):
+                raise UserError(_("These fields are set by the training workflow only."))
+            if not self.env.su and vals.get("his_training_state", "draft") != "draft":
+                raise UserError(_("The training status changes through its buttons only."))
+            if vals.get("his_provider_kind") == "inhouse":
+                vals["his_cost"] = 0
         return super().create(vals_list)
 
     def write(self, vals):
-        if "his_training_state" in vals and not self.env.context.get("his_training_state"):
-            raise UserError(_("The training status changes through its buttons only."))
+        if not self.env.su:
+            if "his_training_state" in vals:
+                raise UserError(_("The training status changes through its buttons only."))
+            if SUDO_ONLY_FIELDS & set(vals):
+                raise UserError(_("These fields are set by the training workflow only."))
+            if LOCKED_AFTER_CHECK & set(vals) and self.filtered(
+                lambda e: e.his_is_training and e.his_training_state not in ("draft", "documents")
+            ):
+                raise UserError(
+                    _(
+                        "The cost, plan line and provider are fixed once the session is checked: cancel it and start again."
+                    )
+                )
+        if vals.get("his_provider_kind") == "inhouse":
+            vals = dict(vals, his_cost=0)
         return super().write(vals)
 
+    @api.onchange("his_provider_kind")
+    def _onchange_his_provider_kind(self):
+        if self.his_provider_kind == "inhouse":
+            self.his_cost = 0
+            self.his_provider_id = False
+
     def _his_set_state(self, state, **vals):
-        self.sudo().with_context(his_training_state=True).write(dict(vals, his_training_state=state))
+        self.sudo().write(dict(vals, his_training_state=state))
+
+    def get_formview_id(self, access_uid=None):
+        """Sans droits Evenements (Directeur, responsables, salaries), une session
+        de formation s'ouvre sur sa fiche RH : le formulaire du coeur lit des
+        modeles (courriels, questions) qui leur sont fermes."""
+        user = self.env["res.users"].browse(access_uid) if access_uid else self.env.user
+        if self.sudo().his_is_training and not user.has_group("event.group_event_registration_desk"):
+            return self.env.ref("his_hr_training.event_event_view_form_his_session").id
+        return super().get_formview_id(access_uid=access_uid)
 
     def _his_is_hr_training(self):
         user = self.env.user
@@ -213,11 +276,13 @@ class EventEvent(models.Model):
             partner = event.his_provider_id
             if not missing or not partner.email:
                 continue
-            labels = dict(DOC_KINDS)
+            lang_env = event.with_context(lang=partner.lang or self.env.lang).env
+            kinds = lang_env["his.hr.training.document"]._fields["kind"]._description_selection(lang_env)
+            labels = dict(kinds)
             items = Markup("").join(Markup("<li>%s</li>") % labels[k] for k in missing)
             event.sudo().message_post(
                 body=Markup("<p>%s</p><ul>%s</ul>")
-                % (_("To prepare the training session %s, please send us:", event.name), items),
+                % (lang_env._("To prepare the training session %s, please send us:", event.name), items),
                 partner_ids=partner.ids,
                 subtype_xmlid="mail.mt_comment",
             )
@@ -249,7 +314,7 @@ class EventEvent(models.Model):
         elif line.outside_plan:
             reasons.append(_("The plan line was added after the plan was approved."))
         currency = self.his_currency_id
-        if currency.is_zero(self.his_cost):
+        if self.his_provider_kind == "inhouse" or currency.is_zero(self.his_cost):
             return reasons
         if line:
             tolerance = param(self.env, "training_cost_tolerance", 0.0)
@@ -329,7 +394,7 @@ class EventEvent(models.Model):
             raise UserError(_("Explain why the session is refused."))
         for event in self.filtered(lambda e: e.his_training_state == "exception").sudo():
             event.activity_ids.unlink()
-            event._his_set_state("refused", his_refusal_reason=reason)
+            event._his_set_state("refused", his_refusal_reason=reason, kanban_state="cancel")
             event.registration_ids.filtered(lambda r: r.state != "cancel").action_cancel()
             event.message_post(body=_("Session refused: %s", reason))
 
@@ -377,6 +442,17 @@ class EventEvent(models.Model):
             vals.update(his_confirm_state="confirmed", his_confirmed_by_id=confirmed_by.id)
         return self.env["event.registration"].sudo().create(vals)
 
+    def action_his_open_register(self):
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "name": _("Register Participants"),
+            "res_model": "his.hr.training.register",
+            "view_mode": "form",
+            "target": "new",
+            "context": {"default_event_id": self.id},
+        }
+
     def action_his_register_needs(self, needs):
         """Inscrit les salaries des besoins (un par salarie, besoins regroupes)."""
         self._his_check_training_user()
@@ -404,19 +480,18 @@ class EventEvent(models.Model):
                 "his_confirm_escalated": False,
             }
         )
-        company = self._his_company()
+        activity_type = self.env.ref("his_hr_training.mail_activity_training_confirm")
         by_user = {}
         for reg in registrations.sudo():
-            by_user.setdefault(reg._his_manager_user() or company._his_hr_user("training"), reg)
+            by_user.setdefault(reg._his_answerer(), reg)
         for user, reg in by_user.items():
-            prefix = user._his_lang_env()._("Confirm or replace")
             open_task = self.sudo().registration_ids.activity_ids.filtered(
-                lambda a, user=user, prefix=prefix: a.user_id == user and (a.summary or "").startswith(prefix)
+                lambda a, user=user: a.user_id == user and a.activity_type_id == activity_type
             )
             if open_task:
                 continue
             reg.activity_schedule(
-                "mail.mail_activity_data_todo",
+                "his_hr_training.mail_activity_training_confirm",
                 summary=user._his_lang_env()._(
                     "Confirm or replace your team's participants: %(session)s", session=self.name
                 ),
@@ -443,7 +518,12 @@ class EventEvent(models.Model):
         for event in self.sudo():
             source = event.his_evaluation_survey_id or template
             if source and (source == template or source.his_training_event_ids - event):
-                event.his_evaluation_survey_id = source.copy({"title": _("Evaluation: %s", event.name)})
+                # Lu par la formation (restriction) et la Responsable RH (gestionnaire Sondages), pas
+                # par les autres officiers Sondages (spec 6.3).
+                readers = self.env.ref("his_hr_dossier.group_hr_training").sudo().all_user_ids.filtered("active")
+                event.his_evaluation_survey_id = source.copy(
+                    {"title": _("Evaluation: %s", event.name), "restrict_user_ids": [(6, 0, readers.ids)]}
+                )
 
     def _his_invite(self, registrations):
         """Une invitation d'agenda par session ; l'accepter vaut accuse de reception."""
@@ -466,7 +546,9 @@ class EventEvent(models.Model):
                             "location": self.his_room_id.name or False,
                             "user_id": organiser.id,
                             "partner_ids": [(6, 0, partners.ids)],
-                            "description": _("Training session. Accepting this invitation confirms you received it."),
+                            "description": organiser._his_lang_env()._(
+                                "Training session. Accepting this invitation confirms you received it."
+                            ),
                         }
                     )
                     .id,
@@ -491,7 +573,7 @@ class EventEvent(models.Model):
 
     def _his_order_ok(self):
         self.ensure_one()
-        if self.his_currency_id.is_zero(self.his_cost):
+        if self.his_provider_kind == "inhouse" or self.his_currency_id.is_zero(self.his_cost):
             return True
         return self.his_order_id.state in ("purchase", "done")
 
@@ -530,7 +612,8 @@ class EventEvent(models.Model):
             [("his_training_state", "=", "ready"), ("his_order_due", "<=", now), ("his_order_id", "!=", False)]
         ):
             order = event.his_order_id
-            if order.state in ("purchase", "done", "cancel"):
+            if order.state in ("purchase", "done", "cancel") or not order.his_sent_to_finance_on:
+                # Confirmee, annulee, ou renvoyee a la RH : rien n'attend la Finance.
                 continue
             if not event.his_order_reminded:
                 order.sudo().message_post(
@@ -567,10 +650,10 @@ class EventEvent(models.Model):
             to_remind = regs.filtered(lambda r: not r.his_confirm_reminded)
             reminded_users = set()
             for reg in to_remind:
-                user = reg._his_manager_user() or company._his_hr_user("training")
+                user = reg._his_answerer()
                 if user.id not in reminded_users:
                     reg.activity_schedule(
-                        "mail.mail_activity_data_todo",
+                        "his_hr_training.mail_activity_training_confirm",
                         summary=user._his_lang_env()._(
                             "Reminder: confirm or replace your team's participants: %s", event.name
                         ),
@@ -605,17 +688,22 @@ class EventEvent(models.Model):
             if event.his_invited_on + timedelta(hours=hours) <= now:
                 silent = active.filtered(lambda r: not r.his_ack_reminded and r.his_ack == "needsAction")
                 for reg in silent:
-                    reg._his_notify(_("Please accept the invitation to %s: it confirms you received it.", event.name))
+                    reg._his_notify(
+                        reg._his_lang_env()._(
+                            "Please accept the invitation to %s: it confirms you received it.", event.name
+                        )
+                    )
                 silent.his_ack_reminded = True
             day = event.date_begin.date()
             if not event.his_j1_sent and day - timedelta(days=1) <= now.date() < day:
-                active._his_notify(
-                    _(
-                        "Reminder: %(session)s starts tomorrow at %(room)s.",
-                        session=event.name,
-                        room=event.his_room_id.name or "",
+                for reg in active:
+                    reg._his_notify(
+                        reg._his_lang_env()._(
+                            "Reminder: %(session)s starts tomorrow at %(room)s.",
+                            session=event.name,
+                            room=event.his_room_id.name or "",
+                        )
                     )
-                )
                 event.his_j1_sent = True
 
     # --- Presence, evaluation, rapport, cloture (W2-07 Δ9-11) -------------------------
@@ -624,6 +712,7 @@ class EventEvent(models.Model):
         self._his_check_training_user()
         for event in self.sudo().filtered(lambda e: e.his_training_state == "confirmed"):
             event._his_set_state("done")
+            event.registration_ids._his_close_confirm_tasks(force=True)
             absent = event.registration_ids.filtered(lambda r: r.state not in ("done", "cancel"))
             absent.write({"his_no_show": True})
             for reg in absent:
@@ -648,7 +737,7 @@ class EventEvent(models.Model):
             [("his_training_state", "in", ("done", "closed")), ("his_evaluations_sent", "=", False)]
         ):
             if event.date_end.date() + timedelta(days=days) <= now.date():
-                event._his_send_evaluations()
+                event._his_safely(event._his_send_evaluations)
         report_days = param(self.env, "training_report_days", 2)
         for event in self.sudo().search(
             [
@@ -660,7 +749,17 @@ class EventEvent(models.Model):
             answers = event.registration_ids.his_evaluation_input_id
             all_done = bool(answers) and all(a.state == "done" for a in answers)
             if all_done or event.date_end.date() + timedelta(days=report_days) <= now.date():
-                event._his_make_report()
+                event._his_safely(event._his_make_report)
+
+    def _his_safely(self, step):
+        """Une session en echec (PDF, courriel) est journalisee et reessayee a
+        l'heure suivante, sans bloquer les autres echeances."""
+        try:
+            with self.env.cr.savepoint():
+                step()
+        except Exception:  # pylint: disable=broad-exception-caught
+            # Toute panne d'une session (PDF, SMTP...) : journaliser, ne pas bloquer les autres.
+            _logger.exception("Training step %s failed for %s", step.__name__, self.display_name)
 
     def _his_survey_url(self):
         self.ensure_one()
@@ -684,9 +783,14 @@ class EventEvent(models.Model):
                 )
                 reg.his_evaluation_input_id = answer
                 link = answer.get_base_url() + answer.get_start_url()
+                lang_env = reg._his_lang_env()
                 reg._his_notify(
                     Markup("<p>%s</p><p><a href='%s'>%s</a></p>")
-                    % (_("How was %s? Two minutes of your time help us improve.", event.name), link, _("Answer"))
+                    % (
+                        lang_env._("How was %s? Two minutes of your time help us improve.", event.name),
+                        link,
+                        lang_env._("Answer"),
+                    )
                 )
             event.his_evaluations_sent = True
 

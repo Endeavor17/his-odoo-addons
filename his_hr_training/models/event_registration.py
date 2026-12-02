@@ -61,9 +61,21 @@ class EventRegistration(models.Model):
 
     def write(self, vals):
         res = super().write(vals)
+        if vals.get("state") == "cancel":
+            self._his_leave_invitation()
         if vals.get("his_certificate_file"):
             self.filtered(lambda r: r.event_id.his_is_training and r.his_employee_id)._his_file_certificate()
         return res
+
+    def _his_leave_invitation(self):
+        """Un participant annule ou remplace quitte l'invitation d'agenda."""
+        for reg in self.sudo().filtered(lambda r: r.event_id.his_is_training and r.event_id.his_calendar_event_id):
+            meeting = reg.event_id.his_calendar_event_id
+            others = reg.event_id.registration_ids.filtered(
+                lambda r, reg=reg: r != reg and r.state != "cancel" and r.partner_id == reg.partner_id
+            )
+            if reg.partner_id in meeting.partner_ids and not others:
+                meeting.partner_ids = [(3, reg.partner_id.id)]
 
     def _his_on_attended(self):
         res = super()._his_on_attended()
@@ -103,6 +115,18 @@ class EventRegistration(models.Model):
         self.ensure_one()
         return self.sudo().his_employee_id.parent_id.user_id.filtered("active")
 
+    def _his_answerer(self):
+        """Qui confirme ce participant : sa responsable, sinon la formation RH."""
+        self.ensure_one()
+        return self._his_manager_user() or self.sudo().event_id._his_company()._his_hr_user("training")
+
+    def _his_lang_env(self):
+        """L'environnement dans la langue du participant (messages qu'il recoit)."""
+        self.ensure_one()
+        reg = self.sudo()
+        lang = reg.his_employee_id.user_id.lang or reg.partner_id.lang or self.env.lang
+        return self.with_context(lang=lang).env
+
     def _his_check_may_answer(self):
         hr = (
             self.env.su
@@ -114,35 +138,40 @@ class EventRegistration(models.Model):
                 raise AccessError(_("Only the participant's manager or HR Training answers for %s.", reg.name))
         return hr
 
-    def _his_close_manager_task(self):
-        """Plus rien a confirmer pour cette responsable sur cette session : sa tache se ferme."""
+    def _his_close_confirm_tasks(self, force=False):
+        """Plus rien a confirmer pour cette personne sur cette session (ou la
+        session est passee) : ses taches de confirmation et relances se ferment."""
+        activity_type = self.env.ref("his_hr_training.mail_activity_training_confirm")
         for reg in self.sudo():
-            manager = reg._his_manager_user()
+            user = reg._his_answerer()
             event = reg.event_id
             still = event.registration_ids.filtered(
-                lambda r, manager=manager: (
-                    r.state != "cancel" and r.his_confirm_state == "pending" and r._his_manager_user() == manager
+                lambda r, user=user: (
+                    r.state not in ("cancel", "done") and r.his_confirm_state == "pending" and r._his_answerer() == user
                 )
             )
-            if not still:
+            if force or not still:
                 event.registration_ids.activity_ids.filtered(
-                    lambda a, manager=manager: (
-                        a.user_id == (manager or a.user_id)
-                        and a.summary
-                        and a.summary.startswith(manager._his_lang_env()._("Confirm or replace"))
-                    )
+                    lambda a, user=user: a.user_id == user and a.activity_type_id == activity_type
                 ).action_feedback()
+
+    def _his_check_answerable(self):
+        for reg in self.sudo():
+            if reg.event_id.his_training_state not in ("ready", "confirmed") or reg.state in ("done", "cancel"):
+                raise UserError(_("%s can no longer be confirmed or replaced.", reg.name))
 
     def action_his_confirm(self):
         self._his_check_may_answer()
-        for reg in self.sudo().filtered(lambda r: r.state != "cancel"):
+        self._his_check_answerable()
+        for reg in self.sudo():
             reg.write({"his_confirm_state": "confirmed", "his_confirmed_by_id": self.env.uid})
-        self._his_close_manager_task()
+        self._his_close_confirm_tasks()
         self.sudo().event_id._his_try_confirm()
 
     def action_his_replace(self, employee):
         self.ensure_one()
         hr = self._his_check_may_answer()
+        self._his_check_answerable()
         old = self.sudo()
         if not hr and employee.sudo().parent_id != old.his_employee_id.parent_id:
             raise AccessError(_("Replace %s with someone of your own team.", old.name))
@@ -156,7 +185,7 @@ class EventRegistration(models.Model):
         old.message_post(
             body=_("Replaced by %(employee)s (%(user)s).", employee=employee.name, user=self.env.user.name)
         )
-        old._his_close_manager_task()
+        old._his_close_confirm_tasks()
         event._his_try_confirm()
         return new
 
@@ -210,9 +239,9 @@ class CalendarAttendee(models.Model):
     _inherit = "calendar.attendee"
 
     def write(self, vals):
+        newly = self.filtered(lambda a: a.state != "declined") if vals.get("state") == "declined" else self.browse()
         res = super().write(vals)
-        if vals.get("state") == "declined":
-            self._his_training_declined()
+        newly._his_training_declined()
         return res
 
     def _his_training_declined(self):
@@ -228,8 +257,17 @@ class CalendarAttendee(models.Model):
             )[:1]
             if not reg:
                 continue
-            user = reg._his_manager_user() or event._his_company()._his_hr_user("training")
+            user = reg._his_answerer()
+            training = event._his_company()._his_hr_user("training")
             reg.message_post(body=_("%s declined the invitation.", reg.name))
+            if training != user:
+                reg.message_notify(
+                    partner_ids=training.partner_id.ids,
+                    subject=event.name,
+                    body=training._his_lang_env()._(
+                        "%(name)s declined %(session)s.", name=reg.name, session=event.name
+                    ),
+                )
             reg.activity_schedule(
                 "mail.mail_activity_data_todo",
                 summary=user._his_lang_env()._(

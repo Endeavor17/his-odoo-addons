@@ -56,6 +56,7 @@
                     </group>
                     <field name="line_ids">
                         <list editable="bottom" decoration-warning="outside_plan">
+                            <field name="plan_id" column_invisible="True"/>
                             <field name="name"/>
                             <field name="theme_id"/>
                             <field name="quarter"/>
@@ -65,7 +66,8 @@
                             <field name="estimated_cost"/>
                             <field name="outside_plan"/>
                             <button name="action_create_session" type="object" string="Create Session"
-                                    icon="fa-calendar-plus-o"/>
+                                    icon="fa-calendar-plus-o"
+                                    groups="his_hr_dossier.group_hr_training,his_hr_dossier.group_hr_head"/>
                         </list>
                     </field>
                 </sheet>
@@ -139,6 +141,24 @@
                 </group>
                 <footer>
                     <button name="action_confirm" type="object" string="Send to Finance" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="his_hr_training_register_view_form" model="ir.ui.view">
+        <field name="name">his.hr.training.register.form</field>
+        <field name="model">his.hr.training.register</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="event_id" readonly="1"/>
+                    <field name="need_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                    <field name="employee_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Register" class="btn-primary"/>
                     <button special="cancel" string="Cancel"/>
                 </footer>
             </form>

@@ -40,3 +40,7 @@ access_registration_manager,registration team manager,event.model_event_registra
 access_registration_employee,registration employee,event.model_event_registration,his_hr_leave.group_hr_employee,1,0,0,0
 access_replace_manager,training replace manager,model_his_hr_training_replace,his_hr_dossier.group_hr_team_manager,1,1,1,0
 access_replace_training,training replace training,model_his_hr_training_replace,his_hr_dossier.group_hr_training,1,1,1,0
+access_register_training,training register training,model_his_hr_training_register,his_hr_dossier.group_hr_training,1,1,1,0
+access_register_head,training register head,model_his_hr_training_register,his_hr_dossier.group_hr_head,1,1,1,0
+access_theme_director,training theme director,model_his_hr_training_theme,his_hr_dossier.group_hr_director,1,0,0,0
+access_room_director,training room director,model_his_hr_training_room,his_hr_dossier.group_hr_director,1,0,0,0

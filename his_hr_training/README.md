@@ -30,21 +30,29 @@ parcours de formation sur la fiche du salarié.
     services », montant du proforma, proforma joint comme devis) et l'envoie à la Finance **par
     l'assistant de la Finance** : identifiants fournisseur, devis joint, motif du choix, règle
     des 3 devis, validation en deux temps s'appliquent sans exception. La Finance a sa propre
-    tâche ; à 48 h une note sur la commande, 24 h plus tard la Responsable RH est prévenue.
+    tâche ; à 48 h une note sur la commande, 24 h plus tard la Responsable RH est prévenue. Une
+    commande renvoyée par la Finance repart par le même bouton (montant à jour) ; une commande
+    annulée est remplacée.
+  - **Chiffres figés** : après « Check », le coût, la ligne du plan et le prestataire ne changent
+    plus (annuler et recommencer) ; un plan soumis ou approuvé garde son budget et ses lignes (une
+    nouvelle ligne est « hors plan »). Le statut et les champs du circuit ne s'écrivent que par les
+    boutons.
   - **Salle** : registre partagé HIS / HTC, sans société ; deux événements (intégration
     comprise) ne tiennent pas la même salle au même moment. Formation > Room Calendar.
-  - **Participants** : inscrits depuis les besoins ; chaque responsable confirme ou remplace les
-    siens sous 48 h (une tâche par responsable et par session, relance, puis la formation est
+  - **Participants** : « Register Participants » inscrit depuis les besoins ou directement des
+    salariés ; chaque responsable (à défaut, la formation RH) confirme ou remplace les siens sous 48 h (une tâche par responsable et par session, relance, puis la formation est
     prévenue). Le responsable passe par Dossiers RH > Team Training.
   - **Confirmée** quand la commande est confirmée (ou sans coût), la salle choisie et tous les
     participants confirmés : une invitation d'agenda part ; l'accepter vaut accusé de réception.
-    Relance à 48 h, rappel la veille. **Un refus ne retire personne** : le responsable remplace
-    ou confirme la présence.
+    Relance à 48 h, rappel la veille, dans la langue du participant. **Un refus ne retire
+    personne** : le responsable remplace ou confirme la présence, la formation RH est prévenue.
+    Un participant annulé ou remplacé quitte l'invitation. Le type « Training » n'envoie pas les
+    courriels standard d'Événements.
   - **Présence** : « Attended » par participant ; « Mark Done » signale les absents sans congé
     approuvé à leur responsable. La présence entre au parcours du salarié.
   - **Évaluation à chaud** : le lendemain, chaque présent reçoit le questionnaire de la session
-    (copie du modèle « Training Evaluation », modifiable). La feuille de présence porte le QR code
-    du même questionnaire.
+    (copie du modèle « Training Evaluation », modifiable), lisible par la formation RH et la
+    Responsable RH seulement. La feuille de présence porte le QR code du même questionnaire.
   - **Rapport** : quand tout le monde a répondu, au plus tard 2 jours après, PDF joint à la
     session, tâche de relecture à la Responsable RH, information au Directeur.
   - **Attestations** : déposées sur l'inscription, elles entrent au dossier du salarié (type
@@ -97,5 +105,8 @@ parcours de formation sur la fiche du salarié.
 - Pas de portail prestataire : les pièces arrivent par courriel et la formation les dépose.
 - L'évaluation annuelle n'existe pas dans Odoo Community : ses besoins sont saisis à la main.
 - Le seuil de directeur de la Finance s'applique aussi aux commandes du plan (point ouvert).
-- Tout officier Sondages (Formation, Talents, Responsable RH, et le personnel Campus+ qui a ces
-  droits) lit les évaluations de formation, comme les questionnaires de suivi de la vague 1.
+- Le Directeur, les responsables et les salariés ouvrent une session sur une fiche RH allégée
+  (le formulaire d'Événements leur est fermé).
+- Une session en échec dans la tâche planifiée (PDF, courriel) est journalisée et réessayée à
+  l'heure suivante, sans bloquer les autres.
+- Le type « Induction » de la vague 1 garde les courriels standard d'Événements (à voir).

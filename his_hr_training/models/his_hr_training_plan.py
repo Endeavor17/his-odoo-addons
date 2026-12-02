@@ -46,6 +46,15 @@ class HisHrTrainingPlan(models.Model):
 
     _plan_uniq = models.Constraint("unique(company_id, year)", "There is already a training plan for this year.")
 
+    def write(self, vals):
+        if (
+            not self.env.su
+            and {"budget", "year", "company_id"} & set(vals)
+            and self.filtered(lambda p: p.state not in ("draft", "refused"))
+        ):
+            raise UserError(_("The budget of a submitted or approved plan cannot change."))
+        return super().write(vals)
+
     def _compute_display_name(self):
         for plan in self:
             plan.display_name = _("Training Plan %s", plan.year)
@@ -230,6 +239,22 @@ class HisHrTrainingPlanLine(models.Model):
     estimated_cost = fields.Monetary()
     outside_plan = fields.Boolean(readonly=True, help="Added after the plan was approved: its sessions are exceptions.")
     session_ids = fields.One2many("event.event", "his_plan_line_id", string="Sessions")
+
+    def _his_check_editable(self):
+        if self.env.su:
+            return
+        frozen = self.filtered(lambda line: line.plan_id.state not in ("draft", "refused") and not line.outside_plan)
+        if frozen:
+            raise UserError(_("%s belongs to a submitted or approved plan: add a new line instead.", frozen[0].name))
+
+    def write(self, vals):
+        if set(vals) - {"need_ids"}:
+            self._his_check_editable()
+        return super().write(vals)
+
+    def unlink(self):
+        self._his_check_editable()
+        return super().unlink()
 
     @api.model_create_multi
     def create(self, vals_list):

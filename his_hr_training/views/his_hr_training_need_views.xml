@@ -12,6 +12,7 @@
                 <field name="theme_id"/>
                 <field name="priority"/>
                 <field name="source"/>
+                <field name="plan_line_id" optional="show" groups="his_hr_dossier.group_hr_training,his_hr_dossier.group_hr_head"/>
                 <field name="state" widget="badge"/>
             </list>
         </field>
@@ -41,6 +42,7 @@
                             <field name="skill_id"/>
                             <field name="priority"/>
                             <field name="source"/>
+                            <field name="plan_line_id" groups="his_hr_dossier.group_hr_training,his_hr_dossier.group_hr_head"/>
                             <field name="requested_by_id"/>
                             <field name="job_request_id" invisible="not job_request_id"/>
                             <field name="development_action_id" invisible="not development_action_id"/>

@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0-20260926\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 09:32+0000\n"
-"PO-Revision-Date: 2026-12-02 09:32+0000\n"
+"POT-Creation-Date: 2026-12-02 09:55+0000\n"
+"PO-Revision-Date: 2026-12-02 09:55+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: fr\n"
@@ -21,6 +21,12 @@ msgstr ""
 #: code:addons/his_hr_training/models/event_registration.py:0
 msgid "%(employee)s is already registered to %(session)s."
 msgstr "%(employee)s est déjà inscrit(e) à %(session)s."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_registration.py:0
+msgid "%(name)s declined %(session)s."
+msgstr "%(name)s a refusé %(session)s."
 
 #. module: his_hr_training
 #. odoo-python
@@ -61,6 +67,18 @@ msgstr "Il manque encore à %(session)s : %(missing)s."
 
 #. module: his_hr_training
 #. odoo-python
+#: code:addons/his_hr_training/models/his_hr_training_plan.py:0
+msgid "%s belongs to a submitted or approved plan: add a new line instead."
+msgstr "%s appartient à un plan soumis ou approuvé : ajoutez plutôt une nouvelle ligne."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_registration.py:0
+msgid "%s can no longer be confirmed or replaced."
+msgstr "%s ne peut plus être confirmé(e) ni remplacé(e)."
+
+#. module: his_hr_training
+#. odoo-python
 #: code:addons/his_hr_training/models/event_registration.py:0
 msgid "%s declined the invitation."
 msgstr "%s a refusé l'invitation."
@@ -94,6 +112,12 @@ msgstr "%s n'est pas prête pour un bon de commande."
 #: code:addons/his_hr_training/models/his_hr_training_need.py:0
 msgid "%s is not waiting for validation."
 msgstr "%s n'attend pas de validation."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/wizards/his_hr_training_register.py:0
+msgid "%s no longer takes participants."
+msgstr "%s ne prend plus de participants."
 
 #. module: his_hr_training
 #: model:ir.actions.report,print_report_name:his_hr_training.report_training_attendance
@@ -201,6 +225,7 @@ msgid "Approve"
 msgstr "Approuver"
 
 #. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_session
 #: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training
 msgid "Approve Exception"
 msgstr "Approuver l'exception"
@@ -315,6 +340,7 @@ msgstr "Informations sur le participant à l'agenda"
 #: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_need_view_form
 #: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_order_view_form
 #: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_reason_view_form
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_register_view_form
 #: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_replace_view_form
 msgid "Cancel"
 msgstr "Annuler"
@@ -444,11 +470,9 @@ msgid "Confirm By"
 msgstr "Confirmer avant le"
 
 #. module: his_hr_training
-#. odoo-python
-#: code:addons/his_hr_training/models/event_event.py:0
-#: code:addons/his_hr_training/models/event_registration.py:0
-msgid "Confirm or replace"
-msgstr "Confirmer ou remplacer"
+#: model:mail.activity.type,name:his_hr_training.mail_activity_training_confirm
+msgid "Confirm Training Participants"
+msgstr "Confirmer les participants à une formation"
 
 #. module: his_hr_training
 #. odoo-python
@@ -506,6 +530,7 @@ msgstr "Créer la session"
 #: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__create_uid
 #: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan_line__create_uid
 #: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_reason__create_uid
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_register__create_uid
 #: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_replace__create_uid
 #: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_room__create_uid
 #: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_theme__create_uid
@@ -520,6 +545,7 @@ msgstr "Créé par"
 #: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__create_date
 #: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan_line__create_date
 #: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_reason__create_date
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_register__create_date
 #: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_replace__create_date
 #: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_room__create_date
 #: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_theme__create_date
@@ -593,6 +619,7 @@ msgstr "Action de développement à échéance pour %(employee)s : %(action)s"
 #: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__display_name
 #: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan_line__display_name
 #: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_reason__display_name
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_register__display_name
 #: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_replace__display_name
 #: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_room__display_name
 #: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_theme__display_name
@@ -663,6 +690,11 @@ msgid "Employee"
 msgstr "Salarié"
 
 #. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_register__employee_ids
+msgid "Employees"
+msgstr "Salariés"
+
+#. module: his_hr_training
 #: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__escalated
 msgid "Escalated"
 msgstr "Escaladé"
@@ -697,6 +729,7 @@ msgstr "Évaluation : %s"
 #: model:ir.model,name:his_hr_training.model_event_event
 #: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_document__event_id
 #: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_order__event_id
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_register__event_id
 msgid "Event"
 msgstr "Événement"
 
@@ -778,6 +811,11 @@ msgstr "Abonnés (Partenaires)"
 #: model:ir.model.fields,help:his_hr_training.field_his_hr_training_plan__activity_type_icon
 msgid "Font awesome icon e.g. fa-tasks"
 msgstr "Icône Font Awesome, par ex. fa-tasks"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_register__need_ids
+msgid "From Needs"
+msgstr "Depuis les besoins"
 
 #. module: his_hr_training
 #: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_need__source__hr
@@ -877,6 +915,11 @@ msgid "His Order Reminded"
 msgstr "Commande relancée"
 
 #. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_event__his_order_resend
+msgid "His Order Resend"
+msgstr "Commande à renvoyer"
+
+#. module: his_hr_training
 #: model:ir.model.fields,field_description:his_hr_training.field_event_event__his_refusal_reason
 msgid "His Refusal Reason"
 msgstr "Motif du refus"
@@ -909,6 +952,7 @@ msgstr "J'utiliserai ce que j'ai appris dans mon travail."
 #: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__id
 #: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan_line__id
 #: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_reason__id
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_register__id
 #: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_replace__id
 #: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_room__id
 #: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_theme__id
@@ -1006,6 +1050,7 @@ msgstr "Dernière revue le"
 #: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__write_uid
 #: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan_line__write_uid
 #: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_reason__write_uid
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_register__write_uid
 #: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_replace__write_uid
 #: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_room__write_uid
 #: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_theme__write_uid
@@ -1020,6 +1065,7 @@ msgstr "Dernière mise à jour par"
 #: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__write_date
 #: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan_line__write_date
 #: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_reason__write_date
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_register__write_date
 #: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_replace__write_date
 #: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_room__write_date
 #: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_theme__write_date
@@ -1447,6 +1493,7 @@ msgid "Refusal Reason"
 msgstr "Motif du refus"
 
 #. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_session
 #: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training
 #: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_plan_view_form
 msgid "Refuse"
@@ -1469,6 +1516,23 @@ msgstr "Refuser la session"
 #: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_plan__state__refused
 msgid "Refused"
 msgstr "Refusé"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_register_view_form
+msgid "Register"
+msgstr "Inscrire"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training
+msgid "Register Participants"
+msgstr "Inscrire des participants"
+
+#. module: his_hr_training
+#: model:ir.model,name:his_hr_training.model_his_hr_training_register
+msgid "Register Training Participants"
+msgstr "Inscrire des participants à une formation"
 
 #. module: his_hr_training
 #: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_replace__registration_id
@@ -1767,6 +1831,12 @@ msgid "Tentative"
 msgstr "Provisoire"
 
 #. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/his_hr_training_plan.py:0
+msgid "The budget of a submitted or approved plan cannot change."
+msgstr "Le budget d'un plan soumis ou approuvé ne peut plus changer."
+
+#. module: his_hr_training
 #: model:survey.question,title:his_hr_training.survey_training_evaluation_q_content
 msgid "The content matched what I needed."
 msgstr "Le contenu correspondait à mes besoins."
@@ -1782,6 +1852,19 @@ msgstr "Le coût %(cost)s dépasse le budget annuel restant %(remaining)s."
 #: code:addons/his_hr_training/models/event_event.py:0
 msgid "The cost %(cost)s is above the plan line estimate %(estimate)s."
 msgstr "Le coût %(cost)s dépasse l'estimation de la ligne du plan %(estimate)s."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid ""
+"The cost, plan line and provider are fixed once the session is checked: "
+"cancel it and start again."
+msgstr "Le coût, la ligne du plan et le prestataire sont figés une fois la session vérifiée : annulez-la et recommencez."
+
+#. module: his_hr_training
+#: model:ir.model.fields,help:his_hr_training.field_event_event__his_order_resend
+msgid "The order was returned or cancelled by Finance: send it again."
+msgstr "La commande a été renvoyée ou annulée par la Finance : envoyez-la à nouveau."
 
 #. module: his_hr_training
 #: model:survey.question,title:his_hr_training.survey_training_evaluation_q_organisation
@@ -1872,6 +1955,12 @@ msgstr "Thèmes"
 #: model:ir.model.constraint,message:his_hr_training.constraint_his_hr_training_plan_plan_uniq
 msgid "There is already a training plan for this year."
 msgstr "Il existe déjà un plan de formation pour cette année."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "These fields are set by the training workflow only."
+msgstr "Ces champs ne sont remplis que par le circuit de la formation."
 
 #. module: his_hr_training
 #: model:ir.model.fields.selection,name:his_hr_training.selection__event_registration__his_confirm_state__pending

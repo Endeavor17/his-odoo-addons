@@ -25,13 +25,19 @@ class HisHrTrainingOrder(models.TransientModel):
             raise UserError(_("%s is not ready for a purchase order.", event.name))
         if event.his_currency_id.is_zero(event.his_cost) or event.his_provider_kind == "inhouse":
             raise UserError(_("%s has no cost: no purchase order is needed.", event.name))
-        if event.his_order_id and event.his_order_id.state != "cancel":
-            raise UserError(_("%(session)s already has %(order)s.", session=event.name, order=event.his_order_id.name))
+        previous = event.sudo().his_order_id
+        if previous and not event.his_order_resend:
+            raise UserError(_("%(session)s already has %(order)s.", session=event.name, order=previous.name))
         proformas = event.his_document_ids.filtered(lambda d: d.kind == "proforma" and d.file)
         if not proformas:
             raise UserError(_("Attach the provider's proforma to %s first.", event.name))
         product = self.env.ref("his_hr_training.product_training_service")
         company = event._his_company()
+        if previous and previous.state in ("draft", "sent"):
+            # Renvoyee par la Finance : la meme demande de prix repart, montant a jour.
+            order = previous
+            order.order_line.filtered(lambda line: line.product_id == product).price_unit = event.his_cost
+            return self._his_send(order)
         order = (
             self.env["purchase.order"]
             .sudo()
@@ -57,8 +63,12 @@ class HisHrTrainingOrder(models.TransientModel):
                 }
             )
         )
+        return self._his_send(order, proformas)
+
+    def _his_send(self, order, proformas=None):
+        event = self.event_id
         Attachment = self.env["ir.attachment"].sudo()
-        for doc in proformas:
+        for doc in proformas or []:
             Attachment.create(
                 {
                     "name": doc.file_name or "proforma.pdf",
