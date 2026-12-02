@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="his_hr_training_need_view_list" model="ir.ui.view">
+        <field name="name">his.hr.training.need.list</field>
+        <field name="model">his.hr.training.need</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="priority == 'urgent'" decoration-muted="state in ('done', 'cancelled')">
+                <field name="name"/>
+                <field name="employee_id"/>
+                <field name="department_id"/>
+                <field name="headcount"/>
+                <field name="theme_id"/>
+                <field name="priority"/>
+                <field name="source"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+    <record id="his_hr_training_need_view_form" model="ir.ui.view">
+        <field name="name">his.hr.training.need.form</field>
+        <field name="model">his.hr.training.need</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_validate" type="object" string="Validate" class="btn-primary"
+                            invisible="state != 'proposed'"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                            invisible="state in ('done', 'cancelled')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="proposed,open,planned,done"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="employee_id"/>
+                            <field name="department_id"/>
+                            <field name="headcount"/>
+                        </group>
+                        <group>
+                            <field name="theme_id"/>
+                            <field name="skill_id"/>
+                            <field name="priority"/>
+                            <field name="source"/>
+                            <field name="requested_by_id"/>
+                            <field name="job_request_id" invisible="not job_request_id"/>
+                            <field name="development_action_id" invisible="not development_action_id"/>
+                        </group>
+                    </group>
+                    <field name="note" placeholder="Details..."/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="his_hr_training_need_view_search" model="ir.ui.view">
+        <field name="name">his.hr.training.need.search</field>
+        <field name="model">his.hr.training.need</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="employee_id"/>
+                <field name="theme_id"/>
+                <filter name="to_plan" string="To Plan" domain="[('state', 'in', ('proposed', 'open'))]"/>
+                <filter name="urgent" string="Urgent" domain="[('priority', '=', 'urgent')]"/>
+                <group>
+                    <filter name="group_theme" string="Theme" context="{'group_by': 'theme_id'}"/>
+                    <filter name="group_source" string="Source" context="{'group_by': 'source'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_his_hr_training_need" model="ir.actions.act_window">
+        <field name="name">Training Needs</field>
+        <field name="res_model">his.hr.training.need</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_to_plan': 1}</field>
+    </record>
+    <record id="action_his_hr_skill_gaps" model="ir.actions.server">
+        <field name="name">Refresh Skill Gaps</field>
+        <field name="model_id" ref="model_his_hr_training_need"/>
+        <field name="binding_model_id" ref="model_his_hr_training_need"/>
+        <field name="binding_view_types">list</field>
+        <field name="group_ids" eval="[(4, ref('his_hr_dossier.group_hr_training')), (4, ref('his_hr_dossier.group_hr_head'))]"/>
+        <field name="state">code</field>
+        <field name="code">model.action_refresh_skill_gaps()</field>
+    </record>
+
+    <record id="his_hr_development_action_view_list" model="ir.ui.view">
+        <field name="name">his.hr.development.action.list</field>
+        <field name="model">his.hr.development.action</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state != 'open'">
+                <field name="employee_id"/>
+                <field name="kind"/>
+                <field name="name"/>
+                <field name="owner_id"/>
+                <field name="due_date"/>
+                <field name="origin"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+    <record id="his_hr_development_action_view_form" model="ir.ui.view">
+        <field name="name">his.hr.development.action.form</field>
+        <field name="model">his.hr.development.action</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_done" type="object" string="Done" class="btn-primary" invisible="state != 'open'"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state != 'open'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="employee_id"/>
+                            <field name="kind"/>
+                            <field name="theme_id" invisible="kind != 'training'" required="kind == 'training'"/>
+                            <field name="name"/>
+                        </group>
+                        <group>
+                            <field name="owner_id"/>
+                            <field name="due_date"/>
+                            <field name="origin"/>
+                            <field name="need_id" invisible="not need_id"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="action_his_hr_development_action" model="ir.actions.act_window">
+        <field name="name">Development Plan</field>
+        <field name="res_model">his.hr.development.action</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_group_by_employee': 0}</field>
+    </record>
+</odoo>

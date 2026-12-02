@@ -25,4 +25,70 @@
         <field name="perm_create" eval="True"/>
         <field name="perm_unlink" eval="True"/>
     </record>
+
+    <record id="rule_need_hr" model="ir.rule">
+        <field name="name">Training Need: HR sees all</field>
+        <field name="model_id" ref="model_his_hr_training_need"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('hr.group_hr_user'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+    <record id="rule_need_manager" model="ir.rule">
+        <field name="name">Training Need: the manager's team</field>
+        <field name="model_id" ref="model_his_hr_training_need"/>
+        <field name="domain_force">['|', '|', ('employee_id.parent_id.user_id', '=', user.id), ('department_id.manager_id.user_id', '=', user.id), ('requested_by_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_team_manager'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+    <record id="rule_need_employee" model="ir.rule">
+        <field name="name">Training Need: the employee's own</field>
+        <field name="model_id" ref="model_his_hr_training_need"/>
+        <field name="domain_force">[('employee_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('his_hr_leave.group_hr_employee'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+    <record id="rule_action_hr" model="ir.rule">
+        <field name="name">Development Action: Talent, Training and HR Manager see all</field>
+        <field name="model_id" ref="model_his_hr_development_action"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_training')), (4, ref('his_hr_dossier.group_hr_talent')), (4, ref('his_hr_dossier.group_hr_head'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+    <record id="rule_action_owner" model="ir.rule">
+        <field name="name">Development Action: the owner's actions</field>
+        <field name="model_id" ref="model_his_hr_development_action"/>
+        <field name="domain_force">[('owner_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_team_manager'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+    <record id="rule_action_employee" model="ir.rule">
+        <field name="name">Development Action: the employee's own</field>
+        <field name="model_id" ref="model_his_hr_development_action"/>
+        <field name="domain_force">['|', ('employee_id.user_id', '=', user.id), ('owner_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('his_hr_leave.group_hr_employee'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
 </odoo>

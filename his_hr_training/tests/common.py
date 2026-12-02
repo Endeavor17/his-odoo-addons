@@ -16,6 +16,7 @@ class HisTrainingCase(HisLeaveCase):
     def setUpClass(cls):
         super().setUpClass()
         cls.startClassPatcher(freeze_time("2027-03-09 10:00:00"))
+        cls.employee_user.group_ids = [(4, cls.env.ref("his_hr_leave.group_hr_employee").id)]
         Partner = cls.env["res.partner"]
         cls.school = Partner.create(
             {

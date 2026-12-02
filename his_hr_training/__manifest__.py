@@ -13,6 +13,7 @@
         "data/event_type_data.xml",
         "views/his_hr_training_config_views.xml",
         "views/event_event_views.xml",
+        "views/his_hr_training_need_views.xml",
         "views/res_config_settings_views.xml",
         "views/menus.xml",
     ],

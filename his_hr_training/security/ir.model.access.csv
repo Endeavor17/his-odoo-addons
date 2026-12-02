@@ -9,3 +9,13 @@ access_room_manager,training room manager,model_his_hr_training_room,his_hr_doss
 access_room_employee,training room employee,model_his_hr_training_room,his_hr_leave.group_hr_employee,1,0,0,0
 access_room_event_user,training room event user,model_his_hr_training_room,event.group_event_user,1,0,0,0
 access_supplier_document_training,supplier document training,his_purchase_finance.model_his_supplier_document,his_hr_dossier.group_hr_training,1,1,1,1
+access_need_hr,training need hr,model_his_hr_training_need,hr.group_hr_user,1,0,0,0
+access_need_training,training need training,model_his_hr_training_need,his_hr_dossier.group_hr_training,1,1,1,1
+access_need_head,training need head,model_his_hr_training_need,his_hr_dossier.group_hr_head,1,1,1,1
+access_need_manager,training need manager,model_his_hr_training_need,his_hr_dossier.group_hr_team_manager,1,1,1,0
+access_need_employee,training need employee,model_his_hr_training_need,his_hr_leave.group_hr_employee,1,0,1,0
+access_action_training,development action training,model_his_hr_development_action,his_hr_dossier.group_hr_training,1,1,1,1
+access_action_talent,development action talent,model_his_hr_development_action,his_hr_dossier.group_hr_talent,1,1,1,1
+access_action_head,development action head,model_his_hr_development_action,his_hr_dossier.group_hr_head,1,1,1,1
+access_action_manager,development action manager,model_his_hr_development_action,his_hr_dossier.group_hr_team_manager,1,1,0,0
+access_action_employee,development action employee,model_his_hr_development_action,his_hr_leave.group_hr_employee,1,0,0,0
