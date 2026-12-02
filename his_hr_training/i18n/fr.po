@@ -1,0 +1,2209 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* his_hr_training
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20260926\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-02 09:32+0000\n"
+"PO-Revision-Date: 2026-12-02 09:32+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_registration.py:0
+msgid "%(employee)s is already registered to %(session)s."
+msgstr "%(employee)s est déjà inscrit(e) à %(session)s."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_registration.py:0
+msgid "%(name)s declined %(session)s: replace them or confirm their presence"
+msgstr "%(name)s a refusé %(session)s : remplacez la personne ou confirmez sa présence"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid ""
+"%(name)s did not attend %(session)s and had no approved leave that day."
+msgstr "%(name)s n'a pas assisté à %(session)s et n'avait pas de congé approuvé ce jour-là."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "%(room)s is already booked by %(other)s at that time."
+msgstr "%(room)s est déjà réservée par %(other)s à ce moment-là."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "%(room)s seats %(capacity)s people."
+msgstr "%(room)s accueille %(capacity)s personnes."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/wizards/his_hr_training_order.py:0
+msgid "%(session)s already has %(order)s."
+msgstr "%(session)s a déjà %(order)s."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "%(session)s still lacks: %(missing)s."
+msgstr "Il manque encore à %(session)s : %(missing)s."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_registration.py:0
+msgid "%s declined the invitation."
+msgstr "%s a refusé l'invitation."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/wizards/his_hr_training_order.py:0
+msgid "%s has no cost: no purchase order is needed."
+msgstr "%s n'a pas de coût : aucun bon de commande n'est nécessaire."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/his_hr_training_need.py:0
+msgid "%s is done."
+msgstr "%s est terminé."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "%s is not done yet."
+msgstr "%s n'est pas encore terminée."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/wizards/his_hr_training_order.py:0
+msgid "%s is not ready for a purchase order."
+msgstr "%s n'est pas prête pour un bon de commande."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/his_hr_training_need.py:0
+msgid "%s is not waiting for validation."
+msgstr "%s n'attend pas de validation."
+
+#. module: his_hr_training
+#: model:ir.actions.report,print_report_name:his_hr_training.report_training_attendance
+msgid "'Attendance sheet - %s' % object.name"
+msgstr "'Feuille de présence - %s' % object.name"
+
+#. module: his_hr_training
+#: model:ir.actions.report,print_report_name:his_hr_training.report_training_evaluation
+msgid "'Training report - %s' % object.name"
+msgstr "'Rapport de formation - %s' % object.name"
+
+#. module: his_hr_training
+#: model:survey.question.answer,value:his_hr_training.survey_training_evaluation_q_content_a1
+#: model:survey.question.answer,value:his_hr_training.survey_training_evaluation_q_organisation_a1
+#: model:survey.question.answer,value:his_hr_training.survey_training_evaluation_q_overall_a1
+#: model:survey.question.answer,value:his_hr_training.survey_training_evaluation_q_trainer_a1
+#: model:survey.question.answer,value:his_hr_training.survey_training_evaluation_q_usefulness_a1
+msgid "1 - Strongly disagree"
+msgstr "1 - Pas du tout d'accord"
+
+#. module: his_hr_training
+#: model:survey.question.answer,value:his_hr_training.survey_training_evaluation_q_content_a5
+#: model:survey.question.answer,value:his_hr_training.survey_training_evaluation_q_organisation_a5
+#: model:survey.question.answer,value:his_hr_training.survey_training_evaluation_q_overall_a5
+#: model:survey.question.answer,value:his_hr_training.survey_training_evaluation_q_trainer_a5
+#: model:survey.question.answer,value:his_hr_training.survey_training_evaluation_q_usefulness_a5
+msgid "5 - Strongly agree"
+msgstr "5 - Tout à fait d'accord"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training
+msgid "<strong>Missing: </strong>"
+msgstr "<strong>Manquant : </strong>"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.report_training_evaluation_document
+msgid "<strong>Overall satisfaction</strong>"
+msgstr "<strong>Satisfaction globale</strong>"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__event_registration__his_ack__accepted
+msgid "Acknowledged"
+msgstr "Accusé de réception"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__message_needaction
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__message_needaction
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__message_needaction
+msgid "Action Needed"
+msgstr "Action requise"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_room__active
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_theme__active
+msgid "Active"
+msgstr "Actif"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__activity_ids
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__activity_ids
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__activity_ids
+msgid "Activities"
+msgstr "Activités"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__activity_exception_decoration
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__activity_exception_decoration
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr "Décoration d'activité d'exception"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__activity_state
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__activity_state
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__activity_state
+msgid "Activity State"
+msgstr "État de l'activité"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__activity_type_icon
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__activity_type_icon
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__activity_type_icon
+msgid "Activity Type Icon"
+msgstr "Icône de type d'activité"
+
+#. module: his_hr_training
+#: model:ir.model.fields,help:his_hr_training.field_his_hr_training_plan_line__outside_plan
+msgid "Added after the plan was approved: its sessions are exceptions."
+msgstr "Ajoutée après l'approbation du plan : ses sessions sont des exceptions."
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.report_training_attendance_document
+msgid "After the training, scan to give your opinion:"
+msgstr "Après la formation, scannez pour donner votre avis :"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "Answer"
+msgstr "Répondre"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_plan_view_form
+msgid "Approve"
+msgstr "Approuver"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training
+msgid "Approve Exception"
+msgstr "Approuver l'exception"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "Approve the training exception: %s"
+msgstr "Approuver l'exception de formation : %s"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/his_hr_training_plan.py:0
+msgid "Approve the training plan %s"
+msgstr "Approuver le plan de formation %s"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_plan__state__approved
+msgid "Approved"
+msgstr "Approuvé"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__event_event__his_provider_kind__school
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_plan_line__provider_kind__school
+#: model:ir.model.fields.selection,name:his_hr_training.selection__res_partner__his_training_provider__school
+msgid "Approved School"
+msgstr "École agréée"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_event__his_exception_director_by_id
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__director_approved_by_id
+msgid "Approved by Director"
+msgstr "Approuvé par le Directeur"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_event__his_exception_head_by_id
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__head_approved_by_id
+msgid "Approved by HR Manager"
+msgstr "Approuvé par la Responsable RH"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "Attach the certificate, or tick “No Certificate”, for: %s."
+msgstr "Joignez l'attestation, ou cochez « Sans attestation », pour : %s."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/wizards/his_hr_training_order.py:0
+msgid "Attach the provider's proforma to %s first."
+msgstr "Joignez d'abord le proforma du prestataire à %s."
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__message_attachment_count
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__message_attachment_count
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__message_attachment_count
+msgid "Attachment Count"
+msgstr "Nombre de pièces jointes"
+
+#. module: his_hr_training
+#: model:ir.actions.report,name:his_hr_training.report_training_attendance
+msgid "Attendance Sheet"
+msgstr "Feuille de présence"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.report_training_evaluation_document
+msgid "Attendance rate"
+msgstr "Taux de présence"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.report_training_attendance_document
+msgid "Attendance sheet:"
+msgstr "Feuille de présence :"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training
+msgid "Attended"
+msgstr "Présent"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.report_training_evaluation_document
+msgid "Average per question (out of 5)"
+msgstr "Moyenne par question (sur 5)"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_plan_view_form
+msgid "Back to Draft"
+msgstr "Remettre en brouillon"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_order__criterion__payment_terms
+msgid "Best payment terms"
+msgstr "Meilleures conditions de paiement"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_order__criterion__lowest_price
+msgid "Best price"
+msgstr "Meilleur prix"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__budget
+msgid "Budget"
+msgstr "Budget"
+
+#. module: his_hr_training
+#: model:ir.model,name:his_hr_training.model_calendar_attendee
+msgid "Calendar Attendee Information"
+msgstr "Informations sur le participant à l'agenda"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_development_action_view_form
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_need_view_form
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_order_view_form
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_reason_view_form
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_replace_view_form
+msgid "Cancel"
+msgstr "Annuler"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training
+msgid "Cancel Training"
+msgstr "Annuler la formation"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training
+msgid "Cancel this training session?"
+msgstr "Annuler cette session de formation ?"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__event_event__his_training_state__cancelled
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_development_action__state__cancelled
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_need__state__cancelled
+msgid "Cancelled"
+msgstr "Annulé"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_room__capacity
+msgid "Capacity"
+msgstr "Capacité"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_registration__his_certificate_file
+msgid "Certificate"
+msgstr "Attestation"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_registration__his_certificate_doc_id
+msgid "Certificate Document"
+msgstr "Document d'attestation"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_registration__his_certificate_name
+msgid "Certificate File Name"
+msgstr "Nom du fichier d'attestation"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training
+msgid "Check"
+msgstr "Vérifier"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_order__criterion
+msgid "Choice Criterion"
+msgstr "Critère de choix"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "Choose the provider kind of %s."
+msgstr "Choisissez le type de prestataire de %s."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "Choose the provider of %s."
+msgstr "Choisissez le prestataire de %s."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/his_hr_development_action.py:0
+msgid "Choose the training theme of %s."
+msgstr "Choisissez le thème de formation de %s."
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training
+msgid "Close Training"
+msgstr "Clôturer la formation"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__event_event__his_training_state__closed
+msgid "Closed"
+msgstr "Clôturée"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_development_action__kind__coaching
+msgid "Coaching"
+msgstr "Coaching"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training
+msgid "Collect Documents"
+msgstr "Réunir les pièces"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.report_training_evaluation_document
+msgid "Comments"
+msgstr "Commentaires"
+
+#. module: his_hr_training
+#: model:survey.question,title:his_hr_training.survey_training_evaluation_q_comment
+msgid "Comments or suggestions"
+msgstr "Commentaires ou suggestions"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__committed_amount
+msgid "Committed Amount"
+msgstr "Montant engagé"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__company_id
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__company_id
+msgid "Company"
+msgstr "Société"
+
+#. module: his_hr_training
+#: model:ir.model,name:his_hr_training.model_res_config_settings
+msgid "Config Settings"
+msgstr "Paramètres de configuration"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_registration_view_form_his_team
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_registration_view_list_his_team
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_reason_view_form
+msgid "Confirm"
+msgstr "Confirmer"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_registration__his_confirm_due
+msgid "Confirm By"
+msgstr "Confirmer avant le"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+#: code:addons/his_hr_training/models/event_registration.py:0
+msgid "Confirm or replace"
+msgstr "Confirmer ou remplacer"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "Confirm or replace your team's participants: %(session)s"
+msgstr "Confirmez ou remplacez les participants de votre équipe : %(session)s"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "Confirm the service done on %s before closing."
+msgstr "Attestez le service fait sur %s avant de clôturer."
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__event_event__his_training_state__confirmed
+#: model:ir.model.fields.selection,name:his_hr_training.selection__event_registration__his_confirm_state__confirmed
+msgid "Confirmed"
+msgstr "Confirmé"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_registration__his_confirmed_by_id
+msgid "Confirmed By"
+msgstr "Confirmé par"
+
+#. module: his_hr_training
+#: model:ir.model.fields,help:his_hr_training.field_his_hr_training_plan__committed_amount
+msgid "Confirmed training orders of the year."
+msgstr "Commandes de formation confirmées de l'année."
+
+#. module: his_hr_training
+#: model:ir.model,name:his_hr_training.model_res_partner
+msgid "Contact"
+msgstr "Contact"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_event__his_cost
+msgid "Cost (excl. tax)"
+msgstr "Coût (HT)"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_res_config_settings__his_hr_training_cost_tolerance
+msgid "Cost tolerance over the plan line (%)"
+msgstr "Tolérance de coût sur la ligne du plan (%)"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_plan_view_form
+msgid "Create Session"
+msgstr "Créer la session"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__create_uid
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_document__create_uid
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__create_uid
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_order__create_uid
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__create_uid
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan_line__create_uid
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_reason__create_uid
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_replace__create_uid
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_room__create_uid
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_theme__create_uid
+msgid "Created by"
+msgstr "Créé par"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__create_date
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_document__create_date
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__create_date
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_order__create_date
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__create_date
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan_line__create_date
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_reason__create_date
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_replace__create_date
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_room__create_date
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_theme__create_date
+msgid "Created on"
+msgstr "Créé le"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__currency_id
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan_line__currency_id
+msgid "Currency"
+msgstr "Devise"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.res_config_settings_view_form_his_hr_training
+msgid "Deadlines and required documents to validate with HR"
+msgstr "Délais et pièces exigées, à valider avec la RH"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__decision_due
+msgid "Decision Due"
+msgstr "Décision attendue le"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__event_registration__his_ack__declined
+msgid "Declined"
+msgstr "Refusé"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__department_id
+msgid "Department"
+msgstr "Département"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__name
+msgid "Description"
+msgstr "Description"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_need_view_form
+msgid "Details..."
+msgstr "Détails..."
+
+#. module: his_hr_training
+#: model:ir.model,name:his_hr_training.model_his_hr_development_action
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__development_action_id
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_need__source__development
+msgid "Development Action"
+msgstr "Action de développement"
+
+#. module: his_hr_training
+#: model:ir.actions.act_window,name:his_hr_training.action_his_hr_development_action
+#: model:ir.ui.menu,name:his_hr_training.menu_his_development_action
+msgid "Development Plan"
+msgstr "Plan de développement"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/his_hr_development_action.py:0
+msgid "Development action due for %(employee)s: %(action)s"
+msgstr "Action de développement à échéance pour %(employee)s : %(action)s"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_calendar_attendee__display_name
+#: model:ir.model.fields,field_description:his_hr_training.field_event_event__display_name
+#: model:ir.model.fields,field_description:his_hr_training.field_event_registration__display_name
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__display_name
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_job_request__display_name
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_document__display_name
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__display_name
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_order__display_name
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__display_name
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan_line__display_name
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_reason__display_name
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_replace__display_name
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_room__display_name
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_theme__display_name
+#: model:ir.model.fields,field_description:his_hr_training.field_his_supplier_document__display_name
+#: model:ir.model.fields,field_description:his_hr_training.field_hr_resume_line__display_name
+#: model:ir.model.fields,field_description:his_hr_training.field_purchase_order__display_name
+#: model:ir.model.fields,field_description:his_hr_training.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:his_hr_training.field_res_partner__display_name
+#: model:ir.model.fields,field_description:his_hr_training.field_survey_survey__display_name
+msgid "Display Name"
+msgstr "Nom affiché"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_supplier_document__doc_type
+msgid "Document"
+msgstr "Pièce"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_event__his_document_ids
+#: model:ir.model.fields.selection,name:his_hr_training.selection__event_event__his_training_state__documents
+msgid "Documents"
+msgstr "Pièces"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_res_config_settings__his_hr_training_docs_htc
+msgid "Documents: HTC"
+msgstr "Pièces : HTC"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_res_config_settings__his_hr_training_docs_school
+msgid "Documents: approved school"
+msgstr "Pièces : école agréée"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_res_config_settings__his_hr_training_docs_inhouse
+msgid "Documents: in-house"
+msgstr "Pièces : interne"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__event_event__his_training_state__done
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_development_action__state__done
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_need__state__done
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_development_action_view_form
+msgid "Done"
+msgstr "Fait"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__event_event__his_training_state__draft
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_plan__state__draft
+msgid "Draft"
+msgstr "Brouillon"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__due_date
+msgid "Due Date"
+msgstr "Échéance"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_order__criterion__earliest_delivery
+msgid "Earliest delivery"
+msgstr "Livraison la plus rapide"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__employee_id
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__employee_id
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_need__source__employee
+msgid "Employee"
+msgstr "Salarié"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__escalated
+msgid "Escalated"
+msgstr "Escaladé"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan_line__estimated_cost
+msgid "Estimated Cost"
+msgstr "Coût estimé"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__estimated_total
+msgid "Estimated Total"
+msgstr "Total estimé"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_registration__his_evaluation_input_id
+msgid "Evaluation"
+msgstr "Évaluation"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_event__his_evaluation_survey_id
+msgid "Evaluation Survey"
+msgstr "Questionnaire d'évaluation"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "Evaluation: %s"
+msgstr "Évaluation : %s"
+
+#. module: his_hr_training
+#: model:ir.model,name:his_hr_training.model_event_event
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_document__event_id
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_order__event_id
+msgid "Event"
+msgstr "Événement"
+
+#. module: his_hr_training
+#: model:ir.model,name:his_hr_training.model_event_registration
+msgid "Event Registration"
+msgstr "Inscription à l'événement"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__event_event__his_training_state__exception
+msgid "Exception"
+msgstr "Exception"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_event__his_exception_due
+msgid "Exception Due"
+msgstr "Exception attendue le"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_res_config_settings__his_hr_training_exception_hours
+msgid "Exception approval (hours)"
+msgstr "Approbation d'une exception (heures)"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "Exception to approve: %s"
+msgstr "Exception à approuver : %s"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/his_hr_training_plan.py:0
+msgid "Explain why the plan is refused."
+msgstr "Expliquez pourquoi le plan est refusé."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "Explain why the session is refused."
+msgstr "Expliquez pourquoi la session est refusée."
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_document__file
+msgid "File"
+msgstr "Fichier"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_document__file_name
+msgid "File Name"
+msgstr "Nom du fichier"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_res_config_settings__his_hr_training_order_hours
+msgid "Finance issues the order (hours)"
+msgstr "La Finance émet la commande (heures)"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_development_action__origin__followup
+msgid "Follow-up"
+msgstr "Suivi"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__message_follower_ids
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__message_follower_ids
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__message_follower_ids
+msgid "Followers"
+msgstr "Abonnés"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__message_partner_ids
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__message_partner_ids
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "Abonnés (Partenaires)"
+
+#. module: his_hr_training
+#: model:ir.model.fields,help:his_hr_training.field_his_hr_development_action__activity_type_icon
+#: model:ir.model.fields,help:his_hr_training.field_his_hr_training_need__activity_type_icon
+#: model:ir.model.fields,help:his_hr_training.field_his_hr_training_plan__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr "Icône Font Awesome, par ex. fa-tasks"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_need__source__hr
+msgid "HR"
+msgstr "RH"
+
+#. module: his_hr_training
+#: model:ir.actions.server,name:his_hr_training.ir_cron_training_ir_actions_server
+msgid ""
+"HR Files: training deadlines (plan, sessions, invitations, evaluations, "
+"reports)"
+msgstr "Dossiers RH : échéances de la formation (plan, sessions, invitations, évaluations, rapports)"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__event_event__his_provider_kind__htc
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_plan_line__provider_kind__htc
+#: model:ir.model.fields.selection,name:his_hr_training.selection__res_partner__his_training_provider__htc
+msgid "HTC (internal)"
+msgstr "HTC (interne)"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__has_message
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__has_message
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__has_message
+msgid "Has Message"
+msgstr "A un message"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__headcount
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan_line__headcount
+msgid "Headcount"
+msgstr "Effectif"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_need__priority__high
+msgid "High"
+msgstr "Haute"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_registration__his_ack_reminded
+msgid "His Ack Reminded"
+msgstr "Relance de l'invitation envoyée"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_registration__his_confirm_escalated
+msgid "His Confirm Escalated"
+msgstr "Retard de confirmation signalé"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_registration__his_confirm_reminded
+msgid "His Confirm Reminded"
+msgstr "Relance de confirmation envoyée"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_event__his_evaluations_sent
+msgid "His Evaluations Sent"
+msgstr "Évaluations envoyées"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_event__his_exception_escalated
+msgid "His Exception Escalated"
+msgstr "Exception escaladée"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_event__his_exception_reasons
+msgid "His Exception Reasons"
+msgstr "Motifs d'exception"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_event__his_exception_reminded
+msgid "His Exception Reminded"
+msgstr "Exception relancée"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_event__his_is_training
+msgid "His Is Training"
+msgstr "Est une formation"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_event__his_j1_sent
+msgid "His J1 Sent"
+msgstr "Rappel de la veille envoyé"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_event__his_missing_documents
+msgid "His Missing Documents"
+msgstr "Pièces manquantes"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_event__his_order_escalated
+msgid "His Order Escalated"
+msgstr "Commande en retard signalée"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_event__his_order_reminded
+msgid "His Order Reminded"
+msgstr "Commande relancée"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_event__his_refusal_reason
+msgid "His Refusal Reason"
+msgstr "Motif du refus"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_res_config_settings__his_hr_training_evaluation_days
+msgid "Hot evaluation sent (days after)"
+msgstr "Évaluation à chaud envoyée (jours après)"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "How was %s? Two minutes of your time help us improve."
+msgstr "Comment s'est passée la formation %s ? Deux minutes de votre temps nous aident à progresser."
+
+#. module: his_hr_training
+#: model:survey.question,title:his_hr_training.survey_training_evaluation_q_usefulness
+msgid "I will use what I learned in my job."
+msgstr "J'utiliserai ce que j'ai appris dans mon travail."
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_calendar_attendee__id
+#: model:ir.model.fields,field_description:his_hr_training.field_event_event__id
+#: model:ir.model.fields,field_description:his_hr_training.field_event_registration__id
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__id
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_job_request__id
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_document__id
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__id
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_order__id
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__id
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan_line__id
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_reason__id
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_replace__id
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_room__id
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_theme__id
+#: model:ir.model.fields,field_description:his_hr_training.field_his_supplier_document__id
+#: model:ir.model.fields,field_description:his_hr_training.field_hr_resume_line__id
+#: model:ir.model.fields,field_description:his_hr_training.field_purchase_order__id
+#: model:ir.model.fields,field_description:his_hr_training.field_res_config_settings__id
+#: model:ir.model.fields,field_description:his_hr_training.field_res_partner__id
+#: model:ir.model.fields,field_description:his_hr_training.field_survey_survey__id
+msgid "ID"
+msgstr "ID"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__activity_exception_icon
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__activity_exception_icon
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__activity_exception_icon
+msgid "Icon"
+msgstr "Icône"
+
+#. module: his_hr_training
+#: model:ir.model.fields,help:his_hr_training.field_his_hr_development_action__activity_exception_icon
+#: model:ir.model.fields,help:his_hr_training.field_his_hr_training_need__activity_exception_icon
+#: model:ir.model.fields,help:his_hr_training.field_his_hr_training_plan__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr "Icône pour indiquer une activité d'exception."
+
+#. module: his_hr_training
+#: model:ir.model.fields,help:his_hr_training.field_his_hr_development_action__message_needaction
+#: model:ir.model.fields,help:his_hr_training.field_his_hr_training_need__message_needaction
+#: model:ir.model.fields,help:his_hr_training.field_his_hr_training_plan__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "Si coché, de nouveaux messages demandent votre attention."
+
+#. module: his_hr_training
+#: model:ir.model.fields,help:his_hr_training.field_his_hr_development_action__message_has_error
+#: model:ir.model.fields,help:his_hr_training.field_his_hr_development_action__message_has_sms_error
+#: model:ir.model.fields,help:his_hr_training.field_his_hr_training_need__message_has_error
+#: model:ir.model.fields,help:his_hr_training.field_his_hr_training_need__message_has_sms_error
+#: model:ir.model.fields,help:his_hr_training.field_his_hr_training_plan__message_has_error
+#: model:ir.model.fields,help:his_hr_training.field_his_hr_training_plan__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "Si coché, certains messages ont une erreur d'envoi."
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__event_event__his_provider_kind__inhouse
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_plan_line__provider_kind__inhouse
+msgid "In-house (no cost)"
+msgstr "Interne (sans coût)"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_registration__his_ack
+msgid "Invitation"
+msgstr "Invitation"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_res_config_settings__his_hr_training_ack_hours
+msgid "Invitation reminder after (hours)"
+msgstr "Relance de l'invitation après (heures)"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_event__his_invited_on
+msgid "Invited On"
+msgstr "Invité le"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__message_is_follower
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__message_is_follower
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__message_is_follower
+msgid "Is Follower"
+msgstr "Est un abonné"
+
+#. module: his_hr_training
+#: model:ir.model,name:his_hr_training.model_his_hr_job_request
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__job_request_id
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_need__source__job_request
+msgid "Job Request"
+msgstr "Demande de poste"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__kind
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_document__kind
+msgid "Kind"
+msgstr "Type"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__last_review_on
+msgid "Last Review On"
+msgstr "Dernière revue le"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__write_uid
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_document__write_uid
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__write_uid
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_order__write_uid
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__write_uid
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan_line__write_uid
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_reason__write_uid
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_replace__write_uid
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_room__write_uid
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_theme__write_uid
+msgid "Last Updated by"
+msgstr "Dernière mise à jour par"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__write_date
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_document__write_date
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__write_date
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_order__write_date
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__write_date
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan_line__write_date
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_reason__write_date
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_replace__write_date
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_room__write_date
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_theme__write_date
+msgid "Last Updated on"
+msgstr "Dernière mise à jour le"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__line_ids
+msgid "Lines"
+msgstr "Lignes"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_need__source__manager
+msgid "Manager"
+msgstr "Responsable"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_registration__his_confirm_state
+msgid "Manager Confirmation"
+msgstr "Confirmation du responsable"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_res_config_settings__his_hr_training_confirm_hours
+msgid "Managers confirm participants (hours)"
+msgstr "Les responsables confirment les participants (heures)"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_development_action__origin__manual
+msgid "Manual"
+msgstr "Manuelle"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training
+msgid "Mark Done"
+msgstr "Marquer terminée"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_development_action__kind__mentoring
+msgid "Mentoring"
+msgstr "Mentorat"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__message_has_error
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__message_has_error
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__message_has_error
+msgid "Message Delivery error"
+msgstr "Erreur d'envoi du message"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__message_ids
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__message_ids
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__message_ids
+msgid "Messages"
+msgstr "Messages"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_reason__method
+msgid "Method"
+msgstr "Méthode"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_development_action__kind__mobility
+msgid "Mobility"
+msgstr "Mobilité"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_development_action__origin__mobility
+msgid "Mobility Refusal"
+msgstr "Refus de mobilité"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__my_activity_date_deadline
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__my_activity_date_deadline
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr "Échéance de mon activité"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__name
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan_line__name
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_room__name
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_theme__name
+msgid "Name"
+msgstr "Nom"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan_line__need_ids
+#: model:ir.ui.menu,name:his_hr_training.menu_his_training_need
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_plan_line_view_form
+msgid "Needs"
+msgstr "Besoins"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__activity_calendar_event_id
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__activity_calendar_event_id
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__activity_calendar_event_id
+msgid "Next Activity Calendar Event"
+msgstr "Événement agenda de la prochaine activité"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__activity_date_deadline
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__activity_date_deadline
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr "Échéance de la prochaine activité"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__activity_summary
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__activity_summary
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__activity_summary
+msgid "Next Activity Summary"
+msgstr "Résumé de la prochaine activité"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__activity_type_id
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__activity_type_id
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__activity_type_id
+msgid "Next Activity Type"
+msgstr "Type de la prochaine activité"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__event_registration__his_ack__needsaction
+msgid "No Answer"
+msgstr "Pas de réponse"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_registration__his_no_certificate
+msgid "No Certificate"
+msgstr "Sans attestation"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_registration__his_no_show
+msgid "No-show"
+msgstr "Absent"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_need__priority__normal
+msgid "Normal"
+msgstr "Normale"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__note
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_order__note
+msgid "Note"
+msgstr "Note"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__message_needaction_counter
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__message_needaction_counter
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__message_needaction_counter
+msgid "Number of Actions"
+msgstr "Nombre d'actions"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__message_has_error_counter
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__message_has_error_counter
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__message_has_error_counter
+msgid "Number of errors"
+msgstr "Nombre d'erreurs"
+
+#. module: his_hr_training
+#: model:ir.model.fields,help:his_hr_training.field_his_hr_development_action__message_needaction_counter
+#: model:ir.model.fields,help:his_hr_training.field_his_hr_training_need__message_needaction_counter
+#: model:ir.model.fields,help:his_hr_training.field_his_hr_training_plan__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "Nombre de messages demandant une action"
+
+#. module: his_hr_training
+#: model:ir.model.fields,help:his_hr_training.field_his_hr_development_action__message_has_error_counter
+#: model:ir.model.fields,help:his_hr_training.field_his_hr_training_need__message_has_error_counter
+#: model:ir.model.fields,help:his_hr_training.field_his_hr_training_plan__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "Nombre de messages avec une erreur d'envoi"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/his_hr_training_need.py:0
+msgid "Only HR Training refreshes skill gaps."
+msgstr "Seule la formation RH actualise les écarts de compétences."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "Only HR Training runs training sessions."
+msgstr "Seule la formation RH conduit les sessions de formation."
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_order__criterion__only_supplier
+msgid "Only supplier or technical exclusivity"
+msgstr "Fournisseur unique ou exclusivité technique"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid ""
+"Only the HR Manager and the Executive Director approve a training exception."
+msgstr "Seuls la Responsable RH et le Directeur exécutif approuvent une exception de formation."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/his_hr_training_plan.py:0
+msgid ""
+"Only the HR Manager and the Executive Director approve the training plan."
+msgstr "Seuls la Responsable RH et le Directeur exécutif approuvent le plan de formation."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid ""
+"Only the HR Manager and the Executive Director refuse a training exception."
+msgstr "Seuls la Responsable RH et le Directeur exécutif refusent une exception de formation."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/his_hr_training_plan.py:0
+msgid ""
+"Only the HR Manager and the Executive Director refuse the training plan."
+msgstr "Seuls la Responsable RH et le Directeur exécutif refusent le plan de formation."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/his_hr_training_need.py:0
+msgid "Only the employee's manager or HR Training validates a proposed need."
+msgstr "Seul le responsable du salarié ou la formation RH valide un besoin proposé."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_registration.py:0
+msgid "Only the participant's manager or HR Training answers for %s."
+msgstr "Seul le responsable du participant ou la formation RH répond pour %s."
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_development_action__state__open
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_need__state__open
+msgid "Open"
+msgstr "Ouverte"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_event__his_order_due
+msgid "Order Due"
+msgstr "Commande attendue le"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__origin
+msgid "Origin"
+msgstr "Origine"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_development_action__kind__other
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_document__kind__other
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_order__criterion__other
+msgid "Other"
+msgstr "Autre"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan_line__outside_plan
+msgid "Outside Plan"
+msgstr "Hors plan"
+
+#. module: his_hr_training
+#: model:survey.question,title:his_hr_training.survey_training_evaluation_q_overall
+msgid "Overall, I am satisfied with this training."
+msgstr "Dans l'ensemble, je suis satisfait(e) de cette formation."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/his_hr_training_plan.py:0
+msgid "Overdue: the training plan %s awaits approval"
+msgstr "En retard : le plan de formation %s attend son approbation"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "Overdue: training exception for %s"
+msgstr "En retard : exception de formation pour %s"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__owner_id
+msgid "Owner"
+msgstr "Responsable"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.report_training_attendance_document
+msgid "Participant"
+msgstr "Participant"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training
+msgid "Participants"
+msgstr "Participants"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "Participants still unconfirmed for %(session)s: %(names)s"
+msgstr "Participants encore non confirmés pour %(session)s : %(names)s"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan_line__plan_id
+msgid "Plan"
+msgstr "Plan"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_event__his_plan_line_id
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__plan_line_id
+msgid "Plan Line"
+msgstr "Ligne du plan"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_need__state__planned
+msgid "Planned"
+msgstr "Planifié"
+
+#. module: his_hr_training
+#: model:ir.ui.menu,name:his_hr_training.menu_his_training_plan
+msgid "Plans"
+msgstr "Plans"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "Please accept the invitation to %s: it confirms you received it."
+msgstr "Merci d'accepter l'invitation à %s : cela confirme que vous l'avez reçue."
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__priority
+msgid "Priority"
+msgstr "Priorité"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__priority_rank
+msgid "Priority Rank"
+msgstr "Rang de priorité"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_order__criterion__availability
+msgid "Product or service availability"
+msgstr "Disponibilité du produit ou du service"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_document__kind__proforma
+msgid "Proforma"
+msgstr "Proforma"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_need__state__proposed
+msgid "Proposed"
+msgstr "Proposé"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_event__his_provider_id
+msgid "Provider"
+msgstr "Prestataire"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_event__his_provider_kind
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan_line__provider_kind
+msgid "Provider Kind"
+msgstr "Type de prestataire"
+
+#. module: his_hr_training
+#: model:ir.ui.menu,name:his_hr_training.menu_his_training_provider
+msgid "Providers"
+msgstr "Prestataires"
+
+#. module: his_hr_training
+#: model:ir.model,name:his_hr_training.model_purchase_order
+#: model:ir.model.fields,field_description:his_hr_training.field_event_event__his_order_id
+msgid "Purchase Order"
+msgstr "Bon de commande"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_plan_line__quarter__1
+msgid "Q1"
+msgstr "T1"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_plan_line__quarter__2
+msgid "Q2"
+msgstr "T2"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_plan_line__quarter__3
+msgid "Q3"
+msgstr "T3"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_plan_line__quarter__4
+msgid "Q4"
+msgstr "T4"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_order__criterion__quality
+msgid "Quality and technical compliance"
+msgstr "Qualité et conformité technique"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan_line__quarter
+msgid "Quarter"
+msgstr "Trimestre"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_development_action__origin__quarterly
+msgid "Quarterly Plan"
+msgstr "Plan trimestriel"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__event_event__his_training_state__ready
+msgid "Ready"
+msgstr "Prête"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_reason__reason
+msgid "Reason"
+msgstr "Motif"
+
+#. module: his_hr_training
+#: model:ir.actions.server,name:his_hr_training.action_his_hr_skill_gaps
+msgid "Refresh Skill Gaps"
+msgstr "Actualiser les écarts de compétences"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__refusal_reason
+msgid "Refusal Reason"
+msgstr "Motif du refus"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_plan_view_form
+msgid "Refuse"
+msgstr "Refuser"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/his_hr_training_plan.py:0
+msgid "Refuse the Plan"
+msgstr "Refuser le plan"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "Refuse the Session"
+msgstr "Refuser la session"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__event_event__his_training_state__refused
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_plan__state__refused
+msgid "Refused"
+msgstr "Refusé"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_replace__registration_id
+msgid "Registration"
+msgstr "Inscription"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__remaining
+msgid "Remaining"
+msgstr "Restant"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__reminded
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__reminded
+msgid "Reminded"
+msgstr "Relancé"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "Reminder: %(session)s starts tomorrow at %(room)s."
+msgstr "Rappel : %(session)s commence demain, salle %(room)s."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "Reminder: approve the training exception: %s"
+msgstr "Rappel : approuvez l'exception de formation : %s"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/his_hr_training_plan.py:0
+msgid "Reminder: approve the training plan %s"
+msgstr "Rappel : approuvez le plan de formation %s"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "Reminder: confirm or replace your team's participants: %s"
+msgstr "Rappel : confirmez ou remplacez les participants de votre équipe : %s"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_registration_view_form_his_team
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_registration_view_list_his_team
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_replace_view_form
+msgid "Replace"
+msgstr "Remplacer"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_registration.py:0
+msgid "Replace %s with someone of your own team."
+msgstr "Remplacez %s par quelqu'un de votre équipe."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_registration.py:0
+msgid "Replace Participant"
+msgstr "Remplacer le participant"
+
+#. module: his_hr_training
+#: model:ir.model,name:his_hr_training.model_his_hr_training_replace
+msgid "Replace Training Participant"
+msgstr "Remplacer un participant à une formation"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_registration.py:0
+msgid "Replaced by %(employee)s (%(user)s)."
+msgstr "Remplacé(e) par %(employee)s (%(user)s)."
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_replace__employee_id
+msgid "Replacement"
+msgstr "Remplaçant"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training
+msgid "Request Missing Documents"
+msgstr "Demander les pièces manquantes"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training
+msgid "Request Purchase Order"
+msgstr "Demander un bon de commande"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__requested_by_id
+msgid "Requested By"
+msgstr "Demandé par"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_reason__res_id
+msgid "Res"
+msgstr "Enregistrement"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_reason__res_model
+msgid "Res Model"
+msgstr "Modèle"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.report_training_evaluation_document
+msgid "Response rate"
+msgstr "Taux de réponse"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__activity_user_id
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__activity_user_id
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__activity_user_id
+msgid "Responsible User"
+msgstr "Utilisateur responsable"
+
+#. module: his_hr_training
+#: model:ir.model,name:his_hr_training.model_hr_resume_line
+msgid "Resume line of an employee"
+msgstr "Ligne de CV d'un salarié"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_development_action__origin__retention
+msgid "Retention Interview"
+msgstr "Entretien de rétention"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/his_hr_training_plan.py:0
+msgid "Review the training plan %s for the quarter"
+msgstr "Revoir le plan de formation %s pour le trimestre"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "Review the training report: %s"
+msgstr "Relire le rapport de formation : %s"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_event__his_room_id
+msgid "Room"
+msgstr "Salle"
+
+#. module: his_hr_training
+#: model:ir.actions.act_window,name:his_hr_training.action_his_room_calendar
+#: model:ir.ui.menu,name:his_hr_training.menu_his_room_calendar
+msgid "Room Calendar"
+msgstr "Calendrier des salles"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "Room too small"
+msgstr "Salle trop petite"
+
+#. module: his_hr_training
+#: model:ir.ui.menu,name:his_hr_training.menu_his_training_room
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_calendar_his_room
+msgid "Rooms"
+msgstr "Salles"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__message_has_sms_error
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__message_has_sms_error
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "Erreur d'envoi SMS"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_order_view_form
+msgid "Send to Finance"
+msgstr "Envoyer à la Finance"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "Session refused: %s"
+msgstr "Session refusée : %s"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan_line__session_ids
+#: model:ir.ui.menu,name:his_hr_training.menu_his_training_session
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_plan_line_view_form
+msgid "Sessions"
+msgstr "Sessions"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/his_hr_training_plan.py:0
+msgid "Set the yearly training budget before submitting the plan."
+msgstr "Fixez le budget annuel de formation avant de soumettre le plan."
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.report_training_attendance_document
+msgid "Signature"
+msgstr "Signature"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_room__site
+msgid "Site"
+msgstr "Site"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__skill_id
+msgid "Skill"
+msgstr "Compétence"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_need__source__skill_gap
+msgid "Skill Gap"
+msgstr "Écart de compétence"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/his_hr_training_need.py:0
+msgid "Skill gap: %s"
+msgstr "Écart de compétence : %s"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_theme__skill_ids
+msgid "Skills"
+msgstr "Compétences"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__source
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_need_view_search
+msgid "Source"
+msgstr "Source"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__state
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__state
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__state
+msgid "State"
+msgstr "État"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_document__kind__approval
+msgid "State Approval"
+msgstr "Agrément de l'État"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_supplier_document__doc_type__training_approval
+msgid "State Training Approval"
+msgstr "Agrément de formation de l'État"
+
+#. module: his_hr_training
+#: model:ir.model.fields,help:his_hr_training.field_his_hr_development_action__activity_state
+#: model:ir.model.fields,help:his_hr_training.field_his_hr_training_need__activity_state
+#: model:ir.model.fields,help:his_hr_training.field_his_hr_training_plan__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr "Statut basé sur les activités\nEn retard : la date d'échéance est déjà dépassée\nAujourd'hui : la date de l'activité est aujourd'hui\nPlanifié : activités futures."
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_plan_view_form
+msgid "Submit"
+msgstr "Soumettre"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_plan__state__submitted
+msgid "Submitted"
+msgstr "Soumis"
+
+#. module: his_hr_training
+#: model:ir.model,name:his_hr_training.model_his_supplier_document
+msgid "Supplier Document"
+msgstr "Pièce fournisseur"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_order__criterion__reliability
+msgid "Supplier reliability and experience"
+msgstr "Fiabilité et expérience du fournisseur"
+
+#. module: his_hr_training
+#: model:ir.model,name:his_hr_training.model_survey_survey
+msgid "Survey"
+msgstr "Questionnaire"
+
+#. module: his_hr_training
+#: model:ir.actions.act_window,name:his_hr_training.action_his_team_training
+#: model:ir.ui.menu,name:his_hr_training.menu_his_team_training
+msgid "Team Training"
+msgstr "Formation de l'équipe"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_document__kind__technical_sheet
+msgid "Technical Sheet"
+msgstr "Fiche technique"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__event_registration__his_ack__tentative
+msgid "Tentative"
+msgstr "Provisoire"
+
+#. module: his_hr_training
+#: model:survey.question,title:his_hr_training.survey_training_evaluation_q_content
+msgid "The content matched what I needed."
+msgstr "Le contenu correspondait à mes besoins."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "The cost %(cost)s exceeds the remaining yearly budget %(remaining)s."
+msgstr "Le coût %(cost)s dépasse le budget annuel restant %(remaining)s."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "The cost %(cost)s is above the plan line estimate %(estimate)s."
+msgstr "Le coût %(cost)s dépasse l'estimation de la ligne du plan %(estimate)s."
+
+#. module: his_hr_training
+#: model:survey.question,title:his_hr_training.survey_training_evaluation_q_organisation
+msgid "The organisation (room, timing, materials) was good."
+msgstr "L'organisation (salle, horaires, supports) était bonne."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/his_hr_training_plan.py:0
+msgid "The plan costs %(total)s, above the budget of %(budget)s."
+msgstr "Le plan coûte %(total)s, au-dessus du budget de %(budget)s."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "The plan line was added after the plan was approved."
+msgstr "La ligne du plan a été ajoutée après l'approbation du plan."
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_order_view_form
+msgid ""
+"The request for quotation goes to Finance with the proforma as the "
+"supplier's quote."
+msgstr "La demande de prix part à la Finance avec le proforma comme devis du fournisseur."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "The session is not in the training plan."
+msgstr "La session n'est pas dans le plan de formation."
+
+#. module: his_hr_training
+#: model:survey.question,title:his_hr_training.survey_training_evaluation_q_trainer
+msgid "The trainer explained clearly."
+msgstr "Le formateur expliquait clairement."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "The training plan is not approved."
+msgstr "Le plan de formation n'est pas approuvé."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "The training report of %s is available."
+msgstr "Le rapport de formation de %s est disponible."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "The training report of %s is not generated yet."
+msgstr "Le rapport de formation de %s n'est pas encore généré."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "The training session %(session)s needed this order by %(due)s."
+msgstr "La session de formation %(session)s avait besoin de cette commande pour le %(due)s."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "The training session %s was cancelled."
+msgstr "La session de formation %s a été annulée."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "The training status changes through its buttons only."
+msgstr "Le statut de la formation ne change que par ses boutons."
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_event__his_theme_id
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__theme_id
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__theme_id
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan_line__theme_id
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_need_view_search
+msgid "Theme"
+msgstr "Thème"
+
+#. module: his_hr_training
+#: model:ir.ui.menu,name:his_hr_training.menu_his_training_theme
+msgid "Themes"
+msgstr "Thèmes"
+
+#. module: his_hr_training
+#: model:ir.model.constraint,message:his_hr_training.constraint_his_hr_training_plan_plan_uniq
+msgid "There is already a training plan for this year."
+msgstr "Il existe déjà un plan de formation pour cette année."
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__event_registration__his_confirm_state__pending
+msgid "To Confirm"
+msgstr "À confirmer"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_need_view_search
+msgid "To Plan"
+msgstr "À planifier"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "To prepare the training session %s, please send us:"
+msgstr "Pour préparer la session de formation %s, merci de nous envoyer :"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_event__his_trainer_id
+#: model:ir.model.fields,field_description:his_hr_training.field_his_person__his_is_trainer
+#: model:ir.model.fields,field_description:his_hr_training.field_res_partner__his_is_trainer
+#: model:ir.model.fields,field_description:his_hr_training.field_res_users__his_is_trainer
+msgid "Trainer"
+msgstr "Formateur"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_person__his_trainer_cv
+#: model:ir.model.fields,field_description:his_hr_training.field_res_partner__his_trainer_cv
+#: model:ir.model.fields,field_description:his_hr_training.field_res_users__his_trainer_cv
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_document__kind__trainer_cv
+msgid "Trainer CV"
+msgstr "CV du formateur"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_person__his_trainer_cv_name
+#: model:ir.model.fields,field_description:his_hr_training.field_res_partner__his_trainer_cv_name
+#: model:ir.model.fields,field_description:his_hr_training.field_res_users__his_trainer_cv_name
+msgid "Trainer CV File Name"
+msgstr "Nom du fichier du CV"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.res_partner_view_search_his_trainer
+msgid "Trainer Theme"
+msgstr "Thème du formateur"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_person__his_trainer_theme_ids
+#: model:ir.model.fields,field_description:his_hr_training.field_res_partner__his_trainer_theme_ids
+#: model:ir.model.fields,field_description:his_hr_training.field_res_users__his_trainer_theme_ids
+msgid "Trainer Themes"
+msgstr "Thèmes du formateur"
+
+#. module: his_hr_training
+#: model:ir.actions.act_window,name:his_hr_training.action_his_hr_trainer
+#: model:ir.ui.menu,name:his_hr_training.menu_his_trainer
+msgid "Trainers"
+msgstr "Formateurs"
+
+#. module: his_hr_training
+#: model:event.type,name:his_hr_training.event_type_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_development_action__kind__training
+#: model:ir.ui.menu,name:his_hr_training.menu_his_training_config
+#: model:ir.ui.menu,name:his_hr_training.menu_his_training_root
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.res_partner_view_form_his_training
+msgid "Training"
+msgstr "Formation"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.res_config_settings_view_form_his_hr_training
+msgid "Training (to validate)"
+msgstr "Formation (à valider)"
+
+#. module: his_hr_training
+#: model:his.hr.document.type,name:his_hr_training.doc_type_training_certificate
+#: model:ir.model.fields,field_description:his_hr_training.field_hr_resume_line__his_certificate_doc_id
+msgid "Training Certificate"
+msgstr "Attestation de formation"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_registration__his_cost_share
+msgid "Training Cost Share"
+msgstr "Part du coût de formation"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_event__his_currency_id
+#: model:ir.model.fields,field_description:his_hr_training.field_event_registration__his_currency_id
+msgid "Training Currency"
+msgstr "Devise de la formation"
+
+#. module: his_hr_training
+#: model:ir.model,name:his_hr_training.model_his_hr_training_document
+msgid "Training Document"
+msgstr "Pièce de formation"
+
+#. module: his_hr_training
+#: model:survey.survey,title:his_hr_training.survey_training_evaluation
+msgid "Training Evaluation"
+msgstr "Évaluation de la formation"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training
+msgid "Training File"
+msgstr "Dossier de formation"
+
+#. module: his_hr_training
+#: model:ir.model,name:his_hr_training.model_his_hr_training_need
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__need_id
+msgid "Training Need"
+msgstr "Besoin de formation"
+
+#. module: his_hr_training
+#: model:ir.actions.act_window,name:his_hr_training.action_his_hr_training_need
+#: model:ir.model.fields,field_description:his_hr_training.field_event_registration__his_need_ids
+#: model:ir.ui.menu,name:his_hr_training.menu_his_training_my_needs
+msgid "Training Needs"
+msgstr "Besoins de formation"
+
+#. module: his_hr_training
+#: model:ir.model,name:his_hr_training.model_his_hr_training_plan
+msgid "Training Plan"
+msgstr "Plan de formation"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/his_hr_training_plan.py:0
+msgid "Training Plan %s"
+msgstr "Plan de formation %s"
+
+#. module: his_hr_training
+#: model:ir.model,name:his_hr_training.model_his_hr_training_plan_line
+msgid "Training Plan Line"
+msgstr "Ligne du plan de formation"
+
+#. module: his_hr_training
+#: model:ir.actions.act_window,name:his_hr_training.action_his_hr_training_plan
+msgid "Training Plans"
+msgstr "Plans de formation"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_person__his_training_provider
+#: model:ir.model.fields,field_description:his_hr_training.field_res_partner__his_training_provider
+#: model:ir.model.fields,field_description:his_hr_training.field_res_users__his_training_provider
+msgid "Training Provider"
+msgstr "Prestataire de formation"
+
+#. module: his_hr_training
+#: model:ir.actions.act_window,name:his_hr_training.action_his_hr_training_provider
+msgid "Training Providers"
+msgstr "Prestataires de formation"
+
+#. module: his_hr_training
+#: model:ir.model,name:his_hr_training.model_his_hr_training_order
+msgid "Training Purchase Order Request"
+msgstr "Demande de bon de commande de formation"
+
+#. module: his_hr_training
+#: model:ir.model,name:his_hr_training.model_his_hr_training_reason
+msgid "Training Reason"
+msgstr "Motif (formation)"
+
+#. module: his_hr_training
+#: model:ir.actions.report,name:his_hr_training.report_training_evaluation
+#: model:ir.model.fields,field_description:his_hr_training.field_event_event__his_report_attachment_id
+msgid "Training Report"
+msgstr "Rapport de formation"
+
+#. module: his_hr_training
+#: model:ir.model,name:his_hr_training.model_his_hr_training_room
+msgid "Training Room"
+msgstr "Salle de formation"
+
+#. module: his_hr_training
+#: model:ir.actions.act_window,name:his_hr_training.action_his_hr_training_room
+msgid "Training Rooms"
+msgstr "Salles de formation"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_purchase_order__his_training_event_id
+msgid "Training Session"
+msgstr "Session de formation"
+
+#. module: his_hr_training
+#: model:ir.actions.act_window,name:his_hr_training.action_his_training_session
+#: model:ir.model.fields,field_description:his_hr_training.field_survey_survey__his_training_event_ids
+msgid "Training Sessions"
+msgstr "Sessions de formation"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_event__his_training_state
+msgid "Training Status"
+msgstr "Statut de la formation"
+
+#. module: his_hr_training
+#: model:ir.model,name:his_hr_training.model_his_hr_training_theme
+msgid "Training Theme"
+msgstr "Thème de formation"
+
+#. module: his_hr_training
+#: model:ir.actions.act_window,name:his_hr_training.action_his_hr_training_theme
+msgid "Training Themes"
+msgstr "Thèmes de formation"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "Training order late at Finance: %s"
+msgstr "Commande de formation en retard à la Finance : %s"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/his_hr_training_plan.py:0
+msgid "Training plan approved: its sessions are pre-authorised."
+msgstr "Plan de formation approuvé : ses sessions sont pré-autorisées."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/his_hr_training_plan.py:0
+msgid "Training plan refused: %s"
+msgstr "Plan de formation refusé : %s"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "Training report - %s.pdf"
+msgstr "Rapport de formation - %s.pdf"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_res_config_settings__his_hr_training_report_days
+msgid "Training report due (days after)"
+msgstr "Rapport de formation attendu (jours après)"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.report_training_evaluation_document
+msgid "Training report:"
+msgstr "Rapport de formation :"
+
+#. module: his_hr_training
+#: model:product.template,name:his_hr_training.product_training_service_product_template
+msgid "Training services"
+msgstr "Prestations de formation"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "Training session %s closed."
+msgstr "Session de formation %s clôturée."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "Training session. Accepting this invitation confirms you received it."
+msgstr "Session de formation. Accepter cette invitation confirme que vous l'avez reçue."
+
+#. module: his_hr_training
+#: model:ir.model.fields,help:his_hr_training.field_his_hr_development_action__activity_exception_decoration
+#: model:ir.model.fields,help:his_hr_training.field_his_hr_training_need__activity_exception_decoration
+#: model:ir.model.fields,help:his_hr_training.field_his_hr_training_plan__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr "Type de l'activité d'exception sur l'enregistrement."
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_need__priority__urgent
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_need_view_search
+msgid "Urgent"
+msgstr "Urgent"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_order__criterion__usual_supplier
+msgid "Usual supplier"
+msgstr "Fournisseur habituel"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_need_view_form
+msgid "Validate"
+msgstr "Valider"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/his_hr_training_need.py:0
+msgid "Validate the training need of %(employee)s: %(need)s"
+msgstr "Valider le besoin de formation de %(employee)s : %(need)s"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_order__criterion__warranty
+msgid "Warranty and after-sales service"
+msgstr "Garantie et service après-vente"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__website_message_ids
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__website_message_ids
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__website_message_ids
+msgid "Website Messages"
+msgstr "Messages du site web"
+
+#. module: his_hr_training
+#: model:ir.model.fields,help:his_hr_training.field_his_hr_development_action__website_message_ids
+#: model:ir.model.fields,help:his_hr_training.field_his_hr_training_need__website_message_ids
+#: model:ir.model.fields,help:his_hr_training.field_his_hr_training_plan__website_message_ids
+msgid "Website communication history"
+msgstr "Historique des communications du site web"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_order_view_form
+msgid "Why this provider? Required for an exception to the 3-quote rule."
+msgstr "Pourquoi ce prestataire ? Obligatoire pour une exception à la règle des 3 devis."
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_reason_view_form
+msgid "Why?"
+msgstr "Pourquoi ?"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__year
+msgid "Year"
+msgstr "Année"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/his_hr_training_need.py:0
+msgid "You can only raise training needs for yourself or your team."
+msgstr "Vous ne pouvez saisir des besoins de formation que pour vous-même ou votre équipe."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/his_hr_training_need.py:0
+msgid "You cannot cancel this training need."
+msgstr "Vous ne pouvez pas annuler ce besoin de formation."
+
+#. module: his_hr_training
+#: model_terms:survey.survey,description:his_hr_training.survey_training_evaluation
+msgid ""
+"Your opinion on the training you attended. The trainer and your manager do "
+"not see individual answers."
+msgstr "Votre avis sur la formation suivie. Le formateur et votre responsable ne voient pas les réponses individuelles."
