@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="his_hr_qvp_campaign_view_list" model="ir.ui.view">
+        <field name="name">his.hr.qvp.campaign.list</field>
+        <field name="model">his.hr.qvp.campaign</field>
+        <field name="arch" type="xml">
+            <list create="0">
+                <field name="month"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="invited_count"/>
+                <field name="answered_count"/>
+                <field name="close_date"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="his_hr_qvp_campaign_view_form" model="ir.ui.view">
+        <field name="name">his.hr.qvp.campaign.form</field>
+        <field name="model">his.hr.qvp.campaign</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0">
+                <header>
+                    <button name="action_his_rate_team" type="object" string="Rate My Team" class="btn-primary"
+                            invisible="state != 'open'" groups="his_hr_dossier.group_hr_team_manager"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="display_name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="month"/>
+                            <field name="opened_on"/>
+                            <field name="close_date"/>
+                        </group>
+                        <group>
+                            <field name="invited_count"/>
+                            <field name="answered_count"/>
+                        </group>
+                    </group>
+                    <notebook groups="his_hr_dossier.group_hr_talent">
+                        <page string="Answers" name="answers">
+                            <field name="answer_ids">
+                                <list>
+                                    <field name="employee_id"/>
+                                    <field name="department_id"/>
+                                    <field name="state"/>
+                                    <field name="score"/>
+                                    <field name="colour" widget="badge" decoration-success="colour == 'green'" decoration-warning="colour == 'yellow'" decoration-danger="colour == 'red'"/>
+                                    <field name="intention"/>
+                                    <field name="comment"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter groups="his_hr_dossier.group_hr_talent"/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_his_qvp_campaign" model="ir.actions.act_window">
+        <field name="name">QVP Campaigns</field>
+        <field name="res_model">his.hr.qvp.campaign</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

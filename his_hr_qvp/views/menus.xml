@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_his_qvp_root" name="Quality of Work Life" parent="his_hr_dossier.menu_hr_files_root" sequence="50"
+              groups="his_hr_dossier.group_hr_talent,his_hr_dossier.group_hr_director"/>
+    <menuitem id="menu_his_qvp_campaign" name="QVP Campaigns" parent="menu_his_qvp_root" sequence="10"
+              action="action_his_qvp_campaign" groups="his_hr_dossier.group_hr_talent"/>
+    <menuitem id="menu_his_qvp_team_result" name="Team Traffic Light" parent="menu_his_qvp_root" sequence="20"
+              action="action_his_qvp_team_result"/>
+    <menuitem id="menu_his_qvp_rating_all" name="Manager Ratings" parent="menu_his_qvp_root" sequence="25"
+              action="action_his_qvp_rating" groups="his_hr_dossier.group_hr_talent"/>
+    <menuitem id="menu_his_talent_view" name="Talent View" parent="menu_his_qvp_root" sequence="30"
+              action="action_his_talent_view" groups="his_hr_dossier.group_hr_talent"/>
+    <menuitem id="menu_his_retention_case" name="Retention Cases" parent="menu_his_qvp_root" sequence="40"
+              action="action_his_retention_case" groups="his_hr_dossier.group_hr_talent"/>
+    <menuitem id="menu_his_turnover_report" name="Turnover Reports" parent="menu_his_qvp_root" sequence="50"
+              action="action_his_turnover_report"/>
+    <menuitem id="menu_his_turnover_generate" name="Generate a Turnover Report" parent="menu_his_qvp_root" sequence="55"
+              action="action_his_turnover_generate" groups="his_hr_dossier.group_hr_talent"/>
+    <menuitem id="menu_his_qvp_rate_team" name="Rate My Team" parent="his_hr_dossier.menu_hr_files_root" sequence="51"
+              action="action_his_qvp_rating" groups="his_hr_dossier.group_hr_team_manager"/>
+</odoo>

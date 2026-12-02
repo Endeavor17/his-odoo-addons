@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Reponses QVP : regles GLOBALES (sans groupe), donc ajoutees en ET pour tout
+         le monde. Les gestionnaires et utilisateurs Sondages (Campus+, recrutement,
+         formation) ne les lisent pas ; seul le code les lit, en sudo, pour remplir
+         his.hr.qvp.answer, reserve a Talent et a la Responsable RH (spec 6.5). -->
+    <record id="rule_survey_user_input_qvp_closed" model="ir.rule">
+        <field name="name">Survey answers: QVP answers closed to everyone</field>
+        <field name="model_id" ref="survey.model_survey_user_input"/>
+        <field name="domain_force">[('survey_id.survey_type', '!=', 'his_qvp')]</field>
+    </record>
+    <record id="rule_survey_user_input_line_qvp_closed" model="ir.rule">
+        <field name="name">Survey answer lines: QVP answers closed to everyone</field>
+        <field name="model_id" ref="survey.model_survey_user_input_line"/>
+        <field name="domain_force">[('survey_id.survey_type', '!=', 'his_qvp')]</field>
+    </record>
+
+    <!-- Notes des responsables : chacun les siennes ; Talent (et la Responsable RH) toutes,
+         meme quand ils sont aussi responsables d'equipe (lecon PR 1 C1). -->
+    <record id="rule_rating_manager" model="ir.rule">
+        <field name="name">Manager Rating: the manager's own lines</field>
+        <field name="model_id" ref="model_his_hr_qvp_rating"/>
+        <field name="domain_force">[('manager_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_team_manager'))]"/>
+    </record>
+    <record id="rule_rating_talent" model="ir.rule">
+        <field name="name">Manager Rating: Talent and HR Manager see all</field>
+        <field name="model_id" ref="model_his_hr_qvp_rating"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_talent'))]"/>
+    </record>
+</odoo>

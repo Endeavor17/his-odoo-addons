@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_turnover_document">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="doc"><t t-call="web.external_layout">
+            <t t-set="r" t-value="doc.sudo()"/>
+            <div class="page">
+                <h2>Quarterly turnover: Q<t t-out="r.quarter"/> <t t-out="r.year"/></h2>
+                <p>From <t t-out="r.date_start" t-options="{'widget': 'date'}"/> to <t t-out="r.date_end" t-options="{'widget': 'date'}"/>.
+                    Headcount: <t t-out="r.headcount_start"/> at the start, <t t-out="r.headcount_end"/> at the end, <t t-out="r.headcount_avg"/> on average.
+                    Departures: <t t-out="r.departures"/>. Turnover rate: <t t-out="r.rate"/> %.</p>
+                <table class="table table-sm">
+                    <thead><tr><th>Breakdown</th><th/><th>Departures</th><th>Average headcount</th><th>Rate (%)</th></tr></thead>
+                    <tbody>
+                        <tr t-foreach="r.line_ids" t-as="line">
+                            <td><span t-field="line.dimension"/></td><td t-out="line.label"/><td t-out="line.departures"/>
+                            <td><t t-if="line.headcount" t-out="line.headcount"/></td><td><t t-if="line.headcount" t-out="line.rate"/></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <h3>Cost of departures</h3>
+                <table class="table table-sm">
+                    <thead><tr><th>Employee</th><th>Training received</th><th>Replacement recruitment</th><th>Replacement estimate</th><th>Total</th></tr></thead>
+                    <tbody>
+                        <tr t-foreach="r.cost_ids" t-as="cost">
+                            <td t-out="cost.employee_id.name"/>
+                            <td><span t-out="cost.training_cost" t-options="{'widget': 'monetary', 'display_currency': r.currency_id}"/></td>
+                            <td><span t-out="cost.recruitment_cost" t-options="{'widget': 'monetary', 'display_currency': r.currency_id}"/></td>
+                            <td><span t-out="cost.replacement_estimate" t-options="{'widget': 'monetary', 'display_currency': r.currency_id}"/></td>
+                            <td><span t-out="cost.total" t-options="{'widget': 'monetary', 'display_currency': r.currency_id}"/></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p t-if="r.factor_missing"><strong>Replacement estimate left out: the replacement cost factor is not set.</strong></p>
+            </div>
+        </t></t></t>
+    </template>
+
+    <record id="report_turnover" model="ir.actions.report">
+        <field name="name">Quarterly Turnover Report</field>
+        <field name="model">his.hr.turnover.report</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">his_hr_qvp.report_turnover_document</field>
+        <field name="group_ids" eval="[(4, ref('his_hr_dossier.group_hr_talent')), (4, ref('his_hr_dossier.group_hr_director'))]"/>
+    </record>
+</odoo>

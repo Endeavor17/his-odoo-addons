@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Valeurs par defaut « a valider » (spec 6.6, README). Le facteur de cout de
+         remplacement reste vide : la part est omise du rapport tant que la RH ne l'a pas fixe. -->
+    <data noupdate="1">
+        <record id="param_qvp_send_day" model="ir.config_parameter">
+            <field name="key">his_hr.qvp_send_day</field>
+            <field name="value">1</field>
+        </record>
+        <record id="param_qvp_reminder_days" model="ir.config_parameter">
+            <field name="key">his_hr.qvp_reminder_days</field>
+            <field name="value">7</field>
+        </record>
+        <record id="param_qvp_green" model="ir.config_parameter">
+            <field name="key">his_hr.qvp_green</field>
+            <field name="value">70</field>
+        </record>
+        <record id="param_qvp_red" model="ir.config_parameter">
+            <field name="key">his_hr.qvp_red</field>
+            <field name="value">50</field>
+        </record>
+        <record id="param_qvp_min_respondents" model="ir.config_parameter">
+            <field name="key">his_hr.qvp_min_respondents</field>
+            <field name="value">5</field>
+        </record>
+        <record id="param_qvp_low_satisfaction" model="ir.config_parameter">
+            <field name="key">his_hr.qvp_low_satisfaction</field>
+            <field name="value">2</field>
+        </record>
+        <record id="param_qvp_anomaly_signal" model="ir.config_parameter">
+            <field name="key">his_hr.qvp_anomaly_signal</field>
+            <field name="value">3</field>
+        </record>
+        <record id="param_qvp_signals_needed" model="ir.config_parameter">
+            <field name="key">his_hr.qvp_signals_needed</field>
+            <field name="value">2</field>
+        </record>
+        <record id="param_turnover_bands" model="ir.config_parameter">
+            <field name="key">his_hr.turnover_bands</field>
+            <field name="value">1,3,5</field>
+        </record>
+    </data>
+</odoo>

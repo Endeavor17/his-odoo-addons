@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Rec. 42 : salaire, management, qualite de vie au travail, carriere, autre. -->
+        <record id="exit_reason_qvp" model="his.hr.exit.reason"><field name="name">Quality of work life</field><field name="sequence">45</field></record>
+    </data>
+</odoo>

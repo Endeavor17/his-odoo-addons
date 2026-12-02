@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_his_hr_qvp" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.his_hr_qvp</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="his_hr_dossier.res_config_settings_view_form_his_hr_dossier"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@name='his_hr_files_setting_container']" position="inside">
+                <setting id="his_hr_qvp_settings" string="Quality of work life (to validate)"
+                    help="Switch on only once staff have been told what is collected and who reads it (Law 18-07)">
+                    <div class="row"><label for="his_hr_qvp_enabled" class="col-6"/><field name="his_hr_qvp_enabled" class="col-6"/></div>
+                    <div class="row"><label for="his_hr_retention_enabled" class="col-6"/><field name="his_hr_retention_enabled" class="col-6"/></div>
+                    <div class="row"><label for="his_hr_qvp_send_day" class="col-6"/><field name="his_hr_qvp_send_day" class="col-6"/></div>
+                    <div class="row"><label for="his_hr_qvp_reminder_days" class="col-6"/><field name="his_hr_qvp_reminder_days" class="col-6"/></div>
+                    <div class="row"><label for="his_hr_qvp_green" class="col-6"/><field name="his_hr_qvp_green" class="col-6"/></div>
+                    <div class="row"><label for="his_hr_qvp_red" class="col-6"/><field name="his_hr_qvp_red" class="col-6"/></div>
+                    <div class="row"><label for="his_hr_qvp_min_respondents" class="col-6"/><field name="his_hr_qvp_min_respondents" class="col-6"/></div>
+                    <div class="row"><label for="his_hr_qvp_low_satisfaction" class="col-6"/><field name="his_hr_qvp_low_satisfaction" class="col-6"/></div>
+                    <div class="row"><label for="his_hr_qvp_anomaly_signal" class="col-6"/><field name="his_hr_qvp_anomaly_signal" class="col-6"/></div>
+                    <div class="row"><label for="his_hr_qvp_signals_needed" class="col-6"/><field name="his_hr_qvp_signals_needed" class="col-6"/></div>
+                    <div class="row"><label for="his_hr_turnover_bands" class="col-6"/><field name="his_hr_turnover_bands" class="col-6"/></div>
+                    <div class="row"><label for="his_hr_turnover_replacement_factor" class="col-6"/><field name="his_hr_turnover_replacement_factor" class="col-6"/></div>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+</odoo>
