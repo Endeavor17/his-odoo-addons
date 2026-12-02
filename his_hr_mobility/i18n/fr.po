@@ -1,0 +1,1278 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* his_hr_mobility
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20260926\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-02 13:23+0000\n"
+"PO-Revision-Date: 2026-12-02 13:23+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: his_hr_mobility
+#. odoo-python
+#: code:addons/his_hr_mobility/models/hr_job.py:0
+msgid "%(count)s internal suggestion(s) for the position %(job)s"
+msgstr "%(count)s suggestion(s) interne(s) pour le poste %(job)s"
+
+#. module: his_hr_mobility
+#. odoo-python
+#: code:addons/his_hr_mobility/models/his_hr_mobility_opinion.py:0
+msgid "%(manager)s has not given their opinion on %(name)s"
+msgstr "%(manager)s n'a pas donné son avis sur %(name)s"
+
+#. module: his_hr_mobility
+#. odoo-python
+#: code:addons/his_hr_mobility/models/his_hr_mobility_request.py:0
+msgid ""
+"%(name)s has %(months)s months of seniority, below the minimum of %(min)s: "
+"write why the study goes on."
+msgstr "%(name)s a %(months)s mois d'ancienneté, sous le minimum de %(min)s : écrivez pourquoi l'étude continue."
+
+#. module: his_hr_mobility
+#. odoo-python
+#: code:addons/his_hr_mobility/models/his_hr_mobility_request.py:0
+msgid "%s declined the proposed mobility"
+msgstr "%s a décliné la mobilité proposée"
+
+#. module: his_hr_mobility
+#. odoo-python
+#: code:addons/his_hr_mobility/models/his_hr_mobility_suggestion.py:0
+msgid "%s has no user: talk to them, then create the request yourself."
+msgstr "%s n'a pas de compte : parlez-lui, puis créez la demande vous-même."
+
+#. module: his_hr_mobility
+#. odoo-python
+#: code:addons/his_hr_mobility/models/his_hr_mobility_request.py:0
+msgid "%s is not waiting for a proposal."
+msgstr "%s n'attend pas de proposition."
+
+#. module: his_hr_mobility
+#: model_terms:ir.ui.view,arch_db:his_hr_mobility.report_mobility_amendment_document
+msgid ""
+"<br/>\n"
+"                    Registration number:"
+msgstr "<br/>\n                    Matricule :"
+
+#. module: his_hr_mobility
+#. odoo-python
+#: code:addons/his_hr_mobility/models/his_hr_mobility_request.py:0
+msgid "A mobility request only changes through its buttons."
+msgstr "Une demande de mobilité ne change que par ses boutons."
+
+#. module: his_hr_mobility
+#. odoo-python
+#: code:addons/his_hr_mobility/models/his_hr_mobility_request.py:0
+msgid "A mobility request starts as a draft: the rest follows its buttons."
+msgstr "Une demande de mobilité commence en brouillon : la suite passe par ses boutons."
+
+#. module: his_hr_mobility
+#: model_terms:ir.ui.view,arch_db:his_hr_mobility.report_mobility_amendment_document
+msgid "A trial period of"
+msgstr "Une période d'essai de"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_wizard__action_name
+msgid "Action Description"
+msgstr "Description de l'action"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_wizard__action_due_date
+msgid "Action Due"
+msgstr "Échéance de l'action"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__message_needaction
+msgid "Action Needed"
+msgstr "Action requise"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__activity_ids
+msgid "Activities"
+msgstr "Activités"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr "Décoration d'activité d'exception"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__activity_state
+msgid "Activity State"
+msgstr "État de l'activité"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__activity_type_icon
+msgid "Activity Type Icon"
+msgstr "Icône de type d'activité"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__ack_id
+msgid "Amendment"
+msgstr "Avenant"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields.selection,name:his_hr_mobility.selection__his_hr_mobility_request__state__approved
+msgid "Amendment Sent"
+msgstr "Avenant envoyé"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields.selection,name:his_hr_mobility.selection__his_hr_mobility_request__state__signed
+msgid "Amendment Signed"
+msgstr "Avenant signé"
+
+#. module: his_hr_mobility
+#. odoo-python
+#: code:addons/his_hr_mobility/models/his_hr_mobility_request.py:0
+msgid "Amendment not signed for %s: change the effective date or cancel"
+msgstr "Avenant non signé pour %s : changez la date d'effet ou annulez"
+
+#. module: his_hr_mobility
+#. odoo-python
+#: code:addons/his_hr_mobility/models/his_hr_mobility_opinion.py:0
+msgid "An opinion is given through its button."
+msgstr "Un avis se donne par son bouton."
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__refusal_reason
+#: model_terms:ir.ui.view,arch_db:his_hr_mobility.his_hr_mobility_request_view_form
+msgid "Answer"
+msgstr "Réponse"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_wizard__reason
+msgid "Answer to the Employee"
+msgstr "Réponse au salarié"
+
+#. module: his_hr_mobility
+#: model_terms:ir.ui.view,arch_db:his_hr_mobility.his_hr_mobility_request_view_form
+msgid "Approve"
+msgstr "Approuver"
+
+#. module: his_hr_mobility
+#. odoo-python
+#: code:addons/his_hr_mobility/models/his_hr_mobility_suggestion.py:0
+msgid "Are you interested in the position %s?"
+msgstr "Le poste %s vous intéresse-t-il ?"
+
+#. module: his_hr_mobility
+#: model_terms:ir.ui.view,arch_db:his_hr_mobility.his_hr_mobility_request_view_form
+msgid "Ask the Managers"
+msgstr "Demander l'avis des responsables"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__message_attachment_count
+msgid "Attachment Count"
+msgstr "Nombre de pièces jointes"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields.selection,name:his_hr_mobility.selection__his_hr_mobility_request__state__director
+#: model_terms:ir.ui.view,arch_db:his_hr_mobility.his_hr_mobility_request_view_search
+msgid "Awaiting Director"
+msgstr "En attente du directeur"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields.selection,name:his_hr_mobility.selection__his_hr_mobility_request__state__interest
+msgid "Awaiting the Employee"
+msgstr "En attente du salarié"
+
+#. module: his_hr_mobility
+#: model_terms:ir.ui.view,arch_db:his_hr_mobility.report_mobility_amendment_document
+msgid "Before"
+msgstr "Avant"
+
+#. module: his_hr_mobility
+#: model_terms:ir.ui.view,arch_db:his_hr_mobility.his_hr_mobility_request_view_form
+#: model_terms:ir.ui.view,arch_db:his_hr_mobility.his_hr_mobility_wizard_view_form
+msgid "Cancel"
+msgstr "Annuler"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields.selection,name:his_hr_mobility.selection__his_hr_mobility_request__state__cancelled
+msgid "Cancelled"
+msgstr "Annulée"
+
+#. module: his_hr_mobility
+#: model_terms:ir.ui.view,arch_db:his_hr_mobility.his_hr_mobility_request_view_form
+msgid "Change the Effective Date"
+msgstr "Changer la date d'effet"
+
+#. module: his_hr_mobility
+#. odoo-python
+#: code:addons/his_hr_mobility/models/his_hr_mobility_request.py:0
+msgid "Choose the target department of the transfer."
+msgstr "Choisissez le département visé par la mutation."
+
+#. module: his_hr_mobility
+#. odoo-python
+#: code:addons/his_hr_mobility/models/his_hr_mobility_request.py:0
+msgid "Choose the target job position of a promotion or a job change."
+msgstr "Choisissez le poste visé par une promotion ou un changement de poste."
+
+#. module: his_hr_mobility
+#: model:ir.model.fields.selection,name:his_hr_mobility.selection__his_hr_mobility_wizard__action_kind__coaching
+msgid "Coaching"
+msgstr "Coaching"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_opinion__comment
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_wizard__comment
+msgid "Comment"
+msgstr "Commentaire"
+
+#. module: his_hr_mobility
+#: model:ir.model,name:his_hr_mobility.model_res_company
+msgid "Companies"
+msgstr "Sociétés"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__company_id
+msgid "Company"
+msgstr "Société"
+
+#. module: his_hr_mobility
+#: model:ir.model,name:his_hr_mobility.model_res_config_settings
+msgid "Config Settings"
+msgstr "Paramètres de configuration"
+
+#. module: his_hr_mobility
+#: model_terms:ir.ui.view,arch_db:his_hr_mobility.his_hr_mobility_wizard_view_form
+msgid "Confirm"
+msgstr "Confirmer"
+
+#. module: his_hr_mobility
+#: model:his.hr.document.type,name:his_hr_mobility.doc_type_mobility_amendment
+#: model:ir.actions.report,name:his_hr_mobility.report_mobility_amendment
+msgid "Contract Amendment: Internal Mobility"
+msgstr "Avenant au contrat : mobilité interne"
+
+#. module: his_hr_mobility
+#: model_terms:ir.ui.view,arch_db:his_hr_mobility.report_mobility_amendment_document
+msgid "Contract amendment: internal mobility"
+msgstr "Avenant au contrat : mobilité interne"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_opinion__create_uid
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__create_uid
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_suggestion__create_uid
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_wizard__create_uid
+msgid "Created by"
+msgstr "Créé par"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_opinion__create_date
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__create_date
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_suggestion__create_date
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_wizard__create_date
+msgid "Created on"
+msgstr "Créé le"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__currency_id
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_wizard__currency_id
+msgid "Currency"
+msgstr "Devise"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__current_department_id
+msgid "Current Department"
+msgstr "Département actuel"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__current_job_id
+msgid "Current Job Position"
+msgstr "Poste actuel"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__current_manager_id
+#: model:ir.model.fields.selection,name:his_hr_mobility.selection__his_hr_mobility_opinion__role__current
+msgid "Current Manager"
+msgstr "Responsable actuel"
+
+#. module: his_hr_mobility
+#: model_terms:ir.ui.view,arch_db:his_hr_mobility.his_hr_mobility_request_view_form
+msgid "Current Position"
+msgstr "Situation actuelle"
+
+#. module: his_hr_mobility
+#: model_terms:ir.ui.view,arch_db:his_hr_mobility.report_mobility_amendment_document
+msgid "Date:"
+msgstr "Date :"
+
+#. module: his_hr_mobility
+#. odoo-python
+#: code:addons/his_hr_mobility/models/his_hr_mobility_request.py:0
+msgid "Decide on the mobility request: %s"
+msgstr "Décidez de la demande de mobilité : %s"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__decided_by_id
+msgid "Decided By"
+msgstr "Décidé par"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__decided_on
+msgid "Decided On"
+msgstr "Décidé le"
+
+#. module: his_hr_mobility
+#: model_terms:ir.ui.view,arch_db:his_hr_mobility.his_hr_mobility_request_view_form
+msgid "Decision"
+msgstr "Décision"
+
+#. module: his_hr_mobility
+#: model_terms:ir.ui.view,arch_db:his_hr_mobility.hr_job_view_form_his_mobility
+msgid "Define the position's skills to get suggestions."
+msgstr "Définissez les compétences du poste pour obtenir des suggestions."
+
+#. module: his_hr_mobility
+#: model_terms:ir.ui.view,arch_db:his_hr_mobility.report_mobility_amendment_document
+msgid "Department"
+msgstr "Département"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__development_action_id
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_wizard__action_kind
+msgid "Development Action"
+msgstr "Action de développement"
+
+#. module: his_hr_mobility
+#. odoo-python
+#: code:addons/his_hr_mobility/models/his_hr_mobility_request.py:0
+msgid "Development after the mobility request %s"
+msgstr "Développement après la demande de mobilité %s"
+
+#. module: his_hr_mobility
+#: model_terms:ir.ui.view,arch_db:his_hr_mobility.his_hr_mobility_suggestion_view_list
+msgid "Dismiss"
+msgstr "Écarter"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields.selection,name:his_hr_mobility.selection__his_hr_mobility_suggestion__state__dismissed
+msgid "Dismissed"
+msgstr "Écartée"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_job_request__display_name
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_opinion__display_name
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__display_name
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_suggestion__display_name
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_wizard__display_name
+#: model:ir.model.fields,field_description:his_hr_mobility.field_hr_job__display_name
+#: model:ir.model.fields,field_description:his_hr_mobility.field_res_company__display_name
+#: model:ir.model.fields,field_description:his_hr_mobility.field_res_config_settings__display_name
+msgid "Display Name"
+msgstr "Nom affiché"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields.selection,name:his_hr_mobility.selection__his_hr_mobility_request__state__done
+msgid "Done"
+msgstr "Terminée"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields.selection,name:his_hr_mobility.selection__his_hr_mobility_request__state__draft
+msgid "Draft"
+msgstr "Brouillon"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_opinion__due_date
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__due_date
+msgid "Due Date"
+msgstr "Échéance"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__effective_date
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_wizard__effective_date
+msgid "Effective Date"
+msgstr "Date d'effet"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__employee_id
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_suggestion__employee_id
+#: model:ir.model.fields.selection,name:his_hr_mobility.selection__his_hr_mobility_request__origin__employee
+msgid "Employee"
+msgstr "Salarié"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_res_config_settings__his_hr_mobility_interest_days
+msgid "Employee answers a proposal (days)"
+msgstr "Réponse du salarié à une proposition (jours)"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_opinion__escalated
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__escalated
+msgid "Escalated"
+msgstr "Escaladé"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields.selection,name:his_hr_mobility.selection__his_hr_mobility_opinion__opinion__favourable
+#: model:ir.model.fields.selection,name:his_hr_mobility.selection__his_hr_mobility_wizard__opinion__favourable
+msgid "Favourable"
+msgstr "Favorable"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__message_follower_ids
+msgid "Followers"
+msgstr "Abonnés"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "Abonnés (Partenaires)"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,help:his_hr_mobility.field_his_hr_mobility_request__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr "Icône Font Awesome, par ex. fa-tasks"
+
+#. module: his_hr_mobility
+#: model_terms:ir.ui.view,arch_db:his_hr_mobility.report_mobility_amendment_document
+msgid "From"
+msgstr "À partir du"
+
+#. module: his_hr_mobility
+#: model_terms:ir.ui.view,arch_db:his_hr_mobility.his_hr_mobility_request_view_form
+msgid "Give My Opinion"
+msgstr "Donner mon avis"
+
+#. module: his_hr_mobility
+#. odoo-python
+#: code:addons/his_hr_mobility/models/his_hr_mobility_opinion.py:0
+msgid "Give a favourable or unfavourable opinion with a comment."
+msgstr "Donnez un avis favorable ou défavorable, avec un commentaire."
+
+#. module: his_hr_mobility
+#. odoo-python
+#: code:addons/his_hr_mobility/models/his_hr_mobility_request.py:0
+msgid "Give your opinion on the mobility request: %s"
+msgstr "Donnez votre avis sur la demande de mobilité : %s"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields.selection,name:his_hr_mobility.selection__his_hr_mobility_opinion__state__given
+msgid "Given"
+msgstr "Donné"
+
+#. module: his_hr_mobility
+#: model:ir.actions.server,name:his_hr_mobility.ir_cron_mobility_ir_actions_server
+msgid ""
+"HR Files: internal mobility (deadlines, effective dates, Smart Matching)"
+msgstr "Dossiers RH : mobilité interne (échéances, dates d'effet, Smart Matching)"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__has_message
+msgid "Has Message"
+msgstr "A un message"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__his_is_mine
+msgid "His Is Mine"
+msgstr "Ma demande"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__his_is_talent
+msgid "His Is Talent"
+msgstr "Talents"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__his_my_opinion_pending
+msgid "His My Opinion Pending"
+msgstr "Mon avis attendu"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_hr_job__his_no_skills_notice
+msgid "His No Skills Notice"
+msgstr "Poste sans compétences"
+
+#. module: his_hr_mobility
+#: model_terms:ir.ui.view,arch_db:his_hr_mobility.his_hr_mobility_request_view_form
+msgid "I Am Interested"
+msgstr "Je suis intéressé(e)"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_job_request__id
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_opinion__id
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__id
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_suggestion__id
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_wizard__id
+#: model:ir.model.fields,field_description:his_hr_mobility.field_hr_job__id
+#: model:ir.model.fields,field_description:his_hr_mobility.field_res_company__id
+#: model:ir.model.fields,field_description:his_hr_mobility.field_res_config_settings__id
+msgid "ID"
+msgstr "ID"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__activity_exception_icon
+msgid "Icon"
+msgstr "Icône"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,help:his_hr_mobility.field_his_hr_mobility_request__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr "Icône pour indiquer une activité d'exception."
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,help:his_hr_mobility.field_his_hr_mobility_request__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "Si coché, de nouveaux messages demandent votre attention."
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,help:his_hr_mobility.field_his_hr_mobility_request__message_has_error
+#: model:ir.model.fields,help:his_hr_mobility.field_his_hr_mobility_request__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "Si coché, certains messages ont une erreur d'envoi."
+
+#. module: his_hr_mobility
+#: model:ir.model,name:his_hr_mobility.model_his_hr_mobility_request
+msgid "Internal Mobility Request"
+msgstr "Demande de mobilité interne"
+
+#. module: his_hr_mobility
+#: model:ir.actions.act_window,name:his_hr_mobility.action_his_hr_mobility_suggestion
+#: model:ir.model.fields,field_description:his_hr_mobility.field_hr_job__his_suggestion_ids
+#: model:ir.ui.menu,name:his_hr_mobility.menu_his_mobility_suggestion
+#: model_terms:ir.ui.view,arch_db:his_hr_mobility.hr_job_view_form_his_mobility
+msgid "Internal Suggestions"
+msgstr "Suggestions internes"
+
+#. module: his_hr_mobility
+#: model_terms:ir.ui.view,arch_db:his_hr_mobility.res_config_settings_view_form_his_hr_mobility
+msgid "Internal mobility (to validate)"
+msgstr "Mobilité interne (à valider)"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__message_is_follower
+msgid "Is Follower"
+msgstr "Est un abonné"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_suggestion__job_id
+msgid "Job"
+msgstr "Poste"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields.selection,name:his_hr_mobility.selection__his_hr_mobility_request__kind__job_change
+msgid "Job Change"
+msgstr "Changement de poste"
+
+#. module: his_hr_mobility
+#: model:ir.model,name:his_hr_mobility.model_hr_job
+msgid "Job Position"
+msgstr "Poste"
+
+#. module: his_hr_mobility
+#: model:ir.model,name:his_hr_mobility.model_his_hr_job_request
+msgid "Job Request"
+msgstr "Demande de poste"
+
+#. module: his_hr_mobility
+#: model_terms:ir.ui.view,arch_db:his_hr_mobility.report_mobility_amendment_document
+msgid "Job position"
+msgstr "Poste"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__kind
+msgid "Kind"
+msgstr "Type"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_opinion__write_uid
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__write_uid
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_suggestion__write_uid
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_wizard__write_uid
+msgid "Last Updated by"
+msgstr "Dernière mise à jour par"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_opinion__write_date
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__write_date
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_suggestion__write_date
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_wizard__write_date
+msgid "Last Updated on"
+msgstr "Dernière mise à jour le"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__late_alerted
+msgid "Late Alerted"
+msgstr "Retard signalé"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_opinion__user_id
+#: model:ir.model.fields.selection,name:his_hr_mobility.selection__his_hr_mobility_request__origin__manager
+#: model_terms:ir.ui.view,arch_db:his_hr_mobility.report_mobility_amendment_document
+msgid "Manager"
+msgstr "Responsable"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields.selection,name:his_hr_mobility.selection__his_hr_mobility_request__state__opinions
+msgid "Managers' Opinions"
+msgstr "Avis des responsables"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_res_config_settings__his_hr_mobility_opinion_days
+msgid "Managers' opinions (days)"
+msgstr "Avis des responsables (jours)"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_suggestion__score
+msgid "Matching (%)"
+msgstr "Correspondance (%)"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__matching_score
+msgid "Matching Score"
+msgstr "Score de correspondance"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_suggestion__matching_skill_ids
+msgid "Matching Skills"
+msgstr "Compétences présentes"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields.selection,name:his_hr_mobility.selection__his_hr_mobility_wizard__action_kind__mentoring
+msgid "Mentoring"
+msgstr "Mentorat"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__message_has_error
+msgid "Message Delivery error"
+msgstr "Erreur d'envoi du message"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__message_ids
+msgid "Messages"
+msgstr "Messages"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_res_config_settings__his_hr_mobility_min_seniority_months
+msgid "Minimum seniority (months)"
+msgstr "Ancienneté minimale (mois)"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_suggestion__missing_skill_ids
+msgid "Missing Skills"
+msgstr "Compétences manquantes"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields.selection,name:his_hr_mobility.selection__his_hr_mobility_wizard__action_kind__mobility
+#: model:ir.ui.menu,name:his_hr_mobility.menu_his_mobility_root
+msgid "Mobility"
+msgstr "Mobilité"
+
+#. module: his_hr_mobility
+#: model:ir.model,name:his_hr_mobility.model_his_hr_mobility_opinion
+msgid "Mobility Opinion"
+msgstr "Avis de mobilité"
+
+#. module: his_hr_mobility
+#: model:ir.actions.act_window,name:his_hr_mobility.action_his_hr_mobility_request
+#: model:ir.ui.menu,name:his_hr_mobility.menu_his_my_mobility
+msgid "Mobility Requests"
+msgstr "Demandes de mobilité"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_res_company__his_hr_mobility_window_end
+#: model:ir.model.fields,field_description:his_hr_mobility.field_res_config_settings__his_hr_mobility_window_end
+msgid "Mobility Requests Close On"
+msgstr "Demandes de mobilité fermées le"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_res_company__his_hr_mobility_window_start
+#: model:ir.model.fields,field_description:his_hr_mobility.field_res_config_settings__his_hr_mobility_window_start
+msgid "Mobility Requests Open On"
+msgstr "Demandes de mobilité ouvertes le"
+
+#. module: his_hr_mobility
+#: model:ir.model,name:his_hr_mobility.model_his_hr_mobility_wizard
+msgid "Mobility Step"
+msgstr "Étape de mobilité"
+
+#. module: his_hr_mobility
+#: model:ir.model,name:his_hr_mobility.model_his_hr_mobility_suggestion
+msgid "Mobility Suggestion"
+msgstr "Suggestion de mobilité"
+
+#. module: his_hr_mobility
+#. odoo-python
+#: code:addons/his_hr_mobility/models/his_hr_mobility_request.py:0
+msgid "Mobility request overdue: %s"
+msgstr "Demande de mobilité en retard : %s"
+
+#. module: his_hr_mobility
+#. odoo-python
+#: code:addons/his_hr_mobility/models/his_hr_mobility_request.py:0
+msgid "Mobility requests are accepted from %(start)s to %(end)s."
+msgstr "Les demandes de mobilité sont acceptées du %(start)s au %(end)s."
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_wizard__mode
+msgid "Mode"
+msgstr "Mode"
+
+#. module: his_hr_mobility
+#: model_terms:ir.ui.view,arch_db:his_hr_mobility.report_mobility_amendment_document
+msgid "Monthly wage"
+msgstr "Salaire mensuel"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__motivation
+msgid "Motivation"
+msgstr "Motivation"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr "Échéance de mon activité"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__his_my_opinion_ids
+#: model_terms:ir.ui.view,arch_db:his_hr_mobility.his_hr_mobility_request_view_form
+msgid "My Opinion"
+msgstr "Mon avis"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields.selection,name:his_hr_mobility.selection__his_hr_mobility_wizard__mode__date
+msgid "New Date"
+msgstr "Nouvelle date"
+
+#. module: his_hr_mobility
+#. odoo-python
+#: code:addons/his_hr_mobility/models/his_hr_mobility_request.py:0
+msgid "New Effective Date"
+msgstr "Nouvelle date d'effet"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__activity_calendar_event_id
+msgid "Next Activity Calendar Event"
+msgstr "Événement agenda de la prochaine activité"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr "Échéance de la prochaine activité"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__activity_summary
+msgid "Next Activity Summary"
+msgstr "Résumé de la prochaine activité"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__activity_type_id
+msgid "Next Activity Type"
+msgstr "Type de la prochaine activité"
+
+#. module: his_hr_mobility
+#. odoo-python
+#: code:addons/his_hr_mobility/models/his_hr_mobility_request.py:0
+msgid "No answer to the proposed mobility: %s"
+msgstr "Pas de réponse à la mobilité proposée : %s"
+
+#. module: his_hr_mobility
+#. odoo-python
+#: code:addons/his_hr_mobility/wizards/his_hr_mobility_wizard.py:0
+msgid "No opinion is expected from you on this request."
+msgstr "Aucun avis n'est attendu de vous sur cette demande."
+
+#. module: his_hr_mobility
+#: model_terms:ir.ui.view,arch_db:his_hr_mobility.his_hr_mobility_request_view_form
+msgid "Not Interested"
+msgstr "Pas intéressé(e)"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__message_needaction_counter
+msgid "Number of Actions"
+msgstr "Nombre d'actions"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__message_has_error_counter
+msgid "Number of errors"
+msgstr "Nombre d'erreurs"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,help:his_hr_mobility.field_his_hr_mobility_request__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "Nombre de messages demandant une action"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,help:his_hr_mobility.field_his_hr_mobility_request__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "Nombre de messages avec une erreur d'envoi"
+
+#. module: his_hr_mobility
+#: model:ir.model.constraint,message:his_hr_mobility.constraint_his_hr_mobility_suggestion_job_employee_uniq
+msgid "One suggestion per employee and position."
+msgstr "Une suggestion par salarié et par poste."
+
+#. module: his_hr_mobility
+#. odoo-python
+#: code:addons/his_hr_mobility/models/his_hr_mobility_suggestion.py:0
+msgid "Only Talent Acquisition handles suggestions."
+msgstr "Seuls les Talents traitent les suggestions."
+
+#. module: his_hr_mobility
+#. odoo-python
+#: code:addons/his_hr_mobility/models/his_hr_mobility_request.py:0
+msgid "Only Talent Acquisition runs this step of a mobility request."
+msgstr "Seuls les Talents mènent cette étape d'une demande de mobilité."
+
+#. module: his_hr_mobility
+#. odoo-python
+#: code:addons/his_hr_mobility/models/his_hr_mobility_request.py:0
+msgid ""
+"Only Talent Acquisition, or the director at the decision, refuses a request."
+msgstr "Seuls les Talents, ou le directeur à la décision, refusent une demande."
+
+#. module: his_hr_mobility
+#. odoo-python
+#: code:addons/his_hr_mobility/models/his_hr_mobility_request.py:0
+msgid "Only a draft mobility request can be deleted: cancel it instead."
+msgstr "Seule une demande de mobilité en brouillon se supprime : annulez-la plutôt."
+
+#. module: his_hr_mobility
+#. odoo-python
+#: code:addons/his_hr_mobility/models/his_hr_mobility_request.py:0
+msgid "Only the Executive Director decides a mobility request."
+msgstr "Seul le Directeur exécutif décide d'une demande de mobilité."
+
+#. module: his_hr_mobility
+#. odoo-python
+#: code:addons/his_hr_mobility/models/his_hr_mobility_request.py:0
+msgid ""
+"Only the employee, the requester or Talent Acquisition acts on this request."
+msgstr "Seuls le salarié, le demandeur ou les Talents agissent sur cette demande."
+
+#. module: his_hr_mobility
+#. odoo-python
+#: code:addons/his_hr_mobility/models/his_hr_mobility_opinion.py:0
+msgid "Only the manager asked gives this opinion."
+msgstr "Seul le responsable sollicité donne cet avis."
+
+#. module: his_hr_mobility
+#: model_terms:ir.ui.view,arch_db:his_hr_mobility.his_hr_mobility_request_view_search
+msgid "Open"
+msgstr "Ouverte"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_opinion__opinion
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_wizard__opinion
+#: model:ir.model.fields.selection,name:his_hr_mobility.selection__his_hr_mobility_wizard__mode__opinion
+msgid "Opinion"
+msgstr "Avis"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__opinion_ids
+#: model_terms:ir.ui.view,arch_db:his_hr_mobility.his_hr_mobility_request_view_form
+msgid "Opinions"
+msgstr "Avis"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__origin
+msgid "Origin"
+msgstr "Origine"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields.selection,name:his_hr_mobility.selection__his_hr_mobility_wizard__action_kind__other
+msgid "Other"
+msgstr "Autre"
+
+#. module: his_hr_mobility
+#: model_terms:ir.ui.view,arch_db:his_hr_mobility.report_mobility_amendment_document
+msgid ""
+"Other terms of the contract are unchanged. This amendment takes effect only "
+"once signed, before the effective date."
+msgstr "Les autres clauses du contrat sont inchangées. Cet avenant ne prend effet qu'une fois signé, avant la date d'effet."
+
+#. module: his_hr_mobility
+#: model:ir.model.fields.selection,name:his_hr_mobility.selection__his_hr_mobility_opinion__state__pending
+msgid "Pending"
+msgstr "En attente"
+
+#. module: his_hr_mobility
+#: model_terms:ir.ui.view,arch_db:his_hr_mobility.his_hr_mobility_suggestion_view_search
+msgid "Position"
+msgstr "Poste"
+
+#. module: his_hr_mobility
+#. odoo-python
+#: code:addons/his_hr_mobility/models/his_hr_mobility_request.py:0
+msgid ""
+"Position released by %(employee)s (%(job)s): submit or cancel the job "
+"request"
+msgstr "Poste libéré par %(employee)s (%(job)s) : soumettez ou annulez la demande de poste"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields.selection,name:his_hr_mobility.selection__his_hr_mobility_request__kind__promotion
+msgid "Promotion"
+msgstr "Promotion"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields.selection,name:his_hr_mobility.selection__his_hr_mobility_request__state__proposal
+#: model:ir.model.fields.selection,name:his_hr_mobility.selection__his_hr_mobility_wizard__mode__propose
+msgid "Proposal"
+msgstr "Proposition"
+
+#. module: his_hr_mobility
+#. odoo-python
+#: code:addons/his_hr_mobility/models/his_hr_mobility_request.py:0
+msgid "Proposal to the Director"
+msgstr "Proposition au directeur"
+
+#. module: his_hr_mobility
+#: model_terms:ir.ui.view,arch_db:his_hr_mobility.his_hr_mobility_suggestion_view_list
+msgid "Propose"
+msgstr "Proposer"
+
+#. module: his_hr_mobility
+#: model_terms:ir.ui.view,arch_db:his_hr_mobility.his_hr_mobility_request_view_form
+msgid "Propose to the Director"
+msgstr "Proposer au directeur"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields.selection,name:his_hr_mobility.selection__his_hr_mobility_suggestion__state__proposed
+msgid "Proposed"
+msgstr "Proposée"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__proposed_wage
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_wizard__proposed_wage
+msgid "Proposed Wage"
+msgstr "Salaire proposé"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__target_manager_id
+#: model:ir.model.fields.selection,name:his_hr_mobility.selection__his_hr_mobility_opinion__role__receiving
+msgid "Receiving Manager"
+msgstr "Responsable d'accueil"
+
+#. module: his_hr_mobility
+#. odoo-python
+#: code:addons/his_hr_mobility/models/his_hr_mobility_request.py:0
+msgid "Record your proposal on the mobility request: %s"
+msgstr "Enregistrez votre proposition sur la demande de mobilité : %s"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields.selection,name:his_hr_mobility.selection__his_hr_mobility_wizard__mode__refuse
+msgid "Refusal"
+msgstr "Refus"
+
+#. module: his_hr_mobility
+#: model_terms:ir.ui.view,arch_db:his_hr_mobility.his_hr_mobility_request_view_form
+msgid "Refuse"
+msgstr "Refuser"
+
+#. module: his_hr_mobility
+#. odoo-python
+#: code:addons/his_hr_mobility/models/his_hr_mobility_request.py:0
+msgid "Refuse the Request"
+msgstr "Refuser la demande"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields.selection,name:his_hr_mobility.selection__his_hr_mobility_request__state__refused
+msgid "Refused"
+msgstr "Refusée"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_opinion__reminded
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__reminded
+msgid "Reminded"
+msgstr "Relancé"
+
+#. module: his_hr_mobility
+#. odoo-python
+#: code:addons/his_hr_mobility/models/his_hr_mobility_request.py:0
+msgid "Reminder: the mobility request %(name)s is due on %(date)s"
+msgstr "Rappel : la demande de mobilité %(name)s est attendue le %(date)s"
+
+#. module: his_hr_mobility
+#. odoo-python
+#: code:addons/his_hr_mobility/models/his_hr_mobility_opinion.py:0
+msgid "Reminder: your opinion on %s is due today"
+msgstr "Rappel : votre avis sur %s est attendu aujourd'hui"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_opinion__request_id
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_suggestion__request_id
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_wizard__request_id
+#: model_terms:ir.ui.view,arch_db:his_hr_mobility.his_hr_mobility_request_view_form
+msgid "Request"
+msgstr "Demande"
+
+#. module: his_hr_mobility
+#: model_terms:ir.ui.view,arch_db:his_hr_mobility.res_config_settings_view_form_his_hr_mobility
+msgid ""
+"Request window (empty: open all year), seniority, Smart Matching threshold "
+"and deadlines in days"
+msgstr "Fenêtre des demandes (vide : toute l'année), ancienneté, seuil du Smart Matching et délais en jours"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__requester_id
+msgid "Requester"
+msgstr "Demandeur"
+
+#. module: his_hr_mobility
+#: model:ir.ui.menu,name:his_hr_mobility.menu_his_mobility_request
+msgid "Requests"
+msgstr "Demandes"
+
+#. module: his_hr_mobility
+#: model_terms:ir.ui.view,arch_db:his_hr_mobility.his_hr_mobility_wizard_view_form
+msgid "Required when the wage is outside the salary grid"
+msgstr "Exigé quand le salaire sort de la grille"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__activity_user_id
+msgid "Responsible User"
+msgstr "Utilisateur responsable"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields.selection,name:his_hr_mobility.selection__his_hr_mobility_request__origin__retention
+msgid "Retention"
+msgstr "Rétention"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_opinion__role
+msgid "Role"
+msgstr "Rôle"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "Erreur d'envoi SMS"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_suggestion__seniority_months
+msgid "Seniority (months)"
+msgstr "Ancienneté (mois)"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__seniority_months
+msgid "Seniority Months"
+msgstr "Ancienneté (mois)"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields.selection,name:his_hr_mobility.selection__his_hr_mobility_request__origin__suggestion
+msgid "Smart Matching"
+msgstr "Smart Matching"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_res_config_settings__his_hr_mobility_match_threshold
+msgid "Smart Matching threshold (%)"
+msgstr "Seuil du Smart Matching (%)"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_opinion__state
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__state
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_suggestion__state
+msgid "State"
+msgstr "État"
+
+#. module: his_hr_mobility
+#: model_terms:ir.ui.view,arch_db:his_hr_mobility.his_hr_mobility_request_view_search
+msgid "Status"
+msgstr "Statut"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,help:his_hr_mobility.field_his_hr_mobility_request__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr "Statut basé sur les activités\nEn retard : la date d'échéance est déjà dépassée\nAujourd'hui : la date de l'activité est aujourd'hui\nPlanifié : activités futures."
+
+#. module: his_hr_mobility
+#: model:ir.model.fields.selection,name:his_hr_mobility.selection__his_hr_mobility_request__state__study
+#: model_terms:ir.ui.view,arch_db:his_hr_mobility.his_hr_mobility_request_view_form
+msgid "Study"
+msgstr "Étude"
+
+#. module: his_hr_mobility
+#. odoo-python
+#: code:addons/his_hr_mobility/models/his_hr_mobility_request.py:0
+msgid "Study the mobility request: %s"
+msgstr "Étudiez la demande de mobilité : %s"
+
+#. module: his_hr_mobility
+#: model_terms:ir.ui.view,arch_db:his_hr_mobility.his_hr_mobility_request_view_form
+msgid "Submit"
+msgstr "Soumettre"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields.selection,name:his_hr_mobility.selection__his_hr_mobility_suggestion__state__suggested
+msgid "Suggested"
+msgstr "Suggérée"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__suggestion_id
+msgid "Suggestion"
+msgstr "Suggestion"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields.selection,name:his_hr_mobility.selection__his_hr_mobility_request__origin__talent
+msgid "Talent Acquisition"
+msgstr "Talents"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_res_config_settings__his_hr_mobility_study_days
+msgid "Talent study (days)"
+msgstr "Étude par les Talents (jours)"
+
+#. module: his_hr_mobility
+#: model_terms:ir.ui.view,arch_db:his_hr_mobility.his_hr_mobility_request_view_form
+msgid "Target"
+msgstr "Cible"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__target_department_id
+msgid "Target Department"
+msgstr "Département visé"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__target_job_id
+msgid "Target Job Position"
+msgstr "Poste visé"
+
+#. module: his_hr_mobility
+#. odoo-python
+#: code:addons/his_hr_mobility/models/his_hr_mobility_request.py:0
+msgid ""
+"The effective date must be after today: the amendment is signed before it."
+msgstr "La date d'effet doit être après aujourd'hui : l'avenant est signé avant."
+
+#. module: his_hr_mobility
+#: model_terms:ir.ui.view,arch_db:his_hr_mobility.his_hr_mobility_wizard_view_form
+msgid "The employee receives this answer"
+msgstr "Le salarié reçoit cette réponse"
+
+#. module: his_hr_mobility
+#. odoo-python
+#: code:addons/his_hr_mobility/models/his_hr_mobility_request.py:0
+msgid "The wage is outside the salary grid (%(min)s - %(max)s): write why."
+msgstr "Le salaire sort de la grille (%(min)s - %(max)s) : écrivez pourquoi."
+
+#. module: his_hr_mobility
+#. odoo-python
+#: code:addons/his_hr_mobility/models/his_hr_mobility_opinion.py:0
+msgid "This opinion is not expected any more."
+msgstr "Cet avis n'est plus attendu."
+
+#. module: his_hr_mobility
+#: model_terms:ir.ui.view,arch_db:his_hr_mobility.his_hr_mobility_suggestion_view_search
+msgid "To Review"
+msgstr "À examiner"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields.selection,name:his_hr_mobility.selection__his_hr_mobility_wizard__action_kind__training
+msgid "Training"
+msgstr "Formation"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_wizard__action_theme_id
+msgid "Training Theme"
+msgstr "Thème de formation"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields.selection,name:his_hr_mobility.selection__his_hr_mobility_request__kind__transfer
+msgid "Transfer"
+msgstr "Mutation"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__trial_period
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_wizard__trial_period
+msgid "Trial Period (months)"
+msgstr "Période d'essai (mois)"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,help:his_hr_mobility.field_his_hr_mobility_request__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr "Type de l'activité d'exception sur l'enregistrement."
+
+#. module: his_hr_mobility
+#. odoo-python
+#: code:addons/his_hr_mobility/models/his_hr_mobility_request.py:0
+msgid "Under study, only Talent Acquisition cancels the request."
+msgstr "À l'étude, seuls les Talents annulent la demande."
+
+#. module: his_hr_mobility
+#: model:ir.model.fields.selection,name:his_hr_mobility.selection__his_hr_mobility_opinion__opinion__unfavourable
+#: model:ir.model.fields.selection,name:his_hr_mobility.selection__his_hr_mobility_wizard__opinion__unfavourable
+msgid "Unfavourable"
+msgstr "Défavorable"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__job_request_id
+msgid "Vacated Position Request"
+msgstr "Demande pour le poste libéré"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__website_message_ids
+msgid "Website Messages"
+msgstr "Messages du site web"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,help:his_hr_mobility.field_his_hr_mobility_request__website_message_ids
+msgid "Website communication history"
+msgstr "Historique des communications du site web"
+
+#. module: his_hr_mobility
+#: model_terms:ir.ui.view,arch_db:his_hr_mobility.his_hr_mobility_wizard_view_form
+msgid "What the employee will work on"
+msgstr "Ce sur quoi le salarié va travailler"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__seniority_override_reason
+msgid "Why Below the Minimum Seniority"
+msgstr "Pourquoi sous l'ancienneté minimale"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__wage_note
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_wizard__wage_note
+msgid "Why Outside the Salary Grid"
+msgstr "Pourquoi hors de la grille de salaire"
+
+#. module: his_hr_mobility
+#: model_terms:ir.ui.view,arch_db:his_hr_mobility.his_hr_mobility_request_view_form
+msgid "Why this mobility?"
+msgstr "Pourquoi cette mobilité ?"
+
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__wished_date
+msgid "Wished Date"
+msgstr "Date souhaitée"
+
+#. module: his_hr_mobility
+#. odoo-python
+#: code:addons/his_hr_mobility/models/his_hr_mobility_request.py:0
+msgid "Write the reason: the employee receives it."
+msgstr "Écrivez le motif : le salarié le reçoit."
+
+#. module: his_hr_mobility
+#. odoo-python
+#: code:addons/his_hr_mobility/models/his_hr_mobility_request.py:0
+msgid "You can only request a mobility for yourself or a member of your team."
+msgstr "Vous ne demandez une mobilité que pour vous-même ou un membre de votre équipe."
+
+#. module: his_hr_mobility
+#. odoo-python
+#: code:addons/his_hr_mobility/models/his_hr_mobility_request.py:0
+msgid "Your Opinion"
+msgstr "Votre avis"
+
+#. module: his_hr_mobility
+#. odoo-python
+#: code:addons/his_hr_mobility/models/his_hr_mobility_request.py:0
+msgid ""
+"Your mobility request was not accepted. Reason: %(reason)s. A development "
+"action follows: %(action)s."
+msgstr "Votre demande de mobilité n'a pas été acceptée. Motif : %(reason)s. Une action de développement suit : %(action)s."
+
+#. module: his_hr_mobility
+#: model_terms:ir.ui.view,arch_db:his_hr_mobility.report_mobility_amendment_document
+msgid "month(s) applies to the new position."
+msgstr "mois s'applique au nouveau poste."
