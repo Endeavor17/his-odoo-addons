@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Avenant de mobilite signe : au dossier, RH restreint, lisible par le salarie (Rec. 35). -->
+        <record id="doc_type_mobility_amendment" model="his.hr.document.type">
+            <field name="name">Contract Amendment: Internal Mobility</field>
+            <field name="stage">contract</field>
+            <field name="confidentiality">hr_restricted</field>
+            <field name="multiple" eval="True"/>
+            <field name="employee_visible" eval="True"/>
+            <field name="sequence">75</field>
+        </record>
+    </data>
+</odoo>

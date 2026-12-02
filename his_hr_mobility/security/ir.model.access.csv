@@ -1,0 +1,12 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_request_talent,mobility request talent,model_his_hr_mobility_request,his_hr_dossier.group_hr_talent,1,1,1,1
+access_request_director,mobility request director,model_his_hr_mobility_request,his_hr_dossier.group_hr_director,1,0,0,0
+access_request_manager,mobility request manager,model_his_hr_mobility_request,his_hr_dossier.group_hr_team_manager,1,1,1,1
+access_request_employee,mobility request employee,model_his_hr_mobility_request,his_hr_leave.group_hr_employee,1,1,1,1
+access_opinion_talent,mobility opinion talent,model_his_hr_mobility_opinion,his_hr_dossier.group_hr_talent,1,0,0,0
+access_opinion_director,mobility opinion director,model_his_hr_mobility_opinion,his_hr_dossier.group_hr_director,1,0,0,0
+access_opinion_manager,mobility opinion manager,model_his_hr_mobility_opinion,his_hr_dossier.group_hr_team_manager,1,0,0,0
+access_suggestion_talent,mobility suggestion talent,model_his_hr_mobility_suggestion,his_hr_dossier.group_hr_talent,1,1,0,0
+access_wizard_talent,mobility wizard talent,model_his_hr_mobility_wizard,his_hr_dossier.group_hr_talent,1,1,1,0
+access_wizard_director,mobility wizard director,model_his_hr_mobility_wizard,his_hr_dossier.group_hr_director,1,1,1,0
+access_wizard_manager,mobility wizard manager,model_his_hr_mobility_wizard,his_hr_dossier.group_hr_team_manager,1,1,1,0

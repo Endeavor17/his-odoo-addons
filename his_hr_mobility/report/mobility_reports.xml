@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Libelles provisoires : la RH et le juridique fournissent le texte.
+         Les donnees viennent de la demande, jamais ressaisies. -->
+    <template id="report_mobility_amendment_document">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="doc"><t t-call="web.external_layout">
+            <t t-set="req" t-value="doc.sudo()"/>
+            <t t-set="emp" t-value="req.employee_id"/>
+            <div class="page">
+                <h2>Contract amendment: internal mobility</h2>
+                <p><strong t-out="emp.name"/><br/>
+                    Registration number: <t t-out="emp.matricule_affiche or ''"/></p>
+                <table class="table table-sm">
+                    <thead><tr><th/><th>Before</th><th>From <t t-out="req.effective_date" t-options="{'widget': 'date'}"/></th></tr></thead>
+                    <tbody>
+                        <tr><td>Job position</td><td t-out="req.current_job_id.name or ''"/><td t-out="(req.target_job_id or req.current_job_id).name or ''"/></tr>
+                        <tr><td>Department</td><td t-out="req.current_department_id.name or ''"/><td t-out="req.target_department_id.name or ''"/></tr>
+                        <tr><td>Manager</td><td t-out="req.current_manager_id.name or ''"/><td t-out="(req.target_manager_id or req.current_manager_id).name or ''"/></tr>
+                        <tr t-if="req.proposed_wage"><td>Monthly wage</td><td t-out="emp.version_id.wage" t-options="{'widget': 'monetary', 'display_currency': req.currency_id}"/><td t-out="req.proposed_wage" t-options="{'widget': 'monetary', 'display_currency': req.currency_id}"/></tr>
+                    </tbody>
+                </table>
+                <p t-if="req.trial_period">A trial period of <t t-out="req.trial_period"/> month(s) applies to the new position.</p>
+                <p>Other terms of the contract are unchanged. This amendment takes effect only once signed, before the effective date.</p>
+                <p>Date: <t t-out="req.decided_on" t-options="{'widget': 'date'}"/></p>
+            </div>
+        </t></t></t>
+    </template>
+
+    <record id="report_mobility_amendment" model="ir.actions.report">
+        <field name="name">Contract Amendment: Internal Mobility</field>
+        <field name="model">his.hr.mobility.request</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">his_hr_mobility.report_mobility_amendment_document</field>
+        <field name="group_ids" eval="[(4, ref('his_hr_dossier.group_hr_talent')), (4, ref('his_hr_dossier.group_hr_director'))]"/>
+    </record>
+</odoo>
