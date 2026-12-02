@@ -218,10 +218,10 @@ class HisHrMobilityRequest(models.Model):
                 raise UserError(_("A mobility request only changes through its buttons."))
         return super().write(vals)
 
-    def unlink(self):
+    @api.ondelete(at_uninstall=False)
+    def _unlink_only_draft(self):
         if not self.env.su and self.filtered(lambda r: r.state != "draft"):
             raise UserError(_("Only a draft mobility request can be deleted: cancel it instead."))
-        return super().unlink()
 
     # --- Outils -------------------------------------------------------------------
 
