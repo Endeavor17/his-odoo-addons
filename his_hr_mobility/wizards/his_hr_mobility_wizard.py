@@ -12,7 +12,14 @@ class HisHrMobilityWizard(models.TransientModel):
 
     request_id = fields.Many2one("his.hr.mobility.request", required=True, ondelete="cascade")
     mode = fields.Selection(
-        [("opinion", "Opinion"), ("propose", "Proposal"), ("refuse", "Refusal"), ("date", "New Date")], required=True
+        [
+            ("opinion", "Opinion"),
+            ("propose", "Proposal"),
+            ("refuse", "Refusal"),
+            ("date", "New Date"),
+            ("skip", "Without Opinions"),
+        ],
+        required=True,
     )
     currency_id = fields.Many2one("res.currency", default=lambda self: self.env.company.currency_id)
     opinion = fields.Selection([("favourable", "Favourable"), ("unfavourable", "Unfavourable")])
@@ -47,6 +54,8 @@ class HisHrMobilityWizard(models.TransientModel):
                     "due_date": self.action_due_date,
                 },
             )
+        elif self.mode == "skip":
+            req.action_skip_opinions(self.reason)
         elif self.mode == "date":
             req.action_change_date(self.effective_date)
         return {"type": "ir.actions.act_window_close"}

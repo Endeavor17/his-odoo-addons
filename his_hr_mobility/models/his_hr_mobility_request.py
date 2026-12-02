@@ -30,11 +30,13 @@ STATES = [
     ("cancelled", "Cancelled"),
 ]
 CLOSED_STATES = ("done", "refused", "cancelled")
-# Ce que la personne qui demande ecrit, sur son brouillon seulement.
-REQUESTER_FIELDS = {"employee_id", "kind", "target_job_id", "target_department_id", "motivation", "wished_date"}
-# Talent ajuste en plus le responsable d'accueil et motive une anciennete courte, jusqu'a la proposition.
+# Ce que la personne qui demande ecrit, sur son brouillon seulement. Le salarie
+# concerne se choisit a la creation, ou est verifie le « soi-meme ou son equipe ».
+REQUESTER_FIELDS = {"kind", "target_job_id", "target_department_id", "motivation", "wished_date"}
+# Talent ajuste en plus le responsable d'accueil et motive une anciennete courte,
+# jusqu'a la demande d'avis : ensuite les responsables consultes sont fixes.
 TALENT_FIELDS = REQUESTER_FIELDS | {"target_manager_id", "seniority_override_reason"}
-TALENT_STATES = ("draft", "interest", "study", "opinions", "proposal")
+TALENT_STATES = ("draft", "interest", "study")
 HR_GROUPS = "his_hr_dossier.group_hr_talent,his_hr_dossier.group_hr_director"
 READER_GROUPS = HR_GROUPS + ",his_hr_dossier.group_hr_team_manager"
 
@@ -185,7 +187,7 @@ class HisHrMobilityRequest(models.Model):
             for vals in vals_list:
                 if not talent:
                     vals.pop("target_manager_id", None)
-                if set(vals) - allowed - {"company_id"}:
+                if set(vals) - allowed - {"employee_id", "company_id"}:
                     raise AccessError(_("A mobility request starts as a draft: the rest follows its buttons."))
                 employee = Employee.browse(vals.get("employee_id"))
                 if talent:
@@ -202,8 +204,9 @@ class HisHrMobilityRequest(models.Model):
                 # Vide : le departement suit le poste vise (calcul).
                 vals.pop("target_department_id", None)
             if vals.get("employee_id"):
+                # La societe suit le salarie, jamais l'appelant (relecture I1).
                 company = self.env["hr.employee"].sudo().browse(vals["employee_id"]).company_id
-                vals.setdefault("company_id", company.id or self.env.company.id)
+                vals["company_id"] = company.id or self.env.company.id
         return super().create(vals_list)
 
     def write(self, vals):
@@ -368,6 +371,18 @@ class HisHrMobilityRequest(models.Model):
                     due,
                 )
 
+    def action_skip_opinions(self, reason):
+        """Un avis qui ne vient pas (absence, depart) ne bloque pas la demande :
+        Talent continue, motif ecrit sur chaque avis manquant (relecture I2)."""
+        self._his_check_talent()
+        if not (reason or "").strip():
+            raise UserError(_("Write why the study goes on without these opinions."))
+        for req in self.sudo().filtered(lambda r: r.state == "opinions"):
+            for op in req.opinion_ids.filtered(lambda o: o.state == "pending"):
+                op.write({"state": "skipped", "comment": reason})
+                req._his_close_tasks(op.user_id)
+            req._his_to_proposal()
+
     def _his_to_proposal(self):
         for req in self.sudo():
             req._his_set_due(param(self.env, "mobility_study_days", 5), "proposal")
@@ -473,6 +488,10 @@ class HisHrMobilityRequest(models.Model):
         if not self._his_is("his_hr_dossier.group_hr_director"):
             raise AccessError(_("Only the Executive Director decides a mobility request."))
         for req in self.sudo().filtered(lambda r: r.state == "director"):
+            if req.effective_date <= fields.Date.context_today(self):
+                raise UserError(
+                    _("The effective date of %s has passed: Talent Acquisition sets a new one first.", req.display_name)
+                )
             req._his_close_tasks()
             req.write(
                 {"state": "approved", "decided_by_id": self.env.uid, "decided_on": fields.Date.context_today(self)}
@@ -499,6 +518,8 @@ class HisHrMobilityRequest(models.Model):
         effective_date = fields.Date.to_date(effective_date)
         if not effective_date or effective_date <= fields.Date.context_today(self):
             raise UserError(_("The effective date must be after today: the amendment is signed before it."))
+        for req in self.sudo().filtered(lambda r: r.state == "director"):
+            req.effective_date = effective_date
         for req in self.sudo().filtered(lambda r: r.state == "approved" or (r.state == "signed" and r.late_alerted)):
             req.ack_id._his_cancel_pending()
             req._his_close_tasks()
@@ -525,6 +546,9 @@ class HisHrMobilityRequest(models.Model):
     def action_his_open_refuse(self):
         return self._his_wizard("refuse", _("Refuse the Request"))
 
+    def action_his_open_skip(self):
+        return self._his_wizard("skip", _("Go On Without the Missing Opinions"))
+
     def action_his_open_change_date(self):
         return self._his_wizard("date", _("New Effective Date"))
 
@@ -537,14 +561,24 @@ class HisHrMobilityRequest(models.Model):
         labels = dict(self._fields["kind"]._description_selection(self.env))
         for req in self.sudo().filtered(lambda r: r.state == "signed"):
             emp = req.employee_id
+            if emp.version_ids.filtered(lambda v, day=req.effective_date: v.date_version > day):
+                # Une version deja datee plus tard reprendrait l'ancien poste a sa date (relecture M4).
+                raise UserError(_("%s already has a contract version dated after the effective date.", emp.name))
             vals = {"job_id": (req.target_job_id or emp.job_id).id, "department_id": req.target_department_id.id}
             if req.proposed_wage:
                 vals["wage"] = req.proposed_wage
             version = emp.create_version(dict(vals, date_version=req.effective_date))
             # create_version rend la version existante sans l'ecrire si la date est deja prise
             version.write(vals)
-            if req.target_manager_id and req.target_manager_id != emp:
-                emp.parent_id = req.target_manager_id
+            if emp.current_version_id != version:
+                raise UserError(_("The new contract version of %s is not the current one yet.", emp.name))
+            # Sans responsable d'accueil (ou promu a sa tete) : celui du departement parent,
+            # jamais l'ancien responsable, qui garderait l'equipe (relecture M3).
+            manager = req.target_manager_id
+            if not manager or manager == emp:
+                manager = req.target_department_id.parent_id.manager_id
+            if manager != emp:
+                emp.parent_id = manager
             emp._his_appliquer_roles_du_poste()
             old = req.current_job_id.name or req.current_department_id.name or ""
             new = req.target_job_id.name or req.target_department_id.name or ""
@@ -603,7 +637,8 @@ class HisHrMobilityRequest(models.Model):
 
     @api.model
     def _cron_his_mobility(self, today=None):
-        today = today or fields.Date.context_today(self)
+        # La date du coeur : c'est elle qui fait d'une version la version courante.
+        today = today or fields.Date.today()
         steps = [
             (
                 [("state", "in", ("study", "proposal", "director", "interest")), ("due_date", "!=", False)],
@@ -619,6 +654,16 @@ class HisHrMobilityRequest(models.Model):
                         step(req) if callable(step) else getattr(req, step)()
                 except Exception:  # pylint: disable=broad-exception-caught
                     _logger.exception("Mobility request %s: deadline step failed", req.id)
+                    if step == "_his_apply" and not req.escalated:
+                        talent = req._his_role("talent")
+                        req._his_task(
+                            talent,
+                            talent._his_lang_env()._(
+                                "The position change of %s could not be applied: check the contract versions",
+                                req.display_name,
+                            ),
+                        )
+                        req.escalated = True
         self.env["his.hr.mobility.opinion"]._his_cron_deadlines(today)
         self.env["hr.job"]._his_cron_suggestions()
 

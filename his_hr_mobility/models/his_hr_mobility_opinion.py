@@ -17,7 +17,9 @@ class HisHrMobilityOpinion(models.Model):
     user_id = fields.Many2one("res.users", string="Manager", required=True, index=True)
     opinion = fields.Selection([("favourable", "Favourable"), ("unfavourable", "Unfavourable")], readonly=True)
     comment = fields.Text(readonly=True)
-    state = fields.Selection([("pending", "Pending"), ("given", "Given")], default="pending", required=True)
+    state = fields.Selection(
+        [("pending", "Pending"), ("given", "Given"), ("skipped", "Not Given")], default="pending", required=True
+    )
     due_date = fields.Date()
     reminded = fields.Boolean(copy=False)
     escalated = fields.Boolean(copy=False)
@@ -38,7 +40,7 @@ class HisHrMobilityOpinion(models.Model):
                 raise UserError(_("Give a favourable or unfavourable opinion with a comment."))
             op.sudo().write({"opinion": opinion, "comment": comment, "state": "given"})
             req._his_close_tasks(op.user_id)
-            if all(o.state == "given" for o in req.opinion_ids):
+            if all(o.state != "pending" for o in req.opinion_ids):
                 req._his_to_proposal()
 
     @api.model

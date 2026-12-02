@@ -17,6 +17,8 @@
                             invisible="state != 'study'" groups="his_hr_dossier.group_hr_talent"/>
                     <button name="action_his_open_opinion" type="object" string="Give My Opinion" class="btn-primary"
                             invisible="not his_my_opinion_pending"/>
+                    <button name="action_his_open_skip" type="object" string="Go On Without the Missing Opinions"
+                            invisible="state != 'opinions'" groups="his_hr_dossier.group_hr_talent"/>
                     <button name="action_his_open_propose" type="object" string="Propose to the Director" class="btn-primary"
                             invisible="state != 'proposal'" groups="his_hr_dossier.group_hr_talent"/>
                     <button name="action_his_open_refuse" type="object" string="Refuse"
@@ -26,7 +28,7 @@
                     <button name="action_his_open_refuse" type="object" string="Refuse"
                             invisible="state != 'director'" groups="his_hr_dossier.group_hr_director"/>
                     <button name="action_his_open_change_date" type="object" string="Change the Effective Date"
-                            invisible="state != 'approved' and not (state == 'signed' and late_alerted)" groups="his_hr_dossier.group_hr_talent"/>
+                            invisible="state not in ('director', 'approved') and not (state == 'signed' and late_alerted)" groups="his_hr_dossier.group_hr_talent"/>
                     <button name="action_cancel" type="object" string="Cancel"
                             invisible="state not in ('draft', 'interest', 'study')"/>
                     <button name="action_cancel" type="object" string="Cancel"
@@ -50,11 +52,11 @@
                         </group>
                         <group string="Target">
                             <field name="target_job_id" required="kind in ('promotion', 'job_change')"
-                                   readonly="state != 'draft' and not (his_is_talent and state in ('interest', 'study', 'opinions', 'proposal'))"/>
+                                   readonly="state != 'draft' and not (his_is_talent and state in ('interest', 'study'))"/>
                             <field name="target_department_id" required="kind == 'transfer'"
-                                   readonly="state != 'draft' and not (his_is_talent and state in ('interest', 'study', 'opinions', 'proposal'))"/>
+                                   readonly="state != 'draft' and not (his_is_talent and state in ('interest', 'study'))"/>
                             <field name="target_manager_id"
-                                   readonly="not his_is_talent or state not in ('draft', 'interest', 'study', 'opinions', 'proposal')"/>
+                                   readonly="not his_is_talent or state not in ('draft', 'interest', 'study')"/>
                         </group>
                         <group string="Current Position" invisible="state in ('draft', 'interest')">
                             <field name="current_job_id"/>
@@ -120,7 +122,8 @@
                         </page>
                     </notebook>
                 </sheet>
-                <chatter/>
+                <!-- Les notes internes ne s'affichent qu'a Talent et au directeur (relecture I3). -->
+                <chatter groups="his_hr_dossier.group_hr_talent,his_hr_dossier.group_hr_director"/>
             </form>
         </field>
     </record>
@@ -184,8 +187,11 @@
                     <field name="trial_period"/>
                     <field name="wage_note" placeholder="Required when the wage is outside the salary grid"/>
                 </group>
+                <group invisible="mode not in ('refuse', 'skip')">
+                    <field name="reason" required="mode in ('refuse', 'skip')"
+                           placeholder="Refusal: the employee receives this answer. Without opinions: why the study goes on."/>
+                </group>
                 <group invisible="mode != 'refuse'">
-                    <field name="reason" required="mode == 'refuse'" placeholder="The employee receives this answer"/>
                     <field name="action_kind" required="mode == 'refuse'"/>
                     <field name="action_name" placeholder="What the employee will work on"/>
                     <field name="action_theme_id" invisible="action_kind != 'training'" required="mode == 'refuse' and action_kind == 'training'"/>

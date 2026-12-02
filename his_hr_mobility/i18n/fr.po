@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0-20260926\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 13:23+0000\n"
-"PO-Revision-Date: 2026-12-02 13:23+0000\n"
+"POT-Creation-Date: 2026-12-02 13:35+0000\n"
+"PO-Revision-Date: 2026-12-02 13:35+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: fr\n"
@@ -35,6 +35,12 @@ msgid ""
 "%(name)s has %(months)s months of seniority, below the minimum of %(min)s: "
 "write why the study goes on."
 msgstr "%(name)s a %(months)s mois d'ancienneté, sous le minimum de %(min)s : écrivez pourquoi l'étude continue."
+
+#. module: his_hr_mobility
+#. odoo-python
+#: code:addons/his_hr_mobility/models/his_hr_mobility_request.py:0
+msgid "%s already has a contract version dated after the effective date."
+msgstr "%s a déjà une version de contrat datée après la date d'effet."
 
 #. module: his_hr_mobility
 #. odoo-python
@@ -460,6 +466,13 @@ msgid "Given"
 msgstr "Donné"
 
 #. module: his_hr_mobility
+#. odoo-python
+#: code:addons/his_hr_mobility/models/his_hr_mobility_request.py:0
+#: model_terms:ir.ui.view,arch_db:his_hr_mobility.his_hr_mobility_request_view_form
+msgid "Go On Without the Missing Opinions"
+msgstr "Continuer sans les avis manquants"
+
+#. module: his_hr_mobility
 #: model:ir.actions.server,name:his_hr_mobility.ir_cron_mobility_ir_actions_server
 msgid ""
 "HR Files: internal mobility (deadlines, effective dates, Smart Matching)"
@@ -780,6 +793,11 @@ msgid "No opinion is expected from you on this request."
 msgstr "Aucun avis n'est attendu de vous sur cette demande."
 
 #. module: his_hr_mobility
+#: model:ir.model.fields.selection,name:his_hr_mobility.selection__his_hr_mobility_opinion__state__skipped
+msgid "Not Given"
+msgstr "Non donné"
+
+#. module: his_hr_mobility
 #: model_terms:ir.ui.view,arch_db:his_hr_mobility.his_hr_mobility_request_view_form
 msgid "Not Interested"
 msgstr "Pas intéressé(e)"
@@ -960,6 +978,13 @@ msgstr "Enregistrez votre proposition sur la demande de mobilité : %s"
 #: model:ir.model.fields.selection,name:his_hr_mobility.selection__his_hr_mobility_wizard__mode__refuse
 msgid "Refusal"
 msgstr "Refus"
+
+#. module: his_hr_mobility
+#: model_terms:ir.ui.view,arch_db:his_hr_mobility.his_hr_mobility_wizard_view_form
+msgid ""
+"Refusal: the employee receives this answer. Without opinions: why the study "
+"goes on."
+msgstr "Refus : le salarié reçoit cette réponse. Sans les avis : pourquoi l'étude continue."
 
 #. module: his_hr_mobility
 #: model_terms:ir.ui.view,arch_db:his_hr_mobility.his_hr_mobility_request_view_form
@@ -1146,9 +1171,25 @@ msgid ""
 msgstr "La date d'effet doit être après aujourd'hui : l'avenant est signé avant."
 
 #. module: his_hr_mobility
-#: model_terms:ir.ui.view,arch_db:his_hr_mobility.his_hr_mobility_wizard_view_form
-msgid "The employee receives this answer"
-msgstr "Le salarié reçoit cette réponse"
+#. odoo-python
+#: code:addons/his_hr_mobility/models/his_hr_mobility_request.py:0
+msgid ""
+"The effective date of %s has passed: Talent Acquisition sets a new one "
+"first."
+msgstr "La date d'effet de %s est passée : les Talents en fixent d'abord une nouvelle."
+
+#. module: his_hr_mobility
+#. odoo-python
+#: code:addons/his_hr_mobility/models/his_hr_mobility_request.py:0
+msgid "The new contract version of %s is not the current one yet."
+msgstr "La nouvelle version de contrat de %s n'est pas encore la version courante."
+
+#. module: his_hr_mobility
+#. odoo-python
+#: code:addons/his_hr_mobility/models/his_hr_mobility_request.py:0
+msgid ""
+"The position change of %s could not be applied: check the contract versions"
+msgstr "Le changement de poste de %s n'a pas pu être appliqué : vérifiez les versions de contrat"
 
 #. module: his_hr_mobility
 #. odoo-python
@@ -1247,10 +1288,21 @@ msgid "Wished Date"
 msgstr "Date souhaitée"
 
 #. module: his_hr_mobility
+#: model:ir.model.fields.selection,name:his_hr_mobility.selection__his_hr_mobility_wizard__mode__skip
+msgid "Without Opinions"
+msgstr "Sans les avis"
+
+#. module: his_hr_mobility
 #. odoo-python
 #: code:addons/his_hr_mobility/models/his_hr_mobility_request.py:0
 msgid "Write the reason: the employee receives it."
 msgstr "Écrivez le motif : le salarié le reçoit."
+
+#. module: his_hr_mobility
+#. odoo-python
+#: code:addons/his_hr_mobility/models/his_hr_mobility_request.py:0
+msgid "Write why the study goes on without these opinions."
+msgstr "Écrivez pourquoi l'étude continue sans ces avis."
 
 #. module: his_hr_mobility
 #. odoo-python

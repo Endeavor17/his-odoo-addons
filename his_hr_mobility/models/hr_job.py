@@ -13,7 +13,6 @@ class HrJob(models.Model):
     )
     his_no_skills_notice = fields.Boolean(compute="_compute_his_no_skills_notice")
 
-    @api.depends("job_skill_ids")
     def _compute_his_no_skills_notice(self):
         for job in self:
             job.his_no_skills_notice = not job.current_job_skill_ids
@@ -62,6 +61,12 @@ class HrJob(models.Model):
                 if not skills & wanted:
                     continue
                 score = job._his_matching_score(emp, required)
+                sugg = existing.get(emp)
+                if score < threshold:
+                    # Tombee sous le seuil : elle quitte la liste, sauf si Talent l'a deja traitee.
+                    if sugg and sugg.state == "suggested":
+                        sugg.unlink()
+                    continue
                 first = emp._get_first_contract_date()
                 delta = relativedelta(today, first) if first and first <= today else None
                 vals = {
@@ -70,11 +75,10 @@ class HrJob(models.Model):
                     "missing_skill_ids": [(6, 0, (wanted - skills).ids)],
                     "seniority_months": delta.years * 12 + delta.months if delta else 0,
                 }
-                sugg = existing.get(emp)
                 if sugg:
                     if sugg.state == "suggested":
                         sugg.write(vals)
-                elif score >= threshold:
+                else:
                     Suggestion.create(dict(vals, job_id=job.id, employee_id=emp.id))
                     new += 1
             if new:
