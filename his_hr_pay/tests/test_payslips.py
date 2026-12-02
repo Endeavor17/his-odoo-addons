@@ -53,6 +53,20 @@ class TestPayslips(HisPayCase):
         self.assertIn("%s_%s.pdf" % (self.mat_e, self.mat_t), result)
         self.assertFalse(self._payslips(self.employee))
 
+    def test_junk_and_duplicates_not_filed(self):
+        result = self._upload(
+            {
+                "__MACOSX/._%s.pdf" % self.mat_e: b"AppleDouble",
+                "%s_a.pdf" % self.mat_t: b"%PDF one",
+                "%s_b.pdf" % self.mat_t: b"%PDF two",
+                "%s.pdf" % self.mat_e: b"not a pdf",
+            }
+        )
+        self.assertIn("0 payslip(s) filed", result)
+        self.assertIn("not a PDF", result)
+        self.assertIn("several files for one employee", result)
+        self.assertNotIn("._", result)
+
     def test_second_upload_replaces(self):
         self._upload({"%s.pdf" % self.mat_e: b"%PDF first"})
         self._upload({"%s.pdf" % self.mat_e: b"%PDF second"})
@@ -69,6 +83,10 @@ class TestPayslips(HisPayCase):
         with self.assertRaises(AccessError):
             own.with_user(self.manager_user).read(["file"])
         own.with_user(self.payroll_user).read(["file"])
+        # Un bulletin montre le salaire : ni le recrutement ni la formation.
+        for user in (self.talent_user, self.training_user):
+            with self.assertRaises(AccessError):
+                own.with_user(user).read(["file"])
         with self.assertRaises(AccessError):
             self.env["his.hr.payslip.upload"].with_user(self.attendance_user).create(
                 {"sheet_id": self.sheet.id, "file": base64.b64encode(b"x")}

@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <!-- hr_restricted : pas le recrutement ni la formation (un bulletin montre le salaire) ;
+         la paie le lit par payroll_visible, le salarie par employee_visible. -->
     <data noupdate="1">
         <record id="doc_type_payslip" model="his.hr.document.type">
             <field name="name">Payslip</field>
             <field name="stage">contract</field>
-            <field name="confidentiality">hr</field>
+            <field name="confidentiality">hr_restricted</field>
             <field name="multiple" eval="True"/>
             <field name="employee_visible" eval="True"/>
             <field name="payroll_visible" eval="True"/>

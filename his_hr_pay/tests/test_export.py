@@ -40,16 +40,26 @@ class TestExport(HisPayCase):
         february.with_user(self.head_user).action_reopen("Late justification")
         unjustified = self.Anomaly.sudo().search([("work_date", "=", date(2027, 2, 2))])
         unjustified.write({"state": "accepted", "reason_id": self.env.ref("his_hr_time.reason_transport").id})
+        march = self._locked(MAR)
+        # Fevrier rouvert : ses rappels ne partent pas tant qu'il n'est pas reverrouille.
+        with self.assertRaises(UserError):
+            march.with_user(self.payroll_user).action_export()
         february.action_lock()
         with self.assertRaises(UserError):
             february.with_user(self.payroll_user).action_export()
-        _march, export = self._exported(MAR)
+        export = march.with_user(self.payroll_user).action_export()
         catch_up = export.row_ids.filtered(lambda r: r.origin_period == FEB)
         self.assertEqual(
             {(r.item_id, r.quantity) for r in catch_up},
             {(self.item("absence_unjustified"), -1), (self.item("absence_paid"), 1)},
         )
         self.assertIn("%s;2027-03;R-ABS_PAID;1.00;2027-02" % self.employee.matricule_institutionnel, self._csv(export))
+
+    def test_months_exported_in_order(self):
+        self._locked(FEB)
+        march = self._locked(MAR)
+        with self.assertRaises(UserError):
+            march.with_user(self.payroll_user).action_export()
 
     def test_month_exported_once(self):
         sheet, _export = self._exported()

@@ -1,5 +1,6 @@
 from dateutil.relativedelta import relativedelta
 from odoo import api, fields, models
+from odoo.tools.float_utils import float_round
 
 
 class HisHrDeparture(models.Model):
@@ -55,7 +56,8 @@ class HisHrDeparture(models.Model):
                 )
             start, _end = emp._his_reference_period(day)
             accrued = emp._his_entitlement(start, day)
-            dep.leave_balance_days = round((sum(allocations.mapped("number_of_days")) - taken + accrued) * 2) / 2
+            balance = sum(allocations.mapped("number_of_days")) - taken + accrued
+            dep.leave_balance_days = float_round(balance * 2, 0, rounding_method="HALF-UP") / 2
 
             last_exported = (
                 self.env["his.hr.pay.sheet"]

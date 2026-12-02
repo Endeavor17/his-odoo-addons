@@ -10,6 +10,7 @@ ISSUES = [
     ("unmatched_punch", "Punches without employee"),
     ("no_schedule", "No working schedule"),
     ("missing_rate", "Overtime rate without pay item"),
+    ("leave_no_item", "Time off type without pay item"),
 ]
 
 
@@ -52,6 +53,9 @@ class HisHrPaySheet(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
+            # Etat et motif ne passent que par les boutons (verrou, reouverture).
+            if not self.env.su and (vals.get("state", "draft") != "draft" or vals.get("force_reason")):
+                raise AccessError(_("Use the Lock and Reopen buttons."))
             if vals.get("month"):
                 vals["month"] = fields.Date.to_date(vals["month"]).replace(day=1)
         return super().create(vals_list)
@@ -59,6 +63,8 @@ class HisHrPaySheet(models.Model):
     def write(self, vals):
         if "month" in vals:
             raise UserError(_("The month of a pay sheet cannot change."))
+        if {"state", "force_reason"} & vals.keys() and not self.env.su:
+            raise AccessError(_("Use the Lock and Reopen buttons."))
         return super().write(vals)
 
     def _his_bounds(self):
@@ -95,9 +101,10 @@ class HisHrPaySheet(models.Model):
                 raise UserError(_("A locked pay sheet is reopened by the HR Manager before it is recomputed."))
             first, last = sheet._his_bounds()
             employees = sheet._his_employees()
-            lines, missing = [], {}
+            lines, missing, unitemised = [], {}, self.env["hr.leave"]
             for emp in employees:
-                quantities, rates = emp._his_pay_quantities(first, last)
+                quantities, rates, no_item = emp._his_pay_quantities(first, last)
+                unitemised |= no_item
                 lines += [
                     {"sheet_id": sheet.id, "employee_id": emp.id, "item_id": item.id, "quantity": qty}
                     for item, qty in quantities.items()
@@ -107,10 +114,10 @@ class HisHrPaySheet(models.Model):
             sheet.line_ids.unlink()
             sheet.issue_ids.unlink()
             sheet.env["his.hr.pay.line"].create(lines)
-            sheet.env["his.hr.pay.issue"].create(sheet._his_issue_vals(employees, missing))
+            sheet.env["his.hr.pay.issue"].create(sheet._his_issue_vals(employees, missing, unitemised))
         return True
 
-    def _his_issue_vals(self, employees, missing_rates):
+    def _his_issue_vals(self, employees, missing_rates, unitemised=None):
         """Ce qui doit etre regarde avant de verrouiller (regle 6 du plan)."""
         self.ensure_one()
         first, last = self._his_bounds()
@@ -162,15 +169,17 @@ class HisHrPaySheet(models.Model):
             add("no_schedule", emp, emp.name)
         for rate, emp in missing_rates.items():
             add("missing_rate", emp, _("Rate %s", rate))
+        for leave_type, leaves in (unitemised or self.env["hr.leave"]).grouped("holiday_status_id").items():
+            for emp in leaves.employee_id:
+                add("leave_no_item", emp, leave_type.name)
         return vals
 
     @api.model
     def _cron_his_monthly(self, today=None):
-        """Le 1er : la feuille du mois ecoule, calculee, avec une tache au pointage."""
+        """La feuille du mois ecoule, calculee, avec une tache au pointage :
+        creee le 1er, ou au premier passage suivant si le cron en a manque un."""
         today = today or fields.Date.context_today(self)
-        if today.day != 1:
-            return
-        month = today - relativedelta(months=1)
+        month = (today - relativedelta(months=1)).replace(day=1)
         for company in self.env["res.company"].sudo().search([]):
             if self.sudo().search_count([("company_id", "=", company.id), ("month", "=", month)]):
                 continue
@@ -242,7 +251,19 @@ class HisHrPaySheet(models.Model):
                 raise UserError(_("Only a locked pay sheet can be reopened."))
             sheet.sudo().write({"state": "draft", "force_reason": False})
             sheet.message_post(body=_("Month reopened: %s", reason))
+            sheet.sudo()._his_catch_up_system()
         return True
+
+    def _his_catch_up_system(self):
+        """Mois rouvert : les pointages arrives pendant le verrou refont les
+        presences, puis les jours sont recontroles."""
+        first, last = self._his_bounds()
+        Punch = self.env["his.hr.punch"]
+        punches = Punch.search(
+            [("employee_id.company_id", "=", self.company_id.id), ("work_date", ">=", first), ("work_date", "<=", last)]
+        )
+        Punch._his_rebuild_attendances({(p.employee_id, p.work_date) for p in punches})
+        self.env["his.hr.time.anomaly"]._his_rematch(first, last, self._his_employees())
 
     @api.model
     def _his_locked_months(self, companies, first, last):

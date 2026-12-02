@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0-20260926\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 16:44+0000\n"
-"PO-Revision-Date: 2026-12-01 16:44+0000\n"
+"POT-Creation-Date: 2026-12-02 08:13+0000\n"
+"PO-Revision-Date: 2026-12-02 08:13+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -189,6 +189,7 @@ msgstr "Description"
 #: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_reason__display_name
 #: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_sheet__display_name
 #: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_payslip_upload__display_name
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_punch__display_name
 #: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_time_anomaly__display_name
 #: model:ir.model.fields,field_description:his_hr_pay.field_hr_attendance__display_name
 #: model:ir.model.fields,field_description:his_hr_pay.field_hr_attendance_overtime_line__display_name
@@ -317,6 +318,7 @@ msgstr "Heures"
 #: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_reason__id
 #: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_sheet__id
 #: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_payslip_upload__id
+#: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_punch__id
 #: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_time_anomaly__id
 #: model:ir.model.fields,field_description:his_hr_pay.field_hr_attendance__id
 #: model:ir.model.fields,field_description:his_hr_pay.field_hr_attendance_overtime_line__id
@@ -437,6 +439,12 @@ msgstr "Verrouiller"
 #: model:ir.model.fields.selection,name:his_hr_pay.selection__his_hr_pay_reason__mode__force
 msgid "Lock Anyway"
 msgstr "Verrouiller quand même"
+
+#. module: his_hr_pay
+#. odoo-python
+#: code:addons/his_hr_pay/models/his_hr_pay_export.py:0
+msgid "Lock and export the earlier months first: %s"
+msgstr "Verrouillez et exportez d'abord les mois précédents : %s"
 
 #. module: his_hr_pay
 #. odoo-python
@@ -894,12 +902,22 @@ msgid "Time off to approve"
 msgstr "Congé à approuver"
 
 #. module: his_hr_pay
+#: model:ir.model.fields.selection,name:his_hr_pay.selection__his_hr_pay_issue__kind__leave_no_item
+msgid "Time off type without pay item"
+msgstr "Type de congé sans élément de paie"
+
+#. module: his_hr_pay
 #: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_reason__issue_ids
 #: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_sheet__issue_ids
 #: model:ir.model.fields.selection,name:his_hr_pay.selection__his_hr_pay_sheet__state__draft
 #: model_terms:ir.ui.view,arch_db:his_hr_pay.his_hr_pay_sheet_view_form
 msgid "To Check"
 msgstr "À contrôler"
+
+#. module: his_hr_pay
+#: model:ir.model,name:his_hr_pay.model_his_hr_punch
+msgid "Turnstile Punch"
+msgstr "Pointage de tourniquet"
 
 #. module: his_hr_pay
 #: model:ir.model.fields,help:his_hr_pay.field_his_hr_pay_sheet__activity_exception_decoration
@@ -944,6 +962,12 @@ msgstr "Envoyer les bulletins"
 #: code:addons/his_hr_pay/wizards/his_hr_payslip_upload.py:0
 msgid "Upload the payslips of a month once it is exported to PC Paie."
 msgstr "Envoyez les bulletins d'un mois une fois celui-ci exporté vers PC Paie."
+
+#. module: his_hr_pay
+#. odoo-python
+#: code:addons/his_hr_pay/models/his_hr_pay_sheet.py:0
+msgid "Use the Lock and Reopen buttons."
+msgstr "Utilisez les boutons Verrouiller et Rouvrir."
 
 #. module: his_hr_pay
 #: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_export__user_id
@@ -1005,11 +1029,35 @@ msgstr "Identifiant ZK %s"
 #. module: his_hr_pay
 #. odoo-python
 #: code:addons/his_hr_pay/wizards/his_hr_payslip_upload.py:0
+msgid "encrypted"
+msgstr "chiffré"
+
+#. module: his_hr_pay
+#. odoo-python
+#: code:addons/his_hr_pay/wizards/his_hr_payslip_upload.py:0
 msgid "no registration number"
 msgstr "aucun matricule"
 
 #. module: his_hr_pay
 #. odoo-python
 #: code:addons/his_hr_pay/wizards/his_hr_payslip_upload.py:0
+msgid "not a PDF"
+msgstr "pas un PDF"
+
+#. module: his_hr_pay
+#. odoo-python
+#: code:addons/his_hr_pay/wizards/his_hr_payslip_upload.py:0
 msgid "several"
 msgstr "plusieurs"
+
+#. module: his_hr_pay
+#. odoo-python
+#: code:addons/his_hr_pay/wizards/his_hr_payslip_upload.py:0
+msgid "several files for one employee"
+msgstr "plusieurs fichiers pour un même salarié"
+
+#. module: his_hr_pay
+#. odoo-python
+#: code:addons/his_hr_pay/wizards/his_hr_payslip_upload.py:0
+msgid "too large"
+msgstr "trop volumineux"

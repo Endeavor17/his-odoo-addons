@@ -8,6 +8,8 @@ from odoo import _, fields, models
 from odoo.exceptions import AccessError, UserError
 
 _TOKENS = re.compile(r"[^0-9A-Za-z-]+")
+# Un bulletin PDF fait quelques centaines de Ko : au-dela, ce n'en est pas un.
+_MAX_BYTES = 20 * 1024 * 1024
 
 
 class HisHrPayslipUpload(models.TransientModel):
@@ -32,29 +34,54 @@ class HisHrPayslipUpload(models.TransientModel):
             archive = zipfile.ZipFile(io.BytesIO(base64.b64decode(self.file)))
         except zipfile.BadZipFile as e:
             raise UserError(_("The file is not a ZIP archive.")) from e
+        # Archives d'abord : un salarie actif (reembauche) l'emporte sur l'ancien dossier.
         by_matricule = {
             e.matricule_institutionnel: e
             for e in self.env["hr.employee"]
             .sudo()
             .with_context(active_test=False)
-            .search([("company_id", "=", sheet.company_id.id), ("matricule_institutionnel", "!=", False)])
+            .search(
+                [("company_id", "=", sheet.company_id.id), ("matricule_institutionnel", "!=", False)],
+                order="active, id",
+            )
         }
         Doc = self.env["his.hr.document"].sudo()
         doc_type = self.env.ref("his_hr_pay.doc_type_payslip")
         period = sheet.month.strftime("%Y-%m")
-        filed, skipped = 0, []
+        filed, skipped, found = 0, [], {}
         for info in archive.infolist():
             name = os.path.basename(info.filename)
-            if info.is_dir() or not name.lower().endswith(".pdf"):
+            # Dossiers, fichiers caches et doublons de macOS (__MACOSX/._x.pdf).
+            if (
+                info.is_dir()
+                or not name.lower().endswith(".pdf")
+                or name.startswith(".")
+                or "__MACOSX" in info.filename
+            ):
                 continue
             tokens = set(_TOKENS.split(name[:-4]))
             matches = {by_matricule[t] for t in tokens if t in by_matricule}
             if len(matches) != 1:
                 skipped.append("%s: %s" % (name, _("no registration number") if not matches else _("several")))
                 continue
-            employee = matches.pop()
+            if info.file_size > _MAX_BYTES:
+                skipped.append("%s: %s" % (name, _("too large")))
+                continue
+            try:
+                content = archive.read(info)
+            except RuntimeError:  # archive chiffree
+                skipped.append("%s: %s" % (name, _("encrypted")))
+                continue
+            if not content.startswith(b"%PDF"):
+                skipped.append("%s: %s" % (name, _("not a PDF")))
+                continue
+            found.setdefault(matches.pop(), []).append((name, content))
+        for employee, files in found.items():
+            if len(files) > 1:
+                skipped += ["%s: %s" % (name, _("several files for one employee")) for name, _content in files]
+                continue
             file_name = "Payslip %s.pdf" % period
-            data = base64.b64encode(archive.read(info))
+            data = base64.b64encode(files[0][1])
             doc = Doc.search(
                 [("employee_id", "=", employee.id), ("type_id", "=", doc_type.id), ("file_name", "=", file_name)],
                 limit=1,

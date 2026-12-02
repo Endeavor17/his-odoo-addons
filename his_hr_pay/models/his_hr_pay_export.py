@@ -74,6 +74,24 @@ class HisHrPaySheet(models.Model):
             raise UserError(_("Lock the pay sheet before exporting it."))
         if sheet.exported:
             raise UserError(_("This month was already exported: corrections go out with the next month's export."))
+        # Les mois s'exportent dans l'ordre, et un mois rouvert est reverrouille
+        # avant que ses rappels partent : l'export ne lit que des feuilles figees.
+        pending = sheet.search(
+            [
+                ("company_id", "=", sheet.company_id.id),
+                ("month", "<", sheet.month),
+                "|",
+                ("state", "!=", "locked"),
+                ("exported", "=", False),
+            ]
+        )
+        if pending:
+            raise UserError(
+                _(
+                    "Lock and export the earlier months first: %s",
+                    ", ".join(m.strftime("%m/%Y") for m in pending.mapped("month")),
+                )
+            )
         rows = [
             {
                 "employee_id": line.employee_id.id,

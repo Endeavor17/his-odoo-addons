@@ -3,7 +3,7 @@ from datetime import datetime, time, timedelta
 
 import pytz
 from odoo import fields, models
-from odoo.tools.float_utils import float_compare
+from odoo.tools.float_utils import float_compare, float_round
 
 
 class HrEmployee(models.Model):
@@ -20,7 +20,8 @@ class HrEmployee(models.Model):
         if not version.his_on_pay_sheet:
             return False
         start, end = version.contract_date_start, version.contract_date_end
-        return bool(start) and start <= last and (not end or end >= first)
+        # Sans date de debut (dossier ancien) : sous contrat, comme le pointage.
+        return (not start or start <= last) and (not end or end >= first)
 
     def _his_day_bounds(self, first, last):
         """[premier jour 0 h, lendemain du dernier 0 h[ en heure du salarie."""
@@ -44,22 +45,26 @@ class HrEmployee(models.Model):
         return data[self.id]["days"]
 
     def _his_leave_days(self, leave, first, last):
-        """Jours d'un conge a l'interieur du mois (regle 2 du plan)."""
+        """Jours d'un conge a l'interieur du mois (regle 2 du plan) : ceux de
+        l'element (jours calendaires pour les types concernes) et les jours
+        ouvres qu'il retire des jours travailles (unites differentes)."""
         leave_type = leave.holiday_status_id
         a, b = max(leave.request_date_from, first), min(leave.request_date_to, last)
         if b < a:
-            return 0.0
+            return 0.0, 0.0
+        workdays = self._his_working_days(a, b, public_holidays_off=True)
         if leave_type.his_calendar_days:
             days = {a + timedelta(days=i) for i in range((b - a).days + 1)}
             if not leave_type.include_public_holidays_in_duration:
                 days -= leave._his_public_holidays(a, b)
             count = float(len(days))
         else:
-            count = self._his_working_days(a, b, public_holidays_off=False)
+            count = workdays
         if leave.request_unit_half:
-            count -= 0.5 * (a == leave.request_date_from and leave.request_date_from_period == "pm")
-            count -= 0.5 * (b == leave.request_date_to and leave.request_date_to_period == "am")
-        return max(0.0, count)
+            half = 0.5 * (a == leave.request_date_from and leave.request_date_from_period == "pm")
+            half += 0.5 * (b == leave.request_date_to and leave.request_date_to_period == "am")
+            count, workdays = count - half, workdays - half
+        return max(0.0, count), max(0.0, workdays)
 
     def _his_pay_quantities(self, first, last):
         """Quantites du mois par element de paie, et les taux d'heures
@@ -69,6 +74,7 @@ class HrEmployee(models.Model):
         ref = self.env.ref
         quantities = defaultdict(float)
         leave_days = absence_days = 0.0
+        unitemised = self.env["hr.leave"]
 
         for leave in (
             self.env["hr.leave"]
@@ -84,14 +90,16 @@ class HrEmployee(models.Model):
         ):
             item = leave.holiday_status_id.his_pay_item_id
             if not item:
-                continue
-            if item.unit == "hours" or leave.holiday_status_id.request_unit == "hour" or leave.request_unit_hours:
-                if first <= leave.request_date_from <= last:
+                unitemised |= leave
+            if leave.holiday_status_id.request_unit == "hour" or leave.request_unit_hours:
+                if item and first <= leave.request_date_from <= last:
                     quantities[item] += leave.number_of_hours
                 continue
-            days = emp._his_leave_days(leave, first, last)
-            quantities[item] += days
-            leave_days += days
+            days, workdays = emp._his_leave_days(leave, first, last)
+            # Sans element : les jours restent retires des jours travailles, et c'est signale.
+            if item:
+                quantities[item] += days
+            leave_days += workdays
 
         day_minutes = (emp.resource_calendar_id.hours_per_day or 8.0) * 60
         for anomaly in (
@@ -106,7 +114,7 @@ class HrEmployee(models.Model):
                     item = ref("his_hr_pay.item_absence_unjustified")
                 else:
                     continue
-                days = round(anomaly.minutes / day_minutes * 2) / 2
+                days = float_round(anomaly.minutes / day_minutes * 2, 0, rounding_method="HALF-UP") / 2
                 quantities[item] += days
                 absence_days += days
             elif anomaly.kind in ("late", "early") and anomaly.state in ("unjustified", "refused"):
@@ -118,7 +126,13 @@ class HrEmployee(models.Model):
             self.env["hr.attendance.overtime.line"]
             .sudo()
             .search(
-                [("employee_id", "=", emp.id), ("status", "=", "approved"), ("date", ">=", first), ("date", "<=", last)]
+                [
+                    ("employee_id", "=", emp.id),
+                    ("status", "=", "approved"),
+                    ("date", ">=", first),
+                    ("date", "<=", last),
+                    ("amount_rate", ">", 0),  # heures a recuperer (regle non payee) : hors paie
+                ]
             )
         ):
             item = items.filtered(lambda i, line=line: float_compare(i.overtime_rate, line.amount_rate, 2) == 0)[:1]
@@ -133,4 +147,8 @@ class HrEmployee(models.Model):
         # Sans horaire (point a verifier sur la feuille) : pas de jours travailles calcules.
         scheduled = emp._his_working_days(start, end, public_holidays_off=True) if version.resource_calendar_id else 0.0
         quantities[ref("his_hr_pay.item_worked_days")] = max(0.0, scheduled - leave_days - absence_days)
-        return {item: qty for item, qty in quantities.items() if float_compare(qty, 0, 2)}, missing_rates
+        return (
+            {item: qty for item, qty in quantities.items() if float_compare(qty, 0, 2)},
+            missing_rates,
+            unitemised,
+        )
