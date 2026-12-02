@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_his_mobility_root" name="Mobility" parent="his_hr_dossier.menu_hr_files_root" sequence="48"
+              groups="his_hr_dossier.group_hr_talent,his_hr_dossier.group_hr_director"/>
+    <menuitem id="menu_his_mobility_request" name="Requests" parent="menu_his_mobility_root" sequence="10"
+              action="action_his_hr_mobility_request"/>
+    <menuitem id="menu_his_mobility_suggestion" name="Internal Suggestions" parent="menu_his_mobility_root" sequence="20"
+              action="action_his_hr_mobility_suggestion" groups="his_hr_dossier.group_hr_talent"/>
+    <menuitem id="menu_his_my_mobility" name="Mobility Requests" parent="his_hr_dossier.menu_hr_files_root" sequence="49"
+              action="action_his_hr_mobility_request"
+              groups="his_hr_dossier.group_hr_team_manager,his_hr_leave.group_hr_employee"/>
+</odoo>

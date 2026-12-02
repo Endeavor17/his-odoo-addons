@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Une seule fiche pour tous : les champs reserves (avis, conditions,
+         etude) portent groups= et disparaissent pour le salarie. -->
+    <record id="his_hr_mobility_request_view_form" model="ir.ui.view">
+        <field name="name">his.hr.mobility.request.form</field>
+        <field name="model">his.hr.mobility.request</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_submit" type="object" string="Submit" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_accept_interest" type="object" string="I Am Interested" class="btn-primary"
+                            invisible="state != 'interest' or not his_is_mine"/>
+                    <button name="action_decline_interest" type="object" string="Not Interested"
+                            invisible="state != 'interest' or not his_is_mine"/>
+                    <button name="action_ask_opinions" type="object" string="Ask the Managers" class="btn-primary"
+                            invisible="state != 'study'" groups="his_hr_dossier.group_hr_talent"/>
+                    <button name="action_his_open_opinion" type="object" string="Give My Opinion" class="btn-primary"
+                            invisible="not his_my_opinion_pending"/>
+                    <button name="action_his_open_skip" type="object" string="Go On Without the Missing Opinions"
+                            invisible="state != 'opinions'" groups="his_hr_dossier.group_hr_talent"/>
+                    <button name="action_his_open_propose" type="object" string="Propose to the Director" class="btn-primary"
+                            invisible="state != 'proposal'" groups="his_hr_dossier.group_hr_talent"/>
+                    <button name="action_his_open_refuse" type="object" string="Refuse"
+                            invisible="state not in ('study', 'opinions', 'proposal', 'director')" groups="his_hr_dossier.group_hr_talent"/>
+                    <button name="action_approve" type="object" string="Approve" class="btn-primary"
+                            invisible="state != 'director'" groups="his_hr_dossier.group_hr_director"/>
+                    <button name="action_his_open_refuse" type="object" string="Refuse"
+                            invisible="state != 'director'" groups="his_hr_dossier.group_hr_director"/>
+                    <button name="action_his_open_change_date" type="object" string="Change the Effective Date"
+                            invisible="state not in ('director', 'approved') and not (state == 'signed' and late_alerted)" groups="his_hr_dossier.group_hr_talent"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                            invisible="state not in ('draft', 'interest', 'study')"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                            invisible="state not in ('opinions', 'proposal', 'director', 'approved', 'signed')" groups="his_hr_dossier.group_hr_talent"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,study,opinions,proposal,director,approved,signed,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="display_name" readonly="1"/></h1></div>
+                    <field name="his_is_mine" invisible="1"/>
+                    <field name="his_is_talent" invisible="1"/>
+                    <field name="his_my_opinion_pending" invisible="1"/>
+                    <field name="late_alerted" invisible="1"/>
+                    <group>
+                        <group string="Request">
+                            <field name="employee_id" readonly="state != 'draft'"/>
+                            <field name="kind" readonly="state != 'draft'"/>
+                            <field name="origin"/>
+                            <field name="requester_id"/>
+                            <field name="wished_date" readonly="state != 'draft'"/>
+                            <field name="due_date" invisible="not due_date"/>
+                        </group>
+                        <group string="Target">
+                            <field name="target_job_id" required="kind in ('promotion', 'job_change')"
+                                   readonly="state != 'draft' and not (his_is_talent and state in ('interest', 'study'))"/>
+                            <field name="target_department_id" required="kind == 'transfer'"
+                                   readonly="state != 'draft' and not (his_is_talent and state in ('interest', 'study'))"/>
+                            <field name="target_manager_id"
+                                   readonly="not his_is_talent or state not in ('draft', 'interest', 'study')"/>
+                        </group>
+                        <group string="Current Position" invisible="state in ('draft', 'interest')">
+                            <field name="current_job_id"/>
+                            <field name="current_department_id"/>
+                            <field name="current_manager_id"/>
+                        </group>
+                    </group>
+                    <field name="motivation" placeholder="Why this mobility?" readonly="state != 'draft'"/>
+                    <group string="Answer" invisible="state != 'refused'">
+                        <field name="refusal_reason"/>
+                    </group>
+                    <notebook>
+                        <page string="Study" name="study" groups="his_hr_dossier.group_hr_talent,his_hr_dossier.group_hr_director,his_hr_dossier.group_hr_team_manager">
+                            <group>
+                                <field name="seniority_months"/>
+                                <field name="matching_score"/>
+                                <field name="seniority_override_reason" groups="his_hr_dossier.group_hr_talent,his_hr_dossier.group_hr_director"
+                                       readonly="not his_is_talent or state not in ('draft', 'interest', 'study')"/>
+                            </group>
+                        </page>
+                        <page string="My Opinion" name="my_opinion" groups="his_hr_dossier.group_hr_team_manager"
+                              invisible="not his_my_opinion_ids">
+                            <field name="his_my_opinion_ids" readonly="1">
+                                <list>
+                                    <field name="role"/>
+                                    <field name="opinion"/>
+                                    <field name="comment"/>
+                                    <field name="due_date"/>
+                                    <field name="state"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Opinions" name="opinions" groups="his_hr_dossier.group_hr_talent,his_hr_dossier.group_hr_director">
+                            <field name="opinion_ids" readonly="1">
+                                <list>
+                                    <field name="role"/>
+                                    <field name="user_id"/>
+                                    <field name="opinion"/>
+                                    <field name="comment"/>
+                                    <field name="due_date"/>
+                                    <field name="state"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Decision" name="decision" groups="his_hr_dossier.group_hr_talent,his_hr_dossier.group_hr_director">
+                            <group>
+                                <group>
+                                    <field name="effective_date"/>
+                                    <field name="currency_id" invisible="1"/>
+                                    <field name="proposed_wage"/>
+                                    <field name="trial_period"/>
+                                    <field name="wage_note"/>
+                                </group>
+                                <group>
+                                    <field name="decided_by_id"/>
+                                    <field name="decided_on"/>
+                                    <field name="ack_id"/>
+                                    <field name="development_action_id"/>
+                                    <field name="job_request_id"/>
+                                    <field name="suggestion_id"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <!-- Les notes internes ne s'affichent qu'a Talent et au directeur (relecture I3). -->
+                <chatter groups="his_hr_dossier.group_hr_talent,his_hr_dossier.group_hr_director"/>
+            </form>
+        </field>
+    </record>
+
+    <record id="his_hr_mobility_request_view_list" model="ir.ui.view">
+        <field name="name">his.hr.mobility.request.list</field>
+        <field name="model">his.hr.mobility.request</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="employee_id"/>
+                <field name="kind"/>
+                <field name="target_job_id"/>
+                <field name="target_department_id"/>
+                <field name="origin"/>
+                <field name="due_date"/>
+                <field name="effective_date"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="his_hr_mobility_request_view_search" model="ir.ui.view">
+        <field name="name">his.hr.mobility.request.search</field>
+        <field name="model">his.hr.mobility.request</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="employee_id"/>
+                <field name="target_job_id"/>
+                <filter name="open" string="Open" domain="[('state', 'not in', ('done', 'refused', 'cancelled'))]"/>
+                <filter name="director" string="Awaiting Director" domain="[('state', '=', 'director')]"/>
+                <separator/>
+                <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_his_hr_mobility_request" model="ir.actions.act_window">
+        <field name="name">Mobility Requests</field>
+        <field name="res_model">his.hr.mobility.request</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_open': 1}</field>
+    </record>
+
+    <record id="his_hr_mobility_wizard_view_form" model="ir.ui.view">
+        <field name="name">his.hr.mobility.wizard.form</field>
+        <field name="model">his.hr.mobility.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="mode" invisible="1"/>
+                <field name="request_id" invisible="1"/>
+                <field name="currency_id" invisible="1"/>
+                <group invisible="mode != 'opinion'">
+                    <field name="opinion" required="mode == 'opinion'"/>
+                    <field name="comment" required="mode == 'opinion'"/>
+                </group>
+                <group invisible="mode not in ('propose', 'date')">
+                    <field name="effective_date" required="mode in ('propose', 'date')"/>
+                </group>
+                <group invisible="mode != 'propose'">
+                    <field name="proposed_wage"/>
+                    <field name="trial_period"/>
+                    <field name="wage_note" placeholder="Required when the wage is outside the salary grid"/>
+                </group>
+                <group invisible="mode not in ('refuse', 'skip')">
+                    <field name="reason" required="mode in ('refuse', 'skip')"
+                           placeholder="Refusal: the employee receives this answer. Without opinions: why the study goes on."/>
+                </group>
+                <group invisible="mode != 'refuse'">
+                    <field name="action_kind" required="mode == 'refuse'"/>
+                    <field name="action_name" placeholder="What the employee will work on"/>
+                    <field name="action_theme_id" invisible="action_kind != 'training'" required="mode == 'refuse' and action_kind == 'training'"/>
+                    <field name="action_due_date"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Confirm" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="his_hr_mobility_suggestion_view_list" model="ir.ui.view">
+        <field name="name">his.hr.mobility.suggestion.list</field>
+        <field name="model">his.hr.mobility.suggestion</field>
+        <field name="arch" type="xml">
+            <list create="0">
+                <field name="job_id"/>
+                <field name="employee_id"/>
+                <field name="score"/>
+                <field name="matching_skill_ids" widget="many2many_tags"/>
+                <field name="missing_skill_ids" widget="many2many_tags"/>
+                <field name="seniority_months"/>
+                <field name="state" widget="badge"/>
+                <field name="request_id"/>
+                <button name="action_propose" type="object" string="Propose" invisible="state != 'suggested'"/>
+                <button name="action_dismiss" type="object" string="Dismiss" invisible="state != 'suggested'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="his_hr_mobility_suggestion_view_search" model="ir.ui.view">
+        <field name="name">his.hr.mobility.suggestion.search</field>
+        <field name="model">his.hr.mobility.suggestion</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="job_id"/>
+                <field name="employee_id"/>
+                <filter name="suggested" string="To Review" domain="[('state', '=', 'suggested')]"/>
+                <separator/>
+                <filter name="group_job" string="Position" context="{'group_by': 'job_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_his_hr_mobility_suggestion" model="ir.actions.act_window">
+        <field name="name">Internal Suggestions</field>
+        <field name="res_model">his.hr.mobility.suggestion</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'search_default_suggested': 1, 'search_default_group_job': 1}</field>
+    </record>
+
+    <record id="hr_job_view_form_his_mobility" model="ir.ui.view">
+        <field name="name">hr.job.form.his_mobility</field>
+        <field name="model">hr.job</field>
+        <field name="inherit_id" ref="hr.view_hr_job_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Internal Suggestions" name="his_suggestions" groups="his_hr_dossier.group_hr_talent">
+                    <field name="his_no_skills_notice" invisible="1"/>
+                    <div class="alert alert-info" role="status" invisible="not his_no_skills_notice">
+                        Define the position's skills to get suggestions.
+                    </div>
+                    <field name="his_suggestion_ids" readonly="1" context="{'list_view_ref': 'his_hr_mobility.his_hr_mobility_suggestion_view_list'}"/>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

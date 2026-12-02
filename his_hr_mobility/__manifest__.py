@@ -1,0 +1,22 @@
+{
+    "name": "HR Internal Mobility - Groupe HIS-HTC-IRA",
+    "version": "19.0.1.0.0",
+    "category": "Human Resources",
+    "summary": "Promotion, transfer and job change requests, internal Smart Matching, amendment and position change",
+    "author": "Groupe HIS-HTC-IRA",
+    "license": "LGPL-3",
+    "depends": ["his_hr_training", "hr_recruitment_skills"],
+    "data": [
+        "security/his_hr_mobility_security.xml",
+        "security/ir.model.access.csv",
+        "data/his_hr_mobility_params.xml",
+        "data/his_hr_mobility_document_data.xml",
+        "report/mobility_reports.xml",
+        "data/his_hr_mobility_cron.xml",
+        "views/his_hr_mobility_request_views.xml",
+        "views/his_hr_mobility_suggestion_views.xml",
+        "views/res_config_settings_views.xml",
+        "views/menus.xml",
+    ],
+    "installable": True,
+}
