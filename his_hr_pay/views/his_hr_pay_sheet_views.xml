@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="his_hr_pay_sheet_view_list" model="ir.ui.view">
+        <field name="name">his.hr.pay.sheet.list</field>
+        <field name="model">his.hr.pay.sheet</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="issue_count"/>
+                <field name="state" widget="badge"/>
+                <field name="exported"/>
+            </list>
+        </field>
+    </record>
+    <record id="his_hr_pay_sheet_view_form" model="ir.ui.view">
+        <field name="name">his.hr.pay.sheet.form</field>
+        <field name="model">his.hr.pay.sheet</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_compute" type="object" string="Recompute" invisible="state != 'draft' or not id"
+                        groups="his_hr_dossier.group_hr_attendance,his_hr_dossier.group_hr_head"/>
+                    <button name="action_his_lock" type="object" string="Lock" class="btn-primary"
+                        invisible="state != 'draft' or not id"
+                        groups="his_hr_dossier.group_hr_attendance,his_hr_dossier.group_hr_head"/>
+                    <button name="action_his_open_reopen" type="object" string="Reopen" invisible="state != 'locked'"
+                        groups="his_hr_dossier.group_hr_head"/>
+                    <button name="action_export" type="object" string="Export to PC Paie" class="btn-primary"
+                        invisible="state != 'locked' or exported" groups="his_hr_dossier.group_hr_payroll"/>
+                    <button name="%(action_his_hr_payslip_upload)d" type="action" string="Upload Payslips"
+                        invisible="not exported" groups="his_hr_dossier.group_hr_payroll"
+                        context="{'default_sheet_id': id}"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" invisible="not id"/></h1></div>
+                    <group>
+                        <field name="month" readonly="id"/>
+                        <field name="company_id" groups="base.group_multi_company"/>
+                        <field name="force_reason" invisible="not force_reason"/>
+                    </group>
+                    <notebook>
+                        <page string="To Check" name="issues">
+                            <field name="issue_ids">
+                                <list>
+                                    <field name="kind"/>
+                                    <field name="employee_id"/>
+                                    <field name="description"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Lines" name="lines">
+                            <field name="line_ids">
+                                <list>
+                                    <field name="employee_id"/>
+                                    <field name="item_id"/>
+                                    <field name="quantity"/>
+                                    <field name="unit"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Exports" name="exports" invisible="not exported">
+                            <field name="export_ids">
+                                <list>
+                                    <field name="date"/>
+                                    <field name="user_id"/>
+                                    <field name="file" filename="file_name" widget="binary"/>
+                                    <field name="file_name" column_invisible="True"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="action_his_hr_pay_sheet" model="ir.actions.act_window">
+        <field name="name">Monthly Pay Sheets</field>
+        <field name="res_model">his.hr.pay.sheet</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

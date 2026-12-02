@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Pas de nouveau groupe : pointage (calcul, verrou), paie (export,
+         bulletins, rubriques), direction RH (reouverture). Une feuille par
+         societe : chacun ne voit que les siennes. -->
+    <record id="rule_sheet_company" model="ir.rule">
+        <field name="name">Pay sheet: own companies</field>
+        <field name="model_id" ref="model_his_hr_pay_sheet"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_line_company" model="ir.rule">
+        <field name="name">Pay sheet line: own companies</field>
+        <field name="model_id" ref="model_his_hr_pay_line"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('sheet_id.company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_export_company" model="ir.rule">
+        <field name="name">PC Paie export: own companies</field>
+        <field name="model_id" ref="model_his_hr_pay_export"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('sheet_id.company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_export_row_company" model="ir.rule">
+        <field name="name">PC Paie export row: own companies</field>
+        <field name="model_id" ref="model_his_hr_pay_export_row"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('export_id.sheet_id.company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

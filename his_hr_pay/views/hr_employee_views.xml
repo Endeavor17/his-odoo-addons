@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="hr_employee_view_form_his_pay" model="ir.ui.view">
+        <field name="name">hr.employee.form.his.pay</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="his_hr_time.hr_employee_view_form_his_time"/>
+        <field name="arch" type="xml">
+            <field name="his_time_tracked" position="after">
+                <field name="his_on_pay_sheet"/>
+            </field>
+        </field>
+    </record>
+</odoo>

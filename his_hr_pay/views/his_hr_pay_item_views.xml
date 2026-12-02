@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="his_hr_pay_item_view_list" model="ir.ui.view">
+        <field name="name">his.hr.pay.item.list</field>
+        <field name="model">his.hr.pay.item</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="unit"/>
+                <field name="rubric_code"/>
+                <field name="overtime_rate"/>
+                <field name="active" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_his_hr_pay_item" model="ir.actions.act_window">
+        <field name="name">Pay Items</field>
+        <field name="res_model">his.hr.pay.item</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <record id="hr_leave_type_view_form_his_pay" model="ir.ui.view">
+        <field name="name">hr.leave.type.form.his.pay</field>
+        <field name="model">hr.leave.type</field>
+        <field name="inherit_id" ref="hr_holidays.edit_holiday_status_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='leave_validation_type']" position="after">
+                <field name="his_pay_item_id"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="his_hr_absence_reason_view_list_his_pay" model="ir.ui.view">
+        <field name="name">his.hr.absence.reason.list.his.pay</field>
+        <field name="model">his.hr.absence.reason</field>
+        <field name="inherit_id" ref="his_hr_time.his_hr_absence_reason_view_list"/>
+        <field name="arch" type="xml">
+            <field name="paid" position="after">
+                <field name="his_pay_item_id"/>
+            </field>
+        </field>
+    </record>
+</odoo>

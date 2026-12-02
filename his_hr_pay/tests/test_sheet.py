@@ -1,0 +1,209 @@
+from datetime import date
+
+from odoo.addons.his_hr_time.tests.common import utc
+from odoo.exceptions import AccessError, UserError
+
+from .common import FEB, MAR, HisPayCase
+
+
+class TestSheet(HisPayCase):
+    def test_quantities_by_item(self):
+        self._february()
+        sheet = self._sheet()
+        self.assertEqual(sheet.name, "Pay sheet 2027-02")
+        self.assertEqual(
+            self._quantities(sheet),
+            {
+                self.item("annual"): 3,
+                self.item("absence_paid"): 1,
+                self.item("absence_unjustified"): 1,
+                self.item("late_minutes"): 25,
+                self.item("overtime_150"): 4,
+                self.item("worked_days"): 15,
+            },
+        )
+        self.assertEqual(self._quantities(sheet, self.teacher), {self.item("worked_days"): 20})
+        self.assertNotIn("missing_rate", sheet.issue_ids.mapped("kind"))
+
+    def test_weekend_inside_leave_counts_once(self):
+        # Du vendredi au mardi : 5 jours calendaires de conge, 3 jours ouvres en moins.
+        self._leave(self.annual, date(2027, 2, 19), date(2027, 2, 23))
+        quantities = self._quantities(self._sheet())
+        self.assertEqual(quantities[self.item("annual")], 5)
+        self.assertEqual(quantities[self.item("worked_days")], 17)
+
+    def test_recovered_overtime_not_paid(self):
+        self._overtime(date(2027, 2, 6), 2, rate=0.0)
+        sheet = self._sheet()
+        self.assertNotIn(self.item("overtime_150"), self._quantities(sheet))
+        self.assertNotIn("missing_rate", sheet.issue_ids.mapped("kind"))
+
+    def test_leave_type_without_item_still_off_and_flagged(self):
+        exceptional = self.env.ref("his_hr_leave.leave_type_exceptional")
+        exceptional.his_pay_item_id = False
+        self._leave(exceptional, date(2027, 2, 8), date(2027, 2, 9))
+        sheet = self._sheet()
+        self.assertEqual(self._quantities(sheet)[self.item("worked_days")], 18)
+        self.assertIn("leave_no_item", sheet.issue_ids.mapped("kind"))
+
+    def test_employee_without_contract_start_is_on_the_sheet(self):
+        old = self.env["hr.employee"].create({"name": "Legacy Staff"})
+        old.sudo().version_id.contract_date_start = False
+        self.assertEqual(self._quantities(self._sheet(), old), {self.item("worked_days"): 20})
+
+    def test_leave_across_months_split(self):
+        sick = self.env.ref("his_hr_leave.leave_type_sick")
+        self.assertTrue(sick.his_calendar_days)
+        self._leave(sick, date(2027, 2, 25), date(2027, 3, 3), self.teacher)
+        february = self._quantities(self._sheet(FEB), self.teacher)
+        self.assertEqual(february[self.item("sick")], 4)
+        self.assertEqual(february[self.item("worked_days")], 18)
+        self.assertEqual(self._quantities(self._sheet(MAR), self.teacher)[self.item("sick")], 3)
+
+    def test_off_sheet_employee_absent(self):
+        self.teacher.his_on_pay_sheet = False
+        self.assertFalse(self._quantities(self._sheet(), self.teacher))
+
+    def test_cron_creates_previous_month_once(self):
+        # Le passage du 1er a ete manque : celui du 2 rattrape.
+        self.Sheet._cron_his_monthly(today=date(2027, 3, 2))
+        self.Sheet._cron_his_monthly(today=date(2027, 3, 3))
+        sheet = self.Sheet.search([])
+        self.assertEqual((len(sheet), sheet.month), (1, FEB))
+        self.assertTrue(sheet.line_ids)
+        self.assertEqual(sheet.activity_ids.user_id, self.attendance_user)
+
+    def test_recompute_only_in_draft(self):
+        sheet = self._locked()
+        with self.assertRaises(UserError):
+            sheet.action_compute()
+        with self.assertRaises(AccessError):
+            self.Sheet.with_user(self.employee_user).create({"month": MAR})
+
+    def test_state_only_through_the_buttons(self):
+        sheet = self._locked()
+        with self.assertRaises(AccessError):
+            sheet.with_user(self.attendance_user).write({"state": "draft"})
+        with self.assertRaises(AccessError):
+            self.Sheet.with_user(self.attendance_user).create({"month": MAR, "state": "locked"})
+
+    def test_issues_listed(self):
+        self._anomaly(date(2027, 2, 8), "late", "open", 20)
+        self._anomaly(date(2027, 2, 9), "late", "justified", 20)
+        self._overtime(date(2027, 2, 10), 2, status="to_approve")
+        self._overtime(date(2027, 2, 11), 2, rate=3.0)
+        self.env["hr.leave"].create(
+            {
+                "employee_id": self.employee.id,
+                "holiday_status_id": self.annual.id,
+                "request_date_from": date(2027, 2, 22),
+                "request_date_to": date(2027, 2, 22),
+            }
+        )
+        self.Punch.his_import_rows(self._rows("2027-02-12 08:00:00", pid="9999"))
+        self.teacher.resource_calendar_id = False
+        kinds = set(self._sheet().issue_ids.mapped("kind"))
+        self.assertEqual(
+            kinds,
+            {"open_anomaly", "undecided", "overtime", "leave", "unmatched_punch", "no_schedule", "missing_rate"},
+        )
+
+    def test_lock_blocked_by_issues_unless_forced(self):
+        self._anomaly(date(2027, 2, 8), "late", "open", 20)
+        sheet = self._sheet()
+        with self.assertRaises(UserError):
+            sheet.action_lock()
+        action = sheet.action_his_lock()
+        self.assertEqual(action["res_model"], "his.hr.pay.reason")
+        self.env["his.hr.pay.reason"].with_user(self.attendance_user).create(
+            {"sheet_id": sheet.id, "mode": "force", "reason": "Accepted with the manager"}
+        ).action_confirm()
+        self.assertEqual(sheet.state, "locked")
+        self.assertIn("Accepted with the manager", sheet.message_ids[0].body)
+
+    def test_locked_month_refuses_human_changes(self):
+        self._locked()
+        line = self._overtime(date(2027, 2, 10), 2, status="to_approve")
+        with self.assertRaises(UserError):
+            line.with_user(self.attendance_user).action_approve()
+        own = self._anomaly(date(2027, 2, 8), "late", "open", 20)
+        with self.assertRaises(UserError):
+            own.with_user(self.employee_user).action_his_justify(self.env.ref("his_hr_time.reason_transport"))
+        leave = (
+            self.env["hr.leave"]
+            .sudo()
+            .create(
+                {
+                    "employee_id": self.employee.id,
+                    "holiday_status_id": self.annual.id,
+                    "request_date_from": date(2027, 2, 22),
+                    "request_date_to": date(2027, 2, 22),
+                }
+            )
+        )
+        with self.assertRaises(UserError):
+            leave.with_user(self.manager_user).action_approve()
+        with self.assertRaises(UserError):
+            self.env["hr.attendance"].with_user(self.attendance_user).create(
+                {"employee_id": self.employee.id, "check_in": utc(2027, 2, 10, 8), "check_out": utc(2027, 2, 10, 17)}
+            )
+        # Le systeme passe : import des pointages par l'agent.
+        result = self.Punch.with_user(self.attendance_user).his_import_rows(
+            self._rows("2027-02-10 08:00:00", "2027-02-10 17:00:00")
+        )
+        self.assertEqual(result["created"], 2)
+
+    def test_locked_overtime_survives_core_recompute(self):
+        att = (
+            self.env["hr.attendance"]
+            .sudo()
+            .create(
+                {"employee_id": self.employee.id, "check_in": utc(2027, 2, 27, 8), "check_out": utc(2027, 2, 27, 12)}
+            )
+        )
+        lines = self.env["hr.attendance.overtime.line"].search([("employee_id", "=", self.employee.id)])
+        self.assertTrue(lines)
+        lines.write({"status": "approved"})
+        self._locked()
+        att._update_overtime()
+        lines = self.env["hr.attendance.overtime.line"].search([("employee_id", "=", self.employee.id)])
+        self.assertEqual(set(lines.mapped("status")), {"approved"})
+        # La pre-approbation (systeme) ne touche pas un mois verrouille.
+        waiting = self._overtime(date(2027, 2, 10), 2, status="to_approve")
+        waiting.sudo().write({"status": "approved"})
+        self.assertEqual(waiting.status, "to_approve")
+
+    def test_extending_a_leave_beyond_a_locked_month(self):
+        sick = self.env["hr.leave"].create(
+            {
+                "employee_id": self.teacher.id,
+                "holiday_status_id": self.env.ref("his_hr_leave.leave_type_sick").id,
+                "request_date_from": date(2027, 2, 22),
+                "request_date_to": date(2027, 3, 5),
+            }
+        )
+        self._locked()
+        sick.with_user(self.admin_user).write({"request_date_to": date(2027, 3, 10)})
+        self.assertEqual(sick.request_date_to, date(2027, 3, 10))
+        with self.assertRaises(UserError):
+            sick.with_user(self.admin_user).write({"request_date_to": date(2027, 2, 25)})
+
+    def test_rematch_skips_locked_days(self):
+        self._locked()
+        self.Punch.his_import_rows(self._rows("2027-02-10 08:30:00", "2027-02-10 17:00:00"))
+        self.assertFalse(self.Anomaly.sudo().search([("work_date", "=", date(2027, 2, 10))]))
+
+    def test_only_hr_manager_reopens(self):
+        sheet = self._locked()
+        with self.assertRaises(AccessError):
+            sheet.with_user(self.attendance_user).action_reopen("Mistake")
+        with self.assertRaises(UserError):
+            sheet.with_user(self.head_user).action_reopen(" ")
+        # Pointages arrives pendant le verrou : gardes, repris a la reouverture.
+        self.Punch.his_import_rows(self._rows("2027-02-10 08:30:00", "2027-02-10 17:00:00"))
+        self.assertFalse(self.env["hr.attendance"].search([("employee_id", "=", self.employee.id)]))
+        sheet.with_user(self.head_user).action_reopen("Late sick certificate")
+        self.assertEqual(sheet.state, "draft")
+        self.assertTrue(self.env["hr.attendance"].search([("employee_id", "=", self.employee.id)]))
+        self.assertEqual(self._anomalies(self.employee, date(2027, 2, 10)).kind, "late")
+        self.assertTrue(any("Late sick certificate" in (m.body or "") for m in sheet.message_ids))
