@@ -157,3 +157,20 @@ class TestSickness(HisLeaveCase):
         self.admin_user.group_ids = [(4, self.env.ref("his_hr_dossier.group_hr_team_manager").id)]
         self.env.invalidate_all()
         self.assertEqual(leave.with_user(self.admin_user).activity_ids & hr_acts, hr_acts)
+
+    def test_avis_au_responsable_dans_sa_langue(self):
+        """Audit UX RH, bug 13 : l'avis d'absence partait dans la langue du salarie."""
+        from odoo.addons.his_hr_dossier.tests.common import his_french
+
+        his_french(self, "his_hr_leave")
+        self.manager_user.lang = "fr_FR"
+        self.employee_user.lang = "en_US"
+        leave = self._declare(self.sick, self.today + timedelta(days=140), self.today + timedelta(days=141))
+        msg = self.env["mail.message"].search(
+            [
+                ("model", "=", "hr.leave"),
+                ("res_id", "=", leave.id),
+                ("partner_ids", "in", self.manager_user.partner_id.ids),
+            ]
+        )
+        self.assertIn("Absence de", msg.subject)

@@ -6,6 +6,7 @@ from datetime import timedelta
 from dateutil.relativedelta import relativedelta
 from markupsafe import Markup
 from odoo import _, api, fields, models, tools
+from odoo.addons.his_hr_dossier.models.lang import his_lang, his_lang_id
 from odoo.exceptions import AccessError, UserError
 
 _logger = logging.getLogger(__name__)
@@ -221,7 +222,7 @@ class HrApplicant(models.Model):
     def _his_send(self, template_xmlid):
         template = self.env.ref(template_xmlid).sudo()
         for app in self.sudo():
-            template.send_mail(app.id)
+            template.with_context(lang=his_lang(self.env)).send_mail(app.id)
 
     def _his_send_link(self, template_xmlid):
         """Nouveau lien personnel (reservation, offre, vivier), puis le courriel."""
@@ -272,7 +273,9 @@ class HrApplicant(models.Model):
             answers = {}
             for role, user in (("talent", app._his_recruiter()), ("manager", app._his_requester())):
                 if user not in answers:
-                    answer = survey.sudo()._create_answer(user=user, check_attempts=False)
+                    answer = survey.sudo()._create_answer(
+                        user=user, check_attempts=False, lang_id=his_lang_id(self.env, user.lang)
+                    )
                     answer.applicant_id = app
                     answers[user] = answer
                 app["his_%s_input_id" % role] = answers[user]
@@ -347,7 +350,7 @@ class HrApplicant(models.Model):
                     if slot.state == "booked":
                         slot.state = "done"
                     if app.his_eval_reminded_on != today and app.his_late_evaluator_emails:
-                        template.send_mail(app.id)
+                        template.with_context(lang=his_lang(self.env)).send_mail(app.id)
                         app.his_eval_reminded_on = today
             except Exception:  # pylint: disable=broad-exception-caught
                 _logger.exception("Applicant %s: evaluation reminder failed", app.id)
@@ -674,7 +677,8 @@ class HrApplicant(models.Model):
         for app in self.sudo():
             if app.his_state != "validated":
                 raise UserError(_("An offer is sent once the candidate and the salary are validated."))
-            pdf, _fmt = self.env["ir.actions.report"].sudo()._render_qweb_pdf(report, app.ids)
+            lang = his_lang(self.env, app.partner_id.lang)
+            pdf, _fmt = self.env["ir.actions.report"].sudo().with_context(lang=lang)._render_qweb_pdf(report, app.ids)
             # Le PDF porte le salaire : champ a groupes (relecture finale I1), jamais
             # une piece jointe de la candidature, que la demandeuse lirait.
             app.write(
@@ -702,7 +706,9 @@ class HrApplicant(models.Model):
             .create({"name": self.his_offer_pdf_name, "datas": self.his_offer_pdf, "mimetype": "application/pdf"})
         )
         template = self.env.ref("his_hr_recruitment.mail_template_offer").sudo()
-        template.send_mail(self.id, email_values={"attachment_ids": [(4, attachment.id)]})
+        template.with_context(lang=his_lang(self.env)).send_mail(
+            self.id, email_values={"attachment_ids": [(4, attachment.id)]}
+        )
 
     def _his_hiring_vals(self):
         self.ensure_one()
@@ -799,7 +805,7 @@ class HrApplicant(models.Model):
             try:
                 with self.env.cr.savepoint():
                     if not app.his_offer_reminded and app.his_offer_sent_on + timedelta(days=remind) <= today:
-                        template.send_mail(app.id)
+                        template.with_context(lang=his_lang(self.env)).send_mail(app.id)
                         app.his_offer_reminded = True
                     if (
                         not app.his_offer_expired_listed

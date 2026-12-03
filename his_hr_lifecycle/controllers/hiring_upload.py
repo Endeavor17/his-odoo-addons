@@ -1,6 +1,7 @@
 import base64
 
 from odoo import http
+from odoo.addons.his_hr_dossier.models.lang import his_lang
 from odoo.exceptions import UserError
 from odoo.http import request
 from odoo.tools.mimetypes import guess_mimetype
@@ -20,6 +21,8 @@ class HisHrHiringUpload(http.Controller):
         return request.env["his.hr.hiring"].sudo().search([("token", "=", token)], limit=1)
 
     def _page(self, hiring, received=(), refused=(), status=200):
+        # La recrue n'a pas encore de compte : la langue de l'etablissement.
+        request.update_context(lang=his_lang(request.env))
         valid = bool(hiring) and hiring._his_link_valid()
         values = {
             "hiring": hiring,

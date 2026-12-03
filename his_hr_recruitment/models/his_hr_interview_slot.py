@@ -2,6 +2,7 @@ import logging
 from datetime import timedelta
 
 from odoo import _, api, fields, models
+from odoo.addons.his_hr_dossier.models.lang import his_lang
 from odoo.exceptions import AccessError, UserError
 
 _logger = logging.getLogger(__name__)
@@ -82,7 +83,9 @@ class HisHrInterviewSlot(models.Model):
         )
         slot.write({"state": "booked", "applicant_id": app.id, "calendar_event_id": meeting.id})
         app.his_state = "interview"
-        self.env.ref("his_hr_recruitment.mail_template_interview_confirmed").sudo().send_mail(slot.id)
+        self.env.ref("his_hr_recruitment.mail_template_interview_confirmed").sudo().with_context(
+            lang=his_lang(self.env)
+        ).send_mail(slot.id)
         app._his_open_evaluations()
         return True
 
@@ -139,7 +142,7 @@ class HisHrInterviewSlot(models.Model):
         for slot in slots:
             try:
                 with self.env.cr.savepoint():
-                    template.send_mail(slot.id)
+                    template.with_context(lang=his_lang(self.env)).send_mail(slot.id)
                     slot.reminded = True
             except Exception:  # pylint: disable=broad-exception-caught
                 _logger.exception("Interview slot %s: reminder failed", slot.id)

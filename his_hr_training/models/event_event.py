@@ -4,6 +4,7 @@ from urllib.parse import quote_plus
 
 from markupsafe import Markup
 from odoo import _, api, fields, models
+from odoo.addons.his_hr_dossier.models.lang import his_lang_id
 from odoo.exceptions import AccessError, UserError, ValidationError
 
 from .common import param
@@ -797,6 +798,7 @@ class EventEvent(models.Model):
                     user=user if user else False,
                     partner=reg.partner_id if not user else False,
                     check_attempts=False,
+                    lang_id=his_lang_id(self.env, user.lang, reg.partner_id.lang),
                 )
                 reg.his_evaluation_input_id = answer
                 link = answer.get_base_url() + answer.get_start_url()

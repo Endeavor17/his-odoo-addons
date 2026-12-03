@@ -4,6 +4,7 @@ from datetime import timedelta
 from dateutil.relativedelta import relativedelta
 from markupsafe import Markup
 from odoo import _, api, fields, models
+from odoo.addons.his_hr_dossier.models.lang import his_lang_id
 from odoo.addons.his_hr_training.models.common import param
 from odoo.exceptions import UserError
 
@@ -81,7 +82,8 @@ class HisHrQvpCampaign(models.Model):
             managers = self.env["res.users"]
             for emp in invitees:
                 user = emp.user_id
-                inp = survey._create_answer(user=user, check_attempts=False)
+                # Sans langue, le lien s'ouvrait dans la premiere langue du site (arabe).
+                inp = survey._create_answer(user=user, check_attempts=False, lang_id=his_lang_id(self.env, user.lang))
                 Answer.create(
                     {
                         "campaign_id": campaign.id,

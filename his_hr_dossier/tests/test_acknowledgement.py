@@ -131,6 +131,7 @@ class TestAcknowledgementPage(HttpCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        cls.env["ir.config_parameter"].sudo().set_param("his_hr.default_lang", "en_US")
         cls.employee = cls.env["hr.employee"].create({"name": "Nadia Nouvelle", "private_email": "nadia@perso.test"})
         cls.ack = cls.env["his.hr.acknowledgement"]._his_request(cls.employee, "Badge", REPORT, cls.employee)
         cls.url = "/his/hr/ack/%s" % cls.ack.sudo().token

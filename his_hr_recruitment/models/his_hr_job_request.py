@@ -2,6 +2,7 @@ import logging
 from datetime import timedelta
 
 from odoo import _, api, fields, models
+from odoo.addons.his_hr_dossier.models.lang import his_lang
 from odoo.exceptions import AccessError, UserError
 
 _logger = logging.getLogger(__name__)
@@ -246,7 +247,7 @@ class HisHrJobRequest(models.Model):
     def _his_notify_requester(self):
         template = self.env.ref("his_hr_recruitment.mail_template_request_decision").sudo()
         for req in self:
-            template.send_mail(req.id)
+            template.with_context(lang=his_lang(self.env)).send_mail(req.id)
 
     def action_cancel(self):
         for req in self:

@@ -1,4 +1,5 @@
 from odoo import _, api, fields, models
+from odoo.addons.his_hr_dossier.models.lang import his_lang
 from odoo.exceptions import ValidationError
 
 
@@ -40,5 +41,7 @@ class HisHrDocumentRejectWizard(models.TransientModel):
         hiring = doc.sudo().hiring_id
         if hiring and hiring.state in ("collecting", "checking") and not doc.employee_id:
             hiring._his_reopen()
-            self.env.ref("his_hr_lifecycle.mail_template_hiring_rejected").sudo().send_mail(doc.id)
+            self.env.ref("his_hr_lifecycle.mail_template_hiring_rejected").sudo().with_context(
+                lang=his_lang(self.env)
+            ).send_mail(doc.id)
         return {"type": "ir.actions.act_window_close"}

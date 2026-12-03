@@ -1,6 +1,7 @@
 import base64
 
 from odoo import http
+from odoo.addons.his_hr_dossier.models.lang import his_lang
 from odoo.http import request
 
 
@@ -14,6 +15,9 @@ class HisHrAcknowledgementController(http.Controller):
         return request.env["his.hr.acknowledgement"].sudo().search([("token", "=", token)], limit=1)
 
     def _page(self, ack, message=None, status=200):
+        # La page parle la langue du salarie (le francais sans compte), pas celle du visiteur anonyme.
+        emp = ack.employee_id.sudo()
+        request.update_context(lang=his_lang(request.env, emp.user_id.lang, emp.work_contact_id.lang))
         values = {
             "ack": ack,
             "first_name": (ack.signer_name or "").split()[0] if ack and ack.signer_name else "",

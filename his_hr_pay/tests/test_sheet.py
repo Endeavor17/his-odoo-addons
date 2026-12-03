@@ -207,3 +207,13 @@ class TestSheet(HisPayCase):
         self.assertTrue(self.env["hr.attendance"].search([("employee_id", "=", self.employee.id)]))
         self.assertEqual(self._anomalies(self.employee, date(2027, 2, 10)).kind, "late")
         self.assertTrue(any("Late sick certificate" in (m.body or "") for m in sheet.message_ids))
+
+    def test_titre_de_la_feuille_dans_la_langue_du_lecteur(self):
+        """Audit UX RH, bug 13 : « Pay sheet 2026-11 » dans une interface francaise."""
+        from odoo.addons.his_hr_dossier.tests.common import his_french
+
+        his_french(self, "his_hr_pay")
+        sheet = self._sheet()
+        title = sheet.with_context(lang="fr_FR").display_name
+        self.assertTrue(title.startswith("Feuille de paie "), title)
+        self.assertNotIn("-", title)

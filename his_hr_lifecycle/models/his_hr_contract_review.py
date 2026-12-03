@@ -2,6 +2,7 @@ from datetime import timedelta
 
 from markupsafe import Markup
 from odoo import _, api, fields, models
+from odoo.addons.his_hr_dossier.models.lang import his_lang_id
 from odoo.exceptions import AccessError, UserError
 
 DECISIONS = [("confirm", "Confirm"), ("renew", "Renew"), ("end", "Do Not Renew")]
@@ -93,7 +94,11 @@ class HisHrContractReview(models.Model):
     def _his_send_evaluation(self):
         survey = self.env.ref("his_hr_lifecycle.survey_contract_evaluation").sudo()
         for review in self.sudo():
-            answer = survey._create_answer(user=review.manager_user_id, check_attempts=False)
+            answer = survey._create_answer(
+                user=review.manager_user_id,
+                check_attempts=False,
+                lang_id=his_lang_id(self.env, review.manager_user_id.lang),
+            )
             review.survey_input_id = answer
             link = answer.get_base_url() + answer.get_start_url()
             review.activity_schedule(

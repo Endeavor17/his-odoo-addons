@@ -236,3 +236,20 @@ class TestAnomalies(HisTimeCase):
         self.teacher.sudo().his_time_tracked = False
         self._day_with_data()
         self.assertFalse(self._anomalies(self.teacher))
+
+    def test_titre_dans_la_langue_du_lecteur(self):
+        """Audit UX RH, bug 13 : « Late Arrival - ... - 2026-12-02 » dans une interface francaise."""
+        from odoo.addons.his_hr_dossier.tests.common import his_french
+
+        his_french(self, "his_hr_time")
+        anomaly = self.env["his.hr.time.anomaly"].create(
+            {
+                "employee_id": self.employee.id,
+                "kind": "late",
+                "work_date": date(2026, 12, 2),
+                "company_id": self.env.company.id,
+            }
+        )
+        title = anomaly.with_context(lang="fr_FR").display_name
+        self.assertTrue(title.startswith("Retard - "), title)
+        self.assertIn("02/12/2026", title)
