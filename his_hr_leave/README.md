@@ -58,3 +58,19 @@ Visite de reprise : à partir de 21 jours d'arrêt (maladie, accident), sur le t
    Importer), modèle `data/templates/opening_balances.csv`.
 3. Saisir les jours fériés de l'année (Congés > Configuration > Jours fériés) : les fêtes
    religieuses changent de date chaque année.
+
+## Quitter la page avec une demande ouverte
+
+Le client web d'Odoo enregistre un formulaire ouvert quand l'onglet se ferme, se
+recharge ou passe en arrière-plan. Pour une demande de congé **nouvelle** (fenêtre
+« Nouveau congé » comme formulaire complet), ce module l'en empêche
+(`static/src/leave_form_unload.js`) : rien ne part chez le responsable sans clic sur
+« Soumettre la demande », et le navigateur demande confirmation si la demande a été
+commencée (audit UX RH, bug 5). Les autres formulaires gardent le comportement d'Odoo.
+
+## Limite connue (comportement d'Odoo)
+
+- **Période qui chevauche une autre demande** : Odoo affiche l'avertissement en tête
+  de la fenêtre et retire le bouton « Soumettre la demande » (ordinateur comme
+  téléphone) tant que le chevauchement existe. Il faut annuler ou modifier l'autre
+  demande d'abord (audit UX RH, bug 20).

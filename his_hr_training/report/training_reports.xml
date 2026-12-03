@@ -12,15 +12,15 @@
                     <t t-if="doc.his_trainer_id"> · <t t-out="doc.his_trainer_id.name"/></t>
                 </p>
                 <table class="table table-sm">
-                    <tr><td>Attendance rate</td><td class="text-end"><t t-out="data['attendance_rate']"/> %</td></tr>
-                    <tr><td>Response rate</td><td class="text-end"><t t-out="data['response_rate']"/> %</td></tr>
-                    <tr><td><strong>Overall satisfaction</strong></td><td class="text-end"><strong><t t-out="data['score']"/> %</strong></td></tr>
+                    <tr><td>Attendance rate</td><td class="text-end"><t t-if="data['attendance_rate'] is not None"><t t-out="data['attendance_rate']"/> %</t><t t-else="">No participant</t></td></tr>
+                    <tr><td>Response rate</td><td class="text-end"><t t-if="data['response_rate'] is not None"><t t-out="data['response_rate']"/> %</t><t t-else="">No answer</t></td></tr>
+                    <tr><td><strong>Overall satisfaction</strong></td><td class="text-end"><strong><t t-if="data['score'] is not None"><t t-out="data['score']"/> %</t><t t-else="">No answer</t></strong></td></tr>
                 </table>
                 <h4>Average per question (out of 5)</h4>
                 <table class="table table-sm">
                     <tr t-foreach="data['questions']" t-as="q">
                         <td><t t-out="q[0]"/></td>
-                        <td class="text-end"><t t-out="'%.2f' % q[1]"/></td>
+                        <td class="text-end"><t t-if="q[1] is not None" t-out="'%.2f' % q[1]"/><t t-else="">No answer</t></td>
                     </tr>
                 </table>
                 <t t-if="data['comments']">

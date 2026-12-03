@@ -261,7 +261,7 @@ class HisHrHiring(models.Model):
                             "“Confirmed New Person” if it is a namesake, then start again.",
                             name=hiring.name,
                             person=person.display_name,
-                            matricule=person.matricule_institutionnel or _("no registration number yet"),
+                            matricule=person.matricule_affiche or _("no registration number yet"),
                         ),
                         "next": {"type": "ir.actions.client", "tag": "soft_reload"},
                     },

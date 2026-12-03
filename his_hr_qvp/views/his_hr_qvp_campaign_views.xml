@@ -45,9 +45,9 @@
                                     <field name="employee_id"/>
                                     <field name="department_id"/>
                                     <field name="state"/>
-                                    <field name="score"/>
+                                    <field name="score" invisible="state != 'done'"/>
                                     <field name="colour" widget="badge" decoration-success="colour == 'green'" decoration-warning="colour == 'yellow'" decoration-danger="colour == 'red'"/>
-                                    <field name="intention"/>
+                                    <field name="intention" invisible="state != 'done'"/>
                                     <field name="comment"/>
                                 </list>
                             </field>

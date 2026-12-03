@@ -1061,3 +1061,15 @@ msgstr "plusieurs fichiers pour un même salarié"
 #: code:addons/his_hr_pay/wizards/his_hr_payslip_upload.py:0
 msgid "too large"
 msgstr "trop volumineux"
+
+#. module: his_hr_pay
+#. odoo-python
+#: code:addons/his_hr_pay/wizards/his_hr_payslip_upload.py:0
+msgid "Your payslip for %s"
+msgstr "Votre bulletin de paie de %s"
+
+#. module: his_hr_pay
+#. odoo-python
+#: code:addons/his_hr_pay/wizards/his_hr_payslip_upload.py:0
+msgid "Your payslip for %s is available in My Documents (HR Files app)."
+msgstr "Votre bulletin de paie de %s est disponible dans Mes pièces (application Dossiers RH)."

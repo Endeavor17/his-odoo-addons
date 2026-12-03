@@ -2,6 +2,7 @@ from datetime import date
 
 from dateutil.relativedelta import relativedelta
 from odoo import api, fields, models
+from odoo.addons.his_hr_dossier.models.titles import his_title
 
 HIS_THRESHOLD_DAY = 8
 
@@ -27,6 +28,16 @@ class HisHrTimeAlert(models.Model):
     date = fields.Date(required=True, readonly=True, help="The work day without data, or the month of the counters.")
     value = fields.Float(readonly=True)
     threshold = fields.Float(readonly=True)
+
+    @api.depends("kind", "employee_id", "date")
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = his_title(
+                rec,
+                dict(rec._fields["kind"]._description_selection(self.env)).get(rec.kind, ""),
+                rec.employee_id,
+                rec.date,
+            )
 
     @api.model
     def _his_no_data(self, company, day):

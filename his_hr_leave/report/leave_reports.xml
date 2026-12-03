@@ -17,7 +17,7 @@
                         <h2>Leave Certificate</h2>
                         <table class="table table-sm">
                             <tr><td>Employee</td><td><strong t-out="leave.employee_id.name"/></td></tr>
-                            <tr><td>Registration number</td><td t-out="leave.employee_id.matricule_institutionnel or ''"/></tr>
+                            <tr><td>Registration number</td><td t-out="leave.employee_id.sudo().matricule_affiche or ''"/></tr>
                             <tr><td>Job</td><td t-out="leave.employee_id.job_id.name or ''"/></tr>
                             <tr><td>Type</td><td t-out="leave.holiday_status_id.name"/></tr>
                             <tr><td>From</td><td t-out="leave.request_date_from"/></tr>
@@ -54,7 +54,7 @@
                             </thead>
                             <tbody>
                                 <tr t-foreach="leaves" t-as="leave">
-                                    <td t-out="leave.employee_id.matricule_institutionnel or ''"/>
+                                    <td t-out="leave.employee_id.sudo().matricule_affiche or ''"/>
                                     <td t-out="leave.employee_id.name"/>
                                     <td t-out="leave.holiday_status_id.name"/>
                                     <td t-out="leave.request_date_from"/>
@@ -91,7 +91,7 @@
                         <h4>Employee</h4>
                         <table class="table table-sm">
                             <tr><td>Name</td><td t-out="emp.name"/></tr>
-                            <tr><td>Registration number</td><td t-out="emp.matricule_institutionnel or ''"/></tr>
+                            <tr><td>Registration number</td><td t-out="emp.sudo().matricule_affiche or ''"/></tr>
                             <tr><td>Social security number</td><td t-out="emp.ssnid or ''"/></tr>
                             <tr><td>Date of birth</td><td t-out="emp.birthday or ''"/></tr>
                             <tr><td>Job</td><td t-out="emp.job_id.name or ''"/></tr>

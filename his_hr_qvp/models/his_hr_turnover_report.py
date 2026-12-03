@@ -44,6 +44,11 @@ class HisHrTurnoverReport(models.Model):
     departures = fields.Integer(readonly=True)
     rate = fields.Float(string="Turnover Rate (%)", readonly=True)
     factor_missing = fields.Boolean(string="Replacement Factor Not Set", readonly=True)
+    undated_count = fields.Integer(
+        string="Employees Without Contract Start",
+        readonly=True,
+        help="Not counted in the headcount: without a first contract date, the rate is not reliable.",
+    )
     total_cost = fields.Monetary(readonly=True)
     line_ids = fields.One2many("his.hr.turnover.line", "report_id", readonly=True)
     cost_ids = fields.One2many("his.hr.turnover.cost", "report_id", readonly=True)
@@ -159,6 +164,12 @@ class HisHrTurnoverReport(models.Model):
                 "departures": len(gone),
                 "rate": round(len(gone) / avg * 100, 2) if avg else 0,
                 "factor_missing": factor is None,
+                "undated_count": len(
+                    self.env["hr.employee"]
+                    .sudo()
+                    .search([("company_id", "=", company.id)])
+                    .filtered(lambda e: not e._get_first_contract_date())
+                ),
                 "total_cost": sum(c["total"] for c in costs),
                 "line_ids": [(0, 0, vals) for vals in lines],
                 "cost_ids": [(0, 0, vals) for vals in costs],

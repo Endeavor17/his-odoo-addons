@@ -1160,7 +1160,9 @@ msgid "QVP Campaigns"
 msgstr "Campagnes QVP"
 
 #. module: his_hr_qvp
+#. odoo-python
 #: model:ir.model,name:his_hr_qvp.model_his_hr_qvp_team_result
+#: code:addons/his_hr_qvp/models/his_hr_qvp_team_result.py:0
 msgid "QVP Team Result"
 msgstr "Résultat d'équipe QVP"
 
@@ -1815,3 +1817,40 @@ msgstr "en moyenne.\n                    Départs :"
 #: model_terms:ir.ui.view,arch_db:his_hr_qvp.report_turnover_document
 msgid "to"
 msgstr "au"
+#. module: his_hr_qvp
+#. odoo-python
+#: code:addons/his_hr_qvp/models/his_hr_qvp_campaign.py:0
+msgid "Answer the questionnaire"
+msgstr "Répondre au questionnaire"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__undated_count
+msgid "Employees Without Contract Start"
+msgstr "Salariés sans date d'entrée"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,help:his_hr_qvp.field_his_hr_turnover_report__undated_count
+msgid ""
+"Not counted in the headcount: without a first contract date, the rate is not"
+" reliable."
+msgstr "Non comptés dans l'effectif : sans date de premier contrat, le taux n'est pas fiable."
+
+#. module: his_hr_qvp
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.report_turnover_document
+msgid ""
+"employee(s) have no contract start date: they are left out of the headcount "
+"and the rate is not reliable."
+msgstr "salarié(s) sans date de début de contrat : ils sont hors effectif et le taux n'est pas fiable."
+
+#. module: his_hr_qvp
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.his_hr_turnover_report_view_form
+msgid ""
+"employee(s) have no contract start date: they are left out of the headcount "
+"and the rate is not reliable. Enter their contract start dates on the "
+"employee files."
+msgstr "salarié(s) sans date de début de contrat : ils sont hors effectif et le taux n'est pas fiable. Saisissez leur date de début de contrat sur la fiche salarié."
+
+#. module: his_hr_qvp
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.report_turnover_document
+msgid "not computable (no headcount)"
+msgstr "non calculable (effectif nul)"

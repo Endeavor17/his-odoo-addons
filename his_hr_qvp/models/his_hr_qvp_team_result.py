@@ -1,5 +1,7 @@
-from odoo import fields, models
+from odoo import api, fields, models
+from odoo.addons.his_hr_dossier.models.titles import his_title
 from odoo.addons.his_hr_training.models.common import param
+from odoo.tools import format_date
 
 from .his_hr_qvp_answer import COLOURS
 
@@ -34,6 +36,16 @@ class HisHrQvpTeamResult(models.Model):
     _campaign_department_uniq = models.Constraint(
         "unique(campaign_id, department_id)", "One result per team and month."
     )
+
+    @api.depends("department_id", "month")
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = his_title(
+                rec,
+                self.env._("QVP Team Result"),
+                rec.department_id,
+                rec.month and format_date(self.env, rec.month, date_format="MMMM y"),
+            )
 
     def _his_snapshot(self, campaign):
         if self.sudo().search_count([("campaign_id", "=", campaign.id)]):

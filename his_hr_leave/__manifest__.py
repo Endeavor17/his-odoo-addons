@@ -6,6 +6,9 @@
     "author": "Groupe HIS-HTC-IRA",
     "license": "LGPL-3",
     "depends": ["his_hr_lifecycle", "hr_holidays"],
+    "assets": {
+        "web.assets_backend": ["his_hr_leave/static/src/leave_form_unload.js"],
+    },
     "data": [
         "security/his_hr_leave_security.xml",
         "security/ir.model.access.csv",
