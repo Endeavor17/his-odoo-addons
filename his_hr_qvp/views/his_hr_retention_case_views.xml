@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="his_hr_retention_case_view_list" model="ir.ui.view">
+        <field name="name">his.hr.retention.case.list</field>
+        <field name="model">his.hr.retention.case</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="employee_id"/>
+                <field name="origin"/>
+                <field name="month"/>
+                <field name="interview_date"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="his_hr_retention_case_view_form" model="ir.ui.view">
+        <field name="name">his.hr.retention.case.form</field>
+        <field name="model">his.hr.retention.case</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_record_interview" type="object" string="Record the Interview" class="btn-primary" invisible="state != 'open'"/>
+                    <button name="action_close" type="object" string="Close" invisible="state == 'closed'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="employee_id" readonly="id"/>
+                            <field name="origin"/>
+                            <field name="month" invisible="origin != 'signals'"/>
+                        </group>
+                        <group>
+                            <field name="interview_date" readonly="state != 'open'"/>
+                        </group>
+                    </group>
+                    <field name="signal_ids" invisible="not signal_ids">
+                        <list>
+                            <field name="kind"/>
+                            <field name="detail"/>
+                        </list>
+                    </field>
+                    <field name="summary" placeholder="What was said, what the employee expects" readonly="state != 'open'"/>
+                    <field name="solution_ids" readonly="state != 'open'">
+                        <list editable="bottom">
+                            <field name="kind"/>
+                            <field name="description"/>
+                            <field name="theme_id" required="kind == 'training'"/>
+                            <field name="due_date"/>
+                            <field name="development_action_id"/>
+                            <field name="mobility_request_id"/>
+                        </list>
+                    </field>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_his_retention_case" model="ir.actions.act_window">
+        <field name="name">Retention Cases</field>
+        <field name="res_model">his.hr.retention.case</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="his_hr_qvp_rating_view_list" model="ir.ui.view">
+        <field name="name">his.hr.qvp.rating.list</field>
+        <field name="model">his.hr.qvp.rating</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" create="0" delete="0">
+                <field name="month"/>
+                <field name="employee_id"/>
+                <field name="manager_id" groups="his_hr_dossier.group_hr_talent"/>
+                <field name="locked" column_invisible="1"/>
+                <field name="score" readonly="locked"/>
+                <field name="example" readonly="locked" required="score"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="his_hr_qvp_rating_view_search" model="ir.ui.view">
+        <field name="name">his.hr.qvp.rating.search</field>
+        <field name="model">his.hr.qvp.rating</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="employee_id"/>
+                <filter name="open" string="Current Month" domain="[('campaign_id.state', '=', 'open')]"/>
+                <filter name="group_month" string="Month" context="{'group_by': 'month'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_his_qvp_rating" model="ir.actions.act_window">
+        <field name="name">Rate My Team</field>
+        <field name="res_model">his.hr.qvp.rating</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html"><p>Each month, rate every direct report from 1 to 5 with a concrete example. Only Talent Acquisition and the HR manager read it; the employee never does.</p></field>
+    </record>
+</odoo>

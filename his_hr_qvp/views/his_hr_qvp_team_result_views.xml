@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="his_hr_qvp_team_result_view_list" model="ir.ui.view">
+        <field name="name">his.hr.qvp.team.result.list</field>
+        <field name="model">his.hr.qvp.team.result</field>
+        <field name="arch" type="xml">
+            <list create="0">
+                <field name="month"/>
+                <field name="department_id"/>
+                <field name="manager_id"/>
+                <field name="invited"/>
+                <field name="respondents"/>
+                <field name="response_rate"/>
+                <field name="enough" column_invisible="1"/>
+                <field name="score" invisible="not enough"/>
+                <field name="colour" widget="badge" invisible="not enough" decoration-success="colour == 'green'" decoration-warning="colour == 'yellow'" decoration-danger="colour == 'red'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="his_hr_qvp_team_result_view_form" model="ir.ui.view">
+        <field name="name">his.hr.qvp.team.result.form</field>
+        <field name="model">his.hr.qvp.team.result</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="month"/>
+                            <field name="department_id"/>
+                            <field name="manager_id"/>
+                        </group>
+                        <group>
+                            <field name="invited"/>
+                            <field name="respondents"/>
+                            <field name="response_rate"/>
+                            <field name="enough" invisible="1"/>
+                            <field name="score" invisible="not enough"/>
+                            <field name="colour" invisible="not enough"/>
+                        </group>
+                    </group>
+                    <div class="alert alert-info" role="status" invisible="enough">Not enough answers: no result is shown under the minimum number of respondents.</div>
+                    <field name="line_ids" invisible="not enough">
+                        <list>
+                            <field name="question"/>
+                            <field name="average"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="his_hr_qvp_team_result_view_pivot" model="ir.ui.view">
+        <field name="name">his.hr.qvp.team.result.pivot</field>
+        <field name="model">his.hr.qvp.team.result</field>
+        <field name="arch" type="xml">
+            <pivot string="Traffic Light">
+                <field name="department_id" type="row"/>
+                <field name="month" interval="month" type="col"/>
+                <field name="score" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="his_hr_qvp_team_result_view_search" model="ir.ui.view">
+        <field name="name">his.hr.qvp.team.result.search</field>
+        <field name="model">his.hr.qvp.team.result</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="department_id"/>
+                <filter name="enough" string="Enough Answers" domain="[('enough', '=', True)]"/>
+                <filter name="red" string="Red" domain="[('colour', '=', 'red')]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_his_qvp_team_result" model="ir.actions.act_window">
+        <field name="name">Team Traffic Light</field>
+        <field name="res_model">his.hr.qvp.team.result</field>
+        <field name="view_mode">list,pivot,form</field>
+        <field name="context">{'search_default_enough': 1}</field>
+    </record>
+</odoo>

@@ -4,7 +4,9 @@
          Les donnees viennent de la demande, jamais ressaisies. -->
     <template id="report_mobility_amendment_document">
         <t t-call="web.html_container"><t t-foreach="docs" t-as="doc"><t t-call="web.external_layout">
-            <t t-set="req" t-value="doc.sudo()"/>
+            <!-- Droit de lecture verifie d'abord : un PDF demande par son identifiant ne lit
+                 pas en sudo la demande d'un autre (relecture PR 3 I2). -->
+            <t t-set="req" t-value="doc.check_access('read') or doc.sudo()"/>
             <t t-set="emp" t-value="req.employee_id"/>
             <div class="page">
                 <h2>Contract amendment: internal mobility</h2>

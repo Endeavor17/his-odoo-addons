@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="his_hr_turnover_report_view_list" model="ir.ui.view">
+        <field name="name">his.hr.turnover.report.list</field>
+        <field name="model">his.hr.turnover.report</field>
+        <field name="arch" type="xml">
+            <list create="0">
+                <field name="year"/>
+                <field name="quarter"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="headcount_avg"/>
+                <field name="departures"/>
+                <field name="rate"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="total_cost"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="his_hr_turnover_report_view_form" model="ir.ui.view">
+        <field name="name">his.hr.turnover.report.form</field>
+        <field name="model">his.hr.turnover.report</field>
+        <field name="arch" type="xml">
+            <form create="0">
+                <sheet>
+                    <div class="oe_title"><h1><field name="display_name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="date_start"/>
+                            <field name="date_end"/>
+                            <field name="headcount_start"/>
+                            <field name="headcount_end"/>
+                            <field name="headcount_avg"/>
+                        </group>
+                        <group>
+                            <field name="departures"/>
+                            <field name="rate"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="total_cost"/>
+                            <field name="factor_missing"/>
+                        </group>
+                    </group>
+                    <div class="alert alert-warning" role="status" invisible="not factor_missing">Replacement estimate left out: set the replacement cost factor in the settings.</div>
+                    <notebook>
+                        <page string="Figures" name="figures">
+                            <field name="line_ids">
+                                <list>
+                                    <field name="dimension"/>
+                                    <field name="label"/>
+                                    <field name="departures"/>
+                                    <field name="headcount"/>
+                                    <field name="rate"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Costs" name="costs">
+                            <field name="cost_ids">
+                                <list>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="employee_id"/>
+                                    <field name="training_cost"/>
+                                    <field name="recruitment_cost"/>
+                                    <field name="replacement_estimate"/>
+                                    <field name="total"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Analysis and Actions" name="actions">
+                            <field name="analysis" placeholder="Talent's analysis of the quarter"/>
+                            <field name="action_ids">
+                                <list editable="bottom">
+                                    <field name="description" readonly="state != 'proposed'"/>
+                                    <field name="owner_id" readonly="state != 'proposed'"/>
+                                    <field name="due_date" readonly="state != 'proposed'"/>
+                                    <field name="employee_id" readonly="state != 'proposed'"/>
+                                    <field name="state" widget="badge"/>
+                                    <button name="action_accept" type="object" string="Accept" invisible="state != 'proposed'" groups="his_hr_dossier.group_hr_director"/>
+                                    <button name="action_reject" type="object" string="Reject" invisible="state != 'proposed'" groups="his_hr_dossier.group_hr_director"/>
+                                    <button name="action_done" type="object" string="Done" invisible="state != 'accepted'" groups="his_hr_dossier.group_hr_talent"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_his_turnover_report" model="ir.actions.act_window">
+        <field name="name">Turnover Reports</field>
+        <field name="res_model">his.hr.turnover.report</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="his_hr_turnover_generate_view_form" model="ir.ui.view">
+        <field name="name">his.hr.turnover.generate.form</field>
+        <field name="model">his.hr.turnover.generate</field>
+        <field name="arch" type="xml">
+            <form>
+                <p>The report of a past quarter, from the departures recorded in HR Files.</p>
+                <group>
+                    <field name="year"/>
+                    <field name="quarter"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Generate" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_his_turnover_generate" model="ir.actions.act_window">
+        <field name="name">Generate a Turnover Report</field>
+        <field name="res_model">his.hr.turnover.generate</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- La vue Talent : une liste a part, jamais la fiche salarie normale (Rec. 41). -->
+    <record id="hr_employee_view_list_his_talent" model="ir.ui.view">
+        <field name="name">hr.employee.list.his_talent</field>
+        <field name="model">hr.employee</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="name"/>
+                <field name="department_id"/>
+                <field name="parent_id"/>
+                <field name="his_qvp_colour" widget="badge" decoration-success="his_qvp_colour == 'green'" decoration-warning="his_qvp_colour == 'yellow'" decoration-danger="his_qvp_colour == 'red'"/>
+                <field name="his_satisfaction_last"/>
+                <field name="his_satisfaction_avg"/>
+                <field name="his_anomalies_3m"/>
+                <field name="his_open_actions"/>
+                <field name="his_retention_open"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_his_talent_view" model="ir.actions.act_window">
+        <field name="name">Talent View</field>
+        <field name="res_model">hr.employee</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="hr_employee_view_list_his_talent"/>
+    </record>
+</odoo>

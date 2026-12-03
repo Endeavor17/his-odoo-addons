@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Ecart vu au suivi 1/3/6 mois → action du plan de developpement en un clic (W2-10 Δ6). -->
+    <record id="his_hr_followup_view_list_his_qvp" model="ir.ui.view">
+        <field name="name">his.hr.followup.list.his_qvp</field>
+        <field name="model">his.hr.followup</field>
+        <field name="inherit_id" ref="his_hr_lifecycle.his_hr_followup_view_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='survey_input_id']" position="after">
+                <button name="action_his_add_development_action" type="object" string="Add Development Action"
+                        icon="fa-plus" groups="his_hr_dossier.group_hr_talent"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="his_hr_hiring_view_form_his_qvp" model="ir.ui.view">
+        <field name="name">his.hr.hiring.form.his_qvp</field>
+        <field name="model">his.hr.hiring</field>
+        <field name="inherit_id" ref="his_hr_lifecycle.his_hr_hiring_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="before">
+                <group string="Replacement (turnover cost)" groups="hr.group_hr_user">
+                    <field name="currency_id" invisible="1"/>
+                    <field name="his_replaced_employee_id" context="{'active_test': False}"/>
+                    <field name="his_recruitment_cost"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>
