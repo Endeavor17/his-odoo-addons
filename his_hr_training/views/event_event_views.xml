@@ -177,6 +177,24 @@
         </field>
     </record>
 
+    <!-- Liste des sessions pour qui n'a pas les droits Evenements (Directeur) : la
+         liste du coeur lit les etiquettes et d'autres modeles qui lui sont fermes. -->
+    <record id="event_event_view_list_his_session" model="ir.ui.view">
+        <field name="name">event.event.list.his_session</field>
+        <field name="model">event.event</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list create="0" delete="0">
+                <field name="name"/>
+                <field name="his_theme_id"/>
+                <field name="date_begin"/>
+                <field name="date_end"/>
+                <field name="his_room_id"/>
+                <field name="his_training_state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
     <record id="event_event_view_calendar_his_room" model="ir.ui.view">
         <field name="name">event.event.calendar.his_room</field>
         <field name="model">event.event</field>
@@ -193,6 +211,7 @@
         <field name="view_mode">calendar,list,form</field>
         <field name="view_id" ref="event_event_view_calendar_his_room"/>
         <field name="domain">[('his_room_id', '!=', False), ('kanban_state', '!=', 'cancel')]</field>
+        <field name="context">{'his_training_view_ref': True}</field>
     </record>
 
     <record id="action_his_training_session" model="ir.actions.act_window">
@@ -200,6 +219,6 @@
         <field name="res_model">event.event</field>
         <field name="view_mode">list,form,calendar</field>
         <field name="domain">[('his_is_training', '=', True)]</field>
-        <field name="context" eval="{'default_event_type_id': ref('his_hr_training.event_type_training')}"/>
+        <field name="context" eval="{'default_event_type_id': ref('his_hr_training.event_type_training'), 'his_training_view_ref': True}"/>
     </record>
 </odoo>

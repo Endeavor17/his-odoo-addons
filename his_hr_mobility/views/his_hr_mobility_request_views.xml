@@ -69,11 +69,14 @@
                         <field name="refusal_reason"/>
                     </group>
                     <notebook>
-                        <page string="Study" name="study" groups="his_hr_dossier.group_hr_talent,his_hr_dossier.group_hr_director,his_hr_dossier.group_hr_team_manager">
+                        <page string="Study" name="study" groups="his_hr_dossier.group_hr_talent,his_hr_dossier.group_hr_director">
                             <group>
-                                <field name="seniority_months"/>
+                                <field name="seniority_known" invisible="1"/>
+                                <field name="seniority_months" invisible="not seniority_known"/>
+                                <label for="seniority_months" invisible="seniority_known"/>
+                                <div invisible="seniority_known" class="text-warning">Unknown: no contract start date</div>
                                 <field name="matching_score"/>
-                                <field name="seniority_override_reason" groups="his_hr_dossier.group_hr_talent,his_hr_dossier.group_hr_director"
+                                <field name="seniority_override_reason"
                                        readonly="not his_is_talent or state not in ('draft', 'interest', 'study')"/>
                             </group>
                         </page>

@@ -36,7 +36,7 @@ supplémentaires ; ce module y amène les tourniquets ZKTeco et le contrôle quo
   même après le délai. La responsable voit les anomalies et le motif de son équipe, **jamais**
   l'explication ni la pièce (loi 18-07).
 - **Notifications coupées par défaut** : le premier mois tourne en parallèle de l'Excel. Une fois
-  activées (Paramètres > Dossiers RH > Pointage), salarié et responsable reçoivent une activité avec
+  activées (Dossiers RH > Configuration > Réglages, bloc Pointage), salarié et responsable reçoivent une activité avec
   le délai ; sans réponse, l'anomalie devient **injustifiée** ; une justification reçue donne une
   activité à l'agent de pointage (2 jours). Une absence injustifiée (ou refusée)
   n'ouvre pas droit au congé annuel.
@@ -63,7 +63,7 @@ supplémentaires ; ce module y amène les tourniquets ZKTeco et le contrôle quo
   RH, l'administration des barèmes. Le pointage par le bouton d'Odoo reste coupé : les tourniquets
   sont la seule source.
 
-## Valeurs à valider (Paramètres > Dossiers RH > Pointage)
+## Valeurs à valider (Dossiers RH > Configuration > Réglages, bloc Pointage)
 
 | Réglage | Défaut | Source |
 |---|---|---|

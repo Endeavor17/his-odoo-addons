@@ -74,3 +74,48 @@ class HisHrCase(TransactionCase):
                 "his_hr_attendance_user_id": cls.attendance_user.id,
             }
         )
+
+
+def his_fields_spec(node):
+    """Les champs qu'un ecran lit, comme le client web : les champs de ce
+    niveau, et pour un x2many sa sous-liste (sinon son nom affiche)."""
+    spec = {}
+    for field in node.iter("field"):
+        parent = field.getparent()
+        while parent is not None and parent is not node and parent.tag != "field":
+            parent = parent.getparent()
+        if parent is not node and parent is not None:
+            continue
+        sub = next((child for child in field if child.tag in ("list", "kanban", "form")), None)
+        spec[field.get("name")] = {"fields": his_fields_spec(sub) if sub is not None else {"display_name": {}}}
+    return spec
+
+
+def his_open_action(case, user, xmlid, new=False):
+    """Ouvre une action comme le client web pour ``user`` : charge ses vues,
+    lit la liste (ou le calendrier), puis la fiche du premier enregistrement,
+    ou une fiche neuve si ``new``. Toute erreur d'acces remonte."""
+    from lxml import etree
+    from odoo.tools.safe_eval import safe_eval
+
+    case.env.invalidate_all()
+    action = case.env.ref(xmlid).sudo()
+    ctx = safe_eval(action.context or "{}", {"uid": user.id, "active_id": False, "active_ids": []})
+    model = case.env[action.res_model].with_user(user).with_context(**ctx)
+    domain = safe_eval(action.domain or "[]", {"uid": user.id})
+    # Le client web ne passe a get_views que la langue et les cles en *_view_ref.
+    view_ctx = {k: v for k, v in ctx.items() if k == "lang" or k.endswith("_view_ref")}
+    result = model.with_context(view_ctx).get_views([list(v) for v in action.views], {})
+    records = model.browse()
+    for view_type, view in result["views"].items():
+        spec = his_fields_spec(etree.fromstring(view["arch"]))
+        if view_type == "form":
+            spec["display_name"] = {}  # le client le demande toujours sur une fiche
+        if view_type in ("list", "kanban", "calendar"):
+            records = model.browse([r["id"] for r in model.web_search_read(domain, spec, limit=80)["records"]])
+        elif view_type == "form":
+            if new:
+                model.onchange({}, [], spec)
+            elif records:
+                records[:1].web_read(spec)
+    return result

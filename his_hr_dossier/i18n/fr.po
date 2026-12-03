@@ -494,6 +494,7 @@ msgstr "Dossier RH"
 #: model:ir.ui.menu,name:his_hr_dossier.menu_hr_files_root
 #: model:res.groups.privilege,name:his_hr_dossier.res_groups_privilege_hr_files
 #: model_terms:ir.ui.view,arch_db:his_hr_dossier.res_config_settings_view_form_his_hr_dossier
+#: model_terms:ir.ui.view,arch_db:his_hr_dossier.res_config_settings_view_form_his_hr
 msgid "HR Files"
 msgstr "Dossiers RH"
 
@@ -1186,3 +1187,23 @@ msgstr "Plusieurs par salarié"
 #: model:ir.model,name:his_hr_dossier.model_hr_version
 msgid "Employee Contract"
 msgstr "Contrat du salarié"
+
+#. module: his_hr_dossier
+#. odoo-python
+#: code:addons/his_hr_dossier/models/his_hr_document.py:0
+msgid ""
+"A filed HR document is never deleted: its retention end is flagged instead."
+msgstr "Une pièce classée n'est jamais supprimée : sa fin de conservation est signalée à la place."
+
+#. module: his_hr_dossier
+#. odoo-python
+#: model:ir.actions.act_window,name:his_hr_dossier.action_his_hr_settings
+#: model_terms:ir.ui.view,arch_db:his_hr_dossier.res_config_settings_view_form_his_hr
+#: code:addons/his_hr_dossier/models/res_config_settings.py:0
+msgid "HR Files Settings"
+msgstr "Réglages des dossiers RH"
+
+#. module: his_hr_dossier
+#: model:ir.ui.menu,name:his_hr_dossier.menu_his_hr_settings
+msgid "Settings"
+msgstr "Réglages"

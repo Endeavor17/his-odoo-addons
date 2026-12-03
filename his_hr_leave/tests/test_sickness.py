@@ -141,3 +141,19 @@ class TestSickness(HisLeaveCase):
         self.assertEqual(self.employee.with_user(self.manager_user).his_fitness, "fit_restricted")
         with self.assertRaises(AccessError):
             visit.with_user(self.manager_user).read(["restrictions"])
+
+    def test_checklist_rh_invisible_au_responsable_et_au_salarie(self):
+        """Audit UX RH, bug 9 : la responsable voit le type et les dates,
+        pas la liste de controle interne de la RH."""
+        leave = self._declare(self.sick, self.today + timedelta(days=130), self.today + timedelta(days=131))
+        hr_acts = leave.sudo().activity_ids.filtered(lambda a: a.user_id == self.admin_user)
+        self.assertTrue(hr_acts)
+        for user in (self.manager_user, self.employee_user):
+            self.env.invalidate_all()
+            seen = leave.with_user(user).activity_ids
+            self.assertFalse(seen & hr_acts, user.name)
+            self.assertFalse(self.env["mail.activity"].with_user(user).search([("id", "in", hr_acts.ids)]), user.name)
+        # La RH les voit toutes, meme quand elle encadre aussi une equipe.
+        self.admin_user.group_ids = [(4, self.env.ref("his_hr_dossier.group_hr_team_manager").id)]
+        self.env.invalidate_all()
+        self.assertEqual(leave.with_user(self.admin_user).activity_ids & hr_acts, hr_acts)

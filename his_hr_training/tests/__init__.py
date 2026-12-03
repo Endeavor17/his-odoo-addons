@@ -8,4 +8,5 @@ from . import (
     test_review_fixes,
     test_session,
     test_setup,
+    test_ui_access,
 )
