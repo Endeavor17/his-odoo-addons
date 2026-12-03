@@ -1,4 +1,4 @@
-from odoo import fields, models
+from odoo import _, api, fields, models
 
 
 class ResConfigSettings(models.TransientModel):
@@ -66,3 +66,39 @@ class ResConfigSettings(models.TransientModel):
     his_hr_followup_months = fields.Char(
         string="Follow-up surveys (months after start)", config_parameter="his_hr.followup_months", default="1,3,6"
     )
+
+    # --- Reglages RH par l'administration RH, sans etre administrateur ---------------
+    # Le coeur reserve l'enregistrement aux administrateurs. L'administration RH ne
+    # change que les valeurs his_hr_* : tout le reste est ignore, et l'enregistrement
+    # passe par un super-utilisateur qui reprend les valeurs courantes ailleurs.
+
+    def _his_hr_settings_only(self):
+        return not self.env.su and not self.env.is_admin() and self.env.user.has_group("his_hr_dossier.group_hr_admin")
+
+    def _compute_display_name(self):
+        # Le coeur cherche une fenetre d'action, lisible par les seuls administrateurs.
+        if self._his_hr_settings_only():
+            self.display_name = _("HR Files Settings")
+            return
+        super()._compute_display_name()
+
+    @api.model
+    def _his_hr_values(self, vals):
+        return {key: value for key, value in vals.items() if key.startswith("his_hr_")}
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        if self._his_hr_settings_only():
+            vals_list = [self._his_hr_values(vals) for vals in vals_list]
+            return super(ResConfigSettings, self.sudo()).create(vals_list).with_env(self.env)
+        return super().create(vals_list)
+
+    def write(self, vals):
+        if self._his_hr_settings_only():
+            return super(ResConfigSettings, self.sudo()).write(self._his_hr_values(vals))
+        return super().write(vals)
+
+    def execute(self):
+        if self._his_hr_settings_only():
+            return super(ResConfigSettings, self.sudo()).execute()
+        return super().execute()

@@ -8,7 +8,7 @@
             <xpath expr="//notebook" position="inside">
                 <page name="his_hr_file" string="HR File" groups="hr.group_hr_user">
                     <field name="his_document_ids" context="{'default_employee_id': id}">
-                        <list>
+                        <list delete="0">
                             <field name="type_id"/>
                             <field name="confidentiality"/>
                             <field name="state" widget="badge"/>

@@ -10,6 +10,41 @@
                                        (4, ref('hr_holidays.group_hr_holidays_user'))]"/>
     </record>
 
+    <!-- Audit UX RH : le salarie atteint ses demarches (formation, mobilite, pieces)
+         dans l'application Dossiers RH. Chaque autre menu de l'application porte
+         deja les groupes RH qui le limitent. -->
+    <record id="his_hr_dossier.menu_hr_files_root" model="ir.ui.menu">
+        <field name="group_ids" eval="[(4, ref('his_hr_leave.group_hr_employee'))]"/>
+    </record>
+
+    <record id="his_hr_document_view_list_mine" model="ir.ui.view">
+        <field name="name">his.hr.document.list.mine</field>
+        <field name="model">his.hr.document</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list create="0" delete="0">
+                <field name="type_id"/>
+                <field name="file_name" string="File"/>
+                <field name="create_date" string="Filed On" widget="date"/>
+                <field name="file" filename="file_name" widget="binary" string="Download"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_his_my_documents" model="ir.actions.act_window">
+        <field name="name">My Documents</field>
+        <field name="res_model">his.hr.document</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('employee_id.user_id', '=', uid), ('type_id.employee_visible', '=', True)]</field>
+        <field name="context">{'create': False, 'edit': False, 'delete': False}</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('his_hr_document_view_list_mine')})]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_empty_folder">No document yet</p>
+            <p>Your payslips, leave certificates, training certificates and amendments appear here once HR files them.</p>
+        </field>
+    </record>
+    <menuitem id="menu_his_my_documents" name="My Documents" parent="his_hr_dossier.menu_hr_files_root"
+        action="action_his_my_documents" sequence="44" groups="his_hr_leave.group_hr_employee"/>
+
     <menuitem id="menu_his_hr_leave" name="Leave" parent="his_hr_dossier.menu_hr_files_root" sequence="40"
         groups="his_hr_dossier.group_hr_admin"/>
     <menuitem id="menu_his_hr_leave_register" name="Legal Leave Register" parent="menu_his_hr_leave"

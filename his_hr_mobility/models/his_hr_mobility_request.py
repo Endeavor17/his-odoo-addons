@@ -38,7 +38,6 @@ REQUESTER_FIELDS = {"kind", "target_job_id", "target_department_id", "motivation
 TALENT_FIELDS = REQUESTER_FIELDS | {"target_manager_id", "seniority_override_reason"}
 TALENT_STATES = ("draft", "interest", "study")
 HR_GROUPS = "his_hr_dossier.group_hr_talent,his_hr_dossier.group_hr_director"
-READER_GROUPS = HR_GROUPS + ",his_hr_dossier.group_hr_team_manager"
 
 
 class HisHrMobilityRequest(models.Model):
@@ -79,8 +78,10 @@ class HisHrMobilityRequest(models.Model):
     )
     motivation = fields.Text()
     wished_date = fields.Date()
-    seniority_months = fields.Integer(compute="_compute_study", compute_sudo=True, groups=READER_GROUPS)
-    matching_score = fields.Integer(compute="_compute_study", compute_sudo=True, groups=READER_GROUPS)
+    # L'etude reste a Talent et au directeur : un responsable ne voit que le resume et son avis.
+    seniority_months = fields.Integer(compute="_compute_study", compute_sudo=True, groups=HR_GROUPS)
+    seniority_known = fields.Boolean(compute="_compute_study", compute_sudo=True, groups=HR_GROUPS)
+    matching_score = fields.Integer(compute="_compute_study", compute_sudo=True, groups=HR_GROUPS)
     seniority_override_reason = fields.Text(string="Why Below the Minimum Seniority", groups=HR_GROUPS, tracking=True)
     # Un one2many n'est pas filtre par les regles : la liste complete reste a
     # Talent et au directeur, chaque responsable ne recoit que son avis.
@@ -140,6 +141,7 @@ class HisHrMobilityRequest(models.Model):
             first = req.employee_id._get_first_contract_date() if req.employee_id else False
             delta = relativedelta(today, first) if first and first <= today else None
             req.seniority_months = delta.years * 12 + delta.months if delta else 0
+            req.seniority_known = bool(first)
             req.matching_score = req.target_job_id._his_matching_score(req.employee_id) if req.target_job_id else 0
 
     def _compute_his_mine(self):
@@ -342,6 +344,13 @@ class HisHrMobilityRequest(models.Model):
         minimum = param(self.env, "mobility_min_seniority_months", 12)
         Opinion = self.env["his.hr.mobility.opinion"].sudo()
         for req in self.sudo().filtered(lambda r: r.state == "study"):
+            if not req.seniority_known and not (req.seniority_override_reason or "").strip():
+                raise UserError(
+                    _(
+                        "The seniority of %(name)s is unknown (no contract start date): write why the study goes on.",
+                        name=req.employee_id.name,
+                    )
+                )
             if req.seniority_months < minimum and not (req.seniority_override_reason or "").strip():
                 raise UserError(
                     _(

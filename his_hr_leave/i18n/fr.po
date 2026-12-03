@@ -921,3 +921,36 @@ msgstr "Votre compte Odoo"
 #: model:mail.template,subject:his_hr_leave.mail_template_leave_certificate
 msgid "Your leave certificate"
 msgstr "Votre titre de congé"
+
+#. module: his_hr_leave
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.his_hr_document_view_list_mine
+msgid "Download"
+msgstr "Télécharger"
+
+#. module: his_hr_leave
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.his_hr_document_view_list_mine
+msgid "File"
+msgstr "Fichier"
+
+#. module: his_hr_leave
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.his_hr_document_view_list_mine
+msgid "Filed On"
+msgstr "Classée le"
+
+#. module: his_hr_leave
+#: model:ir.actions.act_window,name:his_hr_leave.action_his_my_documents
+#: model:ir.ui.menu,name:his_hr_leave.menu_his_my_documents
+msgid "My Documents"
+msgstr "Mes pièces"
+
+#. module: his_hr_leave
+#: model_terms:ir.actions.act_window,help:his_hr_leave.action_his_my_documents
+msgid "No document yet"
+msgstr "Aucune pièce pour l'instant"
+
+#. module: his_hr_leave
+#: model_terms:ir.actions.act_window,help:his_hr_leave.action_his_my_documents
+msgid ""
+"Your payslips, leave certificates, training certificates and amendments "
+"appear here once HR files them."
+msgstr "Vos bulletins de paie, titres de congé, attestations de formation et avenants apparaissent ici dès que la RH les classe."

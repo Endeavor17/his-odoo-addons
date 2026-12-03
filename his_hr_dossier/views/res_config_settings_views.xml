@@ -1,11 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <!-- Ecran a part (Dossiers RH > Configuration > Reglages) : l'administration RH
+         y regle ses valeurs sans voir ni toucher les autres applications. -->
+    <record id="res_config_settings_view_form_his_hr" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.his_hr</field>
+        <field name="model">res.config.settings</field>
+        <field name="priority">1000</field>
+        <field name="arch" type="xml">
+            <form string="HR Files Settings" class="oe_form_configuration o_base_settings" js_class="base_settings">
+                <app string="HR Files" name="his_hr_files" logo="/hr/static/description/icon.png"/>
+            </form>
+        </field>
+    </record>
+
     <record id="res_config_settings_view_form_his_hr_dossier" model="ir.ui.view">
         <field name="name">res.config.settings.view.form.his_hr_dossier</field>
         <field name="model">res.config.settings</field>
-        <field name="inherit_id" ref="hr.res_config_settings_view_form"/>
+        <field name="inherit_id" ref="res_config_settings_view_form_his_hr"/>
         <field name="arch" type="xml">
-            <xpath expr="//app[@name='hr']" position="inside">
+            <xpath expr="//app[@name='his_hr_files']" position="inside">
                 <block title="HR Files" name="his_hr_files_setting_container">
                     <setting id="his_hr_role_holders" company_dependent="1" string="Who receives HR tasks"
                         help="Empty: the first member of the role's group">
@@ -47,5 +60,13 @@
                 </block>
             </xpath>
         </field>
+    </record>
+
+    <record id="action_his_hr_settings" model="ir.actions.act_window">
+        <field name="name">HR Files Settings</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="res_config_settings_view_form_his_hr"/>
+        <field name="context">{'module': 'his_hr_files', 'bin_size': False}</field>
     </record>
 </odoo>

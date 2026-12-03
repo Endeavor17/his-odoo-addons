@@ -1328,3 +1328,20 @@ msgstr "Votre demande de mobilité n'a pas été acceptée. Motif : %(reason)s. 
 #: model_terms:ir.ui.view,arch_db:his_hr_mobility.report_mobility_amendment_document
 msgid "month(s) applies to the new position."
 msgstr "mois s'applique au nouveau poste."
+#. module: his_hr_mobility
+#: model:ir.model.fields,field_description:his_hr_mobility.field_his_hr_mobility_request__seniority_known
+msgid "Seniority Known"
+msgstr "Ancienneté connue"
+
+#. module: his_hr_mobility
+#. odoo-python
+#: code:addons/his_hr_mobility/models/his_hr_mobility_request.py:0
+msgid ""
+"The seniority of %(name)s is unknown (no contract start date): write why the"
+" study goes on."
+msgstr "L'ancienneté de %(name)s est inconnue (pas de date de début de contrat) : écrivez pourquoi l'étude continue."
+
+#. module: his_hr_mobility
+#: model_terms:ir.ui.view,arch_db:his_hr_mobility.his_hr_mobility_request_view_form
+msgid "Unknown: no contract start date"
+msgstr "Inconnue : pas de date de début de contrat"

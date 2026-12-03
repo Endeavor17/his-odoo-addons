@@ -36,6 +36,13 @@ class HisHrDocument(models.Model):
         "(employee_id, type_id) WHERE multiple IS NOT TRUE", "This employee already has a document of this type."
     )
 
+    @api.ondelete(at_uninstall=False)
+    def _unlink_except_filed(self):
+        # Conservation signalee, jamais supprimee : seule une piece attendue et
+        # jamais deposee peut partir (les chemins systeme passent en sudo).
+        if not self.env.su and self.filtered(lambda d: d.state != "missing" or d.file_name):
+            raise UserError(_("A filed HR document is never deleted: its retention end is flagged instead."))
+
     @api.depends("checked_on", "create_date", "type_id.retention_months")
     def _compute_retention_until(self):
         for doc in self:

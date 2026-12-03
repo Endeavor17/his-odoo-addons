@@ -213,6 +213,23 @@ class EventEvent(models.Model):
             return self.env.ref("his_hr_training.event_event_view_form_his_session").id
         return super().get_formview_id(access_uid=access_uid)
 
+    @api.model
+    def get_views(self, views, options=None):
+        """Les ecrans Formation (contexte his_training_view_ref) ouvrent, pour qui
+        n'a pas les droits Evenements, la liste et la fiche RH : celles du coeur
+        lisent etiquettes, courriels et questions, qui leur sont fermes. Le client
+        web ne transmet a get_views que les cles en *_view_ref, d'ou ce nom."""
+        if self.env.context.get("his_training_view_ref") and not self.env.user.has_group(
+            "event.group_event_registration_desk"
+        ):
+            light = {
+                "list": self.env.ref("his_hr_training.event_event_view_list_his_session").id,
+                "form": self.env.ref("his_hr_training.event_event_view_form_his_session").id,
+                "calendar": self.env.ref("his_hr_training.event_event_view_calendar_his_room").id,
+            }
+            views = [[view_id or light.get(view_type), view_type] for view_id, view_type in views]
+        return super().get_views(views, options)
+
     def _his_is_hr_training(self):
         user = self.env.user
         return (

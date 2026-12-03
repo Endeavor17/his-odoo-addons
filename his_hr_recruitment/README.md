@@ -10,7 +10,7 @@ candidature du personnel ne déclenche ni Campus+ ni le pont d'identité de Camp
 
 1. **Demande de poste** (Dossiers RH > Recrutement > Demandes de poste) : la responsable d'équipe
    décrit le besoin (fiche de poste issue du modèle versionné, logistique, motif). Hors de la
-   **fenêtre annuelle** (Réglages > Dossiers RH > Recrutement du personnel ; vide = fermée), seules
+   **fenêtre annuelle** (Dossiers RH > Configuration > Réglages, bloc Recrutement du personnel ; vide = fermée), seules
    les demandes de remplacement ou urgentes passent.
 2. Le Recrutement s'entretient avec la demandeuse (notes sur la demande). Le Recrutement et la
    Responsable RH donnent chacun un **avis privé** que seul le directeur lit.
@@ -59,7 +59,7 @@ directeur et toute offre est une exception. C'est voulu (« rien d'approuvé par
 
 `Executive Director (HR)` est un rôle **à poser en plus** de `Executive Director` sur le poste de
 direction (ce dernier est `noupdate`, on ne peut pas l'étendre sur une base installée). Titulaires
-des tâches : Réglages > Dossiers RH > « Who receives HR tasks » (Recrutement, Directeur).
+des tâches : Dossiers RH > Configuration > Réglages > « Who receives HR tasks » (Recrutement, Directeur).
 
 ## Point d'entrée public `/his/hr/api/v1/`
 
