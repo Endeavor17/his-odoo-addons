@@ -1,5 +1,6 @@
 from odoo import api, fields, models
 from odoo.addons.his_hr_dossier.models.his_hr_deadline import OPEN_STATES
+from odoo.addons.his_hr_dossier.models.titles import his_title
 
 RESULTS = [("fit", "Fit"), ("fit_restricted", "Fit With Restrictions"), ("unfit", "Unfit")]
 
@@ -22,6 +23,11 @@ class HisHrMedicalVisit(models.Model):
     date = fields.Date(required=True, default=fields.Date.context_today)
     result = fields.Selection(RESULTS, tracking=True)
     restrictions = fields.Text()
+
+    @api.depends("employee_id", "kind", "date")
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = his_title(rec, self.env._("Medical Visit"), rec.employee_id, rec.date)
 
     @api.model_create_multi
     def create(self, vals_list):

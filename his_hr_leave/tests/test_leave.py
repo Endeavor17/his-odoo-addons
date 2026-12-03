@@ -135,6 +135,17 @@ class TestLeave(HisLeaveCase):
         # La salariee lit son titre (type visible du salarie).
         doc.with_user(self.employee_user).read(["file_name"])
 
+    def test_certificate_shows_the_displayed_matricule(self):
+        """Audit UX RH, bug 17 : un seul format, celui sans cle de controle."""
+        emp = self.employee.sudo()
+        self.assertTrue(emp.matricule_affiche)
+        self.assertNotEqual(emp.matricule_affiche, emp.matricule_institutionnel)
+        leave = self._leave(self.annual, date(2027, 9, 5), date(2027, 9, 6))
+        leave.with_user(self.manager_user).action_approve()
+        html = self.env["ir.actions.report"]._render_qweb_html("his_hr_leave.report_leave_certificate", leave.ids)[0]
+        self.assertIn(emp.matricule_affiche.encode(), html)
+        self.assertNotIn(emp.matricule_institutionnel.encode(), html)
+
     def test_certificate_regenerated_not_duplicated(self):
         leave = self._leave(self.annual, date(2027, 8, 1), date(2027, 8, 3))
         leave.with_user(self.manager_user).action_approve()

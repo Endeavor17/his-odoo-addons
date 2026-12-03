@@ -1,6 +1,7 @@
 from datetime import timedelta
 
 from odoo import _, api, fields, models
+from odoo.addons.his_hr_dossier.models.titles import his_title
 from odoo.exceptions import UserError
 from odoo.tools import format_date
 
@@ -29,6 +30,11 @@ class HisHrCnasReduction(models.Model):
     decision_file = fields.Binary(string="CNAS Decision", attachment=True)
     reduction_end = fields.Date(string="Reduction Ends On")
     last_reminder_on = fields.Date(readonly=True)
+
+    @api.depends("employee_id", "start_date")
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = his_title(rec, self.env._("CNAS Reduction"), rec.employee_id, rec.start_date)
 
     @api.depends("start_date")
     def _compute_filing_due(self):

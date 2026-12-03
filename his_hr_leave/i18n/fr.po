@@ -564,7 +564,9 @@ msgid "Medical Certificate"
 msgstr "Certificat médical"
 
 #. module: his_hr_leave
+#. odoo-python
 #: model:ir.model,name:his_hr_leave.model_his_hr_medical_visit
+#: code:addons/his_hr_leave/models/his_hr_medical_visit.py:0
 msgid "Medical Visit"
 msgstr "Visite médicale"
 

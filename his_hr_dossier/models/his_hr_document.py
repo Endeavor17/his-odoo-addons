@@ -2,6 +2,8 @@ from dateutil.relativedelta import relativedelta
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
 
+from .titles import his_title
+
 
 class HisHrDocument(models.Model):
     _name = "his.hr.document"
@@ -35,6 +37,13 @@ class HisHrDocument(models.Model):
     _employee_type_uniq = models.UniqueIndex(
         "(employee_id, type_id) WHERE multiple IS NOT TRUE", "This employee already has a document of this type."
     )
+
+    @api.depends("type_id", "employee_id", "file_name")
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = his_title(
+                rec, rec.sudo().type_id.name or self.env._("HR Document"), rec.employee_id or rec.file_name
+            )
 
     @api.ondelete(at_uninstall=False)
     def _unlink_except_filed(self):

@@ -991,7 +991,9 @@ msgid "Service account of the campus turnstile reader: creates punches only."
 msgstr "Compte de service du lecteur des tourniquets du campus : crée des pointages, rien d'autre."
 
 #. module: his_hr_time
+#. odoo-python
 #: model:ir.model,name:his_hr_time.model_his_hr_shift_change
+#: code:addons/his_hr_time/models/his_hr_shift_change.py:0
 msgid "Shift Change"
 msgstr "Changement d'horaire"
 
@@ -1256,3 +1258,9 @@ msgstr "Vous ne pouvez justifier que vos propres anomalies de pointage."
 #: model:ir.model.fields,field_description:his_hr_time.field_hr_employee__his_zk_personnel_id
 msgid "ZK Personnel ID"
 msgstr "Identifiant ZK"
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_overtime_request.py:0
+msgid "Overtime"
+msgstr "Heures supplémentaires"

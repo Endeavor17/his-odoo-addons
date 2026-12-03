@@ -2,6 +2,7 @@ from datetime import date, timedelta
 
 from dateutil.relativedelta import relativedelta
 from odoo import _, api, fields, models
+from odoo.addons.his_hr_dossier.models.titles import his_title
 from odoo.exceptions import AccessError, UserError, ValidationError
 
 
@@ -31,6 +32,11 @@ class HisHrOvertimeRequest(models.Model):
     requested_by_id = fields.Many2one("res.users", default=lambda self: self.env.user, readonly=True)
 
     _his_hours_positive = models.Constraint("CHECK(hours > 0)", "Planned hours must be positive.")
+
+    @api.depends("employee_id", "date")
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = his_title(rec, self.env._("Overtime"), rec.employee_id, rec.date)
 
     @api.constrains("date", "kind")
     def _check_his_dates(self):

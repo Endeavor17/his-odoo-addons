@@ -91,15 +91,11 @@ class HisHrQvpCampaign(models.Model):
                     }
                 )
                 lang = user._his_lang_env()
-                campaign.message_notify(
-                    partner_ids=user.partner_id.ids,
-                    subject=lang._("Quality of work life: %s", label),
-                    body=Markup("<p>%s</p><p><a href='%s'>%s</a></p>")
-                    % (
-                        lang._("Three minutes, confidential: only Talent Acquisition and the HR manager read it."),
-                        inp.get_base_url() + inp.get_start_url(),
-                        lang._("Answer"),
-                    ),
+                campaign._his_notify_survey(
+                    user,
+                    inp,
+                    lang._("Quality of work life: %s", label),
+                    lang._("Three minutes, confidential: only Talent Acquisition and the HR manager read it."),
                 )
                 manager = emp.parent_id.user_id
                 if manager and manager.active and manager != user:
@@ -113,21 +109,38 @@ class HisHrQvpCampaign(models.Model):
                     date_deadline=campaign.close_date,
                 )
 
+    def _his_notify_survey(self, user, user_input, subject, text):
+        """Le bouton du courriel ouvre le questionnaire de la personne, pas la
+        campagne (ecran reserve a Talent)."""
+        lang = user._his_lang_env()
+        url = user_input.get_base_url() + user_input.get_start_url()
+        title = lang._("Answer the questionnaire")
+        # Le lien reste aussi dans le texte : la boite de reception d'Odoo n'affiche pas le bouton.
+        self.with_context(his_qvp_button={"url": url, "title": title}).message_notify(
+            partner_ids=user.partner_id.ids,
+            subject=subject,
+            body=Markup("<p>%s</p><p><a href='%s'>%s</a></p>") % (text, url, title),
+        )
+
+    def _notify_get_recipients_groups(self, message, model_description, msg_vals=False):
+        groups = super()._notify_get_recipients_groups(message, model_description, msg_vals=msg_vals)
+        button = self.env.context.get("his_qvp_button")
+        if button:
+            for _name, _filter, data in groups:
+                data["has_button_access"] = True
+                data["button_access"] = dict(button)
+        return groups
+
     def _his_remind(self):
         for campaign in self.sudo():
             for answer in campaign.answer_ids.filtered(lambda a: a.state == "invited"):
                 user = answer.employee_id.user_id
                 lang = user._his_lang_env()
-                inp = answer.user_input_id
-                campaign.message_notify(
-                    partner_ids=user.partner_id.ids,
-                    subject=lang._("Reminder: quality of work life"),
-                    body=Markup("<p>%s</p><p><a href='%s'>%s</a></p>")
-                    % (
-                        lang._("Your answer counts until the end of the month."),
-                        inp.get_base_url() + inp.get_start_url(),
-                        lang._("Answer"),
-                    ),
+                campaign._his_notify_survey(
+                    user,
+                    answer.user_input_id,
+                    lang._("Reminder: quality of work life"),
+                    lang._("Your answer counts until the end of the month."),
                 )
             campaign.reminded = True
 

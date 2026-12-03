@@ -1,6 +1,7 @@
 from datetime import timedelta
 
 from odoo import _, api, fields, models
+from odoo.addons.his_hr_dossier.models.titles import his_title
 from odoo.exceptions import ValidationError
 
 
@@ -23,6 +24,11 @@ class HisHrShiftChange(models.Model):
     date_from = fields.Date(required=True, tracking=True)
     date_to = fields.Date(required=True, tracking=True)
     reason = fields.Text()
+
+    @api.depends("employee_id", "date_from")
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = his_title(rec, self.env._("Shift Change"), rec.employee_id, rec.date_from)
 
     @api.constrains("kind", "employee_id", "other_employee_id", "calendar_id", "date_from", "date_to")
     def _check_his_shift_change(self):

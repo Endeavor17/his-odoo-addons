@@ -91,3 +91,11 @@ class TestPayslips(HisPayCase):
             self.env["his.hr.payslip.upload"].with_user(self.attendance_user).create(
                 {"sheet_id": self.sheet.id, "file": base64.b64encode(b"x")}
             ).action_upload()
+
+    def test_objet_du_courriel_du_bulletin(self):
+        """Audit UX RH, bug 7 : l'objet etait « his.hr.document,7 »."""
+        self._upload({"%s_2027-02.pdf" % self.mat_e: b"%PDF sara"})
+        doc = self._payslips(self.employee)
+        msg = doc.message_ids.filtered(lambda m: self.employee_user.partner_id in m.partner_ids)[:1]
+        self.assertEqual(msg.subject, "Your payslip for February 2027")
+        self.assertNotIn("his.hr.document", doc.display_name)

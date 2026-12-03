@@ -11,8 +11,8 @@
                 <field name="department_id"/>
                 <field name="parent_id"/>
                 <field name="his_qvp_colour" widget="badge" decoration-success="his_qvp_colour == 'green'" decoration-warning="his_qvp_colour == 'yellow'" decoration-danger="his_qvp_colour == 'red'"/>
-                <field name="his_satisfaction_last"/>
-                <field name="his_satisfaction_avg"/>
+                <field name="his_satisfaction_last" invisible="not his_satisfaction_last"/>
+                <field name="his_satisfaction_avg" invisible="not his_satisfaction_avg"/>
                 <field name="his_anomalies_3m"/>
                 <field name="his_open_actions"/>
                 <field name="his_retention_open"/>

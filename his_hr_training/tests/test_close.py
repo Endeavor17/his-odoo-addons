@@ -177,3 +177,17 @@ class TestClose(HisTrainingCase):
 
     def third_emp(self):
         return self.env["hr.employee"].create({"name": "Nadia Troisieme", "parent_id": self.manager_emp.id})
+
+    def test_rapport_sans_reponse_n_affiche_pas_zero(self):
+        """Audit UX RH, bug 14 : « Satisfaction globale 0.0 % » quand personne n'a repondu."""
+        session, _regs = self._done([self.employee])
+        Plan = self.env["his.hr.training.plan"]
+        Plan._cron_his_training(now=datetime(2027, 3, 24, 7, 0))
+        data = session._his_report_data()
+        self.assertIsNone(data["score"])
+        self.assertTrue(data["questions"])
+        self.assertTrue(all(avg is None for _title, avg in data["questions"]))
+        html = self.env["ir.actions.report"]._render_qweb_html(
+            "his_hr_training.report_training_evaluation_main", session.ids
+        )[0]
+        self.assertIn(b"No answer", html)

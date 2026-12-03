@@ -5,12 +5,12 @@
         <field name="model">his.hr.turnover.report</field>
         <field name="arch" type="xml">
             <list create="0">
-                <field name="year"/>
+                <field name="year" options="{'enable_formatting': false}"/>
                 <field name="quarter"/>
                 <field name="company_id" groups="base.group_multi_company"/>
                 <field name="headcount_avg"/>
                 <field name="departures"/>
-                <field name="rate"/>
+                <field name="rate" invisible="not headcount_avg"/>
                 <field name="currency_id" column_invisible="1"/>
                 <field name="total_cost"/>
             </list>
@@ -34,12 +34,16 @@
                         </group>
                         <group>
                             <field name="departures"/>
-                            <field name="rate"/>
+                            <field name="rate" invisible="not headcount_avg"/>
+                            <field name="undated_count" invisible="1"/>
                             <field name="currency_id" invisible="1"/>
                             <field name="total_cost"/>
                             <field name="factor_missing"/>
                         </group>
                     </group>
+                    <div class="alert alert-warning" role="status" invisible="not undated_count">
+                        <field name="undated_count" class="oe_inline"/> employee(s) have no contract start date: they are left out of the headcount and the rate is not reliable. Enter their contract start dates on the employee files.
+                    </div>
                     <div class="alert alert-warning" role="status" invisible="not factor_missing">Replacement estimate left out: set the replacement cost factor in the settings.</div>
                     <notebook>
                         <page string="Figures" name="figures">
@@ -100,7 +104,7 @@
             <form>
                 <p>The report of a past quarter, from the departures recorded in HR Files.</p>
                 <group>
-                    <field name="year"/>
+                    <field name="year" options="{'enable_formatting': false}"/>
                     <field name="quarter"/>
                 </group>
                 <footer>

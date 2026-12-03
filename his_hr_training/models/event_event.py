@@ -822,17 +822,18 @@ class EventEvent(models.Model):
             lines = answers.user_input_line_ids.filtered(
                 lambda line, q=question: line.question_id == q and not line.skipped
             )
-            questions.append((question.title, sum(lines.mapped("answer_score")) / len(lines) if lines else 0.0))
+            # None, pas zero : personne n'a repondu (le rapport l'ecrit en toutes lettres).
+            questions.append((question.title, sum(lines.mapped("answer_score")) / len(lines) if lines else None))
         comments = [
             line.value_text_box
             for line in answers.user_input_line_ids
             if line.question_id.question_type == "text_box" and line.value_text_box
         ]
         return {
-            "attendance_rate": round(100.0 * len(attended) / len(regs), 2) if regs else 0.0,
-            "response_rate": round(100.0 * len(answers) / len(attended), 2) if attended else 0.0,
+            "attendance_rate": round(100.0 * len(attended) / len(regs), 2) if regs else None,
+            "response_rate": round(100.0 * len(answers) / len(attended), 2) if attended else None,
             "questions": questions,
-            "score": round(sum(answers.mapped("scoring_percentage")) / len(answers), 2) if answers else 0.0,
+            "score": round(sum(answers.mapped("scoring_percentage")) / len(answers), 2) if answers else None,
             "comments": comments,
         }
 

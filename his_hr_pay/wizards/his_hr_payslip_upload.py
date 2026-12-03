@@ -6,6 +6,7 @@ import zipfile
 
 from odoo import _, fields, models
 from odoo.exceptions import AccessError, UserError
+from odoo.tools import format_date
 
 _TOKENS = re.compile(r"[^0-9A-Za-z-]+")
 # Un bulletin PDF fait quelques centaines de Ko : au-dela, ce n'en est pas un.
@@ -100,8 +101,11 @@ class HisHrPayslipUpload(models.TransientModel):
                 )
             user = employee.user_id
             if user:
+                lang = user._his_lang_env()
+                month = format_date(lang, sheet.month, date_format="MMMM y")
                 doc.message_post(
-                    body=user._his_lang_env()._("Your payslip of %s is available in your documents.", period),
+                    subject=lang._("Your payslip for %s", month),
+                    body=lang._("Your payslip for %s is available in My Documents (HR Files app).", month),
                     partner_ids=user.partner_id.ids,
                     message_type="comment",
                     subtype_xmlid="mail.mt_comment",

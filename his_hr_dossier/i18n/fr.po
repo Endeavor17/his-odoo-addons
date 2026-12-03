@@ -470,7 +470,9 @@ msgid "HR Deadline"
 msgstr "Échéance RH"
 
 #. module: his_hr_dossier
+#. odoo-python
 #: model:ir.model,name:his_hr_dossier.model_his_hr_document
+#: code:addons/his_hr_dossier/models/his_hr_document.py:0
 msgid "HR Document"
 msgstr "Pièce RH"
 

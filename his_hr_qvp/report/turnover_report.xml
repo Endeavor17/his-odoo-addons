@@ -7,7 +7,8 @@
                 <h2>Quarterly turnover: Q<t t-out="r.quarter"/> <t t-out="r.year"/></h2>
                 <p>From <t t-out="r.date_start" t-options="{'widget': 'date'}"/> to <t t-out="r.date_end" t-options="{'widget': 'date'}"/>.
                     Headcount: <t t-out="r.headcount_start"/> at the start, <t t-out="r.headcount_end"/> at the end, <t t-out="r.headcount_avg"/> on average.
-                    Departures: <t t-out="r.departures"/>. Turnover rate: <t t-out="r.rate"/> %.</p>
+                    Departures: <t t-out="r.departures"/>. Turnover rate: <t t-if="r.headcount_avg"><t t-out="r.rate"/> %</t><t t-else="">not computable (no headcount)</t>.</p>
+                <p t-if="r.undated_count" class="text-warning"><t t-out="r.undated_count"/> employee(s) have no contract start date: they are left out of the headcount and the rate is not reliable.</p>
                 <table class="table table-sm">
                     <thead><tr><th>Breakdown</th><th/><th>Departures</th><th>Average headcount</th><th>Rate (%)</th></tr></thead>
                     <tbody>

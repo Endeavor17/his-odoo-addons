@@ -2296,3 +2296,13 @@ msgid ""
 "Your opinion on the training you attended. The trainer and your manager do "
 "not see individual answers."
 msgstr "Votre avis sur la formation suivie. Le formateur et votre responsable ne voient pas les réponses individuelles."
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.report_training_evaluation_document
+msgid "No answer"
+msgstr "Pas de réponse"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.report_training_evaluation_document
+msgid "No participant"
+msgstr "Aucun participant"
