@@ -1,1 +1,1 @@
-from . import mail_activity
+from . import his_hr_space, mail_activity
