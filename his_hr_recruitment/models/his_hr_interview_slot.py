@@ -84,7 +84,7 @@ class HisHrInterviewSlot(models.Model):
         slot.write({"state": "booked", "applicant_id": app.id, "calendar_event_id": meeting.id})
         app.his_state = "interview"
         self.env.ref("his_hr_recruitment.mail_template_interview_confirmed").sudo().with_context(
-            lang=his_lang(self.env)
+            lang=his_lang(self.env, app.partner_id.lang)
         ).send_mail(slot.id)
         app._his_open_evaluations()
         return True

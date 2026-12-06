@@ -2,6 +2,7 @@
 « pas de reponse » au lieu de zero, et le bouton du courriel QVP mene au
 questionnaire."""
 
+import lxml.html
 from lxml import etree
 from odoo.models import BaseModel
 from odoo.tests import tagged
@@ -100,5 +101,7 @@ class TestCourrielQvp(HisQvpCase):
         )
         self.assertTrue(mail)
         body = mail.body_html
-        self.assertIn(inp.get_start_url(), body)
+        # Le lien du texte ET le bouton : avant, seul le petit lien menait au questionnaire.
+        hrefs = [a.get("href") or "" for a in lxml.html.fromstring(body).iter("a")]
+        self.assertGreaterEqual(len([h for h in hrefs if h.endswith(inp.get_start_url())]), 2, hrefs)
         self.assertNotIn("model=his.hr.qvp.campaign", body)

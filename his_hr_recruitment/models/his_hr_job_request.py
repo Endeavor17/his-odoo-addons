@@ -247,7 +247,7 @@ class HisHrJobRequest(models.Model):
     def _his_notify_requester(self):
         template = self.env.ref("his_hr_recruitment.mail_template_request_decision").sudo()
         for req in self:
-            template.with_context(lang=his_lang(self.env)).send_mail(req.id)
+            template.with_context(lang=his_lang(self.env, req.requester_id.lang)).send_mail(req.id)
 
     def action_cancel(self):
         for req in self:

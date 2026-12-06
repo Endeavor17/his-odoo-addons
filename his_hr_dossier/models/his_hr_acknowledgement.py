@@ -124,7 +124,9 @@ class HisHrAcknowledgement(models.Model):
         template = self.env.ref("his_hr_dossier.mail_template_ack_request").sudo()
         for ack in self.sudo():
             if ack.recipient_email:
-                template.with_context(lang=his_lang(self.env)).send_mail(ack.id)
+                emp = ack.employee_id
+                lang = his_lang(self.env, emp.user_id.lang, emp.work_contact_id.lang)
+                template.with_context(lang=lang).send_mail(ack.id)
 
     def action_resend(self):
         for ack in self.filtered(lambda a: a.state in ("pending", "expired")):
