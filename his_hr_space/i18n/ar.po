@@ -1,0 +1,406 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* his_hr_space
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20260926\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-06 11:40+0000\n"
+"PO-Revision-Date: 2026-12-06 11:40+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_space_view_form
+msgid "<span class=\"o_his_todo_kind\">Mobility</span>"
+msgstr "<span class=\"o_his_todo_kind\">التنقل</span>"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_space_view_form
+msgid "<span class=\"o_his_todo_kind\">Training</span>"
+msgstr "<span class=\"o_his_todo_kind\">التكوين</span>"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_space_view_form
+msgid "<span>awaiting approval</span>"
+msgstr "<span>في انتظار الموافقة</span>"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_space_view_form
+msgid "<span>days available</span>"
+msgstr "<span>يوم متاح</span>"
+
+#. module: his_hr_space
+#: model:ir.model,name:his_hr_space.model_mail_activity
+msgid "Activity"
+msgstr "النشاط"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_space_view_form
+msgid "All My Leave"
+msgstr "كل عطلي"
+
+#. module: his_hr_space
+#. odoo-python
+#: code:addons/his_hr_space/models/mail_activity.py:0
+msgid "Allocation"
+msgstr "تخصيص العطل"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_space_view_form
+msgid "Annual leave"
+msgstr "العطلة السنوية"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_space_view_form
+msgid "Answer"
+msgstr "الإجابة"
+
+#. module: his_hr_space
+#. odoo-python
+#: code:addons/his_hr_space/models/mail_activity.py:0
+msgid "Attendance"
+msgstr "الحضور"
+
+#. module: his_hr_space
+#. odoo-python
+#: code:addons/his_hr_space/models/mail_activity.py:0
+msgid "Attendance alert"
+msgstr "تنبيه الحضور"
+
+#. module: his_hr_space
+#. odoo-python
+#: code:addons/his_hr_space/models/mail_activity.py:0
+msgid "CNAS reduction"
+msgstr "تخفيض CNAS"
+
+#. module: his_hr_space
+#. odoo-python
+#: code:addons/his_hr_space/models/mail_activity.py:0
+msgid "Contract review"
+msgstr "مراجعة العقد"
+
+#. module: his_hr_space
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space__create_uid
+msgid "Created by"
+msgstr "أنشئ بواسطة"
+
+#. module: his_hr_space
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space__create_date
+msgid "Created on"
+msgstr "أنشئ في"
+
+#. module: his_hr_space
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space__annual_available
+msgid "Days Available"
+msgstr "الأيام المتاحة"
+
+#. module: his_hr_space
+#. odoo-python
+#: code:addons/his_hr_space/models/mail_activity.py:0
+msgid "Deadline"
+msgstr "الأجل"
+
+#. module: his_hr_space
+#. odoo-python
+#: code:addons/his_hr_space/models/mail_activity.py:0
+msgid "Departure"
+msgstr "المغادرة"
+
+#. module: his_hr_space
+#. odoo-python
+#: code:addons/his_hr_space/models/mail_activity.py:0
+msgid "Development plan"
+msgstr "مخطط التطوير"
+
+#. module: his_hr_space
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space__display_name
+#: model:ir.model.fields,field_description:his_hr_space.field_mail_activity__display_name
+msgid "Display Name"
+msgstr "الاسم المعروض"
+
+#. module: his_hr_space
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space__employee_line
+msgid "Employee Line"
+msgstr "سطر الموظف"
+
+#. module: his_hr_space
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space__employee_name
+msgid "Employee Name"
+msgstr "اسم الموظف"
+
+#. module: his_hr_space
+#. odoo-python
+#: code:addons/his_hr_space/models/mail_activity.py:0
+msgid "Employee file"
+msgstr "ملف الموظف"
+
+#. module: his_hr_space
+#. odoo-python
+#: code:addons/his_hr_space/models/mail_activity.py:0
+msgid "HR document"
+msgstr "وثيقة الموارد البشرية"
+
+#. module: his_hr_space
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space__has_employee
+msgid "Has Employee"
+msgstr "لديه ملف موظف"
+
+#. module: his_hr_space
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space__has_requests
+msgid "Has Requests"
+msgstr "لديه طلبات"
+
+#. module: his_hr_space
+#. odoo-python
+#: code:addons/his_hr_space/models/mail_activity.py:0
+msgid "Hiring"
+msgstr "التوظيف"
+
+#. module: his_hr_space
+#: model:ir.model.fields,field_description:his_hr_space.field_mail_activity__his_is_hr
+msgid "His Is Hr"
+msgstr "مهمة الموارد البشرية"
+
+#. module: his_hr_space
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space__id
+#: model:ir.model.fields,field_description:his_hr_space.field_mail_activity__id
+msgid "ID"
+msgstr "المعرف"
+
+#. module: his_hr_space
+#. odoo-python
+#: code:addons/his_hr_space/models/mail_activity.py:0
+msgid "Job request"
+msgstr "طلب منصب"
+
+#. module: his_hr_space
+#: model:ir.model.fields,field_description:his_hr_space.field_mail_activity__his_hr_kind
+msgid "Kind"
+msgstr "النوع"
+
+#. module: his_hr_space
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space__write_uid
+msgid "Last Updated by"
+msgstr "آخر تحديث بواسطة"
+
+#. module: his_hr_space
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space__write_date
+msgid "Last Updated on"
+msgstr "آخر تحديث في"
+
+#. module: his_hr_space
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space__leave_ids
+msgid "Leave"
+msgstr "العطل"
+
+#. module: his_hr_space
+#. odoo-python
+#: code:addons/his_hr_space/models/his_hr_space.py:0
+msgid "Manager: %s"
+msgstr "المسؤول: %s"
+
+#. module: his_hr_space
+#. odoo-python
+#: code:addons/his_hr_space/models/mail_activity.py:0
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space__mobility_ids
+msgid "Mobility"
+msgstr "التنقل"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_space_view_form
+msgid "My Documents"
+msgstr "وثائقي"
+
+#. module: his_hr_space
+#. odoo-python
+#: code:addons/his_hr_space/models/his_hr_space.py:0
+#: model:ir.actions.server,name:his_hr_space.action_server_his_space
+#: model:ir.model,name:his_hr_space.model_his_hr_space
+#: model:ir.ui.menu,name:his_hr_space.menu_his_space
+#: model:ir.ui.menu,name:his_hr_space.menu_his_space_root
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_space_view_form
+msgid "My Space"
+msgstr "مساحتي"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_space_view_form
+msgid "My procedures"
+msgstr "إجراءاتي"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_space_view_form
+msgid "My requests"
+msgstr "طلباتي"
+
+#. module: his_hr_space
+#: model_terms:ir.actions.act_window,help:his_hr_space.action_his_todo
+msgid ""
+"New tasks appear here: leave to approve, attendance anomaly to justify, "
+"opinion to give, training to confirm."
+msgstr "تظهر المهام الجديدة هنا: عطلة للموافقة، خلل في الحضور للتبرير، رأي يجب إبداؤه، تكوين للتأكيد."
+
+#. module: his_hr_space
+#: model_terms:ir.actions.act_window,help:his_hr_space.action_his_todo
+msgid "Nothing to do"
+msgstr "لا شيء للمعالجة"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_space_view_form
+msgid "Nothing to do."
+msgstr "لا شيء للقيام به حاليا."
+
+#. module: his_hr_space
+#. odoo-python
+#: code:addons/his_hr_space/models/mail_activity.py:0
+msgid "Overtime"
+msgstr "الساعات الإضافية"
+
+#. module: his_hr_space
+#. odoo-python
+#: code:addons/his_hr_space/models/mail_activity.py:0
+msgid "Payroll"
+msgstr "الأجور"
+
+#. module: his_hr_space
+#. odoo-python
+#: code:addons/his_hr_space/models/mail_activity.py:0
+msgid "Position"
+msgstr "المنصب"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_space_view_form
+msgid "Propose a Training"
+msgstr "اقتراح تكوين"
+
+#. module: his_hr_space
+#. odoo-python
+#: code:addons/his_hr_space/models/his_hr_space.py:0
+msgid "Quality of work life questionnaire, %s"
+msgstr "استبيان جودة الحياة في العمل، %s"
+
+#. module: his_hr_space
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space__qvp_label
+msgid "Qvp Label"
+msgstr "استبيان جودة الحياة"
+
+#. module: his_hr_space
+#. odoo-python
+#: code:addons/his_hr_space/models/mail_activity.py:0
+msgid "Rate my team"
+msgstr "تقييم فريقي"
+
+#. module: his_hr_space
+#. odoo-python
+#: code:addons/his_hr_space/models/mail_activity.py:0
+msgid "Recruitment"
+msgstr "التوظيف"
+
+#. module: his_hr_space
+#. odoo-python
+#: code:addons/his_hr_space/models/his_hr_space.py:0
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_space_view_form
+msgid "Request Leave"
+msgstr "طلب عطلة"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_space_view_form
+msgid "Request a Mobility"
+msgstr "طلب تنقل"
+
+#. module: his_hr_space
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space__pending_count
+msgid "Requests Pending"
+msgstr "الطلبات المعلقة"
+
+#. module: his_hr_space
+#. odoo-python
+#: code:addons/his_hr_space/models/mail_activity.py:0
+msgid "Retention"
+msgstr "الاحتفاظ"
+
+#. module: his_hr_space
+#. odoo-python
+#: code:addons/his_hr_space/models/his_hr_space.py:0
+msgid "This questionnaire is closed or already answered."
+msgstr "هذا الاستبيان مغلق أو سبقت الإجابة عنه."
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_space_view_form
+msgid "Three minutes, confidential."
+msgstr "ثلاث دقائق، سري."
+
+#. module: his_hr_space
+#. odoo-python
+#: code:addons/his_hr_space/models/mail_activity.py:0
+msgid "Time off"
+msgstr "عطلة"
+
+#. module: his_hr_space
+#: model:ir.actions.act_window,name:his_hr_space.action_his_todo
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space__activity_ids
+#: model:ir.ui.menu,name:his_hr_space.menu_his_todo
+msgid "To Do"
+msgstr "مهامي"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_space_view_form
+msgid "To do"
+msgstr "للقيام به"
+
+#. module: his_hr_space
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space__todo_count
+msgid "Todo Count"
+msgstr "عدد المهام"
+
+#. module: his_hr_space
+#. odoo-python
+#: code:addons/his_hr_space/models/mail_activity.py:0
+msgid "Training"
+msgstr "التكوين"
+
+#. module: his_hr_space
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space__need_ids
+msgid "Training Needs"
+msgstr "الاحتياجات التكوينية"
+
+#. module: his_hr_space
+#. odoo-python
+#: code:addons/his_hr_space/models/mail_activity.py:0
+msgid "Training need"
+msgstr "احتياج تكويني"
+
+#. module: his_hr_space
+#. odoo-python
+#: code:addons/his_hr_space/models/mail_activity.py:0
+msgid "Training plan"
+msgstr "مخطط التكوين"
+
+#. module: his_hr_space
+#. odoo-python
+#: code:addons/his_hr_space/models/mail_activity.py:0
+msgid "Training session"
+msgstr "دورة تكوينية"
+
+#. module: his_hr_space
+#. odoo-python
+#: code:addons/his_hr_space/models/mail_activity.py:0
+msgid "Turnover"
+msgstr "الدوران"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_space_view_form
+msgid "Your account is not linked to an employee file. Contact HR."
+msgstr "حسابك غير مرتبط بملف موظف. اتصل بالموارد البشرية."
+
+#. module: his_hr_space
+#. odoo-python
+#: code:addons/his_hr_space/models/mail_activity.py:0
+msgid "Team result"
+msgstr "نتيجة الفريق"

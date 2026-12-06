@@ -1,0 +1,2 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_his_hr_space_employee,his.hr.space.employee,model_his_hr_space,his_hr_leave.group_hr_employee,1,1,1,0

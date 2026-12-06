@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_his_space_root" name="My Space" sequence="1"
+        action="action_server_his_space"
+        web_icon="his_hr_space,static/description/icon.svg"
+        groups="his_hr_leave.group_hr_employee"/>
+    <menuitem id="menu_his_space" name="My Space" parent="menu_his_space_root"
+        action="action_server_his_space" sequence="10"/>
+    <menuitem id="menu_his_todo" name="To Do" parent="menu_his_space_root"
+        action="action_his_todo" sequence="20"/>
+</odoo>

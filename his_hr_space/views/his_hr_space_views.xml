@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Mon espace : le solde d'abord, puis ce qu'il y a a faire, les demandes en
+         cours, et les demarches. Un seul bouton principal. -->
+    <record id="his_hr_space_view_form" model="ir.ui.view">
+        <field name="name">his.hr.space.form</field>
+        <field name="model">his.hr.space</field>
+        <field name="arch" type="xml">
+            <form string="My Space" create="0" edit="0" delete="0" duplicate="0" class="o_his_space">
+                <sheet>
+                    <div class="o_his_space_id">
+                        <h1><field name="employee_name" readonly="1"/></h1>
+                        <field name="employee_line" readonly="1" class="o_his_space_muted"/>
+                    </div>
+
+                    <p class="o_his_space_section" invisible="has_employee">
+                        Your account is not linked to an employee file. Contact HR.
+                    </p>
+
+                    <div invisible="not has_employee">
+                        <section class="o_his_space_section">
+                            <h2 class="o_his_space_label">Annual leave</h2>
+                            <div class="o_his_space_balance">
+                                <field name="annual_available" readonly="1" options="{'hide_trailing_zeros': True}"/>
+                                <span>days available</span>
+                            </div>
+                            <div class="o_his_space_muted o_his_space_pending" invisible="not pending_count">
+                                <field name="pending_count" readonly="1"/> <span>awaiting approval</span>
+                            </div>
+                            <button name="action_his_new_leave" type="object" string="Request Leave" class="btn-primary o_his_space_cta"/>
+                        </section>
+
+                        <section class="o_his_space_section">
+                            <h2 class="o_his_space_label">To do <span invisible="not todo_count">(<field name="todo_count" readonly="1"/>)</span></h2>
+                            <p class="o_his_space_muted" invisible="todo_count">Nothing to do.</p>
+                            <div class="o_his_space_row" invisible="not qvp_label">
+                                <div>
+                                    <field name="qvp_label" readonly="1" class="o_his_todo_what"/>
+                                    <div class="o_his_space_muted">Three minutes, confidential.</div>
+                                </div>
+                                <button name="action_his_answer_qvp" type="object" string="Answer" class="btn-secondary"/>
+                            </div>
+                            <field name="activity_ids" mode="kanban" readonly="1" nolabel="1" invisible="not activity_ids">
+                                <kanban action="action_his_open" type="object" class="o_his_space_todo">
+                                    <templates>
+                                        <t t-name="card">
+                                            <div class="o_his_todo_head">
+                                                <field name="res_model" invisible="1"/>
+                                                <field name="his_hr_kind" class="o_his_todo_kind"/>
+                                                <field name="date_deadline" widget="remaining_days"/>
+                                            </div>
+                                            <field name="summary" class="o_his_todo_what" invisible="not summary"/>
+                                            <field name="res_name" class="o_his_todo_what" invisible="summary"/>
+                                            <field name="res_name" class="o_his_todo_record" invisible="not summary or res_model == 'his.hr.qvp.campaign'"/>
+                                        </t>
+                                    </templates>
+                                </kanban>
+                            </field>
+                        </section>
+
+                        <section class="o_his_space_section" invisible="not has_requests">
+                            <h2 class="o_his_space_label">My requests</h2>
+                            <field name="leave_ids" mode="kanban" readonly="1" nolabel="1" invisible="not leave_ids">
+                                <kanban action="get_formview_action" type="object" class="o_his_space_todo">
+                                    <templates>
+                                        <t t-name="card">
+                                            <div class="o_his_todo_head">
+                                                <field name="holiday_status_id" class="o_his_todo_kind"/>
+                                                <field name="state" widget="badge"
+                                                    decoration-info="state in ('confirm', 'validate1')"
+                                                    decoration-success="state == 'validate'"/>
+                                            </div>
+                                            <div class="o_his_todo_what">
+                                                <field name="request_date_from"/> → <field name="request_date_to"/>
+                                                · <field name="duration_display"/>
+                                            </div>
+                                        </t>
+                                    </templates>
+                                </kanban>
+                            </field>
+                            <field name="need_ids" mode="kanban" readonly="1" nolabel="1" invisible="not need_ids">
+                                <kanban action="get_formview_action" type="object" class="o_his_space_todo">
+                                    <templates>
+                                        <t t-name="card">
+                                            <div class="o_his_todo_head">
+                                                <span class="o_his_todo_kind">Training</span>
+                                                <field name="state" widget="badge" decoration-info="True"/>
+                                            </div>
+                                            <field name="name" class="o_his_todo_what"/>
+                                        </t>
+                                    </templates>
+                                </kanban>
+                            </field>
+                            <field name="mobility_ids" mode="kanban" readonly="1" nolabel="1" invisible="not mobility_ids">
+                                <kanban action="get_formview_action" type="object" class="o_his_space_todo">
+                                    <templates>
+                                        <t t-name="card">
+                                            <div class="o_his_todo_head">
+                                                <span class="o_his_todo_kind">Mobility</span>
+                                                <field name="state" widget="badge" decoration-info="True"/>
+                                            </div>
+                                            <field name="display_name" class="o_his_todo_what"/>
+                                        </t>
+                                    </templates>
+                                </kanban>
+                            </field>
+                        </section>
+
+                        <section class="o_his_space_section o_his_space_shortcuts">
+                            <h2 class="o_his_space_label">My procedures</h2>
+                            <button name="action_his_new_need" type="object" string="Propose a Training" class="btn-secondary"/>
+                            <button name="action_his_new_mobility" type="object" string="Request a Mobility" class="btn-secondary"/>
+                            <button name="%(his_hr_leave.action_his_my_documents)d" type="action" string="My Documents" class="btn-secondary"/>
+                            <button name="%(hr_holidays.hr_leave_action_my)d" type="action" string="All My Leave" class="btn-secondary"/>
+                        </section>
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_server_his_space" model="ir.actions.server">
+        <field name="name">My Space</field>
+        <field name="model_id" ref="model_his_hr_space"/>
+        <field name="state">code</field>
+        <field name="path">my-space</field>
+        <field name="code">action = model.action_his_open()</field>
+    </record>
+</odoo>

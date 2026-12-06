@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Mon espace de chacun n'est lu que par lui. -->
+    <record id="rule_his_hr_space_own" model="ir.rule">
+        <field name="name">My Space: one's own only</field>
+        <field name="model_id" ref="model_his_hr_space"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+</odoo>
