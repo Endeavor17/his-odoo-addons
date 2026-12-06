@@ -20,7 +20,7 @@
                 <attribute name="domain">[('his_person_ids', '=', False)]</attribute>
             </xpath>
 
-            <xpath expr="//field[@name='job_title']" position="after">
+            <xpath expr="//page[@name='work_information']//field[@name='job_title']" position="after">
                 <!-- Reserves aux RH, et pas seulement par discretion : ces deux
                      champs traversent vers his.person, dont la lecture leur est
                      desormais reservee. matricule_affiche est un related NON

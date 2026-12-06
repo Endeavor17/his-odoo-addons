@@ -79,6 +79,11 @@ class TestRegistre(HisLeaveCase):
             "Approval by %s, then validation by HR." % self.manager_user.name,
             unpaid.with_user(self.employee_user).his_next_step,
         )
+        # Deuxieme etape : la RH decide.
+        unpaid.with_user(self.manager_user).action_approve()
+        self.assertEqual(unpaid.state, "validate1")
+        unpaid.invalidate_recordset()
+        self.assertIn("Decision by %s." % self.admin_user.name, unpaid.with_user(self.employee_user).his_next_step)
         annual.with_user(self.manager_user).action_approve()
         self.assertFalse(annual.his_next_step)
 
@@ -90,6 +95,10 @@ class TestRegistre(HisLeaveCase):
         ).action_refuse()
         self.assertEqual(leave.state, "refuse")
         self.assertEqual(leave.with_user(self.employee_user).his_refuse_reason, "Exam period")
+        # Un refus interne sans motif ne garde pas l'ancien.
+        leave.sudo().write({"state": "confirm"})
+        leave.sudo().action_refuse()
+        self.assertFalse(leave.his_refuse_reason)
 
     def test_vues(self):
         arch = self.env["hr.leave"].with_user(self.employee_user).get_views([(False, "form")])["views"]["form"]["arch"]

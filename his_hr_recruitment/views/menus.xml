@@ -20,5 +20,5 @@
         sequence="20" action="action_his_salary_grid"/>
     <menuitem id="menu_his_job_description" name="Job Description Templates" parent="menu_his_recruitment_config"
         sequence="30" action="action_his_job_description"
-        groups="-hr.group_hr_user,his_hr_dossier.group_hr_talent,his_hr_dossier.group_hr_director"/>
+        groups="-hr.group_hr_user,his_hr_dossier.group_hr_talent"/>
 </odoo>

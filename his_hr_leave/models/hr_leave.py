@@ -247,7 +247,9 @@ class HrLeave(models.Model):
             # shortcut: dates changees sur une demande enregistree = solde mis a
             # jour a l'enregistrement seulement ; a revoir si on l'affiche en saisie.
             counted = bool(leave._origin.id) and leave.state in ("confirm", "validate1", "validate")
-            leave.his_balance_after = leave.virtual_remaining_leaves - (0 if counted else leave.number_of_days)
+            # Un type compte en heures a un solde en heures.
+            asked = leave.number_of_hours if leave.leave_type_request_unit == "hour" else leave.number_of_days
+            leave.his_balance_after = leave.virtual_remaining_leaves - (0 if counted else asked)
             leave.his_duration_label = leave._his_duration_label()
             leave.his_next_step = leave._his_next_step(hours)
 
@@ -276,7 +278,8 @@ class HrLeave(models.Model):
             text = _("Approval by %s, then validation by HR.", names)
         else:
             text = _("Decision by %s.", names)
-        text += " " + _("Without an answer within %s hours, a reminder is sent.", hours)
+        if not self.his_escalated:
+            text += " " + _("Without an answer within %s hours, a reminder is sent.", hours)
         if self.user_id == self.env.user:
             text += " " + _("You are notified of the decision.")
         return text
@@ -306,8 +309,9 @@ class HrLeave(models.Model):
     def action_refuse(self):
         reason = self.env.context.get("his_refuse_reason")
         res = super().action_refuse()
+        # Un refus sans motif (appel interne) efface celui d'un refus precedent.
+        self.sudo().his_refuse_reason = reason or False
         if reason:
-            self.sudo().his_refuse_reason = reason
             for leave in self.sudo():
                 partners = leave.employee_id.user_id.partner_id
                 leave.message_post(

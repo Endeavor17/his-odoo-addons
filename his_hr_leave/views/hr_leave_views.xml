@@ -36,6 +36,7 @@
             <xpath expr="//div[hasclass('o_hr_leave_content')]" position="before">
                 <div class="o_his_reg_context" invisible="not holiday_status_id">
                     <field name="holiday_status_requires_allocation" invisible="1"/>
+                    <field name="leave_type_request_unit" invisible="1"/>
                     <div class="o_his_reg_head">
                         <!-- Pas holiday_status_id : les vues du coeur s'accrochent a son
                              premier exemplaire (« avant holiday_status_id »). -->
@@ -46,7 +47,7 @@
                             decoration-danger="state == 'refuse'"/>
                     </div>
                     <div class="o_his_reg_balance"
-                        invisible="not holiday_status_requires_allocation or state not in ('confirm', 'validate1')">
+                        invisible="not holiday_status_requires_allocation or leave_type_request_unit == 'hour' or state not in ('confirm', 'validate1')">
                         <field name="his_balance_after" options="{'hide_trailing_zeros': True}"/>
                         <span>days left after this request</span>
                         <span class="o_his_reg_muted ms-2">Allocated: <field name="max_leaves" options="{'hide_trailing_zeros': True}" class="d-inline"/></span>
@@ -99,7 +100,7 @@
                                 <span invisible="request_date_to == request_date_from"> → <field name="request_date_to"/></span>
                                 · <field name="his_duration_label"/>
                             </div>
-                            <div invisible="not holiday_status_requires_allocation">
+                            <div invisible="not holiday_status_requires_allocation or leave_type_request_unit == 'hour'">
                                 <span>Balance after:</span>
                                 <field name="virtual_remaining_leaves" options="{'hide_trailing_zeros': True}"/>
                                 <span>of</span>
