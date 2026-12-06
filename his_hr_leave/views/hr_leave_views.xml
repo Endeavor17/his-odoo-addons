@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Refonte RH etape 2, direction A « Registre » : la demande de conge dit
+         d'abord le solde et qui decide, puis les dates. Toutes les variantes du
+         formulaire (responsable, tableau de bord, fenetre) heritent de celui-ci. -->
+    <record id="hr_leave_view_form_his_registre" model="ir.ui.view">
+        <field name="name">hr.leave.form.his.registre</field>
+        <field name="model">hr.leave</field>
+        <field name="inherit_id" ref="hr_holidays.hr_leave_view_form"/>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <xpath expr="/form" position="attributes">
+                <attribute name="class" add="o_his_registre" separator=" "/>
+            </xpath>
+            <!-- Enregistrer une demande, c'est l'envoyer (elle nait « A approuver »). -->
+            <xpath expr="//header" position="inside">
+                <button string="Send Request" special="save" class="btn-primary" invisible="id"/>
+            </xpath>
+            <!-- Une demande a un etat, pas un parcours : le badge du contexte suffit. -->
+            <xpath expr="(//header/field[@name='state'])[1]" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="(//header/field[@name='state'])[2]" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//button[@name='action_cancel']" position="attributes">
+                <attribute name="string">Withdraw Request</attribute>
+            </xpath>
+            <!-- Le bandeau natif est en anglais (terme du coeur non traduit). -->
+            <xpath expr="//sheet/div[hasclass('alert-info')]" position="replace">
+                <div class="alert alert-info mt-2" role="alert"
+                    invisible="state in ['validate', 'refuse', 'cancel'] or not leave_type_support_document">
+                    This type of leave requires a supporting document.
+                </div>
+            </xpath>
+            <xpath expr="//div[hasclass('o_hr_leave_content')]" position="before">
+                <div class="o_his_reg_context" invisible="not holiday_status_id">
+                    <field name="holiday_status_requires_allocation" invisible="1"/>
+                    <field name="leave_type_request_unit" invisible="1"/>
+                    <div class="o_his_reg_head">
+                        <!-- Pas holiday_status_id : les vues du coeur s'accrochent a son
+                             premier exemplaire (« avant holiday_status_id »). -->
+                        <field name="his_leave_type_name"/>
+                        <field name="state" widget="badge" invisible="not id"
+                            decoration-info="state in ('confirm', 'validate1')"
+                            decoration-success="state == 'validate'"
+                            decoration-danger="state == 'refuse'"/>
+                    </div>
+                    <div class="o_his_reg_balance"
+                        invisible="not holiday_status_requires_allocation or leave_type_request_unit == 'hour' or state not in ('confirm', 'validate1')">
+                        <field name="his_balance_after" options="{'hide_trailing_zeros': True}"/>
+                        <span>days left after this request</span>
+                        <span class="o_his_reg_muted ms-2">Allocated: <field name="max_leaves" options="{'hide_trailing_zeros': True}" class="d-inline"/></span>
+                    </div>
+                    <div class="mt-2" invisible="state != 'refuse' or not his_refuse_reason">
+                        <strong>Refused:</strong> <field name="his_refuse_reason" class="d-inline"/>
+                    </div>
+                </div>
+            </xpath>
+            <!-- « ( 1 jours ) » a cote des dates devient une ligne Duree. -->
+            <xpath expr="//div[@id='full_date']/div" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//div[@id='full_date']" position="after">
+                <field name="his_duration_label"/>
+            </xpath>
+            <xpath expr="//group[@name='col_left']" position="after">
+                <div class="o_his_reg_next" invisible="not his_next_step">
+                    <field name="his_next_step"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Liste d'approbation : une ligne par demande. Plus de bandeaux diagonaux,
+         plus de « Montant », un solde sans decimales, et un arret maladie que la
+         RH decide dit « Pour information » au lieu de laisser une ligne sans bouton. -->
+    <record id="hr_leave_view_kanban_his_registre" model="ir.ui.view">
+        <field name="name">hr.leave.kanban.his.registre</field>
+        <field name="model">hr.leave</field>
+        <field name="inherit_id" ref="hr_holidays.hr_leave_view_kanban"/>
+        <!-- Vue a part, branchee sur l'action d'approbation seulement : la carte de
+             base sert aussi « Mes conges » (vue primaire du coeur qui la modifie). -->
+        <field name="mode">primary</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <xpath expr="//t[@t-name='card']" position="replace">
+                <t t-name="card">
+                    <div class="o_his_leave_row">
+                        <div>
+                            <div class="d-flex align-items-center gap-2">
+                                <field name="employee_id" class="o_his_leave_who"/>
+                                <field name="state" widget="badge" invisible="state in ('confirm', 'validate1')"
+                                    decoration-success="state == 'validate'"
+                                    decoration-danger="state == 'refuse'"/>
+                            </div>
+                            <div>
+                                <field name="holiday_status_id"/> ·
+                                <field name="request_date_from"/>
+                                <span invisible="request_date_to == request_date_from"> → <field name="request_date_to"/></span>
+                                · <field name="his_duration_label"/>
+                            </div>
+                            <div invisible="not holiday_status_requires_allocation or leave_type_request_unit == 'hour'">
+                                <span>Balance after:</span>
+                                <field name="virtual_remaining_leaves" options="{'hide_trailing_zeros': True}"/>
+                                <span>of</span>
+                                <field name="max_leaves" options="{'hide_trailing_zeros': True}"/>
+                                <span>days</span>
+                            </div>
+                            <div class="o_his_reg_muted">
+                                <span>Sent on</span> <field name="create_date" widget="date" class="d-inline"/>
+                            </div>
+                        </div>
+                        <div class="o_his_leave_actions">
+                            <button name="action_approve" type="object" class="btn btn-primary"
+                                invisible="not can_approve">Approve</button>
+                            <button name="action_approve" type="object" class="btn btn-primary"
+                                invisible="not can_validate or can_approve">Validate</button>
+                            <button name="action_his_refuse" type="object" class="btn btn-secondary"
+                                invisible="not can_refuse">Refuse…</button>
+                            <span class="o_his_reg_muted"
+                                invisible="state not in ('confirm', 'validate1') or can_approve or can_validate or can_refuse">For information · HR decides</span>
+                        </div>
+                    </div>
+                </t>
+            </xpath>
+        </field>
+    </record>
+    <!-- L'action d'approbation a deja son lien kanban (un seul par mode) : on le
+         rebranche. Une mise a jour de hr_holidays seul le remet a la carte du coeur
+         jusqu'a la mise a jour suivante de ce module. -->
+    <record id="hr_holidays.action_view_kanban_manager_approve" model="ir.actions.act_window.view">
+        <field name="view_id" ref="hr_leave_view_kanban_his_registre"/>
+    </record>
+</odoo>

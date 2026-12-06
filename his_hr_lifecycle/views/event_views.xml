@@ -30,7 +30,7 @@
         <field name="context" eval="{'default_event_type_id': ref('event_type_induction')}"/>
     </record>
 
-    <menuitem id="menu_his_induction_cohort" name="Induction Cohorts" parent="his_hr_dossier.menu_hr_files_root"
+    <menuitem id="menu_his_induction_cohort" name="Induction Cohorts" parent="his_hr_dossier.menu_hr_files_employees"
         action="action_his_induction_cohort" sequence="8"
         groups="his_hr_dossier.group_hr_training,his_hr_dossier.group_hr_head"/>
 </odoo>

@@ -6,6 +6,16 @@
     <menuitem id="menu_hr_files_root" name="HR Files" sequence="76"
         web_icon="hr,static/description/icon.png"
         groups="group_hr_talent,group_hr_admin,group_hr_payroll,group_hr_it,group_hr_team_manager,group_hr_training,group_hr_attendance,group_hr_director"/>
+    <!-- Audit UX RH, refonte etape 2 : six entrees de travail. Les dossiers et
+         sections ne portent aucun groupe ; chaque feuille porte les siens. Un
+         dossier sans feuille visible disparait (_visible_menu_ids ne montre un
+         dossier que par une feuille visible), et une demarche du salarie n'est
+         plus cachee par un parent reserve a la RH. -->
+    <menuitem id="menu_hr_files_employees" name="Employees" parent="menu_hr_files_root" sequence="10"/>
+    <menuitem id="menu_hr_files_time" name="Time" parent="menu_hr_files_root" sequence="30"/>
+    <menuitem id="menu_hr_files_talents" name="Talents" parent="menu_hr_files_root" sequence="60"/>
+    <menuitem id="menu_his_hr_employee_list" name="All Employees" parent="menu_hr_files_employees"
+        action="hr.open_view_employee_list_my" sequence="1" groups="hr.group_hr_user"/>
     <menuitem id="menu_hr_files_config" name="Configuration" parent="menu_hr_files_root"
         sequence="100" groups="group_hr_admin"/>
     <menuitem id="menu_his_hr_settings" name="Settings" parent="menu_hr_files_config"

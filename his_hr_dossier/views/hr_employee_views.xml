@@ -5,8 +5,33 @@
         <field name="model">hr.employee</field>
         <field name="inherit_id" ref="hr.view_employee_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//notebook" position="inside">
-                <page name="his_hr_file" string="HR File" groups="hr.group_hr_user">
+            <!-- Refonte RH etape 2, direction A « Registre » : titres en minuscules,
+                 filets fins, l'essentiel du poste sous le nom, les pieces du dossier
+                 en troisieme onglet au lieu du dernier. -->
+            <xpath expr="/form" position="attributes">
+                <attribute name="class" add="o_his_registre" separator=" "/>
+            </xpath>
+            <xpath expr="//div[hasclass('oe_title')]/h1" position="after">
+                <div class="o_his_reg_muted o_his_reg_subtitle mb-2" groups="hr.group_hr_user" invisible="not id">
+                    <field name="matricule_affiche" readonly="1" class="d-inline"/>
+                    <span invisible="not job_title"> · <field name="job_title" readonly="1" class="d-inline"/></span>
+                    <span invisible="not department_id"> · <field name="department_id" readonly="1" class="d-inline" options="{'no_open': True}"/></span>
+                    <span invisible="not parent_id"> · <span>Manager:</span> <field name="parent_id" readonly="1" class="d-inline" options="{'no_open': True}"/></span>
+                </div>
+            </xpath>
+            <!-- La frise des versions du contrat ressemblait a une barre d'etat. -->
+            <xpath expr="//header/field[@name='version_id']" position="before">
+                <span class="o_his_reg_muted o_his_reg_version_label align-self-center" invisible="not id" groups="hr.group_hr_user">Contract version</span>
+            </xpath>
+            <xpath expr="//page[@name='work_information']" position="attributes">
+                <attribute name="string">Job</attribute>
+            </xpath>
+            <xpath expr="//page[@name='personal_information']" position="attributes">
+                <attribute name="string">Identity</attribute>
+            </xpath>
+            <xpath expr="//page[@name='resume']" position="before">
+                <xpath expr="//page[@name='personal_information']" position="move"/>
+                <page name="his_hr_file" string="File Documents" groups="hr.group_hr_user">
                     <field name="his_document_ids" context="{'default_employee_id': id}">
                         <list delete="0">
                             <field name="type_id"/>
@@ -16,6 +41,7 @@
                         </list>
                     </field>
                 </page>
+                <xpath expr="//page[@name='payroll_information']" position="move"/>
             </xpath>
         </field>
     </record>

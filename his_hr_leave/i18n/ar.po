@@ -528,7 +528,6 @@ msgid "Launched for HR Administration at declaration."
 msgstr "تُطلق لإدارة الموارد البشرية عند التصريح."
 
 #. module: his_hr_leave
-#: model:ir.ui.menu,name:his_hr_leave.menu_his_hr_leave
 #: model_terms:ir.ui.view,arch_db:his_hr_leave.hr_employee_view_form_his_leave
 #: model_terms:ir.ui.view,arch_db:his_hr_leave.res_users_view_form_preferences_his_leave
 msgid "Leave"
@@ -981,3 +980,161 @@ msgstr "تجاهل"
 #: code:addons/his_hr_leave/static/src/leave_form_unload.js:0
 msgid "This time off request has not been submitted. Leave and discard it?"
 msgstr "لم يتم تقديم طلب الإجازة هذا. هل تريد المغادرة وتجاهله؟"
+
+#. module: his_hr_leave
+#. odoo-python
+#: code:addons/his_hr_leave/models/hr_leave.py:0
+msgid "%s days"
+msgstr "%s أيام"
+
+#. module: his_hr_leave
+#. odoo-python
+#: code:addons/his_hr_leave/models/hr_leave.py:0
+msgid "1 day"
+msgstr "يوم واحد"
+
+#. module: his_hr_leave
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.hr_leave_view_kanban_his_registre
+msgid ""
+"<span class=\"o_his_reg_muted\" invisible=\"state not in ('confirm', "
+"'validate1') or can_approve or can_validate or can_refuse\">For information "
+"· HR decides</span>"
+msgstr "<span class=\"o_his_reg_muted\" invisible=\"state not in ('confirm', 'validate1') or can_approve or can_validate or can_refuse\">للعلم · تقرر الموارد البشرية</span>"
+
+#. module: his_hr_leave
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.hr_leave_view_kanban_his_registre
+msgid "<span>Balance after:</span>"
+msgstr "<span>الرصيد بعد:</span>"
+
+#. module: his_hr_leave
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.hr_leave_view_kanban_his_registre
+msgid "<span>Sent on</span>"
+msgstr "<span>أُرسل في</span>"
+
+#. module: his_hr_leave
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.hr_leave_view_form_his_registre
+msgid "<span>days left after this request</span>"
+msgstr "<span>يوم متبقٍ بعد هذا الطلب</span>"
+
+#. module: his_hr_leave
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.hr_leave_view_kanban_his_registre
+msgid "<span>days</span>"
+msgstr "<span>يوم</span>"
+
+#. module: his_hr_leave
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.hr_leave_view_kanban_his_registre
+msgid "<span>of</span>"
+msgstr "<span>من</span>"
+
+#. module: his_hr_leave
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.hr_leave_view_form_his_registre
+msgid "<strong>Refused:</strong>"
+msgstr "<strong>مرفوض:</strong>"
+
+#. module: his_hr_leave
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.hr_leave_view_form_his_registre
+msgid "Allocated:"
+msgstr "المخصص:"
+
+#. module: his_hr_leave
+#. odoo-python
+#: code:addons/his_hr_leave/models/hr_leave.py:0
+msgid "Approval by %s, then validation by HR."
+msgstr "موافقة %s، ثم مصادقة الموارد البشرية."
+
+#. module: his_hr_leave
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.hr_leave_view_kanban_his_registre
+msgid "Approve"
+msgstr "موافقة"
+
+#. module: his_hr_leave
+#: model:ir.model.fields,field_description:his_hr_leave.field_hr_leave__his_balance_after
+msgid "Balance After"
+msgstr "الرصيد بعد"
+
+#. module: his_hr_leave
+#. odoo-python
+#: code:addons/his_hr_leave/models/hr_leave.py:0
+msgid "Decision by %s."
+msgstr "القرار: %s."
+
+#. module: his_hr_leave
+#: model:ir.model.fields,field_description:his_hr_leave.field_hr_leave__his_duration_label
+msgid "Duration"
+msgstr "المدة"
+
+#. module: his_hr_leave
+#. odoo-python
+#: code:addons/his_hr_leave/models/hr_leave.py:0
+msgid "HR"
+msgstr "الموارد البشرية"
+
+#. module: his_hr_leave
+#. odoo-python
+#: code:addons/his_hr_leave/models/hr_leave.py:0
+msgid "Half a day"
+msgstr "نصف يوم"
+
+#. module: his_hr_leave
+#: model:ir.model.fields,field_description:his_hr_leave.field_hr_leave__his_next_step
+msgid "Next Step"
+msgstr "الخطوة التالية"
+
+#. module: his_hr_leave
+#: model:ir.model.fields,field_description:his_hr_leave.field_hr_leave__his_refuse_reason
+msgid "Refusal Reason"
+msgstr "سبب الرفض"
+
+#. module: his_hr_leave
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.hr_leave_view_kanban_his_registre
+msgid "Refuse…"
+msgstr "رفض…"
+
+#. module: his_hr_leave
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.hr_leave_view_form_his_registre
+msgid "Send Request"
+msgstr "إرسال الطلب"
+
+#. module: his_hr_leave
+#. odoo-python
+#: code:addons/his_hr_leave/models/hr_leave.py:0
+msgid "This leave is recorded without approval."
+msgstr "تُسجَّل هذه العطلة دون موافقة."
+
+#. module: his_hr_leave
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.hr_leave_view_form_his_registre
+msgid "This type of leave requires a supporting document."
+msgstr "يتطلب هذا النوع من العطل وثيقة مبررة."
+
+#. module: his_hr_leave
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.hr_leave_view_kanban_his_registre
+msgid "Validate"
+msgstr "مصادقة"
+
+#. module: his_hr_leave
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.hr_leave_view_form_his_registre
+msgid "Withdraw Request"
+msgstr "سحب الطلب"
+
+#. module: his_hr_leave
+#. odoo-python
+#: code:addons/his_hr_leave/models/hr_leave.py:0
+msgid "Without an answer within %s hours, a reminder is sent."
+msgstr "في غياب رد خلال %s ساعة، يُرسَل تذكير."
+
+#. module: his_hr_leave
+#. odoo-python
+#: code:addons/his_hr_leave/models/hr_leave.py:0
+msgid "You are notified of the decision."
+msgstr "يتم إعلامك بالقرار."
+
+#. module: his_hr_leave
+#. odoo-python
+#: code:addons/his_hr_leave/models/hr_leave.py:0
+msgid "You decide on this request."
+msgstr "أنت من يقرر في هذا الطلب."
+
+#. module: his_hr_leave
+#: model:ir.model.fields,field_description:his_hr_leave.field_hr_leave__his_leave_type_name
+msgid "Leave Type Name"
+msgstr "اسم نوع العطلة"

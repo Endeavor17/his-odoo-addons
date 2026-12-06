@@ -218,11 +218,14 @@ class TestPersonLink(TransactionCase):
             raise_if_not_found=False,
         )
         self.assertTrue(view, "his_hr_base n'expose aucune vue de ses champs")
+        # La vue du module l'affiche elle-meme ; le sous-titre du dossier salarie
+        # (refonte RH etape 2) le reprend, d'ou « au moins une fois ».
+        self.assertIn('name="matricule_affiche"', view.arch_db)
         arch = self.env["hr.employee"].get_view(view_type="form")["arch"]
-        self.assertEqual(
+        self.assertGreaterEqual(
             arch.count('name="matricule_affiche"'),
             1,
-            "matricule_institutionnel affiche zero ou plusieurs fois",
+            "matricule_institutionnel n'est pas affiche",
         )
         self.assertIn('name="person_id"', arch)
 

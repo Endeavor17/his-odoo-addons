@@ -20,35 +20,17 @@ class TestMenusParRole(HisMobilityCase):
         for xmlid in (
             "his_hr_dossier.menu_hr_files_root",
             "his_hr_leave.menu_his_my_documents",
-            "his_hr_training.menu_his_training_my_needs",
+            "his_hr_training.menu_his_training_need",
             "his_hr_training.menu_his_team_training",
-            "his_hr_mobility.menu_his_my_mobility",
+            "his_hr_mobility.menu_his_mobility_request",
         ):
             self.assertIn(self.env.ref(xmlid).id, visible, xmlid)
-        # Rien d'autre que ses propres demarches dans l'application.
-        root = self.env.ref("his_hr_dossier.menu_hr_files_root")
-        children = self.env["ir.ui.menu"].search([("id", "child_of", root.id), ("id", "!=", root.id)])
-        # Le client web construit l'arbre depuis la racine : un menu se voit si
-        # lui et tous ses parents sont visibles.
-        reachable = children.filtered(
-            lambda m: all(p.id in visible for p in m._origin.search([("id", "parent_of", m.id)]))
-        )
-        seen = reachable.mapped(lambda m: m.get_external_id()[m.id])
-        self.assertEqual(
-            sorted(seen),
-            sorted(
-                [
-                    "his_hr_leave.menu_his_my_documents",
-                    "his_hr_training.menu_his_training_my_needs",
-                    "his_hr_training.menu_his_team_training",
-                    "his_hr_mobility.menu_his_my_mobility",
-                ]
-            ),
-        )
+        # La liste exacte de ses menus est verifiee par his_hr_space, qui voit
+        # tous les modules RH (Temps n'est pas une dependance de celui-ci).
 
     def test_chaque_role_garde_ses_menus(self):
         expected = {
-            self.manager_user: ["his_hr_qvp.menu_his_qvp_rate_team", "his_hr_mobility.menu_his_my_mobility"],
+            self.manager_user: ["his_hr_qvp.menu_his_qvp_rate_team", "his_hr_mobility.menu_his_mobility_request"],
             self.director_user: ["his_hr_training.menu_his_training_session", "his_hr_mobility.menu_his_mobility_root"],
             self.talent_user: ["his_hr_mobility.menu_his_mobility_suggestion", "his_hr_qvp.menu_his_talent_view"],
             self.training_user: ["his_hr_training.menu_his_training_session"],

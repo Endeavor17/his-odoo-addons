@@ -1210,3 +1210,48 @@ msgstr "من يتلقى مهام الموارد البشرية"
 #: model_terms:ir.ui.view,arch_db:his_hr_dossier.acknowledgement_page
 msgid "Your acknowledgement is recorded. Nothing more to do."
 msgstr "تم تسجيل إقرارك بالاستلام. لا شيء آخر للقيام به."
+
+#. module: his_hr_dossier
+#: model_terms:ir.ui.view,arch_db:his_hr_dossier.hr_employee_view_form_his_hr_dossier
+msgid "Contract version"
+msgstr "نسخة العقد"
+
+#. module: his_hr_dossier
+#: model:ir.ui.menu,name:his_hr_dossier.menu_hr_files_employees
+msgid "Employees"
+msgstr "الموظفون"
+
+#. module: his_hr_dossier
+#: model_terms:ir.ui.view,arch_db:his_hr_dossier.hr_employee_view_form_his_hr_dossier
+msgid "File Documents"
+msgstr "وثائق الملف"
+
+#. module: his_hr_dossier
+#: model_terms:ir.ui.view,arch_db:his_hr_dossier.hr_employee_view_form_his_hr_dossier
+msgid "Identity"
+msgstr "الهوية"
+
+#. module: his_hr_dossier
+#: model_terms:ir.ui.view,arch_db:his_hr_dossier.hr_employee_view_form_his_hr_dossier
+msgid "Job"
+msgstr "المنصب"
+
+#. module: his_hr_dossier
+#: model:ir.ui.menu,name:his_hr_dossier.menu_hr_files_talents
+msgid "Talents"
+msgstr "المواهب"
+
+#. module: his_hr_dossier
+#: model:ir.ui.menu,name:his_hr_dossier.menu_hr_files_time
+msgid "Time"
+msgstr "الوقت"
+
+#. module: his_hr_dossier
+#: model_terms:ir.ui.view,arch_db:his_hr_dossier.hr_employee_view_form_his_hr_dossier
+msgid "· <span>Manager:</span>"
+msgstr "· <span>المسؤول:</span>"
+
+#. module: his_hr_dossier
+#: model:ir.ui.menu,name:his_hr_dossier.menu_his_hr_employee_list
+msgid "All Employees"
+msgstr "كل الموظفين"

@@ -100,7 +100,7 @@
         <field name="context">{'search_default_open': 1}</field>
     </record>
 
-    <menuitem id="menu_his_hr_departure" name="Departures" parent="his_hr_dossier.menu_hr_files_root"
+    <menuitem id="menu_his_hr_departure" name="Departures" parent="his_hr_dossier.menu_hr_files_employees"
         action="action_his_hr_departure" sequence="25"
         groups="hr.group_hr_user,his_hr_dossier.group_hr_team_manager,his_hr_dossier.group_hr_it"/>
 
