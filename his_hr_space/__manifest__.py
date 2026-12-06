@@ -1,0 +1,14 @@
+{
+    "name": "HR My Space - Groupe HIS-HTC-IRA",
+    "version": "19.0.1.0.0",
+    "category": "Human Resources",
+    "summary": "My Space for each employee and one To Do list of HR tasks",
+    "author": "Groupe HIS-HTC-IRA",
+    "license": "LGPL-3",
+    "depends": ["his_hr_qvp", "his_hr_pay"],
+    "data": [
+        "views/mail_activity_views.xml",
+        "views/menus.xml",
+    ],
+    "installable": True,
+}

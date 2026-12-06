@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Une ligne par tache : ce que c'est et l'echeance, puis l'objet. Un clic
+         ouvre l'ecran ou la tache se fait. -->
+    <record id="mail_activity_view_kanban_his_todo" model="ir.ui.view">
+        <field name="name">mail.activity.kanban.his.todo</field>
+        <field name="model">mail.activity</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <kanban create="0" action="action_his_open" type="object" class="o_his_space_todo" default_order="date_deadline">
+                <templates>
+                    <t t-name="card">
+                        <div class="o_his_todo_head">
+                            <field name="his_hr_kind" class="o_his_todo_kind"/>
+                            <field name="date_deadline" widget="remaining_days"/>
+                        </div>
+                        <field name="summary" class="o_his_todo_what" invisible="not summary"/>
+                        <field name="res_name" class="o_his_todo_what" invisible="summary"/>
+                        <field name="res_name" class="o_his_todo_record" invisible="not summary"/>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="action_his_todo" model="ir.actions.act_window">
+        <field name="name">To Do</field>
+        <field name="res_model">mail.activity</field>
+        <field name="view_mode">kanban</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'kanban', 'view_id': ref('mail_activity_view_kanban_his_todo')})]"/>
+        <field name="domain">[('user_id', '=', uid), ('his_is_hr', '=', True)]</field>
+        <field name="context">{'create': False, 'force_search_count': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_empty_folder">Nothing to do</p>
+            <p>New tasks appear here: leave to approve, attendance anomaly to justify, opinion to give, training to confirm.</p>
+        </field>
+    </record>
+</odoo>
