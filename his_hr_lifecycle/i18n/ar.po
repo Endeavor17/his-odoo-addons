@@ -1,0 +1,2682 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* his_hr_lifecycle
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_hiring.py:0
+msgid "%(lot)s is still held by %(holder)s."
+msgstr "%(lot)s لا يزال بحوزة %(holder)s."
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_hiring.py:0
+msgid ""
+"%(name)s looks like %(person)s (%(matricule)s). Use that person, or tick "
+"“Confirmed New Person” if it is a namesake, then start again."
+msgstr "%(name)s يشبه %(person)s (%(matricule)s). استعمل هذا الشخص، أو أشّر على “Confirmed New Person” إن كان تشابهًا في الاسم، ثم أعد المحاولة."
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_departure.py:0
+msgid "%s already has a departure under way."
+msgstr "لدى %s مغادرة قيد الإجراء مسبقًا."
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_hiring.py:0
+msgid "%s already has a hiring under way."
+msgstr "لدى %s توظيف قيد الإجراء مسبقًا."
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_hiring.py:0
+msgid "%s is already an active employee: no second hiring."
+msgstr "%s موظف نشط مسبقًا: لا توظيف ثانٍ."
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_hiring.py:0
+msgid ""
+"%s is already an active employee: the hiring cannot create a second one."
+msgstr "%s موظف نشط مسبقًا: لا يمكن للتوظيف إنشاء موظف ثانٍ."
+
+#. module: his_hr_lifecycle
+#: model:ir.actions.report,print_report_name:his_hr_lifecycle.report_asset_handover
+msgid "'Assets - %s' % object.name"
+msgstr "'العتاد - %s' % object.name"
+
+#. module: his_hr_lifecycle
+#: model:ir.actions.report,print_report_name:his_hr_lifecycle.report_employment_contract
+msgid "'Contract - %s' % object.name"
+msgstr "'العقد - %s' % object.name"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_asset_handover_document
+msgid ""
+",\n"
+"                    received the items below and will return them when leaving."
+msgstr ""
+"،\n"
+"                    استلم العناصر أدناه وسيرجعها عند المغادرة."
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_hiring_view_form
+msgid ""
+", already in the register.\n"
+"                        Use that person, or tick “Confirmed New Person” if it is a namesake."
+msgstr ""
+"، موجود مسبقًا في السجل.\n"
+"                        استعمل هذا الشخص، أو أشّر على “Confirmed New Person” إن كان تشابهًا في الاسم."
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_asset_handover_document
+msgid ", registration number"
+msgstr "، رقم التسجيل"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_employment_contract_document
+msgid ", the employee."
+msgstr "، الموظف."
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_employment_contract_document
+msgid ", the employer, and"
+msgstr "، المستخدِم، و"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_departure_resignation_reply_document
+msgid ""
+".\n"
+"                    Your notice is"
+msgstr ""
+".\n"
+"                    مدة إشعارك المسبق"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_contract_amendment_document
+msgid ". Other terms are unchanged."
+msgstr ". تبقى البنود الأخرى دون تغيير."
+
+#. module: his_hr_lifecycle
+#: model:survey.question.answer,value:his_hr_lifecycle.survey_followup_manager_q_rating_a1
+#: model:survey.question.answer,value:his_hr_lifecycle.survey_followup_recruit_q_rating_a1
+msgid "1 - Very poorly"
+msgstr "1 - سيئ جدًا"
+
+#. module: his_hr_lifecycle
+#: model:survey.question.answer,value:his_hr_lifecycle.survey_followup_manager_q_rating_a5
+#: model:survey.question.answer,value:his_hr_lifecycle.survey_followup_recruit_q_rating_a5
+msgid "5 - Very well"
+msgstr "5 - جيد جدًا"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.contract_review_letter_body
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.departure_letter_head
+msgid ""
+"<br/>\n"
+"            Registration number:"
+msgstr ""
+"<br/>\n"
+"            رقم التسجيل:"
+
+#. module: his_hr_lifecycle
+#: model:mail.template,body_html:his_hr_lifecycle.mail_template_hiring_rejected
+msgid ""
+"<div>\n"
+"    <p>Hello <t t-out=\"object.hiring_id.name\"/>,</p>\n"
+"    <p>We could not accept this document: <strong t-out=\"object.type_id.name\"/>.</p>\n"
+"    <p>Reason: <t t-out=\"object.reject_reason\"/></p>\n"
+"    <p><a t-att-href=\"object.hiring_id.upload_url\" style=\"background:#003874;color:#ffffff;padding:10px 16px;text-decoration:none;border-radius:4px;\">Send it again</a></p>\n"
+"</div>\n"
+"            "
+msgstr ""
+"<div>\n"
+"    <p>مرحبًا <t t-out=\"object.hiring_id.name\"/>،</p>\n"
+"    <p>لم نتمكن من قبول هذه الوثيقة: <strong t-out=\"object.type_id.name\"/>.</p>\n"
+"    <p>السبب: <t t-out=\"object.reject_reason\"/></p>\n"
+"    <p><a t-att-href=\"object.hiring_id.upload_url\" style=\"background:#003874;color:#ffffff;padding:10px 16px;text-decoration:none;border-radius:4px;\">إعادة الإرسال</a></p>\n"
+"</div>\n"
+"            "
+
+#. module: his_hr_lifecycle
+#: model:mail.template,body_html:his_hr_lifecycle.mail_template_hiring_reminder
+msgid ""
+"<div>\n"
+"    <p>Hello <t t-out=\"object.name\"/>,</p>\n"
+"    <p>Some documents are still missing from your file. Your contract can only be prepared once they are all received.</p>\n"
+"    <p><a t-att-href=\"object.upload_url\" style=\"background:#003874;color:#ffffff;padding:10px 16px;text-decoration:none;border-radius:4px;\">Send my documents</a></p>\n"
+"</div>\n"
+"            "
+msgstr ""
+"<div>\n"
+"    <p>مرحبًا <t t-out=\"object.name\"/>،</p>\n"
+"    <p>لا تزال بعض الوثائق ناقصة في ملفك. لا يمكن تحضير عقدك إلا بعد استلامها كلها.</p>\n"
+"    <p><a t-att-href=\"object.upload_url\" style=\"background:#003874;color:#ffffff;padding:10px 16px;text-decoration:none;border-radius:4px;\">إرسال وثائقي</a></p>\n"
+"</div>\n"
+"            "
+
+#. module: his_hr_lifecycle
+#: model:mail.template,body_html:his_hr_lifecycle.mail_template_hiring_upload
+msgid ""
+"<div>\n"
+"    <p>Hello <t t-out=\"object.name\"/>,</p>\n"
+"    <p>To prepare your contract, please send us your documents and a photo for your badge.</p>\n"
+"    <p><a t-att-href=\"object.upload_url\" style=\"background:#003874;color:#ffffff;padding:10px 16px;text-decoration:none;border-radius:4px;\">Send my documents</a></p>\n"
+"    <p>This personal link is valid until <t t-out=\"object.token_expires_on\" t-options=\"{'widget': 'date'}\"/>. Do not forward it.</p>\n"
+"</div>\n"
+"            "
+msgstr ""
+"<div>\n"
+"    <p>مرحبًا <t t-out=\"object.name\"/>،</p>\n"
+"    <p>لتحضير عقدك، يرجى إرسال وثائقك وصورة لشارتك.</p>\n"
+"    <p><a t-att-href=\"object.upload_url\" style=\"background:#003874;color:#ffffff;padding:10px 16px;text-decoration:none;border-radius:4px;\">إرسال وثائقي</a></p>\n"
+"    <p>هذا الرابط الشخصي صالح إلى غاية <t t-out=\"object.token_expires_on\" t-options=\"{'widget': 'date'}\"/>. لا تُعِد توجيهه.</p>\n"
+"</div>\n"
+"            "
+
+#. module: his_hr_lifecycle
+#: model:mail.template,body_html:his_hr_lifecycle.mail_template_induction_welcome
+msgid ""
+"<div>\n"
+"    <p>Hello <t t-out=\"object.name\"/>,</p>\n"
+"    <p>Welcome! Your induction session <strong t-out=\"object.event_id.name\"/> starts on\n"
+"        <t t-out=\"object.event_id.date_begin\" t-options=\"{'widget': 'datetime'}\"/>\n"
+"        <t t-if=\"object.event_id.address_id\"> at <t t-out=\"object.event_id.address_id.display_name\"/></t>.</p>\n"
+"    <p>You will meet the teams, receive your equipment and learn how things work at HIS.</p>\n"
+"</div>\n"
+"            "
+msgstr ""
+"<div>\n"
+"    <p>مرحبًا <t t-out=\"object.name\"/>،</p>\n"
+"    <p>أهلًا بك! تبدأ جلسة إدماجك <strong t-out=\"object.event_id.name\"/> يوم\n"
+"        <t t-out=\"object.event_id.date_begin\" t-options=\"{'widget': 'datetime'}\"/>\n"
+"        <t t-if=\"object.event_id.address_id\"> في <t t-out=\"object.event_id.address_id.display_name\"/></t>.</p>\n"
+"    <p>ستلتقي بالفرق، وتستلم عتادك، وتتعرف على طريقة العمل في HIS.</p>\n"
+"</div>\n"
+"            "
+
+#. module: his_hr_lifecycle
+#: model:mail.template,body_html:his_hr_lifecycle.mail_template_hiring_medical
+msgid ""
+"<div>\n"
+"    <p>Hello,</p>\n"
+"    <p><strong t-out=\"object.name\"/> starts on <t t-out=\"object.start_date\" t-options=\"{'widget': 'date'}\"/> as <t t-out=\"object.job_id.name\"/>.</p>\n"
+"    <p>The hiring medical visit must take place by <strong t-out=\"object.medical_visit_date\" t-options=\"{'widget': 'date'}\"/>. HR Administration sends the appointment; the manager and the attendance officer plan the absence.</p>\n"
+"</div>\n"
+"            "
+msgstr ""
+"<div>\n"
+"    <p>مرحبًا،</p>\n"
+"    <p>يلتحق <strong t-out=\"object.name\"/> يوم <t t-out=\"object.start_date\" t-options=\"{'widget': 'date'}\"/> بصفة <t t-out=\"object.job_id.name\"/>.</p>\n"
+"    <p>يجب إجراء الفحص الطبي للتوظيف قبل <strong t-out=\"object.medical_visit_date\" t-options=\"{'widget': 'date'}\"/>. ترسل إدارة الموارد البشرية الموعد؛ ويخطط المسؤول ومسؤول الحضور للغياب.</p>\n"
+"</div>\n"
+"            "
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_document.py:0
+msgid "A document belongs to an employee or to a hiring."
+msgstr "تخص الوثيقة موظفًا أو عملية توظيف."
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_hiring.py:0
+msgid "A fixed-term contract needs its end date."
+msgstr "يتطلب العقد المحدد المدة تاريخ انتهائه."
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_departure.py:0
+msgid "A resignation needs the date it was received: it starts the notice."
+msgstr "تتطلب الاستقالة تاريخ استلامها: منه تبدأ مدة الإشعار المسبق."
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_contract_review.py:0
+msgid "A team manager only gives the recommendation and a comment."
+msgstr "يقدّم مسؤول الفريق التوصية وتعليقًا فقط."
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_departure.py:0
+msgid "A team manager only writes the handover note and ticks the checklist."
+msgstr "يكتب مسؤول الفريق مذكرة التسليم ويؤشر على قائمة التحقق فقط."
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_hiring_view_form
+msgid "Accept"
+msgstr "قبول"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_hiring.py:0
+msgid "Accept every document of %s before sending the contract."
+msgstr "اقبل كل وثائق %s قبل إرسال العقد."
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure_line__access
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_departure_line__kind__access
+msgid "Access"
+msgstr "الوصول"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__ack_id
+msgid "Acknowledgement"
+msgstr "الإقرار بالاستلام"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__message_needaction
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__message_needaction
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__message_needaction
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__message_needaction
+msgid "Action Needed"
+msgstr "إجراء مطلوب"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_exit_reason__active
+msgid "Active"
+msgstr "نشط"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__activity_ids
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__activity_ids
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__activity_ids
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__activity_ids
+msgid "Activities"
+msgstr "الأنشطة"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__activity_exception_decoration
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__activity_exception_decoration
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__activity_exception_decoration
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr "زخرفة استثناء النشاط"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__activity_state
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__activity_state
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__activity_state
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__activity_state
+msgid "Activity State"
+msgstr "حالة النشاط"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__activity_type_icon
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__activity_type_icon
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__activity_type_icon
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__activity_type_icon
+msgid "Activity Type Icon"
+msgstr "أيقونة نوع النشاط"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_hiring.py:0
+msgid "Already in the register?"
+msgstr "موجود مسبقًا في السجل؟"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_event_registration__his_announced
+msgid "Announced"
+msgstr "تم الإعلان"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_departure.py:0
+#: code:addons/his_hr_lifecycle/models/his_hr_followup.py:0
+msgid "Answer"
+msgstr "الإجابة"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_hiring.py:0
+msgid "Answer the %(months)s-month follow-up of %(name)s"
+msgstr "أجب عن متابعة %(months)s أشهر لـ %(name)s"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_followup__answered
+msgid "Answered"
+msgstr "تمت الإجابة"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_followup__survey_input_id
+msgid "Answers"
+msgstr "الإجابات"
+
+#. module: his_hr_lifecycle
+#: model:survey.question,title:his_hr_lifecycle.survey_contract_evaluation_q_improve
+msgid "Areas to improve"
+msgstr "جوانب للتحسين"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.hiring_upload_page
+msgid "Ask the HR department for a new link."
+msgstr "اطلب رابطًا جديدًا من مصلحة الموارد البشرية."
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.hiring_upload_page
+msgid "Ask the HR department to send it again."
+msgstr "اطلب من مصلحة الموارد البشرية إعادة إرساله."
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure_line__lot_id
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_departure_line__kind__asset
+msgid "Asset"
+msgstr "العتاد"
+
+#. module: his_hr_lifecycle
+#: model:ir.model,name:his_hr_lifecycle.model_his_hr_asset_line
+msgid "Asset Handed Over"
+msgstr "العتاد المسلَّم"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_hiring.py:0
+msgid "Asset Handover - %s"
+msgstr "تسليم العتاد - %s"
+
+#. module: his_hr_lifecycle
+#: model:ir.actions.report,name:his_hr_lifecycle.report_asset_handover
+msgid "Asset Handover Receipt"
+msgstr "وصل تسليم العتاد"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__handover_ack_id
+msgid "Asset Receipt"
+msgstr "وصل العتاد"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_asset_handover_document
+msgid "Asset handover receipt"
+msgstr "وصل تسليم العتاد"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_hiring_view_form
+msgid "Assets"
+msgstr "العتاد"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__asset_line_ids
+msgid "Assets Handed Over"
+msgstr "العتاد المسلَّم"
+
+#. module: his_hr_lifecycle
+#: model:ir.actions.act_window,name:his_hr_lifecycle.action_his_employee_assets
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.hr_employee_view_form_his_hr_departure
+msgid "Assets Held"
+msgstr "العتاد المحوز"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_hiring.py:0
+msgid ""
+"Assets are handed over once the contract is signed and the employee exists."
+msgstr "يُسلَّم العتاد بعد توقيع العقد ووجود الموظف."
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_departure.py:0
+msgid "Assets not returned by %s"
+msgstr "عتاد لم يرجعه %s"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_departure.py:0
+msgid "Assets to return"
+msgstr "عتاد يجب إرجاعه"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_cnas_reduction.py:0
+msgid "Attach the CNAS decision and set the end of the reduction."
+msgstr "أرفق قرار CNAS وحدد نهاية التخفيض."
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_cnas_reduction.py:0
+msgid "Attach the CNAS decision."
+msgstr "أرفق قرار CNAS."
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__message_attachment_count
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__message_attachment_count
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__message_attachment_count
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__message_attachment_count
+msgid "Attachment Count"
+msgstr "عدد المرفقات"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_departure_line__access__badge
+msgid "Badge"
+msgstr "الشارة"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_hiring.py:0
+msgid "Badge, accounts and equipment for %s"
+msgstr "الشارة والحسابات والعتاد لـ %s"
+
+#. module: his_hr_lifecycle
+#: model:survey.question.answer,value:his_hr_lifecycle.survey_contract_evaluation_a3
+msgid "Below expectations"
+msgstr "دون التوقعات"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_employment_contract_document
+msgid "Between"
+msgstr "بين"
+
+#. module: his_hr_lifecycle
+#: model:ir.model,name:his_hr_lifecycle.model_his_hr_cnas_reduction
+msgid "CNAS Contribution Reduction"
+msgstr "تخفيض اشتراكات CNAS"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__decision_file
+msgid "CNAS Decision"
+msgstr "قرار CNAS"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__cnas_exit_done
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_departure_view_form
+msgid "CNAS Exit Declared"
+msgstr "تم التصريح بالخروج لدى CNAS"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_cnas_reduction.py:0
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.hr_employee_view_form_his_hr_lifecycle
+msgid "CNAS Reduction"
+msgstr "تخفيض CNAS"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__cnas_eligible
+msgid "CNAS Reduction Eligible"
+msgstr "مؤهل لتخفيض CNAS"
+
+#. module: his_hr_lifecycle
+#: model:ir.actions.act_window,name:his_hr_lifecycle.action_his_hr_cnas_reduction
+#: model:ir.ui.menu,name:his_hr_lifecycle.menu_his_hr_cnas_reduction
+msgid "CNAS Reductions"
+msgstr "تخفيضات CNAS"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_cnas_reduction.py:0
+msgid "CNAS decision still awaited"
+msgstr "قرار CNAS لا يزال منتظرًا"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_cnas_reduction.py:0
+msgid "CNAS reduction granted until %s: update PC Paie"
+msgstr "تم منح تخفيض CNAS إلى غاية %s: حدّث PC Paie"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_cnas_reduction.py:0
+msgid "CNAS reduction refused"
+msgstr "تم رفض تخفيض CNAS"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_event_event__his_calendar_event_id
+msgid "Calendar Invitation"
+msgstr "دعوة الرزنامة"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_document_reject_wizard_view_form
+msgid "Cancel"
+msgstr "إلغاء"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_departure_view_form
+msgid "Cancel Departure"
+msgstr "إلغاء المغادرة"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_hiring_view_form
+msgid "Cancel Hiring"
+msgstr "إلغاء التوظيف"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_hiring_view_form
+msgid "Cancel this hiring? The personal link stops working."
+msgstr "إلغاء هذا التوظيف؟ يتوقف الرابط الشخصي عن العمل."
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_contract_review__state__cancelled
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_departure__state__cancelled
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_hiring__state__cancelled
+msgid "Cancelled"
+msgstr "ملغى"
+
+#. module: his_hr_lifecycle
+#: model:his.hr.exit.reason,name:his_hr_lifecycle.exit_reason_career
+msgid "Career growth"
+msgstr "التطور المهني"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_hiring.py:0
+msgid "Check the file of %s"
+msgstr "تحقق من ملف %s"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__line_ids
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_departure_view_form
+msgid "Checklist"
+msgstr "قائمة التحقق"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_contract_review.py:0
+msgid "Choose a recommendation first."
+msgstr "اختر توصية أولًا."
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_contract_review.py:0
+msgid "Choose the decision first."
+msgstr "اختر القرار أولًا."
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__clearance_validated_by_id
+msgid "Clearance Validated By"
+msgstr "إبراء الذمة صادق عليه"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__clearance_validated_on
+msgid "Clearance Validated On"
+msgstr "تاريخ المصادقة على إبراء الذمة"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_departure_view_form
+msgid "Close"
+msgstr "إغلاق"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_departure__state__closed
+msgid "Closed"
+msgstr "مغلق"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_hiring__state__collecting
+msgid "Collecting Documents"
+msgstr "جمع الوثائق"
+
+#. module: his_hr_lifecycle
+#: model:survey.question,title:his_hr_lifecycle.survey_followup_manager_q_comments
+msgid "Comments for HR"
+msgstr "ملاحظات للموارد البشرية"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__company_id
+msgid "Company"
+msgstr "الشركة"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_contract_review__decision__confirm
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_contract_review__recommendation__confirm
+msgid "Confirm"
+msgstr "تأكيد"
+
+#. module: his_hr_lifecycle
+#: model:ir.actions.report,name:his_hr_lifecycle.report_contract_confirmation
+msgid "Confirmation of Employment"
+msgstr "التثبيت في المنصب"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_contract_confirmation_document
+msgid "Confirmation of employment"
+msgstr "التثبيت في المنصب"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__confirmed_new
+msgid "Confirmed New Person"
+msgstr "شخص جديد مؤكد"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__contract_ack_id
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_hiring_view_form
+msgid "Contract"
+msgstr "العقد"
+
+#. module: his_hr_lifecycle
+#: model:ir.actions.report,name:his_hr_lifecycle.report_contract_amendment
+msgid "Contract Amendment"
+msgstr "ملحق العقد"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__contract_end_date
+msgid "Contract End Date"
+msgstr "تاريخ انتهاء العقد"
+
+#. module: his_hr_lifecycle
+#: model:survey.survey,title:his_hr_lifecycle.survey_contract_evaluation
+msgid "Contract Evaluation"
+msgstr "تقييم العقد"
+
+#. module: his_hr_lifecycle
+#: model:ir.model,name:his_hr_lifecycle.model_his_hr_contract_review
+msgid "Contract Review"
+msgstr "مراجعة العقد"
+
+#. module: his_hr_lifecycle
+#: model:ir.actions.act_window,name:his_hr_lifecycle.action_his_hr_contract_review
+#: model:ir.ui.menu,name:his_hr_lifecycle.menu_his_hr_contract_review
+msgid "Contract Reviews"
+msgstr "مراجعات العقود"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_hiring__state__contract
+msgid "Contract Sent"
+msgstr "تم إرسال العقد"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_hiring_view_form
+msgid "Contract Terms"
+msgstr "بنود العقد"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__contract_type_id
+msgid "Contract Type"
+msgstr "نوع العقد"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_contract_amendment_document
+msgid "Contract amendment: renewal"
+msgstr "ملحق العقد: تجديد"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_contract_review.py:0
+msgid "Contract review"
+msgstr "مراجعة العقد"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_employment_contract_document
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_personnel_register_document
+msgid "Contract type"
+msgstr "نوع العقد"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_hiring.py:0
+msgid "Create %s in PC Paie and declare the CNAS affiliation"
+msgstr "أنشئ %s في PC Paie وصرّح بالانتساب لدى CNAS"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_asset_line__create_uid
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__create_uid
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__create_uid
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__create_uid
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure_line__create_uid
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_document_reject_wizard__create_uid
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_exit_reason__create_uid
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_followup__create_uid
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__create_uid
+msgid "Created by"
+msgstr "أنشئ بواسطة"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_asset_line__create_date
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__create_date
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__create_date
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__create_date
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure_line__create_date
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_document_reject_wizard__create_date
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_exit_reason__create_date
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_followup__create_date
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__create_date
+msgid "Created on"
+msgstr "أنشئ في"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__currency_id
+msgid "Currency"
+msgstr "العملة"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_contract_amendment_document
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_contract_confirmation_document
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_contract_end_notice_document
+msgid "Date:"
+msgstr "التاريخ:"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__deadline_id
+msgid "Deadline"
+msgstr "الأجل"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_contract_review.py:0
+msgid "Decide on the contract of %s"
+msgstr "قرّر بشأن عقد %s"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_contract_review__state__decided
+msgid "Decided"
+msgstr "تم القرار"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__decided_by_id
+msgid "Decided By"
+msgstr "قرّره"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__decided_on
+msgid "Decided On"
+msgstr "تاريخ القرار"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__decision
+msgid "Decision"
+msgstr "القرار"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__decision_on
+msgid "Decision On"
+msgstr "تاريخ القرار"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__department_id
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_employment_contract_document
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_personnel_register_document
+msgid "Department"
+msgstr "القسم"
+
+#. module: his_hr_lifecycle
+#: model:ir.model,name:his_hr_lifecycle.model_his_hr_departure
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__departure_id
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure_line__departure_id
+msgid "Departure"
+msgstr "المغادرة"
+
+#. module: his_hr_lifecycle
+#: model:ir.model,name:his_hr_lifecycle.model_his_hr_departure_line
+msgid "Departure Checklist Line"
+msgstr "سطر قائمة تحقق المغادرة"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__departure_reason_id
+msgid "Departure Reason"
+msgstr "سبب المغادرة"
+
+#. module: his_hr_lifecycle
+#: model:ir.actions.act_window,name:his_hr_lifecycle.action_his_hr_departure
+#: model:ir.ui.menu,name:his_hr_lifecycle.menu_his_hr_departure
+msgid "Departures"
+msgstr "المغادرات"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_departure_line__access__directory
+msgid "Directory account"
+msgstr "حساب الدليل"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_event_event__display_name
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_event_registration__display_name
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_asset_line__display_name
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__display_name
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__display_name
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_deadline__display_name
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__display_name
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure_line__display_name
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_document__display_name
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_document_reject_wizard__display_name
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_exit_reason__display_name
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_followup__display_name
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__display_name
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_hr_employee__display_name
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_report_his_hr_lifecycle_report_personnel_register_document__display_name
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_stock_lot__display_name
+msgid "Display Name"
+msgstr "الاسم المعروض"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_contract_review__decision__end
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_contract_review__recommendation__end
+msgid "Do Not Renew"
+msgstr "عدم التجديد"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_document_reject_wizard__document_id
+msgid "Document"
+msgstr "الوثيقة"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__document_ids
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_hiring_view_form
+msgid "Documents"
+msgstr "الوثائق"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_hiring.py:0
+msgid "Documents still missing from %s"
+msgstr "وثائق لا تزال ناقصة لدى %s"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__missing_count
+msgid "Documents to Send"
+msgstr "وثائق يجب إرسالها"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure_line__done
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_contract_review__state__done
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_hiring__state__done
+msgid "Done"
+msgstr "منجز"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure_line__done_by_id
+msgid "Done By"
+msgstr "أنجزه"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure_line__done_on
+msgid "Done On"
+msgstr "تاريخ الإنجاز"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_departure__state__draft
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_hiring__state__draft
+msgid "Draft"
+msgstr "مسودة"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__due_date
+msgid "Due Date"
+msgstr "تاريخ الاستحقاق"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_departure__state__effective
+msgid "Effective"
+msgstr "سارية"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__effective_date
+msgid "Effective Date"
+msgstr "تاريخ السريان"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_departure_line__access__email
+msgid "Email"
+msgstr "البريد الإلكتروني"
+
+#. module: his_hr_lifecycle
+#: model:ir.model,name:his_hr_lifecycle.model_hr_employee
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_event_registration__his_employee_id
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_asset_line__employee_id
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__employee_id
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__employee_id
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__employee_id
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_followup__employee_id
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__employee_id
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_hiring_view_form
+msgid "Employee"
+msgstr "الموظف"
+
+#. module: his_hr_lifecycle
+#: model:ir.actions.report,name:his_hr_lifecycle.report_employment_contract
+msgid "Employment Contract"
+msgstr "عقد العمل"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_hiring.py:0
+msgid "Employment Contract - %s"
+msgstr "عقد العمل - %s"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_employment_contract_document
+msgid "Employment contract"
+msgstr "عقد العمل"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_personnel_register_document
+msgid "End"
+msgstr "النهاية"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_employment_contract_document
+msgid "End date"
+msgstr "تاريخ النهاية"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_hiring.py:0
+msgid "End dates must come after the start date."
+msgstr "يجب أن تكون تواريخ النهاية بعد تاريخ البداية."
+
+#. module: his_hr_lifecycle
+#: model:ir.actions.report,name:his_hr_lifecycle.report_contract_end_notice
+#: model:ir.actions.report,name:his_hr_lifecycle.report_departure_end_notice
+msgid "End of Contract Notice"
+msgstr "إشعار بانتهاء العقد"
+
+#. module: his_hr_lifecycle
+#: model:hr.departure.reason,name:his_hr_lifecycle.departure_reason_contract_end
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_contract_review__kind__contract_end
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_departure__reason__contract_end
+msgid "End of Fixed-Term Contract"
+msgstr "نهاية العقد المحدد المدة"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__trial_end_date
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_contract_review__kind__trial_end
+msgid "End of Probation"
+msgstr "نهاية فترة التجربة"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_employment_contract_document
+msgid "End of probation"
+msgstr "نهاية فترة التجربة"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__escalated
+msgid "Escalated"
+msgstr "مُصعَّد"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_contract_review.py:0
+msgid "Evaluate %s before the end of the contract"
+msgstr "قيّم %s قبل نهاية العقد"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_contract_review__state__evaluated
+msgid "Evaluated"
+msgstr "تم التقييم"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__manager_user_id
+msgid "Evaluating Manager"
+msgstr "المسؤول المقيِّم"
+
+#. module: his_hr_lifecycle
+#: model:ir.model,name:his_hr_lifecycle.model_event_event
+msgid "Event"
+msgstr "الحدث"
+
+#. module: his_hr_lifecycle
+#: model:ir.model,name:his_hr_lifecycle.model_event_registration
+msgid "Event Registration"
+msgstr "التسجيل في الحدث"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_departure.py:0
+msgid "Every asset must be returned before the clearance."
+msgstr "يجب إرجاع كل العتاد قبل إبراء الذمة."
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.hiring_upload_page
+msgid ""
+"Everything has been sent. The HR department checks your file and comes back "
+"to you."
+msgstr "تم إرسال كل شيء. تتحقق مصلحة الموارد البشرية من ملفك وتعود إليك."
+
+#. module: his_hr_lifecycle
+#: model:survey.question.answer,value:his_hr_lifecycle.survey_contract_evaluation_a1
+msgid "Exceeds expectations"
+msgstr "يفوق التوقعات"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__exit_input_id
+#: model:survey.survey,title:his_hr_lifecycle.survey_exit_interview
+msgid "Exit Interview"
+msgstr "مقابلة المغادرة"
+
+#. module: his_hr_lifecycle
+#: model:ir.model,name:his_hr_lifecycle.model_his_hr_exit_reason
+msgid "Exit Reason"
+msgstr "سبب المغادرة"
+
+#. module: his_hr_lifecycle
+#: model:ir.actions.act_window,name:his_hr_lifecycle.action_his_hr_exit_reason
+#: model:ir.ui.menu,name:his_hr_lifecycle.menu_his_hr_exit_reason
+msgid "Exit Reasons"
+msgstr "أسباب المغادرة"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_hiring__state__checking
+msgid "File Check"
+msgstr "التحقق من الملف"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_cnas_reduction__state__filed
+msgid "Filed"
+msgstr "مودَع"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__filed_on
+msgid "Filed On"
+msgstr "صُنّفت في"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_cnas_reduction_view_form
+msgid "Filed at the CNAS"
+msgstr "مودَع لدى CNAS"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__filing_due
+msgid "Filing Due"
+msgstr "أجل الإيداع"
+
+#. module: his_hr_lifecycle
+#: model:ir.actions.report,name:his_hr_lifecycle.report_departure_settlement_receipt
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__settlement_ack_id
+msgid "Final Settlement Receipt"
+msgstr "وصل التسوية النهائية"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_departure.py:0
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_departure_settlement_receipt_document
+msgid "Final settlement receipt"
+msgstr "وصل التسوية النهائية"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_hiring.py:0
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__followup_ids
+#: model:ir.ui.menu,name:his_hr_lifecycle.menu_his_hr_followup
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_hiring_view_form
+msgid "Follow-ups"
+msgstr "المتابعات"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__message_follower_ids
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__message_follower_ids
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__message_follower_ids
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__message_follower_ids
+msgid "Followers"
+msgstr "المتابعون"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__message_partner_ids
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__message_partner_ids
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__message_partner_ids
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "المتابعون (الشركاء)"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_contract_confirmation_document
+msgid ""
+"Following the evaluation of your probation period, we confirm your "
+"employment from"
+msgstr "بعد تقييم فترة تجربتك، نؤكد تثبيتك في المنصب ابتداءً من"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_cnas_reduction__activity_type_icon
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_contract_review__activity_type_icon
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_departure__activity_type_icon
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_hiring__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr "أيقونة Font awesome مثل fa-tasks"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__name
+msgid "Full Name"
+msgstr "الاسم الكامل"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_hiring_view_form
+msgid "Full name, as on the ID card"
+msgstr "الاسم الكامل كما في بطاقة التعريف"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_cnas_reduction__state__granted
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_cnas_reduction_view_form
+msgid "Granted"
+msgstr "ممنوح"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_departure_line__access__chats
+msgid "Group chats"
+msgstr "المحادثات الجماعية"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_contract_review_view_form
+msgid "HR"
+msgstr "الموارد البشرية"
+
+#. module: his_hr_lifecycle
+#: model:ir.model,name:his_hr_lifecycle.model_his_hr_deadline
+msgid "HR Deadline"
+msgstr "أجل الموارد البشرية"
+
+#. module: his_hr_lifecycle
+#: model:ir.model,name:his_hr_lifecycle.model_his_hr_document
+msgid "HR Document"
+msgstr "وثيقة الموارد البشرية"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__hr_evaluation
+msgid "HR Evaluation"
+msgstr "تقييم الموارد البشرية"
+
+#. module: his_hr_lifecycle
+#: model:ir.actions.server,name:his_hr_lifecycle.ir_cron_cnas_reminders_ir_actions_server
+msgid "HR Files: CNAS decisions still awaited"
+msgstr "ملفات الموارد البشرية: قرارات CNAS المنتظرة"
+
+#. module: his_hr_lifecycle
+#: model:ir.actions.server,name:his_hr_lifecycle.ir_cron_departures_ir_actions_server
+msgid "HR Files: departures (effective date, asset reminders)"
+msgstr "ملفات الموارد البشرية: المغادرات (تاريخ السريان، تذكيرات العتاد)"
+
+#. module: his_hr_lifecycle
+#: model:mail.template,name:his_hr_lifecycle.mail_template_hiring_rejected
+msgid "HR Files: hiring document to send again"
+msgstr "ملفات الموارد البشرية: وثيقة توظيف يجب إعادة إرسالها"
+
+#. module: his_hr_lifecycle
+#: model:mail.template,name:his_hr_lifecycle.mail_template_hiring_reminder
+msgid "HR Files: hiring documents reminder"
+msgstr "ملفات الموارد البشرية: تذكير بوثائق التوظيف"
+
+#. module: his_hr_lifecycle
+#: model:ir.actions.server,name:his_hr_lifecycle.ir_cron_hiring_followup_ir_actions_server
+msgid "HR Files: hiring documents reminders"
+msgstr "ملفات الموارد البشرية: تذكيرات وثائق التوظيف"
+
+#. module: his_hr_lifecycle
+#: model:mail.template,name:his_hr_lifecycle.mail_template_hiring_upload
+msgid "HR Files: hiring documents to send"
+msgstr "ملفات الموارد البشرية: وثائق توظيف يجب إرسالها"
+
+#. module: his_hr_lifecycle
+#: model:mail.template,name:his_hr_lifecycle.mail_template_hiring_medical
+msgid "HR Files: hiring medical visit"
+msgstr "ملفات الموارد البشرية: الفحص الطبي للتوظيف"
+
+#. module: his_hr_lifecycle
+#: model:ir.actions.server,name:his_hr_lifecycle.ir_cron_induction_ir_actions_server
+msgid "HR Files: induction cohorts (enrolment, list, invitations)"
+msgstr "ملفات الموارد البشرية: دفعات الإدماج (التسجيل، القائمة، الدعوات)"
+
+#. module: his_hr_lifecycle
+#: model:mail.template,name:his_hr_lifecycle.mail_template_induction_welcome
+msgid "HR Files: induction welcome"
+msgstr "ملفات الموارد البشرية: الترحيب بالإدماج"
+
+#. module: his_hr_lifecycle
+#: model:ir.actions.server,name:his_hr_lifecycle.ir_cron_followups_ir_actions_server
+msgid "HR Files: newcomer follow-up surveys"
+msgstr "ملفات الموارد البشرية: استبيانات متابعة الوافدين الجدد"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_hiring_view_form
+msgid "Hand Over Assets"
+msgstr "تسليم العتاد"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_hiring.py:0
+msgid "Hand over the listed assets: the receipt closes the hiring."
+msgstr "سلّم العتاد المدرج: يُغلق الوصل عملية التوظيف."
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_asset_line__handed_on
+msgid "Handed On"
+msgstr "تاريخ التسليم"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_asset_handover_document
+msgid "Handed over on"
+msgstr "سُلّم في"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_departure_line__kind__handover
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_departure_view_form
+msgid "Handover"
+msgstr "التسليم"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__handover_note
+msgid "Handover Note"
+msgstr "مذكرة التسليم"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_departure.py:0
+msgid "Handover of files and ongoing work"
+msgstr "تسليم الملفات والأعمال الجارية"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__has_message
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__has_message
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__has_message
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__has_message
+msgid "Has Message"
+msgstr "توجد رسالة"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_stock_lot__his_holder_employee_id
+msgid "Held by"
+msgstr "بحوزة"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.hiring_upload_page
+msgid "Hello"
+msgstr "مرحبًا"
+
+#. module: his_hr_lifecycle
+#: model:ir.model,name:his_hr_lifecycle.model_his_hr_hiring
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_event_registration__his_hiring_id
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_asset_line__hiring_id
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_document__hiring_id
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_followup__hiring_id
+msgid "Hiring"
+msgstr "التوظيف"
+
+#. module: his_hr_lifecycle
+#: model:mail.template,subject:his_hr_lifecycle.mail_template_hiring_medical
+msgid "Hiring medical visit: {{ object.name }}"
+msgstr "الفحص الطبي للتوظيف: {{ object.name }}"
+
+#. module: his_hr_lifecycle
+#: model:ir.actions.act_window,name:his_hr_lifecycle.action_his_hr_hiring
+#: model:ir.ui.menu,name:his_hr_lifecycle.menu_his_hr_hiring
+msgid "Hirings"
+msgstr "التوظيفات"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_event_event__his_is_induction
+msgid "His Is Induction"
+msgstr "إدماج"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_followup.py:0
+msgid "How are your first %s months at HIS?"
+msgstr "كيف كانت أشهرك %s الأولى في HIS؟"
+
+#. module: his_hr_lifecycle
+#: model_terms:survey.survey,description:his_hr_lifecycle.survey_followup_manager
+msgid "How the newcomer of your team settles in."
+msgstr "كيف يندمج الوافد الجديد في فريقك."
+
+#. module: his_hr_lifecycle
+#: model:survey.question,title:his_hr_lifecycle.survey_followup_manager_q_rating
+msgid "How well is the newcomer integrated in the team?"
+msgstr "ما مدى اندماج الوافد الجديد في الفريق؟"
+
+#. module: his_hr_lifecycle
+#: model_terms:survey.survey,description:his_hr_lifecycle.survey_followup_recruit
+msgid "How you settle in at HIS, a few months after your arrival."
+msgstr "كيف تندمج في HIS، بعد بضعة أشهر من وصولك."
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_departure_settlement_receipt_document
+msgid ""
+"I acknowledge receipt of my final settlement on leaving the institution on"
+msgstr "أُقرّ باستلام تسويتي النهائية عند مغادرة المؤسسة في"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_event_event__id
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_event_registration__id
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_asset_line__id
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__id
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__id
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_deadline__id
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__id
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure_line__id
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_document__id
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_document_reject_wizard__id
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_exit_reason__id
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_followup__id
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__id
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_hr_employee__id
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_report_his_hr_lifecycle_report_personnel_register_document__id
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_stock_lot__id
+msgid "ID"
+msgstr "المعرّف"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_hiring.py:0
+msgid "IT only records the assets handed over on a hiring."
+msgstr "لا يسجّل الإعلام الآلي إلا العتاد المسلَّم عند التوظيف."
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__activity_exception_icon
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__activity_exception_icon
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__activity_exception_icon
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__activity_exception_icon
+msgid "Icon"
+msgstr "الأيقونة"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_cnas_reduction__activity_exception_icon
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_contract_review__activity_exception_icon
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_departure__activity_exception_icon
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_hiring__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr "أيقونة تدل على نشاط استثنائي."
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_cnas_reduction__message_needaction
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_contract_review__message_needaction
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_departure__message_needaction
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_hiring__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "إذا كان مؤشرًا، فالرسائل الجديدة تتطلب انتباهك."
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_cnas_reduction__message_has_error
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_cnas_reduction__message_has_sms_error
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_contract_review__message_has_error
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_contract_review__message_has_sms_error
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_departure__message_has_error
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_departure__message_has_sms_error
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_hiring__message_has_error
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_hiring__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "إذا كان مؤشرًا، فبعض الرسائل بها خطأ في التسليم."
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_departure__state__in_progress
+msgid "In Progress"
+msgstr "قيد الإنجاز"
+
+#. module: his_hr_lifecycle
+#: model:event.type,name:his_hr_lifecycle.event_type_induction
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.event_event_view_form_his_induction
+msgid "Induction"
+msgstr "الإدماج"
+
+#. module: his_hr_lifecycle
+#: model:ir.actions.act_window,name:his_hr_lifecycle.action_his_induction_cohort
+#: model:ir.ui.menu,name:his_hr_lifecycle.menu_his_induction_cohort
+msgid "Induction Cohorts"
+msgstr "دفعات الإدماج"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_event_event__his_kit_product_id
+msgid "Induction Kit"
+msgstr "حقيبة الإدماج"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_hiring.py:0
+msgid "Induction participants: object before %s"
+msgstr "المشاركون في الإدماج: الاعتراض قبل %s"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_hiring.py:0
+msgid "Induction registration of %s was cancelled: enrol by hand"
+msgstr "تم إلغاء تسجيل %s في الإدماج: سجّله يدويًا"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_hiring.py:0
+msgid "Induction session: please welcome the newcomers."
+msgstr "جلسة الإدماج: يرجى الترحيب بالوافدين الجدد."
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/event_event.py:0
+msgid "Induction: %s"
+msgstr "الإدماج: %s"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__message_is_follower
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__message_is_follower
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__message_is_follower
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__message_is_follower
+msgid "Is Follower"
+msgstr "متابع"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_asset_handover_document
+msgid "Item"
+msgstr "العنصر"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure_line__asset_line_id
+msgid "Item Handed Over"
+msgstr "العنصر المسلَّم"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__job_id
+msgid "Job Position"
+msgstr "المنصب"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__kind
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure_line__kind
+msgid "Kind"
+msgstr "النوع"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_event_registration__his_kit_move_id
+msgid "Kit Taken"
+msgstr "تم استلام الحقيبة"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__last_asset_reminder_on
+msgid "Last Asset Reminder On"
+msgstr "آخر تذكير بالعتاد في"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__last_reminder_on
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__last_reminder_on
+msgid "Last Reminder On"
+msgstr "آخر تذكير في"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_asset_line__write_uid
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__write_uid
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__write_uid
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__write_uid
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure_line__write_uid
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_document_reject_wizard__write_uid
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_exit_reason__write_uid
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_followup__write_uid
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__write_uid
+msgid "Last Updated by"
+msgstr "آخر تحديث بواسطة"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_asset_line__write_date
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__write_date
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__write_date
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__write_date
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure_line__write_date
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_document_reject_wizard__write_date
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_exit_reason__write_date
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_followup__write_date
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__write_date
+msgid "Last Updated on"
+msgstr "آخر تحديث في"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__leave_balance_days
+msgid "Leave Balance (days)"
+msgstr "رصيد العطل (أيام)"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__link_sent_on
+msgid "Link Sent On"
+msgstr "أُرسل الرابط في"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__token_expires_on
+msgid "Link Valid Until"
+msgstr "الرابط صالح إلى غاية"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_hiring.py:0
+msgid "List the assets handed over first."
+msgstr "أدرج العتاد المسلَّم أولًا."
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_event_registration__his_listed
+msgid "Listed to HR Manager"
+msgstr "أُرسلت القائمة إلى مسؤولة الموارد البشرية"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__suggested_person_id
+msgid "Looks Like"
+msgstr "يشبه"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_hiring_view_form
+msgid "Looks like"
+msgstr "يشبه"
+
+#. module: his_hr_lifecycle
+#: model:ir.model,name:his_hr_lifecycle.model_stock_lot
+msgid "Lot/Serial"
+msgstr "الدفعة/الرقم التسلسلي"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.hiring_upload_page
+msgid "MB at most each)."
+msgstr "ميغابايت كحد أقصى لكل ملف)."
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.hiring_upload_page
+msgid "MB at most)."
+msgstr "ميغابايت كحد أقصى)."
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__exit_reason_id
+msgid "Main Exit Reason"
+msgstr "السبب الرئيسي للمغادرة"
+
+#. module: his_hr_lifecycle
+#: model:his.hr.exit.reason,name:his_hr_lifecycle.exit_reason_management
+msgid "Management"
+msgstr "التسيير"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__manager_id
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_followup__respondent__manager
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_contract_review_view_form
+msgid "Manager"
+msgstr "المسؤول"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__manager_comment
+msgid "Manager Comment"
+msgstr "تعليق المسؤول"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__survey_input_id
+msgid "Manager Evaluation"
+msgstr "تقييم المسؤول"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_hiring_view_form
+msgid "Mark Done"
+msgstr "تعيين كمنجز"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__medical_emails
+msgid "Medical Emails"
+msgstr "رسائل الفحص الطبي"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__medical_notified
+msgid "Medical Notified"
+msgstr "تم إشعار الطبيب"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__medical_visit_date
+msgid "Medical Visit Date"
+msgstr "تاريخ الفحص الطبي"
+
+#. module: his_hr_lifecycle
+#: model:survey.question.answer,value:his_hr_lifecycle.survey_contract_evaluation_a2
+msgid "Meets expectations"
+msgstr "يستوفي التوقعات"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__message_has_error
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__message_has_error
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__message_has_error
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__message_has_error
+msgid "Message Delivery error"
+msgstr "خطأ في تسليم الرسالة"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__message_ids
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__message_ids
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__message_ids
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__message_ids
+msgid "Messages"
+msgstr "الرسائل"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_employment_contract_document
+msgid "Monthly gross wage"
+msgstr "الأجر الشهري الخام"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_followup__months
+msgid "Months"
+msgstr "الأشهر"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__my_activity_date_deadline
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__my_activity_date_deadline
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__my_activity_date_deadline
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr "أجل نشاطي"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_asset_line__name
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__name
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__name
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure_line__name
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_exit_reason__name
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_personnel_register_document
+msgid "Name"
+msgstr "الاسم"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__new_end_date
+msgid "New End Date"
+msgstr "تاريخ النهاية الجديد"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_followup__respondent__recruit
+msgid "Newcomer"
+msgstr "الوافد الجديد"
+
+#. module: his_hr_lifecycle
+#: model:ir.model,name:his_hr_lifecycle.model_his_hr_followup
+#: model:survey.survey,title:his_hr_lifecycle.survey_followup_recruit
+msgid "Newcomer Follow-up"
+msgstr "متابعة الوافد الجديد"
+
+#. module: his_hr_lifecycle
+#: model:survey.survey,title:his_hr_lifecycle.survey_followup_manager
+msgid "Newcomer Follow-up (Manager)"
+msgstr "متابعة الوافد الجديد (المسؤول)"
+
+#. module: his_hr_lifecycle
+#: model:ir.actions.act_window,name:his_hr_lifecycle.action_his_hr_followup
+msgid "Newcomer Follow-ups"
+msgstr "متابعات الوافدين الجدد"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__activity_calendar_event_id
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__activity_calendar_event_id
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__activity_calendar_event_id
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__activity_calendar_event_id
+msgid "Next Activity Calendar Event"
+msgstr "حدث الرزنامة للنشاط التالي"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__activity_date_deadline
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__activity_date_deadline
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__activity_date_deadline
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr "أجل النشاط التالي"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__activity_summary
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__activity_summary
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__activity_summary
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__activity_summary
+msgid "Next Activity Summary"
+msgstr "ملخص النشاط التالي"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__activity_type_id
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__activity_type_id
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__activity_type_id
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__activity_type_id
+msgid "Next Activity Type"
+msgstr "نوع النشاط التالي"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_hiring.py:0
+msgid "No email for %(name)s: the %(months)s-month follow-up waits."
+msgstr "لا بريد إلكتروني لـ %(name)s: متابعة %(months)s أشهر في الانتظار."
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_hiring.py:0
+msgid "No induction cohort with free seats after %s"
+msgstr "لا توجد دفعة إدماج بمقاعد شاغرة بعد %s"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.hiring_upload_page
+msgid "Not received:"
+msgstr "لم تُستلم:"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__notice_ack_id
+msgid "Notice"
+msgstr "الإشعار المسبق"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__notice_days
+msgid "Notice (days)"
+msgstr "الإشعار المسبق (أيام)"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_departure.py:0
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_contract_end_notice_document
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_departure_end_notice_document
+msgid "Notice of end of contract"
+msgstr "إشعار بانتهاء العقد"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_contract_review__state__notified
+msgid "Notified"
+msgstr "تم الإشعار"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__message_needaction_counter
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__message_needaction_counter
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__message_needaction_counter
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__message_needaction_counter
+msgid "Number of Actions"
+msgstr "عدد الإجراءات"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__message_has_error_counter
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__message_has_error_counter
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__message_has_error_counter
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__message_has_error_counter
+msgid "Number of errors"
+msgstr "عدد الأخطاء"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_cnas_reduction__message_needaction_counter
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_contract_review__message_needaction_counter
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_departure__message_needaction_counter
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_hiring__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "عدد الرسائل التي تتطلب إجراءً"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_cnas_reduction__message_has_error_counter
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_contract_review__message_has_error_counter
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_departure__message_has_error_counter
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_hiring__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "عدد الرسائل التي بها خطأ في التسليم"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_departure_line__access__odoo
+msgid "Odoo account"
+msgstr "حساب Odoo"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,help:his_hr_lifecycle.field_event_event__his_kit_product_id
+msgid "One unit is taken from stock for each participant who attends."
+msgstr "تُسحب وحدة واحدة من المخزون لكل مشارك حاضر."
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/hr_employee.py:0
+msgid "Only HR Administration opens a CNAS reduction file."
+msgstr "إدارة الموارد البشرية وحدها تفتح ملف تخفيض CNAS."
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_hiring.py:0
+msgid "Only HR Administration or IT hands over assets."
+msgstr "إدارة الموارد البشرية أو الإعلام الآلي وحدهما يسلّمان العتاد."
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_departure.py:0
+msgid "Only HR Administration or Payroll declares the CNAS exit."
+msgstr "إدارة الموارد البشرية أو مسؤول الأجور وحدهما يصرّحان بالخروج لدى CNAS."
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/report_personnel_register.py:0
+msgid "Only HR Administration prints the personnel register."
+msgstr "إدارة الموارد البشرية وحدها تطبع سجل المستخدمين."
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_departure.py:0
+msgid "Only HR Administration registers a departure."
+msgstr "إدارة الموارد البشرية وحدها تسجّل المغادرة."
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_hiring.py:0
+msgid "Only HR Administration runs a hiring."
+msgstr "إدارة الموارد البشرية وحدها تتولى التوظيف."
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_hiring.py:0
+msgid "Only a draft or cancelled hiring can be deleted."
+msgstr "لا يمكن حذف إلا توظيف في حالة مسودة أو ملغى."
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_hiring.py:0
+msgid "Only a signed hiring whose employee exists can be closed."
+msgstr "لا يمكن إغلاق إلا توظيف موقّع وموظفه موجود."
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_contract_review.py:0
+msgid "Only the HR Manager decides on a contract."
+msgstr "مسؤولة الموارد البشرية وحدها تقرر بشأن العقد."
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_departure.py:0
+msgid ""
+"Only the employee's manager or HR Administration validates the clearance."
+msgstr "مسؤول الموظف أو إدارة الموارد البشرية وحدهما يصادقان على إبراء الذمة."
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_contract_review.py:0
+msgid ""
+"Only the evaluating manager gives the recommendation, before it is sent."
+msgstr "المسؤول المقيِّم وحده يقدّم التوصية قبل إرسالها."
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_contract_review.py:0
+msgid "Only the evaluating manager submits the recommendation."
+msgstr "المسؤول المقيِّم وحده يرسل التوصية."
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_contract_review_view_search
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_departure_view_search
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_hiring_view_search
+msgid "Open"
+msgstr "مفتوح"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_contract_review.py:0
+msgid "Open the evaluation form"
+msgstr "فتح استمارة التقييم"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_hiring.py:0
+msgid "Open the questionnaire"
+msgstr "فتح الاستبيان"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_hiring__cnas_eligible
+msgid "Opens the CNAS employer-contribution reduction file at signature."
+msgstr "يفتح ملف تخفيض اشتراكات المستخدِم لدى CNAS عند التوقيع."
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_departure.py:0
+msgid "Organise the handover and check the return of assets"
+msgstr "نظّم التسليم وتحقق من إرجاع العتاد"
+
+#. module: his_hr_lifecycle
+#: model:his.hr.exit.reason,name:his_hr_lifecycle.exit_reason_other
+#: model:hr.departure.reason,name:his_hr_lifecycle.departure_reason_other
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_departure__reason__other
+msgid "Other"
+msgstr "أخرى"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_departure_line.py:0
+msgid "Outside HR, a checklist line can only be ticked."
+msgstr "خارج الموارد البشرية، لا يمكن إلا التأشير على سطر قائمة التحقق."
+
+#. module: his_hr_lifecycle
+#: model:survey.question,title:his_hr_lifecycle.survey_followup_recruit_q_rating
+msgid "Overall, how do you feel in your new position?"
+msgstr "إجمالًا، كيف تشعر في منصبك الجديد؟"
+
+#. module: his_hr_lifecycle
+#: model:survey.question,title:his_hr_lifecycle.survey_contract_evaluation_q_rating
+msgid "Overall, how does this person perform in the position?"
+msgstr "إجمالًا، كيف يؤدي هذا الشخص مهامه في المنصب؟"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_hiring_view_form
+msgid "Person"
+msgstr "الشخص"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__person_id
+msgid "Person Record"
+msgstr "بطاقة الشخص"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__private_email
+msgid "Personal Email"
+msgstr "البريد الإلكتروني الشخصي"
+
+#. module: his_hr_lifecycle
+#: model:his.hr.exit.reason,name:his_hr_lifecycle.exit_reason_personal
+msgid "Personal or family"
+msgstr "شخصية أو عائلية"
+
+#. module: his_hr_lifecycle
+#: model:ir.actions.report,name:his_hr_lifecycle.report_personnel_register
+msgid "Personnel Register"
+msgstr "سجل المستخدمين"
+
+#. module: his_hr_lifecycle
+#: model:ir.model,name:his_hr_lifecycle.model_report_his_hr_lifecycle_report_personnel_register_document
+msgid "Personnel Register Report"
+msgstr "تقرير سجل المستخدمين"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_personnel_register_document
+msgid "Personnel register"
+msgstr "سجل المستخدمين"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__phone
+msgid "Phone"
+msgstr "الهاتف"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__image_1920
+msgid "Photo"
+msgstr "الصورة"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.hiring_upload_page
+msgid "Photo for your badge (JPEG or PNG)"
+msgstr "صورة لشارتك (JPEG أو PNG)"
+
+#. module: his_hr_lifecycle
+#: model:mail.template,subject:his_hr_lifecycle.mail_template_hiring_rejected
+msgid "Please send again: {{ object.type_id.name }}"
+msgstr "يرجى إعادة الإرسال: {{ object.type_id.name }}"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.hiring_upload_page
+msgid "Please send it again:"
+msgstr "يرجى إعادة إرسالها:"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.hiring_upload_page
+msgid "Please send the documents below (PDF, JPEG or PNG,"
+msgstr "يرجى إرسال الوثائق أدناه (PDF أو JPEG أو PNG،"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_departure.py:0
+msgid "Please tell us why you are leaving. Your answers stay confidential."
+msgstr "يرجى إخبارنا بسبب مغادرتك. تبقى إجاباتك سرية."
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_hiring.py:0
+msgid "Please welcome our newcomers:"
+msgstr "يرجى الترحيب بالوافدين الجدد:"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_employment_contract_document
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_personnel_register_document
+msgid "Position"
+msgstr "المنصب"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_departure.py:0
+msgid "Prepare the final settlement"
+msgstr "حضّر التسوية النهائية"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_hiring.py:0
+msgid "Prepare the welcome of %s: 30-60-90 day plan and a buddy"
+msgstr "حضّر استقبال %s: خطة 30-60-90 يومًا ومرافق"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_contract_review.py:0
+msgid "Probation evaluation"
+msgstr "تقييم فترة التجربة"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__reason
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_document_reject_wizard__reason
+msgid "Reason"
+msgstr "السبب"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_asset_line__ack_id
+msgid "Receipt"
+msgstr "الوصل"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.hiring_upload_page
+msgid "Received. You can replace it until HR checks it."
+msgstr "تم الاستلام. يمكنك استبدالها إلى أن تتحقق منها الموارد البشرية."
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.hiring_upload_page
+msgid "Received:"
+msgstr "تم الاستلام:"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__recommendation
+msgid "Recommendation"
+msgstr "التوصية"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_contract_review_view_form
+msgid "Record Decision"
+msgstr "تسجيل القرار"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__reduction_end
+msgid "Reduction Ends On"
+msgstr "ينتهي التخفيض في"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_cnas_reduction__state__refused
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_cnas_reduction_view_form
+msgid "Refused"
+msgstr "مرفوض"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.hr_employee_view_form_his_hr_departure
+msgid "Register Departure"
+msgstr "تسجيل المغادرة"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_personnel_register_document
+msgid "Registration number"
+msgstr "رقم التسجيل"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_hiring_view_form
+msgid "Reject"
+msgstr "رفض"
+
+#. module: his_hr_lifecycle
+#: model:ir.actions.act_window,name:his_hr_lifecycle.action_his_hr_document_reject_wizard
+msgid "Reject Document"
+msgstr "رفض الوثيقة"
+
+#. module: his_hr_lifecycle
+#: model:ir.model,name:his_hr_lifecycle.model_his_hr_document_reject_wizard
+msgid "Reject an HR Document"
+msgstr "رفض وثيقة موارد بشرية"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_document_reject_wizard_view_form
+msgid "Reject and Tell the Person"
+msgstr "الرفض وإبلاغ الشخص"
+
+#. module: his_hr_lifecycle
+#: model:his.hr.exit.reason,name:his_hr_lifecycle.exit_reason_relocation
+msgid "Relocation"
+msgstr "تغيير مكان الإقامة"
+
+#. module: his_hr_lifecycle
+#: model:mail.template,subject:his_hr_lifecycle.mail_template_hiring_reminder
+msgid "Reminder: documents still missing for your hiring"
+msgstr "تذكير: وثائق لا تزال ناقصة لتوظيفك"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_deadline.py:0
+msgid "Reminder: evaluate %s"
+msgstr "تذكير: قيّم %s"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_contract_review__decision__renew
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_contract_review__recommendation__renew
+msgid "Renew"
+msgstr "تجديد"
+
+#. module: his_hr_lifecycle
+#: model:ir.actions.report,name:his_hr_lifecycle.report_departure_resignation_reply
+msgid "Reply to Resignation"
+msgstr "الرد على الاستقالة"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_departure.py:0
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_departure_resignation_reply_document
+msgid "Reply to your resignation"
+msgstr "الرد على استقالتك"
+
+#. module: his_hr_lifecycle
+#: model:hr.departure.reason,name:his_hr_lifecycle.departure_reason_resignation
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_departure__reason__resignation
+msgid "Resignation"
+msgstr "الاستقالة"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__resignation_received_on
+msgid "Resignation Received On"
+msgstr "تاريخ استلام الاستقالة"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_followup__respondent
+msgid "Respondent"
+msgstr "المجيب"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__activity_user_id
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__activity_user_id
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__activity_user_id
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__activity_user_id
+msgid "Responsible User"
+msgstr "المستخدم المسؤول"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_hiring_view_form
+msgid "Retry Setup"
+msgstr "إعادة محاولة التهيئة"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_asset_line__returned_on
+msgid "Returned On"
+msgstr "أُرجع في"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__review_id
+msgid "Review"
+msgstr "المراجعة"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_departure.py:0
+msgid "Revoke accesses on the effective date"
+msgstr "إلغاء الصلاحيات في تاريخ السريان"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__message_has_sms_error
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__message_has_sms_error
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__message_has_sms_error
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "خطأ في تسليم الرسائل القصيرة"
+
+#. module: his_hr_lifecycle
+#: model:his.hr.exit.reason,name:his_hr_lifecycle.exit_reason_salary
+msgid "Salary"
+msgstr "الأجر"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.hiring_upload_page
+msgid "Send"
+msgstr "إرسال"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_hiring_view_form
+msgid "Send Contract"
+msgstr "إرسال العقد"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_hiring_view_form
+msgid "Send Document Link"
+msgstr "إرسال رابط الوثائق"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_hiring_view_form
+msgid "Send the Link Again"
+msgstr "إعادة إرسال الرابط"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_followup__sent_on
+msgid "Sent On"
+msgstr "أُرسل في"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_contract_review__state__sent
+msgid "Sent to Manager"
+msgstr "أُرسل إلى المسؤول"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_document_reject_wizard__reason
+msgid "Sent to the person, with the link to send it again."
+msgstr "يُرسل إلى الشخص مع رابط إعادة الإرسال."
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_exit_reason__sequence
+msgid "Sequence"
+msgstr "الترتيب"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_asset_line__lot_id
+msgid "Serial Number"
+msgstr "الرقم التسلسلي"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_asset_handover_document
+msgid "Serial number"
+msgstr "الرقم التسلسلي"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_hiring.py:0
+msgid "Set the working schedule of %s"
+msgstr "حدّد جدول عمل %s"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__setup_error
+msgid "Setup Error"
+msgstr "خطأ في التهيئة"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_hiring.py:0
+msgid "Setup after signature failed for %s: fix and retry"
+msgstr "فشلت التهيئة بعد التوقيع لـ %s: صحّح وأعد المحاولة"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_hiring__state__signed
+msgid "Signed"
+msgstr "موقّع"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_departure.py:0
+msgid "Some company assets are still to be returned. Please contact HR."
+msgstr "لا يزال بعض عتاد المؤسسة لم يُرجع. يرجى الاتصال بالموارد البشرية."
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_event_event__his_speaker_ids
+msgid "Speakers"
+msgstr "المتدخلون"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_personnel_register_document
+msgid "Start"
+msgstr "البداية"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__start_date
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__start_date
+msgid "Start Date"
+msgstr "تاريخ البداية"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_departure_view_form
+msgid "Start Departure"
+msgstr "بدء المغادرة"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_employment_contract_document
+msgid "Start date"
+msgstr "تاريخ البداية"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__state
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__state
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__state
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__state
+msgid "State"
+msgstr "الحالة"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_cnas_reduction__activity_state
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_contract_review__activity_state
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_departure__activity_state
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_hiring__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+"الحالة حسب الأنشطة\n"
+"متأخرة: تجاوز تاريخ الاستحقاق\n"
+"اليوم: تاريخ النشاط هو اليوم\n"
+"مخططة: أنشطة مستقبلية."
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_departure.py:0
+msgid "Still missing before closing: %s."
+msgstr "لا يزال ناقصًا قبل الإغلاق: %s."
+
+#. module: his_hr_lifecycle
+#: model:survey.question,title:his_hr_lifecycle.survey_contract_evaluation_q_strengths
+msgid "Strengths"
+msgstr "نقاط القوة"
+
+#. module: his_hr_lifecycle
+#: model:his.hr.exit.reason,name:his_hr_lifecycle.exit_reason_studies
+msgid "Studies"
+msgstr "الدراسة"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_contract_review_view_form
+msgid "Submit Recommendation"
+msgstr "إرسال التوصية"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_followup.py:0
+msgid "Tell us how your integration is going. It takes two minutes."
+msgstr "أخبرنا كيف يسير اندماجك. يستغرق الأمر دقيقتين."
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.hiring_upload_page
+msgid "Thank you,"
+msgstr "شكرًا لك،"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_departure.py:0
+msgid "The clearance is validated once the departure is registered."
+msgstr "يُصادق على إبراء الذمة بعد تسجيل المغادرة."
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_hiring.py:0
+msgid "The contract is sent once the file is complete."
+msgstr "يُرسل العقد بعد اكتمال الملف."
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_departure__resignation_received_on
+msgid "The date stamped on the letter: the legal starting point."
+msgstr "التاريخ المختوم على الرسالة: نقطة الانطلاق القانونية."
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_employment_contract_document
+msgid ""
+"The detailed clauses are provided by the HR department and the legal "
+"advisor."
+msgstr "تقدّم مصلحة الموارد البشرية والمستشار القانوني البنود المفصلة."
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,help:his_hr_lifecycle.field_stock_lot__his_holder_employee_id
+msgid ""
+"The employee this asset was handed over to. Listed on their departure "
+"checklist."
+msgstr "الموظف الذي سُلّم إليه هذا العتاد. مدرج في قائمة تحقق مغادرته."
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_contract_review.py:0
+msgid "The new end date must be later than the current one."
+msgstr "يجب أن يكون تاريخ النهاية الجديد بعد التاريخ الحالي."
+
+#. module: his_hr_lifecycle
+#: model:ir.model.constraint,message:his_hr_lifecycle.constraint_his_hr_followup_followup_uniq
+msgid "This follow-up was already sent."
+msgstr "أُرسلت هذه المتابعة مسبقًا."
+
+#. module: his_hr_lifecycle
+#: model:ir.model.constraint,message:his_hr_lifecycle.constraint_his_hr_document_hiring_type_uniq
+msgid "This hiring already has a document of this type."
+msgstr "لدى هذا التوظيف وثيقة من هذا النوع مسبقًا."
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_hiring.py:0
+msgid "This hiring has already started."
+msgstr "بدأ هذا التوظيف مسبقًا."
+
+#. module: his_hr_lifecycle
+#: model:ir.model.constraint,message:his_hr_lifecycle.constraint_his_hr_hiring_token_uniq
+msgid "This link already exists."
+msgstr "هذا الرابط موجود مسبقًا."
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.hiring_upload_page
+msgid "This link has expired"
+msgstr "انتهت صلاحية هذا الرابط"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.hiring_upload_page
+msgid "This link is not valid"
+msgstr "هذا الرابط غير صالح"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_hiring__confirmed_new
+msgid "Tick when the suggested person is a namesake, not this person."
+msgstr "أشّر عندما يكون الشخص المقترح مجرد تشابه في الاسم وليس هذا الشخص."
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_cnas_reduction__state__to_file
+msgid "To File"
+msgstr "للإيداع"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_hiring.py:0
+msgid "To remove someone, cancel their registration before the deadline."
+msgstr "لإزالة شخص، ألغِ تسجيله قبل الأجل."
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__token
+msgid "Token"
+msgstr "الرمز"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_cnas_reduction__activity_exception_decoration
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_contract_review__activity_exception_decoration
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_departure__activity_exception_decoration
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_hiring__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr "نوع النشاط الاستثنائي في السجل."
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__overtime_hours
+msgid "Unrecovered Overtime (hours)"
+msgstr "الساعات الإضافية غير المسترجعة (ساعات)"
+
+#. module: his_hr_lifecycle
+#: model:hr.departure.reason,name:his_hr_lifecycle.departure_reason_trial_failed
+#: model:ir.model.fields.selection,name:his_hr_lifecycle.selection__his_hr_departure__reason__trial_failed
+msgid "Unsuccessful Probation"
+msgstr "فترة تجربة غير ناجحة"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__upload_url
+msgid "Upload Url"
+msgstr "رابط الرفع"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_hiring_view_form
+msgid "Use Suggested Person"
+msgstr "استعمال الشخص المقترح"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_hiring__image_1920
+msgid "Used for the badge."
+msgstr "تُستعمل للشارة."
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_departure_view_form
+msgid "Validate Clearance"
+msgstr "المصادقة على إبراء الذمة"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__wage
+msgid "Wage"
+msgstr "الأجر"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_departure_resignation_reply_document
+msgid "We acknowledge your resignation received on"
+msgstr "نُقرّ باستلام استقالتك بتاريخ"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_departure_work_certificate_document
+msgid ""
+"We certify that the above-named person was employed by our institution from"
+msgstr "نشهد أن المذكور أعلاه كان يعمل لدى مؤسستنا من"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_cnas_reduction__website_message_ids
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_contract_review__website_message_ids
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__website_message_ids
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__website_message_ids
+msgid "Website Messages"
+msgstr "رسائل الموقع"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_cnas_reduction__website_message_ids
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_contract_review__website_message_ids
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_departure__website_message_ids
+#: model:ir.model.fields,help:his_hr_lifecycle.field_his_hr_hiring__website_message_ids
+msgid "Website communication history"
+msgstr "سجل التواصل عبر الموقع"
+
+#. module: his_hr_lifecycle
+#: model:mail.template,subject:his_hr_lifecycle.mail_template_hiring_upload
+msgid "Welcome to HIS: your documents for {{ object.job_id.name }}"
+msgstr "مرحبًا بك في HIS: وثائقك لمنصب {{ object.job_id.name }}"
+
+#. module: his_hr_lifecycle
+#: model:mail.template,subject:his_hr_lifecycle.mail_template_induction_welcome
+msgid ""
+"Welcome to HIS: your induction on {{ object.event_id.date_begin.date() }}"
+msgstr "مرحبًا بك في HIS: إدماجك يوم {{ object.event_id.date_begin.date() }}"
+
+#. module: his_hr_lifecycle
+#: model:survey.question,title:his_hr_lifecycle.survey_exit_interview_q_better
+msgid "What could we have done better?"
+msgstr "ما الذي كان بإمكاننا تحسينه؟"
+
+#. module: his_hr_lifecycle
+#: model:survey.question,title:his_hr_lifecycle.survey_followup_recruit_q_helped
+msgid "What helped you most?"
+msgstr "ما الذي ساعدك أكثر؟"
+
+#. module: his_hr_lifecycle
+#: model:survey.question,title:his_hr_lifecycle.survey_exit_interview_q_reason
+msgid "What is the main reason you are leaving?"
+msgstr "ما السبب الرئيسي لمغادرتك؟"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_document_reject_wizard_view_form
+msgid "What is wrong, so the person can fix it"
+msgstr "ما الخطأ، حتى يتمكن الشخص من تصحيحه"
+
+#. module: his_hr_lifecycle
+#: model:survey.question,title:his_hr_lifecycle.survey_followup_recruit_q_missing
+msgid "What was missing, or could be better?"
+msgstr "ما الذي كان ناقصًا أو يمكن تحسينه؟"
+
+#. module: his_hr_lifecycle
+#: model:ir.actions.report,name:his_hr_lifecycle.report_departure_work_certificate
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_departure__certificate_ack_id
+msgid "Work Certificate"
+msgstr "شهادة العمل"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_departure.py:0
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_departure_work_certificate_document
+msgid "Work certificate"
+msgstr "شهادة العمل"
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__resource_calendar_id
+msgid "Working Hours"
+msgstr "ساعات العمل"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_employment_contract_document
+msgid "Working hours"
+msgstr "ساعات العمل"
+
+#. module: his_hr_lifecycle
+#: model:his.hr.exit.reason,name:his_hr_lifecycle.exit_reason_workload
+msgid "Workload"
+msgstr "عبء العمل"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_contract_end_notice_document
+msgid "Your contract ends on"
+msgstr "ينتهي عقدك في"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_departure_end_notice_document
+msgid "Your employment ends on"
+msgstr "تنتهي علاقة عملك في"
+
+#. module: his_hr_lifecycle
+#: model_terms:survey.survey,description:his_hr_lifecycle.survey_contract_evaluation
+msgid ""
+"Your evaluation before the end of the probation period or of the fixed-term "
+"contract."
+msgstr "تقييمك قبل نهاية فترة التجربة أو العقد المحدد المدة."
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_departure.py:0
+msgid "Your exit interview"
+msgstr "مقابلة مغادرتك"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.hiring_upload_page
+msgid ""
+"Your file is with the HR department. Nothing more to send through this link."
+msgstr "ملفك لدى مصلحة الموارد البشرية. لا شيء آخر يُرسل عبر هذا الرابط."
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_contract_amendment_document
+msgid "Your fixed-term contract is renewed until"
+msgstr "تم تجديد عقدك المحدد المدة إلى غاية"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_contract_amendment_document
+msgid "Your probation period is renewed until"
+msgstr "تم تجديد فترة تجربتك إلى غاية"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_contract_end_notice_document
+msgid "and will not be renewed."
+msgstr "ولن يُجدَّد."
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_departure_work_certificate_document
+msgid "as"
+msgstr "بصفة"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_departure_resignation_reply_document
+msgid "days; your last working day is"
+msgstr "أيام؛ آخر يوم عمل لك هو"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.hiring_upload_page
+msgid "file too large ("
+msgstr "الملف كبير جدًا ("
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.hiring_upload_page
+msgid "file type not accepted (PDF, JPEG or PNG only)."
+msgstr "نوع الملف غير مقبول (PDF أو JPEG أو PNG فقط)."
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_hiring.py:0
+msgid "hiring_id"
+msgstr "hiring_id"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_hiring.py:0
+msgid "no registration number yet"
+msgstr "لا رقم تسجيل بعد"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_departure.py:0
+msgid "the CNAS exit declaration"
+msgstr "التصريح بالخروج لدى CNAS"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_departure.py:0
+msgid "the acknowledged end-of-contract documents"
+msgstr "وثائق نهاية العقد المُقرّ باستلامها"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_departure.py:0
+msgid "the clearance"
+msgstr "إبراء الذمة"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.hiring_upload_page
+msgid "this document is already accepted, nothing to send."
+msgstr "هذه الوثيقة مقبولة مسبقًا، لا شيء يُرسل."
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.report_departure_work_certificate_document
+msgid "to"
+msgstr "إلى"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.hiring_upload_page
+msgid "your photo is already on file. Ask HR if it must change."
+msgstr "صورتك موجودة مسبقًا في الملف. اطلب من الموارد البشرية إن كان يجب تغييرها."
