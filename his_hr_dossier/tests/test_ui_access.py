@@ -42,7 +42,8 @@ class TestReglagesRh(HisHrCase):
             {"his_hr_deadline_alert_days": 40}
         ).execute()
         self.assertEqual(self.env.company.report_footer, footer)
-        self.assertNotIn("report_footer", Settings.default_get(["report_footer", "his_hr_deadline_alert_days"]))
+        defaults = Settings.default_get(["report_footer", "auth_totp_enforce", "his_hr_deadline_alert_days"])
+        self.assertEqual(list(defaults), ["his_hr_deadline_alert_days"])
         settings = Settings.create({})
         with self.assertRaises(AccessError):
             settings.read(["report_footer"])

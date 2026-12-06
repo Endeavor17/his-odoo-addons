@@ -95,9 +95,11 @@ class ResConfigSettings(models.TransientModel):
 
     @api.model
     def default_get(self, fields):
-        if self._his_hr_settings_only():
-            fields = [name for name in fields if name.startswith("his_hr_")]
-        return super().default_get(fields)
+        if not self._his_hr_settings_only():
+            return super().default_get(fields)
+        # D'autres modules ajoutent leurs cles sans regarder la liste demandee.
+        res = super().default_get([name for name in fields if name.startswith("his_hr_")])
+        return self._his_hr_values(res)
 
     @api.model_create_multi
     def create(self, vals_list):
