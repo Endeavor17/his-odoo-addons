@@ -1,0 +1,1861 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* his_hr_qvp
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: his_hr_qvp
+#. odoo-python
+#: code:addons/his_hr_qvp/models/his_hr_turnover_report.py:0
+msgid "%(a)s-%(b)s years"
+msgstr "%(a)s-%(b)s سنوات"
+
+#. module: his_hr_qvp
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.report_turnover_document
+msgid ""
+".\n"
+"                    Headcount:"
+msgstr ""
+".\n"
+"                    التعداد:"
+
+#. module: his_hr_qvp
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.report_turnover_document
+msgid ". Turnover rate:"
+msgstr ". معدل الدوران:"
+
+#. module: his_hr_qvp
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.report_turnover_document
+msgid ""
+"<strong>Replacement estimate left out: the replacement cost factor is not "
+"set.</strong>"
+msgstr "<strong>تم استبعاد تقدير الاستبدال: معامل تكلفة الاستبدال غير محدد.</strong>"
+
+#. module: his_hr_qvp
+#. odoo-python
+#: code:addons/his_hr_qvp/models/his_hr_qvp_campaign.py:0
+msgid "A QVP campaign is run by the scheduled job."
+msgstr "تُدار حملة جودة الحياة في العمل بواسطة المهمة المجدولة."
+
+#. module: his_hr_qvp
+#. odoo-python
+#: code:addons/his_hr_qvp/models/his_hr_qvp_rating.py:0
+msgid "A manager only writes the score and the example."
+msgstr "يكتب المسؤول التقييم والمثال فقط."
+
+#. module: his_hr_qvp
+#. odoo-python
+#: code:addons/his_hr_qvp/models/his_hr_retention_case.py:0
+msgid "A retention case changes through its buttons."
+msgstr "يتغير ملف الاحتفاظ عبر أزراره."
+
+#. module: his_hr_qvp
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.his_hr_turnover_report_view_form
+msgid "Accept"
+msgstr "قبول"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields.selection,name:his_hr_qvp.selection__his_hr_turnover_action__state__accepted
+msgid "Accepted"
+msgstr "مقبولة"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_campaign__message_needaction
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_result__message_needaction
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_case__message_needaction
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__message_needaction
+msgid "Action Needed"
+msgstr "إجراء مطلوب"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_campaign__activity_ids
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_result__activity_ids
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_case__activity_ids
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__activity_ids
+msgid "Activities"
+msgstr "الأنشطة"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_campaign__activity_exception_decoration
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_result__activity_exception_decoration
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_case__activity_exception_decoration
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr "زخرفة استثناء النشاط"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_campaign__activity_state
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_result__activity_state
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_case__activity_state
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__activity_state
+msgid "Activity State"
+msgstr "حالة النشاط"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_campaign__activity_type_icon
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_result__activity_type_icon
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_case__activity_type_icon
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__activity_type_icon
+msgid "Activity Type Icon"
+msgstr "أيقونة نوع النشاط"
+
+#. module: his_hr_qvp
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.his_hr_followup_view_list_his_qvp
+msgid "Add Development Action"
+msgstr "إضافة إجراء تطوير"
+
+#. module: his_hr_qvp
+#: model:survey.question.answer,value:his_hr_qvp.qvp_q_balance_a4
+#: model:survey.question.answer,value:his_hr_qvp.qvp_q_climate_a4
+#: model:survey.question.answer,value:his_hr_qvp.qvp_q_conditions_a4
+#: model:survey.question.answer,value:his_hr_qvp.qvp_q_growth_a4
+#: model:survey.question.answer,value:his_hr_qvp.qvp_q_intention_a4
+#: model:survey.question.answer,value:his_hr_qvp.qvp_q_overall_a4
+#: model:survey.question.answer,value:his_hr_qvp.qvp_q_recognition_a4
+#: model:survey.question.answer,value:his_hr_qvp.qvp_q_support_a4
+#: model:survey.question.answer,value:his_hr_qvp.qvp_q_workload_a4
+msgid "Agree"
+msgstr "موافق"
+
+#. module: his_hr_qvp
+#. odoo-python
+#: code:addons/his_hr_qvp/models/his_hr_turnover_report.py:0
+msgid "An action changes once proposed only through its buttons."
+msgstr "لا يتغير الإجراء بعد اقتراحه إلا عبر أزراره."
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__analysis
+msgid "Analysis"
+msgstr "التحليل"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__action_ids
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.his_hr_turnover_report_view_form
+msgid "Analysis and Actions"
+msgstr "التحليل والإجراءات"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_campaign__answer_ids
+msgid "Answer"
+msgstr "الإجابة"
+
+#. module: his_hr_qvp
+#. odoo-python
+#: code:addons/his_hr_qvp/models/his_hr_qvp_campaign.py:0
+msgid "Answer the questionnaire"
+msgstr "الإجابة عن الاستبيان"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields.selection,name:his_hr_qvp.selection__his_hr_qvp_answer__state__done
+msgid "Answered"
+msgstr "تمت الإجابة"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_campaign__answered_count
+msgid "Answered Count"
+msgstr "عدد الإجابات"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,help:his_hr_qvp.field_his_hr_qvp_answer__counted
+msgid "Answered before the campaign closed: part of the team results."
+msgstr "أُجيب قبل إغلاق الحملة: ضمن نتائج الفريق."
+
+#. module: his_hr_qvp
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.his_hr_qvp_campaign_view_form
+msgid "Answers"
+msgstr "الإجابات"
+
+#. module: his_hr_qvp
+#: model:survey.question,title:his_hr_qvp.qvp_q_comment
+msgid "Anything you want to add?"
+msgstr "هل تريد إضافة شيء؟"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_campaign__message_attachment_count
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_result__message_attachment_count
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_case__message_attachment_count
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__message_attachment_count
+msgid "Attachment Count"
+msgstr "عدد المرفقات"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_line__average
+msgid "Average (1-5)"
+msgstr "المتوسط (1-5)"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_line__headcount
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__headcount_avg
+msgid "Average Headcount"
+msgstr "متوسط التعداد"
+
+#. module: his_hr_qvp
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.report_turnover_document
+msgid "Average headcount"
+msgstr "متوسط التعداد"
+
+#. module: his_hr_qvp
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.report_turnover_document
+msgid "Breakdown"
+msgstr "التفصيل"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_answer__campaign_id
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_rating__campaign_id
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_result__campaign_id
+msgid "Campaign"
+msgstr "الحملة"
+
+#. module: his_hr_qvp
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.his_hr_turnover_generate_view_form
+msgid "Cancel"
+msgstr "إلغاء"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_signal__case_id
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_solution__case_id
+msgid "Case"
+msgstr "الملف"
+
+#. module: his_hr_qvp
+#. odoo-python
+#: code:addons/his_hr_qvp/models/his_hr_turnover_report.py:0
+msgid "Choose a quarter that has ended."
+msgstr "اختر فصلًا منقضيًا."
+
+#. module: his_hr_qvp
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.his_hr_retention_case_view_form
+msgid "Close"
+msgstr "إغلاق"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_campaign__close_date
+msgid "Close Date"
+msgstr "تاريخ الإغلاق"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields.selection,name:his_hr_qvp.selection__his_hr_qvp_campaign__state__closed
+#: model:ir.model.fields.selection,name:his_hr_qvp.selection__his_hr_retention_case__state__closed
+msgid "Closed"
+msgstr "مغلق"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields.selection,name:his_hr_qvp.selection__his_hr_retention_solution__kind__coaching
+msgid "Coaching"
+msgstr "المرافقة"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_answer__colour
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_result__colour
+msgid "Colour"
+msgstr "اللون"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_answer__comment
+msgid "Comment"
+msgstr "التعليق"
+
+#. module: his_hr_qvp
+#: model:ir.model,name:his_hr_qvp.model_res_company
+msgid "Companies"
+msgstr "الشركات"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_campaign__company_id
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_case__company_id
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__company_id
+msgid "Company"
+msgstr "الشركة"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_rating__example
+msgid "Concrete Example"
+msgstr "مثال ملموس"
+
+#. module: his_hr_qvp
+#: model:ir.model,name:his_hr_qvp.model_res_config_settings
+msgid "Config Settings"
+msgstr "إعدادات التهيئة"
+
+#. module: his_hr_qvp
+#. odoo-python
+#: code:addons/his_hr_qvp/models/his_hr_qvp_team_result.py:0
+msgid "Consider managerial training for %(manager)s (team %(team)s)"
+msgstr "فكّر في تكوين إداري لـ %(manager)s (الفريق %(team)s)"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__cost_ids
+msgid "Cost"
+msgstr "التكلفة"
+
+#. module: his_hr_qvp
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.report_turnover_document
+msgid "Cost of departures"
+msgstr "تكلفة المغادرات"
+
+#. module: his_hr_qvp
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.his_hr_turnover_report_view_form
+msgid "Costs"
+msgstr "التكاليف"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_answer__counted
+msgid "Counted"
+msgstr "محتسب"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_answer__create_uid
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_campaign__create_uid
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_rating__create_uid
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_line__create_uid
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_result__create_uid
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_case__create_uid
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_signal__create_uid
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_solution__create_uid
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_action__create_uid
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_cost__create_uid
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_generate__create_uid
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_line__create_uid
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__create_uid
+msgid "Created by"
+msgstr "أنشئ بواسطة"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_answer__create_date
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_campaign__create_date
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_rating__create_date
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_line__create_date
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_result__create_date
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_case__create_date
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_signal__create_date
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_solution__create_date
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_action__create_date
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_cost__create_date
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_generate__create_date
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_line__create_date
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__create_date
+msgid "Created on"
+msgstr "أنشئ في"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_cost__currency_id
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__currency_id
+msgid "Currency"
+msgstr "العملة"
+
+#. module: his_hr_qvp
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.his_hr_qvp_rating_view_search
+msgid "Current Month"
+msgstr "الشهر الحالي"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__date_end
+msgid "Date End"
+msgstr "تاريخ النهاية"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__date_start
+msgid "Date Start"
+msgstr "تاريخ البداية"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_result__department_id
+#: model:ir.model.fields.selection,name:his_hr_qvp.selection__his_hr_turnover_line__dimension__department
+msgid "Department"
+msgstr "القسم"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_answer__department_id
+msgid "Department at Invitation"
+msgstr "القسم عند الدعوة"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_cost__departure_id
+msgid "Departure"
+msgstr "المغادرة"
+
+#. module: his_hr_qvp
+#: model:ir.model,name:his_hr_qvp.model_his_hr_turnover_cost
+msgid "Departure Cost"
+msgstr "تكلفة المغادرة"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields.selection,name:his_hr_qvp.selection__his_hr_turnover_line__dimension__reason
+msgid "Departure Reason"
+msgstr "سبب المغادرة"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_line__departures
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__departures
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.report_turnover_document
+msgid "Departures"
+msgstr "المغادرات"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_solution__description
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_action__description
+msgid "Description"
+msgstr "الوصف"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_signal__detail
+msgid "Detail"
+msgstr "التفصيل"
+
+#. module: his_hr_qvp
+#. odoo-python
+#: code:addons/his_hr_qvp/models/his_hr_followup.py:0
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_solution__development_action_id
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_action__development_action_id
+msgid "Development Action"
+msgstr "إجراء تطوير"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_line__dimension
+msgid "Dimension"
+msgstr "البُعد"
+
+#. module: his_hr_qvp
+#: model:survey.question.answer,value:his_hr_qvp.qvp_q_balance_a2
+#: model:survey.question.answer,value:his_hr_qvp.qvp_q_climate_a2
+#: model:survey.question.answer,value:his_hr_qvp.qvp_q_conditions_a2
+#: model:survey.question.answer,value:his_hr_qvp.qvp_q_growth_a2
+#: model:survey.question.answer,value:his_hr_qvp.qvp_q_intention_a2
+#: model:survey.question.answer,value:his_hr_qvp.qvp_q_overall_a2
+#: model:survey.question.answer,value:his_hr_qvp.qvp_q_recognition_a2
+#: model:survey.question.answer,value:his_hr_qvp.qvp_q_support_a2
+#: model:survey.question.answer,value:his_hr_qvp.qvp_q_workload_a2
+msgid "Disagree"
+msgstr "غير موافق"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_followup__display_name
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_hiring__display_name
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_answer__display_name
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_campaign__display_name
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_rating__display_name
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_line__display_name
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_result__display_name
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_case__display_name
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_signal__display_name
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_solution__display_name
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_action__display_name
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_cost__display_name
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_generate__display_name
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_line__display_name
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__display_name
+#: model:ir.model.fields,field_description:his_hr_qvp.field_hr_employee__display_name
+#: model:ir.model.fields,field_description:his_hr_qvp.field_res_company__display_name
+#: model:ir.model.fields,field_description:his_hr_qvp.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:his_hr_qvp.field_survey_survey__display_name
+#: model:ir.model.fields,field_description:his_hr_qvp.field_survey_user_input__display_name
+msgid "Display Name"
+msgstr "الاسم المعروض"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields.selection,name:his_hr_qvp.selection__his_hr_turnover_action__state__done
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.his_hr_turnover_report_view_form
+msgid "Done"
+msgstr "منجز"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_solution__due_date
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_action__due_date
+msgid "Due Date"
+msgstr "تاريخ الاستحقاق"
+
+#. module: his_hr_qvp
+#: model_terms:ir.actions.act_window,help:his_hr_qvp.action_his_qvp_rating
+msgid ""
+"Each month, rate every direct report from 1 to 5 with a concrete example. "
+"Only Talent Acquisition and the HR manager read it; the employee never does."
+msgstr "كل شهر، قيّم كل مرؤوس مباشر من 1 إلى 5 مع مثال ملموس. لا يطّلع عليه إلا استقطاب الكفاءات ومسؤولة الموارد البشرية؛ ولا يطّلع عليه الموظف أبدًا."
+
+#. module: his_hr_qvp
+#: model:ir.model,name:his_hr_qvp.model_hr_employee
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_answer__employee_id
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_rating__employee_id
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_case__employee_id
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_action__employee_id
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_cost__employee_id
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.report_turnover_document
+msgid "Employee"
+msgstr "الموظف"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__undated_count
+msgid "Employees Without Contract Start"
+msgstr "موظفون دون تاريخ بداية عقد"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,help:his_hr_qvp.field_res_config_settings__his_hr_turnover_replacement_factor
+msgid "Empty: the replacement estimate is left out of the turnover report."
+msgstr "فارغ: يُستبعد تقدير الاستبدال من تقرير الدوران."
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_result__enough
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.his_hr_qvp_team_result_view_search
+msgid "Enough Answers"
+msgstr "إجابات كافية"
+
+#. module: his_hr_qvp
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.his_hr_turnover_report_view_form
+msgid "Figures"
+msgstr "الأرقام"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,help:his_hr_qvp.field_his_hr_qvp_answer__month
+#: model:ir.model.fields,help:his_hr_qvp.field_his_hr_qvp_campaign__month
+#: model:ir.model.fields,help:his_hr_qvp.field_his_hr_qvp_rating__month
+#: model:ir.model.fields,help:his_hr_qvp.field_his_hr_qvp_team_result__month
+msgid "First day of the month."
+msgstr "أول يوم في الشهر."
+
+#. module: his_hr_qvp
+#. odoo-python
+#: code:addons/his_hr_qvp/models/his_hr_retention_case.py:0
+msgid "Follow the retention actions for %s"
+msgstr "تابع إجراءات الاحتفاظ بـ %s"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_campaign__message_follower_ids
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_result__message_follower_ids
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_case__message_follower_ids
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__message_follower_ids
+msgid "Followers"
+msgstr "المتابعون"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_campaign__message_partner_ids
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_result__message_partner_ids
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_case__message_partner_ids
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "المتابعون (الشركاء)"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,help:his_hr_qvp.field_his_hr_qvp_campaign__activity_type_icon
+#: model:ir.model.fields,help:his_hr_qvp.field_his_hr_qvp_team_result__activity_type_icon
+#: model:ir.model.fields,help:his_hr_qvp.field_his_hr_retention_case__activity_type_icon
+#: model:ir.model.fields,help:his_hr_qvp.field_his_hr_turnover_report__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr "أيقونة Font awesome مثل fa-tasks"
+
+#. module: his_hr_qvp
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.report_turnover_document
+msgid "From"
+msgstr "من"
+
+#. module: his_hr_qvp
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.his_hr_turnover_generate_view_form
+msgid "Generate"
+msgstr "توليد"
+
+#. module: his_hr_qvp
+#: model:ir.actions.act_window,name:his_hr_qvp.action_his_turnover_generate
+#: model:ir.model,name:his_hr_qvp.model_his_hr_turnover_generate
+#: model:ir.ui.menu,name:his_hr_qvp.menu_his_turnover_generate
+msgid "Generate a Turnover Report"
+msgstr "توليد تقرير الدوران"
+
+#. module: his_hr_qvp
+#. odoo-python
+#: code:addons/his_hr_qvp/models/his_hr_qvp_rating.py:0
+msgid "Give a concrete example with the score of %s."
+msgstr "قدّم مثالًا ملموسًا مع تقييم %s."
+
+#. module: his_hr_qvp
+#: model:ir.model.fields.selection,name:his_hr_qvp.selection__his_hr_qvp_answer__colour__green
+#: model:ir.model.fields.selection,name:his_hr_qvp.selection__his_hr_qvp_team_result__colour__green
+#: model:ir.model.fields.selection,name:his_hr_qvp.selection__hr_employee__his_qvp_colour__green
+msgid "Green"
+msgstr "أخضر"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_res_config_settings__his_hr_qvp_green
+msgid "Green from (%)"
+msgstr "أخضر ابتداءً من (%)"
+
+#. module: his_hr_qvp
+#: model:ir.actions.server,name:his_hr_qvp.ir_cron_qvp_ir_actions_server
+msgid ""
+"HR Files: quality of work life (campaigns, retention signals, quarterly "
+"turnover)"
+msgstr "ملفات الموارد البشرية: جودة الحياة في العمل (الحملات، مؤشرات الاحتفاظ، الدوران الفصلي)"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_campaign__has_message
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_result__has_message
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_case__has_message
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__has_message
+msgid "Has Message"
+msgstr "توجد رسالة"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__headcount_end
+msgid "Headcount End"
+msgstr "التعداد في النهاية"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__headcount_start
+msgid "Headcount Start"
+msgstr "التعداد في البداية"
+
+#. module: his_hr_qvp
+#: model:ir.model,name:his_hr_qvp.model_his_hr_hiring
+msgid "Hiring"
+msgstr "التوظيف"
+
+#. module: his_hr_qvp
+#: model:survey.question,title:his_hr_qvp.qvp_q_balance
+msgid "I can balance work and private life."
+msgstr "أستطيع التوفيق بين العمل والحياة الخاصة."
+
+#. module: his_hr_qvp
+#: model:survey.question,title:his_hr_qvp.qvp_q_growth
+msgid "I can learn and grow in my job."
+msgstr "أستطيع التعلم والتطور في عملي."
+
+#. module: his_hr_qvp
+#: model:survey.question,title:his_hr_qvp.qvp_q_intention
+msgid "I see myself still working at HIS in a year."
+msgstr "أرى نفسي لا أزال أعمل في HIS بعد سنة."
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_followup__id
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_hiring__id
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_answer__id
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_campaign__id
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_rating__id
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_line__id
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_result__id
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_case__id
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_signal__id
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_solution__id
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_action__id
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_cost__id
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_generate__id
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_line__id
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__id
+#: model:ir.model.fields,field_description:his_hr_qvp.field_hr_employee__id
+#: model:ir.model.fields,field_description:his_hr_qvp.field_res_company__id
+#: model:ir.model.fields,field_description:his_hr_qvp.field_res_config_settings__id
+#: model:ir.model.fields,field_description:his_hr_qvp.field_survey_survey__id
+#: model:ir.model.fields,field_description:his_hr_qvp.field_survey_user_input__id
+msgid "ID"
+msgstr "المعرّف"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_campaign__activity_exception_icon
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_result__activity_exception_icon
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_case__activity_exception_icon
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__activity_exception_icon
+msgid "Icon"
+msgstr "الأيقونة"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,help:his_hr_qvp.field_his_hr_qvp_campaign__activity_exception_icon
+#: model:ir.model.fields,help:his_hr_qvp.field_his_hr_qvp_team_result__activity_exception_icon
+#: model:ir.model.fields,help:his_hr_qvp.field_his_hr_retention_case__activity_exception_icon
+#: model:ir.model.fields,help:his_hr_qvp.field_his_hr_turnover_report__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr "أيقونة تدل على نشاط استثنائي."
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,help:his_hr_qvp.field_his_hr_qvp_campaign__message_needaction
+#: model:ir.model.fields,help:his_hr_qvp.field_his_hr_qvp_team_result__message_needaction
+#: model:ir.model.fields,help:his_hr_qvp.field_his_hr_retention_case__message_needaction
+#: model:ir.model.fields,help:his_hr_qvp.field_his_hr_turnover_report__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "إذا كان مؤشرًا، فالرسائل الجديدة تتطلب انتباهك."
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,help:his_hr_qvp.field_his_hr_qvp_campaign__message_has_error
+#: model:ir.model.fields,help:his_hr_qvp.field_his_hr_qvp_campaign__message_has_sms_error
+#: model:ir.model.fields,help:his_hr_qvp.field_his_hr_qvp_team_result__message_has_error
+#: model:ir.model.fields,help:his_hr_qvp.field_his_hr_qvp_team_result__message_has_sms_error
+#: model:ir.model.fields,help:his_hr_qvp.field_his_hr_retention_case__message_has_error
+#: model:ir.model.fields,help:his_hr_qvp.field_his_hr_retention_case__message_has_sms_error
+#: model:ir.model.fields,help:his_hr_qvp.field_his_hr_turnover_report__message_has_error
+#: model:ir.model.fields,help:his_hr_qvp.field_his_hr_turnover_report__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "إذا كان مؤشرًا، فبعض الرسائل بها خطأ في التسليم."
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_answer__intention
+msgid "Intention to Stay (1-5)"
+msgstr "نية البقاء (1-5)"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_case__interview_date
+msgid "Interview Date"
+msgstr "تاريخ المقابلة"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_case__summary
+msgid "Interview Summary"
+msgstr "ملخص المقابلة"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields.selection,name:his_hr_qvp.selection__his_hr_retention_case__state__interviewed
+msgid "Interviewed"
+msgstr "تمت المقابلة"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_result__invited
+#: model:ir.model.fields.selection,name:his_hr_qvp.selection__his_hr_qvp_answer__state__invited
+msgid "Invited"
+msgstr "مدعو"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_campaign__invited_count
+msgid "Invited Count"
+msgstr "عدد المدعوين"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_campaign__message_is_follower
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_result__message_is_follower
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_case__message_is_follower
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__message_is_follower
+msgid "Is Follower"
+msgstr "متابع"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields.selection,name:his_hr_qvp.selection__his_hr_retention_solution__kind__job_change
+msgid "Job Change"
+msgstr "تغيير المنصب"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_signal__kind
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_solution__kind
+msgid "Kind"
+msgstr "النوع"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_line__label
+msgid "Label"
+msgstr "التسمية"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_hr_employee__his_qvp_colour
+msgid "Last QVP"
+msgstr "آخر جودة حياة في العمل"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_hr_employee__his_satisfaction_last
+msgid "Last Satisfaction"
+msgstr "آخر تقييم رضا"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_answer__write_uid
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_campaign__write_uid
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_rating__write_uid
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_line__write_uid
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_result__write_uid
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_case__write_uid
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_signal__write_uid
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_solution__write_uid
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_action__write_uid
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_cost__write_uid
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_generate__write_uid
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_line__write_uid
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__write_uid
+msgid "Last Updated by"
+msgstr "آخر تحديث بواسطة"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_answer__write_date
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_campaign__write_date
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_rating__write_date
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_line__write_date
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_result__write_date
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_case__write_date
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_signal__write_date
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_solution__write_date
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_action__write_date
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_cost__write_date
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_generate__write_date
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_line__write_date
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__write_date
+msgid "Last Updated on"
+msgstr "آخر تحديث في"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__line_ids
+msgid "Line"
+msgstr "السطر"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_rating__locked
+msgid "Locked"
+msgstr "مقفل"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields.selection,name:his_hr_qvp.selection__his_hr_retention_signal__kind__intention_low
+msgid "Low intention to stay"
+msgstr "نية بقاء ضعيفة"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields.selection,name:his_hr_qvp.selection__his_hr_retention_signal__kind__satisfaction_low
+msgid "Low manager satisfaction"
+msgstr "رضا ضعيف من المسؤول"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_res_config_settings__his_hr_qvp_low_satisfaction
+msgid "Low satisfaction score (out of 5)"
+msgstr "تقييم رضا ضعيف (من 5)"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields.selection,name:his_hr_qvp.selection__his_hr_turnover_line__dimension__exit_reason
+msgid "Main Exit Reason"
+msgstr "السبب الرئيسي للمغادرة"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_rating__manager_id
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_result__manager_id
+#: model:ir.model.fields.selection,name:his_hr_qvp.selection__his_hr_turnover_line__dimension__manager
+msgid "Manager"
+msgstr "المسؤول"
+
+#. module: his_hr_qvp
+#: model:ir.ui.menu,name:his_hr_qvp.menu_his_qvp_rating_all
+msgid "Manager Ratings"
+msgstr "تقييمات المسؤولين"
+
+#. module: his_hr_qvp
+#: model:ir.model,name:his_hr_qvp.model_his_hr_qvp_rating
+msgid "Manager Satisfaction Rating"
+msgstr "تقييم رضا المسؤول"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields.selection,name:his_hr_qvp.selection__his_hr_retention_case__origin__manual
+msgid "Manual"
+msgstr "يدوي"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_campaign__message_has_error
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_result__message_has_error
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_case__message_has_error
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__message_has_error
+msgid "Message Delivery error"
+msgstr "خطأ في تسليم الرسالة"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_campaign__message_ids
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_result__message_ids
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_case__message_ids
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__message_ids
+msgid "Messages"
+msgstr "الرسائل"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_res_config_settings__his_hr_qvp_min_respondents
+msgid "Minimum respondents for a team result"
+msgstr "الحد الأدنى للمجيبين لنتيجة الفريق"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields.selection,name:his_hr_qvp.selection__his_hr_retention_solution__kind__mobility
+msgid "Mobility"
+msgstr "التنقل"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_solution__mobility_request_id
+msgid "Mobility Request"
+msgstr "طلب التنقل"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields.selection,name:his_hr_qvp.selection__his_hr_retention_signal__kind__mobility_refused
+msgid "Mobility request refused"
+msgstr "رُفض طلب التنقل"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_answer__month
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_campaign__month
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_rating__month
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_result__month
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_case__month
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.his_hr_qvp_rating_view_search
+msgid "Month"
+msgstr "الشهر"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_campaign__my_activity_date_deadline
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_result__my_activity_date_deadline
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_case__my_activity_date_deadline
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr "أجل نشاطي"
+
+#. module: his_hr_qvp
+#: model:survey.question,title:his_hr_qvp.qvp_q_support
+msgid "My manager supports me when I need it."
+msgstr "يدعمني مسؤولي عندما أحتاج إليه."
+
+#. module: his_hr_qvp
+#: model:survey.question,title:his_hr_qvp.qvp_q_recognition
+msgid "My work is recognised."
+msgstr "عملي مُقدَّر."
+
+#. module: his_hr_qvp
+#: model:survey.question,title:his_hr_qvp.qvp_q_conditions
+msgid "My working conditions (space, equipment, schedule) are good."
+msgstr "ظروف عملي (المكان، العتاد، التوقيت) جيدة."
+
+#. module: his_hr_qvp
+#: model:survey.question,title:his_hr_qvp.qvp_q_workload
+msgid "My workload is manageable."
+msgstr "عبء عملي قابل للتحمل."
+
+#. module: his_hr_qvp
+#: model:survey.question.answer,value:his_hr_qvp.qvp_q_balance_a3
+#: model:survey.question.answer,value:his_hr_qvp.qvp_q_climate_a3
+#: model:survey.question.answer,value:his_hr_qvp.qvp_q_conditions_a3
+#: model:survey.question.answer,value:his_hr_qvp.qvp_q_growth_a3
+#: model:survey.question.answer,value:his_hr_qvp.qvp_q_intention_a3
+#: model:survey.question.answer,value:his_hr_qvp.qvp_q_overall_a3
+#: model:survey.question.answer,value:his_hr_qvp.qvp_q_recognition_a3
+#: model:survey.question.answer,value:his_hr_qvp.qvp_q_support_a3
+#: model:survey.question.answer,value:his_hr_qvp.qvp_q_workload_a3
+msgid "Neither agree nor disagree"
+msgstr "لا موافق ولا غير موافق"
+
+#. module: his_hr_qvp
+#: model:ir.model,name:his_hr_qvp.model_his_hr_followup
+msgid "Newcomer Follow-up"
+msgstr "متابعة الوافد الجديد"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_campaign__activity_calendar_event_id
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_result__activity_calendar_event_id
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_case__activity_calendar_event_id
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__activity_calendar_event_id
+msgid "Next Activity Calendar Event"
+msgstr "حدث الرزنامة للنشاط التالي"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_campaign__activity_date_deadline
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_result__activity_date_deadline
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_case__activity_date_deadline
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr "أجل النشاط التالي"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_campaign__activity_summary
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_result__activity_summary
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_case__activity_summary
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__activity_summary
+msgid "Next Activity Summary"
+msgstr "ملخص النشاط التالي"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_campaign__activity_type_id
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_result__activity_type_id
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_case__activity_type_id
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__activity_type_id
+msgid "Next Activity Type"
+msgstr "نوع النشاط التالي"
+
+#. module: his_hr_qvp
+#. odoo-python
+#: code:addons/his_hr_qvp/models/his_hr_turnover_report.py:0
+msgid "No department"
+msgstr "دون قسم"
+
+#. module: his_hr_qvp
+#. odoo-python
+#: code:addons/his_hr_qvp/models/his_hr_turnover_report.py:0
+msgid "No manager"
+msgstr "دون مسؤول"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,help:his_hr_qvp.field_his_hr_turnover_report__undated_count
+msgid ""
+"Not counted in the headcount: without a first contract date, the rate is not"
+" reliable."
+msgstr "غير محتسبين في التعداد: دون تاريخ أول عقد، المعدل غير موثوق."
+
+#. module: his_hr_qvp
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.his_hr_qvp_team_result_view_form
+msgid ""
+"Not enough answers: no result is shown under the minimum number of "
+"respondents."
+msgstr "إجابات غير كافية: لا تُعرض أي نتيجة دون الحد الأدنى من المجيبين."
+
+#. module: his_hr_qvp
+#. odoo-python
+#: code:addons/his_hr_qvp/models/his_hr_turnover_report.py:0
+msgid "Not recorded"
+msgstr "غير مسجل"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_campaign__message_needaction_counter
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_result__message_needaction_counter
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_case__message_needaction_counter
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__message_needaction_counter
+msgid "Number of Actions"
+msgstr "عدد الإجراءات"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_campaign__message_has_error_counter
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_result__message_has_error_counter
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_case__message_has_error_counter
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__message_has_error_counter
+msgid "Number of errors"
+msgstr "عدد الأخطاء"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,help:his_hr_qvp.field_his_hr_qvp_campaign__message_needaction_counter
+#: model:ir.model.fields,help:his_hr_qvp.field_his_hr_qvp_team_result__message_needaction_counter
+#: model:ir.model.fields,help:his_hr_qvp.field_his_hr_retention_case__message_needaction_counter
+#: model:ir.model.fields,help:his_hr_qvp.field_his_hr_turnover_report__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "عدد الرسائل التي تتطلب إجراءً"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,help:his_hr_qvp.field_his_hr_qvp_campaign__message_has_error_counter
+#: model:ir.model.fields,help:his_hr_qvp.field_his_hr_qvp_team_result__message_has_error_counter
+#: model:ir.model.fields,help:his_hr_qvp.field_his_hr_retention_case__message_has_error_counter
+#: model:ir.model.fields,help:his_hr_qvp.field_his_hr_turnover_report__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "عدد الرسائل التي بها خطأ في التسليم"
+
+#. module: his_hr_qvp
+#: model:ir.model.constraint,message:his_hr_qvp.constraint_his_hr_qvp_campaign_company_month_uniq
+msgid "One QVP campaign per month."
+msgstr "حملة جودة حياة في العمل واحدة في الشهر."
+
+#. module: his_hr_qvp
+#: model:ir.model.constraint,message:his_hr_qvp.constraint_his_hr_qvp_answer_campaign_employee_uniq
+msgid "One QVP invitation per employee and month."
+msgstr "دعوة واحدة لجودة الحياة في العمل لكل موظف وشهر."
+
+#. module: his_hr_qvp
+#: model:ir.model.constraint,message:his_hr_qvp.constraint_his_hr_qvp_rating_campaign_employee_uniq
+msgid "One rating per employee and month."
+msgstr "تقييم واحد لكل موظف وشهر."
+
+#. module: his_hr_qvp
+#: model:ir.model.constraint,message:his_hr_qvp.constraint_his_hr_qvp_team_result_campaign_department_uniq
+msgid "One result per team and month."
+msgstr "نتيجة واحدة لكل فريق وشهر."
+
+#. module: his_hr_qvp
+#: model:ir.model.constraint,message:his_hr_qvp.constraint_his_hr_turnover_report_company_quarter_uniq
+msgid "One turnover report per company and quarter."
+msgstr "تقرير دوران واحد لكل مؤسسة وفصل."
+
+#. module: his_hr_qvp
+#. odoo-python
+#: code:addons/his_hr_qvp/models/his_hr_turnover_report.py:0
+msgid "Only Talent Acquisition or the HR manager generates a turnover report."
+msgstr "استقطاب الكفاءات أو مسؤولة الموارد البشرية وحدهما يولّدان تقرير الدوران."
+
+#. module: his_hr_qvp
+#. odoo-python
+#: code:addons/his_hr_qvp/models/his_hr_retention_case.py:0
+msgid "Only Talent Acquisition runs retention cases."
+msgstr "استقطاب الكفاءات وحده يتولى ملفات الاحتفاظ."
+
+#. module: his_hr_qvp
+#. odoo-python
+#: code:addons/his_hr_qvp/models/his_hr_turnover_report.py:0
+msgid "Only a proposed action can be deleted."
+msgstr "لا يمكن حذف إلا إجراء مقترح."
+
+#. module: his_hr_qvp
+#. odoo-python
+#: code:addons/his_hr_qvp/models/his_hr_turnover_report.py:0
+msgid "Only the Executive Director accepts or rejects the quarterly actions."
+msgstr "المدير التنفيذي وحده يقبل الإجراءات الفصلية أو يرفضها."
+
+#. module: his_hr_qvp
+#: model:ir.model.fields.selection,name:his_hr_qvp.selection__his_hr_qvp_campaign__state__open
+#: model:ir.model.fields.selection,name:his_hr_qvp.selection__his_hr_retention_case__state__open
+msgid "Open"
+msgstr "مفتوح"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_hr_employee__his_open_actions
+msgid "Open Development Actions"
+msgstr "إجراءات التطوير المفتوحة"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_campaign__opened_on
+msgid "Opened On"
+msgstr "فُتح في"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_case__origin
+msgid "Origin"
+msgstr "الأصل"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields.selection,name:his_hr_qvp.selection__his_hr_retention_solution__kind__other
+msgid "Other"
+msgstr "أخرى"
+
+#. module: his_hr_qvp
+#. odoo-python
+#: code:addons/his_hr_qvp/models/his_hr_turnover_report.py:0
+msgid "Over %s years"
+msgstr "أكثر من %s سنوات"
+
+#. module: his_hr_qvp
+#: model:survey.question,title:his_hr_qvp.qvp_q_overall
+msgid "Overall, I am satisfied with my work at HIS."
+msgstr "إجمالًا، أنا راضٍ عن عملي في HIS."
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_action__owner_id
+msgid "Owner"
+msgstr "المالك"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_result__line_ids
+msgid "Per Question"
+msgstr "حسب السؤال"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields.selection,name:his_hr_qvp.selection__his_hr_turnover_action__state__proposed
+msgid "Proposed"
+msgstr "مقترح"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields.selection,name:his_hr_qvp.selection__his_hr_turnover_generate__quarter__1
+msgid "Q1"
+msgstr "الفصل 1"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields.selection,name:his_hr_qvp.selection__his_hr_turnover_generate__quarter__2
+msgid "Q2"
+msgstr "الفصل 2"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields.selection,name:his_hr_qvp.selection__his_hr_turnover_generate__quarter__3
+msgid "Q3"
+msgstr "الفصل 3"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields.selection,name:his_hr_qvp.selection__his_hr_turnover_generate__quarter__4
+msgid "Q4"
+msgstr "الفصل 4"
+
+#. module: his_hr_qvp
+#. odoo-python
+#: code:addons/his_hr_qvp/models/his_hr_qvp_campaign.py:0
+msgid "QVP %s"
+msgstr "جودة الحياة في العمل %s"
+
+#. module: his_hr_qvp
+#: model:ir.model,name:his_hr_qvp.model_his_hr_qvp_answer
+msgid "QVP Answer"
+msgstr "إجابة جودة الحياة في العمل"
+
+#. module: his_hr_qvp
+#: model:ir.model,name:his_hr_qvp.model_his_hr_qvp_campaign
+msgid "QVP Campaign"
+msgstr "حملة جودة الحياة في العمل"
+
+#. module: his_hr_qvp
+#: model:ir.actions.act_window,name:his_hr_qvp.action_his_qvp_campaign
+#: model:ir.model.fields,field_description:his_hr_qvp.field_res_company__his_hr_qvp_enabled
+#: model:ir.model.fields,field_description:his_hr_qvp.field_res_config_settings__his_hr_qvp_enabled
+#: model:ir.ui.menu,name:his_hr_qvp.menu_his_qvp_campaign
+msgid "QVP Campaigns"
+msgstr "حملات جودة الحياة في العمل"
+
+#. module: his_hr_qvp
+#. odoo-python
+#: code:addons/his_hr_qvp/models/his_hr_qvp_team_result.py:0
+#: model:ir.model,name:his_hr_qvp.model_his_hr_qvp_team_result
+msgid "QVP Team Result"
+msgstr "نتيجة الفريق في جودة الحياة في العمل"
+
+#. module: his_hr_qvp
+#: model:ir.model,name:his_hr_qvp.model_his_hr_qvp_team_line
+msgid "QVP Team Result per Question"
+msgstr "نتيجة الفريق حسب السؤال"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields.selection,name:his_hr_qvp.selection__his_hr_retention_signal__kind__qvp_red
+msgid "QVP in the red"
+msgstr "جودة الحياة في العمل في الأحمر"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,help:his_hr_qvp.field_his_hr_retention_case__month
+msgid "QVP month whose signals opened the case."
+msgstr "شهر جودة الحياة في العمل الذي فتحت مؤشراته الملف."
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_res_config_settings__his_hr_qvp_reminder_days
+msgid "QVP reminder after (days)"
+msgstr "تذكير جودة الحياة في العمل بعد (أيام)"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_res_config_settings__his_hr_qvp_send_day
+msgid "QVP sent on day"
+msgstr "يُرسل استبيان جودة الحياة في العمل يوم"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields.selection,name:his_hr_qvp.selection__survey_survey__survey_type__his_qvp
+#: model:ir.ui.menu,name:his_hr_qvp.menu_his_qvp_root
+#: model:survey.survey,title:his_hr_qvp.survey_qvp
+msgid "Quality of Work Life"
+msgstr "جودة الحياة في العمل"
+
+#. module: his_hr_qvp
+#: model:his.hr.exit.reason,name:his_hr_qvp.exit_reason_qvp
+msgid "Quality of work life"
+msgstr "جودة الحياة في العمل"
+
+#. module: his_hr_qvp
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.res_config_settings_view_form_his_hr_qvp
+msgid "Quality of work life (to validate)"
+msgstr "جودة الحياة في العمل (للتأكيد)"
+
+#. module: his_hr_qvp
+#. odoo-python
+#: code:addons/his_hr_qvp/models/his_hr_qvp_campaign.py:0
+msgid "Quality of work life: %s"
+msgstr "جودة الحياة في العمل: %s"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_generate__quarter
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__quarter
+msgid "Quarter"
+msgstr "الفصل"
+
+#. module: his_hr_qvp
+#: model:ir.actions.report,name:his_hr_qvp.report_turnover
+#: model:ir.model,name:his_hr_qvp.model_his_hr_turnover_report
+msgid "Quarterly Turnover Report"
+msgstr "تقرير الدوران الفصلي"
+
+#. module: his_hr_qvp
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.report_turnover_document
+msgid "Quarterly turnover: Q"
+msgstr "الدوران الفصلي: الفصل"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_line__question
+msgid "Question"
+msgstr "السؤال"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_line__rate
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.report_turnover_document
+msgid "Rate (%)"
+msgstr "المعدل (%)"
+
+#. module: his_hr_qvp
+#: model:ir.actions.act_window,name:his_hr_qvp.action_his_qvp_rating
+#: model:ir.ui.menu,name:his_hr_qvp.menu_his_qvp_rate_team
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.his_hr_qvp_campaign_view_form
+msgid "Rate My Team"
+msgstr "تقييم فريقي"
+
+#. module: his_hr_qvp
+#. odoo-python
+#: code:addons/his_hr_qvp/models/his_hr_qvp_campaign.py:0
+msgid "Rate your team for %s"
+msgstr "قيّم فريقك لشهر %s"
+
+#. module: his_hr_qvp
+#. odoo-python
+#: code:addons/his_hr_qvp/models/his_hr_turnover_report.py:0
+msgid "Read the turnover report %s"
+msgstr "اقرأ تقرير الدوران %s"
+
+#. module: his_hr_qvp
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.his_hr_retention_case_view_form
+msgid "Record the Interview"
+msgstr "تسجيل المقابلة"
+
+#. module: his_hr_qvp
+#. odoo-python
+#: code:addons/his_hr_qvp/models/his_hr_retention_case.py:0
+msgid "Record the interview date, its summary and at least one solution."
+msgstr "سجّل تاريخ المقابلة وملخصها وحلًا واحدًا على الأقل."
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_hiring__his_recruitment_cost
+msgid "Recruitment Cost"
+msgstr "تكلفة التوظيف"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields.selection,name:his_hr_qvp.selection__his_hr_qvp_answer__colour__red
+#: model:ir.model.fields.selection,name:his_hr_qvp.selection__his_hr_qvp_team_result__colour__red
+#: model:ir.model.fields.selection,name:his_hr_qvp.selection__hr_employee__his_qvp_colour__red
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.his_hr_qvp_team_result_view_search
+msgid "Red"
+msgstr "أحمر"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_res_config_settings__his_hr_qvp_red
+msgid "Red below (%)"
+msgstr "أحمر دون (%)"
+
+#. module: his_hr_qvp
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.his_hr_turnover_report_view_form
+msgid "Reject"
+msgstr "رفض"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields.selection,name:his_hr_qvp.selection__his_hr_turnover_action__state__rejected
+msgid "Rejected"
+msgstr "مرفوضة"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_campaign__reminded
+msgid "Reminded"
+msgstr "تم التذكير"
+
+#. module: his_hr_qvp
+#. odoo-python
+#: code:addons/his_hr_qvp/models/his_hr_qvp_campaign.py:0
+msgid "Reminder: quality of work life"
+msgstr "تذكير: جودة الحياة في العمل"
+
+#. module: his_hr_qvp
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.his_hr_hiring_view_form_his_qvp
+msgid "Replacement (turnover cost)"
+msgstr "الاستبدال (تكلفة الدوران)"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_cost__replacement_estimate
+msgid "Replacement Estimate"
+msgstr "تقدير الاستبدال"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__factor_missing
+msgid "Replacement Factor Not Set"
+msgstr "معامل الاستبدال غير محدد"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_cost__recruitment_cost
+msgid "Replacement Recruitment"
+msgstr "توظيف بديل"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_res_config_settings__his_hr_turnover_replacement_factor
+msgid "Replacement cost (months of wage)"
+msgstr "تكلفة الاستبدال (أشهر أجر)"
+
+#. module: his_hr_qvp
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.report_turnover_document
+msgid "Replacement estimate"
+msgstr "تقدير الاستبدال"
+
+#. module: his_hr_qvp
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.his_hr_turnover_report_view_form
+msgid ""
+"Replacement estimate left out: set the replacement cost factor in the "
+"settings."
+msgstr "تم استبعاد تقدير الاستبدال: حدّد معامل تكلفة الاستبدال في الإعدادات."
+
+#. module: his_hr_qvp
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.report_turnover_document
+msgid "Replacement recruitment"
+msgstr "توظيف بديل"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_hiring__his_replaced_employee_id
+msgid "Replaces"
+msgstr "يحل محل"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_action__report_id
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_cost__report_id
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_line__report_id
+msgid "Report"
+msgstr "التقرير"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_result__respondents
+msgid "Respondents"
+msgstr "المجيبون"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_result__response_rate
+msgid "Response Rate (%)"
+msgstr "معدل الإجابة (%)"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_campaign__activity_user_id
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_result__activity_user_id
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_case__activity_user_id
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__activity_user_id
+msgid "Responsible User"
+msgstr "المستخدم المسؤول"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_line__result_id
+msgid "Result"
+msgstr "النتيجة"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_res_company__his_hr_retention_enabled
+#: model:ir.model.fields,field_description:his_hr_qvp.field_res_config_settings__his_hr_retention_enabled
+msgid "Retention Alerts"
+msgstr "تنبيهات الاحتفاظ"
+
+#. module: his_hr_qvp
+#: model:ir.model,name:his_hr_qvp.model_his_hr_retention_case
+msgid "Retention Case"
+msgstr "ملف الاحتفاظ"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_hr_employee__his_retention_open
+msgid "Retention Case Open"
+msgstr "ملف احتفاظ مفتوح"
+
+#. module: his_hr_qvp
+#: model:ir.actions.act_window,name:his_hr_qvp.action_his_retention_case
+#: model:ir.ui.menu,name:his_hr_qvp.menu_his_retention_case
+msgid "Retention Cases"
+msgstr "ملفات الاحتفاظ"
+
+#. module: his_hr_qvp
+#: model:ir.model,name:his_hr_qvp.model_his_hr_retention_signal
+msgid "Retention Signal"
+msgstr "مؤشر الاحتفاظ"
+
+#. module: his_hr_qvp
+#: model:ir.model,name:his_hr_qvp.model_his_hr_retention_solution
+msgid "Retention Solution"
+msgstr "حل الاحتفاظ"
+
+#. module: his_hr_qvp
+#. odoo-python
+#: code:addons/his_hr_qvp/models/his_hr_retention_case.py:0
+msgid "Retention interview"
+msgstr "مقابلة الاحتفاظ"
+
+#. module: his_hr_qvp
+#. odoo-python
+#: code:addons/his_hr_qvp/models/his_hr_retention_case.py:0
+msgid "Retention interview with %s"
+msgstr "مقابلة الاحتفاظ مع %s"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_campaign__message_has_sms_error
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_result__message_has_sms_error
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_case__message_has_sms_error
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "خطأ في تسليم الرسائل القصيرة"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_rating__score
+msgid "Satisfaction (1-5)"
+msgstr "الرضا (1-5)"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_hr_employee__his_satisfaction_avg
+msgid "Satisfaction (Year)"
+msgstr "الرضا (السنة)"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_answer__score
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_result__score
+msgid "Score (%)"
+msgstr "النتيجة (%)"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields.selection,name:his_hr_qvp.selection__his_hr_turnover_line__dimension__band
+msgid "Seniority"
+msgstr "الأقدمية"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_res_config_settings__his_hr_turnover_bands
+msgid "Seniority bands (years)"
+msgstr "فئات الأقدمية (سنوات)"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_case__signal_ids
+msgid "Signal"
+msgstr "المؤشر"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields.selection,name:his_hr_qvp.selection__his_hr_retention_case__origin__signals
+msgid "Signals"
+msgstr "المؤشرات"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_res_config_settings__his_hr_qvp_signals_needed
+msgid "Signals for a retention case"
+msgstr "مؤشرات لفتح ملف احتفاظ"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_case__solution_ids
+msgid "Solutions"
+msgstr "الحلول"
+
+#. module: his_hr_qvp
+#. odoo-python
+#: code:addons/his_hr_qvp/models/his_hr_retention_case.py:0
+msgid "Some retention actions of %s are still open."
+msgstr "لا تزال بعض إجراءات الاحتفاظ بـ %s مفتوحة."
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_answer__state
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_campaign__state
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_case__state
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_action__state
+msgid "State"
+msgstr "الحالة"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,help:his_hr_qvp.field_his_hr_qvp_campaign__activity_state
+#: model:ir.model.fields,help:his_hr_qvp.field_his_hr_qvp_team_result__activity_state
+#: model:ir.model.fields,help:his_hr_qvp.field_his_hr_retention_case__activity_state
+#: model:ir.model.fields,help:his_hr_qvp.field_his_hr_turnover_report__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+"الحالة حسب الأنشطة\n"
+"متأخرة: تجاوز تاريخ الاستحقاق\n"
+"اليوم: تاريخ النشاط هو اليوم\n"
+"مخططة: أنشطة مستقبلية."
+
+#. module: his_hr_qvp
+#: model:survey.question.answer,value:his_hr_qvp.qvp_q_balance_a5
+#: model:survey.question.answer,value:his_hr_qvp.qvp_q_climate_a5
+#: model:survey.question.answer,value:his_hr_qvp.qvp_q_conditions_a5
+#: model:survey.question.answer,value:his_hr_qvp.qvp_q_growth_a5
+#: model:survey.question.answer,value:his_hr_qvp.qvp_q_intention_a5
+#: model:survey.question.answer,value:his_hr_qvp.qvp_q_overall_a5
+#: model:survey.question.answer,value:his_hr_qvp.qvp_q_recognition_a5
+#: model:survey.question.answer,value:his_hr_qvp.qvp_q_support_a5
+#: model:survey.question.answer,value:his_hr_qvp.qvp_q_workload_a5
+msgid "Strongly agree"
+msgstr "موافق بشدة"
+
+#. module: his_hr_qvp
+#: model:survey.question.answer,value:his_hr_qvp.qvp_q_balance_a1
+#: model:survey.question.answer,value:his_hr_qvp.qvp_q_climate_a1
+#: model:survey.question.answer,value:his_hr_qvp.qvp_q_conditions_a1
+#: model:survey.question.answer,value:his_hr_qvp.qvp_q_growth_a1
+#: model:survey.question.answer,value:his_hr_qvp.qvp_q_intention_a1
+#: model:survey.question.answer,value:his_hr_qvp.qvp_q_overall_a1
+#: model:survey.question.answer,value:his_hr_qvp.qvp_q_recognition_a1
+#: model:survey.question.answer,value:his_hr_qvp.qvp_q_support_a1
+#: model:survey.question.answer,value:his_hr_qvp.qvp_q_workload_a1
+msgid "Strongly disagree"
+msgstr "غير موافق بشدة"
+
+#. module: his_hr_qvp
+#: model:ir.model,name:his_hr_qvp.model_survey_survey
+msgid "Survey"
+msgstr "الاستبيان"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_survey_survey__survey_type
+msgid "Survey Type"
+msgstr "نوع الاستبيان"
+
+#. module: his_hr_qvp
+#: model:ir.model,name:his_hr_qvp.model_survey_user_input
+msgid "Survey User Input"
+msgstr "إجابة المستخدم على الاستبيان"
+
+#. module: his_hr_qvp
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.res_config_settings_view_form_his_hr_qvp
+msgid ""
+"Switch on only once staff have been told what is collected and who reads it "
+"(Law 18-07)"
+msgstr "لا تفعّله إلا بعد إعلام المستخدمين بما يُجمع ومن يطّلع عليه (القانون 18-07)"
+
+#. module: his_hr_qvp
+#. odoo-python
+#: code:addons/his_hr_qvp/models/his_hr_turnover_report.py:0
+msgid "Talent Acquisition or the HR manager marks an action done."
+msgstr "يؤشر استقطاب الكفاءات أو مسؤولة الموارد البشرية على الإجراء كمنجز."
+
+#. module: his_hr_qvp
+#. odoo-python
+#: code:addons/his_hr_qvp/models/his_hr_retention_case.py:0
+msgid "Talent Acquisition will meet %s about their situation at HIS."
+msgstr "سيلتقي استقطاب الكفاءات بـ %s بشأن وضعيته في HIS."
+
+#. module: his_hr_qvp
+#: model:ir.actions.act_window,name:his_hr_qvp.action_his_talent_view
+#: model:ir.ui.menu,name:his_hr_qvp.menu_his_talent_view
+msgid "Talent View"
+msgstr "عرض الكفاءات"
+
+#. module: his_hr_qvp
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.his_hr_turnover_report_view_form
+msgid "Talent's analysis of the quarter"
+msgstr "تحليل استقطاب الكفاءات للفصل"
+
+#. module: his_hr_qvp
+#: model:ir.actions.act_window,name:his_hr_qvp.action_his_qvp_team_result
+#: model:ir.ui.menu,name:his_hr_qvp.menu_his_qvp_team_result
+msgid "Team Traffic Light"
+msgstr "إشارة الفريق الضوئية"
+
+#. module: his_hr_qvp
+#: model:survey.question,title:his_hr_qvp.qvp_q_climate
+msgid "The atmosphere in my team is good."
+msgstr "الأجواء في فريقي جيدة."
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,help:his_hr_qvp.field_his_hr_hiring__his_replaced_employee_id
+msgid "The departed employee this hiring replaces."
+msgstr "الموظف المغادر الذي يحل محله هذا التوظيف."
+
+#. module: his_hr_qvp
+#. odoo-python
+#: code:addons/his_hr_qvp/models/his_hr_turnover_report.py:0
+msgid "The figures of a turnover report are a snapshot: they never change."
+msgstr "أرقام تقرير الدوران لقطة ثابتة: لا تتغير أبدًا."
+
+#. module: his_hr_qvp
+#. odoo-python
+#: code:addons/his_hr_qvp/models/his_hr_retention_case.py:0
+msgid "The follow-up of a solution is created by the interview."
+msgstr "تُنشئ المقابلة متابعة الحل."
+
+#. module: his_hr_qvp
+#. odoo-python
+#: code:addons/his_hr_qvp/models/his_hr_qvp_rating.py:0
+msgid "The month is closed: the rating of %s is locked."
+msgstr "الشهر مغلق: تقييم %s مقفل."
+
+#. module: his_hr_qvp
+#. odoo-python
+#: code:addons/his_hr_qvp/models/his_hr_turnover_report.py:0
+msgid "The quarterly turnover report is attached."
+msgstr "تقرير الدوران الفصلي مرفق."
+
+#. module: his_hr_qvp
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.his_hr_turnover_generate_view_form
+msgid ""
+"The report of a past quarter, from the departures recorded in HR Files."
+msgstr "تقرير فصل منقضٍ، انطلاقًا من المغادرات المسجلة في ملفات الموارد البشرية."
+
+#. module: his_hr_qvp
+#: model_terms:survey.survey,description:his_hr_qvp.survey_qvp
+msgid ""
+"This monthly survey takes three minutes. Your individual answers are read "
+"only by Talent Acquisition and the HR manager: your manager and your "
+"colleagues never see them. Team results are shown only for teams of five "
+"respondents or more."
+msgstr "يستغرق هذا الاستبيان الشهري ثلاث دقائق. لا يطّلع على إجاباتك الفردية إلا استقطاب الكفاءات ومسؤولة الموارد البشرية: لا يراها مسؤولك ولا زملاؤك أبدًا. لا تُعرض نتائج الفريق إلا للفرق التي تضم خمسة مجيبين أو أكثر."
+
+#. module: his_hr_qvp
+#. odoo-python
+#: code:addons/his_hr_qvp/models/his_hr_qvp_campaign.py:0
+msgid ""
+"Three minutes, confidential: only Talent Acquisition and the HR manager read"
+" it."
+msgstr "ثلاث دقائق، بسرية: لا يطّلع عليها إلا استقطاب الكفاءات ومسؤولة الموارد البشرية."
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_cost__total
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.report_turnover_document
+msgid "Total"
+msgstr "المجموع"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__total_cost
+msgid "Total Cost"
+msgstr "التكلفة الإجمالية"
+
+#. module: his_hr_qvp
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.his_hr_qvp_team_result_view_pivot
+msgid "Traffic Light"
+msgstr "الإشارة الضوئية"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields.selection,name:his_hr_qvp.selection__his_hr_retention_solution__kind__training
+msgid "Training"
+msgstr "التكوين"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_cost__training_cost
+msgid "Training Received"
+msgstr "التكوين المتلقى"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_solution__theme_id
+msgid "Training Theme"
+msgstr "موضوع التكوين"
+
+#. module: his_hr_qvp
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.report_turnover_document
+msgid "Training received"
+msgstr "التكوين المتلقى"
+
+#. module: his_hr_qvp
+#: model:ir.model,name:his_hr_qvp.model_his_hr_turnover_action
+msgid "Turnover Action"
+msgstr "إجراء الدوران"
+
+#. module: his_hr_qvp
+#: model:ir.model,name:his_hr_qvp.model_his_hr_turnover_line
+msgid "Turnover Figure"
+msgstr "رقم الدوران"
+
+#. module: his_hr_qvp
+#. odoo-python
+#: code:addons/his_hr_qvp/models/his_hr_turnover_report.py:0
+msgid "Turnover Q%(q)s %(y)s"
+msgstr "الدوران الفصل %(q)s %(y)s"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__rate
+msgid "Turnover Rate (%)"
+msgstr "معدل الدوران (%)"
+
+#. module: his_hr_qvp
+#: model:ir.actions.act_window,name:his_hr_qvp.action_his_turnover_report
+#: model:ir.ui.menu,name:his_hr_qvp.menu_his_turnover_report
+msgid "Turnover Reports"
+msgstr "تقارير الدوران"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,help:his_hr_qvp.field_his_hr_qvp_campaign__activity_exception_decoration
+#: model:ir.model.fields,help:his_hr_qvp.field_his_hr_qvp_team_result__activity_exception_decoration
+#: model:ir.model.fields,help:his_hr_qvp.field_his_hr_retention_case__activity_exception_decoration
+#: model:ir.model.fields,help:his_hr_qvp.field_his_hr_turnover_report__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr "نوع النشاط الاستثنائي في السجل."
+
+#. module: his_hr_qvp
+#. odoo-python
+#: code:addons/his_hr_qvp/models/his_hr_turnover_report.py:0
+msgid "Under %s year(s)"
+msgstr "أقل من %s سنة(سنوات)"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_hr_employee__his_anomalies_3m
+msgid "Unjustified Anomalies (3 Months)"
+msgstr "انحرافات غير مبررة (3 أشهر)"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_res_config_settings__his_hr_qvp_anomaly_signal
+msgid "Unjustified anomalies signal (per month)"
+msgstr "مؤشر الانحرافات غير المبررة (في الشهر)"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields.selection,name:his_hr_qvp.selection__his_hr_retention_signal__kind__anomalies
+msgid "Unjustified attendance anomalies"
+msgstr "انحرافات حضور غير مبررة"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_answer__user_input_id
+msgid "User Input"
+msgstr "إجابة المستخدم"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_campaign__website_message_ids
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_result__website_message_ids
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_case__website_message_ids
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__website_message_ids
+msgid "Website Messages"
+msgstr "رسائل الموقع"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,help:his_hr_qvp.field_his_hr_qvp_campaign__website_message_ids
+#: model:ir.model.fields,help:his_hr_qvp.field_his_hr_qvp_team_result__website_message_ids
+#: model:ir.model.fields,help:his_hr_qvp.field_his_hr_retention_case__website_message_ids
+#: model:ir.model.fields,help:his_hr_qvp.field_his_hr_turnover_report__website_message_ids
+msgid "Website communication history"
+msgstr "سجل التواصل عبر الموقع"
+
+#. module: his_hr_qvp
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.his_hr_retention_case_view_form
+msgid "What was said, what the employee expects"
+msgstr "ما قيل، وما ينتظره الموظف"
+
+#. module: his_hr_qvp
+#. odoo-python
+#: code:addons/his_hr_qvp/models/his_hr_turnover_report.py:0
+msgid "Write the analysis and actions of %s"
+msgstr "اكتب تحليل وإجراءات %s"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_generate__year
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__year
+#: model:ir.model.fields.selection,name:his_hr_qvp.selection__his_hr_turnover_line__dimension__year
+msgid "Year"
+msgstr "السنة"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields.selection,name:his_hr_qvp.selection__his_hr_qvp_answer__colour__yellow
+#: model:ir.model.fields.selection,name:his_hr_qvp.selection__his_hr_qvp_team_result__colour__yellow
+#: model:ir.model.fields.selection,name:his_hr_qvp.selection__hr_employee__his_qvp_colour__yellow
+msgid "Yellow"
+msgstr "أصفر"
+
+#. module: his_hr_qvp
+#. odoo-python
+#: code:addons/his_hr_qvp/models/his_hr_qvp_rating.py:0
+msgid "You only rate your own team."
+msgstr "لا تقيّم إلا فريقك."
+
+#. module: his_hr_qvp
+#. odoo-python
+#: code:addons/his_hr_qvp/models/his_hr_qvp_campaign.py:0
+msgid "Your answer counts until the end of the month."
+msgstr "تُحتسب إجابتك حتى نهاية الشهر."
+
+#. module: his_hr_qvp
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.report_turnover_document
+msgid "at the end,"
+msgstr "في النهاية،"
+
+#. module: his_hr_qvp
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.report_turnover_document
+msgid "at the start,"
+msgstr "في البداية،"
+
+#. module: his_hr_qvp
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.report_turnover_document
+msgid ""
+"employee(s) have no contract start date: they are left out of the headcount "
+"and the rate is not reliable."
+msgstr "موظف(ون) دون تاريخ بداية عقد: هم خارج التعداد والمعدل غير موثوق."
+
+#. module: his_hr_qvp
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.his_hr_turnover_report_view_form
+msgid ""
+"employee(s) have no contract start date: they are left out of the headcount "
+"and the rate is not reliable. Enter their contract start dates on the "
+"employee files."
+msgstr "موظف(ون) دون تاريخ بداية عقد: هم خارج التعداد والمعدل غير موثوق. أدخل تواريخ بداية عقودهم في بطاقات الموظفين."
+
+#. module: his_hr_qvp
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.report_turnover_document
+msgid "not computable (no headcount)"
+msgstr "غير قابل للحساب (تعداد معدوم)"
+
+#. module: his_hr_qvp
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.report_turnover_document
+msgid ""
+"on average.\n"
+"                    Departures:"
+msgstr ""
+"في المتوسط.\n"
+"                    المغادرات:"
+
+#. module: his_hr_qvp
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.report_turnover_document
+msgid "to"
+msgstr "إلى"

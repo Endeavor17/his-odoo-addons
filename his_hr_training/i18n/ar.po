@@ -1,0 +1,2310 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* his_hr_training
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_registration.py:0
+msgid "%(employee)s is already registered to %(session)s."
+msgstr "%(employee)s مسجَّل مسبقًا في %(session)s."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_registration.py:0
+msgid "%(name)s declined %(session)s."
+msgstr "اعتذر %(name)s عن %(session)s."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_registration.py:0
+msgid "%(name)s declined %(session)s: replace them or confirm their presence"
+msgstr "اعتذر %(name)s عن %(session)s: عوّضه أو أكّد حضوره"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid ""
+"%(name)s did not attend %(session)s and had no approved leave that day."
+msgstr "لم يحضر %(name)s %(session)s ولم تكن لديه عطلة مقبولة ذلك اليوم."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "%(room)s is already booked by %(other)s at that time."
+msgstr "%(room)s محجوزة مسبقًا لـ %(other)s في هذا التوقيت."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "%(room)s seats %(capacity)s people."
+msgstr "%(room)s تتسع لـ %(capacity)s أشخاص."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/wizards/his_hr_training_order.py:0
+msgid "%(session)s already has %(order)s."
+msgstr "لـ %(session)s مسبقًا %(order)s."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "%(session)s still lacks: %(missing)s."
+msgstr "لا يزال ينقص %(session)s: %(missing)s."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/his_hr_training_plan.py:0
+msgid "%s belongs to a submitted or approved plan: add a new line instead."
+msgstr "%s ينتمي إلى مخطط مرسَل أو مقبول: أضف سطرًا جديدًا بدلًا من ذلك."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_registration.py:0
+msgid "%s can no longer be confirmed or replaced."
+msgstr "لم يعد بالإمكان تأكيد %s أو تعويضه."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_registration.py:0
+msgid "%s declined the invitation."
+msgstr "اعتذر %s عن الدعوة."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/wizards/his_hr_training_order.py:0
+msgid "%s has no cost: no purchase order is needed."
+msgstr "%s دون تكلفة: لا حاجة إلى طلب شراء."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/his_hr_training_need.py:0
+msgid "%s is done."
+msgstr "%s منجز."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "%s is not done yet."
+msgstr "%s لم يُنجز بعد."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/wizards/his_hr_training_order.py:0
+msgid "%s is not ready for a purchase order."
+msgstr "%s ليس جاهزًا لطلب شراء."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/his_hr_training_need.py:0
+msgid "%s is not waiting for validation."
+msgstr "%s ليس في انتظار المصادقة."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/wizards/his_hr_training_register.py:0
+msgid "%s no longer takes participants."
+msgstr "%s لم يعد يقبل مشاركين."
+
+#. module: his_hr_training
+#: model:ir.actions.report,print_report_name:his_hr_training.report_training_attendance
+msgid "'Attendance sheet - %s' % object.name"
+msgstr "'ورقة الحضور - %s' % object.name"
+
+#. module: his_hr_training
+#: model:ir.actions.report,print_report_name:his_hr_training.report_training_evaluation
+msgid "'Training report - %s' % object.name"
+msgstr "'تقرير التكوين - %s' % object.name"
+
+#. module: his_hr_training
+#: model:survey.question.answer,value:his_hr_training.survey_training_evaluation_q_content_a1
+#: model:survey.question.answer,value:his_hr_training.survey_training_evaluation_q_organisation_a1
+#: model:survey.question.answer,value:his_hr_training.survey_training_evaluation_q_overall_a1
+#: model:survey.question.answer,value:his_hr_training.survey_training_evaluation_q_trainer_a1
+#: model:survey.question.answer,value:his_hr_training.survey_training_evaluation_q_usefulness_a1
+msgid "1 - Strongly disagree"
+msgstr "1 - غير موافق بشدة"
+
+#. module: his_hr_training
+#: model:survey.question.answer,value:his_hr_training.survey_training_evaluation_q_content_a5
+#: model:survey.question.answer,value:his_hr_training.survey_training_evaluation_q_organisation_a5
+#: model:survey.question.answer,value:his_hr_training.survey_training_evaluation_q_overall_a5
+#: model:survey.question.answer,value:his_hr_training.survey_training_evaluation_q_trainer_a5
+#: model:survey.question.answer,value:his_hr_training.survey_training_evaluation_q_usefulness_a5
+msgid "5 - Strongly agree"
+msgstr "5 - موافق بشدة"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training
+msgid "<strong>Missing: </strong>"
+msgstr "<strong>ناقص: </strong>"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.report_training_evaluation_document
+msgid "<strong>Overall satisfaction</strong>"
+msgstr "<strong>الرضا العام</strong>"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__event_registration__his_ack__accepted
+msgid "Acknowledged"
+msgstr "تم الإقرار"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__message_needaction
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__message_needaction
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__message_needaction
+msgid "Action Needed"
+msgstr "إجراء مطلوب"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_room__active
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_theme__active
+msgid "Active"
+msgstr "نشط"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__activity_ids
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__activity_ids
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__activity_ids
+msgid "Activities"
+msgstr "الأنشطة"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__activity_exception_decoration
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__activity_exception_decoration
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr "زخرفة استثناء النشاط"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__activity_state
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__activity_state
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__activity_state
+msgid "Activity State"
+msgstr "حالة النشاط"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__activity_type_icon
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__activity_type_icon
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__activity_type_icon
+msgid "Activity Type Icon"
+msgstr "أيقونة نوع النشاط"
+
+#. module: his_hr_training
+#: model:ir.model.fields,help:his_hr_training.field_his_hr_training_plan_line__outside_plan
+msgid "Added after the plan was approved: its sessions are exceptions."
+msgstr "أُضيف بعد قبول المخطط: دوراته استثناءات."
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.report_training_attendance_document
+msgid "After the training, scan to give your opinion:"
+msgstr "بعد التكوين، امسح الرمز لإبداء رأيك:"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "Answer"
+msgstr "الإجابة"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_plan_view_form
+msgid "Approve"
+msgstr "موافقة"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_session
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training
+msgid "Approve Exception"
+msgstr "الموافقة على الاستثناء"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "Approve the training exception: %s"
+msgstr "وافق على استثناء التكوين: %s"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/his_hr_training_plan.py:0
+msgid "Approve the training plan %s"
+msgstr "وافق على مخطط التكوين %s"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_plan__state__approved
+msgid "Approved"
+msgstr "مقبول"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__event_event__his_provider_kind__school
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_plan_line__provider_kind__school
+#: model:ir.model.fields.selection,name:his_hr_training.selection__res_partner__his_training_provider__school
+msgid "Approved School"
+msgstr "مدرسة معتمدة"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_event__his_exception_director_by_id
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__director_approved_by_id
+msgid "Approved by Director"
+msgstr "وافق عليه المدير"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_event__his_exception_head_by_id
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__head_approved_by_id
+msgid "Approved by HR Manager"
+msgstr "وافقت عليه مسؤولة الموارد البشرية"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "Attach the certificate, or tick “No Certificate”, for: %s."
+msgstr "أرفق الشهادة، أو أشّر على “No Certificate”، لـ: %s."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/wizards/his_hr_training_order.py:0
+msgid "Attach the provider's proforma to %s first."
+msgstr "أرفق أولًا الفاتورة الأولية لمقدم الخدمة بـ %s."
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__message_attachment_count
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__message_attachment_count
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__message_attachment_count
+msgid "Attachment Count"
+msgstr "عدد المرفقات"
+
+#. module: his_hr_training
+#: model:ir.actions.report,name:his_hr_training.report_training_attendance
+msgid "Attendance Sheet"
+msgstr "ورقة الحضور"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.report_training_evaluation_document
+msgid "Attendance rate"
+msgstr "نسبة الحضور"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.report_training_attendance_document
+msgid "Attendance sheet:"
+msgstr "ورقة الحضور:"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training
+msgid "Attended"
+msgstr "حضر"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.report_training_evaluation_document
+msgid "Average per question (out of 5)"
+msgstr "المتوسط حسب السؤال (من 5)"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_plan_view_form
+msgid "Back to Draft"
+msgstr "العودة إلى المسودة"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_order__criterion__payment_terms
+msgid "Best payment terms"
+msgstr "أفضل شروط الدفع"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_order__criterion__lowest_price
+msgid "Best price"
+msgstr "أفضل سعر"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__budget
+msgid "Budget"
+msgstr "الميزانية"
+
+#. module: his_hr_training
+#: model:ir.model,name:his_hr_training.model_calendar_attendee
+msgid "Calendar Attendee Information"
+msgstr "معلومات المدعو في الرزنامة"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_development_action_view_form
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_need_view_form
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_order_view_form
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_reason_view_form
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_register_view_form
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_replace_view_form
+msgid "Cancel"
+msgstr "إلغاء"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training
+msgid "Cancel Training"
+msgstr "إلغاء التكوين"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training
+msgid "Cancel this training session?"
+msgstr "إلغاء دورة التكوين هذه؟"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__event_event__his_training_state__cancelled
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_development_action__state__cancelled
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_need__state__cancelled
+msgid "Cancelled"
+msgstr "ملغى"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_room__capacity
+msgid "Capacity"
+msgstr "السعة"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_registration__his_certificate_file
+msgid "Certificate"
+msgstr "الشهادة"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_registration__his_certificate_doc_id
+msgid "Certificate Document"
+msgstr "وثيقة الشهادة"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_registration__his_certificate_name
+msgid "Certificate File Name"
+msgstr "اسم ملف الشهادة"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training
+msgid "Check"
+msgstr "التحقق"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_order__criterion
+msgid "Choice Criterion"
+msgstr "معيار الاختيار"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "Choose the provider kind of %s."
+msgstr "اختر نوع مقدم الخدمة لـ %s."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "Choose the provider of %s."
+msgstr "اختر مقدم الخدمة لـ %s."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/his_hr_development_action.py:0
+msgid "Choose the training theme of %s."
+msgstr "اختر موضوع التكوين لـ %s."
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training
+msgid "Close Training"
+msgstr "إغلاق التكوين"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__event_event__his_training_state__closed
+msgid "Closed"
+msgstr "مغلق"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_development_action__kind__coaching
+msgid "Coaching"
+msgstr "المرافقة"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training
+msgid "Collect Documents"
+msgstr "جمع الوثائق"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.report_training_evaluation_document
+msgid "Comments"
+msgstr "التعليقات"
+
+#. module: his_hr_training
+#: model:survey.question,title:his_hr_training.survey_training_evaluation_q_comment
+msgid "Comments or suggestions"
+msgstr "ملاحظات أو اقتراحات"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__committed_amount
+msgid "Committed Amount"
+msgstr "المبلغ الملتزم به"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__company_id
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__company_id
+msgid "Company"
+msgstr "الشركة"
+
+#. module: his_hr_training
+#: model:ir.model,name:his_hr_training.model_res_config_settings
+msgid "Config Settings"
+msgstr "إعدادات التهيئة"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_registration_view_form_his_team
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_registration_view_list_his_team
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_reason_view_form
+msgid "Confirm"
+msgstr "تأكيد"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_registration__his_confirm_due
+msgid "Confirm By"
+msgstr "التأكيد قبل"
+
+#. module: his_hr_training
+#: model:mail.activity.type,name:his_hr_training.mail_activity_training_confirm
+msgid "Confirm Training Participants"
+msgstr "تأكيد المشاركين في التكوين"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "Confirm or replace your team's participants: %(session)s"
+msgstr "أكّد مشاركي فريقك أو عوّضهم: %(session)s"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "Confirm the service done on %s before closing."
+msgstr "أكّد إنجاز الخدمة على %s قبل الإغلاق."
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__event_event__his_training_state__confirmed
+#: model:ir.model.fields.selection,name:his_hr_training.selection__event_registration__his_confirm_state__confirmed
+msgid "Confirmed"
+msgstr "مؤكد"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_registration__his_confirmed_by_id
+msgid "Confirmed By"
+msgstr "أكّده"
+
+#. module: his_hr_training
+#: model:ir.model.fields,help:his_hr_training.field_his_hr_training_plan__committed_amount
+msgid "Confirmed training orders of the year."
+msgstr "طلبات التكوين المؤكدة للسنة."
+
+#. module: his_hr_training
+#: model:ir.model,name:his_hr_training.model_res_partner
+msgid "Contact"
+msgstr "جهة الاتصال"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_event__his_cost
+msgid "Cost (excl. tax)"
+msgstr "التكلفة (دون رسوم)"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_res_config_settings__his_hr_training_cost_tolerance
+msgid "Cost tolerance over the plan line (%)"
+msgstr "هامش التكلفة فوق سطر المخطط (%)"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_plan_view_form
+msgid "Create Session"
+msgstr "إنشاء دورة"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__create_uid
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_document__create_uid
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__create_uid
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_order__create_uid
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__create_uid
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan_line__create_uid
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_reason__create_uid
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_register__create_uid
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_replace__create_uid
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_room__create_uid
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_theme__create_uid
+msgid "Created by"
+msgstr "أنشئ بواسطة"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__create_date
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_document__create_date
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__create_date
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_order__create_date
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__create_date
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan_line__create_date
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_reason__create_date
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_register__create_date
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_replace__create_date
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_room__create_date
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_theme__create_date
+msgid "Created on"
+msgstr "أنشئ في"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__currency_id
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan_line__currency_id
+msgid "Currency"
+msgstr "العملة"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.res_config_settings_view_form_his_hr_training
+msgid "Deadlines and required documents to validate with HR"
+msgstr "الآجال والوثائق المطلوبة للتأكيد مع الموارد البشرية"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__decision_due
+msgid "Decision Due"
+msgstr "أجل القرار"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__event_registration__his_ack__declined
+msgid "Declined"
+msgstr "مرفوض"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__department_id
+msgid "Department"
+msgstr "القسم"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__name
+msgid "Description"
+msgstr "الوصف"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_need_view_form
+msgid "Details..."
+msgstr "التفاصيل..."
+
+#. module: his_hr_training
+#: model:ir.model,name:his_hr_training.model_his_hr_development_action
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__development_action_id
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_need__source__development
+msgid "Development Action"
+msgstr "إجراء تطوير"
+
+#. module: his_hr_training
+#: model:ir.actions.act_window,name:his_hr_training.action_his_hr_development_action
+#: model:ir.ui.menu,name:his_hr_training.menu_his_development_action
+msgid "Development Plan"
+msgstr "مخطط التطوير"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/his_hr_development_action.py:0
+msgid "Development action due for %(employee)s: %(action)s"
+msgstr "إجراء تطوير حان أجله لـ %(employee)s: %(action)s"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_calendar_attendee__display_name
+#: model:ir.model.fields,field_description:his_hr_training.field_event_event__display_name
+#: model:ir.model.fields,field_description:his_hr_training.field_event_registration__display_name
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__display_name
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_job_request__display_name
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_document__display_name
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__display_name
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_order__display_name
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__display_name
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan_line__display_name
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_reason__display_name
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_register__display_name
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_replace__display_name
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_room__display_name
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_theme__display_name
+#: model:ir.model.fields,field_description:his_hr_training.field_his_supplier_document__display_name
+#: model:ir.model.fields,field_description:his_hr_training.field_hr_resume_line__display_name
+#: model:ir.model.fields,field_description:his_hr_training.field_purchase_order__display_name
+#: model:ir.model.fields,field_description:his_hr_training.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:his_hr_training.field_res_partner__display_name
+#: model:ir.model.fields,field_description:his_hr_training.field_survey_survey__display_name
+msgid "Display Name"
+msgstr "الاسم المعروض"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_supplier_document__doc_type
+msgid "Document"
+msgstr "الوثيقة"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_event__his_document_ids
+#: model:ir.model.fields.selection,name:his_hr_training.selection__event_event__his_training_state__documents
+msgid "Documents"
+msgstr "الوثائق"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_res_config_settings__his_hr_training_docs_htc
+msgid "Documents: HTC"
+msgstr "الوثائق: HTC"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_res_config_settings__his_hr_training_docs_school
+msgid "Documents: approved school"
+msgstr "الوثائق: مدرسة معتمدة"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_res_config_settings__his_hr_training_docs_inhouse
+msgid "Documents: in-house"
+msgstr "الوثائق: داخلي"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__event_event__his_training_state__done
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_development_action__state__done
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_need__state__done
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_development_action_view_form
+msgid "Done"
+msgstr "منجز"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__event_event__his_training_state__draft
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_plan__state__draft
+msgid "Draft"
+msgstr "مسودة"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__due_date
+msgid "Due Date"
+msgstr "تاريخ الاستحقاق"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_order__criterion__earliest_delivery
+msgid "Earliest delivery"
+msgstr "أقرب أجل تسليم"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__employee_id
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__employee_id
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_need__source__employee
+msgid "Employee"
+msgstr "الموظف"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_register__employee_ids
+msgid "Employees"
+msgstr "الموظفون"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__escalated
+msgid "Escalated"
+msgstr "مُصعَّد"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan_line__estimated_cost
+msgid "Estimated Cost"
+msgstr "التكلفة التقديرية"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__estimated_total
+msgid "Estimated Total"
+msgstr "المجموع التقديري"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_registration__his_evaluation_input_id
+msgid "Evaluation"
+msgstr "التقييم"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_event__his_evaluation_survey_id
+msgid "Evaluation Survey"
+msgstr "استبيان التقييم"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "Evaluation: %s"
+msgstr "التقييم: %s"
+
+#. module: his_hr_training
+#: model:ir.model,name:his_hr_training.model_event_event
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_document__event_id
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_order__event_id
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_register__event_id
+msgid "Event"
+msgstr "الحدث"
+
+#. module: his_hr_training
+#: model:ir.model,name:his_hr_training.model_event_registration
+msgid "Event Registration"
+msgstr "التسجيل في الحدث"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__event_event__his_training_state__exception
+msgid "Exception"
+msgstr "الاستثناء"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_event__his_exception_due
+msgid "Exception Due"
+msgstr "أجل الاستثناء"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_res_config_settings__his_hr_training_exception_hours
+msgid "Exception approval (hours)"
+msgstr "الموافقة على الاستثناء (ساعات)"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "Exception to approve: %s"
+msgstr "استثناء للموافقة: %s"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/his_hr_training_plan.py:0
+msgid "Explain why the plan is refused."
+msgstr "اشرح سبب رفض المخطط."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "Explain why the session is refused."
+msgstr "اشرح سبب رفض الدورة."
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_document__file
+msgid "File"
+msgstr "الملف"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_document__file_name
+msgid "File Name"
+msgstr "اسم الملف"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_res_config_settings__his_hr_training_order_hours
+msgid "Finance issues the order (hours)"
+msgstr "تُصدر المالية الطلب (ساعات)"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_development_action__origin__followup
+msgid "Follow-up"
+msgstr "المتابعة"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__message_follower_ids
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__message_follower_ids
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__message_follower_ids
+msgid "Followers"
+msgstr "المتابعون"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__message_partner_ids
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__message_partner_ids
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "المتابعون (الشركاء)"
+
+#. module: his_hr_training
+#: model:ir.model.fields,help:his_hr_training.field_his_hr_development_action__activity_type_icon
+#: model:ir.model.fields,help:his_hr_training.field_his_hr_training_need__activity_type_icon
+#: model:ir.model.fields,help:his_hr_training.field_his_hr_training_plan__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr "أيقونة Font awesome مثل fa-tasks"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_register__need_ids
+msgid "From Needs"
+msgstr "من الاحتياجات"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_need__source__hr
+msgid "HR"
+msgstr "الموارد البشرية"
+
+#. module: his_hr_training
+#: model:ir.actions.server,name:his_hr_training.ir_cron_training_ir_actions_server
+msgid ""
+"HR Files: training deadlines (plan, sessions, invitations, evaluations, "
+"reports)"
+msgstr "ملفات الموارد البشرية: آجال التكوين (المخطط، الدورات، الدعوات، التقييمات، التقارير)"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__event_event__his_provider_kind__htc
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_plan_line__provider_kind__htc
+#: model:ir.model.fields.selection,name:his_hr_training.selection__res_partner__his_training_provider__htc
+msgid "HTC (internal)"
+msgstr "HTC (داخلي)"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__has_message
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__has_message
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__has_message
+msgid "Has Message"
+msgstr "توجد رسالة"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__headcount
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan_line__headcount
+msgid "Headcount"
+msgstr "التعداد"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_need__priority__high
+msgid "High"
+msgstr "مرتفعة"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_registration__his_ack_reminded
+msgid "His Ack Reminded"
+msgstr "تم التذكير بالإقرار"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_registration__his_confirm_escalated
+msgid "His Confirm Escalated"
+msgstr "تم تصعيد التأكيد"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_registration__his_confirm_reminded
+msgid "His Confirm Reminded"
+msgstr "تم التذكير بالتأكيد"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_event__his_evaluations_sent
+msgid "His Evaluations Sent"
+msgstr "تم إرسال التقييمات"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_event__his_exception_escalated
+msgid "His Exception Escalated"
+msgstr "تم تصعيد الاستثناء"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_event__his_exception_reasons
+msgid "His Exception Reasons"
+msgstr "أسباب الاستثناء"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_event__his_exception_reminded
+msgid "His Exception Reminded"
+msgstr "تم التذكير بالاستثناء"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_event__his_is_training
+msgid "His Is Training"
+msgstr "تكوين"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_event__his_j1_sent
+msgid "His J1 Sent"
+msgstr "تم إرسال رسالة اليوم 1"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_event__his_missing_documents
+msgid "His Missing Documents"
+msgstr "الوثائق الناقصة"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_event__his_order_escalated
+msgid "His Order Escalated"
+msgstr "تم تصعيد الطلب"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_event__his_order_reminded
+msgid "His Order Reminded"
+msgstr "تم التذكير بالطلب"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_event__his_order_resend
+msgid "His Order Resend"
+msgstr "إعادة إرسال الطلب"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_event__his_refusal_reason
+msgid "His Refusal Reason"
+msgstr "سبب الرفض"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_res_config_settings__his_hr_training_evaluation_days
+msgid "Hot evaluation sent (days after)"
+msgstr "إرسال التقييم الفوري (أيام بعد)"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "How was %s? Two minutes of your time help us improve."
+msgstr "كيف كان %s؟ دقيقتان من وقتك تساعداننا على التحسن."
+
+#. module: his_hr_training
+#: model:survey.question,title:his_hr_training.survey_training_evaluation_q_usefulness
+msgid "I will use what I learned in my job."
+msgstr "سأستعمل ما تعلمته في عملي."
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_calendar_attendee__id
+#: model:ir.model.fields,field_description:his_hr_training.field_event_event__id
+#: model:ir.model.fields,field_description:his_hr_training.field_event_registration__id
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__id
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_job_request__id
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_document__id
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__id
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_order__id
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__id
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan_line__id
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_reason__id
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_register__id
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_replace__id
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_room__id
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_theme__id
+#: model:ir.model.fields,field_description:his_hr_training.field_his_supplier_document__id
+#: model:ir.model.fields,field_description:his_hr_training.field_hr_resume_line__id
+#: model:ir.model.fields,field_description:his_hr_training.field_purchase_order__id
+#: model:ir.model.fields,field_description:his_hr_training.field_res_config_settings__id
+#: model:ir.model.fields,field_description:his_hr_training.field_res_partner__id
+#: model:ir.model.fields,field_description:his_hr_training.field_survey_survey__id
+msgid "ID"
+msgstr "المعرّف"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__activity_exception_icon
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__activity_exception_icon
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__activity_exception_icon
+msgid "Icon"
+msgstr "الأيقونة"
+
+#. module: his_hr_training
+#: model:ir.model.fields,help:his_hr_training.field_his_hr_development_action__activity_exception_icon
+#: model:ir.model.fields,help:his_hr_training.field_his_hr_training_need__activity_exception_icon
+#: model:ir.model.fields,help:his_hr_training.field_his_hr_training_plan__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr "أيقونة تدل على نشاط استثنائي."
+
+#. module: his_hr_training
+#: model:ir.model.fields,help:his_hr_training.field_his_hr_development_action__message_needaction
+#: model:ir.model.fields,help:his_hr_training.field_his_hr_training_need__message_needaction
+#: model:ir.model.fields,help:his_hr_training.field_his_hr_training_plan__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "إذا كان مؤشرًا، فالرسائل الجديدة تتطلب انتباهك."
+
+#. module: his_hr_training
+#: model:ir.model.fields,help:his_hr_training.field_his_hr_development_action__message_has_error
+#: model:ir.model.fields,help:his_hr_training.field_his_hr_development_action__message_has_sms_error
+#: model:ir.model.fields,help:his_hr_training.field_his_hr_training_need__message_has_error
+#: model:ir.model.fields,help:his_hr_training.field_his_hr_training_need__message_has_sms_error
+#: model:ir.model.fields,help:his_hr_training.field_his_hr_training_plan__message_has_error
+#: model:ir.model.fields,help:his_hr_training.field_his_hr_training_plan__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "إذا كان مؤشرًا، فبعض الرسائل بها خطأ في التسليم."
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__event_event__his_provider_kind__inhouse
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_plan_line__provider_kind__inhouse
+msgid "In-house (no cost)"
+msgstr "داخلي (دون تكلفة)"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_registration__his_ack
+msgid "Invitation"
+msgstr "الدعوة"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_res_config_settings__his_hr_training_ack_hours
+msgid "Invitation reminder after (hours)"
+msgstr "التذكير بالدعوة بعد (ساعات)"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_event__his_invited_on
+msgid "Invited On"
+msgstr "دُعي في"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__message_is_follower
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__message_is_follower
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__message_is_follower
+msgid "Is Follower"
+msgstr "متابع"
+
+#. module: his_hr_training
+#: model:ir.model,name:his_hr_training.model_his_hr_job_request
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__job_request_id
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_need__source__job_request
+msgid "Job Request"
+msgstr "طلب منصب"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__kind
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_document__kind
+msgid "Kind"
+msgstr "النوع"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__last_review_on
+msgid "Last Review On"
+msgstr "آخر مراجعة في"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__write_uid
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_document__write_uid
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__write_uid
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_order__write_uid
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__write_uid
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan_line__write_uid
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_reason__write_uid
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_register__write_uid
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_replace__write_uid
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_room__write_uid
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_theme__write_uid
+msgid "Last Updated by"
+msgstr "آخر تحديث بواسطة"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__write_date
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_document__write_date
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__write_date
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_order__write_date
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__write_date
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan_line__write_date
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_reason__write_date
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_register__write_date
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_replace__write_date
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_room__write_date
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_theme__write_date
+msgid "Last Updated on"
+msgstr "آخر تحديث في"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__line_ids
+msgid "Lines"
+msgstr "الأسطر"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_need__source__manager
+msgid "Manager"
+msgstr "المسؤول"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_registration__his_confirm_state
+msgid "Manager Confirmation"
+msgstr "تأكيد المسؤول"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_res_config_settings__his_hr_training_confirm_hours
+msgid "Managers confirm participants (hours)"
+msgstr "يؤكد المسؤولون المشاركين (ساعات)"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_development_action__origin__manual
+msgid "Manual"
+msgstr "يدوي"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training
+msgid "Mark Done"
+msgstr "تعيين كمنجز"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_development_action__kind__mentoring
+msgid "Mentoring"
+msgstr "التوجيه"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__message_has_error
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__message_has_error
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__message_has_error
+msgid "Message Delivery error"
+msgstr "خطأ في تسليم الرسالة"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__message_ids
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__message_ids
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__message_ids
+msgid "Messages"
+msgstr "الرسائل"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_reason__method
+msgid "Method"
+msgstr "الطريقة"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_development_action__kind__mobility
+msgid "Mobility"
+msgstr "التنقل"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_development_action__origin__mobility
+msgid "Mobility Refusal"
+msgstr "رفض التنقل"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__my_activity_date_deadline
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__my_activity_date_deadline
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr "أجل نشاطي"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__name
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan_line__name
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_room__name
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_theme__name
+msgid "Name"
+msgstr "الاسم"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan_line__need_ids
+#: model:ir.ui.menu,name:his_hr_training.menu_his_training_need
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_plan_line_view_form
+msgid "Needs"
+msgstr "الاحتياجات"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__activity_calendar_event_id
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__activity_calendar_event_id
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__activity_calendar_event_id
+msgid "Next Activity Calendar Event"
+msgstr "حدث الرزنامة للنشاط التالي"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__activity_date_deadline
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__activity_date_deadline
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr "أجل النشاط التالي"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__activity_summary
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__activity_summary
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__activity_summary
+msgid "Next Activity Summary"
+msgstr "ملخص النشاط التالي"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__activity_type_id
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__activity_type_id
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__activity_type_id
+msgid "Next Activity Type"
+msgstr "نوع النشاط التالي"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__event_registration__his_ack__needsaction
+msgid "No Answer"
+msgstr "دون رد"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_registration__his_no_certificate
+msgid "No Certificate"
+msgstr "دون شهادة"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.report_training_evaluation_document
+msgid "No answer"
+msgstr "لا إجابة"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.report_training_evaluation_document
+msgid "No participant"
+msgstr "لا مشارك"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_registration__his_no_show
+msgid "No-show"
+msgstr "غياب"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_need__priority__normal
+msgid "Normal"
+msgstr "عادية"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__note
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_order__note
+msgid "Note"
+msgstr "ملاحظة"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__message_needaction_counter
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__message_needaction_counter
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__message_needaction_counter
+msgid "Number of Actions"
+msgstr "عدد الإجراءات"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__message_has_error_counter
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__message_has_error_counter
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__message_has_error_counter
+msgid "Number of errors"
+msgstr "عدد الأخطاء"
+
+#. module: his_hr_training
+#: model:ir.model.fields,help:his_hr_training.field_his_hr_development_action__message_needaction_counter
+#: model:ir.model.fields,help:his_hr_training.field_his_hr_training_need__message_needaction_counter
+#: model:ir.model.fields,help:his_hr_training.field_his_hr_training_plan__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "عدد الرسائل التي تتطلب إجراءً"
+
+#. module: his_hr_training
+#: model:ir.model.fields,help:his_hr_training.field_his_hr_development_action__message_has_error_counter
+#: model:ir.model.fields,help:his_hr_training.field_his_hr_training_need__message_has_error_counter
+#: model:ir.model.fields,help:his_hr_training.field_his_hr_training_plan__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "عدد الرسائل التي بها خطأ في التسليم"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/his_hr_training_need.py:0
+msgid "Only HR Training refreshes skill gaps."
+msgstr "مسؤول التكوين وحده يحدّث فجوات الكفاءات."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "Only HR Training runs training sessions."
+msgstr "مسؤول التكوين وحده يتولى دورات التكوين."
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_order__criterion__only_supplier
+msgid "Only supplier or technical exclusivity"
+msgstr "المورد الوحيد أو حصرية تقنية"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid ""
+"Only the HR Manager and the Executive Director approve a training exception."
+msgstr "مسؤولة الموارد البشرية والمدير التنفيذي وحدهما يوافقان على استثناء التكوين."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/his_hr_training_plan.py:0
+msgid ""
+"Only the HR Manager and the Executive Director approve the training plan."
+msgstr "مسؤولة الموارد البشرية والمدير التنفيذي وحدهما يوافقان على مخطط التكوين."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid ""
+"Only the HR Manager and the Executive Director refuse a training exception."
+msgstr "مسؤولة الموارد البشرية والمدير التنفيذي وحدهما يرفضان استثناء التكوين."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/his_hr_training_plan.py:0
+msgid ""
+"Only the HR Manager and the Executive Director refuse the training plan."
+msgstr "مسؤولة الموارد البشرية والمدير التنفيذي وحدهما يرفضان مخطط التكوين."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/his_hr_training_need.py:0
+msgid "Only the employee's manager or HR Training validates a proposed need."
+msgstr "مسؤول الموظف أو مسؤول التكوين وحدهما يصادقان على الاحتياج المقترح."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_registration.py:0
+msgid "Only the participant's manager or HR Training answers for %s."
+msgstr "مسؤول المشارك أو مسؤول التكوين وحدهما يجيبان عن %s."
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_development_action__state__open
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_need__state__open
+msgid "Open"
+msgstr "مفتوح"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_event__his_order_due
+msgid "Order Due"
+msgstr "أجل الطلب"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__origin
+msgid "Origin"
+msgstr "الأصل"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_development_action__kind__other
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_document__kind__other
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_order__criterion__other
+msgid "Other"
+msgstr "أخرى"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan_line__outside_plan
+msgid "Outside Plan"
+msgstr "خارج المخطط"
+
+#. module: his_hr_training
+#: model:survey.question,title:his_hr_training.survey_training_evaluation_q_overall
+msgid "Overall, I am satisfied with this training."
+msgstr "إجمالًا، أنا راضٍ عن هذا التكوين."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/his_hr_training_plan.py:0
+msgid "Overdue: the training plan %s awaits approval"
+msgstr "متأخر: مخطط التكوين %s في انتظار الموافقة"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "Overdue: training exception for %s"
+msgstr "متأخر: استثناء تكوين لـ %s"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__owner_id
+msgid "Owner"
+msgstr "المالك"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.report_training_attendance_document
+msgid "Participant"
+msgstr "المشارك"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training
+msgid "Participants"
+msgstr "المشاركون"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "Participants still unconfirmed for %(session)s: %(names)s"
+msgstr "مشاركون لم يُؤكدوا بعد لـ %(session)s: %(names)s"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan_line__plan_id
+msgid "Plan"
+msgstr "المخطط"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_event__his_plan_line_id
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__plan_line_id
+msgid "Plan Line"
+msgstr "سطر المخطط"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_need__state__planned
+msgid "Planned"
+msgstr "مخطط"
+
+#. module: his_hr_training
+#: model:ir.ui.menu,name:his_hr_training.menu_his_training_plan
+msgid "Plans"
+msgstr "المخططات"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "Please accept the invitation to %s: it confirms you received it."
+msgstr "يرجى قبول الدعوة إلى %s: يؤكد ذلك استلامك لها."
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__priority
+msgid "Priority"
+msgstr "الأولوية"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__priority_rank
+msgid "Priority Rank"
+msgstr "رتبة الأولوية"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_order__criterion__availability
+msgid "Product or service availability"
+msgstr "توفر المنتج أو الخدمة"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_document__kind__proforma
+msgid "Proforma"
+msgstr "الفاتورة الأولية"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_need__state__proposed
+msgid "Proposed"
+msgstr "مقترح"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_event__his_provider_id
+msgid "Provider"
+msgstr "مقدم الخدمة"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_event__his_provider_kind
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan_line__provider_kind
+msgid "Provider Kind"
+msgstr "نوع مقدم الخدمة"
+
+#. module: his_hr_training
+#: model:ir.ui.menu,name:his_hr_training.menu_his_training_provider
+msgid "Providers"
+msgstr "مقدمو الخدمة"
+
+#. module: his_hr_training
+#: model:ir.model,name:his_hr_training.model_purchase_order
+#: model:ir.model.fields,field_description:his_hr_training.field_event_event__his_order_id
+msgid "Purchase Order"
+msgstr "طلب الشراء"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_plan_line__quarter__1
+msgid "Q1"
+msgstr "الفصل 1"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_plan_line__quarter__2
+msgid "Q2"
+msgstr "الفصل 2"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_plan_line__quarter__3
+msgid "Q3"
+msgstr "الفصل 3"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_plan_line__quarter__4
+msgid "Q4"
+msgstr "الفصل 4"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_order__criterion__quality
+msgid "Quality and technical compliance"
+msgstr "الجودة والمطابقة التقنية"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan_line__quarter
+msgid "Quarter"
+msgstr "الفصل"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_development_action__origin__quarterly
+msgid "Quarterly Plan"
+msgstr "المخطط الفصلي"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__event_event__his_training_state__ready
+msgid "Ready"
+msgstr "جاهز"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_reason__reason
+msgid "Reason"
+msgstr "السبب"
+
+#. module: his_hr_training
+#: model:ir.actions.server,name:his_hr_training.action_his_hr_skill_gaps
+msgid "Refresh Skill Gaps"
+msgstr "تحديث فجوات الكفاءات"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__refusal_reason
+msgid "Refusal Reason"
+msgstr "سبب الرفض"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_session
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_plan_view_form
+msgid "Refuse"
+msgstr "رفض"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/his_hr_training_plan.py:0
+msgid "Refuse the Plan"
+msgstr "رفض المخطط"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "Refuse the Session"
+msgstr "رفض الدورة"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__event_event__his_training_state__refused
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_plan__state__refused
+msgid "Refused"
+msgstr "مرفوض"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_register_view_form
+msgid "Register"
+msgstr "تسجيل"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training
+msgid "Register Participants"
+msgstr "تسجيل المشاركين"
+
+#. module: his_hr_training
+#: model:ir.model,name:his_hr_training.model_his_hr_training_register
+msgid "Register Training Participants"
+msgstr "تسجيل المشاركين في التكوين"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_replace__registration_id
+msgid "Registration"
+msgstr "التسجيل"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__remaining
+msgid "Remaining"
+msgstr "المتبقي"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__reminded
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__reminded
+msgid "Reminded"
+msgstr "تم التذكير"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "Reminder: %(session)s starts tomorrow at %(room)s."
+msgstr "تذكير: تبدأ %(session)s غدًا في %(room)s."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "Reminder: approve the training exception: %s"
+msgstr "تذكير: وافق على استثناء التكوين: %s"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/his_hr_training_plan.py:0
+msgid "Reminder: approve the training plan %s"
+msgstr "تذكير: وافق على مخطط التكوين %s"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "Reminder: confirm or replace your team's participants: %s"
+msgstr "تذكير: أكّد مشاركي فريقك أو عوّضهم: %s"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_registration_view_form_his_team
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_registration_view_list_his_team
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_replace_view_form
+msgid "Replace"
+msgstr "تعويض"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_registration.py:0
+msgid "Replace %s with someone of your own team."
+msgstr "عوّض %s بشخص من فريقك."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_registration.py:0
+msgid "Replace Participant"
+msgstr "تعويض المشارك"
+
+#. module: his_hr_training
+#: model:ir.model,name:his_hr_training.model_his_hr_training_replace
+msgid "Replace Training Participant"
+msgstr "تعويض المشارك في التكوين"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_registration.py:0
+msgid "Replaced by %(employee)s (%(user)s)."
+msgstr "عُوّض بـ %(employee)s (%(user)s)."
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_replace__employee_id
+msgid "Replacement"
+msgstr "الاستبدال"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training
+msgid "Request Missing Documents"
+msgstr "طلب الوثائق الناقصة"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training
+msgid "Request Purchase Order"
+msgstr "طلب أمر شراء"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__requested_by_id
+msgid "Requested By"
+msgstr "طلبه"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_reason__res_id
+msgid "Res"
+msgstr "المعرّف"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_reason__res_model
+msgid "Res Model"
+msgstr "النموذج"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.report_training_evaluation_document
+msgid "Response rate"
+msgstr "نسبة الإجابة"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__activity_user_id
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__activity_user_id
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__activity_user_id
+msgid "Responsible User"
+msgstr "المستخدم المسؤول"
+
+#. module: his_hr_training
+#: model:ir.model,name:his_hr_training.model_hr_resume_line
+msgid "Resume line of an employee"
+msgstr "سطر السيرة الذاتية للموظف"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_development_action__origin__retention
+msgid "Retention Interview"
+msgstr "مقابلة الاحتفاظ"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/his_hr_training_plan.py:0
+msgid "Review the training plan %s for the quarter"
+msgstr "راجع مخطط التكوين %s للفصل"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "Review the training report: %s"
+msgstr "راجع تقرير التكوين: %s"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_event__his_room_id
+msgid "Room"
+msgstr "القاعة"
+
+#. module: his_hr_training
+#: model:ir.actions.act_window,name:his_hr_training.action_his_room_calendar
+#: model:ir.ui.menu,name:his_hr_training.menu_his_room_calendar
+msgid "Room Calendar"
+msgstr "رزنامة القاعات"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "Room too small"
+msgstr "القاعة صغيرة جدًا"
+
+#. module: his_hr_training
+#: model:ir.ui.menu,name:his_hr_training.menu_his_training_room
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_calendar_his_room
+msgid "Rooms"
+msgstr "القاعات"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__message_has_sms_error
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__message_has_sms_error
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "خطأ في تسليم الرسائل القصيرة"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_order_view_form
+msgid "Send to Finance"
+msgstr "الإرسال إلى المالية"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "Session refused: %s"
+msgstr "رُفضت الدورة: %s"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan_line__session_ids
+#: model:ir.ui.menu,name:his_hr_training.menu_his_training_session
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_plan_line_view_form
+msgid "Sessions"
+msgstr "الدورات"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/his_hr_training_plan.py:0
+msgid "Set the yearly training budget before submitting the plan."
+msgstr "حدّد ميزانية التكوين السنوية قبل إرسال المخطط."
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.report_training_attendance_document
+msgid "Signature"
+msgstr "التوقيع"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_room__site
+msgid "Site"
+msgstr "الموقع"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__skill_id
+msgid "Skill"
+msgstr "الكفاءة"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_need__source__skill_gap
+msgid "Skill Gap"
+msgstr "فجوة الكفاءة"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/his_hr_training_need.py:0
+msgid "Skill gap: %s"
+msgstr "فجوة الكفاءة: %s"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_theme__skill_ids
+msgid "Skills"
+msgstr "الكفاءات"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__source
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_need_view_search
+msgid "Source"
+msgstr "المصدر"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__state
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__state
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__state
+msgid "State"
+msgstr "الحالة"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_document__kind__approval
+msgid "State Approval"
+msgstr "حالة الموافقة"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_supplier_document__doc_type__training_approval
+msgid "State Training Approval"
+msgstr "حالة الموافقة على التكوين"
+
+#. module: his_hr_training
+#: model:ir.model.fields,help:his_hr_training.field_his_hr_development_action__activity_state
+#: model:ir.model.fields,help:his_hr_training.field_his_hr_training_need__activity_state
+#: model:ir.model.fields,help:his_hr_training.field_his_hr_training_plan__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+"الحالة حسب الأنشطة\n"
+"متأخرة: تجاوز تاريخ الاستحقاق\n"
+"اليوم: تاريخ النشاط هو اليوم\n"
+"مخططة: أنشطة مستقبلية."
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_plan_view_form
+msgid "Submit"
+msgstr "إرسال"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_plan__state__submitted
+msgid "Submitted"
+msgstr "مرسَل"
+
+#. module: his_hr_training
+#: model:ir.model,name:his_hr_training.model_his_supplier_document
+msgid "Supplier Document"
+msgstr "وثيقة المورد"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_order__criterion__reliability
+msgid "Supplier reliability and experience"
+msgstr "موثوقية المورد وخبرته"
+
+#. module: his_hr_training
+#: model:ir.model,name:his_hr_training.model_survey_survey
+msgid "Survey"
+msgstr "الاستبيان"
+
+#. module: his_hr_training
+#: model:ir.actions.act_window,name:his_hr_training.action_his_team_training
+#: model:ir.ui.menu,name:his_hr_training.menu_his_team_training
+msgid "Team Training"
+msgstr "تكوين الفريق"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_document__kind__technical_sheet
+msgid "Technical Sheet"
+msgstr "البطاقة التقنية"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__event_registration__his_ack__tentative
+msgid "Tentative"
+msgstr "مبدئي"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/his_hr_training_plan.py:0
+msgid "The budget of a submitted or approved plan cannot change."
+msgstr "لا يمكن تغيير ميزانية مخطط مرسَل أو مقبول."
+
+#. module: his_hr_training
+#: model:survey.question,title:his_hr_training.survey_training_evaluation_q_content
+msgid "The content matched what I needed."
+msgstr "توافق المحتوى مع ما كنت أحتاجه."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "The cost %(cost)s exceeds the remaining yearly budget %(remaining)s."
+msgstr "التكلفة %(cost)s تتجاوز الميزانية السنوية المتبقية %(remaining)s."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "The cost %(cost)s is above the plan line estimate %(estimate)s."
+msgstr "التكلفة %(cost)s أعلى من تقدير سطر المخطط %(estimate)s."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid ""
+"The cost, plan line and provider are fixed once the session is checked: "
+"cancel it and start again."
+msgstr "تُثبَّت التكلفة وسطر المخطط ومقدم الخدمة بعد التحقق من الدورة: ألغِها وابدأ من جديد."
+
+#. module: his_hr_training
+#: model:ir.model.fields,help:his_hr_training.field_event_event__his_order_resend
+msgid "The order was returned or cancelled by Finance: send it again."
+msgstr "أرجعت المالية الطلب أو ألغته: أعد إرساله."
+
+#. module: his_hr_training
+#: model:survey.question,title:his_hr_training.survey_training_evaluation_q_organisation
+msgid "The organisation (room, timing, materials) was good."
+msgstr "كان التنظيم (القاعة، التوقيت، الوسائل) جيدًا."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/his_hr_training_plan.py:0
+msgid "The plan costs %(total)s, above the budget of %(budget)s."
+msgstr "تكلفة المخطط %(total)s، أعلى من الميزانية %(budget)s."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "The plan line was added after the plan was approved."
+msgstr "أُضيف سطر المخطط بعد قبول المخطط."
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_order_view_form
+msgid ""
+"The request for quotation goes to Finance with the proforma as the "
+"supplier's quote."
+msgstr "يذهب طلب عرض الأسعار إلى المالية مع الفاتورة الأولية كعرض المورد."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "The session is not in the training plan."
+msgstr "الدورة ليست ضمن مخطط التكوين."
+
+#. module: his_hr_training
+#: model:survey.question,title:his_hr_training.survey_training_evaluation_q_trainer
+msgid "The trainer explained clearly."
+msgstr "شرح المكوّن بوضوح."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "The training plan is not approved."
+msgstr "مخطط التكوين غير مقبول."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "The training report of %s is available."
+msgstr "تقرير تكوين %s متاح."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "The training report of %s is not generated yet."
+msgstr "لم يُولَّد تقرير تكوين %s بعد."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "The training session %(session)s needed this order by %(due)s."
+msgstr "كانت دورة التكوين %(session)s تحتاج هذا الطلب قبل %(due)s."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "The training session %s was cancelled."
+msgstr "أُلغيت دورة التكوين %s."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "The training status changes through its buttons only."
+msgstr "لا تتغير حالة التكوين إلا عبر أزرارها."
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_event__his_theme_id
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__theme_id
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__theme_id
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan_line__theme_id
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_need_view_search
+msgid "Theme"
+msgstr "الموضوع"
+
+#. module: his_hr_training
+#: model:ir.ui.menu,name:his_hr_training.menu_his_training_theme
+msgid "Themes"
+msgstr "المواضيع"
+
+#. module: his_hr_training
+#: model:ir.model.constraint,message:his_hr_training.constraint_his_hr_training_plan_plan_uniq
+msgid "There is already a training plan for this year."
+msgstr "يوجد مخطط تكوين لهذه السنة مسبقًا."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "These fields are set by the training workflow only."
+msgstr "لا يحدد هذه الحقول إلا مسار التكوين."
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__event_registration__his_confirm_state__pending
+msgid "To Confirm"
+msgstr "للتأكيد"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_need_view_search
+msgid "To Plan"
+msgstr "للتخطيط"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "To prepare the training session %s, please send us:"
+msgstr "لتحضير دورة التكوين %s، يرجى إرسال:"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_event__his_trainer_id
+#: model:ir.model.fields,field_description:his_hr_training.field_his_person__his_is_trainer
+#: model:ir.model.fields,field_description:his_hr_training.field_res_partner__his_is_trainer
+#: model:ir.model.fields,field_description:his_hr_training.field_res_users__his_is_trainer
+msgid "Trainer"
+msgstr "المكوّن"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_person__his_trainer_cv
+#: model:ir.model.fields,field_description:his_hr_training.field_res_partner__his_trainer_cv
+#: model:ir.model.fields,field_description:his_hr_training.field_res_users__his_trainer_cv
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_document__kind__trainer_cv
+msgid "Trainer CV"
+msgstr "السيرة الذاتية للمكوّن"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_person__his_trainer_cv_name
+#: model:ir.model.fields,field_description:his_hr_training.field_res_partner__his_trainer_cv_name
+#: model:ir.model.fields,field_description:his_hr_training.field_res_users__his_trainer_cv_name
+msgid "Trainer CV File Name"
+msgstr "اسم ملف السيرة الذاتية للمكوّن"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.res_partner_view_search_his_trainer
+msgid "Trainer Theme"
+msgstr "موضوع المكوّن"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_person__his_trainer_theme_ids
+#: model:ir.model.fields,field_description:his_hr_training.field_res_partner__his_trainer_theme_ids
+#: model:ir.model.fields,field_description:his_hr_training.field_res_users__his_trainer_theme_ids
+msgid "Trainer Themes"
+msgstr "مواضيع المكوّن"
+
+#. module: his_hr_training
+#: model:ir.actions.act_window,name:his_hr_training.action_his_hr_trainer
+#: model:ir.ui.menu,name:his_hr_training.menu_his_trainer
+msgid "Trainers"
+msgstr "المكوّنون"
+
+#. module: his_hr_training
+#: model:event.type,name:his_hr_training.event_type_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_development_action__kind__training
+#: model:ir.ui.menu,name:his_hr_training.menu_his_training_config
+#: model:ir.ui.menu,name:his_hr_training.menu_his_training_root
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.res_partner_view_form_his_training
+msgid "Training"
+msgstr "التكوين"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.res_config_settings_view_form_his_hr_training
+msgid "Training (to validate)"
+msgstr "التكوين (للتأكيد)"
+
+#. module: his_hr_training
+#: model:his.hr.document.type,name:his_hr_training.doc_type_training_certificate
+#: model:ir.model.fields,field_description:his_hr_training.field_hr_resume_line__his_certificate_doc_id
+msgid "Training Certificate"
+msgstr "شهادة التكوين"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_registration__his_cost_share
+msgid "Training Cost Share"
+msgstr "حصة تكلفة التكوين"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_event__his_currency_id
+#: model:ir.model.fields,field_description:his_hr_training.field_event_registration__his_currency_id
+msgid "Training Currency"
+msgstr "عملة التكوين"
+
+#. module: his_hr_training
+#: model:ir.model,name:his_hr_training.model_his_hr_training_document
+msgid "Training Document"
+msgstr "وثيقة التكوين"
+
+#. module: his_hr_training
+#: model:survey.survey,title:his_hr_training.survey_training_evaluation
+msgid "Training Evaluation"
+msgstr "تقييم التكوين"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training
+msgid "Training File"
+msgstr "ملف التكوين"
+
+#. module: his_hr_training
+#: model:ir.model,name:his_hr_training.model_his_hr_training_need
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__need_id
+msgid "Training Need"
+msgstr "احتياج تكويني"
+
+#. module: his_hr_training
+#: model:ir.actions.act_window,name:his_hr_training.action_his_hr_training_need
+#: model:ir.model.fields,field_description:his_hr_training.field_event_registration__his_need_ids
+#: model:ir.ui.menu,name:his_hr_training.menu_his_training_my_needs
+msgid "Training Needs"
+msgstr "الاحتياجات التكوينية"
+
+#. module: his_hr_training
+#: model:ir.model,name:his_hr_training.model_his_hr_training_plan
+msgid "Training Plan"
+msgstr "مخطط التكوين"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/his_hr_training_plan.py:0
+msgid "Training Plan %s"
+msgstr "مخطط التكوين %s"
+
+#. module: his_hr_training
+#: model:ir.model,name:his_hr_training.model_his_hr_training_plan_line
+msgid "Training Plan Line"
+msgstr "سطر مخطط التكوين"
+
+#. module: his_hr_training
+#: model:ir.actions.act_window,name:his_hr_training.action_his_hr_training_plan
+msgid "Training Plans"
+msgstr "مخططات التكوين"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_person__his_training_provider
+#: model:ir.model.fields,field_description:his_hr_training.field_res_partner__his_training_provider
+#: model:ir.model.fields,field_description:his_hr_training.field_res_users__his_training_provider
+msgid "Training Provider"
+msgstr "مقدم خدمة التكوين"
+
+#. module: his_hr_training
+#: model:ir.actions.act_window,name:his_hr_training.action_his_hr_training_provider
+msgid "Training Providers"
+msgstr "مقدمو خدمات التكوين"
+
+#. module: his_hr_training
+#: model:ir.model,name:his_hr_training.model_his_hr_training_order
+msgid "Training Purchase Order Request"
+msgstr "طلب أمر شراء للتكوين"
+
+#. module: his_hr_training
+#: model:ir.model,name:his_hr_training.model_his_hr_training_reason
+msgid "Training Reason"
+msgstr "سبب التكوين"
+
+#. module: his_hr_training
+#: model:ir.actions.report,name:his_hr_training.report_training_evaluation
+#: model:ir.model.fields,field_description:his_hr_training.field_event_event__his_report_attachment_id
+msgid "Training Report"
+msgstr "تقرير التكوين"
+
+#. module: his_hr_training
+#: model:ir.model,name:his_hr_training.model_his_hr_training_room
+msgid "Training Room"
+msgstr "قاعة التكوين"
+
+#. module: his_hr_training
+#: model:ir.actions.act_window,name:his_hr_training.action_his_hr_training_room
+msgid "Training Rooms"
+msgstr "قاعات التكوين"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_purchase_order__his_training_event_id
+msgid "Training Session"
+msgstr "دورة التكوين"
+
+#. module: his_hr_training
+#: model:ir.actions.act_window,name:his_hr_training.action_his_training_session
+#: model:ir.model.fields,field_description:his_hr_training.field_survey_survey__his_training_event_ids
+msgid "Training Sessions"
+msgstr "دورات التكوين"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_event__his_training_state
+msgid "Training Status"
+msgstr "حالة التكوين"
+
+#. module: his_hr_training
+#: model:ir.model,name:his_hr_training.model_his_hr_training_theme
+msgid "Training Theme"
+msgstr "موضوع التكوين"
+
+#. module: his_hr_training
+#: model:ir.actions.act_window,name:his_hr_training.action_his_hr_training_theme
+msgid "Training Themes"
+msgstr "مواضيع التكوين"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "Training order late at Finance: %s"
+msgstr "طلب تكوين متأخر لدى المالية: %s"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/his_hr_training_plan.py:0
+msgid "Training plan approved: its sessions are pre-authorised."
+msgstr "تم قبول مخطط التكوين: دوراته مرخّص لها مسبقًا."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/his_hr_training_plan.py:0
+msgid "Training plan refused: %s"
+msgstr "رُفض مخطط التكوين: %s"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "Training report - %s.pdf"
+msgstr "تقرير التكوين - %s.pdf"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_res_config_settings__his_hr_training_report_days
+msgid "Training report due (days after)"
+msgstr "أجل تقرير التكوين (أيام بعد)"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.report_training_evaluation_document
+msgid "Training report:"
+msgstr "تقرير التكوين:"
+
+#. module: his_hr_training
+#: model:product.template,name:his_hr_training.product_training_service_product_template
+msgid "Training services"
+msgstr "خدمات التكوين"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "Training session %s closed."
+msgstr "أُغلقت دورة التكوين %s."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/event_event.py:0
+msgid "Training session. Accepting this invitation confirms you received it."
+msgstr "دورة تكوين. قبول هذه الدعوة يؤكد استلامك لها."
+
+#. module: his_hr_training
+#: model:ir.model.fields,help:his_hr_training.field_his_hr_development_action__activity_exception_decoration
+#: model:ir.model.fields,help:his_hr_training.field_his_hr_training_need__activity_exception_decoration
+#: model:ir.model.fields,help:his_hr_training.field_his_hr_training_plan__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr "نوع النشاط الاستثنائي في السجل."
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_need__priority__urgent
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_need_view_search
+msgid "Urgent"
+msgstr "مستعجل"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_order__criterion__usual_supplier
+msgid "Usual supplier"
+msgstr "المورد المعتاد"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_need_view_form
+msgid "Validate"
+msgstr "المصادقة"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/his_hr_training_need.py:0
+msgid "Validate the training need of %(employee)s: %(need)s"
+msgstr "صادق على الاحتياج التكويني لـ %(employee)s: %(need)s"
+
+#. module: his_hr_training
+#: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_order__criterion__warranty
+msgid "Warranty and after-sales service"
+msgstr "الضمان وخدمة ما بعد البيع"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__website_message_ids
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__website_message_ids
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__website_message_ids
+msgid "Website Messages"
+msgstr "رسائل الموقع"
+
+#. module: his_hr_training
+#: model:ir.model.fields,help:his_hr_training.field_his_hr_development_action__website_message_ids
+#: model:ir.model.fields,help:his_hr_training.field_his_hr_training_need__website_message_ids
+#: model:ir.model.fields,help:his_hr_training.field_his_hr_training_plan__website_message_ids
+msgid "Website communication history"
+msgstr "سجل التواصل عبر الموقع"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_order_view_form
+msgid "Why this provider? Required for an exception to the 3-quote rule."
+msgstr "لماذا مقدم الخدمة هذا؟ مطلوب لاستثناء من قاعدة العروض الثلاثة."
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_reason_view_form
+msgid "Why?"
+msgstr "لماذا؟"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_plan__year
+msgid "Year"
+msgstr "السنة"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/his_hr_training_need.py:0
+msgid "You can only raise training needs for yourself or your team."
+msgstr "لا يمكنك التعبير عن احتياجات تكوينية إلا لنفسك أو لفريقك."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/his_hr_training_need.py:0
+msgid "You cannot cancel this training need."
+msgstr "لا يمكنك إلغاء هذا الاحتياج التكويني."
+
+#. module: his_hr_training
+#: model_terms:survey.survey,description:his_hr_training.survey_training_evaluation
+msgid ""
+"Your opinion on the training you attended. The trainer and your manager do "
+"not see individual answers."
+msgstr "رأيك في التكوين الذي حضرته. لا يرى المكوّن ولا مسؤولك الإجابات الفردية."

@@ -1,0 +1,1212 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* his_hr_dossier
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: his_hr_dossier
+#: model_terms:ir.ui.view,arch_db:his_hr_dossier.acknowledgement_page
+msgid "(PDF)"
+msgstr "(PDF)"
+
+#. module: his_hr_dossier
+#: model:mail.template,body_html:his_hr_dossier.mail_template_ack_request
+msgid ""
+"<div>\n"
+"    <p>Hello <t t-out=\"object.signer_name\"/>,</p>\n"
+"    <p>The HR department sends you a document to read and acknowledge: <strong t-out=\"object.name\"/>.</p>\n"
+"    <p><a t-att-href=\"object.link_url\" style=\"background:#003874;color:#ffffff;padding:10px 16px;text-decoration:none;border-radius:4px;\">Open the document</a></p>\n"
+"    <p>This personal link is valid until <t t-out=\"object.expires_on\" t-options=\"{'widget': 'date'}\"/>. Do not forward it.</p>\n"
+"</div>\n"
+"        "
+msgstr ""
+"<div>\n"
+"    <p>مرحبًا <t t-out=\"object.signer_name\"/>،</p>\n"
+"    <p>ترسل إليك مصلحة الموارد البشرية وثيقة للاطلاع عليها والإقرار باستلامها: <strong t-out=\"object.name\"/>.</p>\n"
+"    <p><a t-att-href=\"object.link_url\" style=\"background:#003874;color:#ffffff;padding:10px 16px;text-decoration:none;border-radius:4px;\">فتح الوثيقة</a></p>\n"
+"    <p>هذا الرابط الشخصي صالح إلى غاية <t t-out=\"object.expires_on\" t-options=\"{'widget': 'date'}\"/>. لا تُعِد توجيهه.</p>\n"
+"</div>\n"
+"        "
+
+#. module: his_hr_dossier
+#. odoo-python
+#: code:addons/his_hr_dossier/models/his_hr_document.py:0
+msgid ""
+"A filed HR document is never deleted: its retention end is flagged instead."
+msgstr "لا تُحذف أبدًا وثيقة موارد بشرية مُصنّفة: يُشار بدلًا من ذلك إلى انتهاء مدة حفظها."
+
+#. module: his_hr_dossier
+#: model_terms:ir.ui.view,arch_db:his_hr_dossier.his_hr_document_view_form
+msgid "Accept"
+msgstr "قبول"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields.selection,name:his_hr_dossier.selection__his_hr_document__state__accepted
+msgid "Accepted"
+msgstr "مقبولة"
+
+#. module: his_hr_dossier
+#: model:ir.actions.act_window,name:his_hr_dossier.action_his_hr_acknowledgement
+#: model:ir.ui.menu,name:his_hr_dossier.menu_his_hr_acknowledgement
+msgid "Acknowledgements"
+msgstr "الإقرارات بالاستلام"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_acknowledgement__message_needaction
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_deadline__message_needaction
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document__message_needaction
+msgid "Action Needed"
+msgstr "إجراء مطلوب"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document_type__active
+msgid "Active"
+msgstr "نشط"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_deadline__activity_ids
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document__activity_ids
+msgid "Activities"
+msgstr "الأنشطة"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_deadline__activity_exception_decoration
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr "زخرفة استثناء النشاط"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_deadline__activity_state
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document__activity_state
+msgid "Activity State"
+msgstr "حالة النشاط"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_deadline__activity_type_icon
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document__activity_type_icon
+msgid "Activity Type Icon"
+msgstr "أيقونة نوع النشاط"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_res_config_settings__his_hr_deadline_alert_days
+msgid "Alert (days before)"
+msgstr "التنبيه (أيام قبل)"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_deadline__alert_days
+msgid "Alert Days"
+msgstr "أيام التنبيه"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields.selection,name:his_hr_dossier.selection__his_hr_deadline__state__alerted
+msgid "Alerted"
+msgstr "تم التنبيه"
+
+#. module: his_hr_dossier
+#. odoo-python
+#: code:addons/his_hr_dossier/models/his_hr_acknowledgement.py:0
+msgid "An acknowledgement only changes through its buttons."
+msgstr "لا يتغير الإقرار بالاستلام إلا عبر أزراره."
+
+#. module: his_hr_dossier
+#: model_terms:ir.ui.view,arch_db:his_hr_dossier.acknowledgement_page
+msgid "Ask the HR department for a new link."
+msgstr "اطلب رابطًا جديدًا من مصلحة الموارد البشرية."
+
+#. module: his_hr_dossier
+#: model_terms:ir.ui.view,arch_db:his_hr_dossier.acknowledgement_page
+msgid "Ask the HR department to send it again."
+msgstr "اطلب من مصلحة الموارد البشرية إعادة إرساله."
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_res_config_settings__his_hr_asset_reminder_days
+msgid "Asset return reminder (days)"
+msgstr "تذكير بإرجاع العتاد (أيام)"
+
+#. module: his_hr_dossier
+#. odoo-python
+#: code:addons/his_hr_dossier/models/his_hr_acknowledgement.py:0
+msgid "Attach the scan of the signed paper first."
+msgstr "أرفق أولًا النسخة الممسوحة من الورقة الموقعة."
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_acknowledgement__message_attachment_count
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_deadline__message_attachment_count
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document__message_attachment_count
+msgid "Attachment Count"
+msgstr "عدد المرفقات"
+
+#. module: his_hr_dossier
+#: model:res.groups,name:his_hr_dossier.group_hr_attendance
+msgid "Attendance Officer"
+msgstr "مسؤول الحضور"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_res_company__his_hr_attendance_user_id
+#: model:ir.model.fields,field_description:his_hr_dossier.field_res_config_settings__his_hr_attendance_user_id
+msgid "Attendance Officer Contact"
+msgstr "جهة اتصال مسؤول الحضور"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields.selection,name:his_hr_dossier.selection__his_hr_deadline__kind__cnas_exit
+msgid "CNAS Exit Declaration"
+msgstr "التصريح بالخروج لدى CNAS"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields.selection,name:his_hr_dossier.selection__his_hr_deadline__kind__cnas_filing
+msgid "CNAS Reduction Filing"
+msgstr "إيداع طلب تخفيض CNAS"
+
+#. module: his_hr_dossier
+#: model_terms:ir.ui.view,arch_db:his_hr_dossier.res_config_settings_view_form_his_hr_dossier
+msgid "CNAS and medical delays"
+msgstr "آجال CNAS والآجال الطبية"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_res_config_settings__his_hr_cnas_reminder_days
+msgid "CNAS decision reminder (days)"
+msgstr "تذكير بقرار CNAS (أيام)"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_res_config_settings__his_hr_cnas_exit_days
+msgid "CNAS exit declaration (days)"
+msgstr "التصريح بالخروج لدى CNAS (أيام)"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_res_config_settings__his_hr_cnas_filing_days
+msgid "CNAS reduction filing (days)"
+msgstr "إيداع طلب تخفيض CNAS (أيام)"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields.selection,name:his_hr_dossier.selection__his_hr_acknowledgement__state__cancelled
+#: model:ir.model.fields.selection,name:his_hr_dossier.selection__his_hr_deadline__state__cancelled
+msgid "Cancelled"
+msgstr "ملغى"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,help:his_hr_dossier.field_res_company__his_hr_announcement_channel_id
+#: model:ir.model.fields,help:his_hr_dossier.field_res_config_settings__his_hr_announcement_channel_id
+msgid ""
+"Channel where newcomers are announced with their photo before their "
+"induction. Empty: no announcement."
+msgstr "القناة التي يُعلن فيها عن الوافدين الجدد مع صورهم قبل إدماجهم. فارغة: لا إعلان."
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document__checked_by_id
+msgid "Checked By"
+msgstr "تحقق منها"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document__checked_on
+msgid "Checked On"
+msgstr "تاريخ التحقق"
+
+#. module: his_hr_dossier
+#: model:ir.model,name:his_hr_dossier.model_res_company
+msgid "Companies"
+msgstr "الشركات"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document__confidentiality
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document_type__confidentiality
+msgid "Confidentiality"
+msgstr "السرية"
+
+#. module: his_hr_dossier
+#: model:ir.model,name:his_hr_dossier.model_res_config_settings
+msgid "Config Settings"
+msgstr "إعدادات التهيئة"
+
+#. module: his_hr_dossier
+#: model:ir.ui.menu,name:his_hr_dossier.menu_hr_files_config
+msgid "Configuration"
+msgstr "التهيئة"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields.selection,name:his_hr_dossier.selection__his_hr_document_type__stage__contract
+msgid "Contract"
+msgstr "العقد"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document_type__contract_type_ids
+msgid "Contract Types"
+msgstr "أنواع العقود"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_acknowledgement__create_uid
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_deadline__create_uid
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document__create_uid
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document_type__create_uid
+msgid "Created by"
+msgstr "أنشئ بواسطة"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_acknowledgement__create_date
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_deadline__create_date
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document__create_date
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document_type__create_date
+msgid "Created on"
+msgstr "أنشئ في"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_deadline__date
+msgid "Date"
+msgstr "التاريخ"
+
+#. module: his_hr_dossier
+#: model_terms:ir.ui.view,arch_db:his_hr_dossier.res_config_settings_view_form_his_hr_dossier
+msgid ""
+"Days before each deadline: alert, reminder, escalation to the HR Manager"
+msgstr "الأيام قبل كل أجل: تنبيه، تذكير، تصعيد إلى مسؤولة الموارد البشرية"
+
+#. module: his_hr_dossier
+#: model_terms:ir.ui.view,arch_db:his_hr_dossier.res_config_settings_view_form_his_hr_dossier
+msgid "Deadline calendar"
+msgstr "رزنامة الآجال"
+
+#. module: his_hr_dossier
+#: model:ir.actions.act_window,name:his_hr_dossier.action_his_hr_deadline
+#: model:ir.ui.menu,name:his_hr_dossier.menu_his_hr_deadline
+msgid "Deadlines"
+msgstr "الآجال"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields.selection,name:his_hr_dossier.selection__his_hr_document_type__stage__departure
+msgid "Departure"
+msgstr "المغادرة"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_acknowledgement__display_name
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_deadline__display_name
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document__display_name
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document_type__display_name
+#: model:ir.model.fields,field_description:his_hr_dossier.field_hr_employee__display_name
+#: model:ir.model.fields,field_description:his_hr_dossier.field_hr_version__display_name
+#: model:ir.model.fields,field_description:his_hr_dossier.field_res_company__display_name
+#: model:ir.model.fields,field_description:his_hr_dossier.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:his_hr_dossier.field_res_users__display_name
+msgid "Display Name"
+msgstr "الاسم المعروض"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_acknowledgement__document
+msgid "Document"
+msgstr "الوثيقة"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields.selection,name:his_hr_dossier.selection__his_hr_deadline__kind__document_expiry
+msgid "Document Expiry"
+msgstr "انتهاء صلاحية الوثيقة"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_acknowledgement__document_sha256
+msgid "Document Fingerprint"
+msgstr "بصمة الوثيقة"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_acknowledgement__document_name
+msgid "Document Name"
+msgstr "اسم الوثيقة"
+
+#. module: his_hr_dossier
+#: model:ir.actions.act_window,name:his_hr_dossier.action_his_hr_document_type
+#: model:ir.ui.menu,name:his_hr_dossier.menu_his_hr_document_type
+msgid "Document Types"
+msgstr "أنواع الوثائق"
+
+#. module: his_hr_dossier
+#: model:mail.template,subject:his_hr_dossier.mail_template_ack_request
+msgid "Document to acknowledge: {{ object.name }}"
+msgstr "وثيقة للإقرار باستلامها: {{ object.name }}"
+
+#. module: his_hr_dossier
+#: model:ir.actions.act_window,name:his_hr_dossier.action_his_hr_document
+#: model:ir.ui.menu,name:his_hr_dossier.menu_his_hr_document
+msgid "Documents"
+msgstr "الوثائق"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields.selection,name:his_hr_dossier.selection__his_hr_deadline__state__done
+msgid "Done"
+msgstr "منجز"
+
+#. module: his_hr_dossier
+#: model:ir.model,name:his_hr_dossier.model_hr_employee
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_acknowledgement__employee_id
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_deadline__employee_id
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document__employee_id
+#: model_terms:ir.ui.view,arch_db:his_hr_dossier.his_hr_document_view_search
+msgid "Employee"
+msgstr "الموظف"
+
+#. module: his_hr_dossier
+#: model:ir.model,name:his_hr_dossier.model_hr_version
+msgid "Employee Contract"
+msgstr "عقد الموظف"
+
+#. module: his_hr_dossier
+#: model_terms:ir.ui.view,arch_db:his_hr_dossier.res_config_settings_view_form_his_hr_dossier
+msgid "Empty: the first member of the role's group"
+msgstr "فارغ: أول عضو في مجموعة الدور"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields.selection,name:his_hr_dossier.selection__his_hr_deadline__kind__cnas_end
+msgid "End of CNAS Reduction"
+msgstr "نهاية تخفيض CNAS"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields.selection,name:his_hr_dossier.selection__his_hr_deadline__kind__contract_end
+msgid "End of Fixed-Term Contract"
+msgstr "نهاية العقد المحدد المدة"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields.selection,name:his_hr_dossier.selection__his_hr_deadline__kind__trial_end
+msgid "End of Probation"
+msgstr "نهاية فترة التجربة"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields.selection,name:his_hr_dossier.selection__his_hr_deadline__state__escalated
+msgid "Escalated"
+msgstr "مُصعَّد"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_res_config_settings__his_hr_deadline_escalation_days
+msgid "Escalation (days before)"
+msgstr "التصعيد (أيام قبل)"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_deadline__escalation_days
+msgid "Escalation Days"
+msgstr "أيام التصعيد"
+
+#. module: his_hr_dossier
+#. odoo-python
+#: code:addons/his_hr_dossier/models/his_hr_deadline.py:0
+msgid "Escalation: %s"
+msgstr "تصعيد: %s"
+
+#. module: his_hr_dossier
+#: model:res.groups,name:his_hr_dossier.group_hr_director
+msgid "Executive Director (HR)"
+msgstr "المدير التنفيذي (الموارد البشرية)"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_res_company__his_hr_director_user_id
+#: model:ir.model.fields,field_description:his_hr_dossier.field_res_config_settings__his_hr_director_user_id
+msgid "Executive Director (HR) Contact"
+msgstr "جهة اتصال المدير التنفيذي (الموارد البشرية)"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields.selection,name:his_hr_dossier.selection__his_hr_acknowledgement__state__expired
+msgid "Expired"
+msgstr "منتهي الصلاحية"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_acknowledgement__expires_on
+msgid "Expires On"
+msgstr "ينتهي في"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document__file
+msgid "File"
+msgstr "الملف"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document__file_name
+msgid "File Name"
+msgstr "اسم الملف"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_res_config_settings__his_hr_followup_months
+msgid "Follow-up surveys (months after start)"
+msgstr "استبيانات المتابعة (أشهر بعد الالتحاق)"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_acknowledgement__message_follower_ids
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_deadline__message_follower_ids
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document__message_follower_ids
+msgid "Followers"
+msgstr "المتابعون"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_acknowledgement__message_partner_ids
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_deadline__message_partner_ids
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "المتابعون (الشركاء)"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,help:his_hr_dossier.field_his_hr_deadline__activity_type_icon
+#: model:ir.model.fields,help:his_hr_dossier.field_his_hr_document__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr "أيقونة Font awesome مثل fa-tasks"
+
+#. module: his_hr_dossier
+#. odoo-python
+#: code:addons/his_hr_dossier/models/his_hr_document.py:0
+msgid "Give the reason of the rejection: it is sent back to the person."
+msgstr "اذكر سبب الرفض: يُرسل إلى الشخص المعني."
+
+#. module: his_hr_dossier
+#: model:ir.model.fields.selection,name:his_hr_dossier.selection__his_hr_document_type__confidentiality__hr
+msgid "HR"
+msgstr "الموارد البشرية"
+
+#. module: his_hr_dossier
+#: model:ir.model,name:his_hr_dossier.model_his_hr_acknowledgement
+msgid "HR Acknowledgement"
+msgstr "إقرار بالاستلام (الموارد البشرية)"
+
+#. module: his_hr_dossier
+#: model:res.groups,name:his_hr_dossier.group_hr_admin
+msgid "HR Administration"
+msgstr "إدارة الموارد البشرية"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_res_company__his_hr_admin_user_id
+#: model:ir.model.fields,field_description:his_hr_dossier.field_res_config_settings__his_hr_admin_user_id
+msgid "HR Administration Contact"
+msgstr "جهة اتصال إدارة الموارد البشرية"
+
+#. module: his_hr_dossier
+#: model:ir.model,name:his_hr_dossier.model_his_hr_deadline
+msgid "HR Deadline"
+msgstr "أجل الموارد البشرية"
+
+#. module: his_hr_dossier
+#. odoo-python
+#: code:addons/his_hr_dossier/models/his_hr_document.py:0
+#: model:ir.model,name:his_hr_dossier.model_his_hr_document
+msgid "HR Document"
+msgstr "وثيقة الموارد البشرية"
+
+#. module: his_hr_dossier
+#: model:ir.model,name:his_hr_dossier.model_his_hr_document_type
+msgid "HR Document Type"
+msgstr "نوع وثيقة الموارد البشرية"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_hr_employee__his_document_ids
+msgid "HR Documents"
+msgstr "وثائق الموارد البشرية"
+
+#. module: his_hr_dossier
+#: model_terms:ir.ui.view,arch_db:his_hr_dossier.hr_employee_view_form_his_hr_dossier
+msgid "HR File"
+msgstr "ملف الموارد البشرية"
+
+#. module: his_hr_dossier
+#: model:ir.module.category,name:his_hr_dossier.module_category_hr_files
+#: model:ir.ui.menu,name:his_hr_dossier.menu_hr_files_root
+#: model:res.groups.privilege,name:his_hr_dossier.res_groups_privilege_hr_files
+#: model_terms:ir.ui.view,arch_db:his_hr_dossier.res_config_settings_view_form_his_hr
+#: model_terms:ir.ui.view,arch_db:his_hr_dossier.res_config_settings_view_form_his_hr_dossier
+msgid "HR Files"
+msgstr "ملفات الموارد البشرية"
+
+#. module: his_hr_dossier
+#. odoo-python
+#: code:addons/his_hr_dossier/models/res_config_settings.py:0
+#: model:ir.actions.act_window,name:his_hr_dossier.action_his_hr_settings
+#: model_terms:ir.ui.view,arch_db:his_hr_dossier.res_config_settings_view_form_his_hr
+msgid "HR Files Settings"
+msgstr "إعدادات ملفات الموارد البشرية"
+
+#. module: his_hr_dossier
+#: model:mail.template,name:his_hr_dossier.mail_template_ack_request
+msgid "HR Files: acknowledgement request"
+msgstr "ملفات الموارد البشرية: طلب إقرار بالاستلام"
+
+#. module: his_hr_dossier
+#: model:ir.actions.server,name:his_hr_dossier.ir_cron_deadline_process_ir_actions_server
+msgid "HR Files: deadline alerts, reminders and escalations"
+msgstr "ملفات الموارد البشرية: تنبيهات الآجال وتذكيراتها وتصعيدها"
+
+#. module: his_hr_dossier
+#: model:ir.actions.server,name:his_hr_dossier.ir_cron_document_retention_ir_actions_server
+msgid "HR Files: documents past their retention period"
+msgstr "ملفات الموارد البشرية: وثائق تجاوزت مدة حفظها"
+
+#. module: his_hr_dossier
+#: model:ir.actions.server,name:his_hr_dossier.ir_cron_ack_expire_ir_actions_server
+msgid "HR Files: expire personal links"
+msgstr "ملفات الموارد البشرية: إنهاء صلاحية الروابط الشخصية"
+
+#. module: his_hr_dossier
+#: model:res.groups,name:his_hr_dossier.group_hr_head
+msgid "HR Manager"
+msgstr "مسؤولة الموارد البشرية"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_res_company__his_hr_head_user_id
+#: model:ir.model.fields,field_description:his_hr_dossier.field_res_config_settings__his_hr_head_user_id
+msgid "HR Manager Contact"
+msgstr "جهة اتصال مسؤولة الموارد البشرية"
+
+#. module: his_hr_dossier
+#: model:res.groups,name:his_hr_dossier.group_hr_payroll
+msgid "HR Payroll"
+msgstr "الأجور (الموارد البشرية)"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_res_company__his_hr_payroll_user_id
+#: model:ir.model.fields,field_description:his_hr_dossier.field_res_config_settings__his_hr_payroll_user_id
+msgid "HR Payroll Contact"
+msgstr "جهة اتصال مسؤول الأجور"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields.selection,name:his_hr_dossier.selection__his_hr_document_type__confidentiality__hr_restricted
+msgid "HR Restricted"
+msgstr "موارد بشرية مقيدة"
+
+#. module: his_hr_dossier
+#: model:res.groups,name:his_hr_dossier.group_hr_training
+msgid "HR Training"
+msgstr "التكوين (الموارد البشرية)"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_res_company__his_hr_training_user_id
+#: model:ir.model.fields,field_description:his_hr_dossier.field_res_config_settings__his_hr_training_user_id
+msgid "HR Training Contact"
+msgstr "جهة اتصال مسؤول التكوين"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_acknowledgement__has_message
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_deadline__has_message
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document__has_message
+msgid "Has Message"
+msgstr "توجد رسالة"
+
+#. module: his_hr_dossier
+#: model_terms:ir.ui.view,arch_db:his_hr_dossier.acknowledgement_page
+msgid "Hello"
+msgstr "مرحبًا"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields.selection,name:his_hr_dossier.selection__his_hr_document_type__stage__hiring
+msgid "Hiring"
+msgstr "التوظيف"
+
+#. module: his_hr_dossier
+#: model_terms:ir.ui.view,arch_db:his_hr_dossier.res_config_settings_view_form_his_hr_dossier
+msgid "Hiring and induction"
+msgstr "التوظيف والإدماج"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_res_config_settings__his_hr_hiring_escalation_days
+msgid "Hiring documents escalation (days)"
+msgstr "تصعيد وثائق التوظيف (أيام)"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_res_config_settings__his_hr_hiring_reminder_days
+msgid "Hiring documents reminder (days)"
+msgstr "تذكير بوثائق التوظيف (أيام)"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_res_config_settings__his_hr_medical_visit_days
+msgid "Hiring medical visit (days after start)"
+msgstr "الفحص الطبي للتوظيف (أيام بعد الالتحاق)"
+
+#. module: his_hr_dossier
+#: model_terms:ir.ui.view,arch_db:his_hr_dossier.acknowledgement_page
+msgid "I acknowledge receipt"
+msgstr "أُقرّ بالاستلام"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_acknowledgement__id
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_deadline__id
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document__id
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document_type__id
+#: model:ir.model.fields,field_description:his_hr_dossier.field_hr_employee__id
+#: model:ir.model.fields,field_description:his_hr_dossier.field_hr_version__id
+#: model:ir.model.fields,field_description:his_hr_dossier.field_res_company__id
+#: model:ir.model.fields,field_description:his_hr_dossier.field_res_config_settings__id
+#: model:ir.model.fields,field_description:his_hr_dossier.field_res_users__id
+msgid "ID"
+msgstr "المعرّف"
+
+#. module: his_hr_dossier
+#: model:res.groups,name:his_hr_dossier.group_hr_it
+msgid "IT Provisioning"
+msgstr "تجهيز الإعلام الآلي"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_res_company__his_hr_it_user_id
+#: model:ir.model.fields,field_description:his_hr_dossier.field_res_config_settings__his_hr_it_user_id
+msgid "IT Provisioning Contact"
+msgstr "جهة اتصال تجهيز الإعلام الآلي"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_deadline__activity_exception_icon
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document__activity_exception_icon
+msgid "Icon"
+msgstr "الأيقونة"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,help:his_hr_dossier.field_his_hr_deadline__activity_exception_icon
+#: model:ir.model.fields,help:his_hr_dossier.field_his_hr_document__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr "أيقونة تدل على نشاط استثنائي."
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,help:his_hr_dossier.field_his_hr_acknowledgement__message_needaction
+#: model:ir.model.fields,help:his_hr_dossier.field_his_hr_deadline__message_needaction
+#: model:ir.model.fields,help:his_hr_dossier.field_his_hr_document__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "إذا كان مؤشرًا، فالرسائل الجديدة تتطلب انتباهك."
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,help:his_hr_dossier.field_his_hr_acknowledgement__message_has_error
+#: model:ir.model.fields,help:his_hr_dossier.field_his_hr_acknowledgement__message_has_sms_error
+#: model:ir.model.fields,help:his_hr_dossier.field_his_hr_deadline__message_has_error
+#: model:ir.model.fields,help:his_hr_dossier.field_his_hr_deadline__message_has_sms_error
+#: model:ir.model.fields,help:his_hr_dossier.field_his_hr_document__message_has_error
+#: model:ir.model.fields,help:his_hr_dossier.field_his_hr_document__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "إذا كان مؤشرًا، فبعض الرسائل بها خطأ في التسليم."
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_res_config_settings__his_hr_cohort_welcome_days
+msgid "Invitations and announcement (days before)"
+msgstr "الدعوات والإعلان (أيام قبل)"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_acknowledgement__is_done
+msgid "Is Done"
+msgstr "منجز"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_acknowledgement__message_is_follower
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_deadline__message_is_follower
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document__message_is_follower
+msgid "Is Follower"
+msgstr "متابع"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,help:his_hr_dossier.field_his_hr_document_type__retention_months
+msgid "Kept this long after it was checked. 0: kept indefinitely."
+msgstr "تُحفظ هذه المدة بعد التحقق منها. 0: تُحفظ دون حد."
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_deadline__kind
+#: model_terms:ir.ui.view,arch_db:his_hr_dossier.his_hr_deadline_view_search
+msgid "Kind"
+msgstr "النوع"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_res_config_settings__his_hr_upload_max_mb
+msgid "Largest uploaded file (MB)"
+msgstr "أكبر ملف مرفوع (ميغابايت)"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_acknowledgement__write_uid
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_deadline__write_uid
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document__write_uid
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document_type__write_uid
+msgid "Last Updated by"
+msgstr "آخر تحديث بواسطة"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_acknowledgement__write_date
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_deadline__write_date
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document__write_date
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document_type__write_date
+msgid "Last Updated on"
+msgstr "آخر تحديث في"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_acknowledgement__link_url
+msgid "Link Url"
+msgstr "رابط الوصول"
+
+#. module: his_hr_dossier
+#: model_terms:ir.ui.view,arch_db:his_hr_dossier.his_hr_deadline_view_list
+msgid "Mark Done"
+msgstr "تعيين كمنجز"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document__medical
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document_type__medical
+msgid "Medical"
+msgstr "طبي"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields.selection,name:his_hr_dossier.selection__his_hr_deadline__kind__medical_visit
+msgid "Medical Visit"
+msgstr "الفحص الطبي"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,help:his_hr_dossier.field_his_hr_document__medical
+#: model:ir.model.fields,help:his_hr_dossier.field_his_hr_document_type__medical
+msgid "Medical document: HR Administration reads it even when Sensitive."
+msgstr "وثيقة طبية: تطّلع عليها إدارة الموارد البشرية حتى وإن كانت حساسة."
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_acknowledgement__message_has_error
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_deadline__message_has_error
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document__message_has_error
+msgid "Message Delivery error"
+msgstr "خطأ في تسليم الرسالة"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_acknowledgement__message_ids
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_deadline__message_ids
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document__message_ids
+msgid "Messages"
+msgstr "الرسائل"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields.selection,name:his_hr_dossier.selection__his_hr_document__state__missing
+#: model_terms:ir.ui.view,arch_db:his_hr_dossier.his_hr_document_view_search
+msgid "Missing"
+msgstr "ناقصة"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_deadline__my_activity_date_deadline
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr "أجل نشاطي"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_acknowledgement__name
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_deadline__name
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document_type__name
+msgid "Name"
+msgstr "الاسم"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_res_company__his_hr_announcement_channel_id
+#: model:ir.model.fields,field_description:his_hr_dossier.field_res_config_settings__his_hr_announcement_channel_id
+msgid "Newcomer Announcements"
+msgstr "الإعلان عن الوافدين الجدد"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_deadline__activity_calendar_event_id
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document__activity_calendar_event_id
+msgid "Next Activity Calendar Event"
+msgstr "حدث الرزنامة للنشاط التالي"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_deadline__activity_date_deadline
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr "أجل النشاط التالي"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_deadline__activity_summary
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document__activity_summary
+msgid "Next Activity Summary"
+msgstr "ملخص النشاط التالي"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_deadline__activity_type_id
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document__activity_type_id
+msgid "Next Activity Type"
+msgstr "نوع النشاط التالي"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_acknowledgement__message_needaction_counter
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_deadline__message_needaction_counter
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document__message_needaction_counter
+msgid "Number of Actions"
+msgstr "عدد الإجراءات"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_acknowledgement__message_has_error_counter
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_deadline__message_has_error_counter
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document__message_has_error_counter
+msgid "Number of errors"
+msgstr "عدد الأخطاء"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,help:his_hr_dossier.field_his_hr_acknowledgement__message_needaction_counter
+#: model:ir.model.fields,help:his_hr_dossier.field_his_hr_deadline__message_needaction_counter
+#: model:ir.model.fields,help:his_hr_dossier.field_his_hr_document__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "عدد الرسائل التي تتطلب إجراءً"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,help:his_hr_dossier.field_his_hr_acknowledgement__message_has_error_counter
+#: model:ir.model.fields,help:his_hr_dossier.field_his_hr_deadline__message_has_error_counter
+#: model:ir.model.fields,help:his_hr_dossier.field_his_hr_document__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "عدد الرسائل التي بها خطأ في التسليم"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_res_config_settings__his_hr_cohort_objection_days
+msgid "Objections until (days before)"
+msgstr "الاعتراضات إلى غاية (أيام قبل)"
+
+#. module: his_hr_dossier
+#. odoo-python
+#: code:addons/his_hr_dossier/models/his_hr_document.py:0
+msgid "Only HR Administration accepts a document."
+msgstr "إدارة الموارد البشرية وحدها تقبل الوثيقة."
+
+#. module: his_hr_dossier
+#: model:ir.model.fields.selection,name:his_hr_dossier.selection__his_hr_deadline__state__open
+#: model_terms:ir.ui.view,arch_db:his_hr_dossier.his_hr_deadline_view_search
+msgid "Open"
+msgstr "مفتوح"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_deadline__owner_id
+msgid "Owner"
+msgstr "المالك"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_res_config_settings__his_hr_cohort_list_days
+msgid "Participant list to the HR Manager (days before)"
+msgstr "قائمة المشاركين إلى مسؤولة الموارد البشرية (أيام قبل)"
+
+#. module: his_hr_dossier
+#: model_terms:ir.ui.view,arch_db:his_hr_dossier.his_hr_document_view_search
+msgid "Past Retention"
+msgstr "تجاوزت مدة الحفظ"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields.selection,name:his_hr_dossier.selection__his_hr_acknowledgement__state__pending
+msgid "Pending"
+msgstr "قيد الانتظار"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_res_config_settings__his_hr_ack_expiry_days
+msgid "Personal link validity (days)"
+msgstr "صلاحية الرابط الشخصي (أيام)"
+
+#. module: his_hr_dossier
+#: model_terms:ir.ui.view,arch_db:his_hr_dossier.acknowledgement_page
+msgid "Please read this document, then confirm you received it."
+msgstr "يرجى قراءة هذه الوثيقة، ثم تأكيد استلامها."
+
+#. module: his_hr_dossier
+#: model:ir.model.fields.selection,name:his_hr_dossier.selection__his_hr_document_type__confidentiality__public
+msgid "Public"
+msgstr "عام"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document__reject_reason
+msgid "Reject Reason"
+msgstr "سبب الرفض"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields.selection,name:his_hr_dossier.selection__his_hr_document__state__rejected
+msgid "Rejected"
+msgstr "مرفوضة"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields.selection,name:his_hr_dossier.selection__his_hr_deadline__state__reminded
+msgid "Reminded"
+msgstr "تم التذكير"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_res_config_settings__his_hr_deadline_reminder_days
+msgid "Reminder (days before)"
+msgstr "التذكير (أيام قبل)"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_deadline__reminder_days
+msgid "Reminder Days"
+msgstr "أيام التذكير"
+
+#. module: his_hr_dossier
+#. odoo-python
+#: code:addons/his_hr_dossier/models/his_hr_deadline.py:0
+msgid "Reminder: %s"
+msgstr "تذكير: %s"
+
+#. module: his_hr_dossier
+#: model_terms:ir.ui.view,arch_db:his_hr_dossier.res_config_settings_view_form_his_hr_dossier
+msgid ""
+"Reminders while documents are missing, induction cohort timeline, follow-up "
+"surveys"
+msgstr "التذكيرات ما دامت الوثائق ناقصة، الجدول الزمني لدفعة الإدماج، استبيانات المتابعة"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,help:his_hr_dossier.field_his_hr_document__multiple
+#: model:ir.model.fields,help:his_hr_dossier.field_his_hr_document_type__multiple
+msgid ""
+"Repeated documents (payslips, leave certificates, sick notes): no limit of "
+"one per employee."
+msgstr "وثائق متكررة (كشوف الأجور، سندات العطل، الشهادات الطبية): دون حد وثيقة واحدة لكل موظف."
+
+#. module: his_hr_dossier
+#: model_terms:ir.ui.view,arch_db:his_hr_dossier.his_hr_acknowledgement_view_list
+msgid "Requested"
+msgstr "مطلوبة"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,help:his_hr_dossier.field_his_hr_document_type__contract_type_ids
+msgid "Required for these contract types. Empty: for all."
+msgstr "مطلوبة لأنواع العقود هذه. فارغ: للجميع."
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_deadline__activity_user_id
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document__activity_user_id
+msgid "Responsible User"
+msgstr "المستخدم المسؤول"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document_type__retention_months
+msgid "Retention (months)"
+msgstr "مدة الحفظ (أشهر)"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document__retention_flagged
+msgid "Retention Flagged"
+msgstr "تمت الإشارة إلى انتهاء الحفظ"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document__retention_until
+msgid "Retention Until"
+msgstr "محفوظة إلى غاية"
+
+#. module: his_hr_dossier
+#. odoo-python
+#: code:addons/his_hr_dossier/models/his_hr_document.py:0
+msgid "Retention period over: archive or destroy"
+msgstr "انتهت مدة الحفظ: أرشفة أو إتلاف"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_acknowledgement__message_has_sms_error
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_deadline__message_has_sms_error
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "خطأ في تسليم الرسائل القصيرة"
+
+#. module: his_hr_dossier
+#: model:res.groups,comment:his_hr_dossier.group_hr_team_manager
+msgid "Sees the HR files of their own team only."
+msgstr "يطّلع على ملفات الموارد البشرية لفريقه فقط."
+
+#. module: his_hr_dossier
+#: model_terms:ir.ui.view,arch_db:his_hr_dossier.his_hr_acknowledgement_view_form
+msgid "Send the Link Again"
+msgstr "إعادة إرسال الرابط"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields.selection,name:his_hr_dossier.selection__his_hr_document_type__confidentiality__sensitive
+msgid "Sensitive"
+msgstr "حساسة"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document_type__sequence
+msgid "Sequence"
+msgstr "الترتيب"
+
+#. module: his_hr_dossier
+#: model:ir.ui.menu,name:his_hr_dossier.menu_his_hr_settings
+msgid "Settings"
+msgstr "الإعدادات"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document__multiple
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document_type__multiple
+msgid "Several per Employee"
+msgstr "عدة وثائق لكل موظف"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_acknowledgement__signed_at
+msgid "Signed At"
+msgstr "وُقّع في"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_acknowledgement__signed_ip
+msgid "Signed From"
+msgstr "وُقّع من"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_acknowledgement__signed_name
+msgid "Signed Name"
+msgstr "الاسم الموقّع"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields.selection,name:his_hr_dossier.selection__his_hr_acknowledgement__state__signed
+msgid "Signed Online"
+msgstr "موقّع عبر الإنترنت"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_acknowledgement__paper_scan
+msgid "Signed Paper Scan"
+msgstr "نسخة ممسوحة من الورقة الموقعة"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields.selection,name:his_hr_dossier.selection__his_hr_acknowledgement__state__paper
+#: model_terms:ir.ui.view,arch_db:his_hr_dossier.his_hr_acknowledgement_view_form
+msgid "Signed on Paper"
+msgstr "موقّع على الورق"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_acknowledgement__signer_name
+msgid "Signer"
+msgstr "الموقّع"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_acknowledgement__recipient_email
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_acknowledgement__signer_email
+msgid "Signer Email"
+msgstr "البريد الإلكتروني للموقّع"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_acknowledgement__res_id
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_deadline__res_id
+msgid "Source"
+msgstr "المصدر"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_acknowledgement__res_model
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_deadline__res_model
+msgid "Source Model"
+msgstr "النموذج المصدر"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document_type__stage
+msgid "Stage"
+msgstr "المرحلة"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_acknowledgement__state
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_deadline__state
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document__state
+msgid "State"
+msgstr "الحالة"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,help:his_hr_dossier.field_his_hr_deadline__activity_state
+#: model:ir.model.fields,help:his_hr_dossier.field_his_hr_document__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+"الحالة حسب الأنشطة\n"
+"متأخرة: تجاوز تاريخ الاستحقاق\n"
+"اليوم: تاريخ النشاط هو اليوم\n"
+"مخططة: أنشطة مستقبلية."
+
+#. module: his_hr_dossier
+#: model:res.groups,name:his_hr_dossier.group_hr_talent
+msgid "Talent Acquisition"
+msgstr "استقطاب الكفاءات"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_res_company__his_hr_talent_user_id
+#: model:ir.model.fields,field_description:his_hr_dossier.field_res_config_settings__his_hr_talent_user_id
+msgid "Talent Acquisition Contact"
+msgstr "جهة اتصال استقطاب الكفاءات"
+
+#. module: his_hr_dossier
+#: model:res.groups,name:his_hr_dossier.group_hr_team_manager
+msgid "Team Manager"
+msgstr "مسؤول الفريق"
+
+#. module: his_hr_dossier
+#: model_terms:ir.ui.view,arch_db:his_hr_dossier.acknowledgement_page
+msgid "Thank you,"
+msgstr "شكرًا لك،"
+
+#. module: his_hr_dossier
+#: model_terms:ir.ui.view,arch_db:his_hr_dossier.acknowledgement_page
+msgid "The name does not match our records. Check the spelling."
+msgstr "الاسم لا يطابق سجلاتنا. تحقق من الكتابة."
+
+#. module: his_hr_dossier
+#: model_terms:ir.ui.view,arch_db:his_hr_dossier.acknowledgement_page
+msgid "This document is already acknowledged. Nothing more to do."
+msgstr "تم الإقرار باستلام هذه الوثيقة مسبقًا. لا شيء آخر للقيام به."
+
+#. module: his_hr_dossier
+#: model:ir.model.constraint,message:his_hr_dossier.constraint_his_hr_document_employee_type_uniq
+msgid "This employee already has a document of this type."
+msgstr "لدى هذا الموظف وثيقة من هذا النوع مسبقًا."
+
+#. module: his_hr_dossier
+#: model:ir.model.constraint,message:his_hr_dossier.constraint_his_hr_acknowledgement_token_uniq
+msgid "This link already exists."
+msgstr "هذا الرابط موجود مسبقًا."
+
+#. module: his_hr_dossier
+#: model_terms:ir.ui.view,arch_db:his_hr_dossier.acknowledgement_page
+msgid "This link has expired"
+msgstr "انتهت صلاحية هذا الرابط"
+
+#. module: his_hr_dossier
+#: model_terms:ir.ui.view,arch_db:his_hr_dossier.acknowledgement_page
+msgid "This link is not valid"
+msgstr "هذا الرابط غير صالح"
+
+#. module: his_hr_dossier
+#: model_terms:ir.ui.view,arch_db:his_hr_dossier.his_hr_document_view_search
+msgid "To Check"
+msgstr "للتحقق"
+
+#. module: his_hr_dossier
+#: model_terms:ir.ui.view,arch_db:his_hr_dossier.res_config_settings_view_form_his_hr_dossier
+msgid "To confirm by legal"
+msgstr "يُؤكد من الناحية القانونية"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_acknowledgement__token
+msgid "Token"
+msgstr "الرمز"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document__type_id
+msgid "Type"
+msgstr "النوع"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,help:his_hr_dossier.field_his_hr_deadline__activity_exception_decoration
+#: model:ir.model.fields,help:his_hr_dossier.field_his_hr_document__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr "نوع النشاط الاستثنائي في السجل."
+
+#. module: his_hr_dossier
+#: model_terms:ir.ui.view,arch_db:his_hr_dossier.acknowledgement_page
+msgid "Type your full name, as on your ID card"
+msgstr "اكتب اسمك الكامل كما في بطاقة التعريف"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields.selection,name:his_hr_dossier.selection__his_hr_document__state__uploaded
+msgid "Uploaded"
+msgstr "مرفوعة"
+
+#. module: his_hr_dossier
+#: model:ir.model,name:his_hr_dossier.model_res_users
+msgid "User"
+msgstr "المستخدم"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_acknowledgement__website_message_ids
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_deadline__website_message_ids
+#: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document__website_message_ids
+msgid "Website Messages"
+msgstr "رسائل الموقع"
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,help:his_hr_dossier.field_his_hr_acknowledgement__website_message_ids
+#: model:ir.model.fields,help:his_hr_dossier.field_his_hr_deadline__website_message_ids
+#: model:ir.model.fields,help:his_hr_dossier.field_his_hr_document__website_message_ids
+msgid "Website communication history"
+msgstr "سجل التواصل عبر الموقع"
+
+#. module: his_hr_dossier
+#: model_terms:ir.ui.view,arch_db:his_hr_dossier.res_config_settings_view_form_his_hr_dossier
+msgid "Who receives HR tasks"
+msgstr "من يتلقى مهام الموارد البشرية"
+
+#. module: his_hr_dossier
+#: model_terms:ir.ui.view,arch_db:his_hr_dossier.acknowledgement_page
+msgid "Your acknowledgement is recorded. Nothing more to do."
+msgstr "تم تسجيل إقرارك بالاستلام. لا شيء آخر للقيام به."

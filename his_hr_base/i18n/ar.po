@@ -1,0 +1,109 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* his_hr_base
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: his_hr_base
+#: model:hr.contract.type,name:his_hr_base.contract_type_dz_apprentissage
+msgid "Apprenticeship Contract"
+msgstr "عقد تمهين"
+
+#. module: his_hr_base
+#: model:ir.model.fields,field_description:his_hr_base.field_hr_employee__barcode
+msgid "Badge ID"
+msgstr "رقم الشارة"
+
+#. module: his_hr_base
+#: model:hr.contract.type,name:his_hr_base.contract_type_dz_cdd
+msgid "CDD — Fixed-Term Contract"
+msgstr "CDD — عقد محدد المدة"
+
+#. module: his_hr_base
+#: model:hr.contract.type,name:his_hr_base.contract_type_dz_cdi
+msgid "CDI — Permanent Contract"
+msgstr "CDI — عقد غير محدد المدة"
+
+#. module: his_hr_base
+#: model:ir.model.fields,field_description:his_hr_base.field_hr_employee__display_name
+#: model:ir.model.fields,field_description:his_hr_base.field_hr_employee_public__display_name
+msgid "Display Name"
+msgstr "الاسم المعروض"
+
+#. module: his_hr_base
+#: model:ir.model,name:his_hr_base.model_hr_employee
+msgid "Employee"
+msgstr "الموظف"
+
+#. module: his_hr_base
+#: model:ir.model.fields,field_description:his_hr_base.field_hr_employee__id
+#: model:ir.model.fields,field_description:his_hr_base.field_hr_employee_public__id
+msgid "ID"
+msgstr "المعرّف"
+
+#. module: his_hr_base
+#: model:ir.model.fields,field_description:his_hr_base.field_hr_employee__matricule_institutionnel
+#: model:ir.model.fields,field_description:his_hr_base.field_hr_employee_public__matricule_institutionnel
+msgid "Institutional Registration Number"
+msgstr "رقم التسجيل المؤسسي"
+
+#. module: his_hr_base
+#: model:hr.contract.type,name:his_hr_base.contract_type_dz_temps_partiel
+msgid "Part-Time Contract"
+msgstr "عقد بدوام جزئي"
+
+#. module: his_hr_base
+#: model:ir.model.fields,field_description:his_hr_base.field_hr_employee__person_id
+msgid "Person Record"
+msgstr "بطاقة الشخص"
+
+#. module: his_hr_base
+#: model:ir.model,name:his_hr_base.model_hr_employee_public
+msgid "Public Employee"
+msgstr "الموظف (عام)"
+
+#. module: his_hr_base
+#: model_terms:ir.ui.view,arch_db:his_hr_base.view_employee_form_inherit_his_hr_base
+msgid "RFID Badge"
+msgstr "شارة RFID"
+
+#. module: his_hr_base
+#: model:ir.model.fields,field_description:his_hr_base.field_hr_employee__matricule_affiche
+msgid "Registration Number"
+msgstr "رقم التسجيل"
+
+#. module: his_hr_base
+#. odoo-python
+#: code:addons/his_hr_base/models/hr_employee.py:0
+msgid ""
+"The contact \"%(contact)s\" already carries the person record %(matricule)s."
+" Two records on the same contact would make the registration number "
+"ambiguous."
+msgstr "جهة الاتصال \"%(contact)s\" مرتبطة أصلًا ببطاقة الشخص %(matricule)s. بطاقتان على جهة الاتصال نفسها تجعلان رقم التسجيل ملتبسًا."
+
+#. module: his_hr_base
+#. odoo-python
+#: code:addons/his_hr_base/models/hr_employee.py:0
+msgid ""
+"The contact \"%(contact)s\" already serves %(count)s other employee(s) "
+"(%(names)s). A registration number identifies a single person: first link "
+"each employee to their own contact."
+msgstr "جهة الاتصال \"%(contact)s\" مستعملة أصلًا لـ %(count)s موظف(ين) آخر(ين) (%(names)s). رقم التسجيل يعرّف شخصًا واحدًا: اربط أولًا كل موظف بجهة اتصاله الخاصة."
+
+#. module: his_hr_base
+#: model:ir.model.fields,help:his_hr_base.field_hr_employee__barcode
+msgid ""
+"The person's RFID badge. The same physical card for clocking in, building "
+"access and meals. It can be entered on the person record or here, either "
+"way."
+msgstr "شارة RFID الخاصة بالشخص. البطاقة نفسها للتسجيل عند الدخول والخروج ولدخول المباني وللوجبات. يمكن إدخالها في بطاقة الشخص أو هنا."

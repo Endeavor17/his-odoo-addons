@@ -1,0 +1,1269 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* his_hr_time
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/wizards/his_hr_punch_import.py:0
+msgid ""
+"%(created)s punch(es) imported, %(duplicates)s already there, %(unmatched)s "
+"without employee, %(invalid)s unreadable line(s)."
+msgstr "تم استيراد %(created)s تسجيل(ات)، %(duplicates)s موجود(ة) مسبقًا، %(unmatched)s دون موظف، %(invalid)s سطر(أسطر) غير مقروءة."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_time_alert.py:0
+msgid "%(name)s is over an attendance threshold in %(month)s"
+msgstr "تجاوز %(name)s عتبة الحضور في %(month)s"
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_overtime_request.py:0
+msgid "A decided request cannot be changed: make a new one."
+msgstr "لا يمكن تغيير طلب تم البت فيه: أنشئ طلبًا جديدًا."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_shift_change.py:0
+msgid "A shift change is recorded at the latest %(days)s days after the work."
+msgstr "يُسجَّل تغيير المناوبة في أجل أقصاه %(days)s أيام بعد العمل."
+
+#. module: his_hr_time
+#: model:ir.model.fields.selection,name:his_hr_time.selection__his_hr_time_anomaly__kind__absence
+msgid "Absence"
+msgstr "الغياب"
+
+#. module: his_hr_time
+#: model:ir.model,name:his_hr_time.model_his_hr_absence_reason
+msgid "Absence Justification Reason"
+msgstr "سبب تبرير الغياب"
+
+#. module: his_hr_time
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_time_anomaly_view_form
+msgid "Accept"
+msgstr "قبول"
+
+#. module: his_hr_time
+#: model:ir.model.fields.selection,name:his_hr_time.selection__his_hr_time_anomaly__state__accepted
+msgid "Accepted"
+msgstr "مقبولة"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__message_needaction
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_shift_change__message_needaction
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__message_needaction
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__message_needaction
+msgid "Action Needed"
+msgstr "إجراء مطلوب"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_absence_reason__active
+msgid "Active"
+msgstr "نشط"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__activity_ids
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__activity_ids
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__activity_ids
+msgid "Activities"
+msgstr "الأنشطة"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__activity_exception_decoration
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__activity_exception_decoration
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr "زخرفة استثناء النشاط"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__activity_state
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__activity_state
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__activity_state
+msgid "Activity State"
+msgstr "حالة النشاط"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__activity_type_icon
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__activity_type_icon
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__activity_type_icon
+msgid "Activity Type Icon"
+msgstr "أيقونة نوع النشاط"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_res_config_settings__his_hr_threshold_late_count
+msgid "Alert above late arrivals a month (0 = off)"
+msgstr "تنبيه فوق عدد التأخرات في الشهر (0 = معطّل)"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_res_config_settings__his_hr_threshold_unjustified_days
+msgid "Alert above unjustified absence days a month (0 = off)"
+msgstr "تنبيه فوق أيام الغياب غير المبرر في الشهر (0 = معطّل)"
+
+#. module: his_hr_time
+#: model:ir.ui.menu,name:his_hr_time.menu_his_hr_time_alert
+msgid "Alerts"
+msgstr "التنبيهات"
+
+#. module: his_hr_time
+#: model:ir.model.fields,help:his_hr_time.field_his_hr_absence_reason__paid
+#: model:ir.model.fields,help:his_hr_time.field_his_hr_time_anomaly__paid
+msgid "An accepted justification with this reason is a paid absence."
+msgstr "التبرير المقبول بهذا السبب غياب مدفوع الأجر."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_overtime_request.py:0
+msgid "An emergency is recorded after the fact."
+msgstr "تُسجَّل الحالة الطارئة بعد وقوعها."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_overtime_request.py:0
+msgid "An emergency must be recorded within %(days)s days of the work."
+msgstr "يجب تسجيل الحالة الطارئة خلال %(days)s أيام من العمل."
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_anomaly_justify__anomaly_ids
+#: model:ir.ui.menu,name:his_hr_time.menu_his_hr_time_anomaly
+msgid "Anomalies"
+msgstr "الانحرافات"
+
+#. module: his_hr_time
+#: model:ir.model.fields.selection,name:his_hr_time.selection__his_hr_shift_change__kind__schedule
+msgid "Another Schedule"
+msgstr "جدول زمني آخر"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__deadline
+msgid "Answer Before"
+msgstr "الرد قبل"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_res_config_settings__his_hr_anomaly_response_days
+msgid "Answer an anomaly within (working days)"
+msgstr "الرد على الانحراف خلال (أيام عمل)"
+
+#. module: his_hr_time
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_overtime_request_view_form
+msgid "Approve"
+msgstr "موافقة"
+
+#. module: his_hr_time
+#: model:ir.model.fields.selection,name:his_hr_time.selection__his_hr_overtime_request__state__approved
+msgid "Approved"
+msgstr "مقبول"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__message_attachment_count
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_shift_change__message_attachment_count
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__message_attachment_count
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__message_attachment_count
+msgid "Attachment Count"
+msgstr "عدد المرفقات"
+
+#. module: his_hr_time
+#: model:ir.model,name:his_hr_time.model_hr_attendance
+#: model:ir.ui.menu,name:his_hr_time.menu_his_hr_time
+#: model_terms:ir.ui.view,arch_db:his_hr_time.res_config_settings_view_form_his_hr_time
+msgid "Attendance"
+msgstr "الحضور"
+
+#. module: his_hr_time
+#: model:ir.model,name:his_hr_time.model_his_hr_time_alert
+msgid "Attendance Alert"
+msgstr "تنبيه الحضور"
+
+#. module: his_hr_time
+#: model:ir.actions.act_window,name:his_hr_time.action_his_hr_time_alert
+msgid "Attendance Alerts"
+msgstr "تنبيهات الحضور"
+
+#. module: his_hr_time
+#: model:ir.actions.act_window,name:his_hr_time.action_his_hr_time_anomaly
+msgid "Attendance Anomalies"
+msgstr "انحرافات الحضور"
+
+#. module: his_hr_time
+#: model:ir.model,name:his_hr_time.model_his_hr_time_anomaly
+msgid "Attendance Anomaly"
+msgstr "انحراف في الحضور"
+
+#. module: his_hr_time
+#: model:ir.model,name:his_hr_time.model_hr_attendance_overtime_line
+msgid "Attendance Overtime Line"
+msgstr "سطر الساعات الإضافية للحضور"
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_time_anomaly.py:0
+msgid "Attendance anomaly of %(name)s on %(day)s: justify it"
+msgstr "انحراف في حضور %(name)s يوم %(day)s: برّره"
+
+#. module: his_hr_time
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_anomaly_justify_view_form
+msgid "Cancel"
+msgstr "إلغاء"
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_shift_change.py:0
+msgid "Choose the colleague the shift is swapped with."
+msgstr "اختر الزميل الذي تُبادل معه المناوبة."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_shift_change.py:0
+msgid "Choose the schedule worked on those dates."
+msgstr "اختر الجدول الزمني المعمول به في تلك التواريخ."
+
+#. module: his_hr_time
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_punch_import_view_form
+msgid "Close"
+msgstr "إغلاق"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_punch_import__columns
+msgid "Column Names"
+msgstr "أسماء الأعمدة"
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/wizards/his_hr_punch_import.py:0
+msgid "Columns %(cols)s not found in the file. Its columns: %(found)s"
+msgstr "الأعمدة %(cols)s غير موجودة في الملف. أعمدته: %(found)s"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__company_id
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_punch__company_id
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_shift_change__company_id
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__company_id
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__company_id
+msgid "Company"
+msgstr "الشركة"
+
+#. module: his_hr_time
+#: model:ir.model,name:his_hr_time.model_res_config_settings
+msgid "Config Settings"
+msgstr "إعدادات التهيئة"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_absence_reason__create_uid
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_anomaly_justify__create_uid
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__create_uid
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_punch__create_uid
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_punch_import__create_uid
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_shift_change__create_uid
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__create_uid
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__create_uid
+msgid "Created by"
+msgstr "أنشئ بواسطة"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_absence_reason__create_date
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_anomaly_justify__create_date
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__create_date
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_punch__create_date
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_punch_import__create_date
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_shift_change__create_date
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__create_date
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__create_date
+msgid "Created on"
+msgstr "أنشئ في"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__date
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__date
+msgid "Date"
+msgstr "التاريخ"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_shift_change__date_from
+msgid "Date From"
+msgstr "من تاريخ"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_shift_change__date_to
+msgid "Date To"
+msgstr "إلى تاريخ"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_punch__device
+msgid "Device"
+msgstr "الجهاز"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_punch__direction
+msgid "Direction"
+msgstr "الاتجاه"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_absence_reason__display_name
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_anomaly_justify__display_name
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__display_name
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_punch__display_name
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_punch_import__display_name
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_shift_change__display_name
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__display_name
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__display_name
+#: model:ir.model.fields,field_description:his_hr_time.field_hr_attendance__display_name
+#: model:ir.model.fields,field_description:his_hr_time.field_hr_attendance_overtime_line__display_name
+#: model:ir.model.fields,field_description:his_hr_time.field_hr_employee__display_name
+#: model:ir.model.fields,field_description:his_hr_time.field_hr_leave__display_name
+#: model:ir.model.fields,field_description:his_hr_time.field_hr_version__display_name
+#: model:ir.model.fields,field_description:his_hr_time.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:his_hr_time.field_resource_calendar__display_name
+#: model:ir.model.fields,field_description:his_hr_time.field_resource_calendar_leaves__display_name
+msgid "Display Name"
+msgstr "الاسم المعروض"
+
+#. module: his_hr_time
+#: model:ir.model.fields.selection,name:his_hr_time.selection__his_hr_time_anomaly__kind__early
+msgid "Early Departure"
+msgstr "خروج مبكر"
+
+#. module: his_hr_time
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_overtime_request_view_search
+msgid "Emergencies"
+msgstr "الحالات الطارئة"
+
+#. module: his_hr_time
+#: model:ir.model.fields.selection,name:his_hr_time.selection__his_hr_overtime_request__kind__emergency
+msgid "Emergency"
+msgstr "حالة طارئة"
+
+#. module: his_hr_time
+#: model:ir.model.fields,help:his_hr_time.field_his_hr_overtime_request__kind
+msgid ""
+"Emergency: work nobody could approve in advance, recorded after the fact."
+msgstr "حالة طارئة: عمل لم يكن بالإمكان الموافقة عليه مسبقًا، يُسجّل بعد وقوعه."
+
+#. module: his_hr_time
+#: model:ir.model,name:his_hr_time.model_hr_employee
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__employee_id
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_punch__employee_id
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_shift_change__employee_id
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__employee_id
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__employee_id
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_punch_view_search
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_time_alert_view_search
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_time_anomaly_view_search
+msgid "Employee"
+msgstr "الموظف"
+
+#. module: his_hr_time
+#: model:ir.model,name:his_hr_time.model_hr_version
+msgid "Employee Contract"
+msgstr "عقد الموظف"
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_time_alert.py:0
+msgid "Enter the public holidays of %s"
+msgstr "أدخل العطل الرسمية لسنة %s"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__expected_end
+msgid "Expected End"
+msgstr "النهاية المتوقعة"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__expected_start
+msgid "Expected Start"
+msgstr "البداية المتوقعة"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_anomaly_justify__note
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__note
+msgid "Explanation"
+msgstr "التوضيح"
+
+#. module: his_hr_time
+#: model:his.hr.absence.reason,name:his_hr_time.reason_family
+msgid "Family emergency"
+msgstr "طارئ عائلي"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_punch_import__file
+msgid "File"
+msgstr "الملف"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_anomaly_justify__filename
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_punch_import__filename
+msgid "Filename"
+msgstr "اسم الملف"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__first_punch
+msgid "First Punch"
+msgstr "أول تسجيل"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__message_follower_ids
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_shift_change__message_follower_ids
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__message_follower_ids
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__message_follower_ids
+msgid "Followers"
+msgstr "المتابعون"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__message_partner_ids
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_shift_change__message_partner_ids
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__message_partner_ids
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "المتابعون (الشركاء)"
+
+#. module: his_hr_time
+#: model:ir.model.fields,help:his_hr_time.field_his_hr_overtime_request__activity_type_icon
+#: model:ir.model.fields,help:his_hr_time.field_his_hr_time_alert__activity_type_icon
+#: model:ir.model.fields,help:his_hr_time.field_his_hr_time_anomaly__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr "أيقونة Font awesome مثل fa-tasks"
+
+#. module: his_hr_time
+#: model:his.hr.absence.reason,name:his_hr_time.reason_badge
+msgid "Forgot badge"
+msgstr "نسيان الشارة"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_hr_attendance__his_from_punches
+msgid "From Turnstiles"
+msgstr "من البوابات الدوارة"
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/wizards/his_hr_punch_import.py:0
+msgid ""
+"Give at least the columns of the personnel ID and of the date and time."
+msgstr "حدّد على الأقل عمودي معرّف المستخدم والتاريخ والوقت."
+
+#. module: his_hr_time
+#: model:ir.actions.server,name:his_hr_time.ir_cron_match_yesterday_ir_actions_server
+msgid "HR Files: attendance anomalies of yesterday"
+msgstr "ملفات الموارد البشرية: انحرافات الحضور ليوم أمس"
+
+#. module: his_hr_time
+#: model:ir.actions.server,name:his_hr_time.ir_cron_monthly_alerts_ir_actions_server
+msgid "HR Files: monthly attendance thresholds and public holiday reminder"
+msgstr "ملفات الموارد البشرية: عتبات الحضور الشهرية والتذكير بالعطل الرسمية"
+
+#. module: his_hr_time
+#: model:ir.actions.server,name:his_hr_time.ir_cron_anomaly_deadline_ir_actions_server
+msgid "HR Files: unanswered attendance anomalies become unjustified"
+msgstr "ملفات الموارد البشرية: انحرافات الحضور دون رد تصبح غير مبررة"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_res_config_settings__his_hr_overtime_hr_threshold_hours
+msgid "HR Manager approves overtime above (hours a month, 0 = never)"
+msgstr "توافق مسؤولة الموارد البشرية على الساعات الإضافية فوق (ساعات في الشهر، 0 = أبدًا)"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__has_message
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_shift_change__has_message
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__has_message
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__has_message
+msgid "Has Message"
+msgstr "توجد رسالة"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_absence_reason__id
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_anomaly_justify__id
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__id
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_punch__id
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_punch_import__id
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_shift_change__id
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__id
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__id
+#: model:ir.model.fields,field_description:his_hr_time.field_hr_attendance__id
+#: model:ir.model.fields,field_description:his_hr_time.field_hr_attendance_overtime_line__id
+#: model:ir.model.fields,field_description:his_hr_time.field_hr_employee__id
+#: model:ir.model.fields,field_description:his_hr_time.field_hr_leave__id
+#: model:ir.model.fields,field_description:his_hr_time.field_hr_version__id
+#: model:ir.model.fields,field_description:his_hr_time.field_res_config_settings__id
+#: model:ir.model.fields,field_description:his_hr_time.field_resource_calendar__id
+#: model:ir.model.fields,field_description:his_hr_time.field_resource_calendar_leaves__id
+msgid "ID"
+msgstr "المعرّف"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__activity_exception_icon
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__activity_exception_icon
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__activity_exception_icon
+msgid "Icon"
+msgstr "الأيقونة"
+
+#. module: his_hr_time
+#: model:ir.model.fields,help:his_hr_time.field_his_hr_overtime_request__activity_exception_icon
+#: model:ir.model.fields,help:his_hr_time.field_his_hr_time_alert__activity_exception_icon
+#: model:ir.model.fields,help:his_hr_time.field_his_hr_time_anomaly__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr "أيقونة تدل على نشاط استثنائي."
+
+#. module: his_hr_time
+#: model:ir.model.fields,help:his_hr_time.field_his_hr_overtime_request__message_needaction
+#: model:ir.model.fields,help:his_hr_time.field_his_hr_shift_change__message_needaction
+#: model:ir.model.fields,help:his_hr_time.field_his_hr_time_alert__message_needaction
+#: model:ir.model.fields,help:his_hr_time.field_his_hr_time_anomaly__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "إذا كان مؤشرًا، فالرسائل الجديدة تتطلب انتباهك."
+
+#. module: his_hr_time
+#: model:ir.model.fields,help:his_hr_time.field_his_hr_overtime_request__message_has_error
+#: model:ir.model.fields,help:his_hr_time.field_his_hr_overtime_request__message_has_sms_error
+#: model:ir.model.fields,help:his_hr_time.field_his_hr_shift_change__message_has_error
+#: model:ir.model.fields,help:his_hr_time.field_his_hr_shift_change__message_has_sms_error
+#: model:ir.model.fields,help:his_hr_time.field_his_hr_time_alert__message_has_error
+#: model:ir.model.fields,help:his_hr_time.field_his_hr_time_alert__message_has_sms_error
+#: model:ir.model.fields,help:his_hr_time.field_his_hr_time_anomaly__message_has_error
+#: model:ir.model.fields,help:his_hr_time.field_his_hr_time_anomaly__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "إذا كان مؤشرًا، فبعض الرسائل بها خطأ في التسليم."
+
+#. module: his_hr_time
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_punch_import_view_form
+msgid "Import"
+msgstr "استيراد"
+
+#. module: his_hr_time
+#: model:ir.actions.act_window,name:his_hr_time.action_his_hr_punch_import
+#: model:ir.ui.menu,name:his_hr_time.menu_his_hr_punch_import
+msgid "Import Punches"
+msgstr "استيراد التسجيلات"
+
+#. module: his_hr_time
+#: model:ir.model,name:his_hr_time.model_his_hr_punch_import
+msgid "Import Turnstile Punches"
+msgstr "استيراد تسجيلات البوابات الدوارة"
+
+#. module: his_hr_time
+#: model:ir.model.fields.selection,name:his_hr_time.selection__his_hr_punch__direction__in
+msgid "In"
+msgstr "دخول"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__message_is_follower
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_shift_change__message_is_follower
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__message_is_follower
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__message_is_follower
+msgid "Is Follower"
+msgstr "متابع"
+
+#. module: his_hr_time
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_time_anomaly_view_form
+msgid "Justification"
+msgstr "التبرير"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__justification_filename
+msgid "Justification Filename"
+msgstr "اسم ملف التبرير"
+
+#. module: his_hr_time
+#: model:ir.actions.act_window,name:his_hr_time.action_his_hr_absence_reason
+#: model:ir.ui.menu,name:his_hr_time.menu_his_hr_absence_reason
+msgid "Justification Reasons"
+msgstr "أسباب التبرير"
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_time_anomaly.py:0
+msgid "Justification of %s to accept or refuse"
+msgstr "تبرير %s للقبول أو الرفض"
+
+#. module: his_hr_time
+#: model:ir.model.fields.selection,name:his_hr_time.selection__his_hr_time_anomaly__state__justified
+msgid "Justified"
+msgstr "مبرر"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__justified_by_id
+msgid "Justified By"
+msgstr "برّره"
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_time_anomaly.py:0
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_time_anomaly_view_form
+msgid "Justify"
+msgstr "تبرير"
+
+#. module: his_hr_time
+#: model:ir.model,name:his_hr_time.model_his_hr_anomaly_justify
+msgid "Justify Attendance Anomalies"
+msgstr "تبرير انحرافات الحضور"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__kind
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_shift_change__kind
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__kind
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__kind
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_time_anomaly_view_search
+msgid "Kind"
+msgstr "النوع"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__last_punch
+msgid "Last Punch"
+msgstr "آخر تسجيل"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_absence_reason__write_uid
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_anomaly_justify__write_uid
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__write_uid
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_punch__write_uid
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_punch_import__write_uid
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_shift_change__write_uid
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__write_uid
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__write_uid
+msgid "Last Updated by"
+msgstr "آخر تحديث بواسطة"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_absence_reason__write_date
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_anomaly_justify__write_date
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__write_date
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_punch__write_date
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_punch_import__write_date
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_shift_change__write_date
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__write_date
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__write_date
+msgid "Last Updated on"
+msgstr "آخر تحديث في"
+
+#. module: his_hr_time
+#: model:ir.model.fields.selection,name:his_hr_time.selection__his_hr_time_anomaly__kind__late
+msgid "Late Arrival"
+msgstr "تأخر"
+
+#. module: his_hr_time
+#: model:ir.model.fields.selection,name:his_hr_time.selection__his_hr_time_alert__kind__late
+msgid "Late Arrivals Over Threshold"
+msgstr "تأخرات فوق العتبة"
+
+#. module: his_hr_time
+#: model:ir.model.fields,help:his_hr_time.field_his_hr_time_anomaly__minutes
+msgid "Late or early minutes; for an absence, the minutes expected."
+msgstr "دقائق التأخر أو الخروج المبكر؛ للغياب، الدقائق المتوقعة."
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_res_config_settings__his_hr_late_tolerance_minutes
+msgid "Lateness tolerance (minutes)"
+msgstr "هامش التأخر المسموح (دقائق)"
+
+#. module: his_hr_time
+#: model:his.hr.absence.reason,name:his_hr_time.reason_medical
+msgid "Medical appointment"
+msgstr "موعد طبي"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__message_has_error
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_shift_change__message_has_error
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__message_has_error
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__message_has_error
+msgid "Message Delivery error"
+msgstr "خطأ في تسليم الرسالة"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__message_ids
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_shift_change__message_ids
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__message_ids
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__message_ids
+msgid "Messages"
+msgstr "الرسائل"
+
+#. module: his_hr_time
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_time_anomaly_view_search
+msgid "Mine"
+msgstr "خاصتي"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__minutes
+msgid "Minutes"
+msgstr "الدقائق"
+
+#. module: his_hr_time
+#: model:ir.model.fields.selection,name:his_hr_time.selection__his_hr_time_anomaly__kind__missing_punch
+msgid "Missing Punch"
+msgstr "تسجيل ناقص"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__my_activity_date_deadline
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__my_activity_date_deadline
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr "أجل نشاطي"
+
+#. module: his_hr_time
+#: model:ir.actions.act_window,name:his_hr_time.action_his_hr_time_anomaly_mine
+#: model:ir.ui.menu,name:his_hr_time.menu_his_my_anomalies
+msgid "My Attendance Anomalies"
+msgstr "انحرافات حضوري"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_absence_reason__name
+msgid "Name"
+msgstr "الاسم"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__activity_calendar_event_id
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__activity_calendar_event_id
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__activity_calendar_event_id
+msgid "Next Activity Calendar Event"
+msgstr "حدث الرزنامة للنشاط التالي"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__activity_date_deadline
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__activity_date_deadline
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr "أجل النشاط التالي"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__activity_summary
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__activity_summary
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__activity_summary
+msgid "Next Activity Summary"
+msgstr "ملخص النشاط التالي"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__activity_type_id
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__activity_type_id
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__activity_type_id
+msgid "Next Activity Type"
+msgstr "نوع النشاط التالي"
+
+#. module: his_hr_time
+#: model:ir.model.fields.selection,name:his_hr_time.selection__his_hr_time_alert__kind__no_data
+msgid "No Turnstile Data"
+msgstr "لا بيانات من البوابات الدوارة"
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_time_alert.py:0
+msgid "No turnstile data for %s: import the punches"
+msgstr "لا بيانات من البوابات الدوارة ليوم %s: استورد التسجيلات"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_res_config_settings__his_hr_anomaly_notify
+msgid "Notify employees and managers of anomalies"
+msgstr "إشعار الموظفين والمسؤولين بالانحرافات"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__message_needaction_counter
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_shift_change__message_needaction_counter
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__message_needaction_counter
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__message_needaction_counter
+msgid "Number of Actions"
+msgstr "عدد الإجراءات"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__message_has_error_counter
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_shift_change__message_has_error_counter
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__message_has_error_counter
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__message_has_error_counter
+msgid "Number of errors"
+msgstr "عدد الأخطاء"
+
+#. module: his_hr_time
+#: model:ir.model.fields,help:his_hr_time.field_his_hr_overtime_request__message_needaction_counter
+#: model:ir.model.fields,help:his_hr_time.field_his_hr_shift_change__message_needaction_counter
+#: model:ir.model.fields,help:his_hr_time.field_his_hr_time_alert__message_needaction_counter
+#: model:ir.model.fields,help:his_hr_time.field_his_hr_time_anomaly__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "عدد الرسائل التي تتطلب إجراءً"
+
+#. module: his_hr_time
+#: model:ir.model.fields,help:his_hr_time.field_his_hr_overtime_request__message_has_error_counter
+#: model:ir.model.fields,help:his_hr_time.field_his_hr_shift_change__message_has_error_counter
+#: model:ir.model.fields,help:his_hr_time.field_his_hr_time_alert__message_has_error_counter
+#: model:ir.model.fields,help:his_hr_time.field_his_hr_time_anomaly__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "عدد الرسائل التي بها خطأ في التسليم"
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_time_anomaly.py:0
+msgid "Only justified anomalies can be refused."
+msgstr "لا يمكن رفض إلا الانحرافات المبررة."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_time_anomaly.py:0
+msgid "Only justified or unjustified anomalies can be accepted."
+msgstr "لا يمكن قبول إلا الانحرافات المبررة أو غير المبررة."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_overtime_request.py:0
+msgid "Only requests waiting for the HR Manager can be decided."
+msgstr "لا يمكن البت إلا في الطلبات التي تنتظر مسؤولة الموارد البشرية."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_overtime_request.py:0
+msgid "Only the HR Manager decides on overtime above the monthly threshold."
+msgstr "مسؤولة الموارد البشرية وحدها تقرر بشأن الساعات الإضافية فوق العتبة الشهرية."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_time_anomaly.py:0
+msgid ""
+"Only the attendance officer or HR administration decides on a justification."
+msgstr "مسؤول الحضور أو إدارة الموارد البشرية وحدهما يقرران بشأن التبرير."
+
+#. module: his_hr_time
+#: model:his.hr.absence.reason,name:his_hr_time.reason_other
+msgid "Other"
+msgstr "أخرى"
+
+#. module: his_hr_time
+#: model:ir.model.fields.selection,name:his_hr_time.selection__his_hr_punch__direction__out
+msgid "Out"
+msgstr "خروج"
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_overtime_request.py:0
+msgid "Overtime"
+msgstr "الساعات الإضافية"
+
+#. module: his_hr_time
+#: model:ir.model,name:his_hr_time.model_his_hr_overtime_request
+msgid "Overtime Request"
+msgstr "طلب ساعات إضافية"
+
+#. module: his_hr_time
+#: model:ir.actions.act_window,name:his_hr_time.action_his_hr_overtime_request
+#: model:ir.ui.menu,name:his_hr_time.menu_his_hr_overtime_request
+msgid "Overtime Requests"
+msgstr "طلبات الساعات الإضافية"
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_overtime_request.py:0
+msgid "Overtime above %(hours)s h this month for %(name)s: approve or refuse"
+msgstr "ساعات إضافية فوق %(hours)s سا هذا الشهر لـ %(name)s: وافق أو ارفض"
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_overtime_request.py:0
+msgid ""
+"Overtime planned in advance cannot be in the past: record it as an "
+"emergency."
+msgstr "لا يمكن أن تكون الساعات الإضافية المخططة مسبقًا في الماضي: سجّلها كحالة طارئة."
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_absence_reason__paid
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__paid
+msgid "Paid"
+msgstr "مدفوع الأجر"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__hours
+msgid "Planned Hours"
+msgstr "الساعات المخططة"
+
+#. module: his_hr_time
+#: model:ir.model.constraint,message:his_hr_time.constraint_his_hr_overtime_request_his_hours_positive
+msgid "Planned hours must be positive."
+msgstr "يجب أن تكون الساعات المخططة موجبة."
+
+#. module: his_hr_time
+#: model:ir.model.fields.selection,name:his_hr_time.selection__his_hr_overtime_request__kind__planned
+msgid "Planned in Advance"
+msgstr "مخططة مسبقًا"
+
+#. module: his_hr_time
+#: model:ir.model.fields.selection,name:his_hr_time.selection__his_hr_time_alert__kind__public_holidays
+msgid "Public Holidays to Enter"
+msgstr "عطل رسمية يجب إدخالها"
+
+#. module: his_hr_time
+#: model:ir.model.fields,help:his_hr_time.field_resource_calendar__his_day_start_hour
+msgid ""
+"Punches before this hour belong to the previous work day. Set 12 for a night"
+" shift from 20:00 to 06:00 so the whole shift is one work day."
+msgstr "التسجيلات قبل هذه الساعة تعود ليوم العمل السابق. حدّد 12 لمناوبة ليلية من 20:00 إلى 06:00 حتى تكون المناوبة كلها يوم عمل واحدًا."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_time_alert.py:0
+msgid "Punches imported."
+msgstr "تم استيراد التسجيلات."
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_anomaly_justify__reason_id
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__reason
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_shift_change__reason
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__reason_id
+msgid "Reason"
+msgstr "السبب"
+
+#. module: his_hr_time
+#: model:ir.model.fields,help:his_hr_time.field_hr_attendance__his_from_punches
+msgid "Rebuilt from the turnstile punches of the work day."
+msgstr "أُعيد بناؤه من تسجيلات البوابات الدوارة ليوم العمل."
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__decision_note
+msgid "Refusal Reason"
+msgstr "سبب الرفض"
+
+#. module: his_hr_time
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_overtime_request_view_form
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_time_anomaly_view_form
+msgid "Refuse"
+msgstr "رفض"
+
+#. module: his_hr_time
+#: model:ir.model.fields.selection,name:his_hr_time.selection__his_hr_overtime_request__state__refused
+#: model:ir.model.fields.selection,name:his_hr_time.selection__his_hr_time_anomaly__state__refused
+msgid "Refused"
+msgstr "مرفوض"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__requested_by_id
+msgid "Requested By"
+msgstr "طلبه"
+
+#. module: his_hr_time
+#: model:ir.model,name:his_hr_time.model_resource_calendar_leaves
+msgid "Resource Time Off Detail"
+msgstr "تفاصيل عطلة المورد"
+
+#. module: his_hr_time
+#: model:ir.model,name:his_hr_time.model_resource_calendar
+msgid "Resource Working Time"
+msgstr "وقت عمل المورد"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__activity_user_id
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__activity_user_id
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__activity_user_id
+msgid "Responsible User"
+msgstr "المستخدم المسؤول"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_punch_import__result
+msgid "Result"
+msgstr "النتيجة"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_hr_employee__ruleset_id
+#: model:ir.model.fields,field_description:his_hr_time.field_hr_version__ruleset_id
+msgid "Ruleset"
+msgstr "مجموعة القواعد"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__message_has_sms_error
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_shift_change__message_has_sms_error
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__message_has_sms_error
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "خطأ في تسليم الرسائل القصيرة"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_shift_change__calendar_id
+msgid "Schedule"
+msgstr "الجدول الزمني"
+
+#. module: his_hr_time
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_anomaly_justify_view_form
+msgid "Send"
+msgstr "إرسال"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_absence_reason__sequence
+msgid "Sequence"
+msgstr "الترتيب"
+
+#. module: his_hr_time
+#: model:res.groups,comment:his_hr_time.group_hr_time_feed
+msgid "Service account of the campus turnstile reader: creates punches only."
+msgstr "حساب خدمة قارئ البوابات الدوارة في الحرم: ينشئ التسجيلات فقط."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_shift_change.py:0
+#: model:ir.model,name:his_hr_time.model_his_hr_shift_change
+msgid "Shift Change"
+msgstr "تغيير المناوبة"
+
+#. module: his_hr_time
+#: model:ir.actions.act_window,name:his_hr_time.action_his_hr_shift_change
+#: model:ir.ui.menu,name:his_hr_time.menu_his_hr_shift_change
+msgid "Shift Changes"
+msgstr "تغييرات المناوبة"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__state
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__state
+msgid "State"
+msgstr "الحالة"
+
+#. module: his_hr_time
+#: model:ir.model.fields,help:his_hr_time.field_his_hr_overtime_request__activity_state
+#: model:ir.model.fields,help:his_hr_time.field_his_hr_time_alert__activity_state
+#: model:ir.model.fields,help:his_hr_time.field_his_hr_time_anomaly__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+"الحالة حسب الأنشطة\n"
+"متأخرة: تجاوز تاريخ الاستحقاق\n"
+"اليوم: تاريخ النشاط هو اليوم\n"
+"مخططة: أنشطة مستقبلية."
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_anomaly_justify__file
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__justification_file
+msgid "Supporting Document"
+msgstr "الوثيقة المبررة"
+
+#. module: his_hr_time
+#: model:ir.model.fields.selection,name:his_hr_time.selection__his_hr_shift_change__kind__swap
+msgid "Swap With a Colleague"
+msgstr "مبادلة مع زميل"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_shift_change__other_employee_id
+msgid "Swapped With"
+msgstr "تمت المبادلة مع"
+
+#. module: his_hr_time
+#: model:his.role,description:his_hr_time.role_turnstile_feed
+msgid "The campus program that sends the ZKTeco turnstile punches to Odoo."
+msgstr "برنامج الحرم الذي يرسل تسجيلات بوابات ZKTeco الدوارة إلى Odoo."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_shift_change.py:0
+msgid "The end date is before the start date."
+msgstr "تاريخ النهاية قبل تاريخ البداية."
+
+#. module: his_hr_time
+#: model:ir.model.fields,help:his_hr_time.field_his_hr_punch_import__columns
+msgid ""
+"The file's column names for: personnel ID, date and time, device, direction "
+"(comma separated). Saved for the next import."
+msgstr "أسماء أعمدة الملف لـ: معرّف المستخدم، التاريخ والوقت، الجهاز، الاتجاه (مفصولة بفواصل). تُحفظ للاستيراد القادم."
+
+#. module: his_hr_time
+#: model:ir.model.fields,help:his_hr_time.field_hr_employee__his_zk_personnel_id
+msgid "The personnel ID of the employee in the ZKTeco turnstiles."
+msgstr "معرّف الموظف في بوابات ZKTeco الدوارة."
+
+#. module: his_hr_time
+#: model:ir.model.constraint,message:his_hr_time.constraint_resource_calendar_his_day_start_hour_range
+msgid "The work day starts at an hour between 0 and 24."
+msgstr "يبدأ يوم العمل في ساعة بين 0 و24."
+
+#. module: his_hr_time
+#: model:ir.model.fields,help:his_hr_time.field_his_hr_time_alert__date
+msgid "The work day without data, or the month of the counters."
+msgstr "يوم العمل دون بيانات، أو شهر العدادات."
+
+#. module: his_hr_time
+#: model:ir.model.constraint,message:his_hr_time.constraint_hr_employee_his_zk_personnel_id_uniq
+msgid ""
+"This ZK personnel ID is already used by another employee of the company."
+msgstr "معرّف ZK هذا مستعمل مسبقًا لموظف آخر في المؤسسة."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_time_anomaly.py:0
+msgid "This anomaly can no longer be justified."
+msgstr "لم يعد بالإمكان تبرير هذا الانحراف."
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__threshold
+msgid "Threshold"
+msgstr "العتبة"
+
+#. module: his_hr_time
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_time_alert_view_search
+msgid "Thresholds"
+msgstr "العتبات"
+
+#. module: his_hr_time
+#: model:ir.model,name:his_hr_time.model_hr_leave
+msgid "Time Off"
+msgstr "العطل"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_hr_employee__his_time_tracked
+#: model:ir.model.fields,field_description:his_hr_time.field_hr_version__his_time_tracked
+msgid "Time Tracked"
+msgstr "الوقت المسجل"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_punch__timestamp
+msgid "Timestamp"
+msgstr "الطابع الزمني"
+
+#. module: his_hr_time
+#: model:ir.model.fields.selection,name:his_hr_time.selection__his_hr_time_anomaly__state__open
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_time_anomaly_view_search
+msgid "To Justify"
+msgstr "للتبرير"
+
+#. module: his_hr_time
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_time_anomaly_view_search
+msgid "To Review"
+msgstr "للمراجعة"
+
+#. module: his_hr_time
+#: model:his.hr.absence.reason,name:his_hr_time.reason_transport
+msgid "Transport strike"
+msgstr "إضراب النقل"
+
+#. module: his_hr_time
+#: model:his.role,name:his_hr_time.role_turnstile_feed
+#: model:res.groups,name:his_hr_time.group_hr_time_feed
+msgid "Turnstile Feed"
+msgstr "تغذية البوابات الدوارة"
+
+#. module: his_hr_time
+#: model:ir.model,name:his_hr_time.model_his_hr_punch
+msgid "Turnstile Punch"
+msgstr "تسجيل البوابة الدوارة"
+
+#. module: his_hr_time
+#: model:ir.actions.act_window,name:his_hr_time.action_his_hr_punch
+#: model:ir.ui.menu,name:his_hr_time.menu_his_hr_punch
+msgid "Turnstile Punches"
+msgstr "تسجيلات البوابات الدوارة"
+
+#. module: his_hr_time
+#: model_terms:ir.ui.view,arch_db:his_hr_time.res_config_settings_view_form_his_hr_time
+msgid "Turnstile anomalies and overtime: values to validate with HR"
+msgstr "انحرافات البوابات الدوارة والساعات الإضافية: قيم يجب تأكيدها مع الموارد البشرية"
+
+#. module: his_hr_time
+#: model:ir.model.fields,help:his_hr_time.field_hr_employee__his_time_tracked
+#: model:ir.model.fields,help:his_hr_time.field_hr_version__his_time_tracked
+msgid ""
+"Turnstile punches are matched against the working schedule. Switch off when "
+"the schedule does not reflect the real presence (hourly-paid teachers)."
+msgstr "تُقارن تسجيلات البوابات الدوارة بجدول العمل. عطّله عندما لا يعكس الجدول الحضور الفعلي (الأساتذة بالساعة)."
+
+#. module: his_hr_time
+#: model_terms:ir.ui.view,arch_db:his_hr_time.hr_employee_view_form_his_time
+msgid "Turnstiles"
+msgstr "البوابات الدوارة"
+
+#. module: his_hr_time
+#: model:ir.model.fields,help:his_hr_time.field_his_hr_overtime_request__activity_exception_decoration
+#: model:ir.model.fields,help:his_hr_time.field_his_hr_time_alert__activity_exception_decoration
+#: model:ir.model.fields,help:his_hr_time.field_his_hr_time_anomaly__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr "نوع النشاط الاستثنائي في السجل."
+
+#. module: his_hr_time
+#: model:ir.model.fields.selection,name:his_hr_time.selection__his_hr_time_anomaly__state__unjustified
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_time_anomaly_view_search
+msgid "Unjustified"
+msgstr "غير مبرر"
+
+#. module: his_hr_time
+#: model:ir.model.fields.selection,name:his_hr_time.selection__his_hr_time_alert__kind__unjustified
+msgid "Unjustified Absences Over Threshold"
+msgstr "غيابات غير مبررة فوق العتبة"
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_overtime_request.py:0
+msgid "Use the Approve and Refuse buttons."
+msgstr "استعمل زري الموافقة والرفض."
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__value
+msgid "Value"
+msgstr "القيمة"
+
+#. module: his_hr_time
+#: model:ir.model.fields.selection,name:his_hr_time.selection__his_hr_overtime_request__state__waiting
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_overtime_request_view_search
+msgid "Waiting for HR Manager"
+msgstr "في انتظار مسؤولة الموارد البشرية"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__website_message_ids
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_shift_change__website_message_ids
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__website_message_ids
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__website_message_ids
+msgid "Website Messages"
+msgstr "رسائل الموقع"
+
+#. module: his_hr_time
+#: model:ir.model.fields,help:his_hr_time.field_his_hr_overtime_request__website_message_ids
+#: model:ir.model.fields,help:his_hr_time.field_his_hr_shift_change__website_message_ids
+#: model:ir.model.fields,help:his_hr_time.field_his_hr_time_alert__website_message_ids
+#: model:ir.model.fields,help:his_hr_time.field_his_hr_time_anomaly__website_message_ids
+msgid "Website communication history"
+msgstr "سجل التواصل عبر الموقع"
+
+#. module: his_hr_time
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_shift_change_view_form
+msgid "Why the shift changes"
+msgstr "سبب تغيير المناوبة"
+
+#. module: his_hr_time
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_overtime_request_view_form
+msgid "Why the work is needed"
+msgstr "سبب الحاجة إلى العمل"
+
+#. module: his_hr_time
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_punch_view_search
+msgid "Without Employee"
+msgstr "دون موظف"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_punch__work_date
+msgid "Work Date"
+msgstr "يوم العمل"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__work_date
+#: model:ir.model.fields,field_description:his_hr_time.field_hr_attendance__his_work_date
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_punch_view_search
+msgid "Work Day"
+msgstr "يوم العمل"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_resource_calendar__his_day_start_hour
+msgid "Work Day Starts At"
+msgstr "يبدأ يوم العمل في"
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_time_anomaly.py:0
+msgid "Write the refusal reason first."
+msgstr "اكتب سبب الرفض أولًا."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_time_anomaly.py:0
+msgid "You can only justify your own attendance anomalies."
+msgstr "لا يمكنك تبرير إلا انحرافات حضورك."
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_punch__personnel_id
+#: model:ir.model.fields,field_description:his_hr_time.field_hr_employee__his_zk_personnel_id
+msgid "ZK Personnel ID"
+msgstr "معرّف ZK للمستخدم"

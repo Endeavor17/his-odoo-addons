@@ -1,0 +1,24 @@
+// Audit UX RH, bug 12 : dans une interface arabe, un texte latin (« [FICTIF] Walid
+// Simple », un commentaire en francais) voyait ses crochets et son point final
+// retournes. Le texte prend la direction de sa premiere lettre ; la mise en page
+// (cases, colonnes, alignement des champs) reste de droite a gauche.
+.o_rtl {
+    .o_field_widget,
+    .o_data_cell,
+    .o_kanban_record,
+    .o_breadcrumb,
+    .oe_title {
+        :is(a, span, input, textarea) {
+            unicode-bidi: plaintext;
+            // Avec plaintext, « start » suivrait la direction du texte : on garde le bord droit.
+            // rtlcss retourne right en left dans le paquet arabe : la directive l'en empeche.
+            text-align: right#{"/*rtl:ignore*/"};
+        }
+    }
+    .o-mail-Message-body {
+        &,
+        p {
+            unicode-bidi: plaintext;
+        }
+    }
+}
