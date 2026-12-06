@@ -20,7 +20,7 @@
         }
     }
     .o_his_space_muted {
-        color: var(--his-text-muted);
+        color: var(--his-ink-60);
     }
     .o_his_space_section {
         margin-bottom: 2rem;
@@ -30,7 +30,7 @@
         padding-bottom: 0.5rem;
         font-size: 0.85rem;
         font-weight: 600;
-        color: var(--his-text-muted);
+        color: var(--his-ink-60);
         border-bottom: 1px solid var(--his-line);
     }
     .o_his_space_balance {
@@ -42,7 +42,7 @@
             font-size: 2rem;
             font-weight: 600;
             line-height: 1.1;
-            color: var(--his-navy);
+            color: var(--his-navy-700);
         }
     }
     .o_his_space_pending {
@@ -102,7 +102,7 @@
     .o_his_todo_kind {
         font-size: 0.85rem;
         font-weight: 600;
-        color: var(--his-text-muted);
+        color: var(--his-ink-60);
     }
     .o_his_todo_what {
         display: block;
@@ -111,7 +111,7 @@
     }
     .o_his_todo_record {
         display: block;
-        color: var(--his-text-muted);
+        color: var(--his-ink-60);
     }
 }
 

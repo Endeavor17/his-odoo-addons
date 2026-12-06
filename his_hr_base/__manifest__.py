@@ -20,7 +20,10 @@ rattaches a des fiches his.person portant exactement la meme valeur.
         "his_person_core",
     ],
     "assets": {
-        "web.assets_backend": ["his_hr_base/static/src/rtl_text.scss"],
+        "web.assets_backend": [
+            "his_hr_base/static/src/rtl_text.scss",
+            "his_hr_base/static/src/registre.scss",
+        ],
     },
     "data": [
         "security/ir.model.access.csv",
