@@ -22,6 +22,16 @@ class TestTodo(HisSpaceCase):
         }
         self.assertEqual(kinds, {"Time off", "Rate my team", "Mobility"})
 
+    def test_team_result_alert_listed(self):
+        """L'alerte « formation managériale » d'une equipe en rouge va a la Formation."""
+        campaign = self._campaign(self._staff(1, self.dept_a))
+        result = self.env["his.hr.qvp.team.result"].create(
+            {"campaign_id": campaign.id, "department_id": self.dept_a.id}
+        )
+        task = self._task(result, self.training_user)
+        self.assertEqual(task.his_hr_kind, "Team result")
+        self.assertEqual(self._todo(self.training_user), task)
+
     def test_manager_sees_own_and_team_tasks(self):
         """Une responsable est aussi salariee : sa propre tache et celles de l'equipe."""
         own = self._task(self._request(), self.manager_user, "My own anomaly")

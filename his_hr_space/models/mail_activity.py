@@ -15,6 +15,7 @@ HR_KINDS = {
     "event.event": _lt("Training session"),
     "his.hr.mobility.request": _lt("Mobility"),
     "his.hr.qvp.campaign": _lt("Rate my team"),
+    "his.hr.qvp.team.result": _lt("Team result"),
     "his.hr.retention.case": _lt("Retention"),
     "his.hr.turnover.report": _lt("Turnover"),
     "his.hr.development.action": _lt("Development plan"),

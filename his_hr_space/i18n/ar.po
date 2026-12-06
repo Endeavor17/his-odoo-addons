@@ -398,3 +398,9 @@ msgstr "الدوران"
 #: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_space_view_form
 msgid "Your account is not linked to an employee file. Contact HR."
 msgstr "حسابك غير مرتبط بملف موظف. اتصل بالموارد البشرية."
+
+#. module: his_hr_space
+#. odoo-python
+#: code:addons/his_hr_space/models/mail_activity.py:0
+msgid "Team result"
+msgstr "نتيجة الفريق"
