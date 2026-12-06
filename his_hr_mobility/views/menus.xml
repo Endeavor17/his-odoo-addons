@@ -1,12 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <menuitem id="menu_his_mobility_root" name="Mobility" parent="his_hr_dossier.menu_hr_files_root" sequence="48"
-              groups="his_hr_dossier.group_hr_talent,his_hr_dossier.group_hr_director"/>
+    <!-- Refonte etape 2 : section de « Talents », sans groupe ; « Demandes » sert
+         la RH, le Directeur, le responsable et le salarie (les regles filtrent),
+         et remplace l'ancienne entree « Demandes de mobilite ». Le record vide les
+         groupes poses par les versions precedentes. -->
+    <menuitem id="menu_his_mobility_root" name="Mobility" parent="his_hr_dossier.menu_hr_files_talents" sequence="10"/>
+    <record id="menu_his_mobility_root" model="ir.ui.menu">
+        <field name="group_ids" eval="[(5, 0, 0)]"/>
+    </record>
     <menuitem id="menu_his_mobility_request" name="Requests" parent="menu_his_mobility_root" sequence="10"
-              action="action_his_hr_mobility_request"/>
+              action="action_his_hr_mobility_request"
+              groups="his_hr_dossier.group_hr_talent,his_hr_dossier.group_hr_director,his_hr_dossier.group_hr_team_manager,his_hr_leave.group_hr_employee"/>
     <menuitem id="menu_his_mobility_suggestion" name="Internal Suggestions" parent="menu_his_mobility_root" sequence="20"
               action="action_his_hr_mobility_suggestion" groups="his_hr_dossier.group_hr_talent"/>
-    <menuitem id="menu_his_my_mobility" name="Mobility Requests" parent="his_hr_dossier.menu_hr_files_root" sequence="49"
-              action="action_his_hr_mobility_request"
-              groups="his_hr_dossier.group_hr_team_manager,his_hr_leave.group_hr_employee"/>
 </odoo>

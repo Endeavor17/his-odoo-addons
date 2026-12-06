@@ -42,13 +42,11 @@
             <p>Your payslips, leave certificates, training certificates and amendments appear here once HR files them.</p>
         </field>
     </record>
-    <menuitem id="menu_his_my_documents" name="My Documents" parent="his_hr_dossier.menu_hr_files_root"
+    <menuitem id="menu_his_my_documents" name="My Documents" parent="his_hr_dossier.menu_hr_files_employees"
         action="action_his_my_documents" sequence="44" groups="his_hr_leave.group_hr_employee"/>
 
-    <menuitem id="menu_his_hr_leave" name="Leave" parent="his_hr_dossier.menu_hr_files_root" sequence="40"
-        groups="his_hr_dossier.group_hr_admin"/>
-    <menuitem id="menu_his_hr_leave_register" name="Legal Leave Register" parent="menu_his_hr_leave"
-        action="action_his_hr_leave_register" sequence="10"/>
-    <menuitem id="menu_his_hr_medical_visit" name="Medical Visits" parent="menu_his_hr_leave"
-        action="action_his_hr_medical_visit" sequence="20"/>
+    <menuitem id="menu_his_hr_leave_register" name="Legal Leave Register" parent="his_hr_dossier.menu_hr_files_time"
+        action="action_his_hr_leave_register" sequence="90" groups="his_hr_dossier.group_hr_admin"/>
+    <menuitem id="menu_his_hr_medical_visit" name="Medical Visits" parent="his_hr_dossier.menu_hr_files_employees"
+        action="action_his_hr_medical_visit" sequence="30" groups="his_hr_dossier.group_hr_admin"/>
 </odoo>

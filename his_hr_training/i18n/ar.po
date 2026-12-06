@@ -2087,7 +2087,6 @@ msgstr "احتياج تكويني"
 #. module: his_hr_training
 #: model:ir.actions.act_window,name:his_hr_training.action_his_hr_training_need
 #: model:ir.model.fields,field_description:his_hr_training.field_event_registration__his_need_ids
-#: model:ir.ui.menu,name:his_hr_training.menu_his_training_my_needs
 msgid "Training Needs"
 msgstr "الاحتياجات التكوينية"
 

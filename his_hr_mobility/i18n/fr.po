@@ -685,7 +685,6 @@ msgstr "Avis de mobilité"
 
 #. module: his_hr_mobility
 #: model:ir.actions.act_window,name:his_hr_mobility.action_his_hr_mobility_request
-#: model:ir.ui.menu,name:his_hr_mobility.menu_his_my_mobility
 msgid "Mobility Requests"
 msgstr "Demandes de mobilité"
 

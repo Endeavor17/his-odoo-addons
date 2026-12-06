@@ -76,7 +76,7 @@
         <field name="context">{'search_default_open': 1}</field>
     </record>
 
-    <menuitem id="menu_his_hr_contract_review" name="Contract Reviews" parent="his_hr_dossier.menu_hr_files_root"
+    <menuitem id="menu_his_hr_contract_review" name="Contract Reviews" parent="his_hr_dossier.menu_hr_files_employees"
         action="action_his_hr_contract_review" sequence="20"
         groups="hr.group_hr_user,his_hr_dossier.group_hr_team_manager"/>
 </odoo>

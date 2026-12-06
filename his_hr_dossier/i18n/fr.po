@@ -1209,3 +1209,48 @@ msgstr "Réglages des dossiers RH"
 #: model:ir.ui.menu,name:his_hr_dossier.menu_his_hr_settings
 msgid "Settings"
 msgstr "Réglages"
+
+#. module: his_hr_dossier
+#: model_terms:ir.ui.view,arch_db:his_hr_dossier.hr_employee_view_form_his_hr_dossier
+msgid "Contract version"
+msgstr "Version du contrat"
+
+#. module: his_hr_dossier
+#: model:ir.ui.menu,name:his_hr_dossier.menu_hr_files_employees
+msgid "Employees"
+msgstr "Salariés"
+
+#. module: his_hr_dossier
+#: model_terms:ir.ui.view,arch_db:his_hr_dossier.hr_employee_view_form_his_hr_dossier
+msgid "File Documents"
+msgstr "Pièces du dossier"
+
+#. module: his_hr_dossier
+#: model_terms:ir.ui.view,arch_db:his_hr_dossier.hr_employee_view_form_his_hr_dossier
+msgid "Identity"
+msgstr "Identité"
+
+#. module: his_hr_dossier
+#: model_terms:ir.ui.view,arch_db:his_hr_dossier.hr_employee_view_form_his_hr_dossier
+msgid "Job"
+msgstr "Poste"
+
+#. module: his_hr_dossier
+#: model:ir.ui.menu,name:his_hr_dossier.menu_hr_files_talents
+msgid "Talents"
+msgstr "Talents"
+
+#. module: his_hr_dossier
+#: model:ir.ui.menu,name:his_hr_dossier.menu_hr_files_time
+msgid "Time"
+msgstr "Temps"
+
+#. module: his_hr_dossier
+#: model_terms:ir.ui.view,arch_db:his_hr_dossier.hr_employee_view_form_his_hr_dossier
+msgid "· <span>Manager:</span>"
+msgstr "· <span>Responsable :</span>"
+
+#. module: his_hr_dossier
+#: model:ir.ui.menu,name:his_hr_dossier.menu_his_hr_employee_list
+msgid "All Employees"
+msgstr "Tous les salariés"
