@@ -15,6 +15,7 @@
         "wizards/his_hr_first_login_views.xml",
         "report/first_login_report.xml",
         "views/hr_employee_views.xml",
+        "views/hr_leave_views.xml",
         "data/his_hr_leave_params.xml",
         "data/hr_leave_type_data.xml",
         "data/hr_leave_type_archive.xml",

@@ -7,7 +7,7 @@ import pytz
 from odoo import Command, _, api, fields, models
 from odoo.addons.his_hr_dossier.models.lang import his_lang
 from odoo.exceptions import AccessError
-from odoo.tools import format_date
+from odoo.tools import format_date, formatLang
 
 _logger = logging.getLogger(__name__)
 
@@ -24,6 +24,12 @@ class HrLeave(models.Model):
         string="Declared Late", readonly=True, copy=False, help="Declared after the transmission delay (Adm. 23)."
     )
     his_certificate = fields.Boolean(related="holiday_status_id.his_certificate")
+    # Refonte RH etape 2 (Registre) : ce que le formulaire dit avant les dates.
+    his_leave_type_name = fields.Char(related="holiday_status_id.name", string="Leave Type Name")
+    his_balance_after = fields.Float(string="Balance After", compute="_compute_his_registre")
+    his_duration_label = fields.Char(string="Duration", compute="_compute_his_registre")
+    his_next_step = fields.Char(string="Next Step", compute="_compute_his_registre")
+    his_refuse_reason = fields.Char(string="Refusal Reason", readonly=True, copy=False)
 
     @api.model
     def _his_param(self, key, default):
@@ -229,6 +235,52 @@ class HrLeave(models.Model):
                 user_id=manager.id,
             )
 
+    # --- Registre (refonte RH etape 2) -----------------------------------------
+
+    @api.depends("employee_id", "holiday_status_id", "state", "number_of_days", "number_of_hours")
+    @api.depends_context("uid")
+    def _compute_his_registre(self):
+        hours = self._his_param("leave_approval_hours", 48)
+        for leave in self:
+            # Une demande enregistree est deja deduite du solde virtuel ; une
+            # nouvelle ne l'est pas encore.
+            # shortcut: dates changees sur une demande enregistree = solde mis a
+            # jour a l'enregistrement seulement ; a revoir si on l'affiche en saisie.
+            counted = bool(leave._origin.id) and leave.state in ("confirm", "validate1", "validate")
+            leave.his_balance_after = leave.virtual_remaining_leaves - (0 if counted else leave.number_of_days)
+            leave.his_duration_label = leave._his_duration_label()
+            leave.his_next_step = leave._his_next_step(hours)
+
+    def _his_duration_label(self):
+        if self.leave_type_request_unit == "hour":
+            return self.duration_display
+        days = self.number_of_days
+        if days == 0.5:
+            return _("Half a day")
+        if days == 1:
+            return _("1 day")
+        return _("%s days", formatLang(self.env, days, digits=1 if days % 1 else 0))
+
+    def _his_next_step(self, hours):
+        """Qui decide, et ce qui se passe sans reponse (relance du cron)."""
+        if self.state not in ("confirm", "validate1") or not self.holiday_status_id or not self.employee_id:
+            return False
+        if self.validation_type == "no_validation":
+            return _("This leave is recorded without approval.")
+        # Le salarie ne lit pas la fiche de son responsable : les noms seulement.
+        approvers = self.sudo()._get_responsible_for_approval()
+        if self.env.user in approvers:
+            return _("You decide on this request.")
+        names = ", ".join(approvers.mapped("name")) or _("HR")
+        if self.validation_type == "both" and self.state == "confirm":
+            text = _("Approval by %s, then validation by HR.", names)
+        else:
+            text = _("Decision by %s.", names)
+        text += " " + _("Without an answer within %s hours, a reminder is sent.", hours)
+        if self.user_id == self.env.user:
+            text += " " + _("You are notified of the decision.")
+        return text
+
     # --- Approbation ----------------------------------------------------------
 
     def _get_responsible_for_approval(self):
@@ -255,6 +307,7 @@ class HrLeave(models.Model):
         reason = self.env.context.get("his_refuse_reason")
         res = super().action_refuse()
         if reason:
+            self.sudo().his_refuse_reason = reason
             for leave in self.sudo():
                 partners = leave.employee_id.user_id.partner_id
                 leave.message_post(
