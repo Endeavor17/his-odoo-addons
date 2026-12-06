@@ -6,6 +6,8 @@ from datetime import timedelta
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
 
+from .lang import his_lang
+
 
 def _normalize(name):
     return " ".join((name or "").split()).casefold()
@@ -99,7 +101,8 @@ class HisHrAcknowledgement(models.Model):
         et l'adresse du signataire sont donnes par l'appelant."""
         emp = (employee or self.env["hr.employee"]).sudo()
         report = self.env.ref(report_xmlid)
-        pdf, _fmt = self.env["ir.actions.report"].sudo()._render_qweb_pdf(report, record.ids)
+        lang = his_lang(self.env, emp.user_id.lang, emp.work_contact_id.lang)
+        pdf, _fmt = self.env["ir.actions.report"].sudo().with_context(lang=lang)._render_qweb_pdf(report, record.ids)
         ack = self.sudo().create(
             dict(
                 self._his_new_token_vals(),
@@ -121,7 +124,7 @@ class HisHrAcknowledgement(models.Model):
         template = self.env.ref("his_hr_dossier.mail_template_ack_request").sudo()
         for ack in self.sudo():
             if ack.recipient_email:
-                template.send_mail(ack.id)
+                template.with_context(lang=his_lang(self.env)).send_mail(ack.id)
 
     def action_resend(self):
         for ack in self.filtered(lambda a: a.state in ("pending", "expired")):

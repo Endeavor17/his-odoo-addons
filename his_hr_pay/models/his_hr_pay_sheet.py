@@ -1,6 +1,7 @@
 from dateutil.relativedelta import relativedelta
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
+from odoo.tools import format_date
 
 ISSUES = [
     ("open_anomaly", "Anomaly still to justify"),
@@ -39,6 +40,13 @@ class HisHrPaySheet(models.Model):
     def _compute_name(self):
         for sheet in self:
             sheet.name = _("Pay sheet %s", sheet.month.strftime("%Y-%m")) if sheet.month else False
+
+    @api.depends("month")
+    def _compute_display_name(self):
+        # Le nom stocke reste la cle de recherche ; le titre suit la langue du lecteur.
+        for sheet in self:
+            month = format_date(self.env, sheet.month, date_format="MMMM y") if sheet.month else ""
+            sheet.display_name = self.env._("Pay sheet %s", month)
 
     @api.depends("issue_ids")
     def _compute_issue_count(self):

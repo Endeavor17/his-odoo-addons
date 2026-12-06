@@ -5,6 +5,7 @@ from datetime import timedelta
 from dateutil.relativedelta import relativedelta
 from markupsafe import Markup
 from odoo import _, api, fields, models
+from odoo.addons.his_hr_dossier.models.lang import his_lang, his_lang_id
 from odoo.exceptions import AccessError, UserError, ValidationError
 
 _logger = logging.getLogger(__name__)
@@ -298,7 +299,7 @@ class HisHrHiring(models.Model):
     def _his_send(self, template_xmlid):
         template = self.env.ref(template_xmlid).sudo()
         for hiring in self:
-            template.send_mail(hiring.id)
+            template.with_context(lang=his_lang(self.env)).send_mail(hiring.id)
 
     def action_resend_link(self):
         self._his_check_admin()
@@ -815,11 +816,11 @@ class HisHrHiring(models.Model):
                 )
                 return
             survey = self.env.ref("his_hr_lifecycle.survey_followup_recruit").sudo()
-            answer = survey._create_answer(email=email, check_attempts=False)
+            answer = survey._create_answer(email=email, check_attempts=False, lang_id=his_lang_id(self.env))
         else:
             user = self._his_manager_user()
             survey = self.env.ref("his_hr_lifecycle.survey_followup_manager").sudo()
-            answer = survey._create_answer(user=user, check_attempts=False)
+            answer = survey._create_answer(user=user, check_attempts=False, lang_id=his_lang_id(self.env, user.lang))
         follow = (
             self.env["his.hr.followup"]
             .sudo()

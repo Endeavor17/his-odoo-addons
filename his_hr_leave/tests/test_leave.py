@@ -146,6 +146,17 @@ class TestLeave(HisLeaveCase):
         self.assertIn(emp.matricule_affiche.encode(), html)
         self.assertNotIn(emp.matricule_institutionnel.encode(), html)
 
+    def test_certificate_in_the_employee_language(self):
+        """Audit UX RH, bugs 8 et 18 : le titre de conge suivait la langue de qui approuve."""
+        from odoo.addons.his_hr_dossier.tests.common import his_french
+
+        his_french(self, "his_hr_leave")
+        self.employee_user.lang = "fr_FR"
+        self.manager_user.lang = "en_US"
+        leave = self._leave(self.annual, date(2027, 9, 12), date(2027, 9, 13))
+        leave.with_user(self.manager_user).action_approve()
+        self.assertTrue(leave.sudo().his_certificate_document_id.file_name.startswith("Titre de congé"))
+
     def test_certificate_regenerated_not_duplicated(self):
         leave = self._leave(self.annual, date(2027, 8, 1), date(2027, 8, 3))
         leave.with_user(self.manager_user).action_approve()

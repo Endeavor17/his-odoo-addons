@@ -254,7 +254,8 @@ class HisHrMobilityRequest(models.Model):
         for req in self.sudo():
             partner = req.employee_id.user_id.partner_id or req.employee_id.work_contact_id
             if partner:
-                req.message_notify(partner_ids=partner.ids, body=body, subject=req.display_name)
+                subject = req.with_env(req._his_employee_lang_env()).display_name
+                req.message_notify(partner_ids=partner.ids, body=body, subject=subject)
 
     def _his_set_due(self, days, state):
         self.sudo().write(

@@ -64,6 +64,9 @@ class HisHrCase(TransactionCase):
         )
         cls.teacher.person_id.sudo().type_personne = "enseignant"
 
+        # Les tests ecrivent en anglais pour qui n'a pas de langue ; ceux de langue
+        # passent au francais par his_french.
+        cls.env["ir.config_parameter"].sudo().set_param("his_hr.default_lang", "en_US")
         cls.env.company.write(
             {
                 "his_hr_admin_user_id": cls.admin_user.id,
@@ -119,3 +122,16 @@ def his_open_action(case, user, xmlid, new=False):
             elif records:
                 records[:1].web_read(spec)
     return result
+
+
+def his_french(case, *modules):
+    """Active le francais et charge ses traductions pour ces modules (tests de langue).
+    ``case`` : le test (ou sa classe, depuis setUpClass). Les caches du registre
+    (langues installees, contexte des utilisateurs) survivent au retour arriere de
+    la base : sans ce nettoyage, les tests suivants tournaient en francais."""
+    env = case.env
+    env["res.lang"]._activate_lang("fr_FR")
+    env["ir.config_parameter"].sudo().set_param("his_hr.default_lang", "fr_FR")
+    env["ir.module.module"].search([("name", "in", list(modules))])._update_translations(["fr_FR"])
+    cleanup = case.addClassCleanup if isinstance(case, type) else case.addCleanup
+    cleanup(env.registry.clear_cache)

@@ -1,4 +1,5 @@
 from odoo import fields, http
+from odoo.addons.his_hr_dossier.models.lang import his_lang
 from odoo.http import request
 from odoo.tools import format_datetime
 
@@ -30,6 +31,7 @@ class HisHrCandidate(http.Controller):
         return "done"
 
     def _page(self, app, message=None, status=200):
+        request.update_context(lang=his_lang(request.env, app.sudo().partner_id.lang))
         values = {"app": app, "mode": "invalid", "message": message, "slots": [], "degrees": []}
         if app:
             values.update(

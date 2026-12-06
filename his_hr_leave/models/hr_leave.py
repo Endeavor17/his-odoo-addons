@@ -5,7 +5,9 @@ from datetime import datetime, time, timedelta
 
 import pytz
 from odoo import Command, _, api, fields, models
+from odoo.addons.his_hr_dossier.models.lang import his_lang
 from odoo.exceptions import AccessError
+from odoo.tools import format_date
 
 _logger = logging.getLogger(__name__)
 
@@ -131,15 +133,16 @@ class HrLeave(models.Model):
             manager = leave.employee_id.parent_id.user_id
             if manager:
                 # Type et dates seulement : jamais la piece ni le diagnostic.
+                lang = manager._his_lang_env()
                 leave.message_notify(
                     partner_ids=manager.partner_id.ids,
-                    subject=_("Absence of %s", leave.employee_id.name),
-                    body=_(
+                    subject=lang._("Absence of %s", leave.employee_id.name),
+                    body=lang._(
                         "%(name)s is absent (%(type)s) from %(start)s to %(end)s.",
                         name=leave.employee_id.name,
-                        type=leave_type.name,
-                        start=leave.request_date_from,
-                        end=leave.request_date_to,
+                        type=leave_type.with_env(lang).name,
+                        start=format_date(lang, leave.request_date_from),
+                        end=format_date(lang, leave.request_date_to),
                     ),
                 )
             if leave_type == self.env.ref("his_hr_leave.leave_type_work_accident"):
@@ -313,8 +316,13 @@ class HrLeave(models.Model):
         template = self.env.ref("his_hr_leave.mail_template_leave_certificate")
         Report = self.env["ir.actions.report"].sudo()
         for leave in self.sudo():
-            pdf, _type = Report._render_qweb_pdf("his_hr_leave.action_report_leave_certificate", leave.ids)
-            name = "%s - %s.pdf" % (_("Leave certificate"), leave.employee_id.name)
+            # Dans la langue du salarie, pas dans celle de qui approuve (ni d'une tache planifiee).
+            emp = leave.employee_id
+            lang = his_lang(self.env, emp.user_id.lang, emp.work_contact_id.lang)
+            pdf, _type = Report.with_context(lang=lang)._render_qweb_pdf(
+                "his_hr_leave.action_report_leave_certificate", leave.ids
+            )
+            name = "%s - %s.pdf" % (self.with_context(lang=lang).env._("Leave certificate"), emp.name)
             vals = {"file": base64.b64encode(pdf), "file_name": name, "state": "accepted"}
             doc = leave.his_certificate_document_id
             if doc:
@@ -333,4 +341,6 @@ class HrLeave(models.Model):
                     {"name": name, "datas": base64.b64encode(pdf), "res_model": "his.hr.document", "res_id": doc.id}
                 )
             )
-            template.sudo().send_mail(leave.id, email_values={"attachment_ids": [(4, attachment.id)]})
+            template.sudo().with_context(lang=his_lang(self.env)).send_mail(
+                leave.id, email_values={"attachment_ids": [(4, attachment.id)]}
+            )

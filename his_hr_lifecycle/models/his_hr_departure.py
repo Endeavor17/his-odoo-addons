@@ -3,6 +3,7 @@ from datetime import timedelta
 
 from markupsafe import Markup
 from odoo import _, api, fields, models
+from odoo.addons.his_hr_dossier.models.lang import his_lang_id
 from odoo.exceptions import AccessError, UserError, ValidationError
 
 REASONS = [
@@ -186,7 +187,11 @@ class HisHrDeparture(models.Model):
         survey = self.env.ref("his_hr_lifecycle.survey_exit_interview").sudo()
         emp = self.employee_id.sudo()
         email = emp.private_email or emp.work_email
-        answer = survey._create_answer(email=email or False, check_attempts=False)
+        answer = survey._create_answer(
+            email=email or False,
+            check_attempts=False,
+            lang_id=his_lang_id(self.env, emp.user_id.lang, emp.work_contact_id.lang),
+        )
         self.exit_input_id = answer
         if email:
             link = answer.get_base_url() + answer.get_start_url()

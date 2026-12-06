@@ -3,6 +3,7 @@ from datetime import datetime, time, timedelta
 import pytz
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
+from odoo.tools import format_date
 from odoo.tools.intervals import Intervals
 
 from .his_hr_punch import his_tz
@@ -69,12 +70,13 @@ class HisHrTimeAnomaly(models.Model):
 
     @api.depends("employee_id", "kind", "work_date")
     def _compute_display_name(self):
-        labels = dict(KINDS)
+        # Libelle et date dans la langue du lecteur (le titre etait fige en anglais).
+        labels = dict(self._fields["kind"]._description_selection(self.env))
         for anomaly in self:
             anomaly.display_name = "%s - %s - %s" % (
                 labels.get(anomaly.kind, ""),
-                anomaly.employee_id.name or "",
-                anomaly.work_date or "",
+                anomaly.sudo().employee_id.name or "",
+                format_date(self.env, anomaly.work_date) if anomaly.work_date else "",
             )
 
     @api.model
