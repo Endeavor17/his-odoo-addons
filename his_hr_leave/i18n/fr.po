@@ -956,3 +956,15 @@ msgid ""
 "Your payslips, leave certificates, training certificates and amendments "
 "appear here once HR files them."
 msgstr "Vos bulletins de paie, titres de congé, attestations de formation et avenants apparaissent ici dès que la RH les classe."
+
+#. module: his_hr_leave
+#. odoo-javascript
+#: code:addons/his_hr_leave/static/src/leave_form_unload.js:0
+msgid "Discard"
+msgstr "Abandonner"
+
+#. module: his_hr_leave
+#. odoo-javascript
+#: code:addons/his_hr_leave/static/src/leave_form_unload.js:0
+msgid "This time off request has not been submitted. Leave and discard it?"
+msgstr "Cette demande de congé n'a pas été soumise. Quitter et l'abandonner ?"

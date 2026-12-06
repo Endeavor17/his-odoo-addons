@@ -341,6 +341,6 @@ class HrLeave(models.Model):
                     {"name": name, "datas": base64.b64encode(pdf), "res_model": "his.hr.document", "res_id": doc.id}
                 )
             )
-            template.sudo().with_context(lang=his_lang(self.env)).send_mail(
+            template.sudo().with_context(lang=lang).send_mail(
                 leave.id, email_values={"attachment_ids": [(4, attachment.id)]}
             )

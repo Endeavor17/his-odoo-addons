@@ -1,4 +1,5 @@
 from odoo import _, api, fields, models
+from odoo.tools import clean_context
 
 
 class ResConfigSettings(models.TransientModel):
@@ -86,11 +87,25 @@ class ResConfigSettings(models.TransientModel):
     def _his_hr_values(self, vals):
         return {key: value for key, value in vals.items() if key.startswith("his_hr_")}
 
+    def _has_field_access(self, field, operation):
+        # Ni lecture ni ecriture hors his_hr_* : les autres reglages portent des cles d'API.
+        if field.name.startswith("his_hr_") or field.name in ("id", "display_name"):
+            return super()._has_field_access(field, operation)
+        return not self._his_hr_settings_only() and super()._has_field_access(field, operation)
+
+    @api.model
+    def default_get(self, fields):
+        if self._his_hr_settings_only():
+            fields = [name for name in fields if name.startswith("his_hr_")]
+        return super().default_get(fields)
+
     @api.model_create_multi
     def create(self, vals_list):
         if self._his_hr_settings_only():
             vals_list = [self._his_hr_values(vals) for vals in vals_list]
-            return super(ResConfigSettings, self.sudo()).create(vals_list).with_env(self.env)
+            # Sans les cles default_* du contexte : en super-utilisateur, elles ecriraient la societe.
+            settings = self.sudo().with_context(clean_context(self.env.context))
+            return super(ResConfigSettings, settings).create(vals_list).with_env(self.env)
         return super().create(vals_list)
 
     def write(self, vals):

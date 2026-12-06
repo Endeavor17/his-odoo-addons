@@ -158,6 +158,21 @@ class TestSickness(HisLeaveCase):
         self.env.invalidate_all()
         self.assertEqual(leave.with_user(self.admin_user).activity_ids & hr_acts, hr_acts)
 
+    def test_checklist_faite_reste_invisible(self):
+        """Relecture finale, bug 9 : une tache de la RH faite postait son resultat
+        dans le fil du conge, lisible par la responsable et le salarie."""
+        leave = self._declare(self.sick, self.today + timedelta(days=140), self.today + timedelta(days=141))
+        hr_act = leave.sudo().activity_ids.filtered(lambda a: a.user_id == self.admin_user)[:1]
+        hr_act.with_user(self.admin_user).action_feedback(feedback="Cachet OK, Dr X")
+        done = leave.sudo().message_ids.filtered(lambda m: "Cachet OK" in (m.body or ""))
+        self.assertTrue(done)
+        for user in (self.manager_user, self.employee_user):
+            self.env.invalidate_all()
+            self.assertFalse(leave.with_user(user).message_ids & done, user.name)
+            self.assertFalse(self.env["mail.message"].with_user(user).search([("id", "in", done.ids)]), user.name)
+        self.env.invalidate_all()
+        self.assertEqual(leave.with_user(self.admin_user).message_ids & done, done)
+
     def test_avis_au_responsable_dans_sa_langue(self):
         """Audit UX RH, bug 13 : l'avis d'absence partait dans la langue du salarie."""
         from odoo.addons.his_hr_dossier.tests.common import his_french

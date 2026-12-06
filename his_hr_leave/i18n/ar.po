@@ -969,3 +969,15 @@ msgid ""
 "Your payslips, leave certificates, training certificates and amendments "
 "appear here once HR files them."
 msgstr "تظهر هنا كشوف أجورك وسندات عطلك وشهادات تكوينك وملاحق عقدك بمجرد أن تصنّفها الموارد البشرية."
+
+#. module: his_hr_leave
+#. odoo-javascript
+#: code:addons/his_hr_leave/static/src/leave_form_unload.js:0
+msgid "Discard"
+msgstr "تجاهل"
+
+#. module: his_hr_leave
+#. odoo-javascript
+#: code:addons/his_hr_leave/static/src/leave_form_unload.js:0
+msgid "This time off request has not been submitted. Leave and discard it?"
+msgstr "لم يتم تقديم طلب الإجازة هذا. هل تريد المغادرة وتجاهله؟"

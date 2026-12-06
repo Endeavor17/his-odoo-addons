@@ -151,11 +151,16 @@ class TestLeave(HisLeaveCase):
         from odoo.addons.his_hr_dossier.tests.common import his_french
 
         his_french(self, "his_hr_leave")
+        # L'etablissement en anglais : seule la langue de la salariee peut donner du francais.
+        self.env["ir.config_parameter"].sudo().set_param("his_hr.default_lang", "en_US")
         self.employee_user.lang = "fr_FR"
         self.manager_user.lang = "en_US"
         leave = self._leave(self.annual, date(2027, 9, 12), date(2027, 9, 13))
         leave.with_user(self.manager_user).action_approve()
         self.assertTrue(leave.sudo().his_certificate_document_id.file_name.startswith("Titre de congé"))
+        # Relecture finale : le courriel aussi, pas seulement la piece jointe.
+        mail = self.env["mail.mail"].sudo().search([("model", "=", "hr.leave"), ("res_id", "=", leave.id)], limit=1)
+        self.assertEqual(mail.subject, "Votre titre de congé")
 
     def test_certificate_regenerated_not_duplicated(self):
         leave = self._leave(self.annual, date(2027, 8, 1), date(2027, 8, 3))

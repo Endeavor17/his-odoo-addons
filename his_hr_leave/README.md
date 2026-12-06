@@ -66,7 +66,9 @@ recharge ou passe en arrière-plan. Pour une demande de congé **nouvelle** (fen
 « Nouveau congé » comme formulaire complet), ce module l'en empêche
 (`static/src/leave_form_unload.js`) : rien ne part chez le responsable sans clic sur
 « Soumettre la demande », et le navigateur demande confirmation si la demande a été
-commencée (audit UX RH, bug 5). Les autres formulaires gardent le comportement d'Odoo.
+commencée (audit UX RH, bug 5). Quitter une demande commencée par le fil d'Ariane ou
+un menu demande de l'abandonner ou de rester ; l'enregistrer (icône nuage) la soumet,
+comme le bouton « Soumettre ». Les autres formulaires gardent le comportement d'Odoo.
 
 ## Limite connue (comportement d'Odoo)
 

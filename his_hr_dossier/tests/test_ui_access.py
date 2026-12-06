@@ -2,7 +2,7 @@
 sans etre administrateur, et une piece classee n'est jamais supprimee."""
 
 from lxml import etree
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
 
 from .common import HisHrCase, his_open_action
@@ -32,6 +32,21 @@ class TestReglagesRh(HisHrCase):
         self.assertEqual(icp.get_param("his_hr.deadline_alert_days"), "45")
         self.assertEqual(self.env.company.his_hr_head_user_id, self.head_user)
         self.assertEqual(self.env.company.name, before_name)
+
+    def test_l_administration_rh_ne_touche_ni_ne_lit_le_reste(self):
+        # Relecture finale : un default_* du contexte ecrivait la societe en super-utilisateur,
+        # et la lecture rendait les cles d'API des autres reglages.
+        footer = self.env.company.report_footer
+        Settings = self.env["res.config.settings"].with_user(self.admin_user)
+        Settings.with_context(default_report_footer="<p>Pirate</p>").create(
+            {"his_hr_deadline_alert_days": 40}
+        ).execute()
+        self.assertEqual(self.env.company.report_footer, footer)
+        self.assertNotIn("report_footer", Settings.default_get(["report_footer", "his_hr_deadline_alert_days"]))
+        settings = Settings.create({})
+        with self.assertRaises(AccessError):
+            settings.read(["report_footer"])
+        self.assertTrue(settings.read(["his_hr_deadline_alert_days"]))
 
     def test_un_salarie_sans_role_ne_regle_rien(self):
         with self.assertRaises(Exception):
