@@ -24,8 +24,8 @@
                                 <field name="annual_available" readonly="1" options="{'hide_trailing_zeros': True}"/>
                                 <span>days available</span>
                             </div>
-                            <div class="o_his_space_muted" invisible="not pending_count">
-                                <field name="pending_count" readonly="1"/> <span>request(s) pending</span>
+                            <div class="o_his_space_muted o_his_space_pending" invisible="not pending_count">
+                                <field name="pending_count" readonly="1"/> <span>awaiting approval</span>
                             </div>
                             <button name="action_his_new_leave" type="object" string="Request Leave" class="btn-primary o_his_space_cta"/>
                         </section>
@@ -45,12 +45,13 @@
                                     <templates>
                                         <t t-name="card">
                                             <div class="o_his_todo_head">
+                                                <field name="res_model" invisible="1"/>
                                                 <field name="his_hr_kind" class="o_his_todo_kind"/>
                                                 <field name="date_deadline" widget="remaining_days"/>
                                             </div>
                                             <field name="summary" class="o_his_todo_what" invisible="not summary"/>
                                             <field name="res_name" class="o_his_todo_what" invisible="summary"/>
-                                            <field name="res_name" class="o_his_todo_record" invisible="not summary"/>
+                                            <field name="res_name" class="o_his_todo_record" invisible="not summary or res_model == 'his.hr.qvp.campaign'"/>
                                         </t>
                                     </templates>
                                 </kanban>

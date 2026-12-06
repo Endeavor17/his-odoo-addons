@@ -3,9 +3,8 @@ droit annuel pour la salariee et de quoi poser des taches."""
 
 from datetime import date
 
-from odoo.tools.safe_eval import safe_eval
-
 from odoo.addons.his_hr_qvp.tests.common import HisQvpCase
+from odoo.tools.safe_eval import safe_eval
 
 
 class HisSpaceCase(HisQvpCase):

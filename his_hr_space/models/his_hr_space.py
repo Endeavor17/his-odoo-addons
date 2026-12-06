@@ -1,10 +1,8 @@
 from babel.dates import format_date
-
 from odoo import _, api, fields, models
+from odoo.addons.his_hr_training.models.his_hr_training_need import ACTIVE_STATES as NEED_ACTIVE
 from odoo.exceptions import UserError
 from odoo.tools.misc import get_lang
-
-from odoo.addons.his_hr_training.models.his_hr_training_need import ACTIVE_STATES as NEED_ACTIVE
 
 MOBILITY_OVER = ("done", "refused", "cancelled")
 
@@ -30,6 +28,10 @@ class HisHrSpace(models.TransientModel):
     need_ids = fields.Many2many("his.hr.training.need", compute="_compute_space", string="Training Needs")
     mobility_ids = fields.Many2many("his.hr.mobility.request", compute="_compute_space", string="Mobility")
     has_requests = fields.Boolean(compute="_compute_space")
+
+    def _compute_display_name(self):
+        for space in self:
+            space.display_name = _("My Space")
 
     def _his_employee(self):
         return self.env.user.employee_id
@@ -71,25 +73,24 @@ class HisHrSpace(models.TransientModel):
             Leave = self.env["hr.leave"]
             mine = [("employee_id", "=", emp.id)]
             answer = self._his_qvp_input(emp)
+            qvp_label = False
+            if answer:
+                month = format_date(answer.month, "MMMM y", locale=get_lang(self.env).code)
+                qvp_label = _("Quality of work life questionnaire, %s", month)
             vals.update(
                 employee_name=public.name,
                 employee_line=" · ".join(p for p in parts if p),
                 annual_available=self.env.ref("his_hr_leave.leave_type_annual")
                 .with_context(employee_id=emp.id)
                 .virtual_remaining_leaves,
-                pending_count=Leave.search_count(mine + [("state", "in", ("confirm", "validate1"))]),
+                pending_count=Leave.search_count([*mine, ("state", "in", ("confirm", "validate1"))]),
                 activity_ids=self.env["mail.activity"].search(
                     [("user_id", "=", self.env.uid), ("his_is_hr", "=", True)], order="date_deadline"
                 ),
-                qvp_label=answer
-                and _(
-                    "Quality of work life questionnaire, %s",
-                    format_date(answer.month, "MMMM y", locale=get_lang(self.env).code),
-                )
-                or False,
+                qvp_label=qvp_label,
                 leave_ids=Leave.search(
-                    mine
-                    + [
+                    [
+                        *mine,
                         "|",
                         ("state", "in", ("confirm", "validate1")),
                         "&",
@@ -98,8 +99,8 @@ class HisHrSpace(models.TransientModel):
                     ],
                     order="date_from",
                 ),
-                need_ids=self.env["his.hr.training.need"].search(mine + [("state", "in", NEED_ACTIVE)]),
-                mobility_ids=self.env["his.hr.mobility.request"].search(mine + [("state", "not in", MOBILITY_OVER)]),
+                need_ids=self.env["his.hr.training.need"].search([*mine, ("state", "in", NEED_ACTIVE)]),
+                mobility_ids=self.env["his.hr.mobility.request"].search([*mine, ("state", "not in", MOBILITY_OVER)]),
             )
             vals["todo_count"] = len(vals["activity_ids"]) + (1 if answer else 0)
             vals["has_requests"] = bool(vals["leave_ids"] or vals["need_ids"] or vals["mobility_ids"])
@@ -137,9 +138,7 @@ class HisHrSpace(models.TransientModel):
         return action
 
     def action_his_new_leave(self):
-        action = self._his_new(
-            None, default_holiday_status_id=self.env.ref("his_hr_leave.leave_type_annual").id
-        )
+        action = self._his_new(None, default_holiday_status_id=self.env.ref("his_hr_leave.leave_type_annual").id)
         action.update(res_model="hr.leave", name=_("Request Leave"))
         return action
 

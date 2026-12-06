@@ -16,7 +16,7 @@
                         </div>
                         <field name="summary" class="o_his_todo_what" invisible="not summary"/>
                         <field name="res_name" class="o_his_todo_what" invisible="summary"/>
-                        <field name="res_name" class="o_his_todo_record" invisible="not summary"/>
+                        <field name="res_name" class="o_his_todo_record" invisible="not summary or res_model == 'his.hr.qvp.campaign'"/>
                     </t>
                 </templates>
             </kanban>

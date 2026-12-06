@@ -13,5 +13,6 @@
         "views/mail_activity_views.xml",
         "views/menus.xml",
     ],
+    "assets": {"web.assets_backend": ["his_hr_space/static/src/his_space.scss"]},
     "installable": True,
 }

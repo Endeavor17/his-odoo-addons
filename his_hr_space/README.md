@@ -21,8 +21,19 @@ l'entrée « à faire » de B). Conception : `docs/superpowers/specs/2026-12-06-
 - Un salarié ne lit pas `hr.employee` : « Mon espace » est un enregistrement temporaire
   calculé pour la personne connectée, gardé 24 h.
 
+## Style
+
+Direction « Registre » : lignes à filets fins, libellés discrets, un seul bouton plein
+(`static/src/his_space.scss`, jetons `--his-*` de his_theme seulement). Pas de capitales ni
+d'espacement des lettres (illisibles en arabe). Vérifié rendu en français et en arabe, sur
+ordinateur (1440×900) et téléphone (390×844).
+
 ## Limites
 
 - L'icône de l'application est provisoire, en attendant le jeu d'icônes HIS (point de marque
   pour Abdo).
+- L'application porte la séquence 1 : un compte sans action d'accueil arrive sur « Mon
+  espace » après connexion.
+- Les résumés de tâches et les noms de demandes restent dans la langue de leur création
+  (texte enregistré par chaque module RH).
 - Un nouveau modèle RH qui pose des tâches doit être ajouté à `HR_KINDS`.
