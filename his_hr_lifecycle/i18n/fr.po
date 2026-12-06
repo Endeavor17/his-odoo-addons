@@ -494,8 +494,8 @@ msgstr "Sortie CNAS déclarée"
 
 #. module: his_hr_lifecycle
 #. odoo-python
-#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.hr_employee_view_form_his_hr_lifecycle
 #: code:addons/his_hr_lifecycle/models/his_hr_cnas_reduction.py:0
+#: model:ir.actions.server,name:his_hr_lifecycle.action_server_his_cnas_reduction
 msgid "CNAS Reduction"
 msgstr "Abattement CNAS"
 
