@@ -13,4 +13,5 @@ from . import (
     hr_employee,
     report_personnel_register,
     stock_lot,
+    survey_survey,
 )

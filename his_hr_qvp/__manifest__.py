@@ -11,6 +11,7 @@
         "security/ir.model.access.csv",
         "data/his_hr_qvp_params.xml",
         "data/survey_qvp.xml",
+        "data/survey_branding.xml",
         "data/exit_reason_data.xml",
         "data/his_hr_qvp_cron.xml",
         "views/his_hr_qvp_campaign_views.xml",

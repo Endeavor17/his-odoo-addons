@@ -13,6 +13,7 @@
         "data/event_type_data.xml",
         "data/product_data.xml",
         "data/survey_training_evaluation.xml",
+        "data/survey_branding.xml",
         "data/his_hr_training_document_data.xml",
         "report/training_reports.xml",
         "data/his_hr_training_cron.xml",
