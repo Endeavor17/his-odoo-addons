@@ -841,6 +841,7 @@ msgstr "Compte de l'annuaire"
 #: model:ir.model.fields,field_description:his_hr_lifecycle.field_hr_employee__display_name
 #: model:ir.model.fields,field_description:his_hr_lifecycle.field_report_his_hr_lifecycle_report_personnel_register_document__display_name
 #: model:ir.model.fields,field_description:his_hr_lifecycle.field_stock_lot__display_name
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_survey_survey__display_name
 msgid "Display Name"
 msgstr "Nom affiché"
 
@@ -1339,6 +1340,7 @@ msgstr "J'accuse réception de mon solde de tout compte à mon départ de l'éta
 #: model:ir.model.fields,field_description:his_hr_lifecycle.field_hr_employee__id
 #: model:ir.model.fields,field_description:his_hr_lifecycle.field_report_his_hr_lifecycle_report_personnel_register_document__id
 #: model:ir.model.fields,field_description:his_hr_lifecycle.field_stock_lot__id
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_survey_survey__id
 msgid "ID"
 msgstr "ID"
 
@@ -2661,3 +2663,18 @@ msgstr "au"
 #: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.hiring_upload_page
 msgid "your photo is already on file. Ask HR if it must change."
 msgstr "votre photo est déjà enregistrée. Demandez aux RH si elle doit changer."
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,help:his_hr_lifecycle.field_survey_survey__his_branded
+msgid "Answer page in the HIS colours."
+msgstr "Page de réponse aux couleurs HIS."
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_survey_survey__his_branded
+msgid "HIS Look"
+msgstr "Apparence HIS"
+
+#. module: his_hr_lifecycle
+#: model:ir.model,name:his_hr_lifecycle.model_survey_survey
+msgid "Survey"
+msgstr "Questionnaire"
