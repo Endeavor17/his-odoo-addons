@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Hors noupdate : rejoue a chaque mise a jour (page de reponse aux couleurs HIS). -->
+    <function model="survey.survey" name="_his_brand" eval="[['his_hr_lifecycle.survey_contract_evaluation', 'his_hr_lifecycle.survey_followup_recruit', 'his_hr_lifecycle.survey_followup_manager', 'his_hr_lifecycle.survey_exit_interview']]"/>
+</odoo>

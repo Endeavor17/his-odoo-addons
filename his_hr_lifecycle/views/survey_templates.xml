@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Page de reponse aux couleurs HIS pour les questionnaires RH (his_branded). Un
+         t-att-class remplacerait les classes de l'enveloppe (Odoo ne les fusionne pas) :
+         un marqueur cache, que la feuille de style vise par #wrapwrap:has(.o_his_survey). -->
+    <template id="survey_page_fill_his" inherit_id="survey.survey_page_fill">
+        <xpath expr="//div[hasclass('o_survey_wrap')]" position="inside">
+            <span t-if="survey.his_branded" class="o_his_survey d-none"/>
+        </xpath>
+    </template>
+</odoo>

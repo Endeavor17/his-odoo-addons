@@ -8,4 +8,5 @@ from . import (
     test_hiring_signature,
     test_hiring_upload,
     test_induction,
+    test_survey_branding,
 )

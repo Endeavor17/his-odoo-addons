@@ -844,6 +844,7 @@ msgstr "حساب الدليل"
 #: model:ir.model.fields,field_description:his_hr_lifecycle.field_hr_employee__display_name
 #: model:ir.model.fields,field_description:his_hr_lifecycle.field_report_his_hr_lifecycle_report_personnel_register_document__display_name
 #: model:ir.model.fields,field_description:his_hr_lifecycle.field_stock_lot__display_name
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_survey_survey__display_name
 msgid "Display Name"
 msgstr "الاسم المعروض"
 
@@ -1347,6 +1348,7 @@ msgstr "أُقرّ باستلام تسويتي النهائية عند مغاد�
 #: model:ir.model.fields,field_description:his_hr_lifecycle.field_hr_employee__id
 #: model:ir.model.fields,field_description:his_hr_lifecycle.field_report_his_hr_lifecycle_report_personnel_register_document__id
 #: model:ir.model.fields,field_description:his_hr_lifecycle.field_stock_lot__id
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_survey_survey__id
 msgid "ID"
 msgstr "المعرّف"
 
@@ -2680,3 +2682,18 @@ msgstr "إلى"
 #: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.hiring_upload_page
 msgid "your photo is already on file. Ask HR if it must change."
 msgstr "صورتك موجودة مسبقًا في الملف. اطلب من الموارد البشرية إن كان يجب تغييرها."
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,help:his_hr_lifecycle.field_survey_survey__his_branded
+msgid "Answer page in the HIS colours."
+msgstr "صفحة الإجابة بألوان HIS."
+
+#. module: his_hr_lifecycle
+#: model:ir.model.fields,field_description:his_hr_lifecycle.field_survey_survey__his_branded
+msgid "HIS Look"
+msgstr "مظهر HIS"
+
+#. module: his_hr_lifecycle
+#: model:ir.model,name:his_hr_lifecycle.model_survey_survey
+msgid "Survey"
+msgstr "الاستبيان"
