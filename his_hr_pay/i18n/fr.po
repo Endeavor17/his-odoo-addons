@@ -205,6 +205,7 @@ msgstr "Nom affiché"
 #: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_export_row__employee_id
 #: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_issue__employee_id
 #: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_line__employee_id
+#: model_terms:ir.ui.view,arch_db:his_hr_pay.his_hr_pay_line_view_search
 msgid "Employee"
 msgstr "Employé"
 
@@ -675,6 +676,7 @@ msgstr "Rubrique PC Paie"
 #: model:ir.model,name:his_hr_pay.model_his_hr_pay_item
 #: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_absence_reason__his_pay_item_id
 #: model:ir.model.fields,field_description:his_hr_pay.field_hr_leave_type__his_pay_item_id
+#: model_terms:ir.ui.view,arch_db:his_hr_pay.his_hr_pay_line_view_search
 msgid "Pay Item"
 msgstr "Élément de paie"
 
@@ -1073,3 +1075,23 @@ msgstr "Votre bulletin de paie de %s"
 #: code:addons/his_hr_pay/wizards/his_hr_payslip_upload.py:0
 msgid "Your payslip for %s is available in My Documents (HR Files app)."
 msgstr "Votre bulletin de paie de %s est disponible dans Mes pièces (application Dossiers RH)."
+
+#. module: his_hr_pay
+#: model_terms:ir.ui.view,arch_db:his_hr_pay.his_hr_pay_sheet_view_form
+msgid "<span class=\"o_stat_text\">By Employee</span>"
+msgstr "<span class=\"o_stat_text\">Par salarié</span>"
+
+#. module: his_hr_pay
+#: model:ir.actions.act_window,name:his_hr_pay.action_his_hr_pay_line_by_employee
+msgid "Lines by Employee"
+msgstr "Lignes par salarié"
+
+#. module: his_hr_pay
+#: model_terms:ir.ui.view,arch_db:his_hr_pay.his_hr_pay_line_view_pivot
+msgid "Pay Lines"
+msgstr "Lignes de paie"
+
+#. module: his_hr_pay
+#: model_terms:ir.ui.view,arch_db:his_hr_pay.his_hr_pay_line_view_list
+msgid "Total"
+msgstr "Total"

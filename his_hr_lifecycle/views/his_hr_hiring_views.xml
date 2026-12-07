@@ -43,12 +43,25 @@
         <field name="name">his.hr.hiring.kanban</field>
         <field name="model">his.hr.hiring</field>
         <field name="arch" type="xml">
-            <kanban default_group_by="state" group_create="0" group_delete="0" quick_create="0" records_draggable="0" class="o_his_ui">
+            <kanban default_group_by="state" group_create="0" group_delete="0" quick_create="0" records_draggable="0" class="o_his_ui o_his_hiring">
+                <field name="state"/>
                 <templates>
                     <t t-name="card">
-                        <field name="name" class="fw-bold"/>
-                        <field name="job_id"/>
-                        <div><field name="start_date"/></div>
+                        <!-- La personne, son poste, son arrivee ; ce qui manque en puce. -->
+                        <div class="o_his_rate_card">
+                            <img class="o_his_rate_photo" alt="Photo"
+                                t-att-src="'/web/image/his.hr.hiring/' + record.id.raw_value + '/image_1920/128x128'"/>
+                            <div class="o_his_rate_main">
+                                <field name="name" class="o_his_rate_name"/>
+                                <field name="job_id" class="o_his_muted"/>
+                                <div class="o_his_rate_score">
+                                    <span class="o_his_chip"><i class="fa fa-calendar me-1" title="Start Date"/><field name="start_date"/></span>
+                                    <span class="o_his_chip o_his_chip_warn" invisible="not missing_count or state in ('signed', 'done', 'cancelled')">
+                                        <field name="missing_count"/> <span>documents to send</span>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
                     </t>
                 </templates>
             </kanban>

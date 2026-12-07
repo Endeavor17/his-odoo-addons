@@ -13,6 +13,51 @@
             </list>
         </field>
     </record>
+    <!-- Les lignes par salarie : un tableau salarie x rubrique avec totaux, au lieu de
+         dizaines de lignes a plat dans l'onglet. -->
+    <record id="his_hr_pay_line_view_pivot" model="ir.ui.view">
+        <field name="name">his.hr.pay.line.pivot</field>
+        <field name="model">his.hr.pay.line</field>
+        <field name="arch" type="xml">
+            <pivot string="Pay Lines" disable_linking="1" class="o_his_ui">
+                <field name="employee_id" type="row"/>
+                <field name="item_id" type="col"/>
+                <field name="quantity" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="his_hr_pay_line_view_list" model="ir.ui.view">
+        <field name="name">his.hr.pay.line.list</field>
+        <field name="model">his.hr.pay.line</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0" class="o_his_ui">
+                <field name="employee_id"/>
+                <field name="item_id"/>
+                <field name="quantity" sum="Total"/>
+                <field name="unit"/>
+            </list>
+        </field>
+    </record>
+    <record id="his_hr_pay_line_view_search" model="ir.ui.view">
+        <field name="name">his.hr.pay.line.search</field>
+        <field name="model">his.hr.pay.line</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="sheet_id"/>
+                <field name="employee_id"/>
+                <field name="item_id"/>
+                <filter name="group_employee" string="Employee" context="{'group_by': 'employee_id'}"/>
+                <filter name="group_item" string="Pay Item" context="{'group_by': 'item_id'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_his_hr_pay_line_by_employee" model="ir.actions.act_window">
+        <field name="name">Lines by Employee</field>
+        <field name="res_model">his.hr.pay.line</field>
+        <field name="view_mode">pivot,list</field>
+        <field name="context">{'search_default_group_employee': 1}</field>
+    </record>
+
     <record id="his_hr_pay_sheet_view_form" model="ir.ui.view">
         <field name="name">his.hr.pay.sheet.form</field>
         <field name="model">his.hr.pay.sheet</field>
@@ -34,7 +79,13 @@
                     <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>
-                    <div class="oe_title"><h1><field name="name" invisible="not id"/></h1></div>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="%(action_his_hr_pay_line_by_employee)d" type="action" class="oe_stat_button"
+                            icon="fa-table" invisible="not line_ids" context="{'search_default_sheet_id': id}">
+                            <span class="o_stat_text">By Employee</span>
+                        </button>
+                    </div>
+                    <div class="oe_title"><h1><field name="display_name" invisible="not id"/></h1></div>
                     <group>
                         <field name="month" readonly="id"/>
                         <field name="company_id" groups="base.group_multi_company"/>
@@ -52,7 +103,7 @@
                         </page>
                         <page string="Lines" name="lines">
                             <field name="line_ids">
-                                <list>
+                                <list default_order="employee_id, item_id" limit="80">
                                     <field name="employee_id"/>
                                     <field name="item_id"/>
                                     <field name="quantity"/>

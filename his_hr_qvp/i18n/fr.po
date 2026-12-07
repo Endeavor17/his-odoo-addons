@@ -486,6 +486,8 @@ msgstr "Chaque mois, notez chaque collaborateur direct de 1 à 5 avec un exemple
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_cost__employee_id
 #: model_terms:ir.ui.view,arch_db:his_hr_qvp.report_turnover_document
 #: model_terms:ir.ui.view,arch_db:his_hr_qvp.his_hr_qvp_rating_view_kanban
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.his_hr_retention_case_view_form
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.hr_employee_view_kanban_his_talent
 msgid "Employee"
 msgstr "Salarié"
 
@@ -1485,6 +1487,7 @@ msgstr "Signaux pour un dossier de rétention"
 
 #. module: his_hr_qvp
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_case__solution_ids
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.his_hr_retention_case_view_form
 msgid "Solutions"
 msgstr "Solutions"
 
@@ -1776,6 +1779,7 @@ msgstr "Rédigez l'analyse et les actions de %s"
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_generate__year
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_report__year
 #: model:ir.model.fields.selection,name:his_hr_qvp.selection__his_hr_turnover_line__dimension__year
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.hr_employee_view_list_his_talent
 msgid "Year"
 msgstr "Année"
 
@@ -1859,6 +1863,7 @@ msgstr "non calculable (effectif nul)"
 
 #. module: his_hr_qvp
 #: model_terms:ir.ui.view,arch_db:his_hr_qvp.his_hr_qvp_rating_view_kanban
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.hr_employee_view_kanban_his_talent
 msgid "<small> / 5</small>"
 msgstr "<small> / 5</small>"
 
@@ -1913,3 +1918,70 @@ msgstr "Nom du mois"
 #: model_terms:ir.actions.act_window,help:his_hr_qvp.action_his_qvp_rating
 msgid "No one to rate this month"
 msgstr "Personne à noter ce mois-ci"
+
+#. module: his_hr_qvp
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.hr_employee_view_kanban_his_talent
+msgid ""
+"<span class=\"o_his_chip o_his_chip_danger\" invisible=\"not his_retention_open\">Retention case open</span>\n"
+"                                <span class=\"o_his_muted\" invisible=\"his_qvp_colour or his_satisfaction_last or his_anomalies_3m or his_open_actions or his_retention_open\">No signal yet</span>"
+msgstr "<span class=\"o_his_chip o_his_chip_danger\" invisible=\"not his_retention_open\">Dossier de rétention ouvert</span>\n                                <span class=\"o_his_muted\" invisible=\"his_qvp_colour or his_satisfaction_last or his_anomalies_3m or his_open_actions or his_retention_open\">Aucun signal pour l'instant</span>"
+
+#. module: his_hr_qvp
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.hr_employee_view_kanban_his_talent
+msgid "<span>Year average</span>"
+msgstr "<span>Moyenne de l'année</span>"
+
+#. module: his_hr_qvp
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.hr_employee_view_kanban_his_talent
+msgid "<span>development actions open</span>"
+msgstr "<span>actions de développement ouvertes</span>"
+
+#. module: his_hr_qvp
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.hr_employee_view_kanban_his_talent
+msgid "<span>unjustified anomalies (3 months)</span>"
+msgstr "<span>anomalies non justifiées (3 mois)</span>"
+
+#. module: his_hr_qvp
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.hr_employee_view_list_his_talent
+msgid "Actions"
+msgstr "Actions"
+
+#. module: his_hr_qvp
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.hr_employee_view_list_his_talent
+msgid "Anomalies"
+msgstr "Anomalies"
+
+#. module: his_hr_qvp
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.his_hr_retention_case_view_form
+msgid "Interview"
+msgstr "Entretien"
+
+#. module: his_hr_qvp
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.hr_employee_view_kanban_his_talent
+msgid "Manager satisfaction, last month"
+msgstr "Satisfaction du responsable, mois dernier"
+
+#. module: his_hr_qvp
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.hr_employee_view_list_his_talent
+msgid "QVP"
+msgstr "QVP"
+
+#. module: his_hr_qvp
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.hr_employee_view_list_his_talent
+msgid "Rating"
+msgstr "Note"
+
+#. module: his_hr_qvp
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.hr_employee_view_list_his_talent
+msgid "Retention"
+msgstr "Rétention"
+
+#. module: his_hr_qvp
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.his_hr_retention_case_view_form
+msgid "Retention file"
+msgstr "Dossier de rétention"
+
+#. module: his_hr_qvp
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.his_hr_retention_case_view_form
+msgid "What raised the alert"
+msgstr "Ce qui a déclenché l'alerte"

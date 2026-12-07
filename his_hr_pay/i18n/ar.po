@@ -204,6 +204,7 @@ msgstr "الاسم المعروض"
 #: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_export_row__employee_id
 #: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_issue__employee_id
 #: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_pay_line__employee_id
+#: model_terms:ir.ui.view,arch_db:his_hr_pay.his_hr_pay_line_view_search
 msgid "Employee"
 msgstr "الموظف"
 
@@ -674,6 +675,7 @@ msgstr "رمز PC Paie"
 #: model:ir.model,name:his_hr_pay.model_his_hr_pay_item
 #: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_absence_reason__his_pay_item_id
 #: model:ir.model.fields,field_description:his_hr_pay.field_hr_leave_type__his_pay_item_id
+#: model_terms:ir.ui.view,arch_db:his_hr_pay.his_hr_pay_line_view_search
 msgid "Pay Item"
 msgstr "عنصر الأجر"
 
@@ -1070,3 +1072,23 @@ msgstr "عدة ملفات لموظف واحد"
 #: code:addons/his_hr_pay/wizards/his_hr_payslip_upload.py:0
 msgid "too large"
 msgstr "كبير جدًا"
+
+#. module: his_hr_pay
+#: model_terms:ir.ui.view,arch_db:his_hr_pay.his_hr_pay_sheet_view_form
+msgid "<span class=\"o_stat_text\">By Employee</span>"
+msgstr "<span class=\"o_stat_text\">حسب الموظف</span>"
+
+#. module: his_hr_pay
+#: model:ir.actions.act_window,name:his_hr_pay.action_his_hr_pay_line_by_employee
+msgid "Lines by Employee"
+msgstr "الأسطر حسب الموظف"
+
+#. module: his_hr_pay
+#: model_terms:ir.ui.view,arch_db:his_hr_pay.his_hr_pay_line_view_pivot
+msgid "Pay Lines"
+msgstr "أسطر الأجور"
+
+#. module: his_hr_pay
+#: model_terms:ir.ui.view,arch_db:his_hr_pay.his_hr_pay_line_view_list
+msgid "Total"
+msgstr "المجموع"

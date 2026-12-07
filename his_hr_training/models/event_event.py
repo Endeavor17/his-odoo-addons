@@ -244,7 +244,8 @@ class EventEvent(models.Model):
                 "form": self.env.ref("his_hr_training.event_event_view_form_his_session").id,
                 "calendar": self.env.ref("his_hr_training.event_event_view_calendar_his_room").id,
             }
-            views = [[view_id or light.get(view_type), view_type] for view_id, view_type in views]
+            # Les vues nommees par l'action (fiche HIS de la Formation) cedent aussi la place.
+            views = [[light.get(view_type) or view_id, view_type] for view_id, view_type in views]
         return super().get_views(views, options)
 
     def _his_is_hr_training(self):

@@ -1,6 +1,50 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- La vue Talent : une liste a part, jamais la fiche salarie normale (Rec. 41). -->
+    <!-- La vue Talent : une vue a part, jamais la fiche salarie normale (Rec. 41).
+         Une carte par personne : ne s'affiche que ce qui demande attention (pas de
+         mur de zeros), chaque signal dans une puce lisible. -->
+    <record id="hr_employee_view_kanban_his_talent" model="ir.ui.view">
+        <field name="name">hr.employee.kanban.his_talent</field>
+        <field name="model">hr.employee</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <kanban create="0" edit="0" delete="0" class="o_his_ui o_his_rate o_his_talent" can_open="0">
+                <templates>
+                    <t t-name="card">
+                        <div class="o_his_rate_card">
+                            <img class="o_his_rate_photo" alt="Employee"
+                                t-att-src="'/web/image/hr.employee/' + record.id.raw_value + '/avatar_128'"/>
+                            <div class="o_his_rate_main">
+                                <field name="name" class="o_his_rate_name"/>
+                                <field name="department_id" class="o_his_muted"/>
+                                <div class="o_his_rate_score">
+                                    <field name="his_qvp_colour" widget="badge" invisible="not his_qvp_colour"
+                                        decoration-success="his_qvp_colour == 'green'" decoration-warning="his_qvp_colour == 'yellow'"
+                                        decoration-danger="his_qvp_colour == 'red'"/>
+                                    <span class="o_his_rate_value" invisible="not his_satisfaction_last"
+                                        title="Manager satisfaction, last month"><field name="his_satisfaction_last"/><small> / 5</small></span>
+                                </div>
+                            </div>
+                            <div class="o_his_talent_signals">
+                                <span class="o_his_chip" invisible="not his_satisfaction_avg">
+                                    <span>Year average</span> <field name="his_satisfaction_avg"/>
+                                </span>
+                                <span class="o_his_chip o_his_chip_warn" invisible="not his_anomalies_3m">
+                                    <field name="his_anomalies_3m"/> <span>unjustified anomalies (3 months)</span>
+                                </span>
+                                <span class="o_his_chip" invisible="not his_open_actions">
+                                    <field name="his_open_actions"/> <span>development actions open</span>
+                                </span>
+                                <span class="o_his_chip o_his_chip_danger" invisible="not his_retention_open">Retention case open</span>
+                                <span class="o_his_muted" invisible="his_qvp_colour or his_satisfaction_last or his_anomalies_3m or his_open_actions or his_retention_open">No signal yet</span>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
     <record id="hr_employee_view_list_his_talent" model="ir.ui.view">
         <field name="name">hr.employee.list.his_talent</field>
         <field name="model">hr.employee</field>
@@ -8,14 +52,14 @@
         <field name="arch" type="xml">
             <list create="0" edit="0" delete="0" class="o_his_ui">
                 <field name="name"/>
-                <field name="department_id"/>
-                <field name="parent_id"/>
-                <field name="his_qvp_colour" widget="badge" decoration-success="his_qvp_colour == 'green'" decoration-warning="his_qvp_colour == 'yellow'" decoration-danger="his_qvp_colour == 'red'"/>
-                <field name="his_satisfaction_last" invisible="not his_satisfaction_last"/>
-                <field name="his_satisfaction_avg" invisible="not his_satisfaction_avg"/>
-                <field name="his_anomalies_3m"/>
-                <field name="his_open_actions"/>
-                <field name="his_retention_open"/>
+                <field name="department_id" optional="show"/>
+                <field name="parent_id" optional="hide"/>
+                <field name="his_qvp_colour" string="QVP" widget="badge" decoration-success="his_qvp_colour == 'green'" decoration-warning="his_qvp_colour == 'yellow'" decoration-danger="his_qvp_colour == 'red'"/>
+                <field name="his_satisfaction_last" string="Rating" invisible="not his_satisfaction_last"/>
+                <field name="his_satisfaction_avg" string="Year" invisible="not his_satisfaction_avg"/>
+                <field name="his_anomalies_3m" string="Anomalies" invisible="not his_anomalies_3m"/>
+                <field name="his_open_actions" string="Actions" invisible="not his_open_actions"/>
+                <field name="his_retention_open" string="Retention" invisible="not his_retention_open"/>
             </list>
         </field>
     </record>
@@ -23,7 +67,10 @@
     <record id="action_his_talent_view" model="ir.actions.act_window">
         <field name="name">Talent View</field>
         <field name="res_model">hr.employee</field>
-        <field name="view_mode">list</field>
-        <field name="view_id" ref="hr_employee_view_list_his_talent"/>
+        <field name="view_mode">kanban,list</field>
+        <field name="view_id" eval="False"/>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('hr_employee_view_kanban_his_talent')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('hr_employee_view_list_his_talent')})]"/>
     </record>
 </odoo>
