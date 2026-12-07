@@ -21,7 +21,7 @@ class HisHrQvpRating(models.Model):
     score = fields.Selection(SCORES, string="Satisfaction (1-5)")
     example = fields.Text(string="Concrete Example")
     locked = fields.Boolean(compute="_compute_locked")
-    his_month_label = fields.Char(string="Month", compute="_compute_his_month_label")
+    his_month_label = fields.Char(string="Month Name", compute="_compute_his_month_label")
 
     _campaign_employee_uniq = models.Constraint(
         "unique(campaign_id, employee_id)", "One rating per employee and month."

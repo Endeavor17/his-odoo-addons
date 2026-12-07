@@ -140,6 +140,16 @@ class TestParticipants(HisTrainingCase):
         sara.with_user(self.employee_user).read(["his_room_id", "his_programme", "his_trainer_id"])
         titled = sara.with_user(self.employee_user).with_context(his_training_title=1)
         self.assertEqual(titled.display_name, "%s · %s" % (session.name, sara.name))
+        # Une session de formation ne recoit pas le texte de demonstration des evenements,
+        # et celui d'une ancienne session n'est pas montre comme programme.
+        self.assertFalse(session.description)
+        self.assertFalse(sara.his_programme)
+        session.description = self.env["event.event"]._default_description()
+        sara.invalidate_recordset(["his_programme"])
+        self.assertFalse(sara.his_programme)
+        session.description = "<p>Atelier courriels</p>"
+        sara.invalidate_recordset(["his_programme"])
+        self.assertIn("Atelier courriels", sara.his_programme)
         session.with_user(self.employee_user).read(["name", "date_begin"])
         with self.assertRaises(AccessError):
             tarek.with_user(self.employee_user).read(["name"])

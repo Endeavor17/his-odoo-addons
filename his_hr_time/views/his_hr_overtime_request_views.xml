@@ -7,7 +7,7 @@
             <list decoration-warning="kind == 'emergency'" decoration-muted="state == 'refused'" class="o_his_ui">
                 <field name="date"/>
                 <field name="employee_id"/>
-                <field name="hours" string="Hours" options="{'digits': [4, 1]}"/>
+                <field name="hours" string="Hours" options="{'digits': [4, 2]}"/>
                 <field name="kind"/>
                 <field name="requested_by_id" optional="show"/>
                 <field name="state" widget="badge"/>
@@ -33,7 +33,7 @@
                             <field name="kind" readonly="state"/>
                             <field name="date" readonly="state"/>
                             <!-- En heures decimales : « 00:00 » se lisait comme une heure de la journee. -->
-                            <field name="hours" string="Hours to Work" options="{'digits': [4, 1]}" readonly="state"/>
+                            <field name="hours" string="Hours to Work" options="{'digits': [4, 2]}" readonly="state"/>
                         </group>
                         <group>
                             <field name="requested_by_id" invisible="not id"/>

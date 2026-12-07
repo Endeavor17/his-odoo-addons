@@ -1908,3 +1908,13 @@ msgstr "لا يطلع على هذا التقييم إلا فريق استقطا�
 #: model_terms:ir.ui.view,arch_db:his_hr_qvp.his_hr_qvp_rating_view_search
 msgid "To Rate"
 msgstr "للتقييم"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_rating__his_month_label
+msgid "Month Name"
+msgstr "اسم الشهر"
+
+#. module: his_hr_qvp
+#: model_terms:ir.actions.act_window,help:his_hr_qvp.action_his_qvp_rating
+msgid "No one to rate this month"
+msgstr "لا أحد للتقييم هذا الشهر"

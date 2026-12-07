@@ -1,5 +1,6 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
+from odoo.tools import html2plaintext
 
 ACK_STATES = [
     ("needsAction", "No Answer"),
@@ -43,7 +44,16 @@ class EventRegistration(models.Model):
     # La fiche du participant montre la session : salle, formateur, programme.
     his_room_id = fields.Many2one(related="event_id.his_room_id")
     his_trainer_id = fields.Many2one(related="event_id.his_trainer_id")
-    his_programme = fields.Html(related="event_id.description", string="Programme")
+    his_programme = fields.Html(string="Programme", compute="_compute_his_programme", compute_sudo=True)
+
+    @api.depends("event_id.description")
+    def _compute_his_programme(self):
+        # Les sessions creees avant ce module portent le texte de demonstration des
+        # evenements : ce n'est pas un programme, on ne l'affiche pas.
+        demo = html2plaintext(self.env["event.event"]._default_description() or "").strip()
+        for reg in self:
+            text = reg.event_id.description
+            reg.his_programme = False if not text or html2plaintext(text).strip() == demo else text
 
     @api.depends_context("his_training_title")
     def _compute_display_name(self):

@@ -583,10 +583,6 @@ msgstr "Département"
 msgid "Description"
 msgstr "Description"
 
-#. module: his_hr_training
-#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_need_view_form
-msgid "Details..."
-msgstr "Détails..."
 
 #. module: his_hr_training
 #: model:ir.model,name:his_hr_training.model_his_hr_development_action

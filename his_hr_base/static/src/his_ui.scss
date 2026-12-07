@@ -649,6 +649,10 @@
 
 // Dans une fenetre (assistant, selection) : pas de carte dans la carte.
 .modal .o_his_ui {
+    // Odoo garde .o_content dans une fenetre : pas de sol gris dans le blanc du dialogue.
+    .o_content {
+        background: transparent;
+    }
     &.o_form_view .o_form_sheet {
         margin: 0;
         padding: 0;

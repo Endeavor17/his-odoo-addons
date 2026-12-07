@@ -98,6 +98,6 @@
             (0, 0, {'view_mode': 'list', 'view_id': ref('his_hr_qvp_rating_view_list')}),
             (0, 0, {'view_mode': 'form', 'view_id': ref('his_hr_qvp_rating_view_form')})]"/>
         <field name="context">{'search_default_open': 1}</field>
-        <field name="help" type="html"><p>Each month, rate every direct report from 1 to 5 with a concrete example. Only Talent Acquisition and the HR manager read it; the employee never does.</p></field>
+        <field name="help" type="html"><p class="o_view_nocontent_empty_folder">No one to rate this month</p><p>Each month, rate every direct report from 1 to 5 with a concrete example. Only Talent Acquisition and the HR manager read it; the employee never does.</p></field>
     </record>
 </odoo>
