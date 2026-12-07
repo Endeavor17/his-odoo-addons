@@ -404,3 +404,82 @@ msgstr "Votre compte n'est pas relié à un dossier salarié. Contactez la RH."
 #: code:addons/his_hr_space/models/mail_activity.py:0
 msgid "Team result"
 msgstr "Résultat d'équipe"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_space_view_form
+msgid "<i class=\"fa fa-briefcase\" title=\"Job\"/>"
+msgstr "<i class=\"fa fa-briefcase\" title=\"Poste\"/>"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_space_view_form
+msgid ""
+"<i class=\"fa fa-check\" title=\"Nothing to do\"/>\n"
+"                                <span>Nothing to do. New tasks appear here.</span>"
+msgstr "<i class=\"fa fa-check\" title=\"Rien à faire\"/>\n                                <span>Rien à faire. Les nouvelles tâches apparaîtront ici.</span>"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_space_view_form
+msgid ""
+"<i class=\"fa fa-inbox\" title=\"No request\"/>\n"
+"                                <span>No request in progress.</span>"
+msgstr "<i class=\"fa fa-inbox\" title=\"Aucune demande\"/>\n                                <span>Aucune demande en cours.</span>"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_space_view_form
+msgid "<i class=\"fa fa-sitemap\" title=\"Department\"/>"
+msgstr "<i class=\"fa fa-sitemap\" title=\"Département\"/>"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_space_view_form
+msgid "<i class=\"fa fa-user\" title=\"Manager\"/>"
+msgstr "<i class=\"fa fa-user\" title=\"Responsable\"/>"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_space_view_form
+msgid "<span class=\"o_his_figure_label\">days available</span>"
+msgstr "<span class=\"o_his_figure_label\">jours disponibles</span>"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_space_view_form
+msgid "<span><i class=\"fa fa-check-square-o\" title=\"To do\"/>To do</span>"
+msgstr "<span><i class=\"fa fa-check-square-o\" title=\"À faire\"/>À faire</span>"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_space_view_form
+msgid "<span><i class=\"fa fa-paper-plane-o\" title=\"Requests\"/>My requests</span>"
+msgstr "<span><i class=\"fa fa-paper-plane-o\" title=\"Demandes\"/>Mes demandes</span>"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_space_view_form
+msgid "<span><i class=\"fa fa-sun-o\" title=\"Leave\"/>Annual leave</span>"
+msgstr "<span><i class=\"fa fa-sun-o\" title=\"Congé\"/>Congé annuel</span>"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_space_view_form
+msgid "<span><i class=\"fa fa-th-large\" title=\"Procedures\"/>My procedures</span>"
+msgstr "<span><i class=\"fa fa-th-large\" title=\"Démarches\"/>Mes démarches</span>"
+
+#. module: his_hr_space
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space__annual_allocated
+msgid "Annual Allocated"
+msgstr "Congé annuel attribué"
+
+#. module: his_hr_space
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space__department_name
+msgid "Department Name"
+msgstr "Nom du département"
+
+#. module: his_hr_space
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space__employee_image
+msgid "Employee Image"
+msgstr "Photo du salarié"
+
+#. module: his_hr_space
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space__job_name
+msgid "Job Name"
+msgstr "Nom du poste"
+
+#. module: his_hr_space
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space__manager_name
+msgid "Manager Name"
+msgstr "Nom du responsable"

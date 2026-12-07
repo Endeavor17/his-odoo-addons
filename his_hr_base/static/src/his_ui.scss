@@ -2,7 +2,7 @@
 // un seul langage visuel pour tout l'ERP, a deplacer dans une base commune une fois
 // valide. Un ecran se lit comme un produit : des cartes blanches sur un sol clair,
 // des puces d'etat, un seul bouton plein, angles vifs ; les pages d'accueil portent
-// un bandeau marine a courbes de niveau.
+// un bandeau marine avec le sceau en filigrane.
 // Portee : les vues qui ajoutent la classe `o_his_ui` a leur arch (Odoo la pose sur
 // la racine de la vue).
 // Jetons racine de his_theme seulement. Pas de capitales ni d'espacement des
@@ -27,11 +27,12 @@
 .o_view_controller.o_his_ui .o_content {
     background: var(--his-ui-ground);
 }
-// Le bandeau marine et ses courbes : seulement sur les pages d'accueil (Mon espace,
+// Le bandeau marine et le sceau en filigrane : seulement sur les pages d'accueil (Mon espace,
 // resultats). Sur un ecran de travail il coupait les cartes a mi-hauteur.
 .o_view_controller.o_his_landing .o_content {
     background:
-        url("/his_hr_base/static/src/img/hr_wallpaper.svg") center top / 1600px var(--his-ui-band) repeat-x,
+        // Le sceau HIS en filigrane blanc, qui s'efface (comme la page des applications).
+        url("/his_hr_base/static/src/img/his_seal_band.png") right top / auto var(--his-ui-band) no-repeat,
         linear-gradient(160deg, var(--his-navy-900) 0%, var(--his-navy-700) 65%, #0a5c8f 100%) top / 100% var(--his-ui-band) no-repeat,
         var(--his-ui-ground);
 }
@@ -300,7 +301,6 @@
 // --- Fiche de personne : bandeau de couverture clair, photo ronde qui le chevauche ----
 .o_his_profile.o_form_view .o_form_sheet {
     background:
-        url("/his_hr_base/static/src/img/hr_wallpaper.svg") center top / 1600px 104px repeat-x,
         linear-gradient(100deg, #dff3f6 0%, #e8eef7 100%) top / 100% 104px no-repeat,
         var(--his-ui-card);
     .o_employee_avatar,
