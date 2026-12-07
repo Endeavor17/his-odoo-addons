@@ -25,9 +25,13 @@
                     <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>
+                    <div class="oe_title">
+                        <div class="o_his_muted">Retention file</div>
+                        <h1><field name="employee_id" widget="many2one_avatar_employee" readonly="id"
+                            options="{'no_create': True}" placeholder="Employee"/></h1>
+                    </div>
                     <group>
                         <group>
-                            <field name="employee_id" readonly="id"/>
                             <field name="origin"/>
                             <field name="month" invisible="origin != 'signals'"/>
                         </group>
@@ -35,21 +39,26 @@
                             <field name="interview_date" readonly="state != 'open'"/>
                         </group>
                     </group>
-                    <field name="signal_ids" invisible="not signal_ids">
-                        <list>
-                            <field name="kind"/>
-                            <field name="detail"/>
-                        </list>
-                    </field>
+                    <div invisible="not signal_ids">
+                        <div class="o_horizontal_separator">What raised the alert</div>
+                        <field name="signal_ids">
+                            <list>
+                                <field name="kind"/>
+                                <field name="detail"/>
+                            </list>
+                        </field>
+                    </div>
+                    <div class="o_horizontal_separator">Interview</div>
                     <field name="summary" placeholder="What was said, what the employee expects" readonly="state != 'open'"/>
+                    <div class="o_horizontal_separator">Solutions</div>
                     <field name="solution_ids" readonly="state != 'open'">
                         <list editable="bottom">
                             <field name="kind"/>
                             <field name="description"/>
                             <field name="theme_id" required="kind == 'training'"/>
                             <field name="due_date"/>
-                            <field name="development_action_id"/>
-                            <field name="mobility_request_id"/>
+                            <field name="development_action_id" optional="show"/>
+                            <field name="mobility_request_id" optional="hide"/>
                         </list>
                     </field>
                 </sheet>

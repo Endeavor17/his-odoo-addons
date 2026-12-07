@@ -147,6 +147,7 @@ msgstr "5 - موافق بشدة"
 
 #. module: his_hr_training
 #: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training_session
 msgid "<strong>Missing: </strong>"
 msgstr "<strong>ناقص: </strong>"
 
@@ -225,6 +226,7 @@ msgstr "موافقة"
 #. module: his_hr_training
 #: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_session
 #: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training_session
 msgid "Approve Exception"
 msgstr "الموافقة على الاستثناء"
 
@@ -300,6 +302,7 @@ msgstr "ورقة الحضور:"
 
 #. module: his_hr_training
 #: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training_session
 msgid "Attended"
 msgstr "حضر"
 
@@ -345,11 +348,13 @@ msgstr "إلغاء"
 
 #. module: his_hr_training
 #: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training_session
 msgid "Cancel Training"
 msgstr "إلغاء التكوين"
 
 #. module: his_hr_training
 #: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training_session
 msgid "Cancel this training session?"
 msgstr "إلغاء دورة التكوين هذه؟"
 
@@ -382,6 +387,7 @@ msgstr "اسم ملف الشهادة"
 
 #. module: his_hr_training
 #: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training_session
 msgid "Check"
 msgstr "التحقق"
 
@@ -410,6 +416,7 @@ msgstr "اختر موضوع التكوين لـ %s."
 
 #. module: his_hr_training
 #: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training_session
 msgid "Close Training"
 msgstr "إغلاق التكوين"
 
@@ -425,6 +432,7 @@ msgstr "المرافقة"
 
 #. module: his_hr_training
 #: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training_session
 msgid "Collect Documents"
 msgstr "جمع الوثائق"
 
@@ -459,6 +467,7 @@ msgstr "إعدادات التهيئة"
 #: model_terms:ir.ui.view,arch_db:his_hr_training.event_registration_view_form_his_team
 #: model_terms:ir.ui.view,arch_db:his_hr_training.event_registration_view_list_his_team
 #: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_reason_view_form
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training_session
 msgid "Confirm"
 msgstr "تأكيد"
 
@@ -1075,6 +1084,7 @@ msgstr "الأسطر"
 
 #. module: his_hr_training
 #: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_need__source__manager
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training_session
 msgid "Manager"
 msgstr "المسؤول"
 
@@ -1095,6 +1105,7 @@ msgstr "يدوي"
 
 #. module: his_hr_training
 #: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training_session
 msgid "Mark Done"
 msgstr "تعيين كمنجز"
 
@@ -1189,6 +1200,7 @@ msgstr "دون رد"
 
 #. module: his_hr_training
 #: model:ir.model.fields,field_description:his_hr_training.field_event_registration__his_no_certificate
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training_session
 msgid "No Certificate"
 msgstr "دون شهادة"
 
@@ -1357,11 +1369,13 @@ msgstr "المالك"
 #: model_terms:ir.ui.view,arch_db:his_hr_training.report_training_attendance_document
 #: model_terms:ir.ui.view,arch_db:his_hr_training.event_registration_view_form_his_team
 #: model_terms:ir.ui.view,arch_db:his_hr_training.event_registration_view_list_his_team
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training_session
 msgid "Participant"
 msgstr "المشارك"
 
 #. module: his_hr_training
 #: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training_session
 msgid "Participants"
 msgstr "المشاركون"
 
@@ -1504,6 +1518,7 @@ msgstr "سبب الرفض"
 #: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_session
 #: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training
 #: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_plan_view_form
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training_session
 msgid "Refuse"
 msgstr "رفض"
 
@@ -1534,6 +1549,7 @@ msgstr "تسجيل"
 #. odoo-python
 #: code:addons/his_hr_training/models/event_event.py:0
 #: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training_session
 msgid "Register Participants"
 msgstr "تسجيل المشاركين"
 
@@ -1544,6 +1560,7 @@ msgstr "تسجيل المشاركين في التكوين"
 
 #. module: his_hr_training
 #: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_replace__registration_id
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training_session
 msgid "Registration"
 msgstr "التسجيل"
 
@@ -1619,6 +1636,7 @@ msgstr "الاستبدال"
 
 #. module: his_hr_training
 #: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training_session
 msgid "Request Missing Documents"
 msgstr "طلب الوثائق الناقصة"
 
@@ -1626,6 +1644,7 @@ msgstr "طلب الوثائق الناقصة"
 #. odoo-python
 #: code:addons/his_hr_training/models/event_event.py:0
 #: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training_session
 msgid "Request Purchase Order"
 msgstr "طلب أمر شراء"
 
@@ -2077,6 +2096,7 @@ msgstr "تقييم التكوين"
 
 #. module: his_hr_training
 #: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training_session
 msgid "Training File"
 msgstr "ملف التكوين"
 
@@ -2373,6 +2393,7 @@ msgstr "المشاركة"
 #. module: his_hr_training
 #: model:ir.model.fields,field_description:his_hr_training.field_event_registration__his_programme
 #: model_terms:ir.ui.view,arch_db:his_hr_training.event_registration_view_form_his_team
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training_session
 msgid "Programme"
 msgstr "البرنامج"
 
@@ -2409,6 +2430,7 @@ msgstr "مجال التكوين"
 
 #. module: his_hr_training
 #: model_terms:ir.ui.view,arch_db:his_hr_training.event_registration_view_form_his_team
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training_session
 msgid "Training session"
 msgstr "دورة تكوينية"
 
@@ -2431,3 +2453,43 @@ msgstr "لماذا هذا التكوين"
 #: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_need_view_form
 msgid "e.g. Advanced Excel, first aid, Arabic writing"
 msgstr "مثال: إكسل متقدم، الإسعافات الأولية، التحرير بالعربية"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training_session
+msgid "Budget and Follow-up"
+msgstr "الميزانية والمتابعة"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training_session
+msgid "Content and trainer"
+msgstr "المحتوى والمكوّن"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training_session
+msgid "Dates"
+msgstr "التواريخ"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training_session
+msgid "Objectives, content, schedule of the day"
+msgstr "الأهداف والمحتوى وبرنامج اليوم"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training_session
+msgid "When and where"
+msgstr "متى وأين"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training_session
+msgid "e.g. Written communication"
+msgstr "مثال: التواصل الكتابي"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training_session
+msgid "Limit Places"
+msgstr "تحديد عدد المقاعد"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training_session
+msgid "Places"
+msgstr "المقاعد"

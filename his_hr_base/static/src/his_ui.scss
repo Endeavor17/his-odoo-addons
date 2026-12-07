@@ -300,6 +300,8 @@
 }
 
 // --- Fiche de personne : bandeau de couverture clair, photo ronde qui le chevauche ----
+// (o_his_cover : le meme bandeau sur une fiche sans photo, une session de formation).
+.o_his_cover.o_form_view .o_form_sheet,
 .o_his_profile.o_form_view .o_form_sheet {
     background:
         linear-gradient(100deg, #dff3f6 0%, #e8eef7 100%) top / 100% 104px no-repeat,
@@ -730,7 +732,8 @@
         font-style: italic;
     }
 }
-.o_his_chip.o_his_chip_todo {
+.o_his_chip.o_his_chip_todo,
+.o_his_chip.o_his_chip_warn {
     color: #8a5300;
     background: #fff3dc;
 }
@@ -782,10 +785,6 @@
     .o_field_x2many .o_list_renderer {
         margin: 0;
         background: #fff;
-        // Les lignes vides de remplissage d'Odoo sous une seule ligne d'avis.
-        tbody tr:not(.o_data_row) {
-            display: none;
-        }
     }
 }
 
@@ -822,4 +821,58 @@
     .o_his_ui.o_his_rate.o_kanban_view .o_kanban_renderer.o_kanban_ungrouped {
         grid-template-columns: minmax(0, 1fr);
     }
+}
+
+// --- Ecrans RH (refonte etape 3, PR 4) ----------------------------------------------
+
+// Signaux d'une carte Talent : sous la personne, sur toute la largeur.
+.o_his_talent_signals {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+}
+.o_his_chip.o_his_chip_danger {
+    color: #b42318;
+    background: #fdeceb;
+}
+.o_his_chip .o_field_widget {
+    display: inline;
+}
+
+// Embauches : une carte par recrue dans chaque colonne d'etape.
+.o_his_ui.o_his_hiring.o_kanban_view .o_kanban_record {
+    padding: 0.85rem 1rem;
+    .o_his_rate_card {
+        grid-template-columns: 56px minmax(0, 1fr);
+    }
+    .o_his_rate_photo {
+        width: 56px;
+        height: 56px;
+    }
+    .o_his_rate_name {
+        font-size: 0.98rem;
+        overflow-wrap: anywhere;
+    }
+}
+
+// Une fiche HIS ne coupe pas un nom (« [FICTIF] Directio... ») : il passe a la ligne.
+.o_his_ui.o_form_view .o_inner_group .o_field_many2one {
+    .o_form_uri,
+    .text-truncate,
+    span {
+        white-space: normal;
+        overflow: visible;
+        overflow-wrap: anywhere;
+    }
+}
+
+// Les lignes vides de remplissage d'Odoo sous une liste courte dans une fiche.
+.o_his_ui.o_form_view .o_field_x2many .o_list_table tbody tr:not(.o_data_row):not(:has(.o_field_x2many_list_row_add)) {
+    display: none;
+}
+
+// Une carte Talent ne s'ouvre pas (jamais la fiche salarie normale) : pas de main au survol.
+.o_his_ui.o_his_talent.o_kanban_view .o_kanban_record {
+    cursor: default;
 }

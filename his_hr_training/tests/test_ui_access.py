@@ -25,8 +25,18 @@ class TestFormationDirecteur(HisTrainingCase):
             his_open_action(self, self.director_user, xmlid)
             opened.append(xmlid)
         self.assertIn("his_hr_training.action_his_training_session", opened)
-        # Les responsables de formation gardent le formulaire complet.
+        # Les responsables de formation ont la fiche HIS complete (pas celle des evenements du coeur),
+        # le Directeur garde la fiche en lecture seule.
         result = his_open_action(self, self.training_user, "his_hr_training.action_his_training_session")
-        self.assertNotEqual(
+        self.assertEqual(
+            result["views"]["form"]["id"],
+            self.env.ref("his_hr_training.event_event_view_form_his_training_session").id,
+        )
+        # Elle cree une session depuis la liste (fiche neuve, valeurs par defaut comprises).
+        result = his_open_action(self, self.training_user, "his_hr_training.action_his_training_session", new=True)
+        self.assertNotIn('create="0"', result["views"]["list"]["arch"])
+        result = his_open_action(self, self.director_user, "his_hr_training.action_his_training_session")
+        self.assertIn('create="False"', result["views"]["list"]["arch"])
+        self.assertEqual(
             result["views"]["form"]["id"], self.env.ref("his_hr_training.event_event_view_form_his_session").id
         )

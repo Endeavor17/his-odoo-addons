@@ -1957,6 +1957,7 @@ msgstr "Téléphone"
 
 #. module: his_hr_lifecycle
 #: model:ir.model.fields,field_description:his_hr_lifecycle.field_his_hr_hiring__image_1920
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_hiring_view_kanban
 msgid "Photo"
 msgstr "Photo"
 
@@ -2678,3 +2679,13 @@ msgstr "Apparence HIS"
 #: model:ir.model,name:his_hr_lifecycle.model_survey_survey
 msgid "Survey"
 msgstr "Questionnaire"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_hiring_view_kanban
+msgid "<i class=\"fa fa-calendar me-1\" title=\"Start Date\"/>"
+msgstr "<i class=\"fa fa-calendar me-1\" title=\"Date de début\"/>"
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_hiring_view_kanban
+msgid "<span>documents to send</span>"
+msgstr "<span>pièces à envoyer</span>"
