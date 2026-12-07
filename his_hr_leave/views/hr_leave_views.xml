@@ -53,7 +53,7 @@
                             <field name="his_balance_after" options="{'hide_trailing_zeros': True}"/>
                             <span class="o_his_figure_label">days left after this request</span>
                         </div>
-                        <field name="his_balance_after" widget="progressbar" nolabel="1" options="{'max_value': 'max_leaves'}"/>
+                        <field name="his_balance_after" widget="progressbar" nolabel="1" options="{'max_value': 'max_leaves'}" invisible="not max_leaves"/>
                     </div>
                     <div class="o_his_leave_refused" invisible="state != 'refuse' or not his_refuse_reason">
                         <strong>Refused:</strong> <field name="his_refuse_reason" class="d-inline"/>
@@ -93,7 +93,7 @@
             <xpath expr="//t[@t-name='card']" position="replace">
                 <t t-name="card">
                     <div class="o_his_leave_card">
-                        <img class="o_his_leave_avatar" alt="Employee"
+                        <img t-if="record.employee_id.raw_value" class="o_his_leave_avatar" alt="Employee"
                             t-att-src="'/web/image/hr.employee.public/' + record.employee_id.raw_value + '/avatar_128'"/>
                         <div class="o_his_leave_main">
                             <div class="o_his_leave_who">

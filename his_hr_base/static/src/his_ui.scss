@@ -15,7 +15,6 @@
     --his-ui-shadow: 0 1px 2px rgba(0, 30, 70, 0.05), 0 8px 24px rgba(0, 40, 90, 0.07);
     --his-ui-shadow-hover: 0 2px 4px rgba(0, 30, 70, 0.06), 0 14px 32px rgba(0, 40, 90, 0.12);
     --his-ui-radius: 4px;
-    --his-ui-band: 168px;
     --his-ui-teal-ink: #00778a;
     --his-ui-tint: #e9f0f8;
 }
@@ -26,15 +25,6 @@
 // liste). Les vues x2many d'un formulaire n'ont pas de .o_content.
 .o_view_controller.o_his_ui .o_content {
     background: var(--his-ui-ground);
-}
-// Le bandeau marine et le sceau en filigrane : seulement sur les pages d'accueil (Mon espace,
-// resultats). Sur un ecran de travail il coupait les cartes a mi-hauteur.
-.o_view_controller.o_his_landing .o_content {
-    background:
-        // Le sceau HIS en filigrane blanc, qui s'efface (comme la page des applications).
-        url("/his_hr_base/static/src/img/his_seal_band.png") right top / auto var(--his-ui-band) no-repeat,
-        linear-gradient(160deg, var(--his-navy-900) 0%, var(--his-navy-700) 65%, #0a5c8f 100%) top / 100% var(--his-ui-band) no-repeat,
-        var(--his-ui-ground);
 }
 
 .o_his_ui {
@@ -167,7 +157,6 @@
         font-size: 0.8rem;
         font-weight: 600;
         line-height: 1.3;
-        white-space: nowrap;
         border-radius: 2px;
         color: var(--his-ink-60);
         background: #eef1f5;
@@ -175,6 +164,14 @@
     // Bootstrap pose rounded-pill en !important.
     .o_field_badge .badge.rounded-pill {
         border-radius: 2px !important;
+    }
+    .o_field_badge .badge {
+        white-space: nowrap;
+    }
+    .o_his_chip {
+        max-width: 100%;
+        white-space: normal;
+        overflow-wrap: anywhere;
     }
     .o_field_badge .badge::before {
         content: "";
@@ -220,9 +217,10 @@
                 background: linear-gradient(90deg, var(--his-teal), var(--his-navy-700)) !important;
             }
         }
+        // Odoo l'arrondit a l'unite (« 18 / 30 » sous « 17,5 jours ») : le chiffre
+        // au-dessus de la barre fait foi.
         .o_progressbar_value {
-            font-weight: 600;
-            color: var(--his-navy-900);
+            display: none !important;
         }
     }
 
@@ -250,7 +248,7 @@
         }
     }
     // Une carte par ligne (taches, approbations) : une colonne lisible.
-    &.o_his_rows.o_kanban_view .o_kanban_renderer {
+    &.o_his_rows.o_kanban_view .o_kanban_renderer.o_kanban_ungrouped {
         display: flex !important;
         flex-direction: column;
         flex: 1 1 auto;
@@ -347,6 +345,7 @@
         margin: 0;
         padding: 0;
         background: var(--his-ui-tint);
+        > *,
         .o_field_widget,
         img {
             display: block !important;
@@ -451,14 +450,23 @@
     }
 }
 
-// Bandeau d'identite : sur le marine, en blanc.
+// Bandeau d'identite : un bandeau marine avec le sceau en filigrane (comme la page des
+// applications), qui grandit avec son contenu (noms longs, puces sur deux lignes).
 .o_his_hero {
     display: flex;
     align-items: center;
     gap: 1.25rem;
     min-height: 112px;
-    padding: 0.5rem 0 1.5rem;
+    margin-bottom: 1.25rem;
+    padding: 1.5rem 1.75rem;
     color: #fff;
+    border-radius: var(--his-ui-radius);
+    background:
+        url("/his_hr_base/static/src/img/his_seal_band.png") right center / auto 100% no-repeat,
+        linear-gradient(160deg, var(--his-navy-900, #002a57) 0%, var(--his-navy-700, #003874) 65%, #0a5c8f 100%);
+    > div {
+        min-width: 0;
+    }
     .o_his_hero_avatar img,
     img.o_his_hero_avatar {
         width: 72px;
@@ -481,6 +489,9 @@
         gap: 0.4rem;
         margin-top: 0.5rem;
         .o_his_chip {
+            max-width: 100%;
+            white-space: normal;
+            overflow-wrap: anywhere;
             color: #fff;
             background: rgba(255, 255, 255, 0.14);
             border: 1px solid rgba(255, 255, 255, 0.22);
@@ -578,9 +589,6 @@
 }
 
 @include media-breakpoint-down(md) {
-    :root {
-        --his-ui-band: 132px;
-    }
     .o_his_grid {
         grid-template-columns: minmax(0, 1fr);
         gap: 0.75rem;
@@ -594,7 +602,8 @@
     .o_his_hero {
         gap: 0.9rem;
         min-height: 88px;
-        padding-bottom: 1rem;
+        margin-bottom: 0.75rem;
+        padding: 1rem;
         .o_his_hero_avatar img,
         img.o_his_hero_avatar {
             width: 56px;

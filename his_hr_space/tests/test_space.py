@@ -16,6 +16,8 @@ class TestSpace(HisSpaceCase):
         space = self._space()
         self.assertTrue(space.has_employee)
         self.assertEqual(space.annual_available, 9)
+        self.assertEqual(space.annual_allocated, 10)
+        self.assertEqual(space.manager_name, self.manager_emp.name)
         self.assertEqual(space.pending_count, 1)
         self.assertEqual(space.leave_ids, leave)
 
