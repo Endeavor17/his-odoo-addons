@@ -1,6 +1,5 @@
-// Registre (audit UX RH, direction A) : filets fins, libelles discrets, un seul
-// bouton plein. Jetons de his_theme seulement ; pas de capitales ni d'espacement
-// des lettres (illisibles en arabe, et relevees par l'audit).
+// Mon espace : un tableau de bord sur le style commun (his_hr_base/his_ui.scss).
+// L'identite sur le bandeau, les cartes en grille.
 
 .o_his_space {
     // Une page, pas une fiche parmi d'autres : ni pagination, ni menu d'actions.
@@ -8,71 +7,78 @@
     .o_control_panel .o_cp_action_menus {
         display: none !important;
     }
-    .o_form_sheet {
-        max-width: 960px;
+    // La fiche s'efface : le bandeau et les cartes font la page.
+    &.o_form_view .o_form_sheet {
+        max-width: 1200px;
+        margin-top: 0;
+        padding: 0.5rem 0 2rem;
+        background: transparent;
+        border: 0;
+        box-shadow: none;
     }
-    .o_his_space_id {
-        padding-bottom: 0.75rem;
-        margin-bottom: 1.5rem;
-        border-bottom: 1px solid var(--his-line);
-        h1 {
-            margin-bottom: 0.25rem;
+    .o_his_hero .o_field_image {
+        flex: none;
+    }
+    .o_his_space_leave {
+        .o_his_figure {
+            margin-bottom: 0.75rem;
         }
-    }
-    .o_his_space_muted {
-        color: var(--his-ink-60);
-    }
-    .o_his_space_section {
-        margin-bottom: 2rem;
-    }
-    .o_his_space_label {
-        margin-bottom: 0;
-        padding-bottom: 0.5rem;
-        font-size: 0.85rem;
-        font-weight: 600;
-        color: var(--his-ink-60);
-        border-bottom: 1px solid var(--his-line);
-    }
-    .o_his_space_balance {
-        display: flex;
-        align-items: baseline;
-        gap: 0.5rem;
-        margin: 0.75rem 0 0.25rem;
-        .o_field_widget {
-            font-size: 2rem;
-            font-weight: 600;
-            line-height: 1.1;
-            color: var(--his-navy-700);
+        .o_his_space_bar {
+            margin-bottom: 0.75rem;
         }
     }
     .o_his_space_pending {
-        display: flex;
-        gap: 0.35rem;
+        margin-bottom: 1rem;
+        .o_his_chip {
+            color: #8a5300;
+            background: #fff3dc;
+        }
     }
     .o_his_space_cta {
-        margin-top: 1rem;
+        width: 100%;
+    }
+    // Un etat vide qui explique, pas une page blanche.
+    .o_his_space_empty {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.75rem;
+        color: var(--his-ink-60);
+        background: #f6f9fc;
+        border-radius: var(--his-ui-radius);
+        i.fa {
+            display: inline-grid;
+            place-items: center;
+            width: 2rem;
+            height: 2rem;
+            border-radius: 0;
+            color: var(--his-ui-teal-ink);
+            background: #e3f6f8;
+        }
     }
     .o_his_space_row {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 1rem;
-        padding: 0.75rem 0;
-        border-bottom: 1px solid var(--his-line);
-    }
-    .o_his_space_shortcuts .btn {
-        margin-top: 0.75rem;
-        margin-inline-end: 0.5rem;
+        margin-bottom: 0.5rem;
+        padding: 0.75rem 1rem;
+        border-radius: var(--his-ui-radius);
+        background: #eef9fa;
+        border-inline-start: 4px solid var(--his-teal);
     }
     .o_field_x2many_kanban .o_kanban_renderer {
         min-height: 0;
     }
 }
 
+// Lignes de taches et de demandes, dans Mon espace comme dans « A traiter ».
 // La classe du kanban n'arrive pas jusqu'au rendu dans un champ x2many : on vise
 // les lignes par leur contenu.
 .o_kanban_renderer:has(.o_his_todo_head) {
-    display: block !important;
+    display: flex !important;
+    flex-direction: column;
+    gap: 0.5rem;
     padding: 0;
     background: transparent;
     .o_kanban_record {
@@ -80,14 +86,15 @@
         width: 100%;
         max-width: none;
         margin: 0;
-        padding: 0.75rem 0.25rem;
-        border: 0;
-        border-bottom: 1px solid var(--his-line);
-        border-radius: var(--his-radius);
+        padding: 0.7rem 0.9rem;
+        border: 1px solid var(--his-ui-card-line);
+        border-radius: var(--his-ui-radius);
         box-shadow: none;
-        background: transparent;
+        background: #fff;
+        transition: background 0.15s ease, border-color 0.15s ease;
         &:hover {
-            background: var(--his-ground);
+            background: #f5f9fd;
+            border-color: #c9d4e2;
         }
     }
     .o_kanban_ghost {
@@ -95,36 +102,49 @@
     }
     .o_his_todo_head {
         display: flex;
-        align-items: baseline;
+        align-items: center;
         justify-content: space-between;
         gap: 1rem;
+        margin-bottom: 0.2rem;
     }
     .o_his_todo_kind {
-        font-size: 0.85rem;
+        font-size: 0.8rem;
         font-weight: 600;
-        color: var(--his-ink-60);
+        color: var(--his-ui-teal-ink);
     }
     .o_his_todo_what {
         display: block;
         font-weight: 600;
-        color: var(--his-text);
+        color: var(--his-navy-900);
     }
     .o_his_todo_record {
         display: block;
         color: var(--his-ink-60);
+        font-size: 0.9rem;
+    }
+    // Echeance : une puce, rouge quand elle est passee.
+    .o_field_remaining_days > div {
+        padding: 0.15em 0.6em;
+        font-size: 0.8rem;
+        font-weight: 600;
+        border-radius: 2px;
+        background: #eef1f5;
+        &.text-danger {
+            background: #fdeceb;
+        }
+        &.text-warning {
+            background: #fff3dc;
+        }
     }
 }
 
-// La liste « A traiter » seule : une colonne lisible, pas toute la largeur.
+// La liste « A traiter » seule : une colonne lisible, des cartes pleines.
 .o_content > .o_kanban_renderer:has(.o_his_todo_head) {
-    max-width: 960px;
-    padding: 0.5rem 1rem;
-}
-
-@include media-breakpoint-down(sm) {
-    .o_his_space .o_his_space_cta,
-    .o_his_space .o_his_space_shortcuts .btn {
-        width: 100%;
-        margin-inline-end: 0;
+    max-width: 1040px;
+    padding: 1.25rem;
+    .o_kanban_record {
+        padding: 1rem 1.25rem;
+        border-radius: var(--his-ui-radius);
+        box-shadow: var(--his-ui-shadow);
     }
 }

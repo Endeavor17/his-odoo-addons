@@ -14,7 +14,7 @@
     --his-ui-card-line: #e3e9f1;
     --his-ui-shadow: 0 1px 2px rgba(0, 30, 70, 0.05), 0 8px 24px rgba(0, 40, 90, 0.07);
     --his-ui-shadow-hover: 0 2px 4px rgba(0, 30, 70, 0.06), 0 14px 32px rgba(0, 40, 90, 0.12);
-    --his-ui-radius: 14px;
+    --his-ui-radius: 4px;
     --his-ui-band: 168px;
     --his-ui-teal-ink: #00778a;
     --his-ui-tint: #e9f0f8;
@@ -174,8 +174,9 @@
     }
 
     // --- Boutons ---------------------------------------------------------------
+    // Angles vifs : la marque HIS (--his-radius: 0), demande de Mohamed.
     .btn {
-        border-radius: 10px;
+        border-radius: 0;
         font-weight: 600;
     }
     .o_form_sheet,
@@ -216,9 +217,13 @@
         font-weight: 600;
         line-height: 1.3;
         white-space: nowrap;
-        border-radius: 999px;
+        border-radius: 2px;
         color: var(--his-ink-60);
         background: #eef1f5;
+    }
+    // Bootstrap pose rounded-pill en !important.
+    .o_field_badge .badge.rounded-pill {
+        border-radius: 2px !important;
     }
     .o_field_badge .badge::before {
         content: "";
@@ -256,11 +261,11 @@
         gap: 0.75rem;
         .o_progress {
             height: 10px;
-            border-radius: 999px;
+            border-radius: 0;
             background: var(--his-ui-tint);
             border: 0;
             > div {
-                border-radius: 999px;
+                border-radius: 0;
                 background: linear-gradient(90deg, var(--his-teal), var(--his-navy-700)) !important;
             }
         }
@@ -358,7 +363,7 @@
             width: 2rem;
             height: 2rem;
             margin-inline-end: 0.6rem;
-            border-radius: 10px;
+            border-radius: 0;
             color: var(--his-ui-teal-ink);
             background: #e3f6f8;
         }
@@ -448,7 +453,7 @@
 .o_his_next {
     margin: 1rem 0;
     padding: 0.75rem 1rem;
-    border-radius: 10px;
+    border-radius: 0;
     background: #eef9fa;
     border-inline-start: 4px solid var(--his-teal);
 }
@@ -468,7 +473,7 @@
         color: var(--his-navy-900);
         background: #f6f9fc;
         border: 1px solid var(--his-ui-card-line);
-        border-radius: 12px;
+        border-radius: 0;
         &:hover {
             background: #eaf6f8;
             border-color: var(--his-teal);
@@ -479,7 +484,7 @@
             place-items: center;
             width: 2rem;
             height: 2rem;
-            border-radius: 9px;
+            border-radius: 0;
             color: #fff;
             background: var(--his-navy-700);
         }
