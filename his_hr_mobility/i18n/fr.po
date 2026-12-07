@@ -1344,3 +1344,15 @@ msgstr "L'ancienneté de %(name)s est inconnue (pas de date de début de contrat
 #: model_terms:ir.ui.view,arch_db:his_hr_mobility.his_hr_mobility_request_view_form
 msgid "Unknown: no contract start date"
 msgstr "Inconnue : pas de date de début de contrat"
+
+#. module: his_hr_mobility
+#: model_terms:ir.actions.act_window,help:his_hr_mobility.action_his_hr_mobility_request
+msgid "No mobility request in progress"
+msgstr "Aucune demande de mobilité en cours"
+
+#. module: his_hr_mobility
+#: model_terms:ir.actions.act_window,help:his_hr_mobility.action_his_hr_mobility_request
+msgid ""
+"Transfer and promotion requests appear here with the opinions of both "
+"managers and the decision."
+msgstr "Les demandes de mutation et de promotion apparaissent ici avec l'avis des deux responsables et la décision."

@@ -2305,3 +2305,27 @@ msgstr "Pas de réponse"
 #: model_terms:ir.ui.view,arch_db:his_hr_training.report_training_evaluation_document
 msgid "No participant"
 msgstr "Aucun participant"
+
+#. module: his_hr_training
+#: model_terms:ir.actions.act_window,help:his_hr_training.action_his_hr_training_need
+msgid ""
+"Needs proposed by employees and managers appear here once validated, ready "
+"to be put in the annual plan."
+msgstr "Les besoins proposés par les salariés et les responsables apparaissent ici une fois validés, prêts à entrer dans le plan annuel."
+
+#. module: his_hr_training
+#: model_terms:ir.actions.act_window,help:his_hr_training.action_his_hr_training_need
+msgid "No training need to plan"
+msgstr "Aucun besoin de formation à planifier"
+
+#. module: his_hr_training
+#: model_terms:ir.actions.act_window,help:his_hr_training.action_his_team_training
+msgid "No training registration"
+msgstr "Aucune inscription à une formation"
+
+#. module: his_hr_training
+#: model_terms:ir.actions.act_window,help:his_hr_training.action_his_team_training
+msgid ""
+"Registrations of your team to training sessions appear here: confirm each "
+"participant or propose a replacement."
+msgstr "Les inscriptions de votre équipe aux sessions de formation apparaissent ici : confirmez chaque participant ou proposez un remplaçant."

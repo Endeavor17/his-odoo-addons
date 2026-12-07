@@ -2307,3 +2307,27 @@ msgid ""
 "Your opinion on the training you attended. The trainer and your manager do "
 "not see individual answers."
 msgstr "رأيك في التكوين الذي حضرته. لا يرى المكوّن ولا مسؤولك الإجابات الفردية."
+
+#. module: his_hr_training
+#: model_terms:ir.actions.act_window,help:his_hr_training.action_his_hr_training_need
+msgid ""
+"Needs proposed by employees and managers appear here once validated, ready "
+"to be put in the annual plan."
+msgstr "تظهر هنا الاحتياجات التي يقترحها الموظفون والمسؤولون بعد المصادقة عليها، جاهزة لإدراجها في المخطط السنوي."
+
+#. module: his_hr_training
+#: model_terms:ir.actions.act_window,help:his_hr_training.action_his_hr_training_need
+msgid "No training need to plan"
+msgstr "لا يوجد احتياج تكويني للتخطيط"
+
+#. module: his_hr_training
+#: model_terms:ir.actions.act_window,help:his_hr_training.action_his_team_training
+msgid "No training registration"
+msgstr "لا يوجد تسجيل في تكوين"
+
+#. module: his_hr_training
+#: model_terms:ir.actions.act_window,help:his_hr_training.action_his_team_training
+msgid ""
+"Registrations of your team to training sessions appear here: confirm each "
+"participant or propose a replacement."
+msgstr "تظهر هنا تسجيلات فريقك في دورات التكوين: أكّد كل مشارك أو اقترح بديلاً."

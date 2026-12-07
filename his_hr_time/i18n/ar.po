@@ -1267,3 +1267,40 @@ msgstr "لا يمكنك تبرير إلا انحرافات حضورك."
 #: model:ir.model.fields,field_description:his_hr_time.field_hr_employee__his_zk_personnel_id
 msgid "ZK Personnel ID"
 msgstr "معرّف ZK للمستخدم"
+
+#. module: his_hr_time
+#: model_terms:ir.actions.act_window,help:his_hr_time.action_his_hr_time_anomaly
+msgid ""
+"Anomalies your team has justified appear here for your decision. Remove the "
+"filter to see every anomaly, including those still waiting for the employee."
+msgstr "تظهر هنا الانحرافات التي برّرها فريقك لاتخاذ قرارك. أزل عامل التصفية لرؤية كل الانحرافات، بما فيها تلك التي ما زالت تنتظر الموظف."
+
+#. module: his_hr_time
+#: model_terms:ir.actions.act_window,help:his_hr_time.action_his_hr_overtime_request
+msgid ""
+"Ask for overtime before it is worked: the request states the date, the "
+"planned hours and the reason, and goes to approval."
+msgstr "اطلب الساعات الإضافية قبل إنجازها: يحدد الطلب التاريخ والساعات المقررة والسبب، ثم يُرسل للموافقة."
+
+#. module: his_hr_time
+#: model_terms:ir.actions.act_window,help:his_hr_time.action_his_hr_time_anomaly_mine
+msgid "No anomaly to justify"
+msgstr "لا يوجد انحراف للتبرير"
+
+#. module: his_hr_time
+#: model_terms:ir.actions.act_window,help:his_hr_time.action_his_hr_time_anomaly
+msgid "No anomaly to review"
+msgstr "لا يوجد انحراف للمراجعة"
+
+#. module: his_hr_time
+#: model_terms:ir.actions.act_window,help:his_hr_time.action_his_hr_overtime_request
+msgid "No overtime request"
+msgstr "لا يوجد طلب ساعات إضافية"
+
+#. module: his_hr_time
+#: model_terms:ir.actions.act_window,help:his_hr_time.action_his_hr_time_anomaly_mine
+msgid ""
+"When the clock-in finds a late arrival, an early departure or a missing "
+"punch, it appears here. Justify it before the deadline: without an answer it"
+" becomes unjustified and is taken from your annual leave."
+msgstr "عندما يرصد نظام الحضور تأخراً أو مغادرة مبكرة أو تسجيلاً ناقصاً، يظهر هنا. برّره قبل الأجل: بدون رد يصبح غير مبرر ويُخصم من عطلتك السنوية."

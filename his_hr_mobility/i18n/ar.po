@@ -1349,3 +1349,15 @@ msgstr "لم يُقبل طلب تنقلك. السبب: %(reason)s. يليه إج
 #: model_terms:ir.ui.view,arch_db:his_hr_mobility.report_mobility_amendment_document
 msgid "month(s) applies to the new position."
 msgstr "شهر(أشهر) تُطبق على المنصب الجديد."
+
+#. module: his_hr_mobility
+#: model_terms:ir.actions.act_window,help:his_hr_mobility.action_his_hr_mobility_request
+msgid "No mobility request in progress"
+msgstr "لا يوجد طلب تنقل قيد المعالجة"
+
+#. module: his_hr_mobility
+#: model_terms:ir.actions.act_window,help:his_hr_mobility.action_his_hr_mobility_request
+msgid ""
+"Transfer and promotion requests appear here with the opinions of both "
+"managers and the decision."
+msgstr "تظهر هنا طلبات النقل والترقية مع رأي المسؤولَين والقرار."
