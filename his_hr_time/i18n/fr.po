@@ -1301,3 +1301,14 @@ msgid ""
 "punch, it appears here. Justify it before the deadline: without an answer it"
 " becomes unjustified and is taken from your annual leave."
 msgstr "Quand le pointage relève un retard, un départ anticipé ou un pointage manquant, il apparaît ici. Justifiez-le avant l'échéance : sans réponse, il devient injustifié et est déduit de votre congé annuel."
+
+
+#. module: his_hr_time
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_overtime_request_view_list
+msgid "Hours"
+msgstr "Heures"
+
+#. module: his_hr_time
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_overtime_request_view_form
+msgid "Hours to Work"
+msgstr "Heures à travailler"

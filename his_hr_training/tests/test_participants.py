@@ -136,6 +136,10 @@ class TestParticipants(HisTrainingCase):
         sara = self._register(session, self.employee)
         tarek = self._register(session, self.teacher)
         sara.with_user(self.employee_user).read(["name", "event_id"])
+        # La fiche du salarie montre la salle et le programme, et se titre par la session.
+        sara.with_user(self.employee_user).read(["his_room_id", "his_programme", "his_trainer_id"])
+        titled = sara.with_user(self.employee_user).with_context(his_training_title=1)
+        self.assertEqual(titled.display_name, "%s · %s" % (session.name, sara.name))
         session.with_user(self.employee_user).read(["name", "date_begin"])
         with self.assertRaises(AccessError):
             tarek.with_user(self.employee_user).read(["name"])

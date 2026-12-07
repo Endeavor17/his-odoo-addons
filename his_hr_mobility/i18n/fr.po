@@ -1356,3 +1356,10 @@ msgid ""
 "Transfer and promotion requests appear here with the opinions of both "
 "managers and the decision."
 msgstr "Les demandes de mutation et de promotion apparaissent ici avec l'avis des deux responsables et la décision."
+
+#. module: his_hr_mobility
+#: model_terms:ir.ui.view,arch_db:his_hr_mobility.his_hr_mobility_request_view_form
+msgid ""
+"<strong>Your opinion</strong>\n"
+"                            <span class=\"o_his_muted\" invisible=\"not his_my_opinion_pending\">Talent Acquisition needs it before going on with the study.</span>"
+msgstr "<strong>Votre avis</strong>\n                            <span class=\"o_his_muted\" invisible=\"not his_my_opinion_pending\">Talent Acquisition l'attend pour poursuivre l'étude.</span>"

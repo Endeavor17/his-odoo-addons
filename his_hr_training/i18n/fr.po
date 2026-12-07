@@ -686,6 +686,7 @@ msgstr "Livraison la plus rapide"
 #: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__employee_id
 #: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__employee_id
 #: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_need__source__employee
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_need_view_form
 msgid "Employee"
 msgstr "Salarié"
 
@@ -1004,6 +1005,7 @@ msgstr "Interne (sans coût)"
 
 #. module: his_hr_training
 #: model:ir.model.fields,field_description:his_hr_training.field_event_registration__his_ack
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_registration_view_list_his_team
 msgid "Invitation"
 msgstr "Invitation"
 
@@ -1349,6 +1351,8 @@ msgstr "Responsable"
 
 #. module: his_hr_training
 #: model_terms:ir.ui.view,arch_db:his_hr_training.report_training_attendance_document
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_registration_view_form_his_team
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_registration_view_list_his_team
 msgid "Participant"
 msgstr "Participant"
 
@@ -1672,6 +1676,7 @@ msgstr "Relire le rapport de formation : %s"
 
 #. module: his_hr_training
 #: model:ir.model.fields,field_description:his_hr_training.field_event_event__his_room_id
+#: model:ir.model.fields,field_description:his_hr_training.field_event_registration__his_room_id
 msgid "Room"
 msgstr "Salle"
 
@@ -1983,6 +1988,7 @@ msgstr "Pour préparer la session de formation %s, merci de nous envoyer :"
 #: model:ir.model.fields,field_description:his_hr_training.field_his_person__his_is_trainer
 #: model:ir.model.fields,field_description:his_hr_training.field_res_partner__his_is_trainer
 #: model:ir.model.fields,field_description:his_hr_training.field_res_users__his_is_trainer
+#: model:ir.model.fields,field_description:his_hr_training.field_event_registration__his_trainer_id
 msgid "Trainer"
 msgstr "Formateur"
 
@@ -2139,6 +2145,7 @@ msgstr "Salles de formation"
 
 #. module: his_hr_training
 #: model:ir.model.fields,field_description:his_hr_training.field_purchase_order__his_training_event_id
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_registration_view_list_his_team
 msgid "Training Session"
 msgstr "Session de formation"
 
@@ -2329,3 +2336,100 @@ msgid ""
 "Registrations of your team to training sessions appear here: confirm each "
 "participant or propose a replacement."
 msgstr "Les inscriptions de votre équipe aux sessions de formation apparaissent ici : confirmez chaque participant ou proposez un remplaçant."
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_registration_view_form_his_team
+msgid "<i class=\"fa fa-calendar\" title=\"Dates\"/>"
+msgstr "<i class=\"fa fa-calendar\" title=\"Dates\"/>"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_registration_view_form_his_team
+msgid "<i class=\"fa fa-map-marker\" title=\"Room\"/>"
+msgstr "<i class=\"fa fa-map-marker\" title=\"Salle\"/>"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_registration_view_form_his_team
+msgid "Answer to the Invitation"
+msgstr "Réponse à l'invitation"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_registration_view_form_his_team
+msgid "Ends"
+msgstr "Fin"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_need_view_form
+msgid "For whom"
+msgstr "Pour qui"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_need_view_form
+msgid "Number of People"
+msgstr "Nombre de personnes"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_registration_view_form_his_team
+msgid "Participation"
+msgstr "Participation"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_registration__his_programme
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_registration_view_form_his_team
+msgid "Programme"
+msgstr "Programme"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_need_view_form
+msgid "Proposed by"
+msgstr "Proposé par"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_registration_view_form_his_team
+msgid "Session"
+msgstr "Session"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_need_view_form
+msgid "Skill to Develop"
+msgstr "Compétence à développer"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_registration_view_form_his_team
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_registration_view_list_his_team
+msgid "Starts"
+msgstr "Début"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_need_view_form
+msgid "The need"
+msgstr "Le besoin"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_need_view_form
+msgid "Training Area"
+msgstr "Domaine de formation"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_registration_view_form_his_team
+msgid "Training session"
+msgstr "Session de formation"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_need_view_form
+msgid "What do you need to learn?"
+msgstr "Qu'avez-vous besoin d'apprendre ?"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_need_view_form
+msgid "What should change in your work after this training"
+msgstr "Ce qui doit changer dans votre travail après cette formation"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_need_view_form
+msgid "Why this training"
+msgstr "Pourquoi cette formation"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_need_view_form
+msgid "e.g. Advanced Excel, first aid, Arabic writing"
+msgstr "ex. Excel avancé, premiers secours, rédaction en arabe"

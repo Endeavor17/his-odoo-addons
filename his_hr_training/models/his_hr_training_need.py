@@ -29,7 +29,11 @@ class HisHrTrainingNeed(models.Model):
     _order = "priority_rank, create_date desc"
 
     name = fields.Char(required=True, tracking=True)
-    employee_id = fields.Many2one("hr.employee", index=True, tracking=True)
+    # Le salarie propose pour lui-meme : la fiche part de son nom. Un responsable
+    # choisit la personne ou laisse vide pour un besoin de departement.
+    employee_id = fields.Many2one(
+        "hr.employee", index=True, tracking=True, default=lambda self: self._his_default_employee()
+    )
     department_id = fields.Many2one("hr.department")
     headcount = fields.Integer(default=1)
     theme_id = fields.Many2one("his.hr.training.theme", string="Theme")
@@ -62,6 +66,11 @@ class HisHrTrainingNeed(models.Model):
             or user.has_group("his_hr_dossier.group_hr_training")
             or user.has_group("his_hr_dossier.group_hr_head")
         )
+
+    def _his_default_employee(self):
+        if self._his_is_hr() or self.env.user.has_group("his_hr_dossier.group_hr_team_manager"):
+            return False
+        return self.env.user.employee_id
 
     def _his_manages(self, employee):
         return bool(employee) and employee.sudo().parent_id.user_id == self.env.user

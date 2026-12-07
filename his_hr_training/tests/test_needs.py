@@ -25,6 +25,11 @@ class TestNeeds(HisTrainingCase):
         self.assertEqual(need.state, "open")
         by_manager = Need.with_user(self.manager_user).create({"name": "Word", "employee_id": self.teacher.id})
         self.assertEqual((by_manager.state, by_manager.source), ("open", "manager"))
+        # Une fiche neuve part du salarie lui-meme ; un responsable choisit la personne.
+        self.assertEqual(
+            Need.with_user(self.employee_user).default_get(["employee_id"])["employee_id"], self.employee.id
+        )
+        self.assertFalse(Need.with_user(self.manager_user).default_get(["employee_id"]).get("employee_id"))
 
     def test_job_request_training_creates_need(self):
         req = (

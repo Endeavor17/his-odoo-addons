@@ -661,3 +661,161 @@
         box-shadow: none;
     }
 }
+
+// --- Parcours salarie et responsable (refonte etape 3, PR 3) ----------------------
+
+// Une carte par personne a noter : photo carree, nom, note, exemple.
+.o_his_ui.o_his_rate.o_kanban_view .o_kanban_renderer.o_kanban_ungrouped {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    align-content: start;
+    .o_kanban_ghost {
+        display: none;
+    }
+    .o_kanban_record {
+        width: auto;
+        min-width: 0;
+        max-width: none;
+        cursor: pointer;
+    }
+}
+.o_his_rate_card {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr);
+    gap: 0.4rem 1rem;
+    .o_his_rate_photo {
+        grid-row: span 2;
+        width: 72px;
+        height: 72px;
+        object-fit: cover;
+        border-radius: 0;
+        background: var(--his-ui-tint);
+    }
+    .o_his_rate_name {
+        display: block;
+        font-size: 1.05rem;
+        font-weight: 600;
+        color: var(--his-navy-900);
+    }
+    .o_his_rate_score {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.4rem;
+        margin-top: 0.35rem;
+    }
+    .o_his_rate_value {
+        font-size: 1.5rem;
+        font-weight: 600;
+        line-height: 1;
+        color: var(--his-navy-700);
+        small {
+            font-size: 0.85rem;
+            color: var(--his-ink-60);
+        }
+    }
+    .o_his_rate_example {
+        grid-column: 1 / -1;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        padding-inline-start: 0.75rem;
+        border-inline-start: 3px solid var(--his-teal);
+        color: var(--his-ink-60);
+        font-style: italic;
+    }
+}
+.o_his_chip.o_his_chip_todo {
+    color: #8a5300;
+    background: #fff3dc;
+}
+
+// Echelle 1 a 5 en cases carrees (note du responsable, priorite d'un besoin).
+.o_his_ui .o_field_selection_badge {
+    .o_selection_badge {
+        min-width: 3rem;
+        padding: 0.45rem 0.9rem;
+        border-radius: 0;
+        color: var(--his-navy-700);
+        background: #fff;
+        border: 1px solid #c9d4e2;
+        &:hover {
+            background: var(--his-ui-tint);
+        }
+        &.active {
+            color: #fff;
+            background: var(--his-navy-700);
+            border-color: var(--his-navy-700);
+        }
+    }
+}
+.o_his_ui.o_his_rate_form .o_form_sheet {
+    max-width: 760px;
+    .o_his_rate_head {
+        margin-bottom: 1.25rem;
+        h1 .o_avatar img,
+        h1 img {
+            width: 48px;
+            height: 48px;
+            border-radius: 0 !important;
+        }
+    }
+}
+
+// L'avis attendu d'un responsable, en tete de la fiche de mobilite.
+.o_his_callout {
+    .o_his_callout_head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0.5rem;
+        margin-bottom: 0.5rem;
+        strong {
+            color: var(--his-navy-900);
+        }
+    }
+    .o_field_x2many .o_list_renderer {
+        margin: 0;
+        background: #fff;
+        // Les lignes vides de remplissage d'Odoo sous une seule ligne d'avis.
+        tbody tr:not(.o_data_row) {
+            display: none;
+        }
+    }
+}
+
+// La session d'une inscription : dates et salle sous le titre.
+.o_his_session_when {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    margin-top: 0.25rem;
+    color: var(--his-ink-60);
+    > span {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+    }
+    i.fa {
+        color: var(--his-ui-teal-ink);
+    }
+}
+
+// Joindre un fichier n'est pas l'action principale : bouton secondaire.
+.o_his_ui .o_field_binary label.o_select_file_button.btn-primary {
+    color: var(--his-navy-700);
+    background: #fff;
+    border: 1px solid #c9d4e2;
+    border-radius: 0;
+    &:hover {
+        background: var(--his-ui-tint);
+        border-color: var(--his-navy-700);
+    }
+}
+
+@include media-breakpoint-down(md) {
+    .o_his_ui.o_his_rate.o_kanban_view .o_kanban_renderer.o_kanban_ungrouped {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

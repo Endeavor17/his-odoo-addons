@@ -1304,3 +1304,14 @@ msgid ""
 "punch, it appears here. Justify it before the deadline: without an answer it"
 " becomes unjustified and is taken from your annual leave."
 msgstr "عندما يرصد نظام الحضور تأخراً أو مغادرة مبكرة أو تسجيلاً ناقصاً، يظهر هنا. برّره قبل الأجل: بدون رد يصبح غير مبرر ويُخصم من عطلتك السنوية."
+
+
+#. module: his_hr_time
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_overtime_request_view_list
+msgid "Hours"
+msgstr "الساعات"
+
+#. module: his_hr_time
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_overtime_request_view_form
+msgid "Hours to Work"
+msgstr "الساعات المطلوب عملها"

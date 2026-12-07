@@ -4,7 +4,7 @@
         <field name="name">his.hr.anomaly.justify.form</field>
         <field name="model">his.hr.anomaly.justify</field>
         <field name="arch" type="xml">
-            <form>
+            <form class="o_his_ui">
                 <group>
                     <field name="anomaly_ids" widget="many2many_tags" readonly="1"/>
                     <field name="reason_id" options="{'no_create': True, 'no_open': True}"/>

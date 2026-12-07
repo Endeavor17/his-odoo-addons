@@ -27,28 +27,39 @@
                             invisible="state != 'proposed'"/>
                     <button name="action_cancel" type="object" string="Cancel"
                             invisible="state in ('done', 'cancelled')"/>
-                    <field name="state" widget="statusbar" statusbar_visible="proposed,open,planned,done"/>
+                    <field name="state" widget="statusbar" statusbar_visible="proposed,open,planned,done" invisible="not id"/>
                 </header>
                 <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="What do you need to learn?"/>
+                        <h1><field name="name" placeholder="e.g. Advanced Excel, first aid, Arabic writing"/></h1>
+                    </div>
                     <group>
-                        <group>
-                            <field name="name"/>
-                            <field name="employee_id"/>
+                        <group string="For whom">
+                            <field name="employee_id" string="Employee"/>
                             <field name="department_id"/>
-                            <field name="headcount"/>
+                            <field name="headcount" string="Number of People"/>
+                        </group>
+                        <group string="The need">
+                            <field name="theme_id" string="Training Area"/>
+                            <field name="skill_id" string="Skill to Develop"/>
+                            <field name="priority" widget="selection_badge"/>
+                        </group>
+                    </group>
+                    <!-- Origine et demandeur : fixes a l'enregistrement, inutiles sur une fiche neuve. -->
+                    <group invisible="not id">
+                        <group>
+                            <field name="source" string="Proposed by"/>
+                            <field name="requested_by_id"/>
                         </group>
                         <group>
-                            <field name="theme_id"/>
-                            <field name="skill_id"/>
-                            <field name="priority"/>
-                            <field name="source"/>
                             <field name="plan_line_id" groups="his_hr_dossier.group_hr_training,his_hr_dossier.group_hr_head"/>
-                            <field name="requested_by_id"/>
                             <field name="job_request_id" invisible="not job_request_id"/>
                             <field name="development_action_id" invisible="not development_action_id"/>
                         </group>
                     </group>
-                    <field name="note" placeholder="Details..."/>
+                    <div class="o_horizontal_separator">Why this training</div>
+                    <field name="note" placeholder="What should change in your work after this training"/>
                 </sheet>
                 <chatter/>
             </form>

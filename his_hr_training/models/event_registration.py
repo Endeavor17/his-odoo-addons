@@ -40,6 +40,18 @@ class EventRegistration(models.Model):
     his_cost_share = fields.Monetary(
         string="Training Cost Share", currency_field="his_currency_id", readonly=True, copy=False
     )
+    # La fiche du participant montre la session : salle, formateur, programme.
+    his_room_id = fields.Many2one(related="event_id.his_room_id")
+    his_trainer_id = fields.Many2one(related="event_id.his_trainer_id")
+    his_programme = fields.Html(related="event_id.description", string="Programme")
+
+    @api.depends_context("his_training_title")
+    def _compute_display_name(self):
+        # Dans « Formations de l'equipe », le fil d'Ariane nomme la session, pas la personne.
+        if not self.env.context.get("his_training_title"):
+            return super()._compute_display_name()
+        for reg in self:
+            reg.display_name = "%s · %s" % (reg.event_id.name or "", reg.name or "")
 
     def _compute_his_ack(self):
         for reg in self:

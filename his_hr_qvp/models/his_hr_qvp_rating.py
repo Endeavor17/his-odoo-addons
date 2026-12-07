@@ -1,5 +1,6 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.tools.misc import format_date
 
 SCORES = [("1", "1"), ("2", "2"), ("3", "3"), ("4", "4"), ("5", "5")]
 
@@ -11,6 +12,7 @@ class HisHrQvpRating(models.Model):
     _name = "his.hr.qvp.rating"
     _description = "Manager Satisfaction Rating"
     _order = "campaign_id desc, employee_id"
+    _rec_name = "employee_id"
 
     campaign_id = fields.Many2one("his.hr.qvp.campaign", required=True, ondelete="cascade", index=True, readonly=True)
     month = fields.Date(related="campaign_id.month", store=True)
@@ -19,10 +21,18 @@ class HisHrQvpRating(models.Model):
     score = fields.Selection(SCORES, string="Satisfaction (1-5)")
     example = fields.Text(string="Concrete Example")
     locked = fields.Boolean(compute="_compute_locked")
+    his_month_label = fields.Char(string="Month", compute="_compute_his_month_label")
 
     _campaign_employee_uniq = models.Constraint(
         "unique(campaign_id, employee_id)", "One rating per employee and month."
     )
+
+    @api.depends("month")
+    @api.depends_context("lang")
+    def _compute_his_month_label(self):
+        for rating in self:
+            # « decembre 2026 » : le widget date n'affiche que le jour et le mois.
+            rating.his_month_label = format_date(self.env, rating.month, date_format="MMMM y") if rating.month else ""
 
     @api.depends("campaign_id.state")
     def _compute_locked(self):
