@@ -732,7 +732,8 @@
         font-style: italic;
     }
 }
-.o_his_chip.o_his_chip_todo {
+.o_his_chip.o_his_chip_todo,
+.o_his_chip.o_his_chip_warn {
     color: #8a5300;
     background: #fff3dc;
 }
@@ -831,10 +832,6 @@
     flex-wrap: wrap;
     gap: 0.35rem;
 }
-.o_his_chip.o_his_chip_warn {
-    color: #8a5300;
-    background: #fff3dc;
-}
 .o_his_chip.o_his_chip_danger {
     color: #b42318;
     background: #fdeceb;
@@ -873,4 +870,9 @@
 // Les lignes vides de remplissage d'Odoo sous une liste courte dans une fiche.
 .o_his_ui.o_form_view .o_field_x2many .o_list_table tbody tr:not(.o_data_row):not(:has(.o_field_x2many_list_row_add)) {
     display: none;
+}
+
+// Une carte Talent ne s'ouvre pas (jamais la fiche salarie normale) : pas de main au survol.
+.o_his_ui.o_his_talent.o_kanban_view .o_kanban_record {
+    cursor: default;
 }

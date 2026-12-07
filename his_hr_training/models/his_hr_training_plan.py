@@ -269,7 +269,10 @@ class HisHrTrainingPlanLine(models.Model):
             "name": self.name,
             "res_model": "event.event",
             "view_mode": "form",
+            # La fiche de session HIS, comme depuis le menu des sessions.
+            "views": [(self.env.ref("his_hr_training.event_event_view_form_his_training_session").id, "form")],
             "context": {
+                "his_training_view_ref": True,
                 "default_name": self.name,
                 "default_event_type_id": self.env.ref("his_hr_training.event_type_training").id,
                 "default_his_plan_line_id": self.id,

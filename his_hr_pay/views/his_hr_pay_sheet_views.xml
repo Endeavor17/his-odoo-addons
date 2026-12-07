@@ -21,6 +21,8 @@
         <field name="arch" type="xml">
             <pivot string="Pay Lines" disable_linking="1" class="o_his_ui">
                 <field name="employee_id" type="row"/>
+                <!-- Jours, heures, minutes : les rubriques sous leur unite, pour ne pas additionner l'un a l'autre. -->
+                <field name="unit" type="col"/>
                 <field name="item_id" type="col"/>
                 <field name="quantity" type="measure"/>
             </pivot>
@@ -33,7 +35,7 @@
             <list create="0" edit="0" delete="0" class="o_his_ui">
                 <field name="employee_id"/>
                 <field name="item_id"/>
-                <field name="quantity" sum="Total"/>
+                <field name="quantity"/>
                 <field name="unit"/>
             </list>
         </field>

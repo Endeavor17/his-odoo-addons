@@ -32,7 +32,11 @@ class TestFormationDirecteur(HisTrainingCase):
             result["views"]["form"]["id"],
             self.env.ref("his_hr_training.event_event_view_form_his_training_session").id,
         )
+        # Elle cree une session depuis la liste (fiche neuve, valeurs par defaut comprises).
+        result = his_open_action(self, self.training_user, "his_hr_training.action_his_training_session", new=True)
+        self.assertNotIn('create="0"', result["views"]["list"]["arch"])
         result = his_open_action(self, self.director_user, "his_hr_training.action_his_training_session")
+        self.assertIn('create="False"', result["views"]["list"]["arch"])
         self.assertEqual(
             result["views"]["form"]["id"], self.env.ref("his_hr_training.event_event_view_form_his_session").id
         )

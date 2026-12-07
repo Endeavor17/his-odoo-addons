@@ -2483,3 +2483,13 @@ msgstr "متى وأين"
 #: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training_session
 msgid "e.g. Written communication"
 msgstr "مثال: التواصل الكتابي"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training_session
+msgid "Limit Places"
+msgstr "تحديد عدد المقاعد"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training_session
+msgid "Places"
+msgstr "المقاعد"

@@ -228,6 +228,11 @@ class EventEvent(models.Model):
         user = self.env["res.users"].browse(access_uid) if access_uid else self.env.user
         if self.sudo().his_is_training and not user.has_group("event.group_event_registration_desk"):
             return self.env.ref("his_hr_training.event_event_view_form_his_session").id
+        # La Formation et la Responsable RH ouvrent une session sur la fiche HIS, d'ou qu'elles viennent.
+        if self.sudo().his_is_training and (
+            user.has_group("his_hr_dossier.group_hr_training") or user.has_group("his_hr_dossier.group_hr_head")
+        ):
+            return self.env.ref("his_hr_training.event_event_view_form_his_training_session").id
         return super().get_formview_id(access_uid=access_uid)
 
     @api.model
