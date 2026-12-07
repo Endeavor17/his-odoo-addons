@@ -4,7 +4,7 @@
         <field name="name">his.hr.contract.review.list</field>
         <field name="model">his.hr.contract.review</field>
         <field name="arch" type="xml">
-            <list create="0">
+            <list create="0" class="o_his_ui">
                 <field name="due_date"/>
                 <field name="employee_id"/>
                 <field name="kind"/>
@@ -20,7 +20,7 @@
         <field name="name">his.hr.contract.review.form</field>
         <field name="model">his.hr.contract.review</field>
         <field name="arch" type="xml">
-            <form create="0">
+            <form create="0" class="o_his_ui">
                 <header>
                     <button name="action_submit_recommendation" type="object" string="Submit Recommendation"
                         class="btn-primary" invisible="state != 'sent'"/>

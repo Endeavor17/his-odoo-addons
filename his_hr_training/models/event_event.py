@@ -176,7 +176,23 @@ class EventEvent(models.Model):
                 raise UserError(_("The training status changes through its buttons only."))
             if vals.get("his_provider_kind") == "inhouse":
                 vals["his_cost"] = 0
+            if self._his_training_type_id(vals.get("event_type_id")):
+                vals.setdefault("description", False)
         return super().create(vals_list)
+
+    def _his_training_type_id(self, event_type_id=None):
+        """Vrai si la session creee est une formation (type donne ou par defaut)."""
+        training = self.env.ref("his_hr_training.event_type_training", raise_if_not_found=False)
+        return bool(training) and (event_type_id or self.env.context.get("default_event_type_id")) == training.id
+
+    @api.model
+    def default_get(self, fields):
+        # Le texte de demonstration des evenements (« Join us for this 24 hours Event »)
+        # n'est pas un programme de formation.
+        res = super().default_get(fields)
+        if "description" in res and self._his_training_type_id(res.get("event_type_id")):
+            res["description"] = False
+        return res
 
     def write(self, vals):
         if not self.env.su:

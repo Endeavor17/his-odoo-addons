@@ -49,7 +49,11 @@ class HisHrMobilityRequest(models.Model):
     _description = "Internal Mobility Request"
     _order = "id desc"
 
-    employee_id = fields.Many2one("hr.employee", required=True, index=True, tracking=True)
+    # Le salarie qui ouvre une demande la fait pour lui-meme : la fiche part de son nom
+    # (un responsable ou Talent choisit la personne).
+    employee_id = fields.Many2one(
+        "hr.employee", required=True, index=True, tracking=True, default=lambda self: self._his_default_employee()
+    )
     company_id = fields.Many2one("res.company", required=True, default=lambda self: self.env.company)
     currency_id = fields.Many2one(related="company_id.currency_id")
     kind = fields.Selection(KINDS, required=True, default="transfer", tracking=True)
@@ -113,6 +117,16 @@ class HisHrMobilityRequest(models.Model):
     his_my_opinion_pending = fields.Boolean(compute="_compute_his_mine")
     his_is_mine = fields.Boolean(compute="_compute_his_mine")
     his_is_talent = fields.Boolean(compute="_compute_his_mine")
+
+    def _his_default_employee(self):
+        user = self.env.user
+        if (
+            self.env.su
+            or user.has_group("his_hr_dossier.group_hr_team_manager")
+            or user.has_group("his_hr_dossier.group_hr_talent")
+        ):
+            return False
+        return user.employee_id
 
     @api.depends("employee_id", "kind")
     def _compute_display_name(self):

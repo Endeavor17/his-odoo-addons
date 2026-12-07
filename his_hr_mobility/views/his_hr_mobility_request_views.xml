@@ -6,7 +6,7 @@
         <field name="name">his.hr.mobility.request.form</field>
         <field name="model">his.hr.mobility.request</field>
         <field name="arch" type="xml">
-            <form>
+            <form class="o_his_ui">
                 <header>
                     <button name="action_submit" type="object" string="Submit" class="btn-primary" invisible="state != 'draft'"/>
                     <button name="action_accept_interest" type="object" string="I Am Interested" class="btn-primary"
@@ -33,7 +33,11 @@
                             invisible="state not in ('draft', 'interest', 'study')"/>
                     <button name="action_cancel" type="object" string="Cancel"
                             invisible="state not in ('opinions', 'proposal', 'director', 'approved', 'signed')" groups="his_hr_dossier.group_hr_talent"/>
-                    <field name="state" widget="statusbar" statusbar_visible="draft,study,opinions,proposal,director,approved,signed,done"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,study,opinions,proposal,director,approved,signed,done"
+                           groups="his_hr_dossier.group_hr_talent,his_hr_dossier.group_hr_director"/>
+                    <!-- Le salarie et son responsable suivent quatre etapes, pas les huit de l'etude. -->
+                    <field name="state" widget="statusbar" statusbar_visible="draft,study,director,done"
+                           groups="!his_hr_dossier.group_hr_talent,!his_hr_dossier.group_hr_director"/>
                 </header>
                 <sheet>
                     <div class="oe_title"><h1><field name="display_name" readonly="1"/></h1></div>
@@ -41,12 +45,29 @@
                     <field name="his_is_talent" invisible="1"/>
                     <field name="his_my_opinion_pending" invisible="1"/>
                     <field name="late_alerted" invisible="1"/>
+                    <!-- L'avis attendu du responsable en tete de fiche, pas sous le pli. -->
+                    <div class="o_his_next o_his_callout" groups="his_hr_dossier.group_hr_team_manager"
+                         invisible="not his_my_opinion_ids">
+                        <div class="o_his_callout_head">
+                            <strong>Your opinion</strong>
+                            <span class="o_his_muted" invisible="not his_my_opinion_pending">Talent Acquisition needs it before going on with the study.</span>
+                        </div>
+                        <field name="his_my_opinion_ids" readonly="1" nolabel="1">
+                            <list>
+                                <field name="role"/>
+                                <field name="opinion"/>
+                                <field name="comment"/>
+                                <field name="due_date"/>
+                                <field name="state" widget="badge" decoration-warning="state == 'pending'" decoration-success="state == 'given'"/>
+                            </list>
+                        </field>
+                    </div>
                     <group>
                         <group string="Request">
                             <field name="employee_id" readonly="state != 'draft'"/>
                             <field name="kind" readonly="state != 'draft'"/>
-                            <field name="origin"/>
-                            <field name="requester_id"/>
+                            <field name="origin" groups="his_hr_dossier.group_hr_talent,his_hr_dossier.group_hr_director"/>
+                            <field name="requester_id" groups="his_hr_dossier.group_hr_talent,his_hr_dossier.group_hr_director"/>
                             <field name="wished_date" readonly="state != 'draft'"/>
                             <field name="due_date" invisible="not due_date"/>
                         </group>
@@ -79,18 +100,6 @@
                                 <field name="seniority_override_reason"
                                        readonly="not his_is_talent or state not in ('draft', 'interest', 'study')"/>
                             </group>
-                        </page>
-                        <page string="My Opinion" name="my_opinion" groups="his_hr_dossier.group_hr_team_manager"
-                              invisible="not his_my_opinion_ids">
-                            <field name="his_my_opinion_ids" readonly="1">
-                                <list>
-                                    <field name="role"/>
-                                    <field name="opinion"/>
-                                    <field name="comment"/>
-                                    <field name="due_date"/>
-                                    <field name="state"/>
-                                </list>
-                            </field>
                         </page>
                         <page string="Opinions" name="opinions" groups="his_hr_dossier.group_hr_talent,his_hr_dossier.group_hr_director">
                             <field name="opinion_ids" readonly="1">
@@ -135,7 +144,7 @@
         <field name="name">his.hr.mobility.request.list</field>
         <field name="model">his.hr.mobility.request</field>
         <field name="arch" type="xml">
-            <list>
+            <list class="o_his_ui">
                 <field name="employee_id"/>
                 <field name="kind"/>
                 <field name="target_job_id"/>
@@ -168,13 +177,17 @@
         <field name="res_model">his.hr.mobility.request</field>
         <field name="view_mode">list,form</field>
         <field name="context">{'search_default_open': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_empty_folder">No mobility request in progress</p>
+            <p>Transfer and promotion requests appear here with the opinions of both managers and the decision.</p>
+        </field>
     </record>
 
     <record id="his_hr_mobility_wizard_view_form" model="ir.ui.view">
         <field name="name">his.hr.mobility.wizard.form</field>
         <field name="model">his.hr.mobility.wizard</field>
         <field name="arch" type="xml">
-            <form>
+            <form class="o_his_ui">
                 <field name="mode" invisible="1"/>
                 <field name="request_id" invisible="1"/>
                 <field name="currency_id" invisible="1"/>

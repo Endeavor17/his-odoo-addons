@@ -485,6 +485,7 @@ msgstr "Chaque mois, notez chaque collaborateur direct de 1 à 5 avec un exemple
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_action__employee_id
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_turnover_cost__employee_id
 #: model_terms:ir.ui.view,arch_db:his_hr_qvp.report_turnover_document
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.his_hr_qvp_rating_view_kanban
 msgid "Employee"
 msgstr "Salarié"
 
@@ -876,6 +877,7 @@ msgstr "Demande de mobilité refusée"
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_team_result__month
 #: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_retention_case__month
 #: model_terms:ir.ui.view,arch_db:his_hr_qvp.his_hr_qvp_rating_view_search
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_rating__his_month_label
 msgid "Month"
 msgstr "Mois"
 
@@ -1854,3 +1856,60 @@ msgstr "salarié(s) sans date de début de contrat : ils sont hors effectif et l
 #: model_terms:ir.ui.view,arch_db:his_hr_qvp.report_turnover_document
 msgid "not computable (no headcount)"
 msgstr "non calculable (effectif nul)"
+
+#. module: his_hr_qvp
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.his_hr_qvp_rating_view_kanban
+msgid "<small> / 5</small>"
+msgstr "<small> / 5</small>"
+
+#. module: his_hr_qvp
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.his_hr_qvp_rating_view_kanban
+msgid "<span class=\"o_his_chip o_his_chip_todo\" invisible=\"score\">To rate</span>"
+msgstr "<span class=\"o_his_chip o_his_chip_todo\" invisible=\"score\">À noter</span>"
+
+#. module: his_hr_qvp
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.his_hr_qvp_rating_view_kanban
+msgid "<span class=\"o_his_chip\" invisible=\"not locked\">Closed</span>"
+msgstr "<span class=\"o_his_chip\" invisible=\"not locked\">Clos</span>"
+
+#. module: his_hr_qvp
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.his_hr_qvp_rating_view_form
+msgid "<span invisible=\"not locked\"> · month closed</span>"
+msgstr "<span invisible=\"not locked\"> · mois clos</span>"
+
+#. module: his_hr_qvp
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.his_hr_qvp_rating_view_form
+msgid "<span>Rating for</span>"
+msgstr "<span>Note de</span>"
+
+#. module: his_hr_qvp
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.his_hr_qvp_rating_view_form
+msgid "A situation from this month that explains the score"
+msgstr "Une situation de ce mois qui explique la note"
+
+#. module: his_hr_qvp
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.his_hr_qvp_rating_view_search
+msgid "Closed Months"
+msgstr "Mois clos"
+
+#. module: his_hr_qvp
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.his_hr_qvp_rating_view_form
+msgid ""
+"Only Talent Acquisition and the HR manager read this rating; the employee "
+"never sees it."
+msgstr "Seuls Talent Acquisition et la responsable RH lisent cette note ; le salarié ne la voit jamais."
+
+#. module: his_hr_qvp
+#: model_terms:ir.ui.view,arch_db:his_hr_qvp.his_hr_qvp_rating_view_search
+msgid "To Rate"
+msgstr "À noter"
+
+#. module: his_hr_qvp
+#: model:ir.model.fields,field_description:his_hr_qvp.field_his_hr_qvp_rating__his_month_label
+msgid "Month Name"
+msgstr "Nom du mois"
+
+#. module: his_hr_qvp
+#: model_terms:ir.actions.act_window,help:his_hr_qvp.action_his_qvp_rating
+msgid "No one to rate this month"
+msgstr "Personne à noter ce mois-ci"

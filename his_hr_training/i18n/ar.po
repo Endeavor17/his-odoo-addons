@@ -581,10 +581,6 @@ msgstr "القسم"
 msgid "Description"
 msgstr "الوصف"
 
-#. module: his_hr_training
-#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_need_view_form
-msgid "Details..."
-msgstr "التفاصيل..."
 
 #. module: his_hr_training
 #: model:ir.model,name:his_hr_training.model_his_hr_development_action
@@ -684,6 +680,7 @@ msgstr "أقرب أجل تسليم"
 #: model:ir.model.fields,field_description:his_hr_training.field_his_hr_development_action__employee_id
 #: model:ir.model.fields,field_description:his_hr_training.field_his_hr_training_need__employee_id
 #: model:ir.model.fields.selection,name:his_hr_training.selection__his_hr_training_need__source__employee
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_need_view_form
 msgid "Employee"
 msgstr "الموظف"
 
@@ -1002,6 +999,7 @@ msgstr "داخلي (دون تكلفة)"
 
 #. module: his_hr_training
 #: model:ir.model.fields,field_description:his_hr_training.field_event_registration__his_ack
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_registration_view_list_his_team
 msgid "Invitation"
 msgstr "الدعوة"
 
@@ -1357,6 +1355,8 @@ msgstr "المالك"
 
 #. module: his_hr_training
 #: model_terms:ir.ui.view,arch_db:his_hr_training.report_training_attendance_document
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_registration_view_form_his_team
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_registration_view_list_his_team
 msgid "Participant"
 msgstr "المشارك"
 
@@ -1680,6 +1680,7 @@ msgstr "راجع تقرير التكوين: %s"
 
 #. module: his_hr_training
 #: model:ir.model.fields,field_description:his_hr_training.field_event_event__his_room_id
+#: model:ir.model.fields,field_description:his_hr_training.field_event_registration__his_room_id
 msgid "Room"
 msgstr "القاعة"
 
@@ -1995,6 +1996,7 @@ msgstr "لتحضير دورة التكوين %s، يرجى إرسال:"
 #: model:ir.model.fields,field_description:his_hr_training.field_his_person__his_is_trainer
 #: model:ir.model.fields,field_description:his_hr_training.field_res_partner__his_is_trainer
 #: model:ir.model.fields,field_description:his_hr_training.field_res_users__his_is_trainer
+#: model:ir.model.fields,field_description:his_hr_training.field_event_registration__his_trainer_id
 msgid "Trainer"
 msgstr "المكوّن"
 
@@ -2151,6 +2153,7 @@ msgstr "قاعات التكوين"
 
 #. module: his_hr_training
 #: model:ir.model.fields,field_description:his_hr_training.field_purchase_order__his_training_event_id
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_registration_view_list_his_team
 msgid "Training Session"
 msgstr "دورة التكوين"
 
@@ -2307,3 +2310,124 @@ msgid ""
 "Your opinion on the training you attended. The trainer and your manager do "
 "not see individual answers."
 msgstr "رأيك في التكوين الذي حضرته. لا يرى المكوّن ولا مسؤولك الإجابات الفردية."
+
+#. module: his_hr_training
+#: model_terms:ir.actions.act_window,help:his_hr_training.action_his_hr_training_need
+msgid ""
+"Needs proposed by employees and managers appear here once validated, ready "
+"to be put in the annual plan."
+msgstr "تظهر هنا الاحتياجات التي يقترحها الموظفون والمسؤولون بعد المصادقة عليها، جاهزة لإدراجها في المخطط السنوي."
+
+#. module: his_hr_training
+#: model_terms:ir.actions.act_window,help:his_hr_training.action_his_hr_training_need
+msgid "No training need to plan"
+msgstr "لا يوجد احتياج تكويني للتخطيط"
+
+#. module: his_hr_training
+#: model_terms:ir.actions.act_window,help:his_hr_training.action_his_team_training
+msgid "No training registration"
+msgstr "لا يوجد تسجيل في تكوين"
+
+#. module: his_hr_training
+#: model_terms:ir.actions.act_window,help:his_hr_training.action_his_team_training
+msgid ""
+"Registrations of your team to training sessions appear here: confirm each "
+"participant or propose a replacement."
+msgstr "تظهر هنا تسجيلات فريقك في دورات التكوين: أكّد كل مشارك أو اقترح بديلاً."
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_registration_view_form_his_team
+msgid "<i class=\"fa fa-calendar\" title=\"Dates\"/>"
+msgstr "<i class=\"fa fa-calendar\" title=\"التواريخ\"/>"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_registration_view_form_his_team
+msgid "<i class=\"fa fa-map-marker\" title=\"Room\"/>"
+msgstr "<i class=\"fa fa-map-marker\" title=\"القاعة\"/>"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_registration_view_form_his_team
+msgid "Answer to the Invitation"
+msgstr "الرد على الدعوة"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_registration_view_form_his_team
+msgid "Ends"
+msgstr "النهاية"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_need_view_form
+msgid "For whom"
+msgstr "لمن"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_need_view_form
+msgid "Number of People"
+msgstr "عدد الأشخاص"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_registration_view_form_his_team
+msgid "Participation"
+msgstr "المشاركة"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_registration__his_programme
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_registration_view_form_his_team
+msgid "Programme"
+msgstr "البرنامج"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_need_view_form
+msgid "Proposed by"
+msgstr "اقترحه"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_registration_view_form_his_team
+msgid "Session"
+msgstr "الدورة"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_need_view_form
+msgid "Skill to Develop"
+msgstr "المهارة المراد تطويرها"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_registration_view_form_his_team
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_registration_view_list_his_team
+msgid "Starts"
+msgstr "البداية"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_need_view_form
+msgid "The need"
+msgstr "الاحتياج"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_need_view_form
+msgid "Training Area"
+msgstr "مجال التكوين"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.event_registration_view_form_his_team
+msgid "Training session"
+msgstr "دورة تكوينية"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_need_view_form
+msgid "What do you need to learn?"
+msgstr "ما الذي تحتاج إلى تعلمه؟"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_need_view_form
+msgid "What should change in your work after this training"
+msgstr "ما الذي ينبغي أن يتغير في عملك بعد هذا التكوين"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_need_view_form
+msgid "Why this training"
+msgstr "لماذا هذا التكوين"
+
+#. module: his_hr_training
+#: model_terms:ir.ui.view,arch_db:his_hr_training.his_hr_training_need_view_form
+msgid "e.g. Advanced Excel, first aid, Arabic writing"
+msgstr "مثال: إكسل متقدم، الإسعافات الأولية، التحرير بالعربية"

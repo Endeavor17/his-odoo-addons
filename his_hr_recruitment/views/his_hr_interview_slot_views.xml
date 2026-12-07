@@ -4,7 +4,7 @@
         <field name="name">his.hr.interview.slot.list</field>
         <field name="model">his.hr.interview.slot</field>
         <field name="arch" type="xml">
-            <list editable="bottom" default_order="start">
+            <list editable="bottom" default_order="start" class="o_his_ui">
                 <field name="job_id" options="{'no_create': True}" readonly="state != 'free'"/>
                 <field name="start" readonly="state != 'free'"/>
                 <field name="duration" widget="float_time" readonly="state != 'free'"/>

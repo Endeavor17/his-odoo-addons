@@ -4,7 +4,7 @@
         <field name="name">his.hr.qvp.team.result.list</field>
         <field name="model">his.hr.qvp.team.result</field>
         <field name="arch" type="xml">
-            <list create="0">
+            <list create="0" class="o_his_ui">
                 <field name="month"/>
                 <field name="department_id"/>
                 <field name="manager_id"/>
@@ -22,7 +22,7 @@
         <field name="name">his.hr.qvp.team.result.form</field>
         <field name="model">his.hr.qvp.team.result</field>
         <field name="arch" type="xml">
-            <form create="0" edit="0">
+            <form create="0" edit="0" class="o_his_ui">
                 <sheet>
                     <group>
                         <group>

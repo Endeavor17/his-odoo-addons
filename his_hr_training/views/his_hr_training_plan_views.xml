@@ -4,7 +4,7 @@
         <field name="name">his.hr.training.plan.list</field>
         <field name="model">his.hr.training.plan</field>
         <field name="arch" type="xml">
-            <list>
+            <list class="o_his_ui">
                 <field name="year" options="{'enable_formatting': false}"/>
                 <field name="company_id" groups="base.group_multi_company"/>
                 <field name="currency_id" column_invisible="True"/>
@@ -20,7 +20,7 @@
         <field name="name">his.hr.training.plan.form</field>
         <field name="model">his.hr.training.plan</field>
         <field name="arch" type="xml">
-            <form>
+            <form class="o_his_ui">
                 <header>
                     <button name="action_submit" type="object" string="Submit" class="btn-primary"
                             invisible="state != 'draft'"
@@ -79,7 +79,7 @@
         <field name="name">his.hr.training.plan.line.form</field>
         <field name="model">his.hr.training.plan.line</field>
         <field name="arch" type="xml">
-            <form>
+            <form class="o_his_ui">
                 <sheet>
                     <group>
                         <group>
@@ -118,7 +118,7 @@
         <field name="name">his.hr.training.reason.form</field>
         <field name="model">his.hr.training.reason</field>
         <field name="arch" type="xml">
-            <form>
+            <form class="o_his_ui">
                 <field name="reason" placeholder="Why?"/>
                 <footer>
                     <button name="action_confirm" type="object" string="Confirm" class="btn-primary"/>
@@ -132,7 +132,7 @@
         <field name="name">his.hr.training.order.form</field>
         <field name="model">his.hr.training.order</field>
         <field name="arch" type="xml">
-            <form>
+            <form class="o_his_ui">
                 <p>The request for quotation goes to Finance with the proforma as the supplier's quote.</p>
                 <group>
                     <field name="event_id" readonly="1"/>
@@ -151,7 +151,7 @@
         <field name="name">his.hr.training.register.form</field>
         <field name="model">his.hr.training.register</field>
         <field name="arch" type="xml">
-            <form>
+            <form class="o_his_ui">
                 <group>
                     <field name="event_id" readonly="1"/>
                     <field name="need_ids" widget="many2many_tags" options="{'no_create': True}"/>

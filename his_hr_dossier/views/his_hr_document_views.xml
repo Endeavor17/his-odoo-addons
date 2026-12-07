@@ -4,7 +4,7 @@
         <field name="name">his.hr.document.list</field>
         <field name="model">his.hr.document</field>
         <field name="arch" type="xml">
-            <list delete="0" decoration-danger="state == 'rejected'" decoration-muted="state == 'missing'" decoration-success="state == 'accepted'">
+            <list delete="0" decoration-danger="state == 'rejected'" decoration-muted="state == 'missing'" decoration-success="state == 'accepted'" class="o_his_ui">
                 <field name="employee_id"/>
                 <field name="type_id"/>
                 <field name="confidentiality"/>
@@ -19,7 +19,7 @@
         <field name="name">his.hr.document.form</field>
         <field name="model">his.hr.document</field>
         <field name="arch" type="xml">
-            <form delete="0">
+            <form delete="0" class="o_his_ui">
                 <header>
                     <button name="action_accept" type="object" string="Accept" class="btn-primary"
                         invisible="state not in ('uploaded', 'rejected')" groups="hr.group_hr_user"/>
@@ -75,7 +75,7 @@
         <field name="name">his.hr.document.type.list</field>
         <field name="model">his.hr.document.type</field>
         <field name="arch" type="xml">
-            <list editable="bottom">
+            <list editable="bottom" class="o_his_ui">
                 <field name="sequence" widget="handle"/>
                 <field name="name"/>
                 <field name="stage"/>

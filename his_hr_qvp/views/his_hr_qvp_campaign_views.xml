@@ -4,7 +4,7 @@
         <field name="name">his.hr.qvp.campaign.list</field>
         <field name="model">his.hr.qvp.campaign</field>
         <field name="arch" type="xml">
-            <list create="0">
+            <list create="0" class="o_his_ui">
                 <field name="month"/>
                 <field name="company_id" groups="base.group_multi_company"/>
                 <field name="invited_count"/>
@@ -19,7 +19,7 @@
         <field name="name">his.hr.qvp.campaign.form</field>
         <field name="model">his.hr.qvp.campaign</field>
         <field name="arch" type="xml">
-            <form create="0" edit="0">
+            <form create="0" edit="0" class="o_his_ui">
                 <header>
                     <button name="action_his_rate_team" type="object" string="Rate My Team" class="btn-primary"
                             invisible="state != 'open'" groups="his_hr_dossier.group_hr_team_manager"/>

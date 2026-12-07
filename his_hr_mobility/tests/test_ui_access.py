@@ -73,7 +73,18 @@ class TestEtudeMobilite(HisMobilityCase):
         self.assertNotIn('name="study"', arch)
         self.assertNotIn("seniority_months", arch)
         self.assertNotIn("matching_score", arch)
-        self.assertIn('name="my_opinion"', arch)
+        self.assertIn('name="his_my_opinion_ids"', arch)
+        # Le salarie ne voit ni l'origine ni le demandeur (champs internes).
+        arch = his_open_action(self, self.employee_user, "his_hr_mobility.action_his_hr_mobility_request")["views"][
+            "form"
+        ]["arch"]
+        self.assertNotIn('name="origin"', arch)
+        self.assertNotIn('name="requester_id"', arch)
+        Request = self.env["his.hr.mobility.request"]
+        self.assertEqual(
+            Request.with_user(self.employee_user).default_get(["employee_id"])["employee_id"], self.employee.id
+        )
+        self.assertFalse(Request.with_user(self.manager_user).default_get(["employee_id"]).get("employee_id"))
         # Talent la voit toujours.
         arch = his_open_action(self, self.talent_user, "his_hr_mobility.action_his_hr_mobility_request")["views"][
             "form"

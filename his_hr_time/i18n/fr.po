@@ -1264,3 +1264,51 @@ msgstr "Identifiant ZK"
 #: code:addons/his_hr_time/models/his_hr_overtime_request.py:0
 msgid "Overtime"
 msgstr "Heures supplémentaires"
+
+#. module: his_hr_time
+#: model_terms:ir.actions.act_window,help:his_hr_time.action_his_hr_time_anomaly
+msgid ""
+"Anomalies your team has justified appear here for your decision. Remove the "
+"filter to see every anomaly, including those still waiting for the employee."
+msgstr "Les anomalies justifiées par votre équipe apparaissent ici pour votre décision. Retirez le filtre pour voir toutes les anomalies, y compris celles qui attendent encore le salarié."
+
+#. module: his_hr_time
+#: model_terms:ir.actions.act_window,help:his_hr_time.action_his_hr_overtime_request
+msgid ""
+"Ask for overtime before it is worked: the request states the date, the "
+"planned hours and the reason, and goes to approval."
+msgstr "Demandez les heures supplémentaires avant de les faire : la demande indique la date, les heures prévues et le motif, puis part en approbation."
+
+#. module: his_hr_time
+#: model_terms:ir.actions.act_window,help:his_hr_time.action_his_hr_time_anomaly_mine
+msgid "No anomaly to justify"
+msgstr "Aucune anomalie à justifier"
+
+#. module: his_hr_time
+#: model_terms:ir.actions.act_window,help:his_hr_time.action_his_hr_time_anomaly
+msgid "No anomaly to review"
+msgstr "Aucune anomalie à examiner"
+
+#. module: his_hr_time
+#: model_terms:ir.actions.act_window,help:his_hr_time.action_his_hr_overtime_request
+msgid "No overtime request"
+msgstr "Aucune demande d'heures supplémentaires"
+
+#. module: his_hr_time
+#: model_terms:ir.actions.act_window,help:his_hr_time.action_his_hr_time_anomaly_mine
+msgid ""
+"When the clock-in finds a late arrival, an early departure or a missing "
+"punch, it appears here. Justify it before the deadline: without an answer it"
+" becomes unjustified and is taken from your annual leave."
+msgstr "Quand le pointage relève un retard, un départ anticipé ou un pointage manquant, il apparaît ici. Justifiez-le avant l'échéance : sans réponse, il devient injustifié et est déduit de votre congé annuel."
+
+
+#. module: his_hr_time
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_overtime_request_view_list
+msgid "Hours"
+msgstr "Heures"
+
+#. module: his_hr_time
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_overtime_request_view_form
+msgid "Hours to Work"
+msgstr "Heures à travailler"

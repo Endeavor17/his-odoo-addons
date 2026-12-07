@@ -4,7 +4,7 @@
         <field name="name">his.hr.departure.list</field>
         <field name="model">his.hr.departure</field>
         <field name="arch" type="xml">
-            <list>
+            <list class="o_his_ui">
                 <field name="effective_date"/>
                 <field name="employee_id"/>
                 <field name="reason"/>
@@ -18,7 +18,7 @@
         <field name="name">his.hr.departure.form</field>
         <field name="model">his.hr.departure</field>
         <field name="arch" type="xml">
-            <form>
+            <form class="o_his_ui">
                 <header>
                     <button name="action_register" type="object" string="Start Departure" class="btn-primary"
                         invisible="state != 'draft'" groups="his_hr_dossier.group_hr_admin"/>
@@ -113,7 +113,7 @@
         <field name="name">his.hr.exit.reason.list</field>
         <field name="model">his.hr.exit.reason</field>
         <field name="arch" type="xml">
-            <list editable="bottom">
+            <list editable="bottom" class="o_his_ui">
                 <field name="sequence" widget="handle"/>
                 <field name="name"/>
             </list>

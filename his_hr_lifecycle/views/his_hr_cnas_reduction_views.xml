@@ -4,7 +4,7 @@
         <field name="name">his.hr.cnas.reduction.list</field>
         <field name="model">his.hr.cnas.reduction</field>
         <field name="arch" type="xml">
-            <list create="0">
+            <list create="0" class="o_his_ui">
                 <field name="employee_id"/>
                 <field name="start_date"/>
                 <field name="filing_due"/>
@@ -18,7 +18,7 @@
         <field name="name">his.hr.cnas.reduction.form</field>
         <field name="model">his.hr.cnas.reduction</field>
         <field name="arch" type="xml">
-            <form create="0">
+            <form create="0" class="o_his_ui">
                 <header>
                     <button name="action_filed" type="object" string="Filed at the CNAS" class="btn-primary" invisible="state != 'to_file'"/>
                     <button name="action_granted" type="object" string="Granted" class="btn-primary" invisible="state != 'filed'"/>

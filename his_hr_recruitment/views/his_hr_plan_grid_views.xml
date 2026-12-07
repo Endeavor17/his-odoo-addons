@@ -4,7 +4,7 @@
         <field name="name">his.hr.headcount.plan.list</field>
         <field name="model">his.hr.headcount.plan</field>
         <field name="arch" type="xml">
-            <list editable="bottom">
+            <list editable="bottom" class="o_his_ui">
                 <field name="year" options="{'enable_formatting': false}"/>
                 <field name="job_id"/>
                 <field name="planned" sum="Total"/>
@@ -21,7 +21,7 @@
         <field name="name">his.hr.salary.grid.list</field>
         <field name="model">his.hr.salary.grid</field>
         <field name="arch" type="xml">
-            <list editable="bottom">
+            <list editable="bottom" class="o_his_ui">
                 <field name="job_id"/>
                 <field name="wage_min"/>
                 <field name="wage_max"/>
@@ -40,7 +40,7 @@
         <field name="name">his.hr.job.description.list</field>
         <field name="model">his.hr.job.description</field>
         <field name="arch" type="xml">
-            <list>
+            <list class="o_his_ui">
                 <field name="version"/>
                 <field name="create_date"/>
                 <field name="active" widget="boolean_toggle"/>
@@ -51,7 +51,7 @@
         <field name="name">his.hr.job.description.form</field>
         <field name="model">his.hr.job.description</field>
         <field name="arch" type="xml">
-            <form>
+            <form class="o_his_ui">
                 <sheet>
                     <group><field name="version"/><field name="active"/></group>
                     <field name="body"/>
