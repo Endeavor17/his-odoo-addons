@@ -1,3 +1,4 @@
+from dateutil.relativedelta import relativedelta
 from odoo import _, api, fields, models
 from odoo.addons.his_hr_training.models.common import param
 from odoo.tools.misc import format_date
@@ -24,7 +25,8 @@ class HisHrResults(models.TransientModel):
     turnover_departures = fields.Integer(related="turnover_id.departures")
     turnover_headcount = fields.Float(related="turnover_id.headcount_avg")
     turnover_undated = fields.Integer(related="turnover_id.undated_count")
-    turnover_cost = fields.Monetary(related="turnover_id.total_cost", currency_field="currency_id")
+    turnover_currency_id = fields.Many2one(related="turnover_id.currency_id")
+    turnover_cost = fields.Monetary(related="turnover_id.total_cost", currency_field="turnover_currency_id")
     currency_id = fields.Many2one("res.currency", compute="_compute_results")
     training_year = fields.Char(string="Training Year", compute="_compute_results")
     training_done = fields.Integer(string="Sessions Held", compute="_compute_results")
@@ -40,15 +42,19 @@ class HisHrResults(models.TransientModel):
 
     @api.depends_context("uid", "lang")
     def _compute_results(self):
-        campaign = self.env["his.hr.qvp.campaign"].search([("state", "=", "closed")], order="month desc", limit=1)
+        company = [("company_id", "=", self.env.company.id)]
+        campaign = self.env["his.hr.qvp.campaign"].search(
+            [*company, ("state", "=", "closed")], order="month desc", limit=1
+        )
         teams = self.env["his.hr.qvp.team.result"].search([("campaign_id", "=", campaign.id)]) if campaign else None
         teams = teams or self.env["his.hr.qvp.team.result"]
-        report = self.env["his.hr.turnover.report"].search([], order="date_end desc, id desc", limit=1)
+        report = self.env["his.hr.turnover.report"].search(company, order="date_end desc, id desc", limit=1)
         today = fields.Date.context_today(self)
         start = fields.Datetime.to_datetime(today.replace(month=1, day=1))
+        end = start + relativedelta(years=1)
         # Des totaux, pas des personnes : comptes en sudo, la regle des sessions varie par role.
         Event = self.env["event.event"].sudo()
-        year = [("his_is_training", "=", True), ("date_begin", ">=", start)]
+        year = [*company, ("his_is_training", "=", True), ("date_begin", ">=", start), ("date_begin", "<", end)]
         done = Event.search([*year, ("his_training_state", "in", SESSION_DONE)])
         attended = (
             self.env["event.registration"].sudo().search_count([("event_id", "in", done.ids), ("state", "=", "done")])
@@ -62,7 +68,9 @@ class HisHrResults(models.TransientModel):
             results.currency_id = self.env.company.currency_id
             results.training_year = str(today.year)
             results.training_done = len(done)
-            results.training_upcoming = Event.search_count([*year, ("his_training_state", "in", SESSION_UPCOMING)])
+            results.training_upcoming = Event.search_count(
+                [*year, ("date_begin", ">=", fields.Datetime.now()), ("his_training_state", "in", SESSION_UPCOMING)]
+            )
             results.training_attended = attended
             results.training_cost = sum(done.mapped("his_cost"))
 

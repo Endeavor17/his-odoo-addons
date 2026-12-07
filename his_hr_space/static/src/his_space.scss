@@ -169,7 +169,8 @@
 }
 
 // Le feu de chaque equipe : une tuile, sa couleur en filet et en chiffre.
-.o_kanban_renderer:has(.o_his_light) {
+// La classe du champ (celle du kanban ne descend pas jusqu'au rendu dans un x2many).
+.o_his_results .o_his_lights .o_kanban_renderer {
     display: grid !important;
     grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
     gap: 0.75rem;

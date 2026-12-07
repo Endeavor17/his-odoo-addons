@@ -612,6 +612,7 @@ msgstr "تكلفة الدورات المنعقدة"
 
 #. module: his_hr_space
 #: model:ir.model.fields,field_description:his_hr_space.field_his_hr_results__currency_id
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_results__turnover_currency_id
 msgid "Currency"
 msgstr "العملة"
 
@@ -717,3 +718,13 @@ msgstr "سنة التكوين"
 #: model:ir.model.fields,field_description:his_hr_space.field_his_hr_results__turnover_rate
 msgid "Turnover Rate (%)"
 msgstr "معدل دوران الموظفين (%)"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_results_view_form
+msgid "<span invisible=\"department_id\">No department</span>"
+msgstr "<span invisible=\"department_id\">بدون قسم</span>"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_results_view_form
+msgid "No team answered that month."
+msgstr "لم يُجب أي فريق في ذلك الشهر."

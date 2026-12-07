@@ -11,6 +11,7 @@
                 <sheet>
                     <field name="currency_id" invisible="1"/>
                     <field name="turnover_id" invisible="1"/>
+                    <field name="turnover_currency_id" invisible="1"/>
                     <div class="o_his_hero">
                         <div>
                             <h1 class="o_his_hero_name">HR Results</h1>
@@ -32,17 +33,18 @@
                                 <span>A team gets a result from</span> <field name="qvp_min" readonly="1" class="d-inline"/> <span>answers, so that no one can be identified.</span>
                                 <span invisible="not qvp_hidden_count"> <field name="qvp_hidden_count" readonly="1" class="d-inline"/> <span>team(s) below that line this month.</span></span>
                             </div>
-                            <div class="o_his_muted" invisible="qvp_result_ids">No month closed yet: the first results appear when a QVP campaign closes.</div>
-                            <field name="qvp_result_ids" mode="kanban" readonly="1" nolabel="1" invisible="not qvp_result_ids">
-                        <kanban create="0" can_open="0" class="o_his_lights">
+                            <div class="o_his_muted" invisible="qvp_month_label">No month closed yet: the first results appear when a QVP campaign closes.</div>
+                            <div class="o_his_muted" invisible="not qvp_month_label or qvp_result_ids">No team answered that month.</div>
+                            <field name="qvp_result_ids" mode="kanban" readonly="1" nolabel="1" invisible="not qvp_result_ids" class="o_his_lights">
+                        <kanban create="0" can_open="0">
                         <field name="colour"/>
                         <field name="enough"/>
                         <templates>
                             <t t-name="card">
                                 <div t-attf-class="o_his_light o_his_light_#{record.enough.raw_value and record.colour.raw_value or 'none'}">
                                     <div class="o_his_light_team">
-                                        <div class="fw-bold"><field name="department_id"/></div>
-                                        <div class="o_his_muted"><field name="manager_id"/></div>
+                                        <div class="fw-bold"><field name="department_id" options="{'no_open': True}"/><span invisible="department_id">No department</span></div>
+                                        <div class="o_his_muted"><field name="manager_id" options="{'no_open': True}"/></div>
                                     </div>
                                     <div class="o_his_light_score" invisible="not enough">
                                         <field name="score" options="{'digits': [3, 0]}"/><small>%</small>
@@ -86,7 +88,8 @@
                         <section class="o_his_card o_his_span2">
                             <h2 class="o_his_card_title">
                                 <span><i class="fa fa-graduation-cap" title="Training"/><span>Training in</span>&#160;<field name="training_year" readonly="1" class="d-inline"/></span>
-                                <button name="action_his_open_training" type="object" string="Sessions" class="btn-secondary"/>
+                                <button name="action_his_open_training" type="object" string="Sessions" class="btn-secondary"
+                                    groups="his_hr_dossier.group_hr_director,his_hr_dossier.group_hr_training,his_hr_dossier.group_hr_head"/>
                             </h2>
                             <div class="o_his_results_figures">
                                 <div class="o_his_figure">

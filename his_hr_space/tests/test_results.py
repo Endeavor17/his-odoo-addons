@@ -1,5 +1,6 @@
-from datetime import date
+from datetime import date, datetime, timedelta
 
+from odoo import fields
 from odoo.tests import tagged
 
 from .common import HisSpaceCase
@@ -51,6 +52,40 @@ class TestResultatsDirecteur(HisSpaceCase):
                 "undated_count": 2,
             }
         )
+        # Un mois ouvert plus recent n'a pas encore de resultat : la page garde le dernier mois clos.
+        self.env["his.hr.qvp.campaign"].create(
+            {
+                "company_id": self.env.company.id,
+                "month": date(2026, 11, 1),
+                "close_date": date(2026, 11, 30),
+                "opened_on": date(2026, 11, 1),
+            }
+        )
+        # Formation de l'annee : une session tenue (1 present, cout 1000), une a venir cette annee,
+        # une l'an prochain qui ne compte pas.
+        today = fields.Date.context_today(self.env["his.hr.results"])
+        training = self.env.ref("his_hr_training.event_type_training")
+        Event = self.env["event.event"]
+
+        def session(name, begin, state, cost=0):
+            return Event.create(
+                {
+                    "name": name,
+                    "event_type_id": training.id,
+                    "date_begin": begin,
+                    "date_end": begin + timedelta(hours=4),
+                    "his_training_state": state,
+                    "his_cost": cost,
+                }
+            )
+
+        start = datetime(today.year, 1, 1, 9)
+        held = session("Tenue", start + timedelta(days=1), "done", 1000)
+        self.env["event.registration"].create(
+            {"event_id": held.id, "name": "Present", "email": "p@example.com", "state": "done"}
+        )
+        session("A venir", max(datetime.now() + timedelta(hours=2), start), "ready")
+        session("L'an prochain", datetime(today.year + 1, 1, 15, 9), "ready")
         Results = self.env["his.hr.results"].with_user(self.director_user)
         action = Results.action_his_open()
         results = Results.browse(action["res_id"])
@@ -60,5 +95,12 @@ class TestResultatsDirecteur(HisSpaceCase):
         self.assertEqual(results.turnover_id, report)
         self.assertEqual(results.turnover_undated, 2)
         self.assertEqual(results.qvp_min, 5)
-        results.read(["training_done", "training_attended", "training_cost", "qvp_month_label"])
+        self.assertEqual(results.qvp_month_label, "October 2026")
+        self.assertEqual((results.training_done, results.training_attended, results.training_cost), (1, 1, 1000))
+        self.assertEqual(
+            results.training_upcoming, 1 if datetime.now() + timedelta(hours=2) < datetime(today.year + 1, 1, 1) else 0
+        )
         self.assertTrue(results.action_his_open_turnover())
+        # Talent ouvre la meme page.
+        talent = self.env["his.hr.results"].with_user(self.talent_user)
+        talent.browse(talent.action_his_open()["res_id"]).read(["qvp_result_ids", "turnover_rate", "training_done"])

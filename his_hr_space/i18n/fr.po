@@ -612,6 +612,7 @@ msgstr "Coût des sessions tenues"
 
 #. module: his_hr_space
 #: model:ir.model.fields,field_description:his_hr_space.field_his_hr_results__currency_id
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_results__turnover_currency_id
 msgid "Currency"
 msgstr "Devise"
 
@@ -717,3 +718,13 @@ msgstr "Année de formation"
 #: model:ir.model.fields,field_description:his_hr_space.field_his_hr_results__turnover_rate
 msgid "Turnover Rate (%)"
 msgstr "Taux de turnover (%)"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_results_view_form
+msgid "<span invisible=\"department_id\">No department</span>"
+msgstr "<span invisible=\"department_id\">Sans département</span>"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_results_view_form
+msgid "No team answered that month."
+msgstr "Aucune équipe n'a répondu ce mois-là."
