@@ -1,47 +1,64 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- Mon espace : le solde d'abord, puis ce qu'il y a a faire, les demandes en
-         cours, et les demarches. Un seul bouton principal. -->
+    <!-- Mon espace : un tableau de bord. L'identite sur le bandeau, puis des cartes :
+         le solde et le bouton de demande, ce qu'il y a a faire, les demandes en
+         cours, les demarches en tuiles. Un seul bouton plein. -->
     <record id="his_hr_space_view_form" model="ir.ui.view">
         <field name="name">his.hr.space.form</field>
         <field name="model">his.hr.space</field>
         <field name="arch" type="xml">
-            <form string="My Space" create="0" edit="0" delete="0" duplicate="0" class="o_his_space">
+            <form string="My Space" create="0" edit="0" delete="0" duplicate="0" class="o_his_ui o_his_space">
                 <sheet>
-                    <div class="o_his_space_id">
-                        <h1><field name="employee_name" readonly="1"/></h1>
-                        <field name="employee_line" readonly="1" class="o_his_space_muted"/>
+                    <div class="o_his_hero">
+                        <field name="employee_image" widget="image" readonly="1" class="o_his_hero_avatar"
+                            options="{'size': [72, 72]}" invisible="not has_employee"/>
+                        <div>
+                            <h1 class="o_his_hero_name"><field name="employee_name" readonly="1"/></h1>
+                            <div class="o_his_hero_meta" invisible="not has_employee">
+                                <span class="o_his_chip" invisible="not job_name"><i class="fa fa-briefcase" title="Job"/> <field name="job_name" readonly="1"/></span>
+                                <span class="o_his_chip" invisible="not department_name"><i class="fa fa-sitemap" title="Department"/> <field name="department_name" readonly="1"/></span>
+                                <span class="o_his_chip" invisible="not manager_name"><i class="fa fa-user" title="Manager"/> <field name="manager_name" readonly="1"/></span>
+                            </div>
+                        </div>
                     </div>
 
-                    <p class="o_his_space_section" invisible="has_employee">
+                    <div class="o_his_card" invisible="has_employee">
                         Your account is not linked to an employee file. Contact HR.
-                    </p>
+                    </div>
 
-                    <div invisible="not has_employee">
-                        <section class="o_his_space_section">
-                            <h2 class="o_his_space_label">Annual leave</h2>
-                            <div class="o_his_space_balance">
+                    <div class="o_his_grid" invisible="not has_employee">
+                        <section class="o_his_card o_his_space_leave">
+                            <h2 class="o_his_card_title"><span><i class="fa fa-sun-o" title="Leave"/>Annual leave</span></h2>
+                            <div class="o_his_figure">
                                 <field name="annual_available" readonly="1" options="{'hide_trailing_zeros': True}"/>
-                                <span>days available</span>
+                                <span class="o_his_figure_label">days available</span>
                             </div>
-                            <div class="o_his_space_muted o_his_space_pending" invisible="not pending_count">
-                                <field name="pending_count" readonly="1"/> <span>awaiting approval</span>
+                            <field name="annual_available" widget="progressbar" readonly="1" nolabel="1"
+                                class="o_his_space_bar" options="{'max_value': 'annual_allocated'}" invisible="not annual_allocated"/>
+                            <div class="o_his_muted o_his_space_pending" invisible="not pending_count">
+                                <span class="o_his_chip"><field name="pending_count" readonly="1"/> <span>awaiting approval</span></span>
                             </div>
                             <button name="action_his_new_leave" type="object" string="Request Leave" class="btn-primary o_his_space_cta"/>
                         </section>
 
-                        <section class="o_his_space_section">
-                            <h2 class="o_his_space_label">To do <span invisible="not todo_count">(<field name="todo_count" readonly="1"/>)</span></h2>
-                            <p class="o_his_space_muted" invisible="todo_count">Nothing to do.</p>
-                            <div class="o_his_space_row" invisible="not qvp_label">
+                        <section class="o_his_card o_his_span2">
+                            <h2 class="o_his_card_title">
+                                <span><i class="fa fa-check-square-o" title="To do"/>To do</span>
+                                <span class="o_his_chip" invisible="not todo_count"><field name="todo_count" readonly="1"/></span>
+                            </h2>
+                            <div class="o_his_space_empty" invisible="todo_count">
+                                <i class="fa fa-check" title="Nothing to do"/>
+                                <span>Nothing to do. New tasks appear here.</span>
+                            </div>
+                            <div class="o_his_space_row o_his_space_qvp" invisible="not qvp_label">
                                 <div>
                                     <field name="qvp_label" readonly="1" class="o_his_todo_what"/>
-                                    <div class="o_his_space_muted">Three minutes, confidential.</div>
+                                    <div class="o_his_muted">Three minutes, confidential.</div>
                                 </div>
                                 <button name="action_his_answer_qvp" type="object" string="Answer" class="btn-secondary"/>
                             </div>
                             <field name="activity_ids" mode="kanban" readonly="1" nolabel="1" invisible="not activity_ids">
-                                <kanban action="action_his_open" type="object" class="o_his_space_todo">
+                                <kanban action="action_his_open" type="object">
                                     <templates>
                                         <t t-name="card">
                                             <div class="o_his_todo_head">
@@ -58,10 +75,14 @@
                             </field>
                         </section>
 
-                        <section class="o_his_space_section" invisible="not has_requests">
-                            <h2 class="o_his_space_label">My requests</h2>
+                        <section class="o_his_card o_his_span2">
+                            <h2 class="o_his_card_title"><span><i class="fa fa-paper-plane-o" title="Requests"/>My requests</span></h2>
+                            <div class="o_his_space_empty" invisible="has_requests">
+                                <i class="fa fa-inbox" title="No request"/>
+                                <span>No request in progress.</span>
+                            </div>
                             <field name="leave_ids" mode="kanban" readonly="1" nolabel="1" invisible="not leave_ids">
-                                <kanban action="get_formview_action" type="object" class="o_his_space_todo">
+                                <kanban action="get_formview_action" type="object">
                                     <templates>
                                         <t t-name="card">
                                             <div class="o_his_todo_head">
@@ -79,7 +100,7 @@
                                 </kanban>
                             </field>
                             <field name="need_ids" mode="kanban" readonly="1" nolabel="1" invisible="not need_ids">
-                                <kanban action="get_formview_action" type="object" class="o_his_space_todo">
+                                <kanban action="get_formview_action" type="object">
                                     <templates>
                                         <t t-name="card">
                                             <div class="o_his_todo_head">
@@ -92,7 +113,7 @@
                                 </kanban>
                             </field>
                             <field name="mobility_ids" mode="kanban" readonly="1" nolabel="1" invisible="not mobility_ids">
-                                <kanban action="get_formview_action" type="object" class="o_his_space_todo">
+                                <kanban action="get_formview_action" type="object">
                                     <templates>
                                         <t t-name="card">
                                             <div class="o_his_todo_head">
@@ -106,12 +127,14 @@
                             </field>
                         </section>
 
-                        <section class="o_his_space_section o_his_space_shortcuts">
-                            <h2 class="o_his_space_label">My procedures</h2>
-                            <button name="action_his_new_need" type="object" string="Propose a Training" class="btn-secondary"/>
-                            <button name="action_his_new_mobility" type="object" string="Request a Mobility" class="btn-secondary"/>
-                            <button name="%(his_hr_leave.action_his_my_documents)d" type="action" string="My Documents" class="btn-secondary"/>
-                            <button name="%(hr_holidays.hr_leave_action_my)d" type="action" string="All My Leave" class="btn-secondary"/>
+                        <section class="o_his_card">
+                            <h2 class="o_his_card_title"><span><i class="fa fa-th-large" title="Procedures"/>My procedures</span></h2>
+                            <div class="o_his_tiles">
+                                <button name="action_his_new_need" type="object" class="o_his_tile" icon="fa-graduation-cap" string="Propose a Training"/>
+                                <button name="action_his_new_mobility" type="object" class="o_his_tile" icon="fa-exchange" string="Request a Mobility"/>
+                                <button name="%(his_hr_leave.action_his_my_documents)d" type="action" class="o_his_tile" icon="fa-folder-open-o" string="My Documents"/>
+                                <button name="%(hr_holidays.hr_leave_action_my)d" type="action" class="o_his_tile" icon="fa-calendar" string="All My Leave"/>
+                            </div>
                         </section>
                     </div>
                 </sheet>

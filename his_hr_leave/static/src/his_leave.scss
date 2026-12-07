@@ -1,0 +1,134 @@
+// Conges sur le style commun (his_hr_base/his_ui.scss) : le contexte de la demande
+// en tete de carte, et la carte d'approbation du responsable.
+
+// --- Demande : bande de contexte en tete de la fiche ----------------------------------
+.o_his_ui .o_his_leave_context {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(220px, 340px);
+    align-items: center;
+    gap: 1rem 2rem;
+    margin: -2rem -2.25rem 1.5rem;
+    padding: 1.5rem 2.25rem;
+    background: #f6f9fc;
+    border-bottom: 1px solid var(--his-ui-card-line);
+    .o_his_leave_head {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        font-size: 1.4rem;
+        font-weight: 600;
+        color: var(--his-navy-900);
+    }
+    .o_his_figure {
+        margin-bottom: 0.4rem;
+    }
+    .o_his_leave_refused {
+        grid-column: 1 / -1;
+        padding: 0.75rem 1rem;
+        color: #7a1a12;
+        background: #fdeceb;
+        border-inline-start: 4px solid #b42318;
+    }
+}
+
+// --- Approbation : une carte par demande ---------------------------------------------
+// Le coeur fige la hauteur des cartes de conges (5.1rem sur ordinateur, 160px sur
+// telephone) : notre carte a plus de lignes.
+.o_his_rows.o_kanban_view .o_kanban_renderer.o_kanban_ungrouped .o_kanban_record:not(.o_kanban_ghost) {
+    height: auto;
+    min-height: 0;
+    max-height: none;
+}
+.o_his_leave_card {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    width: 100%;
+    .o_his_leave_avatar {
+        flex: none;
+        width: 56px;
+        height: 56px;
+        object-fit: cover;
+        border-radius: 50%;
+        border: 2px solid #fff;
+        box-shadow: 0 0 0 1px var(--his-ui-card-line);
+    }
+    .o_his_leave_main {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+    .o_his_leave_who {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--his-navy-900);
+    }
+    .o_his_leave_what {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin: 0.35rem 0;
+        .o_his_chip {
+            color: var(--his-ui-teal-ink);
+            background: #e3f6f8;
+        }
+        .o_his_leave_dates {
+            font-weight: 600;
+        }
+    }
+    .o_his_leave_facts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.25rem 1.5rem;
+        color: var(--his-ink);
+        font-size: 0.92rem;
+        .o_field_widget,
+        .o_field_widget > div {
+            display: inline-flex !important;
+        }
+    }
+    .o_his_leave_actions {
+        flex: none;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    // Un arret maladie : la RH decide, le responsable est informe.
+    .o_his_leave_info {
+        padding: 0.45rem 0.8rem;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #0b4f9c;
+        background: #e6f0fb;
+        border-inline-start: 3px solid #0b4f9c;
+    }
+}
+
+@include media-breakpoint-down(md) {
+    .o_his_ui .o_his_leave_context {
+        grid-template-columns: minmax(0, 1fr);
+        margin: -1.25rem -1rem 1rem;
+        padding: 1rem;
+    }
+    .o_his_leave_card {
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        .o_his_leave_avatar {
+            width: 44px;
+            height: 44px;
+        }
+        .o_his_leave_main {
+            flex-basis: calc(100% - 60px);
+        }
+        .o_his_leave_actions {
+            width: 100%;
+            .btn {
+                flex: 1 1 0;
+            }
+        }
+    }
+}

@@ -7,7 +7,7 @@
         <field name="model">mail.activity</field>
         <field name="priority">90</field>
         <field name="arch" type="xml">
-            <kanban create="0" action="action_his_open" type="object" class="o_his_space_todo" default_order="date_deadline">
+            <kanban create="0" action="action_his_open" type="object" class="o_his_ui o_his_rows" default_order="date_deadline">
                 <templates>
                     <t t-name="card">
                         <div class="o_his_todo_head">

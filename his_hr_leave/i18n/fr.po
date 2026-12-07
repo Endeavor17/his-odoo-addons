@@ -262,6 +262,7 @@ msgstr "Acquis sur l'année de référence en cours, utilisable à partir du 1er
 #: model_terms:ir.ui.view,arch_db:his_hr_leave.report_leave_certificate
 #: model_terms:ir.ui.view,arch_db:his_hr_leave.report_leave_register
 #: model_terms:ir.ui.view,arch_db:his_hr_leave.report_work_accident
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.hr_leave_view_kanban_his_registre
 msgid "Employee"
 msgstr "Salarié"
 
@@ -983,10 +984,10 @@ msgstr "1 jour"
 #. module: his_hr_leave
 #: model_terms:ir.ui.view,arch_db:his_hr_leave.hr_leave_view_kanban_his_registre
 msgid ""
-"<span class=\"o_his_reg_muted\" invisible=\"state not in ('confirm', "
+"<span class=\"o_his_muted\" invisible=\"state not in ('confirm', "
 "'validate1') or can_approve or can_validate or can_refuse\">For information "
 "· HR decides</span>"
-msgstr "<span class=\"o_his_reg_muted\" invisible=\"state not in ('confirm', 'validate1') or can_approve or can_validate or can_refuse\">Pour information · la RH décide</span>"
+msgstr "<span class=\"o_his_muted\" invisible=\"state not in ('confirm', 'validate1') or can_approve or can_validate or can_refuse\">Pour information · la RH décide</span>"
 
 #. module: his_hr_leave
 #: model_terms:ir.ui.view,arch_db:his_hr_leave.hr_leave_view_kanban_his_registre
@@ -1125,3 +1126,16 @@ msgstr "Vous décidez de cette demande."
 #: model:ir.model.fields,field_description:his_hr_leave.field_hr_leave__his_leave_type_name
 msgid "Leave Type Name"
 msgstr "Nom du type de congé"
+
+#. module: his_hr_leave
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.hr_leave_view_form_his_registre
+msgid "<span class=\"o_his_figure_label\">days left after this request</span>"
+msgstr "<span class=\"o_his_figure_label\">jours restants après cette demande</span>"
+
+#. module: his_hr_leave
+#: model_terms:ir.ui.view,arch_db:his_hr_leave.hr_leave_view_kanban_his_registre
+msgid ""
+"<span class=\"o_his_leave_info\" invisible=\"state not in ('confirm', "
+"'validate1') or can_approve or can_validate or can_refuse\">For information "
+"· HR decides</span>"
+msgstr "<span class=\"o_his_leave_info\" invisible=\"state not in ('confirm', 'validate1') or can_approve or can_validate or can_refuse\">Pour information · la RH décide</span>"

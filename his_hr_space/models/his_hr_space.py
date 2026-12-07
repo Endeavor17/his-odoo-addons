@@ -18,7 +18,11 @@ class HisHrSpace(models.TransientModel):
 
     has_employee = fields.Boolean(compute="_compute_space")
     employee_name = fields.Char(compute="_compute_space")
-    employee_line = fields.Char(compute="_compute_space")
+    employee_image = fields.Binary(compute="_compute_space")
+    job_name = fields.Char(compute="_compute_space")
+    department_name = fields.Char(compute="_compute_space")
+    manager_name = fields.Char(compute="_compute_space")
+    annual_allocated = fields.Float(compute="_compute_space")
     annual_available = fields.Float(compute="_compute_space", string="Days Available")
     pending_count = fields.Integer(compute="_compute_space", string="Requests Pending")
     activity_ids = fields.Many2many("mail.activity", compute="_compute_space", string="To Do")
@@ -54,7 +58,11 @@ class HisHrSpace(models.TransientModel):
         vals = {
             "has_employee": bool(emp),
             "employee_name": self.env.user.name,
-            "employee_line": False,
+            "employee_image": False,
+            "job_name": False,
+            "department_name": False,
+            "manager_name": False,
+            "annual_allocated": 0.0,
             "annual_available": 0.0,
             "pending_count": 0,
             "activity_ids": self.env["mail.activity"],
@@ -67,9 +75,6 @@ class HisHrSpace(models.TransientModel):
         }
         if emp:
             public = self.env["hr.employee.public"].browse(emp.id)
-            parts = [public.job_title or public.job_id.name, public.department_id.name]
-            if public.parent_id:
-                parts.append(_("Manager: %s", public.parent_id.name))
             Leave = self.env["hr.leave"]
             mine = [("employee_id", "=", emp.id)]
             answer = self._his_qvp_input(emp)
@@ -77,12 +82,15 @@ class HisHrSpace(models.TransientModel):
             if answer:
                 month = format_date(answer.month, "MMMM y", locale=get_lang(self.env).code)
                 qvp_label = _("Quality of work life questionnaire, %s", month)
+            annual = self.env.ref("his_hr_leave.leave_type_annual").with_context(employee_id=emp.id)
             vals.update(
                 employee_name=public.name,
-                employee_line=" · ".join(p for p in parts if p),
-                annual_available=self.env.ref("his_hr_leave.leave_type_annual")
-                .with_context(employee_id=emp.id)
-                .virtual_remaining_leaves,
+                employee_image=public.avatar_128,
+                job_name=public.job_title or public.job_id.name,
+                department_name=public.department_id.name,
+                manager_name=public.parent_id.name,
+                annual_allocated=annual.max_leaves,
+                annual_available=annual.virtual_remaining_leaves,
                 pending_count=Leave.search_count([*mine, ("state", "in", ("confirm", "validate1"))]),
                 activity_ids=self.env["mail.activity"].search(
                     [("user_id", "=", self.env.uid), ("his_is_hr", "=", True)], order="date_deadline"

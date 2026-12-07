@@ -22,7 +22,7 @@ rattaches a des fiches his.person portant exactement la meme valeur.
     "assets": {
         "web.assets_backend": [
             "his_hr_base/static/src/rtl_text.scss",
-            "his_hr_base/static/src/registre.scss",
+            "his_hr_base/static/src/his_ui.scss",
         ],
     },
     "data": [

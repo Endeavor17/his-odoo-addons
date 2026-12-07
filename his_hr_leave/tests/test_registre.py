@@ -102,7 +102,7 @@ class TestRegistre(HisLeaveCase):
 
     def test_vues(self):
         arch = self.env["hr.leave"].with_user(self.employee_user).get_views([(False, "form")])["views"]["form"]["arch"]
-        for needle in ("o_his_registre", 'special="save"', "his_next_step", "his_balance_after", "his_duration_label"):
+        for needle in ("o_his_ui", 'special="save"', "his_next_step", "his_balance_after", "his_duration_label"):
             self.assertIn(needle, arch)
         # La liste d'approbation a sa carte ; « Mes conges » garde celle du coeur.
         approve = self.env.ref("hr_holidays.hr_leave_action_action_approve_department")
@@ -113,4 +113,4 @@ class TestRegistre(HisLeaveCase):
         mine = self.env.ref("hr_holidays.hr_leave_view_kanban_my")
         my_arch = self.env["hr.leave"].with_user(self.employee_user).get_view(mine.id, "kanban")["arch"]
         self.assertIn("date_part", my_arch)
-        self.assertNotIn("o_his_leave_row", my_arch)
+        self.assertNotIn("o_his_leave_card", my_arch)
