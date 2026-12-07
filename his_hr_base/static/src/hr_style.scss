@@ -1,0 +1,540 @@
+// Style RH « HIS » (refonte RH etape 3, 2026-12-07). Un ecran RH se lit comme un
+// produit : un bandeau marine avec un fond de courbes de niveau, des cartes
+// blanches qui le chevauchent, des puces d'etat, un seul bouton plein.
+// Portee : les vues qui ajoutent la classe `o_his_hr` a leur arch. Un formulaire
+// la porte sur sa racine, un kanban ou une liste sur son rendu : d'ou les :has().
+// Jetons racine de his_theme seulement. Pas de capitales ni d'espacement des
+// lettres (illisibles en arabe) ; proprietes logiques pour le sens de lecture.
+
+:root {
+    --his-hr-ground: #f3f6fa;
+    --his-hr-card: #ffffff;
+    --his-hr-card-line: #e3e9f1;
+    --his-hr-shadow: 0 1px 2px rgba(0, 30, 70, 0.05), 0 8px 24px rgba(0, 40, 90, 0.07);
+    --his-hr-shadow-hover: 0 2px 4px rgba(0, 30, 70, 0.06), 0 14px 32px rgba(0, 40, 90, 0.12);
+    --his-hr-radius: 14px;
+    --his-hr-band: 168px;
+    --his-hr-teal-ink: #00778a;
+    --his-hr-tint: #e9f0f8;
+}
+
+// --- Fond : bandeau marine + courbes de niveau, puis le sol clair ---------------
+
+%his-hr-ground {
+    background:
+        url("/his_hr_base/static/src/img/hr_wallpaper.svg") center top / 1600px var(--his-hr-band) repeat-x,
+        linear-gradient(160deg, var(--his-navy-900) 0%, var(--his-navy-700) 65%, #0a5c8f 100%) top / 100% var(--his-hr-band) no-repeat,
+        var(--his-hr-ground);
+}
+
+.o_his_hr.o_form_view > .o_form_view_container > .o_content,
+.o_content:has(> .o_his_hr),
+.o_content:has(> * > .o_his_hr) {
+    @extend %his-hr-ground;
+}
+
+// Boutons poses sur le bandeau : clairs sur marine.
+%his-hr-on-band {
+    .btn-secondary,
+    .btn-light,
+    .btn-link,
+    .btn-outline-secondary {
+        color: #fff;
+        background: rgba(255, 255, 255, 0.12);
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        &:hover,
+        &:focus {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.22);
+        }
+    }
+    .btn-primary {
+        color: var(--his-navy-900);
+        background: #fff;
+        border-color: #fff;
+        &:hover,
+        &:focus {
+            color: var(--his-navy-900);
+            background: #e8f6f8;
+        }
+    }
+    .o_his_muted,
+    .text-muted {
+        color: rgba(255, 255, 255, 0.75) !important;
+    }
+}
+
+.o_his_hr {
+    // --- Formulaire : en-tete sur le bandeau, la fiche en carte ----------------
+    &.o_form_view {
+        .o_form_sheet_bg {
+            background: transparent;
+            border: 0;
+        }
+        .o_form_statusbar {
+            background: transparent;
+            border: 0;
+            padding-top: 0.75rem;
+            @extend %his-hr-on-band;
+            .o_statusbar_status .o_arrow_button {
+                color: rgba(255, 255, 255, 0.8);
+                background: transparent;
+                &.o_arrow_button_current,
+                &.active {
+                    color: var(--his-navy-900);
+                    background: #fff;
+                }
+            }
+        }
+        .o_form_sheet {
+            margin-top: 0.5rem;
+            padding: 2rem 2.25rem;
+            background: var(--his-hr-card);
+            border: 1px solid var(--his-hr-card-line);
+            border-radius: var(--his-hr-radius);
+            box-shadow: var(--his-hr-shadow);
+        }
+        // Le fil de discussion : barre sur le bandeau, messages en carte.
+        .o-mail-Form-chatter {
+            background: transparent;
+            border: 0;
+            .o-mail-Chatter-top {
+                background: transparent;
+                @extend %his-hr-on-band;
+                // Icones (recherche, trombone, abonnes) : text-action les force en bleu.
+                .o-mail-Chatter-topbar .btn-link {
+                    color: #fff !important;
+                    background: transparent;
+                    border-color: transparent;
+                }
+            }
+            .o-mail-Chatter-content {
+                margin: 0.5rem 0.75rem 1rem;
+                padding: 0.75rem 1rem;
+                background: var(--his-hr-card);
+                border: 1px solid var(--his-hr-card-line);
+                border-radius: var(--his-hr-radius);
+                box-shadow: var(--his-hr-shadow);
+            }
+        }
+    }
+
+    // --- Typographie et groupes ------------------------------------------------
+    .o_horizontal_separator {
+        // Odoo y pose text-uppercase (Bootstrap, en !important).
+        text-transform: none !important;
+        letter-spacing: normal;
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--his-navy-900);
+        border-bottom: 0;
+        padding-bottom: 0.25rem;
+        // Certaines sources du coeur sont en minuscules (« work »).
+        &::first-letter {
+            text-transform: uppercase;
+        }
+    }
+    .o_form_label {
+        font-weight: 500;
+        color: var(--his-ink-60);
+    }
+    // Le titre calcule de la demande de conge (« X en Conge annuel : 1 jours
+    // (...) ») sur trois lignes : le fil d'Ariane nomme deja la demande.
+    .o_hr_leave_title {
+        display: none;
+    }
+
+    // --- Onglets : une barre soulignee, pas des boites -------------------------
+    .o_notebook .o_notebook_headers {
+        .nav-tabs {
+            gap: 0.25rem;
+            border-bottom: 1px solid var(--his-hr-card-line);
+        }
+        .nav-link {
+            padding: 0.7rem 1rem;
+            color: var(--his-ink-60);
+            font-weight: 500;
+            background: transparent;
+            border: 0;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -1px;
+            &:hover {
+                color: var(--his-navy-700);
+                border-bottom-color: var(--his-hr-card-line);
+            }
+            &.active {
+                color: var(--his-navy-700);
+                font-weight: 600;
+                background: transparent;
+                border-bottom-color: var(--his-teal);
+            }
+        }
+    }
+
+    // --- Boutons ---------------------------------------------------------------
+    .btn {
+        border-radius: 10px;
+        font-weight: 600;
+    }
+    .o_form_sheet,
+    .o_kanban_record,
+    .o_his_card {
+        .btn-primary {
+            padding: 0.5rem 1.1rem;
+            color: #fff;
+            background: var(--his-navy-700);
+            border-color: var(--his-navy-700);
+            &:hover,
+            &:focus {
+                background: var(--his-navy-900);
+                border-color: var(--his-navy-900);
+            }
+        }
+        .btn-secondary {
+            padding: 0.5rem 1.1rem;
+            color: var(--his-navy-700);
+            background: #fff;
+            border: 1px solid #c9d4e2;
+            &:hover,
+            &:focus {
+                background: var(--his-hr-tint);
+                border-color: var(--his-navy-700);
+            }
+        }
+    }
+
+    // --- Puces d'etat : pastille + point de couleur, meme lecture partout -------
+    .o_field_badge .badge,
+    .o_his_chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4em;
+        padding: 0.3em 0.75em;
+        font-size: 0.8rem;
+        font-weight: 600;
+        line-height: 1.3;
+        white-space: nowrap;
+        border-radius: 999px;
+        color: var(--his-ink-60);
+        background: #eef1f5;
+    }
+    .o_field_badge .badge::before {
+        content: "";
+        width: 0.45em;
+        height: 0.45em;
+        border-radius: 50%;
+        background: currentColor;
+    }
+    .o_field_badge .badge {
+        &.text-bg-info {
+            color: #0b4f9c !important;
+            background: #e6f0fb !important;
+        }
+        &.text-bg-success {
+            color: #1b7340 !important;
+            background: #e4f4ea !important;
+        }
+        &.text-bg-danger {
+            color: #b42318 !important;
+            background: #fdeceb !important;
+        }
+        &.text-bg-warning {
+            color: #8a5300 !important;
+            background: #fff3dc !important;
+        }
+        &.text-bg-300,
+        &.text-bg-muted {
+            color: var(--his-ink-60) !important;
+            background: #eef1f5 !important;
+        }
+    }
+
+    // --- Barre de progression : epaisse, arrondie, sarcelle -----------------------
+    .o_progressbar {
+        gap: 0.75rem;
+        .o_progress {
+            height: 10px;
+            border-radius: 999px;
+            background: var(--his-hr-tint);
+            border: 0;
+            > div {
+                border-radius: 999px;
+                background: linear-gradient(90deg, var(--his-teal), var(--his-navy-700)) !important;
+            }
+        }
+        .o_progressbar_value {
+            font-weight: 600;
+            color: var(--his-navy-900);
+        }
+    }
+
+    // --- Kanban : des cartes, un espace entre elles ------------------------------
+    &.o_kanban_renderer {
+        padding: 1.25rem;
+        gap: 0.75rem;
+        background: transparent;
+        .o_kanban_record {
+            margin: 0;
+            padding: 1rem 1.25rem;
+            background: var(--his-hr-card);
+            border: 1px solid var(--his-hr-card-line);
+            border-radius: var(--his-hr-radius);
+            box-shadow: var(--his-hr-shadow);
+            transition: box-shadow 0.15s ease, transform 0.15s ease;
+            &:hover {
+                box-shadow: var(--his-hr-shadow-hover);
+            }
+        }
+        .o_kanban_ghost {
+            border: 0;
+            box-shadow: none;
+            background: transparent;
+        }
+    }
+    // Une carte par ligne (taches, approbations) : une colonne lisible.
+    &.o_kanban_renderer.o_his_rows {
+        display: flex !important;
+        flex-direction: column;
+        max-width: 1040px;
+        .o_kanban_record {
+            width: 100%;
+            max-width: none;
+            flex: 0 0 auto;
+        }
+        .o_kanban_ghost {
+            display: none;
+        }
+    }
+
+    // --- Liste -------------------------------------------------------------------
+    &.o_list_renderer {
+        margin: 1.25rem;
+        background: var(--his-hr-card);
+        border: 1px solid var(--his-hr-card-line);
+        border-radius: var(--his-hr-radius);
+        box-shadow: var(--his-hr-shadow);
+        overflow: hidden;
+        .o_list_table {
+            thead th {
+                color: var(--his-ink-60);
+                font-weight: 600;
+                background: #f7f9fc;
+                border-bottom: 1px solid var(--his-hr-card-line);
+            }
+            tbody td {
+                padding-top: 0.7rem;
+                padding-bottom: 0.7rem;
+            }
+            tbody tr:hover td {
+                background: #f5f8fc;
+            }
+        }
+    }
+}
+
+// --- Blocs partages ----------------------------------------------------------------
+
+// Carte autonome dans une page (Mon espace, resultats...).
+.o_his_card {
+    padding: 1.25rem 1.5rem;
+    background: var(--his-hr-card);
+    border: 1px solid var(--his-hr-card-line);
+    border-radius: var(--his-hr-radius);
+    box-shadow: var(--his-hr-shadow);
+    .o_his_card_title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        margin: 0 0 1rem;
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--his-navy-900);
+        i.fa {
+            display: inline-grid;
+            place-items: center;
+            width: 2rem;
+            height: 2rem;
+            margin-inline-end: 0.6rem;
+            border-radius: 10px;
+            color: var(--his-hr-teal-ink);
+            background: #e3f6f8;
+        }
+    }
+    .o_his_card_sub {
+        color: var(--his-ink-60);
+        font-size: 0.9rem;
+    }
+}
+
+// Grille de cartes : 3 colonnes, 2 puis 1 selon la largeur.
+.o_his_grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+    align-items: start;
+    .o_his_span2 {
+        grid-column: span 2;
+    }
+    .o_his_span3 {
+        grid-column: 1 / -1;
+    }
+}
+
+// Bandeau d'identite : sur le marine, en blanc.
+.o_his_hero {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    min-height: 112px;
+    padding: 0.5rem 0 1.5rem;
+    color: #fff;
+    .o_his_hero_avatar img,
+    img.o_his_hero_avatar {
+        width: 72px;
+        height: 72px;
+        object-fit: cover;
+        border-radius: 50%;
+        border: 3px solid #fff;
+        box-shadow: 0 6px 18px rgba(0, 20, 50, 0.35);
+    }
+    .o_his_hero_name {
+        margin: 0;
+        font-size: 1.75rem;
+        font-weight: 600;
+        line-height: 1.2;
+        color: #fff;
+    }
+    .o_his_hero_meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+        margin-top: 0.5rem;
+        .o_his_chip {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            font-weight: 500;
+        }
+    }
+}
+
+// Un chiffre cle et son libelle.
+.o_his_figure {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    > .o_field_widget:first-child,
+    > .o_his_figure_value {
+        font-size: 2.25rem;
+        font-weight: 600;
+        line-height: 1.05;
+        color: var(--his-navy-900);
+    }
+    .o_his_figure_label {
+        color: var(--his-ink-60);
+    }
+}
+
+.o_his_muted,
+.o_his_muted .o_field_widget {
+    color: var(--his-ink-60);
+}
+
+// « Ce qui se passe ensuite » : un encadre teinte avec un filet sarcelle.
+.o_his_next {
+    margin: 1rem 0;
+    padding: 0.75rem 1rem;
+    border-radius: 10px;
+    background: #eef9fa;
+    border-inline-start: 4px solid var(--his-teal);
+}
+
+// Tuile de raccourci : icone dans une pastille, libelle dessous.
+.o_his_tiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+    .btn.o_his_tile {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 0.75rem;
+        text-align: start;
+        white-space: normal;
+        color: var(--his-navy-900);
+        background: #f6f9fc;
+        border: 1px solid var(--his-hr-card-line);
+        border-radius: 12px;
+        &:hover {
+            background: #eaf6f8;
+            border-color: var(--his-teal);
+        }
+        i.fa {
+            flex: none;
+            display: inline-grid;
+            place-items: center;
+            width: 2rem;
+            height: 2rem;
+            border-radius: 9px;
+            color: #fff;
+            background: var(--his-navy-700);
+        }
+    }
+}
+
+// Sous le nom d'un salarie : matricule · poste · departement · responsable, sur une ligne.
+.o_his_subtitle {
+    // Les widgets many2one imbriquent plusieurs blocs.
+    * {
+        display: inline !important;
+    }
+}
+
+// Le libelle de la frise des versions rejoint la frise, au bout des boutons d'en-tete.
+.o_his_version_label {
+    order: 99;
+    margin-inline-start: auto;
+}
+
+@include media-breakpoint-down(lg) {
+    .o_his_grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        .o_his_span2 {
+            grid-column: 1 / -1;
+        }
+    }
+}
+
+@include media-breakpoint-down(md) {
+    :root {
+        --his-hr-band: 132px;
+    }
+    .o_his_grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.75rem;
+    }
+    .o_his_hr.o_form_view .o_form_sheet {
+        padding: 1.25rem 1rem;
+    }
+    .o_his_hr.o_kanban_renderer {
+        padding: 0.75rem;
+    }
+    .o_his_hero {
+        gap: 0.9rem;
+        min-height: 88px;
+        padding-bottom: 1rem;
+        .o_his_hero_avatar img,
+        img.o_his_hero_avatar {
+            width: 56px;
+            height: 56px;
+        }
+        .o_his_hero_name {
+            font-size: 1.35rem;
+        }
+    }
+    .o_his_card {
+        padding: 1rem;
+    }
+}

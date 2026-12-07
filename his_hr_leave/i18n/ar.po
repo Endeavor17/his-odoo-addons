@@ -996,10 +996,10 @@ msgstr "يوم واحد"
 #. module: his_hr_leave
 #: model_terms:ir.ui.view,arch_db:his_hr_leave.hr_leave_view_kanban_his_registre
 msgid ""
-"<span class=\"o_his_reg_muted\" invisible=\"state not in ('confirm', "
+"<span class=\"o_his_muted\" invisible=\"state not in ('confirm', "
 "'validate1') or can_approve or can_validate or can_refuse\">For information "
 "· HR decides</span>"
-msgstr "<span class=\"o_his_reg_muted\" invisible=\"state not in ('confirm', 'validate1') or can_approve or can_validate or can_refuse\">للعلم · تقرر الموارد البشرية</span>"
+msgstr "<span class=\"o_his_muted\" invisible=\"state not in ('confirm', 'validate1') or can_approve or can_validate or can_refuse\">للعلم · تقرر الموارد البشرية</span>"
 
 #. module: his_hr_leave
 #: model_terms:ir.ui.view,arch_db:his_hr_leave.hr_leave_view_kanban_his_registre

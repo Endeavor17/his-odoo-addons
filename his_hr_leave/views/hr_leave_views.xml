@@ -10,7 +10,7 @@
         <field name="priority">90</field>
         <field name="arch" type="xml">
             <xpath expr="/form" position="attributes">
-                <attribute name="class" add="o_his_registre" separator=" "/>
+                <attribute name="class" add="o_his_hr" separator=" "/>
             </xpath>
             <!-- Enregistrer une demande, c'est l'envoyer (elle nait « A approuver »). -->
             <xpath expr="//header" position="inside">
@@ -50,7 +50,7 @@
                         invisible="not holiday_status_requires_allocation or leave_type_request_unit == 'hour' or state not in ('confirm', 'validate1')">
                         <field name="his_balance_after" options="{'hide_trailing_zeros': True}"/>
                         <span>days left after this request</span>
-                        <span class="o_his_reg_muted ms-2">Allocated: <field name="max_leaves" options="{'hide_trailing_zeros': True}" class="d-inline"/></span>
+                        <span class="o_his_muted ms-2">Allocated: <field name="max_leaves" options="{'hide_trailing_zeros': True}" class="d-inline"/></span>
                     </div>
                     <div class="mt-2" invisible="state != 'refuse' or not his_refuse_reason">
                         <strong>Refused:</strong> <field name="his_refuse_reason" class="d-inline"/>
@@ -65,7 +65,7 @@
                 <field name="his_duration_label"/>
             </xpath>
             <xpath expr="//group[@name='col_left']" position="after">
-                <div class="o_his_reg_next" invisible="not his_next_step">
+                <div class="o_his_next" invisible="not his_next_step">
                     <field name="his_next_step"/>
                 </div>
             </xpath>
@@ -107,7 +107,7 @@
                                 <field name="max_leaves" options="{'hide_trailing_zeros': True}"/>
                                 <span>days</span>
                             </div>
-                            <div class="o_his_reg_muted">
+                            <div class="o_his_muted">
                                 <span>Sent on</span> <field name="create_date" widget="date" class="d-inline"/>
                             </div>
                         </div>
@@ -118,7 +118,7 @@
                                 invisible="not can_validate or can_approve">Validate</button>
                             <button name="action_his_refuse" type="object" class="btn btn-secondary"
                                 invisible="not can_refuse">Refuse…</button>
-                            <span class="o_his_reg_muted"
+                            <span class="o_his_muted"
                                 invisible="state not in ('confirm', 'validate1') or can_approve or can_validate or can_refuse">For information · HR decides</span>
                         </div>
                     </div>
