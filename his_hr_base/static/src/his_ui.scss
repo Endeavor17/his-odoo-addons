@@ -3,8 +3,8 @@
 // valide. Un ecran se lit comme un produit : un bandeau marine avec un fond de
 // courbes de niveau, des cartes blanches qui le chevauchent, des puces d'etat, un
 // seul bouton plein.
-// Portee : les vues qui ajoutent la classe `o_his_ui` a leur arch. Un formulaire
-// la porte sur sa racine, un kanban ou une liste sur son rendu : d'ou les :has().
+// Portee : les vues qui ajoutent la classe `o_his_ui` a leur arch (Odoo la pose sur
+// la racine de la vue).
 // Jetons racine de his_theme seulement. Pas de capitales ni d'espacement des
 // lettres (illisibles en arabe) ; proprietes logiques pour le sens de lecture.
 
@@ -29,9 +29,9 @@
         var(--his-ui-ground);
 }
 
-.o_his_ui.o_form_view > .o_form_view_container > .o_content,
-.o_content:has(> .o_his_ui),
-.o_content:has(> * > .o_his_ui) {
+// Odoo 19 pose la classe de l'arch sur la racine de la vue (formulaire, kanban,
+// liste). Les vues x2many d'un formulaire n'ont pas de .o_content.
+.o_view_controller.o_his_ui .o_content {
     @extend %his-ui-ground;
 }
 
@@ -276,7 +276,7 @@
     }
 
     // --- Kanban : des cartes, un espace entre elles ------------------------------
-    &.o_kanban_renderer {
+    &.o_kanban_view .o_kanban_renderer {
         padding: 1.25rem;
         gap: 0.75rem;
         background: transparent;
@@ -299,22 +299,30 @@
         }
     }
     // Une carte par ligne (taches, approbations) : une colonne lisible.
-    &.o_kanban_renderer.o_his_rows {
+    &.o_his_rows.o_kanban_view .o_kanban_renderer {
         display: flex !important;
         flex-direction: column;
+        flex: 1 1 auto;
+        width: 100%;
         max-width: 1040px;
         .o_kanban_record {
             width: 100%;
             max-width: none;
-            flex: 0 0 auto;
+            // Bootstrap pose flex-grow-1 en !important : les cartes s'etireraient.
+            flex: 0 0 auto !important;
         }
         .o_kanban_ghost {
             display: none;
         }
     }
+    // Certaines vues (tableau de bord des conges) enveloppent le rendu dans une colonne.
+    &.o_his_rows.o_kanban_view .o_content > div:has(> .o_kanban_renderer) {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
 
     // --- Liste -------------------------------------------------------------------
-    &.o_list_renderer {
+    &.o_list_view .o_list_renderer {
         margin: 1.25rem;
         background: var(--his-ui-card);
         border: 1px solid var(--his-ui-card-line);
@@ -525,7 +533,7 @@
     .o_his_ui.o_form_view .o_form_sheet {
         padding: 1.25rem 1rem;
     }
-    .o_his_ui.o_kanban_renderer {
+    .o_his_ui.o_kanban_view .o_kanban_renderer {
         padding: 0.75rem;
     }
     .o_his_hero {

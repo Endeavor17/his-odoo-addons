@@ -7,7 +7,10 @@
     "license": "LGPL-3",
     "depends": ["his_hr_lifecycle", "hr_holidays"],
     "assets": {
-        "web.assets_backend": ["his_hr_leave/static/src/leave_form_unload.js"],
+        "web.assets_backend": [
+            "his_hr_leave/static/src/leave_form_unload.js",
+            "his_hr_leave/static/src/his_leave.scss",
+        ],
     },
     "data": [
         "security/his_hr_leave_security.xml",

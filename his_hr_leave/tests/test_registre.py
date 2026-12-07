@@ -113,4 +113,4 @@ class TestRegistre(HisLeaveCase):
         mine = self.env.ref("hr_holidays.hr_leave_view_kanban_my")
         my_arch = self.env["hr.leave"].with_user(self.employee_user).get_view(mine.id, "kanban")["arch"]
         self.assertIn("date_part", my_arch)
-        self.assertNotIn("o_his_leave_row", my_arch)
+        self.assertNotIn("o_his_leave_card", my_arch)
