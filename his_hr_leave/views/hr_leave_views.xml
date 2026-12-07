@@ -10,7 +10,7 @@
         <field name="priority">90</field>
         <field name="arch" type="xml">
             <xpath expr="/form" position="attributes">
-                <attribute name="class" add="o_his_hr" separator=" "/>
+                <attribute name="class" add="o_his_ui" separator=" "/>
             </xpath>
             <!-- Enregistrer une demande, c'est l'envoyer (elle nait « A approuver »). -->
             <xpath expr="//header" position="inside">

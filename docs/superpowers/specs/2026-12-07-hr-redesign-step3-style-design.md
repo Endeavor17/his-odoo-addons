@@ -58,7 +58,7 @@ professional. Staging data and surveys are test data only.
 ## Approaches
 
 1. **CSS + view archs in the HR modules (chosen).** A shared stylesheet in
-   `his_hr_base`, scoped by an `o_his_hr` class that HR views opt into. Views are
+   `his_hr_base`, scoped by an `o_his_ui` class that HR views opt into. Views are
    reorganised into cards and headers; display-only blocks use existing widgets.
    No JS, no core patch, no his_theme change. Works with every Odoo upgrade that
    keeps the class names.
@@ -106,9 +106,9 @@ All values derive from his_theme root tokens (`--his-navy-700`, `--his-navy-900`
   no letter-spacing, no uppercase; gradients that carry direction are mirrored
   with `/*rtl:ignore*/` only where intended.
 
-Scoping: views add `o_his_hr` to their arch `class`. Forms put the class on the
+Scoping: views add `o_his_ui` to their arch `class`. Forms put the class on the
 controller root; kanban and list put it on the renderer, so page-level rules
-target `.o_view_controller:has(.o_his_hr)`. Nothing outside HR changes.
+target `.o_view_controller:has(.o_his_ui)`. Nothing outside HR changes.
 
 ## Delivery (one PR each, all to main, merged on green CI, staging upgraded and checked)
 
@@ -141,3 +141,13 @@ target `.o_view_controller:has(.o_his_hr)`. Nothing outside HR changes.
 Exact spacing values, the wallpaper drawing, which existing fields feed each
 card, and per-screen layout details, all checked by rendering both sizes in
 French and Arabic before each PR.
+
+## One design system, HR as the pilot (Mohamed's question, 2026-12-07)
+
+ERP practice (SAP Fiori, Oracle Redwood, Microsoft Fluent, Workday Canvas) is one
+visual language across all modules; modules differ by screen pattern, not by
+look. This style is therefore built as the HIS design system with HR as its
+pilot: generic class names (`o_his_ui`, `o_his_card`, `o_his_chip`...), values
+from his_theme tokens. Once approved, the stylesheet moves to a shared base
+(his_theme with Abdo, or a small `his_ui` module) and other modules opt in by
+adding `o_his_ui` to their views.

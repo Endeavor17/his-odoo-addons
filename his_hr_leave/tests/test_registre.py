@@ -102,7 +102,7 @@ class TestRegistre(HisLeaveCase):
 
     def test_vues(self):
         arch = self.env["hr.leave"].with_user(self.employee_user).get_views([(False, "form")])["views"]["form"]["arch"]
-        for needle in ("o_his_hr", 'special="save"', "his_next_step", "his_balance_after", "his_duration_label"):
+        for needle in ("o_his_ui", 'special="save"', "his_next_step", "his_balance_after", "his_duration_label"):
             self.assertIn(needle, arch)
         # La liste d'approbation a sa carte ; « Mes conges » garde celle du coeur.
         approve = self.env.ref("hr_holidays.hr_leave_action_action_approve_department")

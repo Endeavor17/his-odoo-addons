@@ -9,7 +9,7 @@
                  filets fins, l'essentiel du poste sous le nom, les pieces du dossier
                  en troisieme onglet au lieu du dernier. -->
             <xpath expr="/form" position="attributes">
-                <attribute name="class" add="o_his_hr" separator=" "/>
+                <attribute name="class" add="o_his_ui" separator=" "/>
             </xpath>
             <xpath expr="//div[hasclass('oe_title')]/h1" position="after">
                 <div class="o_his_muted o_his_subtitle mb-2" groups="hr.group_hr_user" invisible="not id">
