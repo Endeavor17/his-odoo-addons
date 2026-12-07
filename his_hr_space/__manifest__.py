@@ -10,6 +10,7 @@
         "security/ir.model.access.csv",
         "security/his_hr_space_security.xml",
         "views/his_hr_space_views.xml",
+        "views/his_hr_results_views.xml",
         "views/mail_activity_views.xml",
         "views/menus.xml",
     ],

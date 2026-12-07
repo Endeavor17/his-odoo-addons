@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Resultats RH du Directeur : une page d'accueil (bandeau marine), trois cartes de
+         chiffres a lire. Le feu de chaque equipe en couleur ; une equipe sous le minimum
+         de repondants dit pourquoi elle n'a pas de resultat. Les courbes : Metabase. -->
+    <record id="his_hr_results_view_form" model="ir.ui.view">
+        <field name="name">his.hr.results.form</field>
+        <field name="model">his.hr.results</field>
+        <field name="arch" type="xml">
+            <form string="HR Results" create="0" edit="0" delete="0" duplicate="0" class="o_his_ui o_his_space o_his_results">
+                <sheet>
+                    <field name="currency_id" invisible="1"/>
+                    <field name="turnover_id" invisible="1"/>
+                    <field name="turnover_currency_id" invisible="1"/>
+                    <div class="o_his_hero">
+                        <div>
+                            <h1 class="o_his_hero_name">HR Results</h1>
+                            <div class="o_his_hero_meta">
+                                <span class="o_his_chip" invisible="not qvp_month_label"><i class="fa fa-heartbeat" title="Quality of work life"/> <field name="qvp_month_label" readonly="1"/></span>
+                                <span class="o_his_chip" invisible="not turnover_id"><i class="fa fa-exchange" title="Turnover"/> <field name="turnover_id" readonly="1" options="{'no_open': True}"/></span>
+                                <span class="o_his_chip"><i class="fa fa-graduation-cap" title="Training"/> <field name="training_year" readonly="1"/></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="o_his_grid">
+                        <section class="o_his_card o_his_span3">
+                            <h2 class="o_his_card_title">
+                                <span><i class="fa fa-heartbeat" title="Quality of work life"/>Quality of work life by team</span>
+                                <button name="action_his_open_qvp" type="object" string="All months" class="btn-secondary"/>
+                            </h2>
+                            <div class="o_his_muted mb-3">
+                                <span>A team gets a result from</span> <field name="qvp_min" readonly="1" class="d-inline"/> <span>answers, so that no one can be identified.</span>
+                                <span invisible="not qvp_hidden_count"> <field name="qvp_hidden_count" readonly="1" class="d-inline"/> <span>team(s) below that line this month.</span></span>
+                            </div>
+                            <div class="o_his_muted" invisible="qvp_month_label">No month closed yet: the first results appear when a QVP campaign closes.</div>
+                            <div class="o_his_muted" invisible="not qvp_month_label or qvp_result_ids">No team answered that month.</div>
+                            <field name="qvp_result_ids" mode="kanban" readonly="1" nolabel="1" invisible="not qvp_result_ids" class="o_his_lights">
+                        <kanban create="0" can_open="0">
+                        <field name="colour"/>
+                        <field name="enough"/>
+                        <templates>
+                            <t t-name="card">
+                                <div t-attf-class="o_his_light o_his_light_#{record.enough.raw_value and record.colour.raw_value or 'none'}">
+                                    <div class="o_his_light_team">
+                                        <div class="fw-bold"><field name="department_id" options="{'no_open': True}"/><span invisible="department_id">No department</span></div>
+                                        <div class="o_his_muted"><field name="manager_id" options="{'no_open': True}"/></div>
+                                    </div>
+                                    <div class="o_his_light_score" invisible="not enough">
+                                        <field name="score" options="{'digits': [3, 0]}"/><small>%</small>
+                                    </div>
+                                    <div class="o_his_muted o_his_light_answers">
+                                        <field name="respondents"/> / <field name="invited"/> <span>answers</span>
+                                    </div>
+                                    <div class="o_his_muted o_his_light_hidden" invisible="enough">Not enough answers: hidden so that nobody can be identified.</div>
+                                </div>
+                            </t>
+                        </templates>
+                    </kanban>
+                            </field>
+                        </section>
+
+                        <section class="o_his_card">
+                            <h2 class="o_his_card_title">
+                                <span><i class="fa fa-exchange" title="Turnover"/>Turnover</span>
+                                <button name="action_his_open_turnover" type="object" string="Open" class="btn-secondary" invisible="not turnover_id"/>
+                            </h2>
+                            <div class="o_his_muted" invisible="turnover_id">No quarterly report yet.</div>
+                            <div invisible="not turnover_id">
+                                <div class="o_his_figure">
+                                    <field name="turnover_rate" readonly="1" options="{'digits': [3, 1]}"/>
+                                    <span class="o_his_figure_label">% of the average headcount left</span>
+                                </div>
+                                <div class="o_his_muted mt-2">
+                                    <field name="turnover_departures" readonly="1" class="d-inline"/> <span>departures for</span>
+                                    <field name="turnover_headcount" readonly="1" class="d-inline" options="{'digits': [5, 0]}"/> <span>employees on average</span>
+                                </div>
+                                <div class="o_his_muted">
+                                    <span>Cost:</span> <field name="turnover_cost" readonly="1" class="d-inline"/>
+                                </div>
+                                <div class="o_his_next" invisible="not turnover_undated">
+                                    <field name="turnover_undated" readonly="1" class="d-inline fw-bold"/>
+                                    <span>employee(s) have no contract start date: they are left out, so the rate is not reliable.</span>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section class="o_his_card o_his_span2">
+                            <h2 class="o_his_card_title">
+                                <span><i class="fa fa-graduation-cap" title="Training"/><span>Training in</span>&#160;<field name="training_year" readonly="1" class="d-inline"/></span>
+                                <button name="action_his_open_training" type="object" string="Sessions" class="btn-secondary"
+                                    groups="his_hr_dossier.group_hr_director,his_hr_dossier.group_hr_training,his_hr_dossier.group_hr_head"/>
+                            </h2>
+                            <div class="o_his_results_figures">
+                                <div class="o_his_figure">
+                                    <field name="training_done" readonly="1"/>
+                                    <span class="o_his_figure_label">sessions held</span>
+                                </div>
+                                <div class="o_his_figure">
+                                    <field name="training_attended" readonly="1"/>
+                                    <span class="o_his_figure_label">participations</span>
+                                </div>
+                                <div class="o_his_figure">
+                                    <field name="training_upcoming" readonly="1"/>
+                                    <span class="o_his_figure_label">sessions coming</span>
+                                </div>
+                            </div>
+                            <div class="o_his_muted mt-2"><span>Cost of the sessions held:</span> <field name="training_cost" readonly="1" class="d-inline"/></div>
+                        </section>
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_server_his_results" model="ir.actions.server">
+        <field name="name">HR Results</field>
+        <field name="model_id" ref="model_his_hr_results"/>
+        <field name="state">code</field>
+        <field name="path">hr-results</field>
+        <field name="code">action = model.action_his_open()</field>
+    </record>
+
+    <menuitem id="menu_his_hr_results" name="HR Results" parent="his_hr_dossier.menu_hr_files_talents" sequence="1"
+        action="action_server_his_results" groups="his_hr_dossier.group_hr_director,his_hr_dossier.group_hr_talent"/>
+</odoo>
