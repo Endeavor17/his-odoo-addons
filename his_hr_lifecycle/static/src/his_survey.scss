@@ -10,6 +10,13 @@ $his-teal-ink: #00778a;
 
 #wrapwrap:has(.o_his_survey) {
     background: url("/his_hr_base/static/src/img/his_survey_bg.jpg") center / cover no-repeat fixed, $his-navy-900 !important;
+    // Odoo pose un voile blanc (o_survey_background_shadow) si la RH met une image.
+    box-shadow: none !important;
+
+    // L'enveloppe d'Odoo centre la carte sur toute la hauteur : elle suit le haut.
+    .o_survey_wrap {
+        align-items: flex-start;
+    }
 
     // La carte : le questionnaire, et rien d'autre.
     .o_survey_form {
@@ -95,9 +102,6 @@ $his-teal-ink: #00778a;
     .o_survey_choice_key {
         display: none !important;
     }
-    .o_survey_radio_btn {
-        display: none !important;
-    }
 
     // Pied de page : la progression en blanc sur le fond, plus de « Genere par Odoo ».
     .o_survey_progress_wrapper {
@@ -105,8 +109,9 @@ $his-teal-ink: #00778a;
         .o_survey_progress {
             background: rgba(255, 255, 255, 0.18);
             border-radius: 0;
+            // .bg-primary de Bootstrap est en !important.
             .progress-bar {
-                background: $his-teal;
+                background-color: $his-teal !important;
             }
         }
     }
@@ -122,6 +127,12 @@ $his-teal-ink: #00778a;
             border: 1px solid rgba(255, 255, 255, 0.3);
         }
     }
+    // Reponses libres : le soulignement d'Odoo passe au marine.
+    .o_survey_question_text_box,
+    .o_survey_question_char_box,
+    .o_survey_question_numerical_box {
+        border-color: $his-navy !important;
+    }
     .o_survey_breadcrumb_container .breadcrumb-item a {
         color: $his-teal-ink;
     }
@@ -129,7 +140,7 @@ $his-teal-ink: #00778a;
 
 @media (max-width: 767.98px) {
     #wrapwrap:has(.o_his_survey) {
-        background-attachment: scroll, scroll;
+        background-attachment: scroll, scroll !important;
         .o_survey_form {
             width: auto;
             max-width: none;

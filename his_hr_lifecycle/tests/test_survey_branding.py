@@ -1,4 +1,4 @@
-from odoo.tests import TransactionCase, tagged
+from odoo.tests import HttpCase, TransactionCase, tagged
 
 
 @tagged("post_install", "-at_install")
@@ -25,6 +25,30 @@ class TestSurveyBranding(TransactionCase):
         survey = self.env.ref("his_hr_lifecycle.survey_contract_evaluation")
         self.assertTrue(survey.copy().his_branded)
 
-    def test_answer_page_carries_the_class(self):
-        arch = self.env.ref("survey.survey_page_fill").get_combined_arch()
-        self.assertIn("'o_his_survey' if survey.his_branded", arch)
+
+@tagged("post_install", "-at_install")
+class TestSurveyBrandingPage(HttpCase):
+    def _page(self, branded):
+        survey = self.env["survey.survey"].create(
+            {
+                "title": "Page",
+                "access_mode": "public",
+                "users_login_required": False,
+                "his_branded": branded,
+                "question_and_page_ids": [(0, 0, {"title": "Q", "question_type": "text_box"})],
+            }
+        )
+        answer = survey._create_answer(user=self.env.ref("base.public_user"), check_attempts=False)
+        res = self.url_open(f"/survey/start/{survey.access_token}?answer_token={answer.access_token}")
+        self.assertEqual(res.status_code, 200)
+        return res.text
+
+    def test_hr_page_is_branded_and_keeps_odoo_markup(self):
+        html = self._page(True)
+        self.assertIn("o_his_survey", html)
+        self.assertIn("wrap o_survey_wrap d-flex", html)
+
+    def test_other_page_is_untouched(self):
+        html = self._page(False)
+        self.assertNotIn("o_his_survey", html)
+        self.assertIn("wrap o_survey_wrap d-flex", html)
