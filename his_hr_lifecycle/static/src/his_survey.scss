@@ -31,6 +31,18 @@ $his-teal-ink: #00778a;
         }
     }
     // Le titre d'en-tete masque (opacity-0) garde sa place : on le retire.
+    // Odoo centre la question dans une zone etiree : dans une carte, elle suit le sceau.
+    .o_survey-fill-form {
+        align-items: flex-start !important;
+    }
+    // Les marges d'Odoo (en-tete pt16, question mt-5) creusent un vide sous le sceau.
+    .o_survey_form > .pt16 {
+        padding-top: 0 !important;
+    }
+    .o_survey_page_per_question > .mt-5,
+    .o_survey_page_per_section > .mt-5 {
+        margin-top: 0.5rem !important;
+    }
     .o_survey_main_title_fade.opacity-0,
     .o_survey_timer:has(> .o_survey_timer_container:empty) {
         display: none;
