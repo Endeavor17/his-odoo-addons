@@ -88,11 +88,13 @@ msgstr "مراجعة العقد"
 
 #. module: his_hr_space
 #: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space__create_uid
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_results__create_uid
 msgid "Created by"
 msgstr "أنشئ بواسطة"
 
 #. module: his_hr_space
 #: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space__create_date
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_results__create_date
 msgid "Created on"
 msgstr "أنشئ في"
 
@@ -122,6 +124,7 @@ msgstr "مخطط التطوير"
 #. module: his_hr_space
 #: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space__display_name
 #: model:ir.model.fields,field_description:his_hr_space.field_mail_activity__display_name
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_results__display_name
 msgid "Display Name"
 msgstr "الاسم المعروض"
 
@@ -171,6 +174,7 @@ msgstr "مهمة الموارد البشرية"
 #. module: his_hr_space
 #: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space__id
 #: model:ir.model.fields,field_description:his_hr_space.field_mail_activity__id
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_results__id
 msgid "ID"
 msgstr "المعرف"
 
@@ -187,11 +191,13 @@ msgstr "النوع"
 
 #. module: his_hr_space
 #: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space__write_uid
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_results__write_uid
 msgid "Last Updated by"
 msgstr "آخر تحديث بواسطة"
 
 #. module: his_hr_space
 #: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space__write_date
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_results__write_date
 msgid "Last Updated on"
 msgstr "آخر تحديث في"
 
@@ -391,6 +397,7 @@ msgstr "دورة تكوينية"
 #. module: his_hr_space
 #. odoo-python
 #: code:addons/his_hr_space/models/mail_activity.py:0
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_results__turnover_id
 msgid "Turnover"
 msgstr "الدوران"
 
@@ -483,3 +490,230 @@ msgstr "اسم الوظيفة"
 #: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space__manager_name
 msgid "Manager Name"
 msgstr "اسم المسؤول"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_results_view_form
+msgid "<i class=\"fa fa-exchange\" title=\"Turnover\"/>"
+msgstr "<i class=\"fa fa-exchange\" title=\"دوران الموظفين\"/>"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_results_view_form
+msgid "<i class=\"fa fa-graduation-cap\" title=\"Training\"/>"
+msgstr "<i class=\"fa fa-graduation-cap\" title=\"التكوين\"/>"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_results_view_form
+msgid "<i class=\"fa fa-graduation-cap\" title=\"Training\"/><span>Training in</span>"
+msgstr "<i class=\"fa fa-graduation-cap\" title=\"التكوين\"/><span>التكوين في</span>"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_results_view_form
+msgid "<i class=\"fa fa-heartbeat\" title=\"Quality of work life\"/>"
+msgstr "<i class=\"fa fa-heartbeat\" title=\"جودة الحياة المهنية\"/>"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_results_view_form
+msgid "<small>%</small>"
+msgstr "<small>%</small>"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_results_view_form
+msgid "<span class=\"o_his_figure_label\">% of the average headcount left</span>"
+msgstr "<span class=\"o_his_figure_label\">% من متوسط عدد الموظفين غادروا</span>"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_results_view_form
+msgid "<span class=\"o_his_figure_label\">participations</span>"
+msgstr "<span class=\"o_his_figure_label\">مشاركة</span>"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_results_view_form
+msgid "<span class=\"o_his_figure_label\">sessions coming</span>"
+msgstr "<span class=\"o_his_figure_label\">دورات قادمة</span>"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_results_view_form
+msgid "<span class=\"o_his_figure_label\">sessions held</span>"
+msgstr "<span class=\"o_his_figure_label\">دورات منعقدة</span>"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_results_view_form
+msgid "<span><i class=\"fa fa-exchange\" title=\"Turnover\"/>Turnover</span>"
+msgstr "<span><i class=\"fa fa-exchange\" title=\"دوران الموظفين\"/>دوران الموظفين</span>"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_results_view_form
+msgid ""
+"<span><i class=\"fa fa-heartbeat\" title=\"Quality of work life\"/>Quality "
+"of work life by team</span>"
+msgstr "<span><i class=\"fa fa-heartbeat\" title=\"جودة الحياة المهنية\"/>جودة الحياة المهنية حسب الفريق</span>"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_results_view_form
+msgid "<span>A team gets a result from</span>"
+msgstr "<span>يحصل الفريق على نتيجة ابتداءً من</span>"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_results_view_form
+msgid "<span>Cost of the sessions held:</span>"
+msgstr "<span>تكلفة الدورات المنعقدة:</span>"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_results_view_form
+msgid "<span>Cost:</span>"
+msgstr "<span>التكلفة:</span>"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_results_view_form
+msgid "<span>answers, so that no one can be identified.</span>"
+msgstr "<span>إجابات، حتى لا يمكن التعرف على أي شخص.</span>"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_results_view_form
+msgid "<span>answers</span>"
+msgstr "<span>إجابات</span>"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_results_view_form
+msgid "<span>departures for</span>"
+msgstr "<span>مغادرات من أصل</span>"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_results_view_form
+msgid ""
+"<span>employee(s) have no contract start date: they are left out, so the "
+"rate is not reliable.</span>"
+msgstr "<span>موظف(ون) بلا تاريخ بداية عقد: تم استبعادهم، لذا فالنسبة غير موثوقة.</span>"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_results_view_form
+msgid "<span>employees on average</span>"
+msgstr "<span>موظفًا في المتوسط</span>"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_results_view_form
+msgid "<span>team(s) below that line this month.</span>"
+msgstr "<span>فريق (فرق) دون هذا الحد هذا الشهر.</span>"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_results_view_form
+msgid "All months"
+msgstr "كل الأشهر"
+
+#. module: his_hr_space
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_results__turnover_headcount
+msgid "Average Headcount"
+msgstr "متوسط عدد الموظفين"
+
+#. module: his_hr_space
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_results__training_cost
+msgid "Cost of the Sessions Held"
+msgstr "تكلفة الدورات المنعقدة"
+
+#. module: his_hr_space
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_results__currency_id
+msgid "Currency"
+msgstr "العملة"
+
+#. module: his_hr_space
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_results__turnover_departures
+msgid "Departures"
+msgstr "المغادرات"
+
+#. module: his_hr_space
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_results__turnover_undated
+msgid "Employees Without Contract Start"
+msgstr "موظفون بلا بداية عقد"
+
+#. module: his_hr_space
+#. odoo-python
+#: code:addons/his_hr_space/models/his_hr_results.py:0
+#: model:ir.actions.server,name:his_hr_space.action_server_his_results
+#: model:ir.model,name:his_hr_space.model_his_hr_results
+#: model:ir.ui.menu,name:his_hr_space.menu_his_hr_results
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_results_view_form
+msgid "HR Results"
+msgstr "نتائج الموارد البشرية"
+
+#. module: his_hr_space
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_results__qvp_min
+msgid "Minimum Respondents"
+msgstr "الحد الأدنى للمجيبين"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_results_view_form
+msgid ""
+"No month closed yet: the first results appear when a QVP campaign closes."
+msgstr "لم يُغلق أي شهر بعد: تظهر النتائج الأولى عند إغلاق حملة جودة الحياة المهنية."
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_results_view_form
+msgid "No quarterly report yet."
+msgstr "لا يوجد تقرير فصلي بعد."
+
+#. module: his_hr_space
+#: model:ir.model.fields,help:his_hr_space.field_his_hr_results__turnover_undated
+msgid ""
+"Not counted in the headcount: without a first contract date, the rate is not"
+" reliable."
+msgstr "غير محسوبين في عدد الموظفين: بدون تاريخ أول عقد، النسبة غير موثوقة."
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_results_view_form
+msgid "Not enough answers: hidden so that nobody can be identified."
+msgstr "إجابات غير كافية: أُخفي حتى لا يمكن التعرف على أي شخص."
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_results_view_form
+msgid "Open"
+msgstr "فتح"
+
+#. module: his_hr_space
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_results__training_attended
+msgid "Participations"
+msgstr "المشاركات"
+
+#. module: his_hr_space
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_results__qvp_month_label
+msgid "QVP Month"
+msgstr "شهر جودة الحياة المهنية"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_results_view_form
+msgid "Sessions"
+msgstr "الدورات"
+
+#. module: his_hr_space
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_results__training_upcoming
+msgid "Sessions Coming"
+msgstr "الدورات القادمة"
+
+#. module: his_hr_space
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_results__training_done
+msgid "Sessions Held"
+msgstr "الدورات المنعقدة"
+
+#. module: his_hr_space
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_results__qvp_result_ids
+msgid "Teams"
+msgstr "الفرق"
+
+#. module: his_hr_space
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_results__qvp_hidden_count
+msgid "Teams Below the Minimum"
+msgstr "فرق دون الحد الأدنى"
+
+#. module: his_hr_space
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_results__turnover_cost
+msgid "Total Cost"
+msgstr "التكلفة الإجمالية"
+
+#. module: his_hr_space
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_results__training_year
+msgid "Training Year"
+msgstr "سنة التكوين"
+
+#. module: his_hr_space
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_results__turnover_rate
+msgid "Turnover Rate (%)"
+msgstr "معدل دوران الموظفين (%)"

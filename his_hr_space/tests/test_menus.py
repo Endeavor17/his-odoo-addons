@@ -96,6 +96,7 @@ class TestMenusSixEntrees(HisSpaceCase):
                 "his_hr_training.menu_his_training_plan",
                 "his_hr_mobility.menu_his_mobility_request",
                 "his_hr_qvp.menu_his_qvp_team_result",
+                "his_hr_space.menu_his_hr_results",
             ],
             self.admin_user: [
                 "his_hr_dossier.menu_his_hr_employee_list",
