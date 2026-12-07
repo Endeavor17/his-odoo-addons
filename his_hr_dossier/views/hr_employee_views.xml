@@ -1,5 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <!-- Annuaire des salaries : des cartes de personnes (style commun HIS). -->
+    <record id="hr_kanban_view_employees_his_ui" model="ir.ui.view">
+        <field name="name">hr.employee.kanban.his_ui</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.hr_kanban_view_employees"/>
+        <field name="arch" type="xml">
+            <xpath expr="/kanban" position="attributes">
+                <attribute name="class" add="o_his_ui o_his_people" separator=" "/>
+            </xpath>
+        </field>
+    </record>
+
     <record id="hr_employee_view_form_his_hr_dossier" model="ir.ui.view">
         <field name="name">hr.employee.form.his_hr_dossier</field>
         <field name="model">hr.employee</field>
@@ -9,7 +21,7 @@
                  filets fins, l'essentiel du poste sous le nom, les pieces du dossier
                  en troisieme onglet au lieu du dernier. -->
             <xpath expr="/form" position="attributes">
-                <attribute name="class" add="o_his_ui" separator=" "/>
+                <attribute name="class" add="o_his_ui o_his_profile" separator=" "/>
             </xpath>
             <xpath expr="//div[hasclass('oe_title')]/h1" position="after">
                 <div class="o_his_muted o_his_subtitle mb-2" groups="hr.group_hr_user" invisible="not id">

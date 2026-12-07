@@ -7,7 +7,7 @@
         <field name="name">his.hr.space.form</field>
         <field name="model">his.hr.space</field>
         <field name="arch" type="xml">
-            <form string="My Space" create="0" edit="0" delete="0" duplicate="0" class="o_his_ui o_his_space">
+            <form string="My Space" create="0" edit="0" delete="0" duplicate="0" class="o_his_ui o_his_landing o_his_space">
                 <sheet>
                     <div class="o_his_hero">
                         <field name="employee_image" widget="image" readonly="1" class="o_his_hero_avatar"

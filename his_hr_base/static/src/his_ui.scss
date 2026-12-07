@@ -1,8 +1,8 @@
 // Style HIS commun (pilote : la RH, refonte etape 3, 2026-12-07). Generique a dessein :
 // un seul langage visuel pour tout l'ERP, a deplacer dans une base commune une fois
-// valide. Un ecran se lit comme un produit : un bandeau marine avec un fond de
-// courbes de niveau, des cartes blanches qui le chevauchent, des puces d'etat, un
-// seul bouton plein.
+// valide. Un ecran se lit comme un produit : des cartes blanches sur un sol clair,
+// des puces d'etat, un seul bouton plein, angles vifs ; les pages d'accueil portent
+// un bandeau marine a courbes de niveau.
 // Portee : les vues qui ajoutent la classe `o_his_ui` a leur arch (Odoo la pose sur
 // la racine de la vue).
 // Jetons racine de his_theme seulement. Pas de capitales ni d'espacement des
@@ -20,54 +20,24 @@
     --his-ui-tint: #e9f0f8;
 }
 
-// --- Fond : bandeau marine + courbes de niveau, puis le sol clair ---------------
+// --- Fond : un sol clair ; le bandeau marine sur les pages d'accueil seulement ------
 
-%his-ui-ground {
+// Odoo 19 pose la classe de l'arch sur la racine de la vue (formulaire, kanban,
+// liste). Les vues x2many d'un formulaire n'ont pas de .o_content.
+.o_view_controller.o_his_ui .o_content {
+    background: var(--his-ui-ground);
+}
+// Le bandeau marine et ses courbes : seulement sur les pages d'accueil (Mon espace,
+// resultats). Sur un ecran de travail il coupait les cartes a mi-hauteur.
+.o_view_controller.o_his_landing .o_content {
     background:
         url("/his_hr_base/static/src/img/hr_wallpaper.svg") center top / 1600px var(--his-ui-band) repeat-x,
         linear-gradient(160deg, var(--his-navy-900) 0%, var(--his-navy-700) 65%, #0a5c8f 100%) top / 100% var(--his-ui-band) no-repeat,
         var(--his-ui-ground);
 }
 
-// Odoo 19 pose la classe de l'arch sur la racine de la vue (formulaire, kanban,
-// liste). Les vues x2many d'un formulaire n'ont pas de .o_content.
-.o_view_controller.o_his_ui .o_content {
-    @extend %his-ui-ground;
-}
-
-// Boutons poses sur le bandeau : clairs sur marine.
-%his-ui-on-band {
-    .btn-secondary,
-    .btn-light,
-    .btn-link,
-    .btn-outline-secondary {
-        color: #fff;
-        background: rgba(255, 255, 255, 0.12);
-        border: 1px solid rgba(255, 255, 255, 0.28);
-        &:hover,
-        &:focus {
-            color: #fff;
-            background: rgba(255, 255, 255, 0.22);
-        }
-    }
-    .btn-primary {
-        color: var(--his-navy-900);
-        background: #fff;
-        border-color: #fff;
-        &:hover,
-        &:focus {
-            color: var(--his-navy-900);
-            background: #e8f6f8;
-        }
-    }
-    .o_his_muted,
-    .text-muted {
-        color: rgba(255, 255, 255, 0.75) !important;
-    }
-}
-
 .o_his_ui {
-    // --- Formulaire : en-tete sur le bandeau, la fiche en carte ----------------
+    // --- Formulaire : la fiche en carte sur le sol clair -------------------------------
     &.o_form_view {
         .o_form_sheet_bg {
             background: transparent;
@@ -77,16 +47,6 @@
             background: transparent;
             border: 0;
             padding-top: 0.75rem;
-            @extend %his-ui-on-band;
-            .o_statusbar_status .o_arrow_button {
-                color: rgba(255, 255, 255, 0.8);
-                background: transparent;
-                &.o_arrow_button_current,
-                &.active {
-                    color: var(--his-navy-900);
-                    background: #fff;
-                }
-            }
         }
         .o_form_sheet {
             margin-top: 0.5rem;
@@ -100,16 +60,6 @@
         .o-mail-Form-chatter {
             background: transparent;
             border: 0;
-            .o-mail-Chatter-top {
-                background: transparent;
-                @extend %his-ui-on-band;
-                // Icones (recherche, trombone, abonnes) : text-action les force en bleu.
-                .o-mail-Chatter-topbar .btn-link {
-                    color: #fff !important;
-                    background: transparent;
-                    border-color: transparent;
-                }
-            }
             .o-mail-Chatter-content {
                 margin: 0.5rem 0.75rem 1rem;
                 padding: 0.75rem 1rem;
@@ -343,6 +293,111 @@
             tbody tr:hover td {
                 background: #f5f8fc;
             }
+        }
+    }
+}
+
+// --- Fiche de personne : bandeau de couverture clair, photo ronde qui le chevauche ----
+.o_his_profile.o_form_view .o_form_sheet {
+    background:
+        url("/his_hr_base/static/src/img/hr_wallpaper.svg") center top / 1600px 104px repeat-x,
+        linear-gradient(100deg, #dff3f6 0%, #e8eef7 100%) top / 100% 104px no-repeat,
+        var(--his-ui-card);
+    .o_employee_avatar,
+    .oe_avatar {
+        img {
+            width: 128px;
+            height: 128px;
+            // Odoo pose rounded et object-fit-contain (utilitaires en !important).
+            object-fit: cover !important;
+            border-radius: 50% !important;
+            border: 4px solid #fff !important;
+            box-shadow: 0 6px 18px rgba(0, 30, 70, 0.18);
+            background: #fff;
+        }
+    }
+    .oe_title h1 {
+        font-weight: 600;
+        color: var(--his-navy-900);
+    }
+}
+
+// --- Annuaire : tuiles carrees, la photo en haut, les details dessous --------------------
+.o_his_people.o_kanban_view .o_kanban_renderer.o_kanban_ungrouped {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    align-content: start;
+    .o_kanban_ghost {
+        display: none;
+    }
+}
+.o_his_ui.o_his_people.o_kanban_view .o_kanban_renderer .o_kanban_record {
+    position: relative;
+    // La carte du coeur est en ligne (photo a gauche) : on l'empile.
+    flex-direction: column !important;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    padding: 0;
+    overflow: hidden;
+    aside.o_kanban_aside_full {
+        flex: none;
+        width: 100%;
+        height: 140px;
+        margin: 0;
+        padding: 0;
+        background: var(--his-ui-tint);
+        .o_field_widget,
+        img {
+            display: block !important;
+            width: 100% !important;
+            height: 140px !important;
+            margin: 0 !important;
+            object-fit: cover;
+            box-shadow: none !important;
+        }
+    }
+    main {
+        margin: 0 !important;
+        padding: 0.75rem 0.9rem 0.6rem;
+        min-width: 0;
+        font-size: 0.88rem;
+        .fs-5 {
+            display: block;
+            font-size: 0.98rem !important;
+            line-height: 1.25;
+            color: var(--his-navy-900);
+        }
+        // Le point de presence passe sur la photo, en haut a droite.
+        .float-end {
+            position: absolute;
+            top: 0.5rem;
+            inset-inline-end: 0.5rem;
+            padding: 0.15rem;
+            background: #fff;
+        }
+        // Le petit avatar du compte repete la photo.
+        footer [name="user_id"] {
+            display: none;
+        }
+        footer {
+            margin-top: 0;
+        }
+    }
+    .fa.text-primary {
+        color: var(--his-ui-teal-ink) !important;
+    }
+}
+
+@include media-breakpoint-down(md) {
+    .o_his_people.o_kanban_view .o_kanban_renderer.o_kanban_ungrouped {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .o_his_ui.o_his_people.o_kanban_view .o_kanban_renderer .o_kanban_record aside.o_kanban_aside_full {
+        height: 120px;
+        .o_field_widget,
+        img {
+            height: 120px !important;
         }
     }
 }
