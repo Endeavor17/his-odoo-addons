@@ -131,7 +131,7 @@
         <field name="model">event.event</field>
         <field name="priority">90</field>
         <field name="arch" type="xml">
-            <form create="0" delete="0" edit="0">
+            <form create="0" delete="0" edit="0" class="o_his_ui">
                 <header>
                     <button name="action_his_approve_exception" type="object" string="Approve Exception" class="btn-primary"
                             invisible="his_training_state != 'exception'"
@@ -184,7 +184,7 @@
         <field name="model">event.event</field>
         <field name="priority">90</field>
         <field name="arch" type="xml">
-            <list create="0" delete="0">
+            <list create="0" delete="0" class="o_his_ui">
                 <field name="name"/>
                 <field name="his_theme_id"/>
                 <field name="date_begin"/>

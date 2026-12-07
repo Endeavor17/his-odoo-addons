@@ -5,7 +5,7 @@
         <field name="model">his.hr.time.anomaly</field>
         <field name="arch" type="xml">
             <list create="0" decoration-danger="state in ('unjustified', 'refused')" decoration-muted="state == 'accepted'"
-                decoration-info="state == 'justified'">
+                decoration-info="state == 'justified'" class="o_his_ui">
                 <field name="work_date"/>
                 <field name="employee_id"/>
                 <field name="kind"/>
@@ -20,7 +20,7 @@
         <field name="name">his.hr.time.anomaly.form</field>
         <field name="model">his.hr.time.anomaly</field>
         <field name="arch" type="xml">
-            <form create="0">
+            <form create="0" class="o_his_ui">
                 <header>
                     <button name="action_his_open_justify" type="object" string="Justify" class="btn-primary"
                         invisible="state != 'open'"/>
@@ -89,6 +89,10 @@
         <field name="res_model">his.hr.time.anomaly</field>
         <field name="view_mode">list,form</field>
         <field name="context">{'search_default_to_review': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_empty_folder">No anomaly to review</p>
+            <p>Anomalies your team has justified appear here for your decision. Remove the filter to see every anomaly, including those still waiting for the employee.</p>
+        </field>
     </record>
     <record id="action_his_hr_time_anomaly_mine" model="ir.actions.act_window">
         <field name="name">My Attendance Anomalies</field>
@@ -96,5 +100,9 @@
         <field name="view_mode">list,form</field>
         <field name="domain">[('employee_id.user_id', '=', uid)]</field>
         <field name="context">{'search_default_to_justify': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_empty_folder">No anomaly to justify</p>
+            <p>When the clock-in finds a late arrival, an early departure or a missing punch, it appears here. Justify it before the deadline: without an answer it becomes unjustified and is taken from your annual leave.</p>
+        </field>
     </record>
 </odoo>

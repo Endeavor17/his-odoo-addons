@@ -5,7 +5,7 @@
         <field name="model">event.registration</field>
         <field name="priority">90</field>
         <field name="arch" type="xml">
-            <list create="0" delete="0" decoration-warning="his_confirm_state == 'pending'" decoration-muted="state == 'cancel'">
+            <list create="0" delete="0" decoration-warning="his_confirm_state == 'pending'" decoration-muted="state == 'cancel'" class="o_his_ui">
                 <field name="event_id"/>
                 <field name="event_begin_date"/>
                 <field name="name"/>
@@ -27,7 +27,7 @@
         <field name="model">event.registration</field>
         <field name="priority">90</field>
         <field name="arch" type="xml">
-            <form create="0" delete="0">
+            <form create="0" delete="0" class="o_his_ui">
                 <header>
                     <button name="action_his_confirm" type="object" string="Confirm" class="btn-primary"
                             invisible="his_confirm_state != 'pending' or state == 'cancel'"
@@ -64,13 +64,17 @@
         <field name="view_ids" eval="[(5, 0, 0),
             (0, 0, {'view_mode': 'list', 'view_id': ref('event_registration_view_list_his_team')}),
             (0, 0, {'view_mode': 'form', 'view_id': ref('event_registration_view_form_his_team')})]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_empty_folder">No training registration</p>
+            <p>Registrations of your team to training sessions appear here: confirm each participant or propose a replacement.</p>
+        </field>
     </record>
 
     <record id="his_hr_training_replace_view_form" model="ir.ui.view">
         <field name="name">his.hr.training.replace.form</field>
         <field name="model">his.hr.training.replace</field>
         <field name="arch" type="xml">
-            <form>
+            <form class="o_his_ui">
                 <group>
                     <field name="registration_id" readonly="1"/>
                     <field name="employee_id" options="{'no_create': True}"/>

@@ -4,7 +4,7 @@
         <field name="name">his.hr.deadline.list</field>
         <field name="model">his.hr.deadline</field>
         <field name="arch" type="xml">
-            <list create="0" decoration-danger="state == 'escalated'" decoration-warning="state in ('alerted', 'reminded')" decoration-muted="state in ('done', 'cancelled')">
+            <list create="0" decoration-danger="state == 'escalated'" decoration-warning="state in ('alerted', 'reminded')" decoration-muted="state in ('done', 'cancelled')" class="o_his_ui">
                 <field name="date"/>
                 <field name="kind"/>
                 <field name="employee_id"/>

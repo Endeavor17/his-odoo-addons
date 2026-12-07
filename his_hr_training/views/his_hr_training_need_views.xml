@@ -4,7 +4,7 @@
         <field name="name">his.hr.training.need.list</field>
         <field name="model">his.hr.training.need</field>
         <field name="arch" type="xml">
-            <list decoration-danger="priority == 'urgent'" decoration-muted="state in ('done', 'cancelled')">
+            <list decoration-danger="priority == 'urgent'" decoration-muted="state in ('done', 'cancelled')" class="o_his_ui">
                 <field name="name"/>
                 <field name="employee_id"/>
                 <field name="department_id"/>
@@ -21,7 +21,7 @@
         <field name="name">his.hr.training.need.form</field>
         <field name="model">his.hr.training.need</field>
         <field name="arch" type="xml">
-            <form>
+            <form class="o_his_ui">
                 <header>
                     <button name="action_validate" type="object" string="Validate" class="btn-primary"
                             invisible="state != 'proposed'"/>
@@ -76,6 +76,10 @@
         <field name="res_model">his.hr.training.need</field>
         <field name="view_mode">list,form</field>
         <field name="context">{'search_default_to_plan': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_empty_folder">No training need to plan</p>
+            <p>Needs proposed by employees and managers appear here once validated, ready to be put in the annual plan.</p>
+        </field>
     </record>
     <record id="action_his_hr_skill_gaps" model="ir.actions.server">
         <field name="name">Refresh Skill Gaps</field>
@@ -91,7 +95,7 @@
         <field name="name">his.hr.development.action.list</field>
         <field name="model">his.hr.development.action</field>
         <field name="arch" type="xml">
-            <list decoration-muted="state != 'open'">
+            <list decoration-muted="state != 'open'" class="o_his_ui">
                 <field name="employee_id"/>
                 <field name="kind"/>
                 <field name="name"/>
@@ -106,7 +110,7 @@
         <field name="name">his.hr.development.action.form</field>
         <field name="model">his.hr.development.action</field>
         <field name="arch" type="xml">
-            <form>
+            <form class="o_his_ui">
                 <header>
                     <button name="action_done" type="object" string="Done" class="btn-primary" invisible="state != 'open'"/>
                     <button name="action_cancel" type="object" string="Cancel" invisible="state != 'open'"/>

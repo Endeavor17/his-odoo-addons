@@ -4,7 +4,7 @@
         <field name="name">his.hr.shift.change.list</field>
         <field name="model">his.hr.shift.change</field>
         <field name="arch" type="xml">
-            <list>
+            <list class="o_his_ui">
                 <field name="date_from"/>
                 <field name="date_to"/>
                 <field name="kind"/>
@@ -18,7 +18,7 @@
         <field name="name">his.hr.shift.change.form</field>
         <field name="model">his.hr.shift.change</field>
         <field name="arch" type="xml">
-            <form>
+            <form class="o_his_ui">
                 <sheet>
                     <group>
                         <group>

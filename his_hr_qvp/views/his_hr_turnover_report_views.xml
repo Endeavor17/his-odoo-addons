@@ -4,7 +4,7 @@
         <field name="name">his.hr.turnover.report.list</field>
         <field name="model">his.hr.turnover.report</field>
         <field name="arch" type="xml">
-            <list create="0">
+            <list create="0" class="o_his_ui">
                 <field name="year" options="{'enable_formatting': false}"/>
                 <field name="quarter"/>
                 <field name="company_id" groups="base.group_multi_company"/>
@@ -21,7 +21,7 @@
         <field name="name">his.hr.turnover.report.form</field>
         <field name="model">his.hr.turnover.report</field>
         <field name="arch" type="xml">
-            <form create="0">
+            <form create="0" class="o_his_ui">
                 <sheet>
                     <div class="oe_title"><h1><field name="display_name"/></h1></div>
                     <group>
@@ -101,7 +101,7 @@
         <field name="name">his.hr.turnover.generate.form</field>
         <field name="model">his.hr.turnover.generate</field>
         <field name="arch" type="xml">
-            <form>
+            <form class="o_his_ui">
                 <p>The report of a past quarter, from the departures recorded in HR Files.</p>
                 <group>
                     <field name="year" options="{'enable_formatting': false}"/>

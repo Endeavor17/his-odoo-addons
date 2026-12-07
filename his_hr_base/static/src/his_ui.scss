@@ -272,6 +272,9 @@
 
     // --- Liste -------------------------------------------------------------------
     &.o_list_view .o_list_renderer {
+        // La carte suit ses lignes, elle ne descend pas jusqu'en bas de l'ecran.
+        flex: 0 1 auto !important;
+        height: auto !important;
         margin: 1.25rem;
         background: var(--his-ui-card);
         border: 1px solid var(--his-ui-card-line);
@@ -615,5 +618,46 @@
     }
     .o_his_card {
         padding: 1rem;
+    }
+}
+
+// Etat vide : le sceau HIS a la place de l'illustration d'Odoo, le texte de l'action
+// (ce qui apparaitra ici, et quand) dans une carte.
+.o_his_ui .o_view_nocontent {
+    .o_nocontent_help {
+        max-width: 560px;
+        padding: 2rem 2.25rem;
+        background: var(--his-ui-card);
+        border: 1px solid var(--his-ui-card-line);
+        border-radius: var(--his-ui-radius);
+        box-shadow: var(--his-ui-shadow);
+        color: var(--his-ink-60);
+        > p:first-child {
+            color: var(--his-navy-900);
+            font-weight: 600;
+        }
+        > p:first-child::before {
+            width: 72px;
+            height: 72px;
+            margin: 0 auto 1rem;
+            background: url("/his_hr_base/static/src/img/his_seal_mark.png") center / contain no-repeat !important;
+            opacity: 0.55;
+            border-radius: 0;
+        }
+    }
+}
+
+// Dans une fenetre (assistant, selection) : pas de carte dans la carte.
+.modal .o_his_ui {
+    &.o_form_view .o_form_sheet {
+        margin: 0;
+        padding: 0;
+        border: 0;
+        box-shadow: none;
+    }
+    &.o_list_view .o_list_renderer {
+        margin: 0;
+        border: 0;
+        box-shadow: none;
     }
 }

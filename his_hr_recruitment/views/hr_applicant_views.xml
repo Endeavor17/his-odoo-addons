@@ -34,7 +34,7 @@
         <field name="model">hr.applicant</field>
         <field name="priority">99</field>
         <field name="arch" type="xml">
-            <form>
+            <form class="o_his_ui">
                 <header>
                     <field name="his_is_staff" invisible="1"/>
                     <field name="his_is_staff" invisible="1"/>
@@ -146,7 +146,7 @@
         <field name="priority">99</field>
         <field name="arch" type="xml">
             <kanban default_group_by="his_state" default_order="his_internal desc, id desc" group_create="false"
-                group_delete="false" group_edit="false" records_draggable="false" quick_create="false">
+                group_delete="false" group_edit="false" records_draggable="false" quick_create="false" class="o_his_ui">
                 <field name="his_internal"/>
                 <templates>
                     <t t-name="card">
@@ -168,7 +168,7 @@
         <field name="model">hr.applicant</field>
         <field name="priority">99</field>
         <field name="arch" type="xml">
-            <list default_order="his_internal desc, id desc">
+            <list default_order="his_internal desc, id desc" class="o_his_ui">
                 <field name="partner_name"/>
                 <field name="job_id"/>
                 <field name="his_internal"/>
@@ -182,7 +182,7 @@
         <field name="name">his.hr.applicant.refuse.wizard.form</field>
         <field name="model">his.hr.applicant.refuse.wizard</field>
         <field name="arch" type="xml">
-            <form>
+            <form class="o_his_ui">
                 <group>
                     <field name="applicant_id" invisible="1"/>
                     <field name="reason_id" options="{'no_create': True}"/>

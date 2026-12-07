@@ -4,7 +4,7 @@
         <field name="name">his.hr.medical.visit.list</field>
         <field name="model">his.hr.medical.visit</field>
         <field name="arch" type="xml">
-            <list>
+            <list class="o_his_ui">
                 <field name="date"/>
                 <field name="employee_id"/>
                 <field name="kind"/>
@@ -16,7 +16,7 @@
         <field name="name">his.hr.medical.visit.form</field>
         <field name="model">his.hr.medical.visit</field>
         <field name="arch" type="xml">
-            <form>
+            <form class="o_his_ui">
                 <sheet>
                     <group>
                         <field name="employee_id"/>

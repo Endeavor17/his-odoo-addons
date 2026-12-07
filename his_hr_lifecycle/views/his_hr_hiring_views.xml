@@ -4,7 +4,7 @@
         <field name="name">his.hr.document.reject.wizard.form</field>
         <field name="model">his.hr.document.reject.wizard</field>
         <field name="arch" type="xml">
-            <form>
+            <form class="o_his_ui">
                 <group>
                     <field name="document_id" readonly="1"/>
                     <field name="reason" placeholder="What is wrong, so the person can fix it"/>
@@ -28,7 +28,7 @@
         <field name="name">his.hr.hiring.list</field>
         <field name="model">his.hr.hiring</field>
         <field name="arch" type="xml">
-            <list>
+            <list class="o_his_ui">
                 <field name="start_date"/>
                 <field name="name"/>
                 <field name="job_id"/>
@@ -43,7 +43,7 @@
         <field name="name">his.hr.hiring.kanban</field>
         <field name="model">his.hr.hiring</field>
         <field name="arch" type="xml">
-            <kanban default_group_by="state" group_create="0" group_delete="0" quick_create="0" records_draggable="0">
+            <kanban default_group_by="state" group_create="0" group_delete="0" quick_create="0" records_draggable="0" class="o_his_ui">
                 <templates>
                     <t t-name="card">
                         <field name="name" class="fw-bold"/>
@@ -59,7 +59,7 @@
         <field name="name">his.hr.hiring.form</field>
         <field name="model">his.hr.hiring</field>
         <field name="arch" type="xml">
-            <form>
+            <form class="o_his_ui">
                 <header>
                     <button name="action_start" type="object" string="Send Document Link" class="btn-primary"
                         invisible="state != 'draft'" groups="his_hr_dossier.group_hr_admin"/>

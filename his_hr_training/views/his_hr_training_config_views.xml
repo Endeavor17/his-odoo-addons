@@ -4,7 +4,7 @@
         <field name="name">his.hr.training.theme.list</field>
         <field name="model">his.hr.training.theme</field>
         <field name="arch" type="xml">
-            <list editable="bottom">
+            <list editable="bottom" class="o_his_ui">
                 <field name="name"/>
                 <field name="skill_ids" widget="many2many_tags"/>
                 <field name="active" column_invisible="True"/>
@@ -21,7 +21,7 @@
         <field name="name">his.hr.training.room.list</field>
         <field name="model">his.hr.training.room</field>
         <field name="arch" type="xml">
-            <list editable="bottom">
+            <list editable="bottom" class="o_his_ui">
                 <field name="name"/>
                 <field name="site"/>
                 <field name="capacity"/>

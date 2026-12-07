@@ -4,7 +4,7 @@
         <field name="name">his.hr.job.request.form</field>
         <field name="model">his.hr.job.request</field>
         <field name="arch" type="xml">
-            <form>
+            <form class="o_his_ui">
                 <header>
                     <button name="action_submit" type="object" string="Submit" class="btn-primary"
                         invisible="state != 'draft'"/>
@@ -86,7 +86,7 @@
         <field name="name">his.hr.job.request.list</field>
         <field name="model">his.hr.job.request</field>
         <field name="arch" type="xml">
-            <list>
+            <list class="o_his_ui">
                 <field name="job_title"/>
                 <field name="department_id"/>
                 <field name="requester_id"/>

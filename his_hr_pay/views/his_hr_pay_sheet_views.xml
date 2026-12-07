@@ -4,7 +4,7 @@
         <field name="name">his.hr.pay.sheet.list</field>
         <field name="model">his.hr.pay.sheet</field>
         <field name="arch" type="xml">
-            <list>
+            <list class="o_his_ui">
                 <field name="name"/>
                 <field name="company_id" groups="base.group_multi_company"/>
                 <field name="issue_count"/>
@@ -17,7 +17,7 @@
         <field name="name">his.hr.pay.sheet.form</field>
         <field name="model">his.hr.pay.sheet</field>
         <field name="arch" type="xml">
-            <form>
+            <form class="o_his_ui">
                 <header>
                     <button name="action_compute" type="object" string="Recompute" invisible="state != 'draft' or not id"
                         groups="his_hr_dossier.group_hr_attendance,his_hr_dossier.group_hr_head"/>

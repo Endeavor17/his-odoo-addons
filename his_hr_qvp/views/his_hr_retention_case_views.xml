@@ -4,7 +4,7 @@
         <field name="name">his.hr.retention.case.list</field>
         <field name="model">his.hr.retention.case</field>
         <field name="arch" type="xml">
-            <list>
+            <list class="o_his_ui">
                 <field name="employee_id"/>
                 <field name="origin"/>
                 <field name="month"/>
@@ -18,7 +18,7 @@
         <field name="name">his.hr.retention.case.form</field>
         <field name="model">his.hr.retention.case</field>
         <field name="arch" type="xml">
-            <form>
+            <form class="o_his_ui">
                 <header>
                     <button name="action_record_interview" type="object" string="Record the Interview" class="btn-primary" invisible="state != 'open'"/>
                     <button name="action_close" type="object" string="Close" invisible="state == 'closed'"/>
