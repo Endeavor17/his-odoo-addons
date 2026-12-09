@@ -7,5 +7,7 @@
         <field name="code">model._cron_sync()</field>
         <field name="interval_number">1</field>
         <field name="interval_type">days</field>
+        <!-- tot le matin : les droits ne survivent pas a la date de fin -->
+        <field name="nextcall" eval="(DateTime.now() + timedelta(days=1)).strftime('%Y-%m-%d 00:30:00')"/>
     </record>
 </odoo>

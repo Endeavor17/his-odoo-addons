@@ -518,11 +518,6 @@ msgstr "Intérimaire"
 msgid "Stand-Ins"
 msgstr "Intérims"
 
-#. module: his_access_base
-#. odoo-python
-#: code:addons/his_access_base/models/his_standin.py:0
-msgid "Stand-in %s."
-msgstr "Intérim : %s."
 
 #. module: his_access_base
 #: model:ir.actions.server,name:his_access_base.cron_his_standin_sync_ir_actions_server
@@ -565,3 +560,49 @@ msgstr "Historique des échanges sur le site web"
 #: model:ir.model.fields,field_description:his_access_base.field_his_standin__designation
 msgid "Written Designation"
 msgstr "Désignation écrite"
+
+#. module: his_access_base
+#. odoo-python
+#: code:addons/his_access_base/models/his_standin.py:0
+msgid "%(user)s would hold two incompatible roles: %(reason)s"
+msgstr "%(user)s cumulerait deux rôles incompatibles : %(reason)s"
+
+#. module: his_access_base
+#. odoo-python
+#: code:addons/his_access_base/models/his_standin.py:0
+msgid "%s is not an employee account: no stand-in."
+msgstr "%s n'est pas un compte de salarié : pas d'intérim."
+
+#. module: his_access_base
+#. odoo-python
+#: code:addons/his_access_base/models/his_standin.py:0
+msgid "A stand-in only receives roles of the holder's job position."
+msgstr "Un intérimaire ne reçoit que des rôles du poste du titulaire."
+
+#. module: his_access_base
+#. odoo-python
+#: code:addons/his_access_base/models/his_standin.py:0
+msgid "End or cancel the stand-in instead of deleting it."
+msgstr "Terminez ou annulez l'intérim au lieu de le supprimer."
+
+#. module: his_access_base
+#. odoo-python
+#: code:addons/his_access_base/models/his_standin.py:0
+msgid ""
+"Once activated, a stand-in keeps its people, roles and designation: end it "
+"and create another."
+msgstr "Une fois activé, un intérim garde ses personnes, ses rôles et sa désignation : terminez-le et créez-en un autre."
+
+#. module: his_access_base
+#. odoo-python
+#: code:addons/his_access_base/models/his_standin.py:0
+msgid ""
+"Stand-in %(state)s: %(standin)s for %(holder)s, from %(start)s to %(end)s. "
+"Roles: %(roles)s."
+msgstr "Intérim %(state)s : %(standin)s pour %(holder)s, du %(start)s au %(end)s. Rôles : %(roles)s."
+
+#. module: his_access_base
+#. odoo-python
+#: code:addons/his_access_base/models/his_standin.py:0
+msgid "The status of a stand-in changes only through its buttons."
+msgstr "Le statut d'un intérim ne change que par ses boutons."

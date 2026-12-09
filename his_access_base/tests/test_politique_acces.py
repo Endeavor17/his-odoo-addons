@@ -13,6 +13,8 @@ lisible par n'importe quel salarie. C'est exactement ce qui s'etait produit ici.
 
 from odoo.tests import TransactionCase, tagged
 
+from ..models.separation import SEPARATION_DES_TACHES
+
 # Prefixe de nos modules. Ceux d'Odoo et de l'OCA ne sont pas juges par cette
 # politique : on ne les maitrise pas.
 NOTRE_PREFIXE = "his_"
@@ -36,13 +38,6 @@ REFERENCE_PARTAGEE = {
 # La branche pose deja qu'un lead n'est gagne qu'a l'encaissement, tenu par une
 # contrainte serveur. On l'exprime aussi au niveau des roles, pour que la regle
 # ne repose pas sur un garde-fou unique.
-SEPARATION_DES_TACHES = [
-    (
-        "his_admission.group_his_finance",
-        "his_crm_pipeline.group_admissions_conseiller",
-        "Qui encaisse ne doit pas etre celui qui a vendu : l'encaissement fait basculer le lead en gagne.",
-    ),
-]
 
 # Ce qu'un utilisateur interne SANS AUCUN ROLE a le droit de voir. La propriete
 # de securite est : AUCUNE application METIER ne fuit vers un compte sans role.
