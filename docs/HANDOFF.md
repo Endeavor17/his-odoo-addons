@@ -5,7 +5,7 @@ modules, deployment, current state and known gaps. **Keep it current**: update
 the "State" and "Open items" sections in the same PR as the work that changes
 them.
 
-- Last updated: **2026-12-09**, on `main` at `bca869a` (PR #113, 2026-12-07).
+- Last updated: **2026-12-09**, on `main` at `52a76d3` (PR #114).
 - Facts checked against git, `gh` or the files in this repo on 2026-12-09 have no
   tag. Anything taken from older working notes and not re-checked is tagged
   **UNVERIFIED (as of <date>)**. Server state was not checked in this session:
@@ -181,6 +181,10 @@ Grouped by owner. Items from the notes are UNVERIFIED unless a PR number is give
   The document must be brought in line with the code before anyone signs it.
 - HR data: PC Paie import format and rubric codes, 2027 public holidays, opening
   leave balances, ZKTeco personnel IDs and the turnstile feeder, real staff accounts.
+- Purchase delegation grid decided 2026-12-09
+  (`docs/decisions/2026-12-09-purchase-delegation-grid.md`): not built yet.
+  Finance must answer 3 points (stock entries, class 6 sub-accounts, one item
+  for two uses), and the two threshold amounts are not set.
 - Purchase/finance decisions 5 (purchases on delivery note only) and 8 (asset
   fields). Six suppliers to validate. Finance logins.
 - Copy Center real prices (P-16). Restaurant weekly delivery quantities.
@@ -200,8 +204,7 @@ Grouped by owner. Items from the notes are UNVERIFIED unless a PR number is give
 - The root `README.md` module table and the CRM demo scripts are stale.
 - Staging: port 3000 is open for webhooks, a risk to review. Dokploy on staging
   (0.29) is behind prod (0.30).
-- `docs/decisions/` does not exist yet. Record new decisions there (one file
-  each, dated).
+- Record decisions in `docs/decisions/` (one dated file each).
 
 ## 7. Traps that cost real time
 
