@@ -245,7 +245,10 @@ class HisPurchaseRequest(models.Model):
         # La categorie decide du type : meme verrou (directeur, achat commence).
         if vals.get("his_purchase_category") and "his_purchase_type" not in vals:
             vals = dict(vals, his_purchase_type=CATEGORY_TYPE[vals["his_purchase_category"]])
+        elif vals.get("his_purchase_type") == "investment" and "his_purchase_category" not in vals:
+            vals = dict(vals, his_purchase_category="fixed_assets")
         self._his_check_type_lock(vals)
+        self._his_check_fixed_assets_usual(vals)
         for request in self:
             request._his_check_department(vals, request.requester_id)
         # Le fil de discussion (pieces jointes, activites) reste ouvert a tous.
@@ -297,6 +300,18 @@ class HisPurchaseRequest(models.Model):
         for field in PROTECTED_FIELDS & set(vals):
             if not vals[field]:
                 del vals[field]
+
+    def _his_check_fixed_assets_usual(self, vals):
+        """Une immobilisation est un investissement : seul le directeur en fait un achat courant."""
+        if vals.get("his_purchase_type") != "usual" or self.env.su:
+            return
+        if self.env.user.has_group("his_purchase.group_purchase_director"):
+            return
+        category = vals.get("his_purchase_category")
+        if category == "fixed_assets" or (not category and "fixed_assets" in self.mapped("his_purchase_category")):
+            raise UserError(
+                _("A fixed-assets request is an investment: only the executive director can make it usual.")
+            )
 
     def _his_check_type_lock(self, vals):
         """Investissement approuve par le directeur : lui seul le requalifie

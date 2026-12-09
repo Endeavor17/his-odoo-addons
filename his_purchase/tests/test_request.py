@@ -107,7 +107,8 @@ class TestRequest(HisPurchaseCase):
         request = self._request()
         request.action_submit()
         request.with_user(self.officer).his_purchase_type = "investment"
-        request.with_user(self.officer).his_purchase_type = "usual"
+        # depuis 2026-12-09 la categorie porte le type : l'acheteur la corrige
+        request.with_user(self.officer).his_purchase_category = "stock"
         self.assertEqual(request.approver_id, self.officer)
 
     def test_passer_en_investissement_apres_approbation_renvoie_au_directeur(self):
@@ -119,8 +120,8 @@ class TestRequest(HisPurchaseCase):
         self.assertEqual(request.approver_id, self.director)
         self.assertFalse(request.approved_by_id)
         self.assertFalse(request._his_director_approved())
-        # Une erreur de clic se corrige encore : le directeur n'a rien approuve.
-        request.with_user(self.officer).his_purchase_type = "usual"
+        # Une erreur de clic se corrige encore (par la categorie) : le directeur n'a rien approuve.
+        request.with_user(self.officer).his_purchase_category = "stock"
         self.assertEqual(request.approver_id, self.officer)
 
     def test_le_type_est_fige_une_fois_l_achat_lance(self):

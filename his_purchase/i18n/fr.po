@@ -2281,3 +2281,11 @@ msgstr "Services (maintenance, location, honoraires, formation)"
 #: model:ir.model.fields.selection,name:his_purchase.selection__his_purchase_request__his_purchase_category__stock
 msgid "Stock (goods, raw materials, supplies)"
 msgstr "Stock (marchandises, matières premières, fournitures)"
+
+#. module: his_purchase
+#. odoo-python
+#: code:addons/his_purchase/models/his_purchase_request.py:0
+msgid ""
+"A fixed-assets request is an investment: only the executive director can "
+"make it usual."
+msgstr "Une demande d'immobilisation est un investissement : seul le directeur exécutif peut en faire un achat courant."
