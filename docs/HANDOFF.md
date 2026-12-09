@@ -150,10 +150,12 @@ Credentials are never kept in this repo. Ask the Director.
   `docs/superpowers/specs/2026-12-09-purchase-separation-of-duties-design.md`,
   plan `docs/superpowers/plans/2026-12-09-purchase-separation-of-duties.md`,
   3 PRs. Part 1 (step log `his.purchase.step`, incompatible pairs, thresholds,
-  Finance Head pays, Director co-signs) is the PR that adds this line. Part 2
-  (stand-in record in `his_access_base`) and Part 3 (Finance's accepted
-  changes: supplier kinds, reservations, request category, accounts) follow.
-  Not deployed anywhere yet. Staging needs `odoo-upgrade` of
+  Finance Head pays, Director co-signs) merged in #117. Part 2 (dated stand-in
+  record `his.standin` in `his_access_base`, an access administrator activates it
+  with the written designation; a stand-in never does two steps of one file;
+  Finance never stands in for Purchasing) is the PR that adds this sentence.
+  Part 3 (Finance's accepted changes: supplier kinds, reservations, request
+  category, accounts) follows. Staging has Part 1 only. Staging needs `odoo-upgrade` of
   `his_purchase_finance` AND `his_pos_finance` together (the Finance Head group
   moves between them), and Finance Head / Director roles on real posts.
 - **Next planned work after that**: HR emails and PDFs. PDFs are to be built as LibreOffice

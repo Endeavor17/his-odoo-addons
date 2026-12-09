@@ -39,6 +39,7 @@ class HisPaymentCosign(models.AbstractModel):
             raise UserError(_("Only the executive director co-signs a supplier payment."))
         Step = self.env["his.purchase.step"]
         for record in self:
+            Step._his_check("payment_cosigned", record)
             record.sudo().write({"his_cosigned_by_id": self.env.user.id, "his_cosigned_on": fields.Datetime.now()})
             record.sudo().message_post(body=_("Payment co-signed by %s.", self.env.user.name))
             Step._his_log("payment_cosigned", record, decision="approved")

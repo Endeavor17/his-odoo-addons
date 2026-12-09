@@ -5,6 +5,7 @@ from . import (
     his_purchase_anomaly,
     his_purchase_request,
     his_purchase_step,
+    his_standin,
     his_supplier_document,
     his_supplier_rating,
     payment_cosign,

@@ -107,5 +107,9 @@ class HisRole(models.Model):
         tous = self.with_context(active_test=False)
         postes = (postes or self.env["hr.job"]) | tous.job_ids
         comptes = (comptes or self.env["res.users"]) | tous.user_ids
+        # Ceux qui tiennent ces roles par interim suivent aussi le changement.
+        comptes |= (
+            self.env["his.standin"].sudo().search([("role_ids", "in", self.ids), ("state", "=", "active")]).standin_id
+        )
         self.env["hr.employee"].sudo().search([("job_id", "in", postes.ids)])._his_appliquer_roles_du_poste()
         comptes.sudo()._his_reconcilier_compte()

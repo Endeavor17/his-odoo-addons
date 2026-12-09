@@ -53,7 +53,7 @@ class AccountPayment(models.Model):
         if self.env.user in cosigners:
             raise UserError(_("You co-signed %s: another person posts the payment.", self.display_name))
         for bill in bills:
-            Step._his_check("payment_posted", bill)
+            Step._his_check("payment_posted", bill, cash=self.journal_id.type == "cash")
             Step._his_check_waived(bill, bill.his_cosigned_by_id or self.his_cosigned_by_id)
 
     def action_post(self):
