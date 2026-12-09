@@ -35,3 +35,21 @@ class TestSetup(TransactionCase):
             self.env.ref("his_purchase_finance.res_groups_privilege_finance").category_id,
             self.env.ref("his_access_base.module_category_his_access"),
         )
+
+    def test_copy_center_raw_material_accounts_exist(self):
+        setup_accounts(self.env, self.env.company)
+        found = self.env["account.account"].search(
+            [("code", "in", ["310100", "381100", "601100"]), ("company_ids", "in", self.env.company.id)]
+        )
+        self.assertEqual(sorted(found.mapped("code")), ["310100", "381100", "601100"])
+
+    def test_service_categories_get_their_class_6_account(self):
+        Account = self.env["account.account"]
+        Category = self.env["product.category"]
+        rent = Category.create({"name": "Rent"})
+        fees = Category.create({"name": "Fees"})
+        chosen = Account.search([("code", "=", "628000")], limit=1)
+        fees.property_account_expense_categ_id = chosen  # Finance already chose: kept
+        setup_accounts(self.env, self.env.company)
+        self.assertEqual(rent.property_account_expense_categ_id.code, "613000")
+        self.assertEqual(fees.property_account_expense_categ_id, chosen)

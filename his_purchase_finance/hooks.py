@@ -22,6 +22,7 @@ ACCOUNTS = [
     ("300200", "Stocks de marchandises – Cafétéria", STOCK),
     ("300300", "Stocks de marchandises – Restaurant", STOCK),
     ("310000", "Matières premières – Général", STOCK),
+    ("310100", "Matières premières – Copy Center", STOCK),
     ("310200", "Matières premières – Cafétéria", STOCK),
     ("310300", "Matières premières – Restaurant", STOCK),
     ("320000", "Autres approvisionnements – Général", STOCK),
@@ -33,6 +34,7 @@ ACCOUNTS = [
     ("380200", "Achats de marchandises stockés – Cafétéria", STOCK),
     ("380300", "Achats de marchandises stockés – Restaurant", STOCK),
     ("381000", "Achats de matières premières stockées – Général", STOCK),
+    ("381100", "Achats de matières premières stockées – Copy Center", STOCK),
     ("381200", "Achats de matières premières stockées – Cafétéria", STOCK),
     ("381300", "Achats de matières premières stockées – Restaurant", STOCK),
     ("382000", "Achats d'autres approvisionnements stockés – Général", STOCK),
@@ -44,6 +46,7 @@ ACCOUNTS = [
     ("600200", "Consommation de marchandises – Cafétéria", EXPENSE),
     ("600300", "Consommation de marchandises – Restaurant", EXPENSE),
     ("601000", "Consommation de matières premières – Général", EXPENSE),
+    ("601100", "Consommation de matières premières – Copy Center", EXPENSE),
     ("601200", "Consommation de matières premières – Cafétéria", EXPENSE),
     ("601300", "Consommation de matières premières – Restaurant", EXPENSE),
     ("602000", "Consommation d'autres approvisionnements – Général", EXPENSE),
@@ -54,6 +57,21 @@ ACCOUNTS = [
     ("401200", "Fournisseurs de services", PAYABLE),
     ("404000", "Fournisseurs d'immobilisations", PAYABLE),
 ]
+
+# Categories d'articles de service -> compte de classe 6 du plan l10n_dz (table du README).
+# Pose seulement sur une categorie qui n'a pas son propre compte : la Finance garde la main.
+SERVICE_CATEGORY_ACCOUNTS = {
+    "Rent": "613000",
+    "Maintenance": "615000",
+    "Insurance": "616000",
+    "Documentation": "618000",
+    "Fees": "622000",
+    "Advertising": "623000",
+    "Transport": "624000",
+    "Travel": "625000",
+    "Postal and Telecom": "626000",
+    "Bank Services": "627000",
+}
 
 JOURNALS = [
     ("AGEN", "Achats généraux – Société (ACH-GEN)"),
@@ -86,6 +104,14 @@ def setup_accounts(env, company):
     for code, name in JOURNALS:
         if not Journal.search_count([("code", "=", code), ("company_id", "=", company.id)]):
             Journal.create({"code": code, "name": name, "type": "purchase", "company_id": company.id})
+    # Sans compte propre, une categorie lit le compte par defaut de la societe (ir.default du plan).
+    default = env["ir.default"]._get("product.category", "property_account_expense_categ_id", company_id=company.id)
+    Category = env["product.category"].with_company(company)
+    for name, code in SERVICE_CATEGORY_ACCOUNTS.items():
+        account = Account.search([("code", "=", code), ("company_ids", "in", company.id)], limit=1)
+        for category in Category.search([("name", "=ilike", name)]) if account else Category:
+            if category.property_account_expense_categ_id.id in (False, default):
+                category.property_account_expense_categ_id = account
 
 
 def post_init_hook(env):
