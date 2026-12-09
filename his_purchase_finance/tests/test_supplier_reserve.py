@@ -66,6 +66,7 @@ class TestSupplierReserve(HisFinanceCase):
             {"lifted_by_id": self.finance.id},
             {"raised_by_id": self.finance2.id},
             {"partner_id": self.supplier_a.id},
+            {"state": "lifted"},
         ):
             with self.assertRaises(UserError, msg=vals):
                 reserve.with_user(self.finance).write(vals)

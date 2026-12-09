@@ -9,7 +9,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
 # Ecrits par le systeme seulement (defauts et levee) : l'historique ne se reecrit pas.
-SET_BY_SERVER = {"raised_by_id", "raised_on", "lifted_by_id", "lifted_on"}
+SET_BY_SERVER = {"raised_by_id", "raised_on", "lifted_by_id", "lifted_on", "state"}
 
 
 class HisSupplierReserve(models.Model):
