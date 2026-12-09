@@ -241,6 +241,7 @@ msgstr "Contact"
 #: model:ir.model.fields,field_description:his_purchase_finance.field_his_anomaly_declare__create_uid
 #: model:ir.model.fields,field_description:his_purchase_finance.field_his_purchase_anomaly__create_uid
 #: model:ir.model.fields,field_description:his_purchase_finance.field_his_purchase_step__create_uid
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_supplier_reserve__create_uid
 msgid "Created by"
 msgstr "Créé par"
 
@@ -253,6 +254,7 @@ msgstr "Créé par"
 #: model:ir.model.fields,field_description:his_purchase_finance.field_his_anomaly_declare__create_date
 #: model:ir.model.fields,field_description:his_purchase_finance.field_his_purchase_anomaly__create_date
 #: model:ir.model.fields,field_description:his_purchase_finance.field_his_purchase_step__create_date
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_supplier_reserve__create_date
 msgid "Created on"
 msgstr "Créé le"
 
@@ -301,6 +303,7 @@ msgstr "Annuler"
 #: model:ir.model.fields,field_description:his_purchase_finance.field_stock_picking__display_name
 #: model:ir.model.fields,field_description:his_purchase_finance.field_his_payment_cosign_mixin__display_name
 #: model:ir.model.fields,field_description:his_purchase_finance.field_his_standin__display_name
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_supplier_reserve__display_name
 msgid "Display Name"
 msgstr "Nom d'affichage"
 
@@ -457,6 +460,7 @@ msgstr "Preuve exigée"
 #: model:ir.model.fields,field_description:his_purchase_finance.field_stock_picking__id
 #: model:ir.model.fields,field_description:his_purchase_finance.field_his_payment_cosign_mixin__id
 #: model:ir.model.fields,field_description:his_purchase_finance.field_his_standin__id
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_supplier_reserve__id
 msgid "ID"
 msgstr "ID"
 
@@ -479,6 +483,7 @@ msgstr "Pièce comptable"
 #: model:ir.model.fields,field_description:his_purchase_finance.field_his_anomaly_declare__write_uid
 #: model:ir.model.fields,field_description:his_purchase_finance.field_his_purchase_anomaly__write_uid
 #: model:ir.model.fields,field_description:his_purchase_finance.field_his_purchase_step__write_uid
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_supplier_reserve__write_uid
 msgid "Last Updated by"
 msgstr "Dernière mise à jour par"
 
@@ -491,6 +496,7 @@ msgstr "Dernière mise à jour par"
 #: model:ir.model.fields,field_description:his_purchase_finance.field_his_anomaly_declare__write_date
 #: model:ir.model.fields,field_description:his_purchase_finance.field_his_purchase_anomaly__write_date
 #: model:ir.model.fields,field_description:his_purchase_finance.field_his_purchase_step__write_date
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_supplier_reserve__write_date
 msgid "Last Updated on"
 msgstr "Dernière mise à jour le"
 
@@ -896,6 +902,7 @@ msgstr "Numéro d'identification statistique (NIS)"
 #: model:ir.model.fields,field_description:his_purchase_finance.field_his_supplier_document__status
 #: model:ir.model.fields,field_description:his_purchase_finance.field_his_purchase_anomaly__state
 #: model_terms:ir.ui.view,arch_db:his_purchase_finance.his_purchase_anomaly_search
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_supplier_reserve__state
 msgid "Status"
 msgstr "Statut"
 
@@ -907,6 +914,7 @@ msgstr "Statut"
 #: model:ir.model.fields,field_description:his_purchase_finance.field_his_purchase_anomaly__partner_id
 #: model:ir.model.fields,field_description:his_purchase_finance.field_his_purchase_step__partner_id
 #: model_terms:ir.ui.view,arch_db:his_purchase_finance.his_purchase_anomaly_search
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_supplier_reserve__partner_id
 msgid "Supplier"
 msgstr "Fournisseur"
 
@@ -1637,6 +1645,7 @@ msgstr "Seul le Service Achats propose la solution."
 
 #. module: his_purchase_finance
 #: model_terms:ir.ui.view,arch_db:his_purchase_finance.his_purchase_anomaly_search
+#: model:ir.model.fields.selection,name:his_purchase_finance.selection__his_supplier_reserve__state__open
 msgid "Open"
 msgstr "En cours"
 
@@ -2488,3 +2497,81 @@ msgstr "Personne physique"
 #: model:ir.model.fields,field_description:his_purchase_finance.field_res_users__his_supplier_kind
 msgid "Supplier Kind"
 msgstr "Nature du fournisseur"
+
+#. module: his_purchase_finance
+#: model_terms:ir.ui.view,arch_db:his_purchase_finance.view_partner_form_supplier_file
+msgid "Documents"
+msgstr "Pièces"
+
+#. module: his_purchase_finance
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_supplier_reserve__lift_note
+msgid "How It Was Lifted"
+msgstr "Comment elle a été levée"
+
+#. module: his_purchase_finance
+#: model_terms:ir.ui.view,arch_db:his_purchase_finance.view_partner_form_supplier_file
+msgid "Lift"
+msgstr "Lever"
+
+#. module: his_purchase_finance
+#: model:ir.model.fields.selection,name:his_purchase_finance.selection__his_supplier_reserve__state__lifted
+msgid "Lifted"
+msgstr "Levée"
+
+#. module: his_purchase_finance
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_supplier_reserve__lifted_by_id
+msgid "Lifted By"
+msgstr "Levée par"
+
+#. module: his_purchase_finance
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_supplier_reserve__lifted_on
+msgid "Lifted On"
+msgstr "Levée le"
+
+#. module: his_purchase_finance
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_supplier_reserve__raised_by_id
+msgid "Raised By"
+msgstr "Émise par"
+
+#. module: his_purchase_finance
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_supplier_reserve__raised_on
+msgid "Raised On"
+msgstr "Émise le"
+
+#. module: his_purchase_finance
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_supplier_reserve__description
+msgid "Reservation"
+msgstr "Réserve"
+
+#. module: his_purchase_finance
+#. odoo-python
+#: code:addons/his_purchase_finance/models/his_supplier_reserve.py:0
+msgid "Reservation lifted by %(user)s: %(note)s"
+msgstr "Réserve levée par %(user)s : %(note)s"
+
+#. module: his_purchase_finance
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_person__his_supplier_reserve_ids
+#: model:ir.model.fields,field_description:his_purchase_finance.field_res_partner__his_supplier_reserve_ids
+#: model:ir.model.fields,field_description:his_purchase_finance.field_res_users__his_supplier_reserve_ids
+#: model_terms:ir.ui.view,arch_db:his_purchase_finance.view_partner_form_supplier_file
+msgid "Reservations"
+msgstr "Réserves"
+
+#. module: his_purchase_finance
+#. odoo-python
+#: code:addons/his_purchase_finance/models/his_supplier_reserve.py:0
+msgid "Say how the reservation was lifted before lifting it."
+msgstr "Indiquez comment la réserve a été levée avant de la lever."
+
+#. module: his_purchase_finance
+#: model:ir.model,name:his_purchase_finance.model_his_supplier_reserve
+msgid "Supplier File Reservation"
+msgstr "Réserve du dossier fournisseur"
+
+#. module: his_purchase_finance
+#. odoo-python
+#: code:addons/his_purchase_finance/models/res_partner.py:0
+msgid ""
+"The supplier file of %(supplier)s cannot be validated: open reservations: "
+"%(reserves)s"
+msgstr "Le dossier fournisseur de %(supplier)s ne peut pas être validé : réserves ouvertes : %(reserves)s"

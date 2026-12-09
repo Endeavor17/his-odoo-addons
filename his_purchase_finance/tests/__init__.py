@@ -16,5 +16,6 @@ from . import (
     test_steps,
     test_supplier_file,
     test_supplier_kinds,
+    test_supplier_reserve,
     test_thresholds,
 )

@@ -16,3 +16,5 @@ access_anomaly_declare_requester,his.anomaly.declare requester,model_his_anomaly
 access_purchase_step_purchase,his.purchase.step purchase user,model_his_purchase_step,purchase.group_purchase_user,1,0,0,0
 access_purchase_step_finance,his.purchase.step finance,model_his_purchase_step,group_finance,1,0,0,0
 access_purchase_step_director,his.purchase.step director,model_his_purchase_step,his_purchase.group_purchase_director,1,0,0,0
+access_supplier_reserve_purchase,his.supplier.reserve purchase user,model_his_supplier_reserve,purchase.group_purchase_user,1,0,0,0
+access_supplier_reserve_finance,his.supplier.reserve finance,model_his_supplier_reserve,group_finance,1,1,1,0

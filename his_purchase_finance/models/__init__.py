@@ -8,6 +8,7 @@ from . import (
     his_standin,
     his_supplier_document,
     his_supplier_rating,
+    his_supplier_reserve,
     payment_cosign,
     purchase_order,
     purchase_order_file,

@@ -42,6 +42,7 @@ class ResPartner(models.Model):
     )
     his_supplier_status_reason = fields.Text(string="Supplier File Reason", tracking=True, copy=False)
     his_supplier_document_ids = fields.One2many("his.supplier.document", "partner_id", string="Supplier Documents")
+    his_supplier_reserve_ids = fields.One2many("his.supplier.reserve", "partner_id", string="Reservations")
     his_supplier_kind = fields.Selection(
         [("company", "Company"), ("individual", "Individual"), ("auto_entrepreneur", "Auto-Entrepreneur")],
         string="Supplier Kind",
@@ -89,6 +90,17 @@ class ResPartner(models.Model):
         for partner in self:
             if partner.his_supplier_status != "validated" or not self.env.company.his_finance_confirms:
                 continue
+            open_reserves = partner.commercial_partner_id.sudo().his_supplier_reserve_ids.filtered(
+                lambda r: r.state == "open"
+            )
+            if open_reserves:
+                raise ValidationError(
+                    _(
+                        "The supplier file of %(supplier)s cannot be validated: open reservations: %(reserves)s",
+                        supplier=partner.name,
+                        reserves="; ".join(open_reserves.mapped("description")),
+                    )
+                )
             missing = partner._his_missing_documents()
             if missing:
                 raise ValidationError(
