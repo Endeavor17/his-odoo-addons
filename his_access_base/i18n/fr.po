@@ -23,6 +23,7 @@ msgstr "%(n)s compte(s) mis à jour."
 #: model:ir.actions.act_window,name:his_access_base.action_revue_acces
 #: model:ir.ui.menu,name:his_access_base.menu_revue_acces
 #: model_terms:ir.ui.view,arch_db:his_access_base.view_users_revue_list
+#: model_terms:ir.ui.view,arch_db:his_access_base.view_users_revue_search
 msgid "Access Review"
 msgstr "Revue des accès"
 
@@ -50,11 +51,15 @@ msgstr "Consultation annuaire"
 #: model:ir.model.fields,field_description:his_access_base.field_hr_employee__display_name
 #: model:ir.model.fields,field_description:his_access_base.field_hr_job__display_name
 #: model:ir.model.fields,field_description:his_access_base.field_res_users__display_name
+#: model:ir.model.fields,field_description:his_access_base.field_his_role__display_name
+#: model:ir.model.fields,field_description:his_access_base.field_his_standin__display_name
 msgid "Display Name"
 msgstr "Nom affiché"
 
 #. module: his_access_base
 #: model:ir.model,name:his_access_base.model_hr_employee
+#: model:ir.model.fields.selection,name:his_access_base.selection__his_role__kind__employee
+#: model:ir.model.fields.selection,name:his_access_base.selection__res_users__his_account_type__employee
 msgid "Employee"
 msgstr "Employé"
 
@@ -67,6 +72,8 @@ msgstr "Socle Groupe HIS"
 #: model:ir.model.fields,field_description:his_access_base.field_hr_employee__id
 #: model:ir.model.fields,field_description:his_access_base.field_hr_job__id
 #: model:ir.model.fields,field_description:his_access_base.field_res_users__id
+#: model:ir.model.fields,field_description:his_access_base.field_his_role__id
+#: model:ir.model.fields,field_description:his_access_base.field_his_standin__id
 msgid "ID"
 msgstr "ID"
 
@@ -86,6 +93,7 @@ msgstr ""
 
 #. module: his_access_base
 #: model_terms:ir.ui.view,arch_db:his_access_base.view_users_revue_list
+#: model:ir.model.fields,field_description:his_access_base.field_his_standin__role_ids
 msgid "Roles"
 msgstr "Rôles"
 
@@ -133,6 +141,7 @@ msgstr "Un rôle métier ne peut pas donner un groupe sensible (%(groups)s). Ces
 
 #. module: his_access_base
 #: model:ir.model.fields,field_description:his_access_base.field_his_role__active
+#: model:ir.model.fields.selection,name:his_access_base.selection__his_standin__state__active
 msgid "Active"
 msgstr "Actif"
 
@@ -152,21 +161,27 @@ msgstr "Rôle métier"
 #: model:ir.actions.act_window,name:his_access_base.action_his_role
 #: model:ir.ui.menu,name:his_access_base.menu_his_role
 #: model_terms:ir.ui.view,arch_db:his_access_base.view_his_role_list
+#: model:ir.model.fields,field_description:his_access_base.field_hr_job__role_ids
+#: model_terms:ir.ui.view,arch_db:his_access_base.view_hr_job_form_roles
+#: model_terms:ir.ui.view,arch_db:his_access_base.view_users_form_type_compte
 msgid "Business Roles"
 msgstr "Rôles métier"
 
 #. module: his_access_base
 #: model:ir.model.fields.selection,name:his_access_base.selection__his_role__kind__counter
+#: model:ir.model.fields.selection,name:his_access_base.selection__res_users__his_account_type__counter
 msgid "Counter"
 msgstr "Comptoir"
 
 #. module: his_access_base
 #: model:ir.model.fields,field_description:his_access_base.field_his_role__create_uid
+#: model:ir.model.fields,field_description:his_access_base.field_his_standin__create_uid
 msgid "Created by"
 msgstr "Créé par"
 
 #. module: his_access_base
 #: model:ir.model.fields,field_description:his_access_base.field_his_role__create_date
+#: model:ir.model.fields,field_description:his_access_base.field_his_standin__create_date
 msgid "Created on"
 msgstr "Créé le"
 
@@ -189,11 +204,13 @@ msgstr "Type"
 
 #. module: his_access_base
 #: model:ir.model.fields,field_description:his_access_base.field_his_role__write_uid
+#: model:ir.model.fields,field_description:his_access_base.field_his_standin__write_uid
 msgid "Last Updated by"
 msgstr "Dernière mise à jour par"
 
 #. module: his_access_base
 #: model:ir.model.fields,field_description:his_access_base.field_his_role__write_date
+#: model:ir.model.fields,field_description:his_access_base.field_his_standin__write_date
 msgid "Last Updated on"
 msgstr "Dernière mise à jour le"
 
@@ -210,6 +227,7 @@ msgstr "Groupes Odoo"
 
 #. module: his_access_base
 #: model:ir.model.fields.selection,name:his_access_base.selection__his_role__kind__service
+#: model:ir.model.fields.selection,name:his_access_base.selection__res_users__his_account_type__service
 msgid "Service"
 msgstr "Service"
 
@@ -231,6 +249,7 @@ msgstr "ex. Caissier Cafétéria"
 #. module: his_access_base
 #. odoo-python
 #: code:addons/his_access_base/models/hr_job.py:0
+#: code:addons/his_access_base/models/his_role.py:0
 msgid "A position only carries employee roles, not counter or service roles."
 msgstr "Un poste ne porte que des rôles d'employé, pas de rôles comptoir ou service."
 
@@ -327,3 +346,222 @@ msgstr "Désynchronisé de ses rôles"
 #: model_terms:ir.ui.view,arch_db:his_access_base.view_users_revue_search
 msgid "With issue"
 msgstr "Avec écart"
+
+#. module: his_access_base
+#. odoo-python
+#: code:addons/his_access_base/models/his_standin.py:0
+msgid "A person cannot stand in for themselves."
+msgstr "Une personne ne peut pas assurer son propre intérim."
+
+#. module: his_access_base
+#: model:ir.model.fields,field_description:his_access_base.field_his_standin__message_needaction
+msgid "Action Needed"
+msgstr "Action nécessaire"
+
+#. module: his_access_base
+#: model_terms:ir.ui.view,arch_db:his_access_base.his_standin_form
+msgid "Activate"
+msgstr "Activer"
+
+#. module: his_access_base
+#. odoo-python
+#: code:addons/his_access_base/models/his_standin.py:0
+msgid "Attach the written designation before activating the stand-in."
+msgstr "Joignez la désignation écrite avant d'activer l'intérim."
+
+#. module: his_access_base
+#: model:ir.model.fields,field_description:his_access_base.field_his_standin__message_attachment_count
+msgid "Attachment Count"
+msgstr "Nombre de pièces jointes"
+
+#. module: his_access_base
+#: model:ir.model.fields,help:his_access_base.field_his_standin__role_ids
+msgid "By default, the roles of the holder's job position."
+msgstr "Par défaut, les rôles du poste du titulaire."
+
+#. module: his_access_base
+#: model_terms:ir.ui.view,arch_db:his_access_base.his_standin_form
+msgid "Cancel"
+msgstr "Annuler"
+
+#. module: his_access_base
+#: model:ir.model.fields.selection,name:his_access_base.selection__his_standin__state__cancelled
+msgid "Cancelled"
+msgstr "Annulé"
+
+#. module: his_access_base
+#: model:ir.model.fields,field_description:his_access_base.field_his_standin__designation_name
+msgid "Designation File Name"
+msgstr "Nom du fichier de désignation"
+
+#. module: his_access_base
+#: model:ir.model.fields.selection,name:his_access_base.selection__his_standin__state__draft
+msgid "Draft"
+msgstr "Brouillon"
+
+#. module: his_access_base
+#: model_terms:ir.ui.view,arch_db:his_access_base.his_standin_form
+msgid "End Now"
+msgstr "Terminer maintenant"
+
+#. module: his_access_base
+#: model:ir.model.fields.selection,name:his_access_base.selection__his_standin__state__ended
+msgid "Ended"
+msgstr "Terminé"
+
+#. module: his_access_base
+#: model:ir.model.fields,field_description:his_access_base.field_his_standin__message_follower_ids
+msgid "Followers"
+msgstr "Abonnés"
+
+#. module: his_access_base
+#: model:ir.model.fields,field_description:his_access_base.field_his_standin__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "Abonnés (partenaires)"
+
+#. module: his_access_base
+#: model:ir.model.fields,field_description:his_access_base.field_his_standin__date_from
+msgid "From"
+msgstr "Du"
+
+#. module: his_access_base
+#: model:ir.model.fields,field_description:his_access_base.field_his_standin__has_message
+msgid "Has Message"
+msgstr "A un message"
+
+#. module: his_access_base
+#: model:ir.model.fields,field_description:his_access_base.field_his_standin__holder_id
+msgid "Holder"
+msgstr "Titulaire"
+
+#. module: his_access_base
+#: model:ir.model.fields,help:his_access_base.field_his_standin__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "Si coché, de nouveaux messages demandent votre attention."
+
+#. module: his_access_base
+#: model:ir.model.fields,help:his_access_base.field_his_standin__message_has_error
+#: model:ir.model.fields,help:his_access_base.field_his_standin__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "Si coché, certains messages ont une erreur d'envoi."
+
+#. module: his_access_base
+#: model:ir.model.fields,field_description:his_access_base.field_his_standin__message_is_follower
+msgid "Is Follower"
+msgstr "Est abonné"
+
+#. module: his_access_base
+#: model:ir.model.fields,field_description:his_access_base.field_his_standin__message_has_error
+msgid "Message Delivery error"
+msgstr "Erreur d'envoi du message"
+
+#. module: his_access_base
+#: model:ir.model.fields,field_description:his_access_base.field_his_standin__message_ids
+msgid "Messages"
+msgstr "Messages"
+
+#. module: his_access_base
+#: model:ir.model.fields,field_description:his_access_base.field_his_standin__note
+msgid "Note"
+msgstr "Note"
+
+#. module: his_access_base
+#: model:ir.model.fields,field_description:his_access_base.field_his_standin__message_needaction_counter
+msgid "Number of Actions"
+msgstr "Nombre d'actions"
+
+#. module: his_access_base
+#: model:ir.model.fields,field_description:his_access_base.field_his_standin__message_has_error_counter
+msgid "Number of errors"
+msgstr "Nombre d'erreurs"
+
+#. module: his_access_base
+#: model:ir.model.fields,help:his_access_base.field_his_standin__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "Nombre de messages demandant une action"
+
+#. module: his_access_base
+#: model:ir.model.fields,help:his_access_base.field_his_standin__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "Nombre de messages avec une erreur d'envoi"
+
+#. module: his_access_base
+#. odoo-python
+#: code:addons/his_access_base/models/his_standin.py:0
+msgid "Only a draft stand-in can be activated."
+msgstr "Seul un intérim en brouillon peut être activé."
+
+#. module: his_access_base
+#: model_terms:ir.ui.view,arch_db:his_access_base.his_standin_form
+msgid "Reason for the absence, reference of the written designation..."
+msgstr "Motif de l'absence, référence de la désignation écrite..."
+
+#. module: his_access_base
+#: model:ir.model.fields,field_description:his_access_base.field_his_standin__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "Erreur d'envoi SMS"
+
+#. module: his_access_base
+#: model:ir.model.fields.selection,name:his_access_base.selection__his_standin__state__scheduled
+msgid "Scheduled"
+msgstr "Programmé"
+
+#. module: his_access_base
+#: model:ir.model,name:his_access_base.model_his_standin
+#: model:ir.model.fields,field_description:his_access_base.field_his_standin__standin_id
+msgid "Stand-In"
+msgstr "Intérimaire"
+
+#. module: his_access_base
+#: model:ir.actions.act_window,name:his_access_base.action_his_standin
+#: model:ir.ui.menu,name:his_access_base.menu_his_standin
+msgid "Stand-Ins"
+msgstr "Intérims"
+
+#. module: his_access_base
+#. odoo-python
+#: code:addons/his_access_base/models/his_standin.py:0
+msgid "Stand-in %s."
+msgstr "Intérim : %s."
+
+#. module: his_access_base
+#: model:ir.actions.server,name:his_access_base.cron_his_standin_sync_ir_actions_server
+msgid "Stand-ins: start and end on their dates"
+msgstr "Intérims : début et fin à leurs dates"
+
+#. module: his_access_base
+#: model:ir.model.fields,field_description:his_access_base.field_his_standin__state
+msgid "State"
+msgstr "État"
+
+#. module: his_access_base
+#. odoo-python
+#: code:addons/his_access_base/models/his_standin.py:0
+msgid "The stand-in ends before it starts."
+msgstr "L'intérim se termine avant de commencer."
+
+#. module: his_access_base
+#. odoo-python
+#: code:addons/his_access_base/models/his_standin.py:0
+msgid "This stand-in is already over: correct its dates."
+msgstr "Cet intérim est déjà terminé : corrigez ses dates."
+
+#. module: his_access_base
+#: model:ir.model.fields,field_description:his_access_base.field_his_standin__date_to
+msgid "To"
+msgstr "Au"
+
+#. module: his_access_base
+#: model:ir.model.fields,field_description:his_access_base.field_his_standin__website_message_ids
+msgid "Website Messages"
+msgstr "Messages du site web"
+
+#. module: his_access_base
+#: model:ir.model.fields,help:his_access_base.field_his_standin__website_message_ids
+msgid "Website communication history"
+msgstr "Historique des échanges sur le site web"
+
+#. module: his_access_base
+#: model:ir.model.fields,field_description:his_access_base.field_his_standin__designation
+msgid "Written Designation"
+msgstr "Désignation écrite"

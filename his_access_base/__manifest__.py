@@ -1,7 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 {
     "name": "Socle de controle d'acces",
-    "version": "19.0.2.0.0",
+    "version": "19.0.2.1.0",
     "category": "Technical",
     "summary": "Politique de droits du groupe, attribution par le poste, et les tests qui la tiennent",
     "description": """
@@ -39,6 +39,8 @@ lui permet de surveiller des modules qui ne le connaissent pas.
         "views/his_role_views.xml",
         "views/hr_job_views.xml",
         "views/revue_acces_views.xml",
+        "views/his_standin_views.xml",
+        "data/his_standin_cron.xml",
     ],
     "installable": True,
 }

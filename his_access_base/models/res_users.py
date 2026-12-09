@@ -93,6 +93,8 @@ class ResUsers(models.Model):
         if (user.his_account_type or "employee") == "employee":
             employe = user.employee_ids[:1]
             groupes = employe.job_id._his_groupes_du_poste() if employe.job_id else self.env["res.groups"]
+            # L'interim en cours s'ajoute au poste : ses roles ne sont pas un ecart.
+            groupes |= self.env["his.standin"]._his_groups_for(user)
         else:
             groupes = user.his_role_ids.group_ids
         return groupes - self.env["hr.job"]._his_groupes_sensibles()
@@ -184,8 +186,7 @@ class HrEmployee(models.Model):
             # prend pas les roles d'un poste.
             if not user or (user.sudo().his_account_type or "employee") != "employee":
                 continue
-            groupes = employe.job_id._his_groupes_du_poste() if employe.job_id else self.env["res.groups"]
-            if user._his_reconcilier_roles(groupes):
+            if user._his_reconcilier_roles(user._his_groupes_attendus()):
                 touches += 1
             user._his_controler_acces()
         return touches

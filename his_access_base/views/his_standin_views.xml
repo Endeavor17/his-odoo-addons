@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="his_standin_list" model="ir.ui.view">
+        <field name="name">his.standin.list</field>
+        <field name="model">his.standin</field>
+        <field name="arch" type="xml">
+            <list decoration-success="state == 'active'" decoration-muted="state in ('ended', 'cancelled')">
+                <field name="holder_id" widget="many2one_avatar_user"/>
+                <field name="standin_id" widget="many2one_avatar_user"/>
+                <field name="role_ids" widget="many2many_tags"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="his_standin_form" model="ir.ui.view">
+        <field name="name">his.standin.form</field>
+        <field name="model">his.standin</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_activate" type="object" string="Activate" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_end" type="object" string="End Now" invisible="state not in ('scheduled', 'active')"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state not in ('draft', 'scheduled')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,scheduled,active,ended"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="holder_id" readonly="state != 'draft'"/>
+                            <field name="standin_id" readonly="state != 'draft'"/>
+                            <field name="role_ids" widget="many2many_tags" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="date_from" readonly="state not in ('draft', 'scheduled')"/>
+                            <field name="date_to" readonly="state in ('ended', 'cancelled')"/>
+                            <field name="designation" filename="designation_name" readonly="state != 'draft'"/>
+                            <field name="designation_name" invisible="1"/>
+                        </group>
+                    </group>
+                    <field name="note" placeholder="Reason for the absence, reference of the written designation..."/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_his_standin" model="ir.actions.act_window">
+        <field name="name">Stand-Ins</field>
+        <field name="res_model">his.standin</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_his_standin" name="Stand-Ins"
+              parent="base.menu_users" action="action_his_standin"
+              sequence="45" groups="base.group_erp_manager"/>
+</odoo>
