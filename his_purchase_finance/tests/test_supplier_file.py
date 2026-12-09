@@ -158,9 +158,17 @@ class TestSupplierFile(HisFinanceCase):
         person = self.env["res.partner"].create({"name": "Ali Plombier", "is_company": False})
         self.assertEqual(
             sorted(person._his_missing_documents()),
-            sorted(["Tax ID (NIF)", "Statistical ID (NIS)", "Legal Representative's ID", "Bank Details (RIB)"]),
+            sorted(
+                [
+                    "Tax ID (NIF)",
+                    "Statistical ID (NIS)",
+                    "Legal Representative's ID",
+                    "Bank Details (RIB / RIP)",
+                    "Tax Existence Certificate (AI)",
+                ]
+            ),
         )
-        self._docs(person, ["nif", "nis", "id_card", "rib"])
+        self._docs(person, ["nif", "nis", "id_card", "rib", "tax_certificate"])
         self.assertEqual(person._his_missing_documents(), [])
 
     def test_exempt_needs_none(self):

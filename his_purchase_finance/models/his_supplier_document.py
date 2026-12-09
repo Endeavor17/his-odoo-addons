@@ -9,9 +9,10 @@ DOC_TYPES = [
     ("nif", "Tax ID (NIF)"),
     ("nis", "Statistical ID (NIS)"),
     ("tax_certificate", "Tax Existence Certificate (AI)"),
-    ("rib", "Bank Details (RIB)"),
+    ("rib", "Bank Details (RIB / RIP)"),
     ("licence", "Professional Licence"),
     ("id_card", "Legal Representative's ID"),
+    ("ae_card", "Auto-Entrepreneur or Artisan Card"),
     ("other", "Other"),
 ]
 STATUSES = [

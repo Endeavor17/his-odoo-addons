@@ -15,5 +15,6 @@ from . import (
     test_standin_rules,
     test_steps,
     test_supplier_file,
+    test_supplier_kinds,
     test_thresholds,
 )

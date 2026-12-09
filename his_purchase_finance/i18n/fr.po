@@ -149,10 +149,6 @@ msgstr "Joignez la preuve de paiement à %s avant de la comptabiliser."
 msgid "Bank Details"
 msgstr "Coordonnées bancaires"
 
-#. module: his_purchase_finance
-#: model:ir.model.fields.selection,name:his_purchase_finance.selection__his_supplier_document__doc_type__rib
-msgid "Bank Details (RIB)"
-msgstr "Relevé d'identité bancaire (RIB)"
 
 #. module: his_purchase_finance
 #: model:ir.model.fields,help:his_purchase_finance.field_account_payment_register__his_proof
@@ -1294,6 +1290,7 @@ msgstr "Clôturée par la Finance."
 
 #. module: his_purchase_finance
 #: model:ir.model.fields,field_description:his_purchase_finance.field_his_purchase_anomaly__company_id
+#: model:ir.model.fields.selection,name:his_purchase_finance.selection__res_partner__his_supplier_kind__company
 msgid "Company"
 msgstr "Société"
 
@@ -2451,3 +2448,43 @@ msgstr "Intérim"
 #: model:ir.model.fields,field_description:his_purchase_finance.field_his_purchase_step__standin_id
 msgid "Stand-In Record"
 msgstr "Fiche d'intérim"
+
+#. module: his_purchase_finance
+#. odoo-python
+#: code:addons/his_purchase_finance/models/res_partner.py:0
+msgid " or "
+msgstr " ou "
+
+#. module: his_purchase_finance
+#: model:ir.model.fields.selection,name:his_purchase_finance.selection__res_partner__his_supplier_kind__auto_entrepreneur
+msgid "Auto-Entrepreneur"
+msgstr "Auto-entrepreneur"
+
+#. module: his_purchase_finance
+#: model:ir.model.fields.selection,name:his_purchase_finance.selection__his_supplier_document__doc_type__ae_card
+msgid "Auto-Entrepreneur or Artisan Card"
+msgstr "Carte d'auto-entrepreneur ou d'artisan"
+
+#. module: his_purchase_finance
+#: model:ir.model.fields.selection,name:his_purchase_finance.selection__his_supplier_document__doc_type__rib
+msgid "Bank Details (RIB / RIP)"
+msgstr "Coordonnées bancaires (RIB / RIP)"
+
+#. module: his_purchase_finance
+#: model:ir.model.fields,help:his_purchase_finance.field_his_person__his_supplier_kind
+#: model:ir.model.fields,help:his_purchase_finance.field_res_partner__his_supplier_kind
+#: model:ir.model.fields,help:his_purchase_finance.field_res_users__his_supplier_kind
+msgid "Decides the documents required to validate the supplier file."
+msgstr "Détermine les pièces exigées pour valider le dossier fournisseur."
+
+#. module: his_purchase_finance
+#: model:ir.model.fields.selection,name:his_purchase_finance.selection__res_partner__his_supplier_kind__individual
+msgid "Individual"
+msgstr "Personne physique"
+
+#. module: his_purchase_finance
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_person__his_supplier_kind
+#: model:ir.model.fields,field_description:his_purchase_finance.field_res_partner__his_supplier_kind
+#: model:ir.model.fields,field_description:his_purchase_finance.field_res_users__his_supplier_kind
+msgid "Supplier Kind"
+msgstr "Nature du fournisseur"
