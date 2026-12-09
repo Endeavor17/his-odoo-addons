@@ -3,6 +3,7 @@ from . import (
     account_move,
     account_payment,
     his_purchase_anomaly,
+    his_purchase_request,
     his_purchase_step,
     his_supplier_document,
     his_supplier_rating,
@@ -11,5 +12,6 @@ from . import (
     purchase_order_service,
     res_company,
     res_partner,
+    res_partner_bank,
     stock_move,
 )

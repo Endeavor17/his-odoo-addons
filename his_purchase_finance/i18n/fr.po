@@ -2122,3 +2122,24 @@ msgstr "Fournisseur créé"
 #. module: his_purchase_finance
 msgid "Supplier File Validated"
 msgstr "Dossier fournisseur validé"
+
+#. module: his_purchase_finance
+msgid "Bank Account Entered"
+msgstr "Compte bancaire saisi"
+
+#. module: his_purchase_finance
+msgid "Bank Accounts"
+msgstr "Comptes bancaires"
+
+#. module: his_purchase_finance
+msgid "Finance does not validate receipts: the storekeeper or the department does."
+msgstr "La Finance ne valide pas les réceptions : c'est le magasinier ou le département qui le fait."
+
+#. module: his_purchase_finance
+#, python-format
+msgid "You already did “%(done)s” on this file (%(date)s): another person must do “%(step)s”. Can act: %(users)s."
+msgstr "Vous avez déjà fait « %(done)s » sur ce dossier (%(date)s) : une autre personne doit faire « %(step)s ». Peuvent le faire : %(users)s."
+
+#. module: his_purchase_finance
+msgid "nobody else holds this right"
+msgstr "personne d'autre n'a ce droit"

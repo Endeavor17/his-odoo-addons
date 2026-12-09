@@ -6,12 +6,14 @@ paires incompatibles (une personne ne fait pas les deux sur le meme dossier)
 sont listees ici, en un seul endroit.
 """
 
-from odoo import api, fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import UserError
 
 STEPS = [
     ("request_approved", "Request Approved"),
     ("supplier_created", "Supplier Created"),
     ("supplier_validated", "Supplier File Validated"),
+    ("bank_entered", "Bank Account Entered"),
     ("bank_trusted", "Bank Account Trusted"),
     ("quote_approved", "Quote Approved by the Director"),
     ("order_created", "Order Created"),
@@ -34,6 +36,8 @@ INCOMPATIBLE = frozenset(
         ("order_validated", "payment_posted"),
         ("bill_checked", "payment_posted"),
         ("receipt_validated", "bill_checked"),
+        ("order_created", "service_done"),
+        ("service_done", "bill_checked"),
         ("request_approved", "order_validated"),
         ("request_approved", "payment_posted"),
         ("quote_approved", "order_validated"),
@@ -42,6 +46,20 @@ INCOMPATIBLE = frozenset(
 )
 # Paires avec payment_posted levees quand une autre personne cosigne le paiement.
 COSIGN_WAIVED = {"order_validated", "request_approved", "quote_approved"}
+
+# Qui peut faire une etape : nomme dans le message de blocage.
+STEP_GROUPS = {
+    "request_approved": "purchase.group_purchase_user",
+    "supplier_validated": "his_purchase_finance.group_finance",
+    "bank_trusted": "account.group_validate_bank_account",
+    "order_created": "purchase.group_purchase_user",
+    "order_validated": "his_purchase_finance.group_finance",
+    "receipt_validated": "stock.group_stock_user",
+    "service_done": "his_purchase.group_requester",
+    "bill_checked": "his_purchase_finance.group_finance",
+}
+# Une decision qui n'aboutit pas (refus, mise en attente) ne compte pas comme une etape faite.
+COUNTED = ("done", "approved", "released")
 
 # Modele lie -> champ de la ligne du journal.
 LINKS = {
@@ -88,12 +106,56 @@ class HisPurchaseStep(models.Model):
     @api.model
     def _his_log(self, step, records, decision="done", reason=False):
         """Une ligne pour `step` sur `records` ; rien en superutilisateur ni interrupteur coupe."""
-        if self.env.su or not self.env.company.his_finance_confirms:
+        if not self._his_active():
             return self.browse()
         vals = {"step": step, "user_id": self.env.user.id, "decision": decision, "reason": reason}
         for record in records:
             vals[LINKS[record._name]] = record.id
         return self.sudo().create(vals).with_env(self.env)
+
+    @api.model
+    def _his_active(self):
+        return not self.env.su and self.env.company.his_finance_confirms
+
+    @api.model
+    def _his_check(self, step, record):
+        """Refuse `step` si l'utilisateur a deja fait une etape incompatible du dossier de `record`."""
+        if not self._his_active():
+            return
+        for line in self._his_file_steps(record).sudo():
+            if line.user_id != self.env.user or line.decision not in COUNTED:
+                continue
+            if frozenset((line.step, step)) not in INCOMPATIBLE:
+                continue
+            if step == "payment_posted" and line.step in COSIGN_WAIVED:
+                continue  # leve par une cosignature : decide au paiement
+            self._his_raise(line.step, line.date, step)
+
+    @api.model
+    def _his_raise(self, done, date, step):
+        labels = dict(self._fields["step"]._description_selection(self.env))
+        users = self._his_users_for(step)
+        raise UserError(
+            _(
+                "You already did “%(done)s” on this file (%(date)s): another person must do “%(step)s”. "
+                "Can act: %(users)s.",
+                done=labels[done],
+                date=fields.Datetime.to_string(fields.Datetime.context_timestamp(self, date)),
+                step=labels[step],
+                users=", ".join(users[:5].mapped("name")) or _("nobody else holds this right"),
+            )
+        )
+
+    @api.model
+    def _his_users_for(self, step):
+        """Les comptes actifs qui ont le droit de faire `step`, sauf l'utilisateur courant."""
+        group = self.env.ref(STEP_GROUPS.get(step, ""), raise_if_not_found=False)
+        if not group:
+            return self.env["res.users"]
+        users = group.sudo().all_user_ids.filtered(lambda u: u.active and not u.share) - self.env.user
+        if step == "receipt_validated":
+            users = users.filtered(lambda u: not u.has_group("his_purchase_finance.group_finance"))
+        return users
 
     @api.model
     def _his_file_steps(self, record):
@@ -116,13 +178,14 @@ class HisPurchaseStep(models.Model):
         elif record._name == "account.move":
             bills = record
         elif record._name == "account.payment":
-            bills = record.reconciled_bill_ids
+            # invoice_ids : le lien existe avant tout lettrage (Odoo 18+)
+            bills = (record.invoice_ids | record.reconciled_bill_ids).filtered(lambda m: m.is_purchase_document())
         orders |= bills.invoice_line_ids.purchase_line_id.order_id
         requests = record if record._name == "his.purchase.request" else self.env["his.purchase.request"].sudo()
         for order in orders:
             requests |= order._his_requests()
         bills |= orders.invoice_ids
-        payments = bills.reconciled_payment_ids
+        payments = bills.matched_payment_ids | bills.reconciled_payment_ids
         if record._name == "account.payment":
             payments |= record
         domain = [
@@ -140,7 +203,7 @@ class HisPurchaseStep(models.Model):
 
 
 # L'onglet « Steps » du dossier, sur chaque piece : lu par ceux qui lisent le journal.
-STEP_READERS = "purchase.group_purchase_user,group_finance,his_purchase.group_purchase_director"
+STEP_READERS = "purchase.group_purchase_user,his_purchase_finance.group_finance,his_purchase.group_purchase_director"
 
 
 class HisFileSteps(models.AbstractModel):

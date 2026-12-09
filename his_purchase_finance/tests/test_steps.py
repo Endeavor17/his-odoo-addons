@@ -48,3 +48,20 @@ class TestSteps(HisFinanceCase):
     def test_finance_reads_the_log(self):
         line = self.env["his.purchase.step"].with_user(self.officer)._his_log("order_created", self._offer())
         self.assertEqual(line.with_user(self.finance).step, "order_created")
+
+    def test_unreconciled_payment_joins_its_bill_file(self):
+        # Odoo 18+ links a payment to its bill before any reconciliation
+        bill = self._bill_without_order()
+        payment = self.env["account.payment"].create(
+            {
+                "payment_type": "outbound",
+                "partner_type": "supplier",
+                "partner_id": bill.partner_id.id,
+                "amount": 10,
+                "invoice_ids": [(6, 0, bill.ids)],
+            }
+        )
+        Step = self.env["his.purchase.step"].with_user(self.finance)
+        line = Step._his_log("bill_checked", bill)
+        self.assertIn(line, Step._his_file_steps(payment))
+        self.assertEqual(Step._his_file_steps(bill), Step._his_file_steps(payment))

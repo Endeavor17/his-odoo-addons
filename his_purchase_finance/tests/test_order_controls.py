@@ -67,7 +67,7 @@ class TestOrderControls(TestBillCheck):
         order = self._confirmed()
         bill = (
             self.env["account.move"]
-            .with_user(self.finance)
+            .with_user(self.finance2)
             .create(
                 {
                     "move_type": "in_invoice",
@@ -96,7 +96,7 @@ class TestOrderControls(TestBillCheck):
         # remet pas la facture finale en reserve.
         order = self._order_with_down_payment()
         self._receive(order)
-        action = order.with_user(self.finance).action_create_invoice()
+        action = order.with_user(self.finance2).action_create_invoice()
         final = self.env["account.move"].browse(action["res_id"])
         final.invoice_date = fields.Date.today()
         final.action_post()
@@ -108,7 +108,7 @@ class TestOrderControls(TestBillCheck):
         order = self._confirmed()
         bill = (
             self.env["account.move"]
-            .with_user(self.finance)
+            .with_user(self.finance2)
             .create(
                 {
                     "move_type": "in_invoice",
@@ -122,7 +122,7 @@ class TestOrderControls(TestBillCheck):
             active_ids=[-bill.invoice_line_ids.id]
         ).create({"purchase_order_id": order.id}).action_add_downpayment()
         bill.action_post()
-        bill.with_user(self.finance)._his_decide("release", "Advance agreed in the order terms")
+        bill.with_user(self.finance2)._his_decide("release", "Advance agreed in the order terms")
         return order
 
     # ------------------------------------------------------------------
@@ -238,7 +238,7 @@ class TestOrderControls(TestBillCheck):
         self.env["his.purchase.choice"].with_user(self.finance).with_context(action["context"]).create(
             {"order_id": order.id, "criterion": "quality", "note": "x"}
         ).action_confirm()
-        with self.assertRaisesRegex(UserError, "another Finance user"):
+        with self.assertRaisesRegex(UserError, "another person must do"):
             order.with_user(self.finance).button_confirm()
         other = new_test_user(self.env, login="his_finance_2", groups="his_purchase_finance.group_finance")
         order.with_user(other).button_confirm()

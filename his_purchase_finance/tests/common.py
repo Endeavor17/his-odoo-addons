@@ -19,6 +19,17 @@ class HisFinanceCase(HisPurchaseCase):
             groups="his_purchase_finance.group_finance",
             email="finance@example.com",
         )
+        # Separation des taches : la Finance qui confirme ne controle pas la facture.
+        cls.finance2 = new_test_user(
+            cls.env,
+            login="his_finance2",
+            name="Rania Accountant",
+            groups="his_purchase_finance.group_finance",
+            email="finance2@example.com",
+        )
+        cls.storekeeper = new_test_user(
+            cls.env, login="his_storekeeper", name="Omar Storekeeper", groups="stock.group_stock_user"
+        )
         cls.company.his_finance_confirms = True
         suppliers = cls.supplier_a | cls.supplier_b | cls.supplier_c | cls.supplier_ifu
         # Exemptes de pieces : les tests du dossier fournisseur les ajoutent eux-memes.
@@ -86,7 +97,7 @@ class HisFinanceCase(HisPurchaseCase):
             lines.append((0, 0, {"name": "Transport", "quantity": 1, "price_unit": 500, "tax_ids": [(5, 0, 0)]}))
         bill = (
             self.env["account.move"]
-            .with_user(self.finance)
+            .with_user(self.finance2)
             .create(
                 {
                     "move_type": move_type,

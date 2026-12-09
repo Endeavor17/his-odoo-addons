@@ -190,8 +190,16 @@ class AccountMove(models.Model):
                 move.payment_state = "blocked"
 
     def _post(self, soft=True):
+        # Valider une facture que le controle accepte, c'est la controler :
+        # interdit a qui a monte, valide ou recu la commande.
+        Step = self.env["his.purchase.step"]
+        bills = self.filtered(lambda m: m._his_is_checked_bill())
+        for bill in bills:
+            Step._his_check("bill_checked", bill)
         posted = super()._post(soft)
         posted._his_run_check()
+        for bill in (posted & bills).filtered(lambda m: m.his_check_state == "validated"):
+            Step._his_log("bill_checked", bill)
         return posted
 
     def button_draft(self):
@@ -225,7 +233,12 @@ class AccountMove(models.Model):
 
     def action_his_check_again(self):
         self._his_check_finance()
+        Step = self.env["his.purchase.step"]
+        for move in self:
+            Step._his_check("bill_checked", move)
         self._his_run_check()
+        for move in self.filtered(lambda m: m.his_check_state == "validated"):
+            Step._his_log("bill_checked", move)
         return True
 
     def _his_action_decision(self, decision):
@@ -248,9 +261,11 @@ class AccountMove(models.Model):
 
     def _his_decide(self, decision, reason):
         self._his_check_finance()
+        Step = self.env["his.purchase.step"]
         for move in self:
             if move.state != "posted" or not move.his_check_state:
                 raise UserError(_("%s is not a checked vendor bill.", move.name))
+            Step._his_check("bill_checked", move)
             if decision == "release":
                 body = _("Released by %(user)s despite the check: %(reason)s", user=self.env.user.name, reason=reason)
                 move.sudo().write({"his_check_state": "validated", "his_check_reason": body})
@@ -259,6 +274,8 @@ class AccountMove(models.Model):
                 move.sudo().write({"his_check_state": "refused", "his_check_reason": body})
             move._his_sync_payment_block()
             move.message_post(body=body)
+            decision_code = "released" if decision == "release" else "rejected"
+            Step._his_log("bill_checked", move, decision=decision_code, reason=reason)
 
 
 class AccountMoveLine(models.Model):

@@ -183,6 +183,9 @@ class PurchaseOrder(models.Model):
 
     def _his_mark_sent(self):
         self._his_check_sendable()
+        Step = self.env["his.purchase.step"]
+        for order in self:
+            Step._his_check("order_created", order)
         for order in self:
             vals = {"his_sent_to_finance_on": fields.Datetime.now(), "his_sent_to_finance_by_id": self.env.user.id}
             if order.his_supplier_answer == "pending":
@@ -192,6 +195,7 @@ class PurchaseOrder(models.Model):
             order.message_post(body=_("Sent to Finance for confirmation by %s.", self.env.user.name))
             if order._his_competitors():
                 order._his_post_comparison()
+            Step._his_log("order_created", order)
         self._his_sync_step()
         return True
 
@@ -310,15 +314,17 @@ class PurchaseOrder(models.Model):
         for order in to_check:
             if not order.his_sent_to_finance_on:
                 raise UserError(_("%s has not been sent to Finance yet.", order.name))
-            if not self.env.su and order.his_sent_to_finance_by_id == self.env.user:
-                # separation des taches : celui qui monte la commande ne la confirme pas
-                raise UserError(_("You sent %s to Finance: another Finance user confirms it.", order.name))
+            # separation des taches : celui qui monte la commande ne la confirme pas
+            self.env["his.purchase.step"]._his_check("order_validated", order)
             blockers = order.partner_id._his_supplier_blockers()
             if blockers:
                 raise UserError(
                     _("%(order)s cannot be confirmed: %(reasons)s.", order=order.name, reasons="; ".join(blockers))
                 )
-        return super().button_confirm()
+        res = super().button_confirm()
+        for order in to_check.filtered(lambda o: o.state in ("to approve", "purchase")):
+            self.env["his.purchase.step"]._his_log("order_validated", order)
+        return res
 
     def _his_check_request_quantities(self):
         # Le complement autorise par le responsable achats a l'envoi vaut pour

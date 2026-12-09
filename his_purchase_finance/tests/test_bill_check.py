@@ -85,7 +85,7 @@ class TestBillCheck(HisFinanceCase):
         )
         bill = (
             self.env["account.move"]
-            .with_user(self.finance)
+            .with_user(self.finance2)
             .create(
                 {
                     "move_type": "in_invoice",
@@ -157,8 +157,8 @@ class TestBillCheck(HisFinanceCase):
         bill = self._bill(self._received_order(), price=9100)
         with self.assertRaises(UserError):
             bill.with_user(self.officer)._his_decide("release", "x")
-        action = bill.with_user(self.finance).action_open_release()
-        self.env["his.bill.decision"].with_user(self.finance).with_context(action["context"]).create(
+        action = bill.with_user(self.finance2).action_open_release()
+        self.env["his.bill.decision"].with_user(self.finance2).with_context(action["context"]).create(
             {"reason": "Price increase agreed by phone."}
         ).action_apply()
         self.assertEqual(bill.his_check_state, "validated")
@@ -169,7 +169,7 @@ class TestBillCheck(HisFinanceCase):
 
     def test_refuse_keeps_payment_blocked(self):
         bill = self._bill(self._received_order(), price=9100)
-        bill.with_user(self.finance)._his_decide("refuse", "Duplicate of BILL/0012.")
+        bill.with_user(self.finance2)._his_decide("refuse", "Duplicate of BILL/0012.")
         self.assertEqual(bill.his_check_state, "refused")
         self.assertEqual(bill.payment_state, "blocked")
 
@@ -178,7 +178,7 @@ class TestBillCheck(HisFinanceCase):
         bill = self._bill(order)
         self.assertEqual(bill.his_check_state, "reserve")
         self._receive(order)
-        bill.with_user(self.finance).action_his_check_again()
+        bill.with_user(self.finance2).action_his_check_again()
         self.assertEqual(bill.his_check_state, "validated")
         self.assertFalse(bill.his_first_check_clean, "le premier controle reste celui qui compte")
 
@@ -225,7 +225,7 @@ class TestBillCheck(HisFinanceCase):
         second = self._bill(order, qty=1)
         self.assertEqual(second.his_check_state, "reserve", "1 recu, 2 factures")
         self._receive(order)
-        second.with_user(self.finance).action_his_check_again()
+        second.with_user(self.finance2).action_his_check_again()
         self.assertEqual(second.his_check_state, "validated")
 
     def test_refund_not_held_for_quantity(self):

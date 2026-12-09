@@ -9,6 +9,8 @@ from markupsafe import Markup
 from odoo import _, fields, models
 from odoo.exceptions import UserError
 
+from .common import is_finance
+
 
 class StockMove(models.Model):
     _inherit = "stock.move"
@@ -34,7 +36,18 @@ class StockPicking(models.Model):
             and all(m.product_uom.is_zero(m.quantity) and m.his_qty_refused > 0 for m in moves)
         )
 
+    def _his_is_purchase_receipt(self):
+        self.ensure_one()
+        return self.picking_type_code == "incoming" and bool(self.purchase_id)
+
     def button_validate(self):
+        Step = self.env["his.purchase.step"]
+        receipts = self.filtered(lambda p: p._his_is_purchase_receipt())
+        if receipts and Step._his_active() and is_finance(self.env):
+            # separation des taches : la Finance controle la facture, pas la reception
+            raise UserError(_("Finance does not validate receipts: the storekeeper or the department does."))
+        for picking in receipts:
+            Step._his_check("receipt_validated", picking)
         for picking in self:
             missing = picking._his_refused_moves().filtered(lambda m: not (m.his_refusal_reason or "").strip())
             if missing:
@@ -46,7 +59,10 @@ class StockPicking(models.Model):
             picking._his_declare_refusal()
             picking.action_cancel()
         rest = self - refused
-        return super(StockPicking, rest).button_validate() if rest else True
+        res = super(StockPicking, rest).button_validate() if rest else True
+        for picking in (rest & receipts).filtered(lambda p: p.state == "done"):
+            Step._his_log("receipt_validated", picking)
+        return res
 
     def _action_done(self):
         res = super()._action_done()
