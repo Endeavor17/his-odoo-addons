@@ -1,7 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 {
     "name": "Achats - Controles Finance",
-    "version": "19.0.1.2.0",
+    "version": "19.0.1.3.0",
     "category": "Supply Chain/Purchase",
     "summary": "Commande confirmee par la Finance, dossier fournisseur, rapprochement facture, preuve de paiement",
     "description": """
@@ -21,7 +21,7 @@ Controles du Departement Finance sur les achats
     """,
     "author": "Groupe HIS-HTC-IRA",
     "license": "LGPL-3",
-    "depends": ["his_purchase", "account", "purchase_stock"],
+    "depends": ["his_purchase", "his_access_base", "account", "purchase_stock"],
     "data": [
         "security/his_purchase_finance_security.xml",
         "security/ir.model.access.csv",

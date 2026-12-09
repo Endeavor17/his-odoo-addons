@@ -12,6 +12,7 @@ from . import (
     test_service_done,
     test_setup,
     test_sod_rules,
+    test_standin_rules,
     test_steps,
     test_supplier_file,
     test_thresholds,

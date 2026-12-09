@@ -105,6 +105,9 @@ class HisPurchaseStep(models.Model):
     payment_id = fields.Many2one("account.payment", string="Payment", index=True, ondelete="set null")
     partner_id = fields.Many2one("res.partner", string="Supplier", index=True, ondelete="set null")
     bank_id = fields.Many2one("res.partner.bank", string="Bank Account", index=True, ondelete="set null")
+    # Etape faite au titre d'un interim : revue par le titulaire a son retour.
+    standin_id = fields.Many2one("his.standin", string="Stand-In Record", readonly=True, index="btree_not_null")
+    standin_for_id = fields.Many2one("res.users", string="Done As Stand-In For", readonly=True)
 
     @api.model
     def _his_log(self, step, records, decision="done", reason=False):
@@ -112,6 +115,9 @@ class HisPurchaseStep(models.Model):
         if not self._his_active():
             return self.browse()
         vals = {"step": step, "user_id": self.env.user.id, "decision": decision, "reason": reason}
+        standin = self._his_standin_for(step, self.env.user)
+        if standin:
+            vals.update(standin_id=standin.id, standin_for_id=standin.holder_id.id)
         for record in records:
             vals[LINKS[record._name]] = record.id
         return self.sudo().create(vals).with_env(self.env)
@@ -137,6 +143,52 @@ class HisPurchaseStep(models.Model):
         if mine:
             # Les autres personnes bloquees sur ce dossier ne sont pas proposees.
             self._his_raise(mine[0].step, mine[0].date, step, record, exclude=conflicts.user_id, user=user)
+        # Un interimaire ne fait jamais deux etapes d'un meme dossier (grille du 2026-12-09).
+        done = (
+            self._his_file_steps(record)
+            .sudo()
+            .filtered(lambda line: line.user_id == user and line.decision in COUNTED and line.step != step)
+        )
+        if done and (self._his_standin_for(step, user) or done.standin_id):
+            labels = dict(self._fields["step"]._description_selection(self.env))
+            raise UserError(
+                _(
+                    "A stand-in never does two steps of the same file: %(user)s already did “%(done)s” here "
+                    "(%(date)s). Another person must do “%(step)s”.",
+                    user=user.name,
+                    done=labels[done[0].step],
+                    date=fields.Datetime.to_string(fields.Datetime.context_timestamp(self, done[0].date)),
+                    step=labels[step],
+                )
+            )
+
+    @api.model
+    def _his_standin_for(self, step, user):
+        """L'interim actif qui donne a `user` le droit de faire `step` ; vide si ce droit est le sien."""
+        Standin = self.env["his.standin"].sudo()
+        group = self.env.ref(STEP_GROUPS.get(step, ""), raise_if_not_found=False)
+        if not group:
+            return Standin
+        user = user.sudo()
+        job = user.employee_ids[:1].job_id
+        own = (job._his_groupes_du_poste() if job else self.env["res.groups"]) | (
+            user.group_ids - user.role_ids_du_poste
+        )
+        if group in own | own.all_implied_ids:
+            return Standin  # son poste ou une derogation : pas un interim
+        today = fields.Date.context_today(self.with_user(user))
+        for record in Standin.search(
+            [
+                ("standin_id", "=", user.id),
+                ("state", "=", "active"),
+                ("date_from", "<=", today),
+                ("date_to", ">=", today),
+            ]
+        ):
+            granted = record.role_ids.group_ids
+            if group in granted | granted.all_implied_ids:
+                return record
+        return Standin
 
     @api.model
     def _his_raise_finance_head(self):

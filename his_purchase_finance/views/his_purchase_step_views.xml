@@ -16,6 +16,7 @@
                 <field name="move_id" optional="show"/>
                 <field name="payment_id" optional="hide"/>
                 <field name="partner_id" optional="hide"/>
+                <field name="standin_for_id" optional="show"/>
             </list>
         </field>
     </record>
@@ -29,6 +30,7 @@
                 <field name="order_id"/>
                 <field name="move_id"/>
                 <field name="partner_id"/>
+                <filter name="done_by_standins" string="Done by Stand-Ins" domain="[('standin_id', '!=', False)]"/>
                 <group>
                     <filter name="group_user" string="Done By" context="{'group_by': 'user_id'}"/>
                     <filter name="group_step" string="Step" context="{'group_by': 'step'}"/>

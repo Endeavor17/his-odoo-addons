@@ -304,6 +304,7 @@ msgstr "Annuler"
 #: model:ir.model.fields,field_description:his_purchase_finance.field_stock_move__display_name
 #: model:ir.model.fields,field_description:his_purchase_finance.field_stock_picking__display_name
 #: model:ir.model.fields,field_description:his_purchase_finance.field_his_payment_cosign_mixin__display_name
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_standin__display_name
 msgid "Display Name"
 msgstr "Nom d'affichage"
 
@@ -459,6 +460,7 @@ msgstr "Preuve exigée"
 #: model:ir.model.fields,field_description:his_purchase_finance.field_stock_move__id
 #: model:ir.model.fields,field_description:his_purchase_finance.field_stock_picking__id
 #: model:ir.model.fields,field_description:his_purchase_finance.field_his_payment_cosign_mixin__id
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_standin__id
 msgid "ID"
 msgstr "ID"
 
@@ -2414,3 +2416,37 @@ msgstr "Seule l'action de cosignature enregistre une cosignature."
 #: code:addons/his_purchase_finance/models/his_purchase_step.py:0
 msgid "Or the executive director co-signs the payment."
 msgstr "Ou le Directeur exécutif cosigne le paiement."
+
+#. module: his_purchase_finance
+#. odoo-python
+#: code:addons/his_purchase_finance/models/his_standin.py:0
+msgid "%s is in Finance: Finance never stands in for Purchasing."
+msgstr "%s fait partie de la Finance : la Finance n'assure jamais l'intérim des Achats."
+
+#. module: his_purchase_finance
+#. odoo-python
+#: code:addons/his_purchase_finance/models/his_purchase_step.py:0
+msgid ""
+"A stand-in never does two steps of the same file: %(user)s already did "
+"“%(done)s” here (%(date)s). Another person must do “%(step)s”."
+msgstr "Un intérimaire ne fait jamais deux étapes d'un même dossier : %(user)s a déjà fait « %(done)s » ici (%(date)s). Une autre personne doit faire « %(step)s »."
+
+#. module: his_purchase_finance
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_purchase_step__standin_for_id
+msgid "Done As Stand-In For"
+msgstr "Fait en intérim de"
+
+#. module: his_purchase_finance
+#: model_terms:ir.ui.view,arch_db:his_purchase_finance.his_purchase_step_search
+msgid "Done by Stand-Ins"
+msgstr "Fait par des intérimaires"
+
+#. module: his_purchase_finance
+#: model:ir.model,name:his_purchase_finance.model_his_standin
+msgid "Stand-In"
+msgstr "Intérim"
+
+#. module: his_purchase_finance
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_purchase_step__standin_id
+msgid "Stand-In Record"
+msgstr "Fiche d'intérim"
