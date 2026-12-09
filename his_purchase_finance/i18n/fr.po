@@ -2582,3 +2582,22 @@ msgid ""
 "The document number. For the tax existence certificate: the tax article "
 "(article d'imposition)."
 msgstr "Le numéro de la pièce. Pour le certificat d'existence fiscale : l'article d'imposition."
+
+#. module: his_purchase_finance
+#. odoo-python
+#: code:addons/his_purchase_finance/models/his_supplier_reserve.py:0
+msgid "A lifted reservation is kept as it is."
+msgstr "Une réserve levée est conservée telle quelle."
+
+#. module: his_purchase_finance
+#. odoo-python
+#: code:addons/his_purchase_finance/models/his_supplier_reserve.py:0
+msgid "Reservation raised by %(user)s: %(description)s"
+msgstr "Réserve émise par %(user)s : %(description)s"
+
+#. module: his_purchase_finance
+#. odoo-python
+#: code:addons/his_purchase_finance/models/his_supplier_reserve.py:0
+msgid ""
+"Who raised or lifted a reservation, and when, is recorded by the system."
+msgstr "Qui a émis ou levé une réserve, et quand, est enregistré par le système."

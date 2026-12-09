@@ -27,10 +27,10 @@
                     <separator string="Reservations"/>
                     <field name="his_supplier_reserve_ids" context="{'default_partner_id': id}">
                         <list editable="bottom" decoration-danger="state == 'open'" decoration-muted="state == 'lifted'">
-                            <field name="description"/>
+                            <field name="description" readonly="state == 'lifted'"/>
                             <field name="raised_by_id"/>
                             <field name="raised_on"/>
-                            <field name="lift_note"/>
+                            <field name="lift_note" readonly="state == 'lifted'"/>
                             <field name="lifted_by_id"/>
                             <field name="state" widget="badge"/>
                             <button name="action_lift" type="object" string="Lift" invisible="state != 'open'"
