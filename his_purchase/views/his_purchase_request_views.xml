@@ -52,6 +52,8 @@
                         <group>
                             <field name="his_requester_locked" invisible="1"/>
                             <field name="his_department_locked" invisible="1"/>
+                            <field name="his_purchase_category" required="state == 'draft'"
+                                readonly="state not in ('draft', 'submitted', 'on_hold')"/>
                             <field name="requester_id" readonly="state != 'draft' or his_requester_locked"/>
                             <field name="department_id" readonly="state != 'draft' or his_department_locked"/>
                             <field name="approver_id"/>
@@ -79,7 +81,8 @@
                                     <field name="sequence" widget="handle"/>
                                     <!-- Le demandeur cherche d'abord dans le catalogue ; sinon il
                                          decrit l'article, que les gestionnaires de stock creeront. -->
-                                    <field name="product_id" string="Catalogue Item"/>
+                                    <field name="product_id" string="Catalogue Item"
+                                        domain="[('purchase_ok', '=', True), ('type', '=' if parent.his_purchase_category == 'services' else '!=', 'service')]"/>
                                     <field name="description" string="Or Describe a New Item" required="not product_id"/>
                                     <field name="product_qty"/>
                                     <field name="product_uom_id"/>

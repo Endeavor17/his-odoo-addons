@@ -11,10 +11,14 @@ from odoo.exceptions import AccessError, ValidationError
 
 from .common import is_finance
 
-# Pieces exigees pour valider un dossier (procedure 4.1, defauts envoyes a la
-# Finance le 2026-11-24). L'agrement reste verifie au cas par cas.
-REQUIRED_COMPANY = ("rc", "nif", "nis", "tax_certificate", "rib", "id_card")
-REQUIRED_INDIVIDUAL = ("nif", "nis", "id_card", "rib")
+# Pieces exigees pour valider un dossier (procedure 4.1, reponse de la Finance
+# du 2026-12-09). Un tuple = l'une OU l'autre piece : le RC ou l'agrement.
+REQUIRED = {
+    "company": (("rc", "licence"), "nif", "nis", "tax_certificate", "rib", "id_card"),
+    "individual": ("nif", "nis", "id_card", "rib", "tax_certificate"),
+    # NIS facultatif pour l'auto-entrepreneur ; sa carte (ou celle d'artisan) exigee.
+    "auto_entrepreneur": ("nif", "id_card", "rib", "tax_certificate", "ae_card"),
+}
 
 SUPPLIER_STATUSES = [
     ("waiting", "Waiting"),
@@ -38,6 +42,16 @@ class ResPartner(models.Model):
     )
     his_supplier_status_reason = fields.Text(string="Supplier File Reason", tracking=True, copy=False)
     his_supplier_document_ids = fields.One2many("his.supplier.document", "partner_id", string="Supplier Documents")
+    his_supplier_reserve_ids = fields.One2many("his.supplier.reserve", "partner_id", string="Reservations")
+    his_supplier_kind = fields.Selection(
+        [("company", "Company"), ("individual", "Individual"), ("auto_entrepreneur", "Auto-Entrepreneur")],
+        string="Supplier Kind",
+        compute="_compute_his_supplier_kind",
+        store=True,
+        readonly=False,
+        tracking=True,
+        help="Decides the documents required to validate the supplier file.",
+    )
     his_documents_exempt = fields.Boolean(
         string="No Documents Required",
         tracking=True,
@@ -45,24 +59,49 @@ class ResPartner(models.Model):
         help="Public body or utility (electricity, water, telephone): set by Finance.",
     )
 
+    @api.depends("is_company")
+    def _compute_his_supplier_kind(self):
+        for partner in self:
+            if partner.is_company:
+                partner.his_supplier_kind = "company"
+            elif partner.his_supplier_kind != "auto_entrepreneur":
+                partner.his_supplier_kind = "individual"
+
     def _his_missing_documents(self):
         """Libelles des pieces exigees absentes, expirees ou non conformes ; lu sur la societe."""
         self.ensure_one()
         partner = self.commercial_partner_id.sudo()
         if partner.his_documents_exempt:
             return []
-        required = REQUIRED_COMPANY if partner.is_company else REQUIRED_INDIVIDUAL
+        kind = partner.his_supplier_kind or ("company" if partner.is_company else "individual")
         held = set(
             partner.his_supplier_document_ids.filtered(lambda d: d.status in ("valid", "to_refresh")).mapped("doc_type")
         )
         labels = dict(self.env["his.supplier.document"]._fields["doc_type"]._description_selection(self.env))
-        return [labels[doc_type] for doc_type in required if doc_type not in held]
+        missing = []
+        for wanted in REQUIRED[kind]:
+            choices = wanted if isinstance(wanted, tuple) else (wanted,)
+            if not held & set(choices):
+                missing.append(_(" or ").join(labels[c] for c in choices))
+        return missing
 
-    @api.constrains("his_supplier_status", "his_documents_exempt")
+    # La nature decide des pieces exigees : la changer re-verifie un dossier valide.
+    @api.constrains("his_supplier_status", "his_documents_exempt", "his_supplier_kind", "is_company")
     def _check_his_required_documents(self):
         for partner in self:
             if partner.his_supplier_status != "validated" or not self.env.company.his_finance_confirms:
                 continue
+            open_reserves = partner.commercial_partner_id.sudo().his_supplier_reserve_ids.filtered(
+                lambda r: r.state == "open"
+            )
+            if open_reserves:
+                raise ValidationError(
+                    _(
+                        "The supplier file of %(supplier)s cannot be validated: open reservations: %(reserves)s",
+                        supplier=partner.name,
+                        reserves="; ".join(open_reserves.mapped("description")),
+                    )
+                )
             missing = partner._his_missing_documents()
             if missing:
                 raise ValidationError(

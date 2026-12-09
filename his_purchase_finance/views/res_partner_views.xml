@@ -19,10 +19,25 @@
                                 required="his_supplier_status in ('reserve', 'refused')"/>
                         </group>
                         <group>
+                            <field name="his_supplier_kind" readonly="is_company"/>
                             <field name="his_documents_exempt" readonly="1" groups="!his_purchase_finance.group_finance"/>
                             <field name="his_documents_exempt" groups="his_purchase_finance.group_finance"/>
                         </group>
                     </group>
+                    <separator string="Reservations"/>
+                    <field name="his_supplier_reserve_ids" context="{'default_partner_id': id}">
+                        <list editable="bottom" decoration-danger="state == 'open'" decoration-muted="state == 'lifted'">
+                            <field name="description" readonly="state == 'lifted'"/>
+                            <field name="raised_by_id"/>
+                            <field name="raised_on"/>
+                            <field name="lift_note" readonly="state == 'lifted'"/>
+                            <field name="lifted_by_id"/>
+                            <field name="state" widget="badge"/>
+                            <button name="action_lift" type="object" string="Lift" invisible="state != 'open'"
+                                groups="his_purchase_finance.group_finance"/>
+                        </list>
+                    </field>
+                    <separator string="Documents"/>
                     <field name="his_supplier_document_ids" context="{'default_partner_id': id}">
                         <list editable="bottom" decoration-danger="status in ('expired', 'non_compliant')" decoration-warning="status == 'to_refresh'">
                             <field name="doc_type"/>

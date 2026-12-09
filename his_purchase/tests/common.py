@@ -108,6 +108,7 @@ class HisPurchaseCase(TransactionCase):
         user = user or self.requester
         employee = employee or self.req_emp
         lines = lines or [{"product_id": self.toner.id, "product_qty": 2, "estimated_price_unit": 9000}]
+        vals.setdefault("his_purchase_category", "stock")
         return (
             self.env["his.purchase.request"]
             .with_user(user)

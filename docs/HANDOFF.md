@@ -5,7 +5,7 @@ modules, deployment, current state and known gaps. **Keep it current**: update
 the "State" and "Open items" sections in the same PR as the work that changes
 them.
 
-- Last updated: **2026-12-09**, on `main` at `52a76d3` (PR #114).
+- Last updated: **2026-12-09**, on `main` at `8bf1fa1` (PR #118) + purchasing part 3.
 - Facts checked against git, `gh` or the files in this repo on 2026-12-09 have no
   tag. Anything taken from older working notes and not re-checked is tagged
   **UNVERIFIED (as of <date>)**. Server state was not checked in this session:
@@ -146,18 +146,29 @@ Credentials are never kept in this repo. Ask the Director.
   finance controls (#88, #90, #91), purchase finance (#86, #87, #89), roles by
   position (#74, #77, #78), Copy Center catalogue and paper (#81), hygiene
   (#82, #84, #85).
-- **In progress (2026-12-09): purchasing separation of duties**, spec
+- **Built (2026-12-09): purchasing separation of duties**, spec
   `docs/superpowers/specs/2026-12-09-purchase-separation-of-duties-design.md`,
   plan `docs/superpowers/plans/2026-12-09-purchase-separation-of-duties.md`,
-  3 PRs. Part 1 (step log `his.purchase.step`, incompatible pairs, thresholds,
-  Finance Head pays, Director co-signs) merged in #117. Part 2 (dated stand-in
-  record `his.standin` in `his_access_base`, an access administrator activates it
+  3 PRs. Part 1 (#117): step log `his.purchase.step`, incompatible pairs,
+  thresholds, Finance Head pays, Director co-signs. Part 2 (#118): dated stand-in
+  record `his.standin` in `his_access_base` (an access administrator activates it
   with the written designation; a stand-in never does two steps of one file;
-  Finance never stands in for Purchasing) is the PR that adds this sentence.
-  Part 3 (Finance's accepted changes: supplier kinds, reservations, request
-  category, accounts) follows. Staging has Part 1 only. Staging needs `odoo-upgrade` of
-  `his_purchase_finance` AND `his_pos_finance` together (the Finance Head group
-  moves between them), and Finance Head / Director roles on real posts.
+  Finance never stands in for Purchasing). Part 3 (the PR that adds this
+  sentence): Finance's accepted changes, i.e. documents per supplier kind
+  (company / individual / auto-entrepreneur), supplier reservations lifted one
+  by one, purchase category chosen on the request (fixed assets = investment),
+  Copy Center raw-material accounts and class 6 accounts for service categories
+  (`his_purchase_finance/README.md`).
+  - Staging had Part 1 only on 2026-12-09; the next image deploy of main upgrades
+    the rest. `his_purchase_finance` AND `his_pos_finance` upgrade together (the
+    Finance Head group moved between them). Finance Head / Director roles must be
+    on real posts. No smoke test by role yet.
+  - At the upgrade, suppliers already "Validated" keep their status, but order
+    confirmation now checks the new documents per kind (an individual needs a
+    tax existence certificate): list them for Finance first.
+  - Defaults waiting for Finance: thresholds 100,000 / 1,000,000 / 1,000,000 DA
+    (company settings), cash-box supplier payments exempt from "Finance Head
+    only", "Training Services" has no class 6 account mapped.
 - **Next planned work after that**: HR emails and PDFs. PDFs are to be built as LibreOffice
   templates through OCA `report_py3o`, which was tested OK on 19.0 on 2026-12-06.
   Template upload must be restricted to a trusted group, because templates run
