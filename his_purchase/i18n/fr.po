@@ -1593,6 +1593,7 @@ msgstr "Référence"
 #. module: his_purchase
 #: model_terms:ir.ui.view,arch_db:his_purchase.his_purchase_request_form
 #: model_terms:ir.ui.view,arch_db:his_purchase.his_purchase_request_reject_form
+#: model:ir.model.fields.selection,name:his_purchase.selection__his_purchase_request_reject__mode__reject
 msgid "Reject"
 msgstr "Refuser"
 
@@ -2251,3 +2252,32 @@ msgstr "Priorité"
 #: model:ir.model.fields.selection,name:his_purchase.selection__his_purchase_request__priority__1
 msgid "Urgent"
 msgstr "Urgente"
+
+#. module: his_purchase
+#: model:ir.model.fields,help:his_purchase.field_his_purchase_request__his_purchase_category
+msgid ""
+"Chosen first by the requester. Fixed assets go to the executive director as "
+"an investment."
+msgstr "Choisie d'abord par le demandeur. Une immobilisation part chez le directeur exécutif comme investissement."
+
+#. module: his_purchase
+#: model:ir.model.fields.selection,name:his_purchase.selection__his_purchase_request__his_purchase_category__fixed_assets
+msgid "Fixed Assets (equipment, furniture, IT, works)"
+msgstr "Immobilisations (équipements, mobilier, informatique, travaux)"
+
+#. module: his_purchase
+#. odoo-python
+#: code:addons/his_purchase/models/his_purchase_request.py:0
+#: model:ir.model.fields,field_description:his_purchase.field_his_purchase_request__his_purchase_category
+msgid "Purchase Category"
+msgstr "Catégorie d'achat"
+
+#. module: his_purchase
+#: model:ir.model.fields.selection,name:his_purchase.selection__his_purchase_request__his_purchase_category__services
+msgid "Services (maintenance, rental, fees, training)"
+msgstr "Services (maintenance, location, honoraires, formation)"
+
+#. module: his_purchase
+#: model:ir.model.fields.selection,name:his_purchase.selection__his_purchase_request__his_purchase_category__stock
+msgid "Stock (goods, raw materials, supplies)"
+msgstr "Stock (marchandises, matières premières, fournitures)"

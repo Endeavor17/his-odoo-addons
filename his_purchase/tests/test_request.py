@@ -16,7 +16,8 @@ class TestRequest(HisPurchaseCase):
         self.assertTrue(request.name.startswith("DA/"), request.name)
         self.assertEqual(request.department_id, self.it)
         self.assertEqual(request.approver_id, self.officer, "la demande part chez l'acheteur, pas chez le chef")
-        self.assertFalse(request.his_purchase_type, "l'acheteur choisit le type, pas le departement")
+        # Reponse de la Finance du 2026-12-09 : la categorie du demandeur decide du type.
+        self.assertEqual(request.his_purchase_type, "usual")
         self.assertEqual(request.estimated_amount, 18000)
         request.action_submit()
         self.assertEqual(request.state, "submitted")
@@ -72,8 +73,9 @@ class TestRequest(HisPurchaseCase):
         self.assertNotIn(self.director.partner_id, request.message_partner_ids)
 
     def test_pas_d_approbation_sans_type(self):
-        request = self._request()
-        request.action_submit()
+        # Demande soumise avant la categorie (2026-12-09) : ni categorie ni type.
+        request = self._request(his_purchase_category=False)
+        request.sudo().state = "submitted"
         with self.assertRaisesRegex(UserError, "Set the purchase type"):
             request.with_user(self.officer).action_approve()
 
@@ -157,7 +159,7 @@ class TestRequest(HisPurchaseCase):
     def test_le_departement_ne_porte_plus_de_domaine_achat(self):
         self.assertNotIn("his_purchase_domain", self.env["hr.department"]._fields)
         request = self._request(user=self.cook, employee=self.cook_emp)
-        self.assertFalse(request.his_purchase_type)
+        self.assertEqual(request.his_purchase_type, "usual", "le type vient de la categorie")
 
     def test_le_demandeur_ne_peut_pas_sourcer(self):
         request = self._approved_request()
@@ -185,19 +187,20 @@ class TestRequest(HisPurchaseCase):
         # champs calcules ; la garde refusait toute demande neuve du demandeur.
         with Form(self.env["his.purchase.request"].with_user(self.requester)) as form:
             form.justification = "The printer of room 12 is empty."
+            form.his_purchase_category = "stock"
             form.date_required = date.today() + timedelta(days=30)
             with form.line_ids.new() as line:
                 line.product_id = self.toner
                 line.product_qty = 2
         request = form.record
         self.assertEqual(request.state, "draft")
-        self.assertFalse(request.his_purchase_type)
+        self.assertEqual(request.his_purchase_type, "usual")
         self.assertEqual(request.approver_id, self.officer)
 
     def test_le_demandeur_ne_choisit_pas_son_approbateur_a_la_creation(self):
-        request = self._request(approver_id=self.requester.id, his_purchase_type="usual")
+        request = self._request(approver_id=self.requester.id, his_purchase_type="investment")
         self.assertEqual(request.approver_id, self.officer)
-        self.assertFalse(request.his_purchase_type)
+        self.assertEqual(request.his_purchase_type, "usual", "le type vient de la categorie, pas du demandeur")
 
     def test_le_demandeur_ne_choisit_pas_son_departement(self):
         # Recette P-07 : le departement decide du domaine, donc de l'approbateur.

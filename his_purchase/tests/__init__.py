@@ -6,5 +6,6 @@ from . import (
     test_order,
     test_reports,
     test_request,
+    test_request_category,
     test_request_estimate,
 )

@@ -21,6 +21,14 @@ PURCHASE_TYPES = [
     ("usual", "Usual Purchase"),
     ("investment", "Investment"),
 ]
+# Categorie choisie par le demandeur (reponse de la Finance du 2026-12-09) ;
+# une immobilisation est un investissement, le reste un achat courant.
+PURCHASE_CATEGORIES = [
+    ("stock", "Stock (goods, raw materials, supplies)"),
+    ("services", "Services (maintenance, rental, fees, training)"),
+    ("fixed_assets", "Fixed Assets (equipment, furniture, IT, works)"),
+]
+CATEGORY_TYPE = {"stock": "usual", "services": "usual", "fixed_assets": "investment"}
 
 STATES = [
     ("draft", "Draft"),
@@ -106,6 +114,12 @@ class HisPurchaseRequest(models.Model):
         copy=False,
         help="Set by the purchasing officer. Usual: he handles it alone. Investment: the executive "
         "director approves the request first.",
+    )
+    his_purchase_category = fields.Selection(
+        PURCHASE_CATEGORIES,
+        string="Purchase Category",
+        tracking=True,
+        help="Chosen first by the requester. Fixed assets go to the executive director as an investment.",
     )
     date_required = fields.Date(string="Required By", tracking=True)
     justification = fields.Text(string="Justification")
@@ -216,6 +230,8 @@ class HisPurchaseRequest(models.Model):
         for vals in vals_list:
             self._his_drop_form_defaults(vals)
             self._his_check_protected(vals)
+            if vals.get("his_purchase_category"):
+                vals["his_purchase_type"] = CATEGORY_TYPE[vals["his_purchase_category"]]
             self._his_check_department(vals, self.env["hr.employee"].browse(vals.get("requester_id")))
             if vals.get("name", _("New")) == _("New"):
                 company = self.env["res.company"].browse(vals.get("company_id")) or self.env.company
@@ -226,6 +242,9 @@ class HisPurchaseRequest(models.Model):
 
     def write(self, vals):
         self._his_check_protected(vals)
+        # La categorie decide du type : meme verrou (directeur, achat commence).
+        if vals.get("his_purchase_category") and "his_purchase_type" not in vals:
+            vals = dict(vals, his_purchase_type=CATEGORY_TYPE[vals["his_purchase_category"]])
         self._his_check_type_lock(vals)
         for request in self:
             request._his_check_department(vals, request.requester_id)
@@ -358,6 +377,8 @@ class HisPurchaseRequest(models.Model):
             if request.state != "draft":
                 raise UserError(_("%s is not a draft.", request.name))
             missing = []
+            if not request.his_purchase_category:
+                missing.append(_("Purchase Category"))
             if not request.justification:
                 missing.append(_("Justification"))
             if not request.date_required:
