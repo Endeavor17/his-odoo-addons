@@ -13,4 +13,5 @@ from . import (
     test_sod_rules,
     test_steps,
     test_supplier_file,
+    test_thresholds,
 )

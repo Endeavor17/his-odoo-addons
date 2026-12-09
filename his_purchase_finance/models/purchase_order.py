@@ -14,6 +14,7 @@ from markupsafe import Markup
 from odoo import _, api, fields, models
 from odoo.addons.his_purchase.models.his_purchase_followup import add_working_days
 from odoo.exceptions import UserError
+from odoo.tools import format_amount
 from odoo.tools.safe_eval import safe_eval, time
 
 from .common import is_finance
@@ -56,7 +57,20 @@ class PurchaseOrder(models.Model):
     def _compute_his_can_confirm(self):
         finance = is_finance(self.env)
         for order in self:
-            order.his_can_confirm = not order.his_finance_confirms or (finance and bool(order.his_sent_to_finance_on))
+            order.his_can_confirm = not order.his_finance_confirms or (
+                finance and bool(order.his_sent_to_finance_on) and not order._his_needs_finance_head()
+            )
+
+    def _his_needs_finance_head(self):
+        """Grosse commande que seul le Responsable Finance confirme (et pas l'utilisateur courant)."""
+        self.ensure_one()
+        threshold = self.company_id.his_finance_head_order_threshold
+        return (
+            not self.env.su
+            and bool(threshold)
+            and self.company_id.currency_id.compare_amounts(self._his_amount_company(), threshold) >= 0
+            and not self.env.user.has_group("his_purchase_finance.group_finance_head")
+        )
 
     @api.depends("company_id.his_finance_confirms", "his_sent_to_finance_on", "state")
     @api.depends_context("uid")
@@ -299,9 +313,32 @@ class PurchaseOrder(models.Model):
                 raise UserError(_("The supplier choice of %s is recorded and cannot be changed.", frozen[0].name))
         return super().write(vals)
 
+    def _his_director_reason(self):
+        reason = super()._his_director_reason()
+        if reason or not self.company_id.his_finance_confirms:
+            return reason
+        threshold = self.company_id.his_director_quote_threshold
+        if threshold and self.company_id.currency_id.compare_amounts(self._his_amount_company(), threshold) >= 0:
+            return _(
+                "%(order)s is %(threshold)s or more excl. tax: the executive director approves the chosen quote.",
+                order=self.name,
+                threshold=format_amount(self.env, threshold, self.company_id.currency_id),
+            )
+        return None
+
     def button_approve(self, force=False):
         self._his_check_no_bypass()
-        return super().button_approve(force=force)
+        Step = self.env["his.purchase.step"]
+        # L'approbation du directeur, quand une raison l'exige : c'est l'approbation du devis retenu.
+        by_director = self.filtered(lambda o: o.state == "to approve" and o._his_director_reason())
+        if not self.env.user.has_group("his_purchase.group_purchase_director"):
+            by_director = self.browse()
+        for order in by_director:
+            Step._his_check("quote_approved", order)
+        res = super().button_approve(force=force)
+        for order in by_director.filtered(lambda o: o.state == "purchase"):
+            Step._his_log("quote_approved", order, decision="approved")
+        return res
 
     # ------------------------------------------------------------------
     # Confirmation par la Finance
@@ -314,6 +351,16 @@ class PurchaseOrder(models.Model):
         for order in to_check:
             if not order.his_sent_to_finance_on:
                 raise UserError(_("%s has not been sent to Finance yet.", order.name))
+            if order._his_needs_finance_head():
+                raise UserError(
+                    _(
+                        "%(order)s is %(threshold)s or more excl. tax: only the Finance Head confirms it.",
+                        order=order.name,
+                        threshold=format_amount(
+                            self.env, order.company_id.his_finance_head_order_threshold, order.company_id.currency_id
+                        ),
+                    )
+                )
             # separation des taches : celui qui monte la commande ne la confirme pas
             self.env["his.purchase.step"]._his_check("order_validated", order)
             blockers = order.partner_id._his_supplier_blockers()

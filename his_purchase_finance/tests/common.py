@@ -27,6 +27,13 @@ class HisFinanceCase(HisPurchaseCase):
             groups="his_purchase_finance.group_finance",
             email="finance2@example.com",
         )
+        cls.finance_head = new_test_user(
+            cls.env,
+            login="his_finance_head",
+            name="Head of Finance",
+            groups="his_purchase_finance.group_finance_head",
+            email="finance.head@example.com",
+        )
         cls.storekeeper = new_test_user(
             cls.env, login="his_storekeeper", name="Omar Storekeeper", groups="stock.group_stock_user"
         )
@@ -64,9 +71,12 @@ class HisFinanceCase(HisPurchaseCase):
         """Commande envoyee, confirmee par la Finance et approuvee : en commande."""
         order = order or self._offer(**kwargs)
         self._send(order)
-        order.with_user(self.finance).button_confirm()
+        # la grille du 2026-12-09 : grosse commande au Responsable Finance, devis du directeur
+        confirmer = self.finance_head if order.with_user(self.finance)._his_needs_finance_head() else self.finance
+        order.with_user(confirmer).button_confirm()
         if order.state == "to approve":
-            order.with_user(self.manager).button_approve()
+            approver = self.director if order._his_director_reason() else self.manager
+            order.with_user(approver).button_approve()
         return order
 
     def _receive(self, order, qty=None):

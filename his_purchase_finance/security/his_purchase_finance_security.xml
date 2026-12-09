@@ -18,6 +18,17 @@
             releases vendor bills on hold. Comes with the Accountant role.</field>
     </record>
 
+    <!-- Le Responsable Finance & Comptabilite : seul a valider les paiements
+         fournisseurs et les grosses commandes (grille du 2026-12-09) ; clot les
+         ecarts de caisse importants (points de vente, §6.3). Cree d abord dans
+         his_pos_finance : la migration 19.0.1.2.0 reprend son identifiant. -->
+    <record id="group_finance_head" model="res.groups">
+        <field name="name">Finance Head</field>
+        <field name="sequence">20</field>
+        <field name="privilege_id" ref="res_groups_privilege_finance"/>
+        <field name="implied_ids" eval="[(4, ref('group_finance'))]"/>
+        <field name="comment">Confirms large purchase orders, alone posts supplier payments, closes important and major cash gaps and reviews the Direction cash box gaps.</field>
+    </record>
     <!-- « Finance » = le role Comptable (decision du 2026-11-22). -->
     <record id="account.group_account_user" model="res.groups">
         <field name="implied_ids" eval="[(4, ref('group_finance'))]"/>

@@ -2143,3 +2143,53 @@ msgstr "Vous avez déjà fait « %(done)s » sur ce dossier (%(date)s) : une aut
 #. module: his_purchase_finance
 msgid "nobody else holds this right"
 msgstr "personne d'autre n'a ce droit"
+
+#. module: his_purchase_finance
+#, python-format
+msgid "%(order)s is %(threshold)s or more excl. tax: only the Finance Head confirms it."
+msgstr "%(order)s atteint %(threshold)s HT ou plus : seul le Responsable Finance la confirme."
+
+#. module: his_purchase_finance
+#, python-format
+msgid "%(order)s is %(threshold)s or more excl. tax: the executive director approves the chosen quote."
+msgstr "%(order)s atteint %(threshold)s HT ou plus : le Directeur exécutif approuve le devis retenu."
+
+#. module: his_purchase_finance
+msgid "Confirms large purchase orders, alone posts supplier payments, closes important and major cash gaps and reviews the Direction cash box gaps."
+msgstr "Confirme les grosses commandes, valide seul les paiements fournisseurs, clôt les écarts de caisse importants et majeurs et revoit ceux de la caisse Direction."
+
+#. module: his_purchase_finance
+msgid "Delegation Thresholds"
+msgstr "Seuils de délégation"
+
+#. module: his_purchase_finance
+msgid "Director Approves Quotes From"
+msgstr "Le Directeur approuve les devis à partir de"
+
+#. module: his_purchase_finance
+msgid "Director Co-Signs Payments From"
+msgstr "Le Directeur cosigne les paiements à partir de"
+
+#. module: his_purchase_finance
+msgid "Excluding tax. From this amount only the Finance Head confirms a purchase order."
+msgstr "Hors taxes. À partir de ce montant, seul le Responsable Finance confirme une commande."
+
+#. module: his_purchase_finance
+msgid "Excluding tax. From this amount the executive director approves the chosen quote."
+msgstr "Hors taxes. À partir de ce montant, le Directeur exécutif approuve le devis retenu."
+
+#. module: his_purchase_finance
+msgid "Finance Head"
+msgstr "Responsable Finance"
+
+#. module: his_purchase_finance
+msgid "Finance Head Confirms Orders From"
+msgstr "Le Responsable Finance confirme les commandes à partir de"
+
+#. module: his_purchase_finance
+msgid "Including tax, measured on the bill. From this amount the executive director co-signs the payment."
+msgstr "Toutes taxes comprises, sur la facture. À partir de ce montant, le Directeur exécutif cosigne le paiement."
+
+#. module: his_purchase_finance
+msgid "Who approves what, by amount (delegation grid of 2026-12-09)."
+msgstr "Qui approuve quoi, selon le montant (grille de délégation du 09/12/2026)."

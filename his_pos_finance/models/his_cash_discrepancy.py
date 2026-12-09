@@ -144,14 +144,14 @@ class HisCashDiscrepancy(models.Model):
         self.ensure_one()
         return {
             "CFIN": "his_purchase.group_purchase_director",
-            "CDIR": "his_pos_finance.group_finance_head",
+            "CDIR": "his_purchase_finance.group_finance_head",
         }.get(self.journal_id.code, "point_of_sale.group_pos_manager")
 
     def _his_decider_group(self):
         self.ensure_one()
         if self.tier in ("minor", "significant"):
             return "his_purchase_finance.group_finance"
-        return "his_pos_finance.group_finance_head"
+        return "his_purchase_finance.group_finance_head"
 
     def _his_check(self, state, group):
         if self.state != state:

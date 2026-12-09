@@ -10,6 +10,21 @@
                     help="Buyers send orders to Finance, which alone confirms them once the supplier file is validated">
                     <field name="his_finance_confirms"/>
                 </setting>
+                <setting id="his_purchase_thresholds" company_dependent="1" string="Delegation Thresholds"
+                         help="Who approves what, by amount (delegation grid of 2026-12-09).">
+                    <div class="row">
+                        <label for="his_director_quote_threshold" class="col-lg-6"/>
+                        <field name="his_director_quote_threshold" class="col-lg-6"/>
+                    </div>
+                    <div class="row">
+                        <label for="his_finance_head_order_threshold" class="col-lg-6"/>
+                        <field name="his_finance_head_order_threshold" class="col-lg-6"/>
+                    </div>
+                    <div class="row">
+                        <label for="his_payment_cosign_threshold" class="col-lg-6"/>
+                        <field name="his_payment_cosign_threshold" class="col-lg-6"/>
+                    </div>
+                </setting>
             </xpath>
         </field>
     </record>

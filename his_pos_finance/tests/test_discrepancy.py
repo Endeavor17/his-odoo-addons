@@ -56,7 +56,9 @@ class TestDiscrepancy(HisPosFinanceCase):
     def test_reviewer_per_box(self):
         self.assertEqual(self._form(-10, journal="CCAF")._his_reviewer_group(), "point_of_sale.group_pos_manager")
         self.assertEqual(self._form(-10, journal="CFIN")._his_reviewer_group(), "his_purchase.group_purchase_director")
-        self.assertEqual(self._form(-10, journal="CDIR")._his_reviewer_group(), "his_pos_finance.group_finance_head")
+        self.assertEqual(
+            self._form(-10, journal="CDIR")._his_reviewer_group(), "his_purchase_finance.group_finance_head"
+        )
 
     def test_cashier_cannot_send(self):
         form = self._form(-10, explanation="x", manager_note="y")

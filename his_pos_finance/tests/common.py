@@ -25,7 +25,10 @@ class HisPosFinanceCase(TransactionCase):
             cls.env, login="pf_finance", name="Agent Finance", groups="his_purchase_finance.group_finance"
         )
         cls.finance_head = new_test_user(
-            cls.env, login="pf_finance_head", name="Responsable Finance", groups="his_pos_finance.group_finance_head"
+            cls.env,
+            login="pf_finance_head",
+            name="Responsable Finance",
+            groups="his_purchase_finance.group_finance_head",
         )
         cls.director = new_test_user(
             cls.env, login="pf_director", name="Directeur", groups="his_purchase.group_purchase_director"

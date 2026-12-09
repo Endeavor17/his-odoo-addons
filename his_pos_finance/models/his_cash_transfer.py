@@ -181,7 +181,7 @@ class HisCashTransfer(models.Model):
             return user.has_group("point_of_sale.group_pos_user")
         if self.to_journal_id.code == "CDIR":
             return user.has_group("his_purchase.group_purchase_director") or user.has_group(
-                "his_pos_finance.group_finance_head"
+                "his_purchase_finance.group_finance_head"
             )
         return user.has_group("his_purchase_finance.group_finance")
 

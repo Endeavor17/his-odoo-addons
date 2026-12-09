@@ -96,7 +96,7 @@ class TestSetup(HisPosFinanceCase):
 
     def test_finance_head_role(self):
         role = self.env.ref("his_pos_finance.role_finance_head")
-        self.assertIn(self.env.ref("his_pos_finance.group_finance_head"), role.group_ids)
+        self.assertIn(self.env.ref("his_purchase_finance.group_finance_head"), role.group_ids)
 
     def test_legacy_float_carried_and_old_journal_archived(self):
         from odoo.addons.his_pos_finance.hooks import carry_legacy_cash
