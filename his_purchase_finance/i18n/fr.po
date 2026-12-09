@@ -2010,3 +2010,115 @@ msgstr "Vous avez envoyé %s à la Finance : un autre membre de la Finance la co
 #: code:addons/his_purchase_finance/models/account_move.py:0
 msgid "Only Finance records the paper original of a bill."
 msgstr "Seule la Finance enregistre l'original papier d'une facture."
+
+#. module: his_purchase_finance
+msgid "Approved"
+msgstr "Approuvé"
+
+#. module: his_purchase_finance
+msgid "Bank Account"
+msgstr "Compte bancaire"
+
+#. module: his_purchase_finance
+msgid "Bank Account Trusted"
+msgstr "Compte bancaire approuvé"
+
+#. module: his_purchase_finance
+msgid "Bill"
+msgstr "Facture"
+
+#. module: his_purchase_finance
+msgid "Bill Checked"
+msgstr "Facture contrôlée"
+
+#. module: his_purchase_finance
+msgid "Date"
+msgstr "Date"
+
+#. module: his_purchase_finance
+msgid "Done"
+msgstr "Fait"
+
+#. module: his_purchase_finance
+msgid "Done By"
+msgstr "Fait par"
+
+#. module: his_purchase_finance
+msgid "File Steps"
+msgstr "Étapes des dossiers"
+
+#. module: his_purchase_finance
+msgid "Order Created"
+msgstr "Commande établie"
+
+#. module: his_purchase_finance
+msgid "Order Validated"
+msgstr "Commande validée"
+
+#. module: his_purchase_finance
+msgid "Payment"
+msgstr "Paiement"
+
+#. module: his_purchase_finance
+msgid "Payment Co-Signed"
+msgstr "Paiement cosigné"
+
+#. module: his_purchase_finance
+msgid "Payment Posted"
+msgstr "Paiement validé"
+
+#. module: his_purchase_finance
+msgid "Purchase File Step"
+msgstr "Étape d'un dossier d'achat"
+
+#. module: his_purchase_finance
+msgid "Purchase File Steps"
+msgstr "Étapes des dossiers d'achat"
+
+#. module: his_purchase_finance
+msgid "Purchase File Steps Tab"
+msgstr "Onglet des étapes du dossier d'achat"
+
+#. module: his_purchase_finance
+msgid "Quote Approved by the Director"
+msgstr "Devis approuvé par le Directeur"
+
+#. module: his_purchase_finance
+msgid "Receipt Validated"
+msgstr "Réception validée"
+
+#. module: his_purchase_finance
+msgid "Rejected"
+msgstr "Rejeté"
+
+#. module: his_purchase_finance
+msgid "Released"
+msgstr "Libéré"
+
+#. module: his_purchase_finance
+msgid "Request"
+msgstr "Demande"
+
+#. module: his_purchase_finance
+msgid "Request Approved"
+msgstr "Demande approuvée"
+
+#. module: his_purchase_finance
+msgid "Service Done Confirmed"
+msgstr "Service fait confirmé"
+
+#. module: his_purchase_finance
+msgid "Step"
+msgstr "Étape"
+
+#. module: his_purchase_finance
+msgid "Steps"
+msgstr "Étapes"
+
+#. module: his_purchase_finance
+msgid "Supplier Created"
+msgstr "Fournisseur créé"
+
+#. module: his_purchase_finance
+msgid "Supplier File Validated"
+msgstr "Dossier fournisseur validé"

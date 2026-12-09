@@ -1,7 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 {
     "name": "Achats - Controles Finance",
-    "version": "19.0.1.1.1",
+    "version": "19.0.1.2.0",
     "category": "Supply Chain/Purchase",
     "summary": "Commande confirmee par la Finance, dossier fournisseur, rapprochement facture, preuve de paiement",
     "description": """
@@ -33,6 +33,7 @@ Controles du Departement Finance sur les achats
         "views/account_move_views.xml",
         "views/his_supplier_rating_views.xml",
         "views/his_purchase_anomaly_views.xml",
+        "views/his_purchase_step_views.xml",
     ],
     "post_init_hook": "post_init_hook",
     "installable": True,
