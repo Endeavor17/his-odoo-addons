@@ -146,7 +146,17 @@ Credentials are never kept in this repo. Ask the Director.
   finance controls (#88, #90, #91), purchase finance (#86, #87, #89), roles by
   position (#74, #77, #78), Copy Center catalogue and paper (#81), hygiene
   (#82, #84, #85).
-- **Next planned work**: HR emails and PDFs. PDFs are to be built as LibreOffice
+- **In progress (2026-12-09): purchasing separation of duties**, spec
+  `docs/superpowers/specs/2026-12-09-purchase-separation-of-duties-design.md`,
+  plan `docs/superpowers/plans/2026-12-09-purchase-separation-of-duties.md`,
+  3 PRs. Part 1 (step log `his.purchase.step`, incompatible pairs, thresholds,
+  Finance Head pays, Director co-signs) is the PR that adds this line. Part 2
+  (stand-in record in `his_access_base`) and Part 3 (Finance's accepted
+  changes: supplier kinds, reservations, request category, accounts) follow.
+  Not deployed anywhere yet. Staging needs `odoo-upgrade` of
+  `his_purchase_finance` AND `his_pos_finance` together (the Finance Head group
+  moves between them), and Finance Head / Director roles on real posts.
+- **Next planned work after that**: HR emails and PDFs. PDFs are to be built as LibreOffice
   templates through OCA `report_py3o`, which was tested OK on 19.0 on 2026-12-06.
   Template upload must be restricted to a trusted group, because templates run
   unsandboxed Python. Not started; it needs a spec first.
@@ -181,10 +191,15 @@ Grouped by owner. Items from the notes are UNVERIFIED unless a PR number is give
   The document must be brought in line with the code before anyone signs it.
 - HR data: PC Paie import format and rubric codes, 2027 public holidays, opening
   leave balances, ZKTeco personnel IDs and the turnstile feeder, real staff accounts.
+- Purchasing grid, decision to confirm: cash-box supplier payments (CFIN/CDIR)
+  are exempt from "only the Finance Head pays" (the POS procedure lets the
+  holders pay; cash >= 1,000,000 DA is illegal anyway). Bank payments: Finance
+  Head only.
 - Purchase delegation grid decided 2026-12-09
-  (`docs/decisions/2026-12-09-purchase-delegation-grid.md`): not built yet.
-  Finance must answer 3 points (stock entries, class 6 sub-accounts, one item
-  for two uses), and the two threshold amounts are not set.
+  (`docs/decisions/2026-12-09-purchase-delegation-grid.md`): being built with
+  defaults (see §5). Finance still owes 3 answers (stock entries, class 6
+  sub-accounts, one item for two uses); thresholds default to 100,000 /
+  1,000,000 / 1,000,000 DA, editable in Purchase settings.
 - Purchase/finance decisions 5 (purchases on delivery note only) and 8 (asset
   fields). Six suppliers to validate. Finance logins.
 - Copy Center real prices (P-16). Restaurant weekly delivery quantities.
