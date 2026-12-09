@@ -44,3 +44,19 @@ class TestSupplierKinds(HisFinanceCase):
         self.assertEqual(person._his_missing_documents(), ["Auto-Entrepreneur or Artisan Card"])
         self._docs(person, ["ae_card"])
         self.assertEqual(person._his_missing_documents(), [])
+
+    def test_kind_change_cannot_weaken_a_validated_file(self):
+        company = self._company()
+        self._docs(company, ["rc", "nif", "nis", "tax_certificate", "rib", "id_card"])
+        company.with_user(self.finance).his_supplier_status = "validated"
+        company.his_supplier_document_ids.filtered(lambda d: d.doc_type == "nis").unlink()
+        with self.assertRaises(ValidationError):
+            company.with_user(self.finance2).his_supplier_kind = "auto_entrepreneur"  # NIS optional there
+
+    def test_auto_entrepreneur_who_becomes_company_needs_rc(self):
+        person = self.env["res.partner"].create(
+            {"name": "Karim Auto", "is_company": False, "his_supplier_kind": "auto_entrepreneur"}
+        )
+        person.is_company = True
+        self.assertEqual(person.his_supplier_kind, "company")
+        self.assertIn("Trade Register (RC) or Professional Licence", person._his_missing_documents())

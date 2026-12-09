@@ -33,7 +33,10 @@ class HisSupplierDocument(models.Model):
 
     partner_id = fields.Many2one("res.partner", string="Supplier", required=True, ondelete="cascade", index=True)
     doc_type = fields.Selection(DOC_TYPES, string="Document", required=True)
-    name = fields.Char(string="Reference")
+    name = fields.Char(
+        string="Reference",
+        help="The document number. For the tax existence certificate: the tax article (article d'imposition).",
+    )
     file = fields.Binary(string="File", attachment=True)
     file_name = fields.Char(string="File Name")
     received_on = fields.Date(string="Received On", default=fields.Date.context_today)

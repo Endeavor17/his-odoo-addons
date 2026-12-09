@@ -85,7 +85,8 @@ class ResPartner(models.Model):
                 missing.append(_(" or ").join(labels[c] for c in choices))
         return missing
 
-    @api.constrains("his_supplier_status", "his_documents_exempt")
+    # La nature decide des pieces exigees : la changer re-verifie un dossier valide.
+    @api.constrains("his_supplier_status", "his_documents_exempt", "his_supplier_kind", "is_company")
     def _check_his_required_documents(self):
         for partner in self:
             if partner.his_supplier_status != "validated" or not self.env.company.his_finance_confirms:

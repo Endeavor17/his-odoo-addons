@@ -644,7 +644,7 @@ msgstr "Compétitivité des prix"
 #. module: his_purchase_finance
 #: model:ir.model.fields.selection,name:his_purchase_finance.selection__his_supplier_document__doc_type__licence
 msgid "Professional Licence"
-msgstr "Agrément ou autorisation professionnelle"
+msgstr "Agrément professionnel"
 
 #. module: his_purchase_finance
 #: model:res.groups,name:his_purchase_finance.group_finance
@@ -2575,3 +2575,10 @@ msgid ""
 "The supplier file of %(supplier)s cannot be validated: open reservations: "
 "%(reserves)s"
 msgstr "Le dossier fournisseur de %(supplier)s ne peut pas être validé : réserves ouvertes : %(reserves)s"
+
+#. module: his_purchase_finance
+#: model:ir.model.fields,help:his_purchase_finance.field_his_supplier_document__name
+msgid ""
+"The document number. For the tax existence certificate: the tax article "
+"(article d'imposition)."
+msgstr "Le numéro de la pièce. Pour le certificat d'existence fiscale : l'article d'imposition."
