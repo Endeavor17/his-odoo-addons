@@ -121,11 +121,11 @@ class HisFinanceCase(HisPurchaseCase):
             bill.action_post()
         return bill
 
-    def _register(self, bill, proof=PROOF, **vals):
+    def _register(self, bill, proof=PROOF, user=None, **vals):
         vals.setdefault("his_bank_reference", "VIR 2026-0042")
         return (
             self.env["account.payment.register"]
-            .with_user(self.finance)
+            .with_user(user or self.finance_head)
             .with_context(active_model="account.move", active_ids=bill.ids)
             .create({"his_proof": proof, "his_proof_name": "virement.pdf", **vals})
         )

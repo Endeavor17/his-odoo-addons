@@ -7,6 +7,7 @@ from . import (
     his_purchase_step,
     his_supplier_document,
     his_supplier_rating,
+    payment_cosign,
     purchase_order,
     purchase_order_file,
     purchase_order_service,

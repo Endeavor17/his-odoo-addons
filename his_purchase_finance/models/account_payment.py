@@ -14,8 +14,37 @@ class AccountPayment(models.Model):
         self.ensure_one()
         return self.payment_type == "outbound" and self.partner_type == "supplier"
 
+    def _his_paid_bills(self):
+        """Les factures fournisseur que ce paiement regle (passees par l'assistant avant le lettrage)."""
+        self.ensure_one()
+        bills = self.env["account.move"].browse(self.env.context.get("his_paid_bill_ids", [])) | self.invoice_ids
+        return bills.filtered(lambda m: m.is_purchase_document())
+
+    def _his_check_payment_grid(self):
+        """Grille du 2026-12-09 : seul le Responsable Finance paie ; cosignature du Directeur ; paires."""
+        Step = self.env["his.purchase.step"]
+        if not Step._his_active():
+            return
+        if not self.env.user.has_group("his_purchase_finance.group_finance_head"):
+            Step._his_raise_finance_head()
+        for bill in self._his_paid_bills() or self:
+            # La facture entiere compte : la payer en plusieurs fois ne dispense pas de la cosignature.
+            amount = bill.amount_total_signed if bill._name == "account.move" else self.amount_company_currency_signed
+            if bill._his_needs_cosign(amount) and not bill.his_cosigned_by_id:
+                raise UserError(
+                    _(
+                        "%s reaches the co-signature threshold: the executive director must co-sign it first.",
+                        bill.display_name,
+                    )
+                )
+            if bill.his_cosigned_by_id == self.env.user:
+                raise UserError(_("You co-signed %s: another person posts the payment.", bill.display_name))
+            Step._his_check("payment_posted", bill)
+            Step._his_check_waived(bill, bill.his_cosigned_by_id)
+
     def action_post(self):
         proof = self.env.context.get("his_payment_proof")
+        supplier_payments = self.filtered(lambda p: p._his_is_supplier_payment())
         Attachment = self.env["ir.attachment"]
         for payment in self.filtered(lambda p: p._his_is_supplier_payment()):
             # Procedure 8.1 : on ne paie qu'un fournisseur au dossier valide.
@@ -53,6 +82,8 @@ class AccountPayment(models.Model):
                         supplier=payment.partner_id.display_name,
                     )
                 )
+            # La loi et le dossier d'abord, la grille de delegation ensuite.
+            payment._his_check_payment_grid()
             # « Paye » seulement avec la preuve jointe (procedure Finance, 8.3).
             if proof:
                 Attachment.create(
@@ -60,4 +91,11 @@ class AccountPayment(models.Model):
                 )
             if not Attachment.search_count([("res_model", "=", "account.payment"), ("res_id", "=", payment.id)]):
                 raise UserError(_("Attach the payment proof to %s before posting it.", payment.display_name))
-        return super().action_post()
+        res = super().action_post()
+        Step = self.env["his.purchase.step"]
+        for payment in supplier_payments:
+            for bill in payment._his_paid_bills():
+                Step._his_log("payment_posted", (payment, bill))
+            if not payment._his_paid_bills():
+                Step._his_log("payment_posted", payment)
+        return res

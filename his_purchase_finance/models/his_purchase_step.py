@@ -58,6 +58,8 @@ STEP_GROUPS = {
     "receipt_validated": "stock.group_stock_user",
     "service_done": "his_purchase.group_requester",
     "bill_checked": "his_purchase_finance.group_finance",
+    "payment_cosigned": "his_purchase.group_purchase_director",
+    "payment_posted": "his_purchase_finance.group_finance_head",
 }
 # Une decision qui n'aboutit pas (refus, mise en attente) ne compte pas comme une etape faite.
 COUNTED = ("done", "approved", "released")
@@ -134,6 +136,25 @@ class HisPurchaseStep(models.Model):
         if mine:
             # Les autres personnes bloquees sur ce dossier ne sont pas proposees.
             self._his_raise(mine[0].step, mine[0].date, step, record, exclude=conflicts.user_id)
+
+    @api.model
+    def _his_raise_finance_head(self):
+        users = self._his_users_for("payment_posted")
+        raise UserError(
+            _(
+                "Only the Finance Head posts supplier payments. Can act: %(users)s.",
+                users=", ".join(users[:5].mapped("name")) or _("nobody else holds this right"),
+            )
+        )
+
+    @api.model
+    def _his_check_waived(self, record, cosigner):
+        """Paiement : les paires levees par cosignature ne le sont que si une autre personne a cosigne."""
+        if not self._his_active() or (cosigner and cosigner != self.env.user):
+            return
+        for line in self._his_file_steps(record).sudo():
+            if line.user_id == self.env.user and line.step in COSIGN_WAIVED and line.decision in COUNTED:
+                self._his_raise(line.step, line.date, "payment_posted", record)
 
     @api.model
     def _his_raise(self, done, date, step, record=None, exclude=None):

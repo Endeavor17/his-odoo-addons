@@ -4,6 +4,7 @@ from . import (
     test_bill_check,
     test_bill_payment_extras,
     test_order_controls,
+    test_payment_cosign,
     test_rating,
     test_receipt_refusal,
     test_review_fixes,

@@ -303,6 +303,7 @@ msgstr "Annuler"
 #: model:ir.model.fields,field_description:his_purchase_finance.field_res_partner_bank__display_name
 #: model:ir.model.fields,field_description:his_purchase_finance.field_stock_move__display_name
 #: model:ir.model.fields,field_description:his_purchase_finance.field_stock_picking__display_name
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_payment_cosign_mixin__display_name
 msgid "Display Name"
 msgstr "Nom d'affichage"
 
@@ -457,6 +458,7 @@ msgstr "Preuve exigée"
 #: model:ir.model.fields,field_description:his_purchase_finance.field_res_partner_bank__id
 #: model:ir.model.fields,field_description:his_purchase_finance.field_stock_move__id
 #: model:ir.model.fields,field_description:his_purchase_finance.field_stock_picking__id
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_payment_cosign_mixin__id
 msgid "ID"
 msgstr "ID"
 
@@ -2330,3 +2332,63 @@ msgstr "%s atteindrait le seuil des devis : le Directeur exécutif doit l'approu
 #: code:addons/his_purchase_finance/models/purchase_order.py:0
 msgid "nobody holds this right"
 msgstr "personne n'a ce droit"
+
+#. module: his_purchase_finance
+#. odoo-python
+#: code:addons/his_purchase_finance/models/account_payment.py:0
+msgid ""
+"%s reaches the co-signature threshold: the executive director must co-sign "
+"it first."
+msgstr "%s atteint le seuil de cosignature : le Directeur exécutif doit d'abord la cosigner."
+
+#. module: his_purchase_finance
+#: model_terms:ir.ui.view,arch_db:his_purchase_finance.view_account_payment_form_reference
+#: model_terms:ir.ui.view,arch_db:his_purchase_finance.view_move_form_finance_check
+msgid "Co-Sign Payment"
+msgstr "Cosigner le paiement"
+
+#. module: his_purchase_finance
+#: model:ir.model.fields,field_description:his_purchase_finance.field_account_bank_statement_line__his_cosigned_by_id
+#: model:ir.model.fields,field_description:his_purchase_finance.field_account_move__his_cosigned_by_id
+#: model:ir.model.fields,field_description:his_purchase_finance.field_account_payment__his_cosigned_by_id
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_payment_cosign_mixin__his_cosigned_by_id
+msgid "Co-Signed By"
+msgstr "Cosigné par"
+
+#. module: his_purchase_finance
+#: model:ir.model.fields,field_description:his_purchase_finance.field_account_bank_statement_line__his_cosigned_on
+#: model:ir.model.fields,field_description:his_purchase_finance.field_account_move__his_cosigned_on
+#: model:ir.model.fields,field_description:his_purchase_finance.field_account_payment__his_cosigned_on
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_payment_cosign_mixin__his_cosigned_on
+msgid "Co-Signed On"
+msgstr "Cosigné le"
+
+#. module: his_purchase_finance
+#. odoo-python
+#: code:addons/his_purchase_finance/models/his_purchase_step.py:0
+msgid "Only the Finance Head posts supplier payments. Can act: %(users)s."
+msgstr "Seul le Responsable Finance valide les paiements fournisseurs. Peuvent le faire : %(users)s."
+
+#. module: his_purchase_finance
+#. odoo-python
+#: code:addons/his_purchase_finance/models/payment_cosign.py:0
+msgid "Only the executive director co-signs a supplier payment."
+msgstr "Seul le Directeur exécutif cosigne un paiement fournisseur."
+
+#. module: his_purchase_finance
+#: model:ir.model,name:his_purchase_finance.model_his_payment_cosign_mixin
+#: model_terms:ir.ui.view,arch_db:his_purchase_finance.view_move_form_finance_check
+msgid "Payment Co-Signature"
+msgstr "Cosignature du paiement"
+
+#. module: his_purchase_finance
+#. odoo-python
+#: code:addons/his_purchase_finance/models/payment_cosign.py:0
+msgid "Payment co-signed by %s."
+msgstr "Paiement cosigné par %s."
+
+#. module: his_purchase_finance
+#. odoo-python
+#: code:addons/his_purchase_finance/models/account_payment.py:0
+msgid "You co-signed %s: another person posts the payment."
+msgstr "Vous avez cosigné %s : une autre personne valide le paiement."

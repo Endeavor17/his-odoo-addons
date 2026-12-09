@@ -59,9 +59,10 @@ class AccountPaymentRegister(models.TransientModel):
             raise UserError(_("Attach the payment proof before paying a supplier."))
         if self.his_reference_required and not (self.his_bank_reference or "").strip():
             raise UserError(_("Give the cheque number or the bank transfer reference."))
-        wizard = self
+        # Les factures reglees, connues avant le lettrage : la grille de paiement les lit.
+        wizard = self.with_context(his_paid_bill_ids=self.line_ids.move_id.ids)
         if self.his_proof:
-            wizard = self.with_context(his_payment_proof=(self.his_proof_name or _("Payment proof"), self.his_proof))
+            wizard = wizard.with_context(his_payment_proof=(self.his_proof_name or _("Payment proof"), self.his_proof))
         return super(AccountPaymentRegister, wizard)._create_payments()
 
     def _create_payment_vals_from_wizard(self, batch_result):
