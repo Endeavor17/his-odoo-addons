@@ -27,8 +27,10 @@ Stand-ins:
 - A stand-in can never validate two steps of the same file. The system blocks
   it and the step goes to a third person named in writing, outside Finance.
 - Finance never stands in for Purchasing.
-- Within Finance, the same user cannot do two of: supplier validation, order
-  validation, invoice check, on the same file.
+- Within Finance, the same user cannot validate an order and check its
+  invoice. (The broader rule that also counted supplier validation was dropped
+  the same day: a supplier serves many files, so it would block the small
+  Finance team. See the design spec.)
 
 Accepted from Finance's reply: one Finance profile; supplier documents (RC or
 licence, RIB or RIP, auto-entrepreneur/artisan card, NIS optional for
@@ -36,7 +38,7 @@ auto-entrepreneurs, tax certificate for individuals); reservations recorded
 and lifted one by one; account classification and journal codes; no
 withholding tax; request category chosen first.
 
-## Waiting on Finance (not built until answered)
+## Waiting on Finance (built with defaults meanwhile, see the design spec §6)
 
 1. The expected stock entries (Odoo 19 books the purchase at the bill and the
    stock variation at closing, account 603).
