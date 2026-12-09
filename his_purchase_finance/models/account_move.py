@@ -282,6 +282,48 @@ class AccountMove(models.Model):
 class AccountMoveLine(models.Model):
     _inherit = "account.move.line"
 
+    @staticmethod
+    def _his_flatten(plan):
+        lines = []
+        for item in plan:
+            lines.extend(AccountMoveLine._his_flatten(item) if isinstance(item, (list, tuple)) else [item])
+        return lines
+
+    def _reconcile_plan(self, reconciliation_plan):
+        # Lettrer a la main un paiement poste sans facture ne contourne ni la cosignature
+        # ni la separation des taches : on juge la personne qui a poste le paiement.
+        Step = self.env["his.purchase.step"]
+        if Step._his_active():
+            lines = self.browse()
+            for item in self._his_flatten(reconciliation_plan):
+                lines |= item
+            self._his_check_settlement(lines)
+        return super()._reconcile_plan(reconciliation_plan)
+
+    def _his_check_settlement(self, lines):
+        Step = self.env["his.purchase.step"]
+        bills = lines.move_id.filtered(lambda m: m.is_purchase_document() and m.state == "posted")
+        payments = lines.move_id.origin_payment_id.filtered(lambda p: p._his_is_supplier_payment())
+        for payment in payments:
+            posted = Step.sudo().search([("payment_id", "=", payment.id), ("step", "=", "payment_posted")], limit=1)
+            if not posted:
+                continue  # poste avant la grille, ou par le systeme
+            poster = posted.user_id
+            for bill in bills:
+                if bill._his_needs_cosign(bill.amount_total_signed) and not (
+                    bill.his_cosigned_by_id or payment.his_cosigned_by_id
+                ):
+                    raise UserError(
+                        _(
+                            "%s reaches the co-signature threshold: the executive director must co-sign it first.",
+                            bill.display_name,
+                        )
+                    )
+                if poster in (bill.his_cosigned_by_id | payment.his_cosigned_by_id):
+                    raise UserError(_("You co-signed %s: another person posts the payment.", bill.display_name))
+                Step._his_check("payment_posted", bill, user=poster)
+                Step._his_check_waived(bill, bill.his_cosigned_by_id or payment.his_cosigned_by_id, user=poster)
+
     def reconcile(self):
         # Le lettrage (widget « Ajouter », assistant des ecritures) paie une
         # facture sans passer par l'enregistrement du paiement : une facture en

@@ -6,10 +6,19 @@ plusieurs fois n'y echappe pas) ; facultative en dessous, elle leve alors les
 paires « commande validee / demande ou devis approuve » x « paiement ».
 """
 
-from odoo import _, fields, models
-from odoo.exceptions import UserError
+from odoo import _, api, fields, models
+from odoo.exceptions import AccessError, UserError
 
 DIRECTOR = "his_purchase.group_purchase_director"
+COSIGN_FIELDS = {"his_cosigned_by_id", "his_cosigned_on"}
+# Changer ces champs d'un paiement brouillon annule sa cosignature.
+PAYMENT_TERMS = {"amount", "currency_id", "partner_id", "journal_id", "partner_bank_id", "payment_type"}
+
+
+def _check_cosign_fields(env, vals_list):
+    """readonly ne protege pas d'un appel RPC : seule l'action de cosignature (sudo) ecrit ces champs."""
+    if not env.su and any(COSIGN_FIELDS & set(vals) for vals in vals_list):
+        raise AccessError(_("Only the co-sign action records a co-signature."))
 
 
 class HisPaymentCosign(models.AbstractModel):
@@ -40,7 +49,40 @@ class AccountMove(models.Model):
     _name = "account.move"
     _inherit = ["account.move", "his.payment.cosign.mixin"]
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        _check_cosign_fields(self.env, vals_list)
+        return super().create(vals_list)
+
+    def write(self, vals):
+        _check_cosign_fields(self.env, [vals])
+        return super().write(vals)
+
+    def button_draft(self):
+        res = super().button_draft()
+        # Une facture remise en brouillon peut changer : sa cosignature ne vaut plus.
+        self.filtered("his_cosigned_by_id").sudo().write({"his_cosigned_by_id": False, "his_cosigned_on": False})
+        return res
+
 
 class AccountPayment(models.Model):
     _name = "account.payment"
     _inherit = ["account.payment", "his.payment.cosign.mixin"]
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        _check_cosign_fields(self.env, vals_list)
+        return super().create(vals_list)
+
+    def write(self, vals):
+        _check_cosign_fields(self.env, [vals])
+        changed = (
+            self.filtered(lambda p: p.his_cosigned_by_id and p.state == "draft")
+            if PAYMENT_TERMS & set(vals)
+            else self.browse()
+        )
+        res = super().write(vals)
+        # Le Directeur a cosigne un montant, un fournisseur, un compte : en changer annule la cosignature.
+        if changed:
+            changed.sudo().write({"his_cosigned_by_id": False, "his_cosigned_on": False})
+        return res

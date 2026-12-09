@@ -59,11 +59,18 @@ class AccountPaymentRegister(models.TransientModel):
             raise UserError(_("Attach the payment proof before paying a supplier."))
         if self.his_reference_required and not (self.his_bank_reference or "").strip():
             raise UserError(_("Give the cheque number or the bank transfer reference."))
-        # Les factures reglees, connues avant le lettrage : la grille de paiement les lit.
-        wizard = self.with_context(his_paid_bill_ids=self.line_ids.move_id.ids)
+        wizard = self
         if self.his_proof:
-            wizard = wizard.with_context(his_payment_proof=(self.his_proof_name or _("Payment proof"), self.his_proof))
+            wizard = self.with_context(his_payment_proof=(self.his_proof_name or _("Payment proof"), self.his_proof))
         return super(AccountPaymentRegister, wizard)._create_payments()
+
+    def _post_payments(self, to_process, edit_mode=False):
+        # Chaque paiement part avec SES factures (connues avant le lettrage), en recordset :
+        # la grille de paiement ne croit que ce que le serveur a pose.
+        for vals in to_process:
+            bills = vals["to_reconcile"].move_id.filtered(lambda m: m.is_purchase_document())
+            super(AccountPaymentRegister, self.with_context(his_paid_bills=bills))._post_payments([vals], edit_mode)
+        return None  # comme le coeur
 
     def _create_payment_vals_from_wizard(self, batch_result):
         vals = super()._create_payment_vals_from_wizard(batch_result)

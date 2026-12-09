@@ -15,32 +15,46 @@ class AccountPayment(models.Model):
         return self.payment_type == "outbound" and self.partner_type == "supplier"
 
     def _his_paid_bills(self):
-        """Les factures fournisseur que ce paiement regle (passees par l'assistant avant le lettrage)."""
+        """Les factures que ce paiement regle.
+
+        Seul un recordset pose par le serveur (l'assistant de paiement) est cru : un appel RPC
+        ne peut transmettre qu'une liste d'identifiants, ignoree ici.
+        """
         self.ensure_one()
-        bills = self.env["account.move"].browse(self.env.context.get("his_paid_bill_ids", [])) | self.invoice_ids
-        return bills.filtered(lambda m: m.is_purchase_document())
+        trusted = self.env.context.get("his_paid_bills")
+        bills = trusted if isinstance(trusted, models.BaseModel) else self.env["account.move"]
+        return (bills | self.invoice_ids).filtered(lambda m: m.is_purchase_document())
 
     def _his_check_payment_grid(self):
-        """Grille du 2026-12-09 : seul le Responsable Finance paie ; cosignature du Directeur ; paires."""
+        """Grille du 2026-12-09 : seul le Responsable Finance paie par banque ; cosignature du Directeur ; paires."""
         Step = self.env["his.purchase.step"]
         if not Step._his_active():
             return
-        if not self.env.user.has_group("his_purchase_finance.group_finance_head"):
+        # Les caisses Finance et Direction paient les petits fournisseurs en especes (procedure des
+        # points de vente) ; au-dela de 1 000 000 DA les especes sont interdites (decret 15-153).
+        if self.journal_id.type != "cash" and not self.env.user.has_group("his_purchase_finance.group_finance_head"):
             Step._his_raise_finance_head()
-        for bill in self._his_paid_bills() or self:
-            # La facture entiere compte : la payer en plusieurs fois ne dispense pas de la cosignature.
-            amount = bill.amount_total_signed if bill._name == "account.move" else self.amount_company_currency_signed
-            if bill._his_needs_cosign(amount) and not bill.his_cosigned_by_id:
-                raise UserError(
-                    _(
-                        "%s reaches the co-signature threshold: the executive director must co-sign it first.",
-                        bill.display_name,
-                    )
+        trusted = self.env.context.get("his_paid_bills")
+        trusted = trusted if isinstance(trusted, models.BaseModel) else self.env["account.move"]
+        bills = self._his_paid_bills()
+        # La facture entiere compte, et le paiement lui-meme : ni les acomptes ni un virement groupe n'y echappent.
+        needs = self._his_needs_cosign(self.amount_company_currency_signed) or any(
+            bill._his_needs_cosign(bill.amount_total_signed) for bill in bills
+        )
+        cosigned = bool(self.his_cosigned_by_id) or (bool(trusted) and all(bill.his_cosigned_by_id for bill in trusted))
+        if needs and not cosigned:
+            raise UserError(
+                _(
+                    "%s reaches the co-signature threshold: the executive director must co-sign it first.",
+                    ", ".join((bills or self).mapped("display_name")),
                 )
-            if bill.his_cosigned_by_id == self.env.user:
-                raise UserError(_("You co-signed %s: another person posts the payment.", bill.display_name))
+            )
+        cosigners = self.his_cosigned_by_id | bills.his_cosigned_by_id
+        if self.env.user in cosigners:
+            raise UserError(_("You co-signed %s: another person posts the payment.", self.display_name))
+        for bill in bills:
             Step._his_check("payment_posted", bill)
-            Step._his_check_waived(bill, bill.his_cosigned_by_id)
+            Step._his_check_waived(bill, bill.his_cosigned_by_id or self.his_cosigned_by_id)
 
     def action_post(self):
         proof = self.env.context.get("his_payment_proof")

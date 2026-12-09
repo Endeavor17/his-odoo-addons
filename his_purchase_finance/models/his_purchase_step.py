@@ -121,10 +121,11 @@ class HisPurchaseStep(models.Model):
         return not self.env.su and self.env.company.his_finance_confirms
 
     @api.model
-    def _his_check(self, step, record):
-        """Refuse `step` si l'utilisateur a deja fait une etape incompatible du dossier de `record`."""
+    def _his_check(self, step, record, user=None):
+        """Refuse `step` si `user` (l'utilisateur courant par defaut) a deja fait une etape incompatible du dossier."""
         if not self._his_active():
             return
+        user = user or self.env.user
         conflicts = self.browse()
         for line in self._his_file_steps(record).sudo():
             if line.decision not in COUNTED or frozenset((line.step, step)) not in INCOMPATIBLE:
@@ -132,10 +133,10 @@ class HisPurchaseStep(models.Model):
             if step == "payment_posted" and line.step in COSIGN_WAIVED:
                 continue  # leve par une cosignature : decide au paiement
             conflicts |= line
-        mine = conflicts.filtered(lambda line: line.user_id == self.env.user)
+        mine = conflicts.filtered(lambda line: line.user_id == user)
         if mine:
             # Les autres personnes bloquees sur ce dossier ne sont pas proposees.
-            self._his_raise(mine[0].step, mine[0].date, step, record, exclude=conflicts.user_id)
+            self._his_raise(mine[0].step, mine[0].date, step, record, exclude=conflicts.user_id, user=user)
 
     @api.model
     def _his_raise_finance_head(self):
@@ -148,28 +149,42 @@ class HisPurchaseStep(models.Model):
         )
 
     @api.model
-    def _his_check_waived(self, record, cosigner):
+    def _his_check_waived(self, record, cosigner, user=None):
         """Paiement : les paires levees par cosignature ne le sont que si une autre personne a cosigne."""
-        if not self._his_active() or (cosigner and cosigner != self.env.user):
+        user = user or self.env.user
+        if not self._his_active() or (cosigner and cosigner != user):
             return
         for line in self._his_file_steps(record).sudo():
-            if line.user_id == self.env.user and line.step in COSIGN_WAIVED and line.decision in COUNTED:
-                self._his_raise(line.step, line.date, "payment_posted", record)
+            if line.user_id == user and line.step in COSIGN_WAIVED and line.decision in COUNTED:
+                self._his_raise(line.step, line.date, "payment_posted", record, user=user, cosign_hint=True)
 
     @api.model
-    def _his_raise(self, done, date, step, record=None, exclude=None):
+    def _his_raise(self, done, date, step, record=None, exclude=None, user=None, cosign_hint=False):
         labels = dict(self._fields["step"]._description_selection(self.env))
-        users = self._his_users_for(step, record) - (exclude or self.env["res.users"])
-        raise UserError(
-            _(
+        user = user or self.env.user
+        users = self._his_users_for(step, record) - (exclude or self.env["res.users"]) - user
+        args = {
+            "done": labels[done],
+            "date": fields.Datetime.to_string(fields.Datetime.context_timestamp(self, date)),
+            "step": labels[step],
+            "users": ", ".join(users[:5].mapped("name")) or _("nobody else holds this right"),
+            "user": user.name,
+        }
+        if user == self.env.user:
+            message = _(
                 "You already did “%(done)s” on this file (%(date)s): another person must do “%(step)s”. "
                 "Can act: %(users)s.",
-                done=labels[done],
-                date=fields.Datetime.to_string(fields.Datetime.context_timestamp(self, date)),
-                step=labels[step],
-                users=", ".join(users[:5].mapped("name")) or _("nobody else holds this right"),
+                **args,
             )
-        )
+        else:
+            message = _(
+                "%(user)s already did “%(done)s” on this file (%(date)s): another person must do “%(step)s”. "
+                "Can act: %(users)s.",
+                **args,
+            )
+        if cosign_hint:
+            message += " " + _("Or the executive director co-signs the payment.")
+        raise UserError(message)
 
     @api.model
     def _his_users_for(self, step, record=None):

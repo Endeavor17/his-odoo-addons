@@ -2336,6 +2336,7 @@ msgstr "personne n'a ce droit"
 #. module: his_purchase_finance
 #. odoo-python
 #: code:addons/his_purchase_finance/models/account_payment.py:0
+#: code:addons/his_purchase_finance/models/account_move.py:0
 msgid ""
 "%s reaches the co-signature threshold: the executive director must co-sign "
 "it first."
@@ -2390,5 +2391,26 @@ msgstr "Paiement cosigné par %s."
 #. module: his_purchase_finance
 #. odoo-python
 #: code:addons/his_purchase_finance/models/account_payment.py:0
+#: code:addons/his_purchase_finance/models/account_move.py:0
 msgid "You co-signed %s: another person posts the payment."
 msgstr "Vous avez cosigné %s : une autre personne valide le paiement."
+
+#. module: his_purchase_finance
+#. odoo-python
+#: code:addons/his_purchase_finance/models/his_purchase_step.py:0
+msgid ""
+"%(user)s already did “%(done)s” on this file (%(date)s): another person must"
+" do “%(step)s”. Can act: %(users)s."
+msgstr "%(user)s a déjà fait « %(done)s » sur ce dossier (%(date)s) : une autre personne doit faire « %(step)s ». Peuvent le faire : %(users)s."
+
+#. module: his_purchase_finance
+#. odoo-python
+#: code:addons/his_purchase_finance/models/payment_cosign.py:0
+msgid "Only the co-sign action records a co-signature."
+msgstr "Seule l'action de cosignature enregistre une cosignature."
+
+#. module: his_purchase_finance
+#. odoo-python
+#: code:addons/his_purchase_finance/models/his_purchase_step.py:0
+msgid "Or the executive director co-signs the payment."
+msgstr "Ou le Directeur exécutif cosigne le paiement."
