@@ -1,0 +1,238 @@
+# Handoff: HIS Odoo ERP
+
+Read this first in a new session. It is the single entry point: architecture,
+modules, deployment, current state and known gaps. **Keep it current**: update
+the "State" and "Open items" sections in the same PR as the work that changes
+them.
+
+- Last updated: **2026-12-09**, on `main` at `bca869a` (PR #113, 2026-12-07).
+- Facts checked against git, `gh` or the files in this repo on 2026-12-09 have no
+  tag. Anything taken from older working notes and not re-checked is tagged
+  **UNVERIFIED (as of <date>)**. Server state was not checked in this session:
+  nobody logged in to a server.
+- Owner: Digital Transformation Director (Mohamed). The lead engineer (Claude)
+  decides routine choices alone. The Director's explicit OK is needed for anything
+  that touches production, real data, access rules or accounting/POS records.
+
+---
+
+## 1. Architecture
+
+- **Odoo 19.0 Community**, official image pinned by digest
+  (`odoo:19.0@sha256:dd9013e6…`, in both `Dockerfile` and `.github/workflows/ci.yml`).
+  Odoo core is never edited. All custom code lives in this repo as addons.
+- **This repo = custom addons + vendored OCA modules.** Vendored code carries a
+  `VENDOR.md` (origin, version, commit): `web_responsive`, `helpdesk_mgmt`,
+  `helpdesk_mgmt_crm`.
+- **Deployment image**: `Dockerfile` copies the repo to `/opt/his-addons` (not
+  `/mnt/extra-addons`, which is a volume and would mask the new code).
+  `deploy/image/his-entrypoint.sh` wraps the official entrypoint:
+  1. it lists the installed modules whose code changed since their last `-u`
+     (`modules_modifies.py`);
+  2. with `HIS_AUTO_UPGRADE=1` (staging) it upgrades them before serving; without
+     it (prod) it only logs a warning;
+  3. it warms the registry and asset bundles in the background (`rechauffer.py`).
+- **Identity backbone**: `his_person_core` holds one `his.person` per human
+  (student, employee, applicant), delegated to `res.partner`, with the lifelong
+  institutional matricule. HR, CRM, admission, helpdesk, meals and recruitment
+  all link to it through `*_identity_bridge` modules.
+- **Access backbone**: `his_access_base` assigns rights from the employee's job
+  position (`hr.job` → `his.role` → groups). `his_role_catalogue` ships the
+  starting list of business roles. See `docs/rbac.md`.
+- **Language rule**: source strings in **English**, plus a complete
+  `i18n/fr.po` (and `ar.po` where it exists). One font only, from `his_theme`.
+  CI enforces both (`tools/verifier_polices.py` and a test in `his_access_base`).
+- **Look**: backend navy `#003874`, teal accent `#00acc0`, Figtree font, sharp
+  corners (radius 0 on controls, cards ≤ 4px). The HR modules pilot a shared design
+  system (`o_his_ui` classes in `his_hr_base`). Never edit `his_theme` for HR styling.
+- **Satellite systems**: Metabase (dashboards opened from Odoo, signed URLs,
+  `his_metabase`, `his_pos_dashboard`), n8n (admission webhook relay from
+  GoHighLevel and scripts), Google Sheets import (`his_person_sync_sheets`).
+
+## 2. Modules (origin/main, 2026-12-09)
+
+46 modules. Every module except `web_responsive` is installed and tested in CI.
+Each module's `README.md` holds its own rules and assumed gaps. The root `README.md`
+module table is **stale**: it predates purchases, finance, HR, hygiene and roles.
+
+| Area | Modules |
+|---|---|
+| Identity | `his_person_core`, `his_hr_base`, `his_academic_base`, `his_person_sync_sheets`, `his_partner_dz` (Algerian RC/NIF/NIS/AI/NIN) |
+| Access | `his_access_base`, `his_role_catalogue` |
+| CRM / admission | `his_crm_pipeline` (replaces GoHighLevel), `his_crm_identity_bridge`, `his_admission` |
+| Teacher recruitment | `campus_teacher_management` (Campus+), `campus_identity_bridge`, `insite_recruitment` |
+| HR (Waves 1–2 + redesign) | `his_hr_dossier`, `his_hr_lifecycle`, `his_hr_recruitment`, `his_hr_leave`, `his_hr_time`, `his_hr_pay`, `his_hr_training`, `his_hr_mobility`, `his_hr_qvp`, `his_hr_space` |
+| POS (3 tills: Cafeteria, Restaurant, Copy Center) | `his_pos_ui`, `his_pos_copy_center`, `his_pos_menu`, `his_pos_numbering`, `his_pos_partner_scope`, `his_pos_tva` (9 % VAT included), `his_pos_finance`, `his_pos_dashboard` |
+| Meals | `his_meal_management` (cards, prepaid plans, credits at the till) |
+| Stock / purchasing | `his_stock_mdm` (catalogue governance), `his_purchase`, `his_purchase_finance`, `his_patrimoine` (fixed assets) |
+| Facilities / support | `maintenance_university`, `his_hygiene`, `helpdesk_mgmt` + `helpdesk_mgmt_crm` (OCA), `his_helpdesk_identity_bridge` |
+| Platform | `his_theme`, `his_web_ui`, `web_responsive` (OCA), `his_mail_async` (invoice PDF and mail off the request), `his_metabase` |
+
+Design history: `docs/superpowers/specs/` (what and why) and
+`docs/superpowers/plans/` (how), one pair per feature since 2026-08-25.
+
+## 3. Workflow, CI, deployment
+
+**Working agreement**: spec → plan → build (TDD) → one independent review →
+merge on green CI → staging smoke per role. No stacked PRs. Feature branches only.
+Claude may merge its own PRs once CI is green.
+
+**CI** (`.github/workflows/ci.yml`, runs on every push and PR):
+- `lint`: ruff check + `ruff format --check` (ruff 0.16.7, **also formats Python
+  blocks inside `.md` files**), pylint-odoo, the single-font check, eslint, and
+  gitleaks over the full history.
+- `tests`: installs `l10n_dz` + POS, loads the DZ chart of accounts and the
+  category tree, then installs **all** modules with `--test-enable`. It fails on any
+  failure or error, **or if fewer than 400 tests ran**.
+- `image` (main only, after lint + tests): pushes
+  `ghcr.io/endeavor17/his-odoo:sha-<commit>` and `:main`, then calls the
+  staging Dokploy webhook. **A merge to main redeploys staging automatically.**
+- A **new module must be added to `MODULES` in `ci.yml`**, or it is never tested.
+- **Browser tours do not run in CI.** Run them locally in the
+  `odoo19-chromium-ws` image and read the `skipped` lines.
+
+**Promotion to prod** (`.github/workflows/promotion.yml`): push a tag
+`vYYYY.MM.DD` on a main commit already tested on staging. The tag re-labels the
+existing image; nothing is rebuilt. Prod changes only when someone sets
+`IMAGE_TAG` on the prod server by hand, then runs a targeted `-u`.
+- **Known gap**: the header comment of `ci.yml` still says a push to main
+  redeploys production. That is out of date. Fix the comment when next touching CI.
+
+**Local development**: `docker compose up -d` (Odoo on :8069, repo mounted).
+Python 3.12, ruff 0.16.7, pylint-odoo and `gh` are installed on the workstation.
+A full local CI replay takes about 10–16 min. **UNVERIFIED (as of 2026-10-20)**
+
+## 4. Environments
+
+**Staging**: `miniodoo.his.edu.dz`, database `his_dev`.
+UNVERIFIED (as of 2026-12-07).
+- It is a dev area: test and break freely there. Its data is worthless.
+- Deploys automatically from main through the image (see §3). Upgrades of already
+  installed modules happen at container start.
+- **New modules are NOT installed automatically.** Run
+  `odoo-upgrade <module> --install` on the VPS about 1 minute after the webhook.
+  That script takes a backup and logs to `/root/backups/odoo-upgrade-*.log`.
+- The compose files live in the private repo `Endeavor17/his-infra` (`staging/`).
+  Server change log: `/root/server-setup-log.md`.
+- `workers = 4` and `report.url = http://127.0.0.1:8072` prevent the
+  wkhtmltopdf deadlock. HTTP/3 is off in Traefik and must stay off.
+- A Claude instance runs on this VPS. It cannot push to GitHub: it leaves
+  patches or bundles in `/root/work`, and its commits fail ruff format and `fr.po`.
+- Last known code: `bca869a`, with every HR module and the purchase/POS finance
+  modules installed.
+
+**Production**: separate server (addresses and access: see `his-infra`; SSH
+keys only, Dokploy panel by SSH tunnel only). UNVERIFIED (as of 2026-10-25).
+- **The server is hardened but empty.** No Odoo, Metabase or n8n yet, and **no
+  backups**. DNS for `odoo.` and `bi.` points here. The planned database is
+  `his_prod`.
+- It will be seeded "perfect, down to the IDs", after a rehearsal on a throwaway
+  database. The review workbooks are ready: HR EMP-001..118 and catalogue
+  INV-000001..001166.
+- Any action here needs the Director's explicit OK. Prepare the exact commands
+  and the rollback path first.
+
+**n8n**: `n8n.his.edu.dz`, plain docker-compose outside Dokploy. Workflows are
+inactive on staging. UNVERIFIED (as of 2026-10-14).
+
+Credentials are never kept in this repo. Ask the Director.
+
+## 5. State (2026-12-09)
+
+- **No open PRs.** The last work merged is the HR redesign step 3 (PRs #109–#113,
+  2026-12-07): HR screens restyled, surveys, employee and manager journeys,
+  Director results.
+- Earlier, all merged: HR Waves 1–2 (#92–#100), HR UX audit (#101–#106), POS
+  finance controls (#88, #90, #91), purchase finance (#86, #87, #89), roles by
+  position (#74, #77, #78), Copy Center catalogue and paper (#81), hygiene
+  (#82, #84, #85).
+- **Next planned work**: HR emails and PDFs. PDFs are to be built as LibreOffice
+  templates through OCA `report_py3o`, which was tested OK on 19.0 on 2026-12-06.
+  Template upload must be restricted to a trusted group, because templates run
+  unsandboxed Python. Not started; it needs a spec first.
+
+### Unmerged remote branches: do not merge blindly
+
+| Branch | Why it is still there |
+|---|---|
+| `feature/meal-maintenance-rattrapage`, `meal_identity` | Its migration **erases meal wallets**. Do not merge without the POS/UI developer's answer. |
+| `feature/pos-tva` | Superseded by the 9 % VAT work already on main. Stale. |
+| `POS_and_maintenance`, `feature/besoin-achat`, `feature/roles-metier`, `them_fixing` | Collaborators' or old branches, never reviewed for merge. |
+| `docs/handoff-2026-09-16` | The previous handoff, replaced by this file. Can be deleted. |
+
+## 6. Open items and known gaps
+
+Grouped by owner. Items from the notes are UNVERIFIED unless a PR number is given.
+
+**Blocked on production go-live (needs the Director's OK)**
+- Deploy Odoo, Metabase and n8n on prod with pinned images. Set up **backups**.
+  Fix the ACME email (`test@localhost.com`). Set up mail with SPF. Apply
+  `workers=4` + `report.url`.
+- Seed prod: the importer must pass `default_code` and move the `INV-` sequence.
+  HR data blockers: start dates, badge lengths, company per employee.
+- Install the HR modules on prod, and repeat the staging data steps there
+  (company details in Arabic, report footer, NIF label, OdooBot in fr_FR).
+- Metabase on prod (key + dashboard numbers). Revoke the Metabase admin API key
+  used for the demo. Migrate n8n (copy the encryption key, activate the workflows).
+
+**Waiting on the business**
+- **POS VAT**: `docs/validation_tva_caisse.md` sits **untracked** in the working
+  copy. It awaits signatures and still says 19 %, while the code applies **9 %**.
+  The document must be brought in line with the code before anyone signs it.
+- HR data: PC Paie import format and rubric codes, 2027 public holidays, opening
+  leave balances, ZKTeco personnel IDs and the turnstile feeder, real staff accounts.
+- Purchase/finance decisions 5 (purchases on delivery note only) and 8 (asset
+  fields). Six suppliers to validate. Finance logins.
+- Copy Center real prices (P-16). Restaurant weekly delivery quantities.
+  Small-bottle prices. Unconfirmed identity rules (A1–A5 check digit).
+
+**Engineering gaps (ours)**
+- Security: any internal user without a maintenance group can read every
+  `maintenance.request`. Not fixed. Fixing it changes access rules, so it needs
+  the Director's OK.
+- Campus+ adds one2many fields to `hr.applicant` without `groups=`. Users without
+  Campus+ rights crash on any applicant. This predates the HR work.
+- Copy Center bulk-price tours fail on main. CI does not run tours.
+- Till RPCs do not check that the caller belongs to the till (deferred minor from
+  POS finance).
+- `main` has no branch-protection ruleset. Keys pasted in chat in September have
+  not been confirmed as rotated. (Security audit 2026-09, `docs/audit/`.)
+- The root `README.md` module table and the CRM demo scripts are stale.
+- Staging: port 3000 is open for webhooks, a risk to review. Dokploy on staging
+  (0.29) is behind prod (0.30).
+- `docs/decisions/` does not exist yet. Record new decisions there (one file
+  each, dated).
+
+## 7. Traps that cost real time
+
+1. **A restart never upgrades.** A stale schema shows an *empty page*, and the
+   log says "column does not exist". Always run `-u`.
+2. A record that belongs to another module is written on **first install only**
+   (`noupdate`). Change it with a migration or `post_init_hook`. Write the
+   migration *before* bumping the version.
+3. Any new field on a model the till loads (`pos.config`, `res.users`,
+   `hr.employee`) must be readable by a plain POS user or carry `groups=`.
+   Otherwise the **till stays blank**.
+4. Tests run as superuser. Test access with `with_user(...)`, `invalidate_all()`
+   and `Form` under the real role.
+5. The CI language test is strict: every term needs English source + `fr.po`,
+   including the labels of redeclared fields and of new `_inherit` models.
+6. `--test-tags` without `-u` or `-i` runs 0 tests. The 400-test floor catches this.
+7. wkhtmltopdf with 2 workers deadlocks. Use 4 workers and
+   `report.url = http://127.0.0.1:8072`.
+8. Odoo 19 does not filter one2many reads by record rules. A group `ir.rule` on a
+   model whose core rules are only global becomes the user's *whole* read scope.
+9. Mail: under `mail.mail.force.send.limit` sending is synchronous. The mail cron
+   is hourly. A `reply_to` on a template opens a *new* helpdesk ticket. A
+   routing failure marks the mail read and loses it, so check `mail_mail`.
+10. `createdb -T` does not copy the filestore, so assets return 500. Copy the
+    filestore too, or delete the `/web/assets/%` attachments.
+11. POS: a `--` inside an XML comment kills every till. An open POS session
+    blocks tax edits, so close the tills before `-i`.
+12. CSS: Odoo's Bootstrap build drops the `bs-` prefix on custom properties.
+    rtlcss flips `text-align`, so use `/*rtl:ignore*/`. **Verify UI by rendering
+    and looking**, not by a clean compile.
+13. Prod server: sshd keeps the *first* value it reads, Docker bypasses ufw (use
+    `DOCKER-USER`), and `routers: {}` disables Traefik's file provider.
+14. Never `git checkout` the Dokploy compose file on a server: it contains
+    injected Traefik labels.
