@@ -75,6 +75,7 @@ msgstr "%s est déjà à la Finance."
 #. module: his_purchase_finance
 #. odoo-python
 #: code:addons/his_purchase_finance/wizard/account_payment_register.py:0
+#: code:addons/his_purchase_finance/models/account_move.py:0
 msgid ""
 "%s is held by the purchase order check: Finance must validate or release it "
 "first."
@@ -241,6 +242,9 @@ msgstr "Contact"
 #: model:ir.model.fields,field_description:his_purchase_finance.field_his_service_done__create_uid
 #: model:ir.model.fields,field_description:his_purchase_finance.field_his_supplier_document__create_uid
 #: model:ir.model.fields,field_description:his_purchase_finance.field_his_supplier_rating__create_uid
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_anomaly_declare__create_uid
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_purchase_anomaly__create_uid
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_purchase_step__create_uid
 msgid "Created by"
 msgstr "Créé par"
 
@@ -250,11 +254,15 @@ msgstr "Créé par"
 #: model:ir.model.fields,field_description:his_purchase_finance.field_his_service_done__create_date
 #: model:ir.model.fields,field_description:his_purchase_finance.field_his_supplier_document__create_date
 #: model:ir.model.fields,field_description:his_purchase_finance.field_his_supplier_rating__create_date
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_anomaly_declare__create_date
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_purchase_anomaly__create_date
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_purchase_step__create_date
 msgid "Created on"
 msgstr "Créé le"
 
 #. module: his_purchase_finance
 #: model:ir.model.fields,field_description:his_purchase_finance.field_his_bill_decision__decision
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_purchase_step__decision
 msgid "Decision"
 msgstr "Décision"
 
@@ -267,6 +275,7 @@ msgstr "Délais"
 #: model_terms:ir.ui.view,arch_db:his_purchase_finance.his_bill_decision_form
 #: model_terms:ir.ui.view,arch_db:his_purchase_finance.his_finance_return_form
 #: model_terms:ir.ui.view,arch_db:his_purchase_finance.his_service_done_form
+#: model_terms:ir.ui.view,arch_db:his_purchase_finance.his_anomaly_declare_form
 msgid "Discard"
 msgstr "Annuler"
 
@@ -286,6 +295,15 @@ msgstr "Annuler"
 #: model:ir.model.fields,field_description:his_purchase_finance.field_res_company__display_name
 #: model:ir.model.fields,field_description:his_purchase_finance.field_res_config_settings__display_name
 #: model:ir.model.fields,field_description:his_purchase_finance.field_res_partner__display_name
+#: model:ir.model.fields,field_description:his_purchase_finance.field_account_move_line__display_name
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_anomaly_declare__display_name
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_file_steps_mixin__display_name
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_purchase_anomaly__display_name
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_purchase_step__display_name
+#: model:ir.model.fields,field_description:his_purchase_finance.field_res_partner_bank__display_name
+#: model:ir.model.fields,field_description:his_purchase_finance.field_stock_move__display_name
+#: model:ir.model.fields,field_description:his_purchase_finance.field_stock_picking__display_name
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_payment_cosign_mixin__display_name
 msgid "Display Name"
 msgstr "Nom d'affichage"
 
@@ -339,6 +357,7 @@ msgstr "Nom du fichier"
 
 #. module: his_purchase_finance
 #: model:ir.model.fields.selection,name:his_purchase_finance.selection__his_supplier_rating__side__finance
+#: model_terms:ir.ui.view,arch_db:his_purchase_finance.his_purchase_anomaly_form
 msgid "Finance"
 msgstr "Finance"
 
@@ -431,6 +450,15 @@ msgstr "Preuve exigée"
 #: model:ir.model.fields,field_description:his_purchase_finance.field_res_company__id
 #: model:ir.model.fields,field_description:his_purchase_finance.field_res_config_settings__id
 #: model:ir.model.fields,field_description:his_purchase_finance.field_res_partner__id
+#: model:ir.model.fields,field_description:his_purchase_finance.field_account_move_line__id
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_anomaly_declare__id
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_file_steps_mixin__id
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_purchase_anomaly__id
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_purchase_step__id
+#: model:ir.model.fields,field_description:his_purchase_finance.field_res_partner_bank__id
+#: model:ir.model.fields,field_description:his_purchase_finance.field_stock_move__id
+#: model:ir.model.fields,field_description:his_purchase_finance.field_stock_picking__id
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_payment_cosign_mixin__id
 msgid "ID"
 msgstr "ID"
 
@@ -450,6 +478,9 @@ msgstr "Pièce comptable"
 #: model:ir.model.fields,field_description:his_purchase_finance.field_his_service_done__write_uid
 #: model:ir.model.fields,field_description:his_purchase_finance.field_his_supplier_document__write_uid
 #: model:ir.model.fields,field_description:his_purchase_finance.field_his_supplier_rating__write_uid
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_anomaly_declare__write_uid
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_purchase_anomaly__write_uid
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_purchase_step__write_uid
 msgid "Last Updated by"
 msgstr "Dernière mise à jour par"
 
@@ -459,6 +490,9 @@ msgstr "Dernière mise à jour par"
 #: model:ir.model.fields,field_description:his_purchase_finance.field_his_service_done__write_date
 #: model:ir.model.fields,field_description:his_purchase_finance.field_his_supplier_document__write_date
 #: model:ir.model.fields,field_description:his_purchase_finance.field_his_supplier_rating__write_date
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_anomaly_declare__write_date
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_purchase_anomaly__write_date
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_purchase_step__write_date
 msgid "Last Updated on"
 msgstr "Dernière mise à jour le"
 
@@ -491,6 +525,7 @@ msgstr "Observations"
 
 #. module: his_purchase_finance
 #: model:ir.model.fields.selection,name:his_purchase_finance.selection__account_move__his_check_state__reserve
+#: model:ir.model.fields.selection,name:his_purchase_finance.selection__his_purchase_step__decision__on_hold
 msgid "On Hold"
 msgstr "En réserve"
 
@@ -553,6 +588,9 @@ msgstr "Commande"
 
 #. module: his_purchase_finance
 #: model:ir.model.fields.selection,name:his_purchase_finance.selection__his_supplier_document__doc_type__other
+#: model:ir.model.fields.selection,name:his_purchase_finance.selection__his_anomaly_declare__kind__other
+#: model:ir.model.fields.selection,name:his_purchase_finance.selection__his_purchase_anomaly__kind__other
+#: model:ir.model.fields.selection,name:his_purchase_finance.selection__his_purchase_anomaly__solution__other
 msgid "Other"
 msgstr "Autre"
 
@@ -614,6 +652,9 @@ msgstr "Finance achats"
 #: model:ir.model,name:his_purchase_finance.model_purchase_order
 #: model:ir.model.fields,field_description:his_purchase_finance.field_his_service_done__order_ref
 #: model:ir.model.fields,field_description:his_purchase_finance.field_his_supplier_rating__order_id
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_anomaly_declare__order_ref
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_purchase_anomaly__order_id
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_purchase_step__order_id
 msgid "Purchase Order"
 msgstr "Bon de commande"
 
@@ -674,6 +715,7 @@ msgstr "Évalué par"
 #. module: his_purchase_finance
 #: model:ir.model.fields,field_description:his_purchase_finance.field_his_bill_decision__reason
 #: model:ir.model.fields,field_description:his_purchase_finance.field_his_finance_return__reason
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_purchase_step__reason
 msgid "Reason"
 msgstr "Motif"
 
@@ -684,6 +726,7 @@ msgstr "Reçu le"
 
 #. module: his_purchase_finance
 #: model:ir.model.fields,field_description:his_purchase_finance.field_his_supplier_document__name
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_purchase_anomaly__name
 msgid "Reference"
 msgstr "Référence"
 
@@ -703,6 +746,7 @@ msgstr "Refuser la facture"
 #. module: his_purchase_finance
 #: model:ir.model.fields.selection,name:his_purchase_finance.selection__account_move__his_check_state__refused
 #: model:ir.model.fields.selection,name:his_purchase_finance.selection__res_partner__his_supplier_status__refused
+#: model:ir.model.fields,field_description:his_purchase_finance.field_stock_move__his_qty_refused
 msgid "Refused"
 msgstr "Refusé"
 
@@ -852,6 +896,8 @@ msgstr "Numéro d'identification statistique (NIS)"
 
 #. module: his_purchase_finance
 #: model:ir.model.fields,field_description:his_purchase_finance.field_his_supplier_document__status
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_purchase_anomaly__state
+#: model_terms:ir.ui.view,arch_db:his_purchase_finance.his_purchase_anomaly_search
 msgid "Status"
 msgstr "Statut"
 
@@ -860,6 +906,9 @@ msgstr "Statut"
 #: code:addons/his_purchase_finance/models/purchase_order.py:0
 #: model:ir.model.fields,field_description:his_purchase_finance.field_his_supplier_document__partner_id
 #: model:ir.model.fields,field_description:his_purchase_finance.field_his_supplier_rating__partner_id
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_purchase_anomaly__partner_id
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_purchase_step__partner_id
+#: model_terms:ir.ui.view,arch_db:his_purchase_finance.his_purchase_anomaly_search
 msgid "Supplier"
 msgstr "Fournisseur"
 
@@ -1670,6 +1719,7 @@ msgstr "Prêt à clôturer"
 
 #. module: his_purchase_finance
 #: model:ir.model.fields,field_description:his_purchase_finance.field_his_purchase_anomaly__picking_id
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_purchase_step__picking_id
 msgid "Receipt"
 msgstr "Reçu"
 
@@ -2010,3 +2060,357 @@ msgstr "Vous avez envoyé %s à la Finance : un autre membre de la Finance la co
 #: code:addons/his_purchase_finance/models/account_move.py:0
 msgid "Only Finance records the paper original of a bill."
 msgstr "Seule la Finance enregistre l'original papier d'une facture."
+
+#. module: his_purchase_finance
+#: model:ir.model.fields.selection,name:his_purchase_finance.selection__his_purchase_step__decision__approved
+msgid "Approved"
+msgstr "Approuvé"
+
+#. module: his_purchase_finance
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_purchase_step__bank_id
+msgid "Bank Account"
+msgstr "Compte bancaire"
+
+#. module: his_purchase_finance
+#: model:ir.model.fields.selection,name:his_purchase_finance.selection__his_purchase_step__step__bank_trusted
+msgid "Bank Account Trusted"
+msgstr "Compte bancaire approuvé"
+
+#. module: his_purchase_finance
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_purchase_step__move_id
+msgid "Bill"
+msgstr "Facture"
+
+#. module: his_purchase_finance
+#: model:ir.model.fields.selection,name:his_purchase_finance.selection__his_purchase_step__step__bill_checked
+msgid "Bill Checked"
+msgstr "Facture contrôlée"
+
+#. module: his_purchase_finance
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_purchase_step__date
+msgid "Date"
+msgstr "Date"
+
+#. module: his_purchase_finance
+#: model:ir.model.fields.selection,name:his_purchase_finance.selection__his_purchase_step__decision__done
+msgid "Done"
+msgstr "Fait"
+
+#. module: his_purchase_finance
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_purchase_step__user_id
+#: model_terms:ir.ui.view,arch_db:his_purchase_finance.his_purchase_step_search
+msgid "Done By"
+msgstr "Fait par"
+
+#. module: his_purchase_finance
+#: model:ir.model.fields,field_description:his_purchase_finance.field_account_bank_statement_line__his_step_ids
+#: model:ir.model.fields,field_description:his_purchase_finance.field_account_move__his_step_ids
+#: model:ir.model.fields,field_description:his_purchase_finance.field_account_payment__his_step_ids
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_file_steps_mixin__his_step_ids
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_purchase_request__his_step_ids
+#: model:ir.model.fields,field_description:his_purchase_finance.field_purchase_order__his_step_ids
+#: model:ir.ui.menu,name:his_purchase_finance.menu_his_purchase_step
+msgid "File Steps"
+msgstr "Étapes des dossiers"
+
+#. module: his_purchase_finance
+#: model:ir.model.fields.selection,name:his_purchase_finance.selection__his_purchase_step__step__order_created
+msgid "Order Created"
+msgstr "Commande établie"
+
+#. module: his_purchase_finance
+#: model:ir.model.fields.selection,name:his_purchase_finance.selection__his_purchase_step__step__order_validated
+msgid "Order Validated"
+msgstr "Commande validée"
+
+#. module: his_purchase_finance
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_purchase_step__payment_id
+msgid "Payment"
+msgstr "Paiement"
+
+#. module: his_purchase_finance
+#: model:ir.model.fields.selection,name:his_purchase_finance.selection__his_purchase_step__step__payment_cosigned
+msgid "Payment Co-Signed"
+msgstr "Paiement cosigné"
+
+#. module: his_purchase_finance
+#: model:ir.model.fields.selection,name:his_purchase_finance.selection__his_purchase_step__step__payment_posted
+msgid "Payment Posted"
+msgstr "Paiement validé"
+
+#. module: his_purchase_finance
+#: model:ir.model,name:his_purchase_finance.model_his_purchase_step
+msgid "Purchase File Step"
+msgstr "Étape d'un dossier d'achat"
+
+#. module: his_purchase_finance
+#: model:ir.actions.act_window,name:his_purchase_finance.action_his_purchase_step
+msgid "Purchase File Steps"
+msgstr "Étapes des dossiers d'achat"
+
+#. module: his_purchase_finance
+#: model:ir.model,name:his_purchase_finance.model_his_file_steps_mixin
+msgid "Purchase File Steps Tab"
+msgstr "Onglet des étapes du dossier d'achat"
+
+#. module: his_purchase_finance
+#: model:ir.model.fields.selection,name:his_purchase_finance.selection__his_purchase_step__step__quote_approved
+msgid "Quote Approved by the Director"
+msgstr "Devis approuvé par le Directeur"
+
+#. module: his_purchase_finance
+#: model:ir.model.fields.selection,name:his_purchase_finance.selection__his_purchase_step__step__receipt_validated
+msgid "Receipt Validated"
+msgstr "Réception validée"
+
+#. module: his_purchase_finance
+#: model:ir.model.fields.selection,name:his_purchase_finance.selection__his_purchase_step__decision__rejected
+msgid "Rejected"
+msgstr "Rejeté"
+
+#. module: his_purchase_finance
+#: model:ir.model.fields.selection,name:his_purchase_finance.selection__his_purchase_step__decision__released
+msgid "Released"
+msgstr "Libéré"
+
+#. module: his_purchase_finance
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_purchase_step__request_id
+msgid "Request"
+msgstr "Demande"
+
+#. module: his_purchase_finance
+#: model:ir.model.fields.selection,name:his_purchase_finance.selection__his_purchase_step__step__request_approved
+msgid "Request Approved"
+msgstr "Demande approuvée"
+
+#. module: his_purchase_finance
+#: model:ir.model.fields.selection,name:his_purchase_finance.selection__his_purchase_step__step__service_done
+msgid "Service Done Confirmed"
+msgstr "Service fait confirmé"
+
+#. module: his_purchase_finance
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_purchase_step__step
+#: model_terms:ir.ui.view,arch_db:his_purchase_finance.his_purchase_step_search
+msgid "Step"
+msgstr "Étape"
+
+#. module: his_purchase_finance
+#: model_terms:ir.ui.view,arch_db:his_purchase_finance.his_purchase_request_form_steps
+#: model_terms:ir.ui.view,arch_db:his_purchase_finance.purchase_order_form_steps
+#: model_terms:ir.ui.view,arch_db:his_purchase_finance.view_account_payment_form_steps
+#: model_terms:ir.ui.view,arch_db:his_purchase_finance.view_move_form_steps
+msgid "Steps"
+msgstr "Étapes"
+
+#. module: his_purchase_finance
+#: model:ir.model.fields.selection,name:his_purchase_finance.selection__his_purchase_step__step__supplier_created
+msgid "Supplier Created"
+msgstr "Fournisseur créé"
+
+#. module: his_purchase_finance
+#: model:ir.model.fields.selection,name:his_purchase_finance.selection__his_purchase_step__step__supplier_validated
+msgid "Supplier File Validated"
+msgstr "Dossier fournisseur validé"
+
+#. module: his_purchase_finance
+#: model:ir.model.fields.selection,name:his_purchase_finance.selection__his_purchase_step__step__bank_entered
+msgid "Bank Account Entered"
+msgstr "Compte bancaire saisi"
+
+#. module: his_purchase_finance
+#: model:ir.model,name:his_purchase_finance.model_res_partner_bank
+msgid "Bank Accounts"
+msgstr "Comptes bancaires"
+
+#. module: his_purchase_finance
+#. odoo-python
+#: code:addons/his_purchase_finance/models/stock_move.py:0
+msgid "Finance does not validate receipts: the storekeeper or the department does."
+msgstr "La Finance ne valide pas les réceptions : c'est le magasinier ou le département qui le fait."
+
+#. module: his_purchase_finance
+#. odoo-python
+#, python-format
+#: code:addons/his_purchase_finance/models/his_purchase_step.py:0
+msgid "You already did “%(done)s” on this file (%(date)s): another person must do “%(step)s”. Can act: %(users)s."
+msgstr "Vous avez déjà fait « %(done)s » sur ce dossier (%(date)s) : une autre personne doit faire « %(step)s ». Peuvent le faire : %(users)s."
+
+#. module: his_purchase_finance
+#. odoo-python
+#: code:addons/his_purchase_finance/models/his_purchase_step.py:0
+msgid "nobody else holds this right"
+msgstr "personne d'autre n'a ce droit"
+
+
+#. module: his_purchase_finance
+#. odoo-python
+#, python-format
+#: code:addons/his_purchase_finance/models/purchase_order.py:0
+msgid "%(order)s is %(threshold)s or more excl. tax: the executive director approves the chosen quote."
+msgstr "%(order)s atteint %(threshold)s HT ou plus : le Directeur exécutif approuve le devis retenu."
+
+#. module: his_purchase_finance
+#: model:res.groups,comment:his_purchase_finance.group_finance_head
+msgid "Confirms large purchase orders, alone posts supplier payments, closes important and major cash gaps and reviews the Direction cash box gaps."
+msgstr "Confirme les grosses commandes, valide seul les paiements fournisseurs, clôt les écarts de caisse importants et majeurs et revoit ceux de la caisse Direction."
+
+#. module: his_purchase_finance
+#: model_terms:ir.ui.view,arch_db:his_purchase_finance.res_config_settings_view_form_his_finance
+msgid "Delegation Thresholds"
+msgstr "Seuils de délégation"
+
+#. module: his_purchase_finance
+#: model:ir.model.fields,field_description:his_purchase_finance.field_res_company__his_director_quote_threshold
+#: model:ir.model.fields,field_description:his_purchase_finance.field_res_config_settings__his_director_quote_threshold
+msgid "Director Approves Quotes From"
+msgstr "Le Directeur approuve les devis à partir de"
+
+#. module: his_purchase_finance
+#: model:ir.model.fields,field_description:his_purchase_finance.field_res_company__his_payment_cosign_threshold
+#: model:ir.model.fields,field_description:his_purchase_finance.field_res_config_settings__his_payment_cosign_threshold
+msgid "Director Co-Signs Payments From"
+msgstr "Le Directeur cosigne les paiements à partir de"
+
+#. module: his_purchase_finance
+#: model:ir.model.fields,help:his_purchase_finance.field_res_company__his_finance_head_order_threshold
+#: model:ir.model.fields,help:his_purchase_finance.field_res_config_settings__his_finance_head_order_threshold
+msgid "Excluding tax. From this amount only the Finance Head confirms a purchase order."
+msgstr "Hors taxes. À partir de ce montant, seul le Responsable Finance confirme une commande."
+
+#. module: his_purchase_finance
+#: model:ir.model.fields,help:his_purchase_finance.field_res_company__his_director_quote_threshold
+#: model:ir.model.fields,help:his_purchase_finance.field_res_config_settings__his_director_quote_threshold
+msgid "Excluding tax. From this amount the executive director approves the chosen quote."
+msgstr "Hors taxes. À partir de ce montant, le Directeur exécutif approuve le devis retenu."
+
+#. module: his_purchase_finance
+#: model:res.groups,name:his_purchase_finance.group_finance_head
+msgid "Finance Head"
+msgstr "Responsable Finance"
+
+#. module: his_purchase_finance
+#: model:ir.model.fields,field_description:his_purchase_finance.field_res_company__his_finance_head_order_threshold
+#: model:ir.model.fields,field_description:his_purchase_finance.field_res_config_settings__his_finance_head_order_threshold
+msgid "Finance Head Confirms Orders From"
+msgstr "Le Responsable Finance confirme les commandes à partir de"
+
+#. module: his_purchase_finance
+#: model:ir.model.fields,help:his_purchase_finance.field_res_company__his_payment_cosign_threshold
+#: model:ir.model.fields,help:his_purchase_finance.field_res_config_settings__his_payment_cosign_threshold
+msgid "Including tax, measured on the bill. From this amount the executive director co-signs the payment."
+msgstr "Toutes taxes comprises, sur la facture. À partir de ce montant, le Directeur exécutif cosigne le paiement."
+
+#. module: his_purchase_finance
+#: model_terms:ir.ui.view,arch_db:his_purchase_finance.res_config_settings_view_form_his_finance
+msgid "Who approves what, by amount (delegation grid of 2026-12-09)."
+msgstr "Qui approuve quoi, selon le montant (grille de délégation du 09/12/2026)."
+
+#. module: his_purchase_finance
+#. odoo-python
+#: code:addons/his_purchase_finance/models/purchase_order.py:0
+msgid ""
+"%(order)s is %(threshold)s or more excl. tax: only the Finance Head confirms"
+" it. Can act: %(users)s."
+msgstr "%(order)s atteint %(threshold)s HT ou plus : seul le Responsable Finance la confirme. Peuvent le faire : %(users)s."
+
+#. module: his_purchase_finance
+#. odoo-python
+#: code:addons/his_purchase_finance/models/purchase_order.py:0
+msgid ""
+"%s would reach the Finance Head threshold: only the Finance Head changes it."
+msgstr "%s atteindrait le seuil du Responsable Finance : seul le Responsable Finance la modifie."
+
+#. module: his_purchase_finance
+#. odoo-python
+#: code:addons/his_purchase_finance/models/purchase_order.py:0
+msgid ""
+"%s would reach the quote threshold: the executive director must approve it."
+msgstr "%s atteindrait le seuil des devis : le Directeur exécutif doit l'approuver."
+
+#. module: his_purchase_finance
+#. odoo-python
+#: code:addons/his_purchase_finance/models/purchase_order.py:0
+msgid "nobody holds this right"
+msgstr "personne n'a ce droit"
+
+#. module: his_purchase_finance
+#. odoo-python
+#: code:addons/his_purchase_finance/models/account_payment.py:0
+#: code:addons/his_purchase_finance/models/account_move.py:0
+msgid ""
+"%s reaches the co-signature threshold: the executive director must co-sign "
+"it first."
+msgstr "%s atteint le seuil de cosignature : le Directeur exécutif doit d'abord la cosigner."
+
+#. module: his_purchase_finance
+#: model_terms:ir.ui.view,arch_db:his_purchase_finance.view_account_payment_form_reference
+#: model_terms:ir.ui.view,arch_db:his_purchase_finance.view_move_form_finance_check
+msgid "Co-Sign Payment"
+msgstr "Cosigner le paiement"
+
+#. module: his_purchase_finance
+#: model:ir.model.fields,field_description:his_purchase_finance.field_account_bank_statement_line__his_cosigned_by_id
+#: model:ir.model.fields,field_description:his_purchase_finance.field_account_move__his_cosigned_by_id
+#: model:ir.model.fields,field_description:his_purchase_finance.field_account_payment__his_cosigned_by_id
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_payment_cosign_mixin__his_cosigned_by_id
+msgid "Co-Signed By"
+msgstr "Cosigné par"
+
+#. module: his_purchase_finance
+#: model:ir.model.fields,field_description:his_purchase_finance.field_account_bank_statement_line__his_cosigned_on
+#: model:ir.model.fields,field_description:his_purchase_finance.field_account_move__his_cosigned_on
+#: model:ir.model.fields,field_description:his_purchase_finance.field_account_payment__his_cosigned_on
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_payment_cosign_mixin__his_cosigned_on
+msgid "Co-Signed On"
+msgstr "Cosigné le"
+
+#. module: his_purchase_finance
+#. odoo-python
+#: code:addons/his_purchase_finance/models/his_purchase_step.py:0
+msgid "Only the Finance Head posts supplier payments. Can act: %(users)s."
+msgstr "Seul le Responsable Finance valide les paiements fournisseurs. Peuvent le faire : %(users)s."
+
+#. module: his_purchase_finance
+#. odoo-python
+#: code:addons/his_purchase_finance/models/payment_cosign.py:0
+msgid "Only the executive director co-signs a supplier payment."
+msgstr "Seul le Directeur exécutif cosigne un paiement fournisseur."
+
+#. module: his_purchase_finance
+#: model:ir.model,name:his_purchase_finance.model_his_payment_cosign_mixin
+#: model_terms:ir.ui.view,arch_db:his_purchase_finance.view_move_form_finance_check
+msgid "Payment Co-Signature"
+msgstr "Cosignature du paiement"
+
+#. module: his_purchase_finance
+#. odoo-python
+#: code:addons/his_purchase_finance/models/payment_cosign.py:0
+msgid "Payment co-signed by %s."
+msgstr "Paiement cosigné par %s."
+
+#. module: his_purchase_finance
+#. odoo-python
+#: code:addons/his_purchase_finance/models/account_payment.py:0
+#: code:addons/his_purchase_finance/models/account_move.py:0
+msgid "You co-signed %s: another person posts the payment."
+msgstr "Vous avez cosigné %s : une autre personne valide le paiement."
+
+#. module: his_purchase_finance
+#. odoo-python
+#: code:addons/his_purchase_finance/models/his_purchase_step.py:0
+msgid ""
+"%(user)s already did “%(done)s” on this file (%(date)s): another person must"
+" do “%(step)s”. Can act: %(users)s."
+msgstr "%(user)s a déjà fait « %(done)s » sur ce dossier (%(date)s) : une autre personne doit faire « %(step)s ». Peuvent le faire : %(users)s."
+
+#. module: his_purchase_finance
+#. odoo-python
+#: code:addons/his_purchase_finance/models/payment_cosign.py:0
+msgid "Only the co-sign action records a co-signature."
+msgstr "Seule l'action de cosignature enregistre une cosignature."
+
+#. module: his_purchase_finance
+#. odoo-python
+#: code:addons/his_purchase_finance/models/his_purchase_step.py:0
+msgid "Or the executive director co-signs the payment."
+msgstr "Ou le Directeur exécutif cosigne le paiement."

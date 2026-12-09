@@ -64,6 +64,14 @@ class AccountPaymentRegister(models.TransientModel):
             wizard = self.with_context(his_payment_proof=(self.his_proof_name or _("Payment proof"), self.his_proof))
         return super(AccountPaymentRegister, wizard)._create_payments()
 
+    def _post_payments(self, to_process, edit_mode=False):
+        # Chaque paiement part avec SES factures (connues avant le lettrage), en recordset :
+        # la grille de paiement ne croit que ce que le serveur a pose.
+        for vals in to_process:
+            bills = vals["to_reconcile"].move_id.filtered(lambda m: m.is_purchase_document())
+            super(AccountPaymentRegister, self.with_context(his_paid_bills=bills))._post_payments([vals], edit_mode)
+        return None  # comme le coeur
+
     def _create_payment_vals_from_wizard(self, batch_result):
         vals = super()._create_payment_vals_from_wizard(batch_result)
         vals["his_bank_reference"] = self.his_bank_reference

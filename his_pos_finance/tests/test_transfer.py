@@ -79,7 +79,7 @@ class TestTransfer(HisPosFinanceCase):
 
     def test_sender_does_not_receive(self):
         transfer = self._backend_transfer("CFIN", "CDIR", 500)
-        self.finance.write({"group_ids": [(4, self.env.ref("his_pos_finance.group_finance_head").id)]})
+        self.finance.write({"group_ids": [(4, self.env.ref("his_purchase_finance.group_finance_head").id)]})
         with self.assertRaisesRegex(UserError, "someone else"):
             transfer.with_user(self.finance).action_receive(500)
         transfer.with_user(self.director).action_receive(500)

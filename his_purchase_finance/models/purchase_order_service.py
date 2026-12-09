@@ -40,11 +40,13 @@ class PurchaseOrder(models.Model):
     def _his_certify_service(self, period, note):
         """Atteste le service de la commande, au nom de l'utilisateur courant."""
         user = self.env.user
+        Step = self.env["his.purchase.step"]
         for order in self.sudo():
             if not order._his_may_certify_service(user):
                 raise AccessError(_("Only the requesting department can confirm the service on %s.", order.name))
             if not order._his_awaits_service():
                 raise UserError(_("%s has no confirmed service waiting for confirmation.", order.name))
+            Step._his_check("service_done", order)
             order.write(
                 {
                     "his_service_done_by_id": user.id,
@@ -63,6 +65,7 @@ class PurchaseOrder(models.Model):
                     note=note or "",
                 )
             )
+            Step._his_log("service_done", order)
             order._his_recheck_bills()
 
     def action_open_service_done(self):

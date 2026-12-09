@@ -115,7 +115,14 @@ class ResPartner(models.Model):
             raise AccessError(_("Only Finance can validate a supplier file."))
         if not is_finance(self.env) and any(vals.get("his_documents_exempt") for vals in vals_list):
             raise AccessError(_("Only Finance can exempt a supplier from documents."))
-        return super().create(vals_list)
+        Step = self.env["his.purchase.step"]
+        if Step._his_active() and any(vals.get("his_supplier_status") == "validated" for vals in vals_list):
+            # separation des taches : qui cree le fournisseur ne valide pas son dossier
+            Step._his_raise("supplier_created", fields.Datetime.now(), "supplier_validated")
+        partners = super().create(vals_list)
+        for partner in partners.filtered(lambda p: p.supplier_rank > 0):
+            Step._his_log("supplier_created", partner)
+        return partners
 
     def write(self, vals):
         if (
@@ -130,7 +137,17 @@ class ResPartner(models.Model):
             and any(partner.his_documents_exempt != vals["his_documents_exempt"] for partner in self)
         ):
             raise AccessError(_("Only Finance can exempt a supplier from documents."))
-        return super().write(vals)
+        Step = self.env["his.purchase.step"]
+        validated = self.browse()
+        if vals.get("his_supplier_status") == "validated" and Step._his_active():
+            validated = self.filtered(lambda p: p.his_supplier_status != "validated")
+            for partner in validated:
+                if partner.create_uid == self.env.user:
+                    Step._his_raise("supplier_created", partner.create_date, "supplier_validated")
+        res = super().write(vals)
+        for partner in validated:
+            Step._his_log("supplier_validated", partner)
+        return res
 
     def _his_supplier_blockers(self):
         """Ce qui empeche de confirmer une commande chez ce fournisseur ; vide si rien."""

@@ -14,8 +14,51 @@ class AccountPayment(models.Model):
         self.ensure_one()
         return self.payment_type == "outbound" and self.partner_type == "supplier"
 
+    def _his_paid_bills(self):
+        """Les factures que ce paiement regle.
+
+        Seul un recordset pose par le serveur (l'assistant de paiement) est cru : un appel RPC
+        ne peut transmettre qu'une liste d'identifiants, ignoree ici.
+        """
+        self.ensure_one()
+        trusted = self.env.context.get("his_paid_bills")
+        bills = trusted if isinstance(trusted, models.BaseModel) else self.env["account.move"]
+        return (bills | self.invoice_ids).filtered(lambda m: m.is_purchase_document())
+
+    def _his_check_payment_grid(self):
+        """Grille du 2026-12-09 : seul le Responsable Finance paie par banque ; cosignature du Directeur ; paires."""
+        Step = self.env["his.purchase.step"]
+        if not Step._his_active():
+            return
+        # Les caisses Finance et Direction paient les petits fournisseurs en especes (procedure des
+        # points de vente) ; au-dela de 1 000 000 DA les especes sont interdites (decret 15-153).
+        if self.journal_id.type != "cash" and not self.env.user.has_group("his_purchase_finance.group_finance_head"):
+            Step._his_raise_finance_head()
+        trusted = self.env.context.get("his_paid_bills")
+        trusted = trusted if isinstance(trusted, models.BaseModel) else self.env["account.move"]
+        bills = self._his_paid_bills()
+        # La facture entiere compte, et le paiement lui-meme : ni les acomptes ni un virement groupe n'y echappent.
+        needs = self._his_needs_cosign(self.amount_company_currency_signed) or any(
+            bill._his_needs_cosign(bill.amount_total_signed) for bill in bills
+        )
+        cosigned = bool(self.his_cosigned_by_id) or (bool(trusted) and all(bill.his_cosigned_by_id for bill in trusted))
+        if needs and not cosigned:
+            raise UserError(
+                _(
+                    "%s reaches the co-signature threshold: the executive director must co-sign it first.",
+                    ", ".join((bills or self).mapped("display_name")),
+                )
+            )
+        cosigners = self.his_cosigned_by_id | bills.his_cosigned_by_id
+        if self.env.user in cosigners:
+            raise UserError(_("You co-signed %s: another person posts the payment.", self.display_name))
+        for bill in bills:
+            Step._his_check("payment_posted", bill)
+            Step._his_check_waived(bill, bill.his_cosigned_by_id or self.his_cosigned_by_id)
+
     def action_post(self):
         proof = self.env.context.get("his_payment_proof")
+        supplier_payments = self.filtered(lambda p: p._his_is_supplier_payment())
         Attachment = self.env["ir.attachment"]
         for payment in self.filtered(lambda p: p._his_is_supplier_payment()):
             # Procedure 8.1 : on ne paie qu'un fournisseur au dossier valide.
@@ -53,6 +96,8 @@ class AccountPayment(models.Model):
                         supplier=payment.partner_id.display_name,
                     )
                 )
+            # La loi et le dossier d'abord, la grille de delegation ensuite.
+            payment._his_check_payment_grid()
             # « Paye » seulement avec la preuve jointe (procedure Finance, 8.3).
             if proof:
                 Attachment.create(
@@ -60,4 +105,11 @@ class AccountPayment(models.Model):
                 )
             if not Attachment.search_count([("res_model", "=", "account.payment"), ("res_id", "=", payment.id)]):
                 raise UserError(_("Attach the payment proof to %s before posting it.", payment.display_name))
-        return super().action_post()
+        res = super().action_post()
+        Step = self.env["his.purchase.step"]
+        for payment in supplier_payments:
+            for bill in payment._his_paid_bills():
+                Step._his_log("payment_posted", (payment, bill))
+            if not payment._his_paid_bills():
+                Step._his_log("payment_posted", payment)
+        return res

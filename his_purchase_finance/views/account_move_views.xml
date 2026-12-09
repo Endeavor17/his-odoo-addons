@@ -12,6 +12,15 @@
                     invisible="state != 'posted' or his_check_state not in ('reserve', 'refused')" groups="his_purchase_finance.group_finance"/>
                 <button name="action_open_refuse" type="object" string="Refuse"
                     invisible="state != 'posted' or his_check_state != 'reserve'" groups="his_purchase_finance.group_finance"/>
+                <button name="action_his_cosign" type="object" string="Co-Sign Payment"
+                    invisible="state != 'posted' or move_type != 'in_invoice' or his_cosigned_by_id or payment_state in ('paid', 'in_payment')"
+                    groups="his_purchase.group_purchase_director"/>
+            </xpath>
+            <xpath expr="//page[@name='other_info']//group" position="inside">
+                <group string="Payment Co-Signature" invisible="move_type != 'in_invoice' or not his_cosigned_by_id">
+                    <field name="his_cosigned_by_id"/>
+                    <field name="his_cosigned_on"/>
+                </group>
             </xpath>
             <xpath expr="//page[@name='other_info']//group" position="inside">
                 <group string="Paper Original" invisible="move_type not in ('in_invoice', 'in_refund')"
@@ -116,7 +125,14 @@
         <field name="arch" type="xml">
             <field name="memo" position="after">
                 <field name="his_bank_reference" invisible="payment_type != 'outbound'"/>
+                <field name="his_cosigned_by_id" invisible="not his_cosigned_by_id"/>
+                <field name="his_cosigned_on" invisible="not his_cosigned_by_id"/>
             </field>
+            <xpath expr="//header" position="inside">
+                <button name="action_his_cosign" type="object" string="Co-Sign Payment"
+                    invisible="state != 'draft' or payment_type != 'outbound' or partner_type != 'supplier' or his_cosigned_by_id"
+                    groups="his_purchase.group_purchase_director"/>
+            </xpath>
         </field>
     </record>
 </odoo>

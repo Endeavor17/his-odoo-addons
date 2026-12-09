@@ -1,13 +1,9 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
-import base64
-
 from odoo import fields
 from odoo.exceptions import UserError
 from odoo.tests import tagged
 
-from .common import HisFinanceCase
-
-PROOF = base64.b64encode(b"virement 0042")
+from .common import PROOF, HisFinanceCase
 
 
 @tagged("post_install", "-at_install")
@@ -18,64 +14,6 @@ class TestBillCheck(HisFinanceCase):
         cls.repair = cls.env["product.product"].create(
             {"name": "Printer repair", "type": "service", "purchase_ok": True}
         )
-
-    # ------------------------------------------------------------------
-
-    def _receive(self, order, qty=None):
-        picking = order.picking_ids.filtered(lambda p: p.state not in ("done", "cancel"))
-        for move in picking.move_ids:
-            move.quantity = move.product_uom_qty if qty is None else qty
-        res = picking.button_validate()
-        if isinstance(res, dict) and res.get("res_model") == "stock.backorder.confirmation":
-            self.env[res["res_model"]].with_context(res["context"]).create({}).process()
-
-    def _bill(self, order, qty=None, price=None, uom=None, move_type="in_invoice", extra_line=False, post=True):
-        pol = order.order_line[0]
-        lines = [
-            (
-                0,
-                0,
-                {
-                    "product_id": pol.product_id.id,
-                    "quantity": pol.product_qty if qty is None else qty,
-                    "price_unit": pol.price_unit if price is None else price,
-                    "product_uom_id": (uom or pol.product_uom_id).id,
-                    "tax_ids": [(6, 0, pol.tax_ids.ids)],
-                    "purchase_line_id": pol.id,
-                },
-            )
-        ]
-        if extra_line:
-            lines.append((0, 0, {"name": "Transport", "quantity": 1, "price_unit": 500, "tax_ids": [(5, 0, 0)]}))
-        bill = (
-            self.env["account.move"]
-            .with_user(self.finance)
-            .create(
-                {
-                    "move_type": move_type,
-                    "partner_id": order.partner_id.id,
-                    "invoice_date": fields.Date.today(),
-                    "invoice_line_ids": lines,
-                }
-            )
-        )
-        if post:
-            bill.action_post()
-        return bill
-
-    def _register(self, bill, proof=PROOF, **vals):
-        vals.setdefault("his_bank_reference", "VIR 2026-0042")
-        return (
-            self.env["account.payment.register"]
-            .with_user(self.finance)
-            .with_context(active_model="account.move", active_ids=bill.ids)
-            .create({"his_proof": proof, "his_proof_name": "virement.pdf", **vals})
-        )
-
-    def _received_order(self):
-        order = self._confirmed()
-        self._receive(order)
-        return order
 
     # ------------------------------------------------------------------
 
@@ -112,23 +50,6 @@ class TestBillCheck(HisFinanceCase):
         self.assertEqual(bill.his_check_state, "reserve")
         self.assertIn("not on the purchase order", bill.his_check_reason)
 
-    def _bill_without_order(self, move_type="in_invoice", post=True):
-        bill = (
-            self.env["account.move"]
-            .with_user(self.finance)
-            .create(
-                {
-                    "move_type": move_type,
-                    "partner_id": self.supplier_a.id,
-                    "invoice_date": fields.Date.today(),
-                    "invoice_line_ids": [(0, 0, {"name": "Rent", "quantity": 1, "price_unit": 1000})],
-                }
-            )
-        )
-        if post:
-            bill.action_post()
-        return bill
-
     def test_bill_without_order_on_hold(self):
         bill = self._bill_without_order()
         self.assertEqual(bill.his_check_state, "reserve")
@@ -164,7 +85,7 @@ class TestBillCheck(HisFinanceCase):
         )
         bill = (
             self.env["account.move"]
-            .with_user(self.finance)
+            .with_user(self.finance2)
             .create(
                 {
                     "move_type": "in_invoice",
@@ -236,8 +157,8 @@ class TestBillCheck(HisFinanceCase):
         bill = self._bill(self._received_order(), price=9100)
         with self.assertRaises(UserError):
             bill.with_user(self.officer)._his_decide("release", "x")
-        action = bill.with_user(self.finance).action_open_release()
-        self.env["his.bill.decision"].with_user(self.finance).with_context(action["context"]).create(
+        action = bill.with_user(self.finance2).action_open_release()
+        self.env["his.bill.decision"].with_user(self.finance2).with_context(action["context"]).create(
             {"reason": "Price increase agreed by phone."}
         ).action_apply()
         self.assertEqual(bill.his_check_state, "validated")
@@ -248,7 +169,7 @@ class TestBillCheck(HisFinanceCase):
 
     def test_refuse_keeps_payment_blocked(self):
         bill = self._bill(self._received_order(), price=9100)
-        bill.with_user(self.finance)._his_decide("refuse", "Duplicate of BILL/0012.")
+        bill.with_user(self.finance2)._his_decide("refuse", "Duplicate of BILL/0012.")
         self.assertEqual(bill.his_check_state, "refused")
         self.assertEqual(bill.payment_state, "blocked")
 
@@ -257,7 +178,7 @@ class TestBillCheck(HisFinanceCase):
         bill = self._bill(order)
         self.assertEqual(bill.his_check_state, "reserve")
         self._receive(order)
-        bill.with_user(self.finance).action_his_check_again()
+        bill.with_user(self.finance2).action_his_check_again()
         self.assertEqual(bill.his_check_state, "validated")
         self.assertFalse(bill.his_first_check_clean, "le premier controle reste celui qui compte")
 
@@ -304,7 +225,7 @@ class TestBillCheck(HisFinanceCase):
         second = self._bill(order, qty=1)
         self.assertEqual(second.his_check_state, "reserve", "1 recu, 2 factures")
         self._receive(order)
-        second.with_user(self.finance).action_his_check_again()
+        second.with_user(self.finance2).action_his_check_again()
         self.assertEqual(second.his_check_state, "validated")
 
     def test_refund_not_held_for_quantity(self):

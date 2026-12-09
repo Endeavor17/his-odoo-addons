@@ -66,7 +66,7 @@ class HisCashCount(models.Model):
             return True
         if journal.code == "CDIR":
             return user.has_group("his_purchase.group_purchase_director") or user.has_group(
-                "his_pos_finance.group_finance_head"
+                "his_purchase_finance.group_finance_head"
             )
         return journal.code == "CFIN" and user.has_group("his_purchase_finance.group_finance")
 
