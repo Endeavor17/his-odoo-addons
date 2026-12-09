@@ -80,3 +80,32 @@ class TestThresholds(HisFinanceCase):
         if role:  # his_pos_finance installed alongside
             self.assertIn(group, role.group_ids)
         self.assertIn(self.env.ref("his_purchase_finance.group_finance"), group.implied_ids)
+
+    def test_accountant_cannot_raise_order_past_finance_head_threshold(self):
+        order = self._confirmed(self._offer(price=400_000))  # 800,000: Director, not Finance Head
+        self.assertEqual(order.state, "purchase")
+        with self.assertRaisesRegex(UserError, "Finance Head"):
+            order.order_line.with_user(self.finance).write({"product_qty": 3})  # 1,200,000
+
+    def test_accountant_cannot_raise_order_past_director_threshold(self):
+        order = self._confirmed(self._offer(price=40_000))  # 80,000: no Director
+        with self.assertRaisesRegex(UserError, "executive director"):
+            order.order_line.with_user(self.finance).write({"product_qty": 3})  # 120,000
+
+    def test_accountant_may_amend_below_thresholds(self):
+        order = self._confirmed(self._offer(price=40_000))
+        order.order_line.with_user(self.finance).write({"product_qty": 1})
+        self.assertEqual(order.amount_untaxed, 40_000)
+
+    def test_large_order_todo_goes_to_finance_head(self):
+        order = self._offer(price=500_000)
+        self._send(order)
+        owners = order.activity_ids.user_id
+        self.assertIn(self.finance_head, owners)
+        self.assertNotIn(self.finance, owners)
+
+    def test_finance_head_block_names_who_can_act(self):
+        order = self._offer(price=500_000)
+        self._send(order)
+        with self.assertRaisesRegex(UserError, self.finance_head.name):
+            order.with_user(self.finance).button_confirm()

@@ -61,16 +61,50 @@ class PurchaseOrder(models.Model):
                 finance and bool(order.his_sent_to_finance_on) and not order._his_needs_finance_head()
             )
 
+    def _his_reaches(self, threshold, amount=None):
+        """Le montant HT (devise de la societe) atteint `threshold` ; un seuil a 0 coupe le controle."""
+        self.ensure_one()
+        amount = self._his_amount_company() if amount is None else amount
+        return bool(threshold) and self.company_id.currency_id.compare_amounts(amount, threshold) >= 0
+
+    def _his_is_large(self, amount=None):
+        return self._his_reaches(self.company_id.his_finance_head_order_threshold, amount)
+
     def _his_needs_finance_head(self):
         """Grosse commande que seul le Responsable Finance confirme (et pas l'utilisateur courant)."""
         self.ensure_one()
-        threshold = self.company_id.his_finance_head_order_threshold
         return (
             not self.env.su
-            and bool(threshold)
-            and self.company_id.currency_id.compare_amounts(self._his_amount_company(), threshold) >= 0
+            and self._his_is_large()
             and not self.env.user.has_group("his_purchase_finance.group_finance_head")
         )
+
+    def _his_finance_heads(self):
+        group = self.env.ref("his_purchase_finance.group_finance_head")
+        return group.sudo().all_user_ids.filtered(lambda u: u.active and not u.share)
+
+    def _his_check_thresholds_kept(self, before):
+        """Une commande confirmee ne franchit pas un seuil sans son approbateur (before : montants avant)."""
+        if self.env.su:
+            return
+        for order in self.filtered(
+            lambda o: o.company_id.his_finance_confirms and o.state in ("to approve", "purchase")
+        ):
+            old = before.get(order.id, 0)
+            if order._his_needs_finance_head() and not order._his_is_large(old):
+                raise UserError(
+                    _("%s would reach the Finance Head threshold: only the Finance Head changes it.", order.name)
+                )
+            director = order.company_id.his_director_quote_threshold
+            if (
+                order.state == "purchase"
+                and order._his_reaches(director)
+                and not order._his_reaches(director, old)
+                and not self.env.user.has_group("his_purchase.group_purchase_director")
+            ):
+                raise UserError(
+                    _("%s would reach the quote threshold: the executive director must approve it.", order.name)
+                )
 
     @api.depends("company_id.his_finance_confirms", "his_sent_to_finance_on", "state")
     @api.depends_context("uid")
@@ -354,11 +388,13 @@ class PurchaseOrder(models.Model):
             if order._his_needs_finance_head():
                 raise UserError(
                     _(
-                        "%(order)s is %(threshold)s or more excl. tax: only the Finance Head confirms it.",
+                        "%(order)s is %(threshold)s or more excl. tax: only the Finance Head confirms it. "
+                        "Can act: %(users)s.",
                         order=order.name,
                         threshold=format_amount(
                             self.env, order.company_id.his_finance_head_order_threshold, order.company_id.currency_id
                         ),
+                        users=", ".join(order._his_finance_heads().mapped("name")) or _("nobody holds this right"),
                     )
                 )
             # separation des taches : celui qui monte la commande ne la confirme pas
@@ -406,7 +442,7 @@ class PurchaseOrder(models.Model):
             return {
                 "key": "finance_confirm",
                 "label": _("Confirm purchase order %s", self.name),
-                "owner": self._his_finance_users(),
+                "owner": self._his_finance_heads() if self._his_is_large() else self._his_finance_users(),
                 "due": add_working_days(since, DAYS_TO_CONFIRM),
                 "chain": [],
             }
@@ -419,18 +455,29 @@ class PurchaseOrderLine(models.Model):
     def _his_locked_lines(self):
         return self.filtered(lambda line: not line.is_downpayment)
 
+    @staticmethod
+    def _his_amounts(orders):
+        return {order.id: order._his_amount_company() for order in orders}
+
     @api.model_create_multi
     def create(self, vals_list):
+        orders = self.env["purchase.order"].browse({vals["order_id"] for vals in vals_list if vals.get("order_id")})
+        before = self._his_amounts(orders)
         lines = super().create(vals_list)
         lines.order_id._his_check_not_with_finance()
         lines._his_locked_lines().order_id._his_check_confirmed_unchanged()
+        lines.order_id._his_check_thresholds_kept(before)
         return lines
 
     def write(self, vals):
         self.order_id._his_check_not_with_finance()
         if LOCKED_LINE_FIELDS & set(vals):
             self._his_locked_lines().order_id._his_check_confirmed_unchanged()
-        return super().write(vals)
+        before = self._his_amounts(self.order_id)
+        res = super().write(vals)
+        if LOCKED_LINE_FIELDS & set(vals):
+            self.order_id._his_check_thresholds_kept(before)
+        return res
 
     def unlink(self):
         self.order_id._his_check_not_with_finance()

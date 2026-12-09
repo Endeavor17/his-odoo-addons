@@ -52,6 +52,7 @@ STEP_GROUPS = {
     "request_approved": "purchase.group_purchase_user",
     "supplier_validated": "his_purchase_finance.group_finance",
     "bank_trusted": "account.group_validate_bank_account",
+    "quote_approved": "his_purchase.group_purchase_director",
     "order_created": "purchase.group_purchase_user",
     "order_validated": "his_purchase_finance.group_finance",
     "receipt_validated": "stock.group_stock_user",
@@ -122,19 +123,22 @@ class HisPurchaseStep(models.Model):
         """Refuse `step` si l'utilisateur a deja fait une etape incompatible du dossier de `record`."""
         if not self._his_active():
             return
+        conflicts = self.browse()
         for line in self._his_file_steps(record).sudo():
-            if line.user_id != self.env.user or line.decision not in COUNTED:
-                continue
-            if frozenset((line.step, step)) not in INCOMPATIBLE:
+            if line.decision not in COUNTED or frozenset((line.step, step)) not in INCOMPATIBLE:
                 continue
             if step == "payment_posted" and line.step in COSIGN_WAIVED:
                 continue  # leve par une cosignature : decide au paiement
-            self._his_raise(line.step, line.date, step)
+            conflicts |= line
+        mine = conflicts.filtered(lambda line: line.user_id == self.env.user)
+        if mine:
+            # Les autres personnes bloquees sur ce dossier ne sont pas proposees.
+            self._his_raise(mine[0].step, mine[0].date, step, record, exclude=conflicts.user_id)
 
     @api.model
-    def _his_raise(self, done, date, step):
+    def _his_raise(self, done, date, step, record=None, exclude=None):
         labels = dict(self._fields["step"]._description_selection(self.env))
-        users = self._his_users_for(step)
+        users = self._his_users_for(step, record) - (exclude or self.env["res.users"])
         raise UserError(
             _(
                 "You already did “%(done)s” on this file (%(date)s): another person must do “%(step)s”. "
@@ -147,8 +151,15 @@ class HisPurchaseStep(models.Model):
         )
 
     @api.model
-    def _his_users_for(self, step):
+    def _his_users_for(self, step, record=None):
         """Les comptes actifs qui ont le droit de faire `step`, sauf l'utilisateur courant."""
+        if step == "service_done" and record is not None and record._name == "purchase.order":
+            # Le service se confirme par le departement de la demande (voir _his_may_certify_service).
+            requests = record.sudo()._his_requests()
+            users = requests.requester_user_id | requests.department_id.manager_id.user_id
+            if not requests:
+                users = self.env.ref("purchase.group_purchase_manager").sudo().all_user_ids
+            return users.filtered(lambda u: u.active and not u.share) - self.env.user
         group = self.env.ref(STEP_GROUPS.get(step, ""), raise_if_not_found=False)
         if not group:
             return self.env["res.users"]

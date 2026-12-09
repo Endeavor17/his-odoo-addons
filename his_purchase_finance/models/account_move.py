@@ -265,7 +265,8 @@ class AccountMove(models.Model):
         for move in self:
             if move.state != "posted" or not move.his_check_state:
                 raise UserError(_("%s is not a checked vendor bill.", move.name))
-            Step._his_check("bill_checked", move)
+            if decision == "release":  # refuser protege : jamais bloque
+                Step._his_check("bill_checked", move)
             if decision == "release":
                 body = _("Released by %(user)s despite the check: %(reason)s", user=self.env.user.name, reason=reason)
                 move.sudo().write({"his_check_state": "validated", "his_check_reason": body})

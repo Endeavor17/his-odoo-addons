@@ -3,6 +3,7 @@ from odoo.exceptions import UserError
 from odoo.tests import tagged
 
 from .common import HisFinanceCase
+from .test_service_done import TestServiceDone
 
 BLOCKED = "another person must do"
 
@@ -115,8 +116,85 @@ class TestSodRules(HisFinanceCase):
         bill.with_user(self.finance).action_post()
         self.assertEqual(bill.state, "posted")
 
-    def test_recheck_by_service_done_logs_nothing(self):
-        bill = self._bill_without_order()
-        before = self.env["his.purchase.step"].search_count([("step", "=", "bill_checked")])
-        bill.with_user(self.officer)._his_run_check()
-        self.assertEqual(self.env["his.purchase.step"].search_count([("step", "=", "bill_checked")]), before)
+    def test_check_again_logs_check(self):
+        order = self._confirmed()
+        bill = self._bill(order)  # nothing received yet: on hold
+        self.assertEqual(bill.his_check_state, "reserve")
+        self._receive(order)
+        with self.assertRaisesRegex(UserError, BLOCKED):
+            bill.with_user(self.finance).action_his_check_again()
+        bill.with_user(self.finance2).action_his_check_again()
+        self.assertEqual(bill.his_check_state, "validated")
+        self.assertEqual(self._steps(bill, "bill_checked").user_id, self.finance2)
+
+    def test_confirmer_may_refuse_bill(self):
+        order = self._confirmed()
+        self._receive(order)
+        bill = self._bill(order, price=9100)
+        bill.with_user(self.finance)._his_decide("refuse", "Duplicate of BILL/0012.")
+        self.assertEqual(bill.his_check_state, "refused")
+
+    def test_blocked_people_are_not_named(self):
+        order = self._offer()
+        self.officer.group_ids |= self.env.ref("his_purchase_finance.group_finance")
+        self._send(order)
+        order.with_user(self.finance).button_confirm()
+        self._receive(order)
+        bill = self._bill(order, post=False)
+        with self.assertRaises(UserError) as caught:
+            bill.with_user(self.finance).action_post()
+        self.assertIn(self.finance2.name, str(caught.exception))
+        self.assertNotIn(self.officer.name, str(caught.exception))  # created the order: blocked too
+
+    def test_bank_editor_cannot_retrust(self):
+        bank = (
+            self.env["res.partner.bank"]
+            .with_user(self.finance)
+            .create({"acc_number": "00799999000123456789", "partner_id": self.supplier_a.id})
+        )
+        bank.with_user(self.finance2).allow_out_payment = True
+        bank.with_user(self.finance2).allow_out_payment = False
+        bank.with_user(self.finance2).acc_number = "00799999000999999999"
+        with self.assertRaisesRegex(UserError, BLOCKED):
+            bank.with_user(self.finance2).allow_out_payment = True
+        bank.with_user(self.finance).allow_out_payment = True
+        self.assertTrue(bank.allow_out_payment)
+
+    def test_employee_bank_not_ruled(self):
+        contact = (
+            self.storekeeper.employee_ids[:1].work_contact_id
+            or self.env["hr.employee"]
+            .create({"name": "Omar Storekeeper", "user_id": self.storekeeper.id})
+            .work_contact_id
+        )
+        bank = (
+            self.env["res.partner.bank"]
+            .with_user(self.finance)
+            .create({"acc_number": "00799999000555555555", "partner_id": contact.id})
+        )
+        bank.with_user(self.finance).allow_out_payment = True
+        self.assertTrue(bank.allow_out_payment)
+        self.assertFalse(self._bank_steps(bank))
+
+    def _bank_steps(self, bank):
+        return self.env["his.purchase.step"].sudo().search([("bank_id", "=", bank.id)])
+
+
+@tagged("post_install", "-at_install")
+class TestSodService(TestServiceDone):
+    def test_service_recheck_logs_no_check(self):
+        order, _request = self._service_order()
+        bill = self._bill(order)  # service not confirmed yet: on hold
+        self.assertEqual(bill.his_check_state, "reserve")
+        self._certify(self.requester, order.ids)
+        self.assertEqual(bill.his_check_state, "validated")
+        steps = self.env["his.purchase.step"]._his_file_steps(order)
+        self.assertEqual(steps.filtered(lambda s: s.step == "service_done").user_id, self.requester)
+        self.assertFalse(steps.filtered(lambda s: s.step == "bill_checked"))
+
+    def test_who_can_confirm_service_comes_from_the_order(self):
+        order, _request = self._service_order()
+        users = self.env["his.purchase.step"]._his_users_for("service_done", order)
+        self.assertIn(self.requester, users)
+        self.assertIn(self.head, users)  # manager of the requesting department
+        self.assertNotIn(self.cook, users)  # a requester, but not on this order
