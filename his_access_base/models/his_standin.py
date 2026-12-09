@@ -167,17 +167,3 @@ class HisStandin(models.Model):
         """Les groupes que `user` tient aujourd'hui en remplacement."""
         records = self.sudo().search([("standin_id", "=", user.id), ("state", "=", "active")])
         return records.role_ids.group_ids
-
-    @api.model
-    def _his_active_for(self, user, when):
-        """L'interim actif de `user` a l'instant `when` (vide s'il n'en a pas)."""
-        day = fields.Date.to_date(when)
-        return self.sudo().search(
-            [
-                ("standin_id", "=", user.id),
-                ("state", "=", "active"),
-                ("date_from", "<=", day),
-                ("date_to", ">=", day),
-            ],
-            limit=1,
-        )

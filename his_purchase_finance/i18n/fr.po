@@ -2428,8 +2428,9 @@ msgstr "%s fait partie de la Finance : la Finance n'assure jamais l'intérim des
 #: code:addons/his_purchase_finance/models/his_purchase_step.py:0
 msgid ""
 "A stand-in never does two steps of the same file: %(user)s already did "
-"“%(done)s” here (%(date)s). Another person must do “%(step)s”."
-msgstr "Un intérimaire ne fait jamais deux étapes d'un même dossier : %(user)s a déjà fait « %(done)s » ici (%(date)s). Une autre personne doit faire « %(step)s »."
+"“%(done)s” here (%(date)s). Another person must do “%(step)s”. Can act: "
+"%(users)s."
+msgstr "Un intérimaire ne fait jamais deux étapes d'un même dossier : %(user)s a déjà fait « %(done)s » ici (%(date)s). Une autre personne doit faire « %(step)s ». Peuvent le faire : %(users)s."
 
 #. module: his_purchase_finance
 #: model:ir.model.fields,field_description:his_purchase_finance.field_his_purchase_step__standin_for_id

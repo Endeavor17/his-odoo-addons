@@ -321,7 +321,7 @@ class AccountMoveLine(models.Model):
                     )
                 if poster in (bill.his_cosigned_by_id | payment.his_cosigned_by_id):
                     raise UserError(_("You co-signed %s: another person posts the payment.", bill.display_name))
-                Step._his_check("payment_posted", bill, user=poster)
+                Step._his_check("payment_posted", bill, user=poster, cash=payment.journal_id.type == "cash")
                 Step._his_check_waived(bill, bill.his_cosigned_by_id or payment.his_cosigned_by_id, user=poster)
 
     def reconcile(self):

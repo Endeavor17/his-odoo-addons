@@ -1,8 +1,9 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 import base64
+from datetime import timedelta
 
 from odoo import fields
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 from odoo.tests import tagged
 
 from .common import HisFinanceCase
@@ -74,7 +75,7 @@ class TestStandinRules(HisFinanceCase):
             {"name": "Buyer (test)", "group_ids": [(6, 0, self.env.ref("purchase.group_purchase_user").ids)]}
         )
         self.officer_job.role_ids = buyer_role
-        with self.assertRaises(UserError):
+        with self.assertRaisesRegex(ValidationError, "Finance never stands in for Purchasing"):
             self._standin(self.officer, self.finance2)
 
     def test_filter_done_by_standins(self):
@@ -83,3 +84,85 @@ class TestStandinRules(HisFinanceCase):
         self._register(bill, user=self.officer).action_create_payments()
         found = self.env["his.purchase.step"].search([("standin_id", "!=", False), ("move_id", "=", bill.id)])
         self.assertEqual(found.step, "payment_posted")
+
+    def _job(self, user, name, group_xmlid):
+        role = self.env["his.role"].create({"name": name, "group_ids": [(6, 0, self.env.ref(group_xmlid).ids)]})
+        job = self.env["hr.job"].create({"name": name, "role_ids": [(6, 0, role.ids)]})
+        employee = user.employee_ids[:1] or self.env["hr.employee"].create({"name": user.name, "user_id": user.id})
+        employee.job_id = job
+        return job
+
+    def _cash(self):
+        return self.env["account.journal"].search(
+            [("type", "=", "cash"), ("company_id", "=", self.company.id)], limit=1
+        )
+
+    def test_director_standing_in_for_finance_head_does_not_approve_in_one_click(self):
+        self.env["hr.employee"].create({"name": "Leila Director", "user_id": self.director.id})
+        self._standin(self.finance_head, self.director).action_activate()
+        order = self._offer(price=100_000)  # 2 x 100,000: the Director approves the quote
+        self._send(order)
+        order.with_user(self.director).button_confirm()
+        self.assertEqual(order.state, "to approve")
+        with self.assertRaises(UserError):
+            order.with_user(self.director).button_approve()
+
+    def test_finance_never_stands_in_for_the_executive_director(self):
+        self._job(self.director, "Executive Director (test)", "his_purchase.group_purchase_director")
+        with self.assertRaisesRegex(ValidationError, "Finance never stands in for Purchasing"):
+            self._standin(self.director, self.finance2)
+
+    def test_finance_may_stand_in_for_finance_head(self):
+        self._standin(self.finance_head, self.finance2).action_activate()  # Finance Head implies Purchase User
+
+    def test_finance_check_on_holder_change(self):
+        buyer_job = self._job(self.manager, "Buyer (test)", "purchase.group_purchase_user")
+        self.assertTrue(buyer_job)
+        record = self._standin(self.finance_head, self.finance2)
+        with self.assertRaisesRegex(ValidationError, "Finance never stands in for Purchasing"):
+            record.holder_id = self.manager
+
+    def test_finance_check_at_activation(self):
+        self._job(self.manager, "Buyer (test)", "purchase.group_purchase_user")
+        record = self._standin(self.manager, self.storekeeper)
+        self.storekeeper.group_ids = [(4, self.env.ref("his_purchase_finance.group_finance").id)]
+        with self.assertRaisesRegex(UserError, "Finance never stands in for Purchasing"):
+            record.action_activate()
+
+    def test_standin_cannot_cosign_own_order(self):
+        self._job(self.director, "Executive Director (test)", "his_purchase.group_purchase_director")
+        order = self._confirmed()  # the officer created it
+        self._receive(order)
+        bill = self._bill(order)
+        self._standin(self.director, self.officer).action_activate()
+        with self.assertRaisesRegex(UserError, "stand-in"):
+            bill.with_user(self.officer).action_his_cosign()
+
+    def test_cash_payment_by_standin_is_detected(self):
+        self._job(self.finance2, "Accountant (test)", "his_purchase_finance.group_finance")
+        order = self._confirmed()  # the officer created it
+        self._receive(order)
+        bill = self._bill(order)
+        self._standin(self.finance2, self.officer).action_activate()
+        with self.assertRaisesRegex(UserError, "stand-in"):
+            self._register(
+                bill, user=self.officer, journal_id=self._cash().id, his_bank_reference=False
+            ).action_create_payments()
+
+    def test_active_standin_counts_until_it_is_ended(self):
+        record = self._standin(self.finance_head, self.officer)
+        record.action_activate()
+        yesterday = fields.Date.today() - timedelta(days=1)
+        record.write({"date_from": yesterday, "date_to": yesterday})  # the daily job has not ended it yet
+        bill = self._released_bill()
+        self._register(bill, user=self.officer).action_create_payments()
+        line = self.env["his.purchase.step"]._his_file_steps(bill).filtered(lambda s: s.step == "payment_posted")
+        self.assertEqual(line.standin_id, record)
+
+    def test_standin_message_names_who_can_act(self):
+        order = self._confirmed()
+        self._receive(order)
+        bill = self._bill(order)
+        self._standin(self.finance_head, self.officer).action_activate()
+        with self.assertRaisesRegex(UserError, "Can act: .*Head of Finance"):
+            self._register(bill, user=self.officer).action_create_payments()

@@ -93,12 +93,6 @@ class TestStandin(TransactionCase):
         self.assertEqual(record.state, "ended")
         self.assertNotIn(self.extra, self.standin.group_ids)
 
-    def test_active_for_finds_the_record(self):
-        record = self._record()
-        record.action_activate()
-        self.assertEqual(self.env["his.standin"]._his_active_for(self.standin, fields.Datetime.now()), record)
-        self.assertFalse(self.env["his.standin"]._his_active_for(self.holder, fields.Datetime.now()))
-
     def test_only_access_admin_creates(self):
         with self.assertRaises(AccessError):
             self.env["his.standin"].with_user(self.holder).create(

@@ -360,6 +360,17 @@ class PurchaseOrder(models.Model):
             )
         return None
 
+    def _approval_allowed(self):
+        # Jamais confirmer et approuver d'un clic quand le Directeur doit approuver : la commande passe
+        # « a approuver » et l'approbation reste une etape a part (cas du Directeur interimaire de la Finance).
+        if (
+            self.env.context.get("his_confirming")
+            and self.company_id.his_finance_confirms
+            and self._his_director_reason()
+        ):
+            return False
+        return super()._approval_allowed()
+
     def button_approve(self, force=False):
         self._his_check_no_bypass()
         Step = self.env["his.purchase.step"]

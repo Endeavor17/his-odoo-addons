@@ -4,21 +4,25 @@
 from odoo import _, api, models
 from odoo.exceptions import ValidationError
 
-PURCHASING = ("purchase.group_purchase_user", "purchase.group_purchase_manager")
-
 
 class HisStandin(models.Model):
     _inherit = "his.standin"
 
-    @api.constrains("standin_id", "role_ids")
+    @api.constrains("holder_id", "standin_id", "role_ids")
     def _check_finance_not_for_purchasing(self):
-        purchasing = self.env["res.groups"]
-        for xmlid in PURCHASING:
-            purchasing |= self.env.ref(xmlid)
+        buyer = self.env.ref("purchase.group_purchase_user")
+        manager = self.env.ref("purchase.group_purchase_manager")
         for record in self:
-            if record.role_ids.group_ids & purchasing and record.standin_id.sudo().has_group(
-                "his_purchase_finance.group_finance"
-            ):
+            granted = record.role_ids.group_ids
+            # Le Responsable Finance implique Utilisateur Achats : seul un role d'achat donne, ou qui
+            # implique le responsable achats (Directeur executif), est un role des Achats.
+            purchasing = granted & (buyer | manager) or manager in granted.all_implied_ids
+            if purchasing and record.standin_id.sudo().has_group("his_purchase_finance.group_finance"):
                 raise ValidationError(
                     _("%s is in Finance: Finance never stands in for Purchasing.", record.standin_id.name)
                 )
+
+    def _his_check_separation(self):
+        # La personne a pu entrer en Finance depuis la creation du brouillon.
+        self._check_finance_not_for_purchasing()
+        return super()._his_check_separation()
