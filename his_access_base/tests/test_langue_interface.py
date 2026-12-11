@@ -24,7 +24,7 @@ from odoo.tests import TransactionCase, tagged
 from odoo.tools.translate import TranslationModuleReader
 
 # Tiers OCA vendus avec le depot : leurs traductions viennent d'OCA.
-TIERS = {"web_responsive", "helpdesk_mgmt", "helpdesk_mgmt_crm"}
+TIERS = {"web_responsive", "helpdesk_mgmt", "helpdesk_mgmt_crm", "report_py3o"}
 # Du contenu, pas de l'interface : les intitules de matieres s'enseignent dans
 # la langue ou ils sont ecrits.
 CONTENU = set()

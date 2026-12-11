@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Livre par ce module (comme les roles academiques) ; noupdate garde les
+         corrections de l'administrateur des droits. A poser sur un poste de confiance
+         (informatique), jamais sur un poste metier. -->
+    <data noupdate="1">
+        <record id="role_template_designer" model="his.role">
+            <field name="name">Template Designer</field>
+            <field name="description">Uploads and resets the LibreOffice templates of printed documents. Trusted post only: a template runs code on the server.</field>
+            <field name="group_ids" eval="[Command.set([ref('group_template_designer')])]"/>
+        </record>
+    </data>
+</odoo>

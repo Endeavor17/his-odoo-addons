@@ -1,0 +1,239 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* his_report_templates
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20260926\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: his_report_templates
+#: model:ir.actions.report,print_report_name:his_report_templates.report_template_check
+msgid "'template_check_%s' % (object.name or '')"
+msgstr "'template_check_%s' % (object.name or '')"
+
+#. module: his_report_templates
+#: model_terms:ir.ui.view,arch_db:his_report_templates.his_template_upload_view_form
+msgid "Cancel"
+msgstr "Annuler"
+
+#. module: his_report_templates
+#: model:ir.model.fields,field_description:his_report_templates.field_ir_actions_report__his_template_changed_by
+msgid "Changed by"
+msgstr "Modifié par"
+
+#. module: his_report_templates
+#: model:ir.model.fields,field_description:his_report_templates.field_ir_actions_report__his_template_changed_on
+msgid "Changed on"
+msgstr "Modifié le"
+
+#. module: his_report_templates
+#. odoo-python
+#: code:addons/his_report_templates/wizards/his_template_upload.py:0
+msgid "Choose a file to upload."
+msgstr "Choisissez un fichier à envoyer."
+
+#. module: his_report_templates
+#: model:ir.model.fields,field_description:his_report_templates.field_his_template_upload__create_uid
+msgid "Created by"
+msgstr "Créé par"
+
+#. module: his_report_templates
+#: model:ir.model.fields,field_description:his_report_templates.field_his_template_upload__create_date
+msgid "Created on"
+msgstr "Créé le"
+
+#. module: his_report_templates
+#: model:ir.model.fields.selection,name:his_report_templates.selection__ir_actions_report__his_template_source__default
+msgid "Default file"
+msgstr "Fichier livré"
+
+#. module: his_report_templates
+#: model:ir.model.fields,field_description:his_report_templates.field_his_template_upload__display_name
+#: model:ir.model.fields,field_description:his_report_templates.field_ir_actions_report__display_name
+#: model:ir.model.fields,field_description:his_report_templates.field_py3o_report__display_name
+msgid "Display Name"
+msgstr "Intitulé"
+
+#. module: his_report_templates
+#: model:ir.model.fields,field_description:his_report_templates.field_his_template_upload__report_id
+#: model_terms:ir.ui.view,arch_db:his_report_templates.his_template_view_list
+msgid "Document"
+msgstr "Document"
+
+#. module: his_report_templates
+#: model:ir.actions.act_window,name:his_report_templates.action_his_templates
+#: model:ir.ui.menu,name:his_report_templates.menu_his_templates
+#: model:res.groups.privilege,name:his_report_templates.res_groups_privilege_templates
+#: model_terms:ir.ui.view,arch_db:his_report_templates.his_template_view_list
+msgid "Document Templates"
+msgstr "Modèles de documents"
+
+#. module: his_report_templates
+#: model:ir.actions.report,name:his_report_templates.report_template_check
+msgid "Document template check"
+msgstr "Contrôle des modèles de documents"
+
+#. module: his_report_templates
+#: model_terms:ir.ui.view,arch_db:his_report_templates.his_template_view_list
+msgid "Download"
+msgstr "Télécharger"
+
+#. module: his_report_templates
+#: model:ir.model.fields,field_description:his_report_templates.field_his_template_upload__filename
+msgid "Filename"
+msgstr "Nom du fichier"
+
+#. module: his_report_templates
+#: model_terms:ir.ui.view,arch_db:his_report_templates.his_template_view_list
+msgid ""
+"Go back to the template shipped with Odoo? The uploaded template is deleted."
+msgstr "Revenir au modèle livré avec Odoo ? Le modèle envoyé est supprimé."
+
+#. module: his_report_templates
+#: model:ir.model.fields,field_description:his_report_templates.field_his_template_upload__id
+#: model:ir.model.fields,field_description:his_report_templates.field_ir_actions_report__id
+#: model:ir.model.fields,field_description:his_report_templates.field_py3o_report__id
+msgid "ID"
+msgstr "ID"
+
+#. module: his_report_templates
+#: model:ir.model.fields,field_description:his_report_templates.field_his_template_upload__write_uid
+msgid "Last Updated by"
+msgstr "Mis à jour par"
+
+#. module: his_report_templates
+#: model:ir.model.fields,field_description:his_report_templates.field_his_template_upload__write_date
+msgid "Last Updated on"
+msgstr "Mis à jour le"
+
+#. module: his_report_templates
+#. odoo-python
+#: code:addons/his_report_templates/models/ir_actions_report.py:0
+msgid "Only a Template Designer can change a document template."
+msgstr "Seul un concepteur de modèles peut modifier un modèle de document."
+
+#. module: his_report_templates
+#: model_terms:ir.ui.view,arch_db:his_report_templates.his_template_view_list
+msgid "Printed from"
+msgstr "Imprimé depuis"
+
+#. module: his_report_templates
+#: model:ir.model,name:his_report_templates.model_ir_actions_report
+msgid "Report Action"
+msgstr "Rapport"
+
+#. module: his_report_templates
+#: model:ir.model,name:his_report_templates.model_py3o_report
+msgid "Report Py30"
+msgstr "Rapport Py3O"
+
+#. module: his_report_templates
+#: model_terms:ir.ui.view,arch_db:his_report_templates.his_template_view_list
+msgid "Reset to default"
+msgstr "Revenir au modèle livré"
+
+#. module: his_report_templates
+#: model:ir.model.fields,field_description:his_report_templates.field_ir_actions_report__his_template_source
+msgid "Source"
+msgstr "Source"
+
+#. module: his_report_templates
+#: model:ir.model.fields,field_description:his_report_templates.field_his_template_upload__file
+msgid "Template (.odt)"
+msgstr "Modèle (.odt)"
+
+#. module: his_report_templates
+#: model:his.role,name:his_report_templates.role_template_designer
+#: model:res.groups,name:his_report_templates.group_template_designer
+msgid "Template Designer"
+msgstr "Concepteur de modèles"
+
+#. module: his_report_templates
+#: model:ir.model.fields,field_description:his_report_templates.field_ir_actions_report__his_template_file
+msgid "Template file"
+msgstr "Fichier du modèle"
+
+#. module: his_report_templates
+#. odoo-python
+#: code:addons/his_report_templates/wizards/his_template_upload.py:0
+msgid "The file is larger than 10 MB."
+msgstr "Le fichier dépasse 10 Mo."
+
+#. module: his_report_templates
+#. odoo-python
+#: code:addons/his_report_templates/models/py3o_report.py:0
+msgid "The template of the document \"%(report)s\" could not be filled: %(error)s"
+msgstr ""
+"Le modèle du document « %(report)s » n'a pas pu être rempli : %(error)s"
+
+#. module: his_report_templates
+#. odoo-python
+#: code:addons/his_report_templates/wizards/his_template_upload.py:0
+msgid ""
+"This file is not a LibreOffice Writer document (.odt). A Word file (.docx) "
+"carries no template fields: open it in LibreOffice Writer, add the fields "
+"and save it as .odt."
+msgstr ""
+"Ce fichier n'est pas un document LibreOffice Writer (.odt). Un fichier Word "
+"(.docx) ne porte aucun champ de modèle : ouvrez-le dans LibreOffice Writer, "
+"ajoutez les champs et enregistrez-le en .odt."
+
+#. module: his_report_templates
+#: model_terms:ir.ui.view,arch_db:his_report_templates.his_template_upload_view_form
+#: model_terms:ir.ui.view,arch_db:his_report_templates.his_template_view_list
+msgid "Upload"
+msgstr "Envoyer"
+
+#. module: his_report_templates
+#: model_terms:ir.ui.view,arch_db:his_report_templates.his_template_upload_view_form
+msgid ""
+"Upload a LibreOffice Writer document (.odt, 10 MB at most). Its fields are user fields\n"
+"                    named like <code>py3o.objects.name</code>: start from the current template\n"
+"                    (Download) and keep its fields. The new template is used at the next print."
+msgstr ""
+"Envoyez un document LibreOffice Writer (.odt, 10 Mo au plus). Ses champs "
+"sont des champs utilisateur nommés comme <code>py3o.objects.name</code> : "
+"partez du modèle actuel (Télécharger) et gardez ses champs. Le nouveau "
+"modèle sert dès la prochaine impression."
+
+#. module: his_report_templates
+#: model:ir.model,name:his_report_templates.model_his_template_upload
+msgid "Upload a document template"
+msgstr "Envoyer un modèle de document"
+
+#. module: his_report_templates
+#: model:ir.actions.act_window,name:his_report_templates.action_his_template_upload
+#: model_terms:ir.ui.view,arch_db:his_report_templates.his_template_upload_view_form
+msgid "Upload a template"
+msgstr "Envoyer un modèle"
+
+#. module: his_report_templates
+#: model:ir.model.fields.selection,name:his_report_templates.selection__ir_actions_report__his_template_source__custom
+msgid "Uploaded"
+msgstr "Envoyé"
+
+#. module: his_report_templates
+#: model:his.role,description:his_report_templates.role_template_designer
+msgid ""
+"Uploads and resets the LibreOffice templates of printed documents. Trusted "
+"post only: a template runs code on the server."
+msgstr ""
+"Envoie et réinitialise les modèles LibreOffice des documents imprimés. Poste"
+" de confiance uniquement : un modèle exécute du code sur le serveur."
+
+#. module: his_report_templates
+#: model:res.groups,comment:his_report_templates.group_template_designer
+msgid ""
+"Uploads and resets the LibreOffice templates of printed documents. Trusted: "
+"a template runs code on the server."
+msgstr ""
+"Envoie et réinitialise les modèles LibreOffice des documents imprimés. De "
+"confiance : un modèle exécute du code sur le serveur."
