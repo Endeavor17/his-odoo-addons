@@ -6,6 +6,15 @@ from odoo.exceptions import ValidationError
 class HrEmployee(models.Model):
     _inherit = "hr.employee"
 
+    # Enseignant paye a l'heure : conges, QVP, formation, registre, feuille de paie
+    # et pointage le laissent de cote. Sur la version COURANTE (stockee) : version_id
+    # depend de la date du contexte et ne peut pas porter un champ stocke.
+    his_is_vacataire = fields.Boolean(
+        string="Part-time Lecturer",
+        compute="_compute_his_is_vacataire",
+        store=True,
+        groups="hr.group_hr_user",
+    )
     person_id = fields.Many2one(
         "his.person",
         string="Person Record",
@@ -70,6 +79,12 @@ class HrEmployee(models.Model):
         "building access and meals. It can be entered on the person record or "
         "here, either way.",
     )
+
+    @api.depends("current_version_id.contract_type_id")
+    def _compute_his_is_vacataire(self):
+        vacataire = self.env.ref("his_hr_base.contract_type_dz_vacataire", raise_if_not_found=False)
+        for employee in self:
+            employee.his_is_vacataire = bool(vacataire) and employee.current_version_id.contract_type_id == vacataire
 
     @api.model_create_multi
     def create(self, vals_list):

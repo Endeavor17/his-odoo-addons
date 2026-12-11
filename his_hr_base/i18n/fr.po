@@ -4,7 +4,8 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 19.0\n"
+"Project-Id-Version: Odoo Server 19.0-20260926\n"
+"Report-Msgid-Bugs-To: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: fr\n"
@@ -62,6 +63,11 @@ msgid "Part-Time Contract"
 msgstr "Contrat à temps partiel"
 
 #. module: his_hr_base
+#: model:ir.model.fields,field_description:his_hr_base.field_hr_employee__his_is_vacataire
+msgid "Part-time Lecturer"
+msgstr "Vacataire"
+
+#. module: his_hr_base
 #: model:ir.model.fields,field_description:his_hr_base.field_hr_employee__person_id
 msgid "Person Record"
 msgstr "Fiche personne"
@@ -114,3 +120,8 @@ msgstr ""
 "Badge RFID de la personne. Même carte physique pour le pointage, l'accès aux"
 " locaux et les repas. Se saisit sur la fiche personne ou ici, "
 "indifféremment."
+
+#. module: his_hr_base
+#: model:hr.contract.type,name:his_hr_base.contract_type_dz_vacataire
+msgid "Vacataire"
+msgstr "Vacataire"

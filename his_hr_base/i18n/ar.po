@@ -4,7 +4,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 19.0\n"
+"Project-Id-Version: Odoo Server 19.0-20260926\n"
 "Report-Msgid-Bugs-To: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -63,6 +63,11 @@ msgid "Part-Time Contract"
 msgstr "عقد بدوام جزئي"
 
 #. module: his_hr_base
+#: model:ir.model.fields,field_description:his_hr_base.field_hr_employee__his_is_vacataire
+msgid "Part-time Lecturer"
+msgstr "أستاذ متعاقد"
+
+#. module: his_hr_base
 #: model:ir.model.fields,field_description:his_hr_base.field_hr_employee__person_id
 msgid "Person Record"
 msgstr "بطاقة الشخص"
@@ -89,7 +94,9 @@ msgid ""
 "The contact \"%(contact)s\" already carries the person record %(matricule)s."
 " Two records on the same contact would make the registration number "
 "ambiguous."
-msgstr "جهة الاتصال \"%(contact)s\" مرتبطة أصلًا ببطاقة الشخص %(matricule)s. بطاقتان على جهة الاتصال نفسها تجعلان رقم التسجيل ملتبسًا."
+msgstr ""
+"جهة الاتصال \"%(contact)s\" مرتبطة أصلًا ببطاقة الشخص %(matricule)s. بطاقتان"
+" على جهة الاتصال نفسها تجعلان رقم التسجيل ملتبسًا."
 
 #. module: his_hr_base
 #. odoo-python
@@ -98,7 +105,10 @@ msgid ""
 "The contact \"%(contact)s\" already serves %(count)s other employee(s) "
 "(%(names)s). A registration number identifies a single person: first link "
 "each employee to their own contact."
-msgstr "جهة الاتصال \"%(contact)s\" مستعملة أصلًا لـ %(count)s موظف(ين) آخر(ين) (%(names)s). رقم التسجيل يعرّف شخصًا واحدًا: اربط أولًا كل موظف بجهة اتصاله الخاصة."
+msgstr ""
+"جهة الاتصال \"%(contact)s\" مستعملة أصلًا لـ %(count)s موظف(ين) آخر(ين) "
+"(%(names)s). رقم التسجيل يعرّف شخصًا واحدًا: اربط أولًا كل موظف بجهة اتصاله "
+"الخاصة."
 
 #. module: his_hr_base
 #: model:ir.model.fields,help:his_hr_base.field_hr_employee__barcode
@@ -106,4 +116,11 @@ msgid ""
 "The person's RFID badge. The same physical card for clocking in, building "
 "access and meals. It can be entered on the person record or here, either "
 "way."
-msgstr "شارة RFID الخاصة بالشخص. البطاقة نفسها للتسجيل عند الدخول والخروج ولدخول المباني وللوجبات. يمكن إدخالها في بطاقة الشخص أو هنا."
+msgstr ""
+"شارة RFID الخاصة بالشخص. البطاقة نفسها للتسجيل عند الدخول والخروج ولدخول "
+"المباني وللوجبات. يمكن إدخالها في بطاقة الشخص أو هنا."
+
+#. module: his_hr_base
+#: model:hr.contract.type,name:his_hr_base.contract_type_dz_vacataire
+msgid "Vacataire"
+msgstr "أستاذ متعاقد (بالساعة)"
