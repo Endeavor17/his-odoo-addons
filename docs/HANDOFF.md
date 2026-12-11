@@ -240,6 +240,8 @@ Grouped by owner. Items from the notes are UNVERIFIED unless a PR number is give
 - Record decisions in `docs/decisions/` (one dated file each).
 - Metabase headcount questions: filter out contract type **Vacataire** (hourly teachers,
   academic HR). Done in Metabase, not in the repo; not done yet.
+- Staff meal entitlements: none exist today (meal credits come only from a POS purchase),
+  so vacataires need no guard there. A future staff entitlement must filter `his_is_vacataire`.
 
 ## 7. Traps that cost real time
 

@@ -70,3 +70,4 @@ class TestAnnual(HisLeaveCase):
         self.assertEqual(teacher._his_entitlement(date(2026, 7, 1), date(2027, 6, 30)), 0)
         self.env["hr.employee"]._cron_his_annual_allocation(today=date(2027, 7, 1))
         self.assertFalse(self.env["hr.leave.allocation"].search([("employee_id", "=", teacher.id)]))
+        self.assertTrue(self.env["hr.leave.allocation"].search([("employee_id", "=", self.worker.id)]), "CDI control")

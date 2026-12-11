@@ -135,5 +135,5 @@ class TestNeeds(HisTrainingCase):
         Need = self.env["his.hr.training.need"].with_user(self.training_user)
         Need.action_refresh_skill_gaps()
         gaps = Need.search([("source", "=", "skill_gap"), ("skill_id", "=", stype.skill_ids.id)])
-        self.assertTrue(gaps, "the staff on the post still get their need")
+        self.assertIn(self.manager_emp, gaps.employee_id, "the staff on the same post still get their need")
         self.assertNotIn(self.employee, gaps.employee_id)

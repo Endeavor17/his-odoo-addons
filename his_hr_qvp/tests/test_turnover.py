@@ -126,3 +126,18 @@ class TestTurnover(HisQvpCase):
             report.with_user(self.manager_user).read(["rate"])
         self.env.invalidate_all()
         self.assertEqual(report.with_user(self.director_user).read(["rate"])[0]["rate"], 10.0)
+
+    def test_vacataire_not_in_headcount(self):
+        from datetime import date
+
+        teacher = self.env["hr.employee"].create(
+            {
+                "name": "Vacataire (turnover)",
+                "company_id": self.co.id,
+                "contract_date_start": "2026-01-01",
+                "contract_type_id": self.env.ref("his_hr_base.contract_type_dz_vacataire").id,
+            }
+        )
+        present = self.Report._his_present(self.co, date(2027, 2, 1))
+        self.assertTrue(present, "the staff of the company are counted")
+        self.assertNotIn(teacher, present)
