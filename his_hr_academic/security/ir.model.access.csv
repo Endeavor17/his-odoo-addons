@@ -12,3 +12,13 @@ access_his_acad_writeback_hr,his.acad.writeback.hr,model_his_acad_writeback,grou
 access_his_acad_rate_hr,his.acad.rate.hr,model_his_acad_rate,group_acad_hr,1,1,1,1
 access_his_acad_rate_pedagogy,his.acad.rate.pedagogy,model_his_acad_rate,group_acad_pedagogy,1,0,0,0
 access_his_acad_rate_director,his.acad.rate.director,model_his_acad_rate,group_acad_director,1,0,0,0
+access_his_acad_step_hr,his.acad.step.hr,model_his_acad_step,group_acad_hr,1,0,0,0
+access_his_acad_step_pedagogy,his.acad.step.pedagogy,model_his_acad_step,group_acad_pedagogy,1,0,0,0
+access_his_acad_step_director,his.acad.step.director,model_his_acad_step,group_acad_director,1,0,0,0
+access_his_acad_step_quality,his.acad.step.quality,model_his_acad_step,group_acad_quality,1,0,0,0
+access_his_acad_step_campus,his.acad.step.campus,model_his_acad_step,group_acad_campus,1,0,0,0
+access_his_acad_reason_wizard_hr,his.acad.reason.wizard.hr,model_his_acad_reason_wizard,group_acad_hr,1,1,1,0
+access_his_acad_reason_wizard_pedagogy,his.acad.reason.wizard.pedagogy,model_his_acad_reason_wizard,group_acad_pedagogy,1,1,1,0
+access_his_acad_reason_wizard_director,his.acad.reason.wizard.director,model_his_acad_reason_wizard,group_acad_director,1,1,1,0
+access_his_acad_reason_wizard_quality,his.acad.reason.wizard.quality,model_his_acad_reason_wizard,group_acad_quality,1,1,1,0
+access_his_acad_reason_wizard_campus,his.acad.reason.wizard.campus,model_his_acad_reason_wizard,group_acad_campus,1,1,1,0

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Lignes en lecture seule ; les formulaires des processus (PR 4-8) les montrent
+         dans un onglet « Decisions » par le champ his_step_ids du mixin. -->
+    <record id="his_acad_step_view_list" model="ir.ui.view">
+        <field name="name">his.acad.step.list</field>
+        <field name="model">his.acad.step</field>
+        <field name="arch" type="xml">
+            <list class="o_his_ui" create="0" edit="0" delete="0"
+                decoration-danger="decision == 'rejected'" decoration-warning="decision == 'on_hold'">
+                <field name="date"/>
+                <field name="res_name" optional="hide"/>
+                <field name="step"/>
+                <field name="decision" widget="badge"
+                    decoration-success="decision in ('approved', 'done', 'released')"
+                    decoration-danger="decision == 'rejected'" decoration-warning="decision == 'on_hold'"/>
+                <field name="user_id" widget="many2one_avatar_user"/>
+                <field name="reason"/>
+            </list>
+        </field>
+    </record>
+</odoo>
