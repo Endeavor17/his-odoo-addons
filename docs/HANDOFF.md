@@ -242,6 +242,9 @@ Grouped by owner. Items from the notes are UNVERIFIED unless a PR number is give
   academic HR). Done in Metabase, not in the repo; not done yet.
 - Staff meal entitlements: none exist today (meal credits come only from a POS purchase),
   so vacataires need no guard there. A future staff entitlement must filter `his_is_vacataire`.
+- Pay sheet: `_his_on_sheet` reads the version in force on the last day of the month, so a
+  staff member who becomes a vacataire mid-month drops out of that whole month's PC Paie sheet.
+  HR to decide (pre-existing behaviour).
 
 ## 7. Traps that cost real time
 

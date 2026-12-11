@@ -25,3 +25,33 @@ class TestVacataireVersion(HisAcadCase):
         version.contract_type_id = self.env.ref("his_hr_base.contract_type_dz_vacataire")
         self.assertFalse(version.his_on_pay_sheet)
         self.assertFalse(version.his_time_tracked)
+
+    def test_vacataire_moved_to_staff_contract_is_back_on(self):
+        from datetime import timedelta
+
+        from odoo import fields
+
+        employee = self._employee("contract_type_dz_vacataire")
+        employee.current_version_id.date_version = fields.Date.today() - timedelta(days=60)
+        cdi = self.env.ref("his_hr_base.contract_type_dz_cdi")
+        new = employee.create_version({"date_version": fields.Date.today(), "contract_type_id": cdi.id})
+        self.assertTrue(new.his_on_pay_sheet)
+        self.assertTrue(new.his_time_tracked)
+        in_place = self._employee("contract_type_dz_vacataire").current_version_id
+        in_place.contract_type_id = cdi
+        self.assertTrue(in_place.his_on_pay_sheet and in_place.his_time_tracked)
+
+    def test_type_given_as_record(self):
+        version = self._employee("contract_type_dz_cdd").current_version_id
+        version.write({"contract_type_id": self.env.ref("his_hr_base.contract_type_dz_vacataire")})
+        self.assertFalse(version.his_on_pay_sheet)
+
+    def test_install_hook_switches_existing_vacataires_off(self):
+        from odoo.addons.his_hr_academic.hooks import post_init_hook
+
+        version = self._employee("contract_type_dz_vacataire").current_version_id
+        version.write({"his_on_pay_sheet": True, "his_time_tracked": True})  # as before the module
+        staff = self._employee("contract_type_dz_cdi").current_version_id
+        post_init_hook(self.env)
+        self.assertFalse(version.his_on_pay_sheet or version.his_time_tracked)
+        self.assertTrue(staff.his_on_pay_sheet and staff.his_time_tracked)
