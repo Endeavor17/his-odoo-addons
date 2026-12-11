@@ -42,7 +42,7 @@ class HisAcadImport(models.Model):
     key = fields.Char(required=True, readonly=True, index=True)
     payload = fields.Json(readonly=True)
     payload_hash = fields.Char(size=64, readonly=True)
-    state = fields.Selection(STATES, default="received", required=True, readonly=True, tracking=True)
+    state = fields.Selection(STATES, default="received", required=True, readonly=True)
     message = fields.Text(readonly=True)
     res_model = fields.Char(string="Target Model", readonly=True)
     res_id = fields.Integer(string="Target Record", readonly=True)
@@ -58,15 +58,24 @@ class HisAcadImport(models.Model):
             raise ValueError(f"Unknown source: {source}")
         if any(not isinstance(row, dict) or not str(row.get("key") or "").strip() for row in rows):
             raise ValueError("Each row needs a key.")
+        if any(not isinstance(row.get("data") or {}, dict) for row in rows):
+            raise ValueError("Each row's data is an object.")
         counts = dict.fromkeys(("applied", "unchanged", "review", "error", "received"), 0)
-        Import = self.sudo()
+        # A sheet row is not a conversation: no creation note, no follower.
+        Import = self.sudo().with_context(mail_create_nolog=True, mail_create_nosubscribe=True)
+        has_handler = hasattr(Import, f"_his_apply_{source}")
         for row in rows:
             key = str(row["key"]).strip()
             data = row.get("data") or {}
             digest = hashlib.sha256(json.dumps(data, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
             rec = Import.search([("source", "=", source), ("key", "=", key)], limit=1)
-            # Same content already handled: nothing to do. An error is retried.
-            if rec and rec.payload_hash == digest and rec.state != "error":
+            # Same content already handled: nothing to do. An error is retried, and so is a row
+            # received before its source had a handler.
+            if (
+                rec
+                and rec.payload_hash == digest
+                and (rec.state in ("applied", "review") or (rec.state == "received" and not has_handler))
+            ):
                 counts["unchanged"] += 1
                 continue
             vals = {"payload": data, "payload_hash": digest, "state": "received", "message": False}

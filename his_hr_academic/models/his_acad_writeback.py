@@ -39,6 +39,9 @@ class HisAcadWriteback(models.Model):
         tracking=True,
     )
     attempts = fields.Integer(readonly=True)
+
+    # Two transactions queueing the same cell at once: the second fails instead of sending both.
+    _one_pending_per_cell = models.UniqueIndex("(row_key, column) WHERE state = 'pending'")
     last_error = fields.Text(readonly=True)
 
     @api.model
@@ -46,18 +49,23 @@ class HisAcadWriteback(models.Model):
         """Queue a value; a pending older value of the same cell will never be sent."""
         if column not in COLUMN_VALUES or value not in COLUMN_VALUES[column]:
             raise ValueError(f"Not an FLP value Odoo owns: {column}={value!r}")
-        if not (row_key or "").strip():
+        if not isinstance(row_key, str) or not row_key.strip():
             raise ValueError("A write-back needs the row's HIS_ID.")
+        row_key = row_key.strip()
         Queue = self.sudo()
-        Queue.search(
-            [("row_key", "=", row_key), ("column", "=", column), ("state", "=", "pending")]
-        ).state = "superseded"
-        return Queue.create({"row_key": row_key.strip(), "column": column, "value": value})
+        # An older value still pending, or given up on, must never reach the sheet now.
+        older = Queue.search(
+            [("row_key", "=", row_key), ("column", "=", column), ("state", "in", ("pending", "error"))]
+        )
+        older.activity_ids.unlink()
+        older.state = "superseded"
+        return Queue.create({"row_key": row_key, "column": column, "value": value})
 
     @api.model
     def pending(self, limit=100):
         """Called by n8n (W1b): the cells to write, oldest first."""
         _check_integration(self.env)
+        limit = max(1, min(int(limit or 100), 500))
         lines = self.sudo().search([("state", "=", "pending")], order="id", limit=limit)
         return [
             {"id": line.id, "sheet": line.sheet, "row_key": line.row_key, "column": line.column, "value": line.value}

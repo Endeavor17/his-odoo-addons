@@ -75,3 +75,29 @@ class TestWriteback(HisAcadCase):
         self.assertTrue(self.Queue.with_user(self.users["hr"]).search_count([("row_key", "=", "C02-007")]))
         with self.assertRaises(AccessError):
             self.Queue.with_user(self.users["hr"]).create({"row_key": "x", "column": "contract", "value": CONTRACT})
+
+    def test_key_is_stripped_before_superseding(self):
+        old = self.Queue._his_queue("C02-010", "contract", CONTRACT)
+        new = self.Queue._his_queue(" C02-010 ", "contract", "ملحق عقد التدريس")
+        self.assertEqual((old.state, new.state, new.row_key), ("superseded", "pending", "C02-010"))
+        with self.assertRaises(ValueError):
+            self.Queue._his_queue(42, "contract", CONTRACT)
+
+    def test_new_value_replaces_a_line_in_error(self):
+        line = self.Queue._his_queue("C02-011", "payment_a1", ONGOING)
+        for _attempt in range(5):
+            self.N8n.confirm([], {line.id: "quota"})
+        self.assertEqual(line.state, "error")
+        self.assertTrue(line.activity_ids)
+        newer = self.Queue._his_queue("C02-011", "payment_a1", PAID)
+        self.assertEqual((line.state, newer.state), ("superseded", "pending"))
+        self.assertFalse(line.activity_ids, "no to-do left on a value nobody should write")
+        self.N8n.confirm([], {line.id: "late error"})
+        self.assertEqual(line.state, "superseded")
+
+    def test_pending_limit_is_bounded(self):
+        for i in range(3):
+            self.Queue._his_queue(f"C02-02{i}", "contract", CONTRACT)
+        self.assertEqual(len(self.N8n.pending(limit=2)), 2)
+        self.assertTrue(self.N8n.pending(limit=-5))
+        self.assertTrue(self.N8n.pending(limit=0))

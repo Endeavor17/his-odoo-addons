@@ -33,7 +33,7 @@ class TestImport(HisAcadCase):
 
         with patch.object(self.Model, "_his_apply_flp", apply, create=True):
             self.assertEqual(self.Import.submit("flp", self._rows())["applied"], 1)
-            self.Import.submit("flp", self._rows())
+            self.assertEqual(self.Import.submit("flp", self._rows())["unchanged"], 1)
             self.assertEqual(self.Import.submit("flp", self._rows(hours=42))["applied"], 1)
         self.assertEqual(calls, [30, 42])
 
@@ -117,3 +117,41 @@ class TestImport(HisAcadCase):
             self.env["his.acad.import"].with_user(self.users["pedagogy"]).search_count([])
         with self.assertRaises(AccessError):
             self.env["his.acad.import"].with_user(self.users["hr"]).create({"source": "flp", "key": "x"})
+
+    def test_row_received_before_its_handler_is_applied_later(self):
+        self.assertEqual(self.Import.submit("flp", self._rows())["received"], 1)
+        self.assertEqual(self.Import.submit("flp", self._rows())["unchanged"], 1, "still no handler: nothing to do")
+
+        def apply(rec):
+            rec.state = "applied"
+
+        with patch.object(self.Model, "_his_apply_flp", apply, create=True):
+            self.assertEqual(self.Import.submit("flp", self._rows())["applied"], 1)
+
+    def test_one_failing_row_leaves_the_others_applied(self):
+        def apply(rec):
+            if rec.key == "C02-003":
+                raise ValueError("bad row")
+            rec.state = "applied"
+
+        rows = [{"key": f"C02-00{i}", "data": {"i": i}} for i in (1, 2, 3, 4)]
+        with patch.object(self.Model, "_his_apply_flp", apply, create=True):
+            result = self.Import.submit("flp", rows)
+        self.assertEqual((result["applied"], result["error"]), (3, 1))
+
+    def test_same_key_twice_in_one_batch(self):
+        rows = [{"key": "C02-009", "data": {"v": 1}}, {"key": " C02-009 ", "data": {"v": 2}}]
+        self.Import.submit("flp", rows)
+        row = self.env["his.acad.import"].search([("source", "=", "flp"), ("key", "=", "C02-009")])
+        self.assertEqual(len(row), 1)
+        self.assertEqual(row.payload, {"v": 2}, "the last value of the batch wins")
+
+    def test_data_must_be_an_object(self):
+        with self.assertRaises(ValueError):
+            self.Import.submit("flp", [{"key": "C02-010", "data": ["not", "a", "dict"]}])
+
+    def test_no_chatter_noise_per_row(self):
+        self.Import.submit("flp", self._rows())
+        row = self.env["his.acad.import"].search([("source", "=", "flp"), ("key", "=", "C02-001")])
+        self.assertFalse(row.message_ids, "a sheet row is not a conversation")
+        self.assertFalse(row.message_follower_ids)
