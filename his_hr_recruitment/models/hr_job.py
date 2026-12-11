@@ -1,11 +1,11 @@
 from odoo import _, api, fields, models
-from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.exceptions import AccessError, UserError
 
 
 class HrJob(models.Model):
     _inherit = "hr.job"
 
-    his_staff = fields.Boolean(string="Staff Recruitment", help="Recruited through the staff pipeline (not Campus+).")
+    his_staff = fields.Boolean(string="Staff Recruitment", help="Recruited through the staff pipeline.")
     his_request_id = fields.Many2one("his.hr.job.request", string="Job Request", readonly=True, copy=False)
     his_requester_id = fields.Many2one("res.users", string="Requester", readonly=True, copy=False)
     his_salary_min = fields.Monetary(
@@ -24,12 +24,6 @@ class HrJob(models.Model):
     def _compute_his_currency(self):
         for job in self:
             job.his_currency_id = (job.company_id or self.env.company).currency_id
-
-    @api.constrains("his_staff")
-    def _check_not_campus(self):
-        campus = self.env.ref("campus_teacher_management.job_campus_teacher", raise_if_not_found=False)
-        if campus and campus in self.filtered("his_staff"):
-            raise ValidationError(_("Campus+ teacher recruitment has its own process: it cannot be a staff job."))
 
     def action_his_publish(self):
         if not (self.env.su or self.env.user.has_group("his_hr_dossier.group_hr_talent")):

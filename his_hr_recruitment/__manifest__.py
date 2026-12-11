@@ -7,8 +7,7 @@
     "description": """
 Spec : docs/superpowers/specs/2026-11-29-hr-wave1-design.md (section 6.4).
 
-Recrutement du PERSONNEL seulement : ne lit ni n'ecrit jamais de donnee
-Campus+ ou InSite, et ne depend d'aucun module campus_* / insite_*. Une offre
+Recrutement du PERSONNEL (la piste academique viendra de his_hr_academic). Une offre
 acceptee devient une embauche par his.hr.hiring._his_create_from_vals.
     """,
     "author": "Groupe HIS-HTC-IRA",

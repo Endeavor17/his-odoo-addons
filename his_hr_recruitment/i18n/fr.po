@@ -483,12 +483,6 @@ msgid "Calendar Event"
 msgstr "Événement d'agenda"
 
 #. module: his_hr_recruitment
-#. odoo-python
-#: code:addons/his_hr_recruitment/models/hr_job.py:0
-msgid "Campus+ teacher recruitment has its own process: it cannot be a staff job."
-msgstr "Le recrutement des enseignants Campus+ a son propre processus : ce ne peut pas être un poste du personnel."
-
-#. module: his_hr_recruitment
 #: model_terms:ir.ui.view,arch_db:his_hr_recruitment.his_hr_applicant_refuse_wizard_view_form
 #: model_terms:ir.ui.view,arch_db:his_hr_recruitment.his_hr_interview_slot_view_list
 #: model_terms:ir.ui.view,arch_db:his_hr_recruitment.his_hr_job_request_view_form
@@ -1690,8 +1684,8 @@ msgstr "Recruter"
 #. module: his_hr_recruitment
 #: model:ir.model.fields,help:his_hr_recruitment.field_hr_applicant__his_is_staff
 #: model:ir.model.fields,help:his_hr_recruitment.field_hr_job__his_staff
-msgid "Recruited through the staff pipeline (not Campus+)."
-msgstr "Recruté par le parcours du personnel (pas Campus+)."
+msgid "Recruited through the staff pipeline."
+msgstr "Recruté par le parcours du personnel."
 
 #. module: his_hr_recruitment
 #: model:ir.model.fields,field_description:his_hr_recruitment.field_hr_applicant__his_talent_input_id

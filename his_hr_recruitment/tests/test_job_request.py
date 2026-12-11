@@ -140,13 +140,6 @@ class TestJobRequest(HisRecruitmentCase):
         job.with_user(self.talent_user).his_closing_date = self.today - timedelta(days=1)
         self.assertNotIn(job, self.env["hr.job"].search(self.env["hr.job"]._his_open_domain()))
 
-    def test_campus_job_cannot_be_staff(self):
-        campus = self.env.ref("campus_teacher_management.job_campus_teacher", raise_if_not_found=False)
-        if not campus:
-            self.skipTest("Campus+ is not installed")
-        with self.assertRaises(UserError):
-            campus.his_staff = True
-
     def test_manager_sees_only_own_requests(self):
         mine = self._request()
         other = self._request(user=self.head_user)

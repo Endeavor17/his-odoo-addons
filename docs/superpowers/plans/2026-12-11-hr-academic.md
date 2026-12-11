@@ -97,7 +97,9 @@ git commit -m "[REM] Campus+ et InSite retires : Campus+ est une entite separee"
 ```python
 job = env.ref("campus_teacher_management.job_campus_teacher")
 env["hr.applicant"].with_context(active_test=False).search([("job_id", "=", job.id)]).unlink()
-env["ir.module.module"].search([("name", "in", ["insite_recruitment", "campus_identity_bridge", "campus_teacher_management"])]).button_immediate_uninstall()
+env["ir.module.module"].search(
+    [("name", "in", ["insite_recruitment", "campus_identity_bridge", "campus_teacher_management"])]
+).button_immediate_uninstall()
 env.cr.commit()
 ```
 
@@ -139,12 +141,14 @@ def test_rate_domain_follows_faculty(self):
         self.assertEqual(self._module(code).rate_domain, "law_edu")
     self.assertEqual(self._module("ST").rate_domain, "sb")
 
+
 def test_semester_dates_and_unicity(self):
     with self.assertRaises(ValidationError):
         self._semester("2026-2027", "fall", "2027-02-04", "2026-10-17")
     self._semester("2026-2027", "fall", "2026-10-17", "2027-02-04")
     with self.assertRaises(IntegrityError), mute_logger("odoo.sql_db"):
         self._semester("2026-2027", "fall", "2026-10-17", "2027-02-04")
+
 
 def test_faculty_number_is_nine_digits_and_unique(self):
     teacher = self._teacher()
@@ -153,6 +157,7 @@ def test_faculty_number_is_nine_digits_and_unique(self):
     teacher.his_faculty_number = "256614001"
     with self.assertRaises(ValidationError):
         self._teacher().his_faculty_number = "256614001"
+
 
 def test_new_ranks(self):
     self.assertEqual(self._teacher(rang_academique="VAC").rang_academique, "VAC")

@@ -27,20 +27,14 @@ class TestPipeline(HisRecruitmentCase):
         # Review Focus 1 : ni Campus+, ni le pont d'identite, ni le contact renomme
         partner = self.env["res.partner"].create({"name": "Nadia Originale", "email": "nadia@cand.test"})
         persons = self.env["his.person"].sudo().search_count([])
-        Submission = self.env.get("campus.submission")
-        submissions = Submission.sudo().search_count([]) if Submission is not None else 0
         app = self._apply(partner_name="Nadia Tapee")
         app.with_user(self.manager_user).action_his_keep()
         self.assertEqual(partner.name, "Nadia Originale")
         self.assertFalse(app.partner_id)
         self.assertEqual(self.env["his.person"].sudo().search_count([]), persons)
-        if "campus_hiring_state" in app._fields:
-            self.assertEqual(app.campus_hiring_state, "not_selected")
         if "his_person_id" in app._fields:
             self.assertFalse(app.his_person_id)
             self.assertFalse(app.his_person_candidate_id)
-        if Submission is not None:
-            self.assertEqual(Submission.sudo().search_count([]), submissions)
 
     def test_non_staff_applicant_untouched(self):
         job = self.env["hr.job"].create({"name": "Not a staff job"})
