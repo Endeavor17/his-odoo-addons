@@ -20,7 +20,16 @@ import re
 import sys
 
 RACINE = pathlib.Path(__file__).resolve().parent.parent
-IGNORES = {"his_theme", "web_responsive", "helpdesk_mgmt", "helpdesk_mgmt_crm", "node_modules", "tools", "docs"}
+IGNORES = {
+    "his_theme",
+    "web_responsive",
+    "helpdesk_mgmt",
+    "helpdesk_mgmt_crm",
+    "report_py3o",
+    "node_modules",
+    "tools",
+    "docs",
+}
 EXTENSIONS = {".scss", ".css", ".xml", ".js"}
 DECLARATION = re.compile(r"font-family\s*:\s*([^;\"}]+)", re.I)
 ACCEPTE = re.compile(r"""^\s*(var\(--|inherit\b|['"]?(Figtree|IBM Plex Mono)\b)""", re.I)

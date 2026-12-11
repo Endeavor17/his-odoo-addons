@@ -334,3 +334,122 @@ MAB is absent from the grid: it gets no row, so `_his_hourly_rate` raises for it
 - [ ] **Step 2:** `docs/HANDOFF.md`: modules table (+ `his_hr_academic`), state section, the Metabase filter note, the n8n W0 line.
 - [ ] **Step 3:** Push, PR, independent review, merge on green CI, memory-repo sync.
 - [ ] **Step 4:** With the Director's OK: `odoo-upgrade his_hr_academic --install` on staging (≈1 min after the webhook); check each role's menu in French and Arabic.
+
+---
+
+## PR 3 — Documents from LibreOffice templates (`feature/hr-documents-py3o`)
+
+Spec section 11; shared with the HR PDFs work (memory: report_py3o tested OK on 19.0 on 2026-12-06,
+GO 2026-12-07 with security baselines). No academic document yet: HR-05 / HR-06 defaults arrive
+with process 02 (PR 5). This PR delivers the engine, the runtime and the template screen.
+
+### PR 3 constraints (in addition to the Global Constraints)
+
+- Runtime pinned: `libreoffice-writer-nogui` (Ubuntu 24.04 of the pinned Odoo image), fonts
+  `fonts-crosextra-carlito fonts-crosextra-caladea fonts-liberation2 fonts-noto-core fonts-hosny-amiri`,
+  Python `py3o.template==0.10.0 py3o.formats==0.3`. One script installs them, used by the
+  `Dockerfile` **and** the CI test job (the job runs in the official image).
+- Fonts: the Campus+ Word models use Hacen Liner and Sakkal Majalla (commercial, not
+  redistributable). Shipped templates use free fonts (Amiri / Noto Naskh Arabic for Arabic,
+  Carlito / Liberation for Latin). If HIS holds licences, the real fonts are added on the server,
+  never in the repo. *Default, to be confirmed by the Director.*
+- Templates are ODT with LibreOffice **user fields** `py3o.<expr>`; uploads are checked as ODT
+  (zip whose `mimetype` entry is `application/vnd.oasis.opendocument.text`), anything else refused.
+- Upload, replace and reset are restricted to a new trusted group **Template Designer**
+  (templates run unsandboxed Python). Faculty Affairs / HR read and download only.
+- `report_py3o` is vendored (OCA 19.0, commit `8f62a3d`, 2026-12-10) with `VENDOR.md`; it is a
+  dependency of the new module and **in `VENDORED`** (ruling 3.1: its test report loads as data,
+  its 14 tests pass without demo). Our module's tests prove rendering (Arabic, ODT and PDF).
+
+### PR 3 Review Focus
+
+1. A non-ODT upload (.docx, any zip, empty, > 10 MB) → refused with a clear message, nothing stored.
+2. A user outside Template Designer (Faculty Affairs, HR admin, plain user) uploads through the
+   screen **or** straight on `py3o.template` over RPC → refused.
+3. A template whose field expression fails → the print fails with a readable error naming the
+   template; no attachment written.
+4. Reset to default after a bad upload → the next print uses the shipped file again.
+5. Arabic text prints right-to-left with a real Arabic font (not boxes) in the PDF → checked by
+   rendering the PDF page to an image and looking at it.
+
+### Task 3.1: Vendor `report_py3o` and its runtime
+
+**Files:**
+- Create: `report_py3o/` (copy of OCA 19.0 at `8f62a3d`, unchanged) + `report_py3o/VENDOR.md`
+- Create: `deploy/image/install-py3o.sh` (apt packages + pinned pip, `--no-install-recommends`,
+  apt lists cleaned, `pip --break-system-packages`)
+- Modify: `Dockerfile` (`USER root`, run the script, back to `USER odoo`, before `COPY`)
+- Modify: `.github/workflows/ci.yml` (step "Runtime des documents (LibreOffice + py3o)" running the
+  script before "Prerequis"; header comment: a push to main redeploys **staging**, fixing the stale
+  line noted in HANDOFF §3)
+- Modify: `.pylintrc` / ruff config only if the vendored code trips the lint (exclude
+  `report_py3o/` like the other vendored modules)
+
+- [ ] **Step 1:** Copy the module, write `VENDOR.md` (origin URL, branch, commit, date, licence AGPL-3, "unchanged").
+- [ ] **Step 2:** Write the script; build the image locally (`docker build -t his-odoo:py3o .`).
+      Expected: `soffice --version` prints LibreOffice 24.2; `python3 -c "import py3o.template, py3o.formats"` exits 0.
+- [ ] **Step 3:** `-i report_py3o` on a copy of the local base with that image. Expected: installed, no `ERROR`, no `odoo.schema` line.
+- [ ] **Step 4:** Lint replay (ruff, pylint on `MODULES`, gitleaks on the new files). Commit
+      `[ADD] report_py3o (OCA) et son environnement LibreOffice`.
+
+### Task 3.2: Module `his_report_templates`: trusted group, template screen, upload checks
+
+**Files:**
+- Create: `his_report_templates/` (`__manifest__.py` depends `report_py3o`, `his_access_base`;
+  `security/` group + ACL; `models/ir_actions_report.py`; `wizards/his_template_upload.py`;
+  `views/`; `i18n/fr.po`, `ar.po`; `README.md`; `tests/`)
+- Create: `his_report_templates/report/template_check.odt` (a 1-page ODT with user fields
+  `py3o.o.name`, `py3o.o.email`, and one Arabic paragraph in Amiri) and its `ir.actions.report`
+  `report_template_check` (report_type `py3o`, model `res.partner`, filetype `pdf`, fallback = that file).
+  Fields are `py3o.objects.<field>` (OCA's context has no `o`; ruling 3.2).
+- Modify: `.github/workflows/ci.yml` (`MODULES` += `his_report_templates`)
+
+**Interfaces (produced, used by PRs 5 and 8 and the HR PDFs work):**
+- Group `his_report_templates.group_template_designer` (privilege under the HIS heading; implies
+  `base.group_user` only). **No role** (review 3.2, Critical): the group runs code, so it joins
+  `hr.job._his_groupes_sensibles()` and is given by hand in Settings, never by a post.
+- On `ir.actions.report`: `his_template_source` Selection `[("default","Default file"),("custom","Uploaded")]`
+  computed from `py3o_template_id`; `his_template_changed_by` / `his_template_changed_on`
+  (related to the template's `write_uid` / `write_date`); `action_his_download_template()` →
+  URL action returning the current ODT (uploaded, else the module's fallback file);
+  `action_his_reset_template()` (designers only) → clears `py3o_template_id` and unlinks the
+  orphan `py3o.template`.
+- Wizard `his.template.upload` (`report_id`, `file` Binary, `filename`): `action_upload()`,
+  designers only; refuses a file that is not an ODT (see constraints) or larger than 10 MB;
+  creates or replaces the report's `py3o.template` (`filetype` `odt`), in sudo after the group check.
+- `py3o.template` write/create/unlink only through the wizard. The vendored
+  `access_py3o_template_admin` line (group `base.group_no_one`, which Odoo 19 gives to EVERY
+  internal user) stays; a **global record rule** of this module blocks every direct change
+  (ruling 3.2: an ACL edit would be undone by `-u report_py3o`). The test proves that
+  Faculty Affairs, HR admins, plain users and designers outside the wizard hold no write.
+- Action "Document Templates": `ir.actions.report` filtered on `report_type = 'py3o'`, list
+  (name, model, source, changed by, changed on) with Download / Upload / Reset buttons; menu
+  under Settings > Technical for designers; process PRs add their own menu entry filtered on
+  their reports.
+
+- [ ] **Step 1: Failing tests** (`tests/test_templates.py`):
+  - `test_check_report_renders_odt_and_pdf`: render `report_template_check` for a partner named
+    `"عبد القادر بن علي"` as ODT → `content.xml` contains that name; as PDF → bytes start with `%PDF`.
+  - `test_designer_uploads_and_resets`: designer uploads a valid ODT → source `custom`, changed by
+    = designer; reset → source `default`, the `py3o.template` is gone; next print still works.
+  - `test_non_odt_refused` (a .docx, a zip without the ODT mimetype, an empty file, 11 MB) →
+    `UserError`, no `py3o.template` created.
+  - `test_only_designers_upload` (Faculty Affairs, HR admin `his_hr_dossier.group_hr_admin`, plain
+    user: wizard → `AccessError`; `py3o.template.create` → `AccessError`).
+  - `test_broken_expression_fails_readably`: designer uploads an ODT whose field is
+    `py3o.o.no_such_field` → print raises an error whose message names the template; no attachment.
+  - `test_download_returns_current_file` (default, then custom).
+- [ ] **Step 2:** Run, expect FAIL. **Step 3:** Implement. **Step 4:** Run, expect PASS; grep the
+      log for `odoo.schema` (expect none).
+- [ ] **Step 5:** fr + ar translations; language test green. Render the screen (fr + ar) and the
+      check PDF (page → PNG with `pdftoppm` in the image, then look at it: Arabic joined, right to left).
+- [ ] **Step 6:** Commit `[ADD] his_report_templates : ecran des modeles LibreOffice et controles d'envoi`.
+
+### Task 3.3: Ship PR 3
+
+- [ ] **Step 1:** Full local CI replay **on the built image** (the CI step installs the runtime). Expected: green, ≥ 1822 tests.
+- [ ] **Step 2:** `docs/HANDOFF.md`: modules table (`report_py3o`, `his_report_templates`), §1 image now carries
+      LibreOffice (+~300 MB), §3 CI step, §7 trap "a .docx template carries no fields".
+- [ ] **Step 3:** Push, PR, independent review, merge on green CI, memory-repo sync.
+- [ ] **Step 4:** With the Director's OK: `odoo-upgrade his_report_templates --install` on staging; print the check
+      report in French and Arabic from the screen; put the Template Designer role on the right post.

@@ -1,5 +1,6 @@
-# Garde-fou avant fusion. Un push sur main declenche le redeploiement de la
-# production (Dokploy autoDeploy) : rien ne doit y arriver sans etre passe ici.
+# Garde-fou avant fusion. Un push sur main construit l'image et redeploie le
+# STAGING (webhook Dokploy) ; la prod ne change que par un tag (promotion.yml)
+# puis IMAGE_TAG pose a la main : rien ne doit y arriver sans etre passe ici.
 # Pour que ce soit un vrai verrou, activer la protection de branche sur main
 # (Settings -> Branches) : exiger une PR et le succes de « lint » et « tests ».
 name: CI
@@ -14,9 +15,9 @@ concurrency:
 
 env:
   # Modules du depot (web_responsive est tiers OCA, non juge).
-  MODULES: his_academic_base,his_access_base,his_admission,his_crm_identity_bridge,his_crm_pipeline,his_hr_base,his_mail_async,his_meal_management,his_person_core,his_person_sync_sheets,his_pos_copy_center,his_pos_dashboard,his_pos_menu,his_pos_numbering,his_pos_partner_scope,his_pos_tva,his_pos_ui,his_theme,his_web_ui,maintenance_university,his_stock_mdm,his_helpdesk_identity_bridge,his_partner_dz,his_purchase,his_metabase,his_patrimoine,his_hygiene,his_role_catalogue,his_purchase_finance,his_pos_finance,his_hr_dossier,his_hr_lifecycle,his_hr_recruitment,his_hr_leave,his_hr_time,his_hr_pay,his_hr_training,his_hr_mobility,his_hr_qvp,his_hr_space,his_hr_academic
+  MODULES: his_academic_base,his_access_base,his_admission,his_crm_identity_bridge,his_crm_pipeline,his_hr_base,his_mail_async,his_meal_management,his_person_core,his_person_sync_sheets,his_pos_copy_center,his_pos_dashboard,his_pos_menu,his_pos_numbering,his_pos_partner_scope,his_pos_tva,his_pos_ui,his_theme,his_web_ui,maintenance_university,his_stock_mdm,his_helpdesk_identity_bridge,his_partner_dz,his_purchase,his_metabase,his_patrimoine,his_hygiene,his_role_catalogue,his_purchase_finance,his_pos_finance,his_hr_dossier,his_hr_lifecycle,his_hr_recruitment,his_hr_leave,his_hr_time,his_hr_pay,his_hr_training,his_hr_mobility,his_hr_qvp,his_hr_space,his_hr_academic,his_report_templates
   # Tiers OCA vendus : installes et testes, jamais lintes (on ne les maitrise pas).
-  VENDORED: helpdesk_mgmt,helpdesk_mgmt_crm
+  VENDORED: helpdesk_mgmt,helpdesk_mgmt_crm,report_py3o
 
 jobs:
   lint:
@@ -95,6 +96,10 @@ jobs:
           # options — sinon Odoo repond « unrecognized parameters: shell ».
           echo "ODOO_SHELL=odoo shell $DB" >> "$GITHUB_ENV"
           echo "ADDONS=/usr/lib/python3/dist-packages/odoo/addons,$GITHUB_WORKSPACE" >> "$GITHUB_ENV"
+
+      # 0. Meme environnement de documents que l'image deployee (Dockerfile).
+      - name: Runtime des documents (LibreOffice + py3o)
+        run: bash deploy/image/install-py3o.sh
 
       # 1. Socle : le POS exige un plan comptable pour creer une pos.config, et
       #    his_stock_mdm se rattache a une arborescence de categories. On les

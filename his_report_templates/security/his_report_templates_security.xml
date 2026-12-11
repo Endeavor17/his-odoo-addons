@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Sous la rubrique « HIS » des droits (his_access_base). Accorde par le poste
+         (role_template_designer), jamais a la main. Groupe de confiance : un modele
+         py3o execute du Python non sandboxe sur le serveur. -->
+    <record id="res_groups_privilege_templates" model="res.groups.privilege">
+        <field name="name">Document Templates</field>
+        <field name="category_id" ref="his_access_base.module_category_his_access"/>
+    </record>
+    <record id="group_template_designer" model="res.groups">
+        <field name="name">Template Designer</field>
+        <field name="sequence">10</field>
+        <field name="privilege_id" ref="res_groups_privilege_templates"/>
+        <field name="comment">Uploads and resets the LibreOffice templates of printed documents. Trusted: a template runs code on the server.</field>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <!-- La ligne OCA access_py3o_template_admin donne l'ecriture a base.group_no_one,
+         qu'Odoo 19 accorde a tout utilisateur interne. Une regle GLOBALE (sans groupe)
+         la referme : aucune creation / modification / suppression hors de l'assistant
+         d'envoi, qui ecrit en sudo apres avoir verifie le groupe. Une regle de ce
+         module survit a un -u report_py3o (qui rechargerait une ACL surchargee). -->
+    <record id="rule_py3o_template_upload_only" model="ir.rule">
+        <field name="name">Document templates: changed only through the upload screen</field>
+        <field name="model_id" ref="report_py3o.model_py3o_template"/>
+        <field name="domain_force">[(0, '=', 1)]</field>
+        <field name="perm_read" eval="False"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+</odoo>
