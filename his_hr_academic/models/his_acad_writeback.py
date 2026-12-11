@@ -41,7 +41,9 @@ class HisAcadWriteback(models.Model):
     attempts = fields.Integer(readonly=True)
 
     # Two transactions queueing the same cell at once: the second fails instead of sending both.
-    _one_pending_per_cell = models.UniqueIndex("(row_key, column) WHERE state = 'pending'")
+    _one_pending_per_cell = models.UniqueIndex(
+        "(row_key, \"column\") WHERE state = 'pending'"
+    )  # column is a SQL keyword
     last_error = fields.Text(readonly=True)
 
     @api.model
@@ -59,6 +61,7 @@ class HisAcadWriteback(models.Model):
         )
         older.activity_ids.unlink()
         older.state = "superseded"
+        older.flush_recordset(["state"])  # before the insert, or the one-pending index refuses it
         return Queue.create({"row_key": row_key, "column": column, "value": value})
 
     @api.model

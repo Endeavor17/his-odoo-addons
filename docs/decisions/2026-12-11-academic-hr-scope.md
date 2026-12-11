@@ -44,6 +44,15 @@ unauthenticated intake endpoint.
 | Online Jobs | Teachers apply on `/jobs` (`website_hr_recruitment`) through a small academic application page. Replaces the Google hiring form. |
 | Portal | Teachers are portal users: teaching sheets, contracts, payment status, attestations, uploads, renewal survey. Replaces emailed links and the Google renewal form. |
 
+## Update, 2026-12-11 (later the same day)
+
+- **No change is permitted on the live Google Sheets** (production sheets, sensitive data).
+  This supersedes the write-back part of D3/Q3: Odoo keeps the values it decides in its
+  write-back queue; no workflow writes to a live sheet.
+- **Write-back test (option C):** a HIS-owned test copy of the FLP layout with fictional rows
+  receives the real writes; on the live FLP sheet the write-back runs as a dry run that only
+  reports the cells it would change. Writing to the live sheet would need a new decision.
+
 ## Consequences
 
 - Staging: the three modules are uninstalled and the applicants of the

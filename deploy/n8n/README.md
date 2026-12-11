@@ -38,8 +38,12 @@ W6 (CV pool, one-off) arrive with their process PRs. Rules they must follow:
 - W1b must **never run twice at the same time**: one schedule trigger only, a workflow
   timeout shorter than the schedule interval, and no manual run while it is active. Two
   overlapping runs could write an older value after a newer one.
-- Nothing writes to a Google Sheet except W1b, and W1b only writes the FLP columns contract
-  (X), payment annex 01 (AO) and payment annex 02 (BA), keyed on `HIS_ID`.
+- **No workflow writes to a live sheet** (Director, 2026-12-11: production sheets with
+  sensitive data). The write-back is proven on a HIS-owned **test copy** of the FLP layout
+  holding fictional rows only (W1b writes there, columns X / AO / BA keyed on `HIS_ID`), and
+  rehearsed on the live FLP sheet in **dry run**: W1b reads it, computes the cell and the
+  old → new value it would write, sends that plan to Odoo, and writes nothing. Writing to the
+  live sheet would be a later, explicit decision of the Director.
 
 ## Importing a workflow
 

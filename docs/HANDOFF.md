@@ -290,3 +290,9 @@ Grouped by owner. Items from the notes are UNVERIFIED unless a PR number is give
     `DOCKER-USER`), and `routers: {}` disables Traefik's file provider.
 14. Never `git checkout` the Dokploy compose file on a server: it contains
     injected Traefik labels.
+15. A bad `models.Index`/`UniqueIndex`/`Constraint` definition does NOT fail the install or CI:
+    Odoo logs `ERROR odoo.schema: ...` and goes on without it. Grep test logs for
+    `odoo.schema` (2026-12-11: an unquoted `column` keyword silently dropped an index).
+16. Staging `odoo-upgrade` still checks `/api/campus/version`, which Campus+'s removal
+    turned into a 404: it reports "ECHEC" on every run until the check is updated on the
+    VPS (his-infra). The upgrade itself is fine when `-u : code 0`.

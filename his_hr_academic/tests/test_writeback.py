@@ -1,5 +1,7 @@
 from odoo.exceptions import AccessError
 from odoo.tests import tagged
+from odoo.tools import mute_logger
+from psycopg2 import IntegrityError
 
 from .common import HisAcadCase
 
@@ -101,3 +103,14 @@ class TestWriteback(HisAcadCase):
         self.assertEqual(len(self.N8n.pending(limit=2)), 2)
         self.assertTrue(self.N8n.pending(limit=-5))
         self.assertTrue(self.N8n.pending(limit=0))
+
+    def test_one_pending_line_per_cell_is_enforced_by_the_database(self):
+        self.env.cr.execute(
+            "SELECT 1 FROM pg_indexes WHERE tablename = 'his_acad_writeback' AND indexname LIKE %s",
+            ["%one_pending_per_cell"],
+        )
+        self.assertTrue(self.env.cr.fetchone(), "the partial unique index exists")
+        line = self.Queue._his_queue("C02-030", "contract", CONTRACT)
+        with self.assertRaises(IntegrityError), mute_logger("odoo.sql_db"):
+            self.Queue.sudo().create({"row_key": "C02-030", "column": "contract", "value": CONTRACT})
+        self.assertEqual(line.state, "pending")
