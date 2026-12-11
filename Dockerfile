@@ -8,6 +8,13 @@ FROM odoo:19.0@sha256:dd9013e669caaa23d26765dc55814655eaeecca7cfc2c265dbabae913b
 
 LABEL org.opencontainers.image.source=https://github.com/Endeavor17/his-odoo-addons
 
+# LibreOffice + polices + py3o pour report_py3o. Avant le COPY du depot :
+# cette couche reste en cache tant que le script ne change pas.
+USER root
+COPY deploy/image/install-py3o.sh /tmp/install-py3o.sh
+RUN bash /tmp/install-py3o.sh && rm /tmp/install-py3o.sh
+USER odoo
+
 # PAS /mnt/extra-addons : l'image officielle le declare en VOLUME, et Compose
 # reprend les volumes anonymes de l'ancien conteneur a chaque recreation — le
 # code de la nouvelle image serait masque par l'ancien. Le odoo.conf deploye
