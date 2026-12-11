@@ -73,3 +73,17 @@ class TestAccess(HisAcadCase):
             self.env.ref("his_hr_academic.res_groups_privilege_acad").category_id,
             self.env.ref("his_access_base.module_category_his_access"),
         )
+
+    def test_service_account_has_only_integration_group(self):
+        svc = self.env.ref("his_hr_academic.user_svc_n8n_academic")
+        self.assertEqual(svc.login, "svc_n8n_academic")
+        self.assertEqual(svc.his_account_type, "service")
+        self.assertFalse(svc.share)
+        self.assertTrue(svc.has_group("his_hr_academic.group_acad_integration"))
+        for key in ("hr", "pedagogy", "director", "quality", "campus"):
+            self.assertFalse(svc.has_group(f"his_hr_academic.group_acad_{key}"), key)
+        for group in ("hr.group_hr_user", "base.group_erp_manager", "base.group_system"):
+            self.assertFalse(svc.has_group(group), group)
+        self.env.cr.execute("SELECT password FROM res_users WHERE id = %s", [svc.id])
+        self.assertFalse(self.env.cr.fetchone()[0], "no password: the key is minted by hand on each database")
+        self.assertFalse(self.env["res.users.apikeys"].sudo().search([("user_id", "=", svc.id)]))
