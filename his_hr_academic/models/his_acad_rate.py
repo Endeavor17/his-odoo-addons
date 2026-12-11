@@ -1,11 +1,19 @@
 from odoo import _, api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 
 FAMILIES = [
     ("in_presence", "In-presence"),
     ("flipped_content", "Flipped/Digital content (annex 01)"),
     ("flipped_inclass", "Flipped in-class (annex 02)"),
 ]
+
+
+# In-presence pay follows the teacher's department; Flipped/Digital the module's rate domain.
+DOMAINS = {
+    "in_presence": ("MI", "SEGC", "SHS", "DSP", "ST", "EDU"),
+    "flipped_content": ("sb", "info", "eco", "law_edu"),
+    "flipped_inclass": ("sb", "info", "eco", "law_edu"),
+}
 
 
 class HisAcadRate(models.Model):
@@ -16,7 +24,7 @@ class HisAcadRate(models.Model):
     _order = "family, grade, domain"
 
     family = fields.Selection(FAMILIES, required=True)
-    grade = fields.Selection("_selection_grade", required=True, default="any")
+    grade = fields.Selection("_selection_grade", required=True)
     domain = fields.Char(
         required=True,
         help="Department code (MI, SEGC, SHS, DSP, ST, EDU) for in-presence; "
@@ -24,9 +32,31 @@ class HisAcadRate(models.Model):
     )
     amount = fields.Float(string="DA per Hour", required=True)
 
+    _amount_positive = models.Constraint("CHECK(amount > 0)", "An hourly rate is more than 0 DA.")
     _family_grade_domain_unique = models.Constraint(
         "UNIQUE(family, grade, domain)", "This rate already exists for this grade and domain."
     )
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if isinstance(vals.get("domain"), str):
+                vals["domain"] = vals["domain"].strip()
+        return super().create(vals_list)
+
+    def write(self, vals):
+        if isinstance(vals.get("domain"), str):
+            vals = {**vals, "domain": vals["domain"].strip()}
+        return super().write(vals)
+
+    @api.constrains("family", "domain")
+    def _check_domain(self):
+        for rate in self:
+            allowed = DOMAINS[rate.family]
+            if rate.domain not in allowed:
+                raise ValidationError(
+                    _("For this family the domain is one of: %(allowed)s.", allowed=", ".join(allowed))
+                )
 
     @api.model
     def _selection_grade(self):

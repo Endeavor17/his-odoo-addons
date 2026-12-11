@@ -1,5 +1,7 @@
-from odoo.exceptions import AccessError, UserError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import tagged
+from odoo.tools import mute_logger
+from psycopg2 import IntegrityError
 
 from .common import HisAcadCase
 
@@ -46,3 +48,27 @@ class TestRate(HisAcadCase):
             rate.with_user(self.users["pedagogy"]).amount = 1
         with self.assertRaises(AccessError):
             rate.with_user(self.plain).read(["amount"])
+
+    def test_exact_grade_beats_any(self):
+        self.env["his.acad.rate"].create(
+            {"family": "flipped_content", "grade": "PROF", "domain": "info", "amount": 6000}
+        )
+        self.assertEqual(self._rate("flipped_content", "PROF", "info"), 6000)
+        self.assertEqual(self._rate("flipped_content", "MCA", "info"), 4850)
+
+    def test_zero_rate_refused(self):
+        with self.assertRaises(IntegrityError), mute_logger("odoo.sql_db"):
+            self.env["his.acad.rate"].create({"family": "in_presence", "grade": "MAB", "domain": "MI", "amount": 0})
+
+    def test_domain_written_as_the_family_expects(self):
+        Rate = self.env["his.acad.rate"]
+        for family, domain in (("in_presence", "mi"), ("in_presence", "info"), ("flipped_content", "MI")):
+            with self.assertRaises(ValidationError, msg=f"{family}/{domain}"):
+                Rate.create({"family": family, "grade": "MAB", "domain": domain, "amount": 3000})
+        rate = Rate.create({"family": "in_presence", "grade": "MAB", "domain": " MI ", "amount": 3000})
+        self.assertEqual(rate.domain, "MI")
+        self.assertEqual(self._rate("in_presence", "MAB", "MI"), 3000)
+
+    def test_annex_02_sb_has_no_supplement(self):
+        # FLP fee grid: S.B carries no grade supplement, 2,500 x 1.5 for every grade
+        self.assertEqual(self._rate("flipped_inclass", "PROF", "sb"), 3750)

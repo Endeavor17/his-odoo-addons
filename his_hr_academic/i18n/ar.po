@@ -90,6 +90,11 @@ msgid "Activity Type Icon"
 msgstr "أيقونة نوع النشاط"
 
 #. module: his_hr_academic
+#: model:ir.model.constraint,message:his_hr_academic.constraint_his_acad_rate_amount_positive
+msgid "An hourly rate is more than 0 DA."
+msgstr "الأجر الساعي أكبر من 0 دج."
+
+#. module: his_hr_academic
 #. odoo-python
 #: code:addons/his_hr_academic/models/his_acad_rate.py:0
 msgid "Any grade"
@@ -253,6 +258,12 @@ msgstr "المتابعون (الشركاء)"
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_writeback__activity_type_icon
 msgid "Font awesome icon e.g. fa-tasks"
 msgstr "أيقونة Font awesome مثل fa-tasks"
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_rate.py:0
+msgid "For this family the domain is one of: %(allowed)s."
+msgstr "بالنسبة لهذا الصنف، المجال هو أحد: %(allowed)s."
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_rate__grade
