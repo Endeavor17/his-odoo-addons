@@ -13,4 +13,6 @@ class ReportPersonnelRegister(models.AbstractModel):
     def _get_report_values(self, docids, data=None):
         if not self.env.su and not self.env.user.has_group("his_hr_dossier.group_hr_admin"):
             raise AccessError(_("Only HR Administration prints the personnel register."))
-        return {"doc_ids": docids, "doc_model": "hr.employee", "docs": self.env["hr.employee"].browse(docids)}
+        # Vacataires hors registre tant que le juriste ne dit pas le contraire (spec RH academique).
+        docs = self.env["hr.employee"].browse(docids).filtered(lambda e: not e.sudo().his_is_vacataire)
+        return {"doc_ids": docs.ids, "doc_model": "hr.employee", "docs": docs}

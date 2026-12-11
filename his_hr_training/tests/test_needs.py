@@ -115,3 +115,25 @@ class TestNeeds(HisTrainingCase):
         Model._his_cron_due()
         self.assertEqual(len(self._activities(due, self.talent_user)), 1)
         self.assertFalse(self._activities(done, self.talent_user))
+
+    def test_vacataire_left_out_of_training_needs(self):
+        stype = self.env["hr.skill.type"].create(
+            {
+                "name": "Office (vac test)",
+                "skill_ids": [(0, 0, {"name": "Word (vac test)"})],
+                "skill_level_ids": [(0, 0, {"name": "Expert", "level_progress": 80})],
+            }
+        )
+        self.staff_job.job_skill_ids = [
+            (
+                0,
+                0,
+                {"skill_type_id": stype.id, "skill_id": stype.skill_ids.id, "skill_level_id": stype.skill_level_ids.id},
+            )
+        ]
+        self.employee.current_version_id.contract_type_id = self.env.ref("his_hr_base.contract_type_dz_vacataire")
+        Need = self.env["his.hr.training.need"].with_user(self.training_user)
+        Need.action_refresh_skill_gaps()
+        gaps = Need.search([("source", "=", "skill_gap"), ("skill_id", "=", stype.skill_ids.id)])
+        self.assertTrue(gaps, "the staff on the post still get their need")
+        self.assertNotIn(self.employee, gaps.employee_id)

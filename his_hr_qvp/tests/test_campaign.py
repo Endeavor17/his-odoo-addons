@@ -84,3 +84,10 @@ class TestCampaign(HisQvpCase):
         for user in (self.manager_user, self.director_user, self.employee_user, self.training_user):
             with self.assertRaises(AccessError):
                 self.Answer.with_user(user).search([])
+
+    def test_vacataire_left_out_of_campaign(self):
+        staff, teacher = self._staff(2, self.dept_a, prefix="Vac")
+        teacher.current_version_id.contract_type_id = self.env.ref("his_hr_base.contract_type_dz_vacataire")
+        invitees = self.Campaign._his_invitees(self.env.company, MARCH)
+        self.assertIn(staff, invitees)
+        self.assertNotIn(teacher, invitees)

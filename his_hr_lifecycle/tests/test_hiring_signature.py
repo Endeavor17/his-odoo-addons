@@ -183,6 +183,22 @@ class TestHiringSignature(HisHiringCase):
         self.assertIn(b"Personnel register", content)
         self.assertIn(self.employee.name.encode(), content)
 
+    def test_vacataire_not_in_personnel_register(self):
+        teacher = self.env["hr.employee"].create(
+            {
+                "name": "Vacataire Registre",
+                "contract_type_id": self.env.ref("his_hr_base.contract_type_dz_vacataire").id,
+            }
+        )
+        report = self.env.ref("his_hr_lifecycle.report_personnel_register")
+        content, _fmt = (
+            self.env["ir.actions.report"]
+            .with_user(self.admin_user)
+            ._render_qweb_pdf(report, (self.employee | teacher).ids)
+        )
+        self.assertIn(self.employee.name.encode(), content)
+        self.assertNotIn(b"Vacataire Registre", content)
+
     # --- Relecture finale ---------------------------------------------------------
 
     def _user(self, login, *groups):

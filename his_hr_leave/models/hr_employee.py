@@ -72,6 +72,8 @@ class HrEmployee(models.Model):
         arrondi a la demi-journee."""
         self.ensure_one()
         emp = self.sudo()
+        if emp.his_is_vacataire:  # enseignant a l'heure : aucun conge acquis
+            return 0.0
         start = max(date_from, emp.contract_date_start or date_from)
         end = min(date_to, emp.contract_date_end or date_to)
         if end < start:

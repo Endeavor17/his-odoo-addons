@@ -238,6 +238,8 @@ Grouped by owner. Items from the notes are UNVERIFIED unless a PR number is give
 - Staging: port 3000 is open for webhooks, a risk to review. Dokploy on staging
   (0.29) is behind prod (0.30).
 - Record decisions in `docs/decisions/` (one dated file each).
+- Metabase headcount questions: filter out contract type **Vacataire** (hourly teachers,
+  academic HR). Done in Metabase, not in the repo; not done yet.
 
 ## 7. Traps that cost real time
 
