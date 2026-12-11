@@ -1,0 +1,590 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* his_academic_base
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20260926\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: his_academic_base
+#: model:ir.model.fields,help:his_academic_base.field_his_academic_module__semester_number
+msgid "1 to 10, counted from the first year of the licence."
+msgstr "من 1 إلى 10، ابتداءً من السنة الأولى ليسانس."
+
+#. module: his_academic_base
+#: model:ir.model.fields,help:his_academic_base.field_his_person__faculty_ids
+msgid "A person may legitimately belong to more than one faculty."
+msgstr "يمكن للشخص أن ينتمي إلى أكثر من كلية."
+
+#. module: his_academic_base
+#. odoo-python
+#: code:addons/his_academic_base/models/his_academic_semester.py:0
+msgid "A semester ends after it starts."
+msgstr "ينتهي السداسي بعد بدايته."
+
+#. module: his_academic_base
+#: model:ir.model.fields,field_description:his_academic_base.field_his_person__rang_academique
+msgid "Academic Rank"
+msgstr "الرتبة الأكاديمية"
+
+#. module: his_academic_base
+#: model:ir.model,name:his_academic_base.model_his_academic_semester
+msgid "Academic Semester"
+msgstr "السداسي الجامعي"
+
+#. module: his_academic_base
+#: model:ir.model,name:his_academic_base.model_his_academic_specialty
+msgid "Academic Specialty"
+msgstr "التخصص الأكاديمي"
+
+#. module: his_academic_base
+#: model:ir.model.fields,field_description:his_academic_base.field_his_academic_semester__academic_year
+msgid "Academic Year"
+msgstr "السنة الجامعية"
+
+#. module: his_academic_base
+#: model:ir.model.fields,field_description:his_academic_base.field_his_academic_module__active
+#: model:ir.model.fields,field_description:his_academic_base.field_his_academic_semester__active
+#: model:ir.model.fields,field_description:his_academic_base.field_his_academic_specialty__active
+#: model:ir.model.fields,field_description:his_academic_base.field_his_faculty__active
+msgid "Active"
+msgstr "نشط"
+
+#. module: his_academic_base
+#: model_terms:ir.ui.view,arch_db:his_academic_base.view_his_person_form_academic
+msgid "Affiliation"
+msgstr "الانتماء"
+
+#. module: his_academic_base
+#. odoo-python
+#: code:addons/his_academic_base/models/his_person.py:0
+msgid ""
+"An academic rank only applies to a teacher. %(person)s is recorded as "
+"%(kind)s."
+msgstr "الرتبة الأكاديمية تخص الأساتذة فقط. %(person)s مسجّل بصفة %(kind)s."
+
+#. module: his_academic_base
+#: model:ir.model.fields.selection,name:his_academic_base.selection__his_academic_group__language__ar
+#: model:ir.model.fields.selection,name:his_academic_base.selection__his_academic_module__language__ar
+msgid "Arabic"
+msgstr "العربية"
+
+#. module: his_academic_base
+#: model:ir.model.fields,help:his_academic_base.field_his_academic_group__name
+msgid "As written by the Registrar, e.g. L1-MI-G1-FR."
+msgstr "كما تكتبه مصلحة التمدرس، مثلاً L1-MI-G1-FR."
+
+#. module: his_academic_base
+#: model:ir.model.fields.selection,name:his_academic_base.selection__his_person__rang_academique__maa
+msgid "Assistant Lecturer A"
+msgstr "أستاذ مساعد قسم أ"
+
+#. module: his_academic_base
+#: model:ir.model.fields.selection,name:his_academic_base.selection__his_person__rang_academique__mab
+msgid "Assistant Lecturer B"
+msgstr "أستاذ مساعد قسم ب"
+
+#. module: his_academic_base
+#: model:ir.model.fields.selection,name:his_academic_base.selection__his_person__rang_academique__mca
+msgid "Associate Professor A"
+msgstr "أستاذ محاضر قسم أ"
+
+#. module: his_academic_base
+#: model:ir.model.fields.selection,name:his_academic_base.selection__his_person__rang_academique__mcb
+msgid "Associate Professor B"
+msgstr "أستاذ محاضر قسم ب"
+
+#. module: his_academic_base
+#: model:ir.model.fields,field_description:his_academic_base.field_his_academic_module__code
+#: model:ir.model.fields,field_description:his_academic_base.field_his_academic_specialty__code
+#: model:ir.model.fields,field_description:his_academic_base.field_his_faculty__code
+msgid "Code"
+msgstr "الرمز"
+
+#. module: his_academic_base
+#: model:ir.model.fields,field_description:his_academic_base.field_his_academic_module__coefficient
+msgid "Coefficient"
+msgstr "المعامل"
+
+#. module: his_academic_base
+#: model:ir.model.fields,field_description:his_academic_base.field_his_academic_group__create_uid
+#: model:ir.model.fields,field_description:his_academic_base.field_his_academic_module__create_uid
+#: model:ir.model.fields,field_description:his_academic_base.field_his_academic_semester__create_uid
+#: model:ir.model.fields,field_description:his_academic_base.field_his_academic_specialty__create_uid
+#: model:ir.model.fields,field_description:his_academic_base.field_his_faculty__create_uid
+msgid "Created by"
+msgstr "أنشئ بواسطة"
+
+#. module: his_academic_base
+#: model:ir.model.fields,field_description:his_academic_base.field_his_academic_group__create_date
+#: model:ir.model.fields,field_description:his_academic_base.field_his_academic_module__create_date
+#: model:ir.model.fields,field_description:his_academic_base.field_his_academic_semester__create_date
+#: model:ir.model.fields,field_description:his_academic_base.field_his_academic_specialty__create_date
+#: model:ir.model.fields,field_description:his_academic_base.field_his_faculty__create_date
+msgid "Created on"
+msgstr "أنشئ في"
+
+#. module: his_academic_base
+#: model:ir.model.fields,field_description:his_academic_base.field_his_academic_module__credits
+msgid "Credits"
+msgstr "الأرصدة"
+
+#. module: his_academic_base
+#: model:ir.model.fields,help:his_academic_base.field_his_person__specialite
+msgid "Declarative free text, as it exists in the HIS referential."
+msgstr "نص حر تصريحي، كما هو في مرجع HIS."
+
+#. module: his_academic_base
+#: model:ir.model.fields,field_description:his_academic_base.field_his_academic_group__display_name
+#: model:ir.model.fields,field_description:his_academic_base.field_his_academic_module__display_name
+#: model:ir.model.fields,field_description:his_academic_base.field_his_academic_semester__display_name
+#: model:ir.model.fields,field_description:his_academic_base.field_his_academic_specialty__display_name
+#: model:ir.model.fields,field_description:his_academic_base.field_his_faculty__display_name
+#: model:ir.model.fields,field_description:his_academic_base.field_his_person__display_name
+msgid "Display Name"
+msgstr "الاسم المعروض"
+
+#. module: his_academic_base
+#: model:ir.model.fields.selection,name:his_academic_base.selection__his_academic_module__rate_domain__eco
+msgid "ECO"
+msgstr "ECO"
+
+#. module: his_academic_base
+#: model:ir.model.fields,field_description:his_academic_base.field_his_academic_semester__date_end
+msgid "End"
+msgstr "النهاية"
+
+#. module: his_academic_base
+#: model:ir.model.fields.selection,name:his_academic_base.selection__his_academic_group__language__en
+#: model:ir.model.fields.selection,name:his_academic_base.selection__his_academic_module__language__en
+msgid "English"
+msgstr "الإنجليزية"
+
+#. module: his_academic_base
+#: model:ir.model.fields,field_description:his_academic_base.field_his_person__faculty_ids
+msgid "Faculties"
+msgstr "الكليات"
+
+#. module: his_academic_base
+#: model:ir.model.fields,field_description:his_academic_base.field_his_academic_group__faculty_id
+#: model:ir.model.fields,field_description:his_academic_base.field_his_academic_module__faculty_id
+#: model:ir.model.fields,field_description:his_academic_base.field_his_academic_specialty__faculty_id
+#: model_terms:ir.ui.view,arch_db:his_academic_base.his_academic_module_view_search
+#: model_terms:ir.ui.view,arch_db:his_academic_base.his_academic_specialty_view_search
+msgid "Faculty"
+msgstr "الكلية"
+
+#. module: his_academic_base
+#: model:ir.model.fields,field_description:his_academic_base.field_his_person__his_faculty_number
+msgid "Faculty Number"
+msgstr "رقم الأستاذ"
+
+#. module: his_academic_base
+#. odoo-python
+#: code:addons/his_academic_base/models/his_person.py:0
+msgid "Faculty number %(number)s is already used."
+msgstr "رقم الأستاذ %(number)s مستعمل مسبقًا."
+
+#. module: his_academic_base
+#: model:ir.model.fields.selection,name:his_academic_base.selection__his_academic_semester__season__fall
+msgid "Fall"
+msgstr "الخريف"
+
+#. module: his_academic_base
+#: model:ir.model.fields,help:his_academic_base.field_his_academic_module__rate_domain
+msgid ""
+"Fee domain of the Flipped/Digital grid, taken from the faculty; can be "
+"changed."
+msgstr "مجال سلّم الأتعاب Flipped/Digital، مأخوذ من الكلية؛ قابل للتعديل."
+
+#. module: his_academic_base
+#: model:ir.model.fields,help:his_academic_base.field_his_academic_semester__academic_year
+msgid "Format YYYY-YYYY, e.g. 2026-2027."
+msgstr "الصيغة YYYY-YYYY، مثلاً 2026-2027."
+
+#. module: his_academic_base
+#: model:ir.model.fields.selection,name:his_academic_base.selection__his_academic_group__language__fr
+#: model:ir.model.fields.selection,name:his_academic_base.selection__his_academic_module__language__fr
+msgid "French"
+msgstr "الفرنسية"
+
+#. module: his_academic_base
+#: model:ir.model,name:his_academic_base.model_his_faculty
+msgid "HIS Faculty"
+msgstr "كلية HIS"
+
+#. module: his_academic_base
+#: model:ir.model.fields,field_description:his_academic_base.field_his_academic_group__id
+#: model:ir.model.fields,field_description:his_academic_base.field_his_academic_module__id
+#: model:ir.model.fields,field_description:his_academic_base.field_his_academic_semester__id
+#: model:ir.model.fields,field_description:his_academic_base.field_his_academic_specialty__id
+#: model:ir.model.fields,field_description:his_academic_base.field_his_faculty__id
+#: model:ir.model.fields,field_description:his_academic_base.field_his_person__id
+msgid "ID"
+msgstr "المعرّف"
+
+#. module: his_academic_base
+#: model:ir.model.fields.selection,name:his_academic_base.selection__his_academic_module__rate_domain__info
+msgid "INFO"
+msgstr "INFO"
+
+#. module: his_academic_base
+#: model:ir.model.fields.selection,name:his_academic_base.selection__his_academic_group__level__l1
+#: model:ir.model.fields.selection,name:his_academic_base.selection__his_academic_module__level__l1
+msgid "L1"
+msgstr "L1"
+
+#. module: his_academic_base
+#: model:ir.model.fields.selection,name:his_academic_base.selection__his_academic_group__level__l2
+#: model:ir.model.fields.selection,name:his_academic_base.selection__his_academic_module__level__l2
+msgid "L2"
+msgstr "L2"
+
+#. module: his_academic_base
+#: model:ir.model.fields.selection,name:his_academic_base.selection__his_academic_group__level__l3
+#: model:ir.model.fields.selection,name:his_academic_base.selection__his_academic_module__level__l3
+msgid "L3"
+msgstr "L3"
+
+#. module: his_academic_base
+#: model:ir.model.fields.selection,name:his_academic_base.selection__his_academic_module__rate_domain__law_edu
+msgid "LAW-EDU"
+msgstr "LAW-EDU"
+
+#. module: his_academic_base
+#: model:ir.model.fields,field_description:his_academic_base.field_his_academic_group__language
+#: model:ir.model.fields,field_description:his_academic_base.field_his_academic_module__language
+msgid "Language"
+msgstr "اللغة"
+
+#. module: his_academic_base
+#: model:ir.model.fields,field_description:his_academic_base.field_his_academic_group__write_uid
+#: model:ir.model.fields,field_description:his_academic_base.field_his_academic_module__write_uid
+#: model:ir.model.fields,field_description:his_academic_base.field_his_academic_semester__write_uid
+#: model:ir.model.fields,field_description:his_academic_base.field_his_academic_specialty__write_uid
+#: model:ir.model.fields,field_description:his_academic_base.field_his_faculty__write_uid
+msgid "Last Updated by"
+msgstr "آخر تحديث بواسطة"
+
+#. module: his_academic_base
+#: model:ir.model.fields,field_description:his_academic_base.field_his_academic_group__write_date
+#: model:ir.model.fields,field_description:his_academic_base.field_his_academic_module__write_date
+#: model:ir.model.fields,field_description:his_academic_base.field_his_academic_semester__write_date
+#: model:ir.model.fields,field_description:his_academic_base.field_his_academic_specialty__write_date
+#: model:ir.model.fields,field_description:his_academic_base.field_his_faculty__write_date
+msgid "Last Updated on"
+msgstr "آخر تحديث في"
+
+#. module: his_academic_base
+#: model:ir.model.fields,help:his_academic_base.field_his_academic_semester__renewal_deadline
+msgid "Last day for teachers to answer the renewal survey."
+msgstr "آخر أجل لرد الأساتذة على استبيان التجديد."
+
+#. module: his_academic_base
+#: model:ir.model.fields,field_description:his_academic_base.field_his_academic_group__level
+#: model:ir.model.fields,field_description:his_academic_base.field_his_academic_module__level
+#: model_terms:ir.ui.view,arch_db:his_academic_base.his_academic_group_view_search
+#: model_terms:ir.ui.view,arch_db:his_academic_base.his_academic_module_view_search
+msgid "Level"
+msgstr "المستوى"
+
+#. module: his_academic_base
+#: model_terms:ir.ui.view,arch_db:his_academic_base.his_academic_module_view_form
+msgid "Load"
+msgstr "الحجم الساعي"
+
+#. module: his_academic_base
+#: model:ir.model.fields.selection,name:his_academic_base.selection__his_academic_group__level__m1
+#: model:ir.model.fields.selection,name:his_academic_base.selection__his_academic_module__level__m1
+msgid "M1"
+msgstr "M1"
+
+#. module: his_academic_base
+#: model:ir.model.fields.selection,name:his_academic_base.selection__his_academic_group__level__m2
+#: model:ir.model.fields.selection,name:his_academic_base.selection__his_academic_module__level__m2
+msgid "M2"
+msgstr "M2"
+
+#. module: his_academic_base
+#: model_terms:ir.ui.view,arch_db:his_academic_base.his_academic_module_view_form
+msgid "MIN211N"
+msgstr "MIN211N"
+
+#. module: his_academic_base
+#: model:ir.model.fields,field_description:his_academic_base.field_his_academic_group__name
+#: model:ir.model.fields,field_description:his_academic_base.field_his_academic_semester__name
+#: model:ir.model.fields,field_description:his_academic_base.field_his_academic_specialty__name
+#: model:ir.model.fields,field_description:his_academic_base.field_his_faculty__name
+msgid "Name"
+msgstr "الاسم"
+
+#. module: his_academic_base
+#: model:ir.model.fields,field_description:his_academic_base.field_his_faculty__name_confirmed
+msgid "Name Confirmed"
+msgstr "الاسم مؤكد"
+
+#. module: his_academic_base
+#: model:ir.model.fields,field_description:his_academic_base.field_his_academic_specialty__parent_id
+msgid "Parent Track"
+msgstr "الشعبة"
+
+#. module: his_academic_base
+#: model:ir.model.fields.selection,name:his_academic_base.selection__his_person__rang_academique__vac
+msgid "Part-time Lecturer"
+msgstr "أستاذ متعاقد"
+
+#. module: his_academic_base
+#: model:ir.model.fields,field_description:his_academic_base.field_his_faculty__person_ids
+msgid "People"
+msgstr "الأشخاص"
+
+#. module: his_academic_base
+#: model:ir.model,name:his_academic_base.model_his_person
+msgid "Person (HIS-HTC-IRA Group)"
+msgstr "شخص (مجمع HIS-HTC-IRA)"
+
+#. module: his_academic_base
+#: model:ir.model.fields.selection,name:his_academic_base.selection__his_person__rang_academique__phd
+msgid "PhD Candidate"
+msgstr "طالب دكتوراه"
+
+#. module: his_academic_base
+#: model:ir.model.fields.selection,name:his_academic_base.selection__his_person__rang_academique__pro
+msgid "Professional"
+msgstr "مهني"
+
+#. module: his_academic_base
+#: model:ir.model.fields.selection,name:his_academic_base.selection__his_person__rang_academique__prof
+msgid "Professor"
+msgstr "أستاذ"
+
+#. module: his_academic_base
+#: model_terms:ir.ui.view,arch_db:his_academic_base.his_academic_module_view_form
+msgid "Programme"
+msgstr "البرنامج"
+
+#. module: his_academic_base
+#: model:ir.model.fields,field_description:his_academic_base.field_his_academic_module__rate_domain
+msgid "Rate Domain"
+msgstr "مجال التسعيرة"
+
+#. module: his_academic_base
+#: model:ir.model.fields,help:his_academic_base.field_his_academic_module__code
+msgid "Registrar code, e.g. MIN211N."
+msgstr "رمز مصلحة التمدرس، مثلاً MIN211N."
+
+#. module: his_academic_base
+#: model:ir.model.fields,field_description:his_academic_base.field_his_academic_semester__renewal_deadline
+msgid "Renewal Deadline"
+msgstr "آخر أجل للتجديد"
+
+#. module: his_academic_base
+#: model:ir.model.fields.selection,name:his_academic_base.selection__his_academic_module__rate_domain__sb
+msgid "S.B"
+msgstr "S.B"
+
+#. module: his_academic_base
+#: model:ir.model.fields,field_description:his_academic_base.field_his_academic_semester__season
+msgid "Season"
+msgstr "الفصل"
+
+#. module: his_academic_base
+#: model:ir.model.fields,help:his_academic_base.field_his_person__his_faculty_number
+msgid ""
+"Secondary 9-digit teacher number of Faculty Affairs (recruitment year, birth"
+" year, grade, department, serial). The HIS matricule stays the main "
+"identifier."
+msgstr ""
+"رقم الأستاذ الثانوي من 9 أرقام لدى شؤون الأساتذة (سنة التوظيف، سنة الميلاد، "
+"الرتبة، القسم، الرقم التسلسلي). يبقى رقم التسجيل HIS هو المعرّف الرئيسي."
+
+#. module: his_academic_base
+#: model:ir.model.fields,field_description:his_academic_base.field_his_academic_group__semester_id
+#: model_terms:ir.ui.view,arch_db:his_academic_base.his_academic_group_view_search
+msgid "Semester"
+msgstr "السداسي"
+
+#. module: his_academic_base
+#: model:ir.model.fields,field_description:his_academic_base.field_his_academic_module__semester_number
+msgid "Semester Number"
+msgstr "رقم السداسي"
+
+#. module: his_academic_base
+#: model:ir.actions.act_window,name:his_academic_base.action_his_academic_semester
+msgid "Semesters"
+msgstr "السداسيات"
+
+#. module: his_academic_base
+#: model:ir.model.fields,help:his_academic_base.field_his_faculty__code
+msgid "Short code as it appears in the HIS data, e.g. MI."
+msgstr "رمز قصير كما يظهر في بيانات HIS، مثلاً MI."
+
+#. module: his_academic_base
+#: model:ir.actions.act_window,name:his_academic_base.action_his_academic_specialty
+msgid "Specialties"
+msgstr "التخصصات"
+
+#. module: his_academic_base
+#: model:ir.model.fields,field_description:his_academic_base.field_his_academic_group__specialty_id
+#: model:ir.model.fields,field_description:his_academic_base.field_his_academic_module__specialty_id
+#: model:ir.model.fields,field_description:his_academic_base.field_his_person__specialite
+msgid "Specialty"
+msgstr "التخصص"
+
+#. module: his_academic_base
+#: model:ir.model.fields.selection,name:his_academic_base.selection__his_academic_semester__season__spring
+msgid "Spring"
+msgstr "الربيع"
+
+#. module: his_academic_base
+#: model:ir.model.fields,field_description:his_academic_base.field_his_academic_semester__date_start
+msgid "Start"
+msgstr "البداية"
+
+#. module: his_academic_base
+#: model:ir.model,name:his_academic_base.model_his_academic_group
+msgid "Student Group"
+msgstr "فوج الطلبة"
+
+#. module: his_academic_base
+#: model:ir.actions.act_window,name:his_academic_base.action_his_academic_group
+msgid "Student Groups"
+msgstr "أفواج الطلبة"
+
+#. module: his_academic_base
+#: model_terms:ir.ui.view,arch_db:his_academic_base.view_his_person_form_academic
+msgid "Teacher"
+msgstr "الأستاذ"
+
+#. module: his_academic_base
+#: model:ir.model.fields,help:his_academic_base.field_his_person__rang_academique
+msgid "Teachers only."
+msgstr "الأساتذة فقط."
+
+#. module: his_academic_base
+#: model:ir.model,name:his_academic_base.model_his_academic_module
+msgid "Teaching Module"
+msgstr "المقياس"
+
+#. module: his_academic_base
+#: model:ir.actions.act_window,name:his_academic_base.action_his_academic_module
+msgid "Teaching Modules"
+msgstr "المقاييس"
+
+#. module: his_academic_base
+#: model:ir.model.fields,help:his_academic_base.field_his_academic_module__unit_type
+msgid "Teaching unit: fundamental, methodology, discovery or transversal."
+msgstr "الوحدة التعليمية: أساسية، منهجية، استكشافية أو أفقية."
+
+#. module: his_academic_base
+#. odoo-python
+#: code:addons/his_academic_base/models/his_academic_semester.py:0
+msgid "The academic year is written as two following years, e.g. 2026-2027."
+msgstr "تُكتب السنة الجامعية بسنتين متتاليتين، مثلاً 2026-2027."
+
+#. module: his_academic_base
+#. odoo-python
+#: code:addons/his_academic_base/models/his_person.py:0
+msgid "The faculty number has exactly 9 digits."
+msgstr "يتكون رقم الأستاذ من 9 أرقام بالضبط."
+
+#. module: his_academic_base
+#. odoo-python
+#: code:addons/his_academic_base/models/his_academic_module.py:0
+msgid "The semester number goes from 1 to 10."
+msgstr "رقم السداسي من 1 إلى 10."
+
+#. module: his_academic_base
+#: model:ir.model.constraint,message:his_academic_base.constraint_his_faculty_code_unique
+msgid "This faculty code already exists."
+msgstr "رمز الكلية هذا موجود مسبقًا."
+
+#. module: his_academic_base
+#: model:ir.model.constraint,message:his_academic_base.constraint_his_academic_group_name_semester_unique
+msgid "This group already exists in this semester."
+msgstr "هذا الفوج موجود مسبقًا في هذا السداسي."
+
+#. module: his_academic_base
+#: model:ir.model.constraint,message:his_academic_base.constraint_his_academic_module_code_unique
+msgid "This module code already exists."
+msgstr "رمز المقياس هذا موجود مسبقًا."
+
+#. module: his_academic_base
+#: model:ir.model.constraint,message:his_academic_base.constraint_his_academic_semester_year_season_unique
+msgid "This semester already exists for this academic year."
+msgstr "هذا السداسي موجود مسبقًا في هذه السنة الجامعية."
+
+#. module: his_academic_base
+#: model:ir.model.constraint,message:his_academic_base.constraint_his_academic_specialty_code_unique
+msgid "This specialty code already exists."
+msgstr "رمز التخصص هذا موجود مسبقًا."
+
+#. module: his_academic_base
+#: model:ir.model.fields,field_description:his_academic_base.field_his_academic_module__name
+msgid "Title"
+msgstr "العنوان"
+
+#. module: his_academic_base
+#: model:ir.model.fields.selection,name:his_academic_base.selection__his_academic_module__unit_type__ued
+msgid "UED"
+msgstr "UED"
+
+#. module: his_academic_base
+#: model:ir.model.fields.selection,name:his_academic_base.selection__his_academic_module__unit_type__uef
+msgid "UEF"
+msgstr "UEF"
+
+#. module: his_academic_base
+#: model:ir.model.fields.selection,name:his_academic_base.selection__his_academic_module__unit_type__uem
+msgid "UEM"
+msgstr "UEM"
+
+#. module: his_academic_base
+#: model:ir.model.fields.selection,name:his_academic_base.selection__his_academic_module__unit_type__uet
+msgid "UET"
+msgstr "UET"
+
+#. module: his_academic_base
+#: model:ir.model.fields,field_description:his_academic_base.field_his_academic_module__unit_type
+msgid "Unit Type"
+msgstr "نوع الوحدة"
+
+#. module: his_academic_base
+#: model:ir.model.fields,help:his_academic_base.field_his_faculty__name_confirmed
+msgid ""
+"Unticked when the full name is not yet confirmed by a received catalogue."
+msgstr "غير محدد ما دام الاسم الكامل لم يؤكَّد بعد بدليل مستلم."
+
+#. module: his_academic_base
+#: model:ir.model.fields,field_description:his_academic_base.field_his_academic_module__hours_lecture
+msgid "Weekly Lecture Hours"
+msgstr "ساعات المحاضرة أسبوعيًا"
+
+#. module: his_academic_base
+#: model:ir.model.fields,field_description:his_academic_base.field_his_academic_module__hours_td
+msgid "Weekly TD Hours"
+msgstr "ساعات الأعمال الموجهة أسبوعيًا"
+
+#. module: his_academic_base
+#: model:ir.model.fields,field_description:his_academic_base.field_his_academic_module__hours_tp
+msgid "Weekly TP Hours"
+msgstr "ساعات الأعمال التطبيقية أسبوعيًا"
+
+#. module: his_academic_base
+#: model:ir.model.fields,field_description:his_academic_base.field_his_academic_module__weeks
+msgid "Weeks"
+msgstr "الأسابيع"
+
+#. module: his_academic_base
+#. odoo-python
+#: code:addons/his_academic_base/models/his_person.py:0
+msgid "nothing in particular"
+msgstr "لا شيء محدد"

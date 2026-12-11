@@ -1,2 +1,10 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_his_faculty_user,his.faculty.user,model_his_faculty,base.group_user,1,0,0,0
+access_his_academic_semester_user,his.academic.semester.user,model_his_academic_semester,base.group_user,1,0,0,0
+access_his_academic_semester_system,his.academic.semester.system,model_his_academic_semester,base.group_system,1,1,1,1
+access_his_academic_specialty_user,his.academic.specialty.user,model_his_academic_specialty,base.group_user,1,0,0,0
+access_his_academic_specialty_system,his.academic.specialty.system,model_his_academic_specialty,base.group_system,1,1,1,1
+access_his_academic_group_user,his.academic.group.user,model_his_academic_group,base.group_user,1,0,0,0
+access_his_academic_group_system,his.academic.group.system,model_his_academic_group,base.group_system,1,1,1,1
+access_his_academic_module_user,his.academic.module.user,model_his_academic_module,base.group_user,1,0,0,0
+access_his_academic_module_system,his.academic.module.system,model_his_academic_module,base.group_system,1,1,1,1

@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Catalogue screens. No menu here: his_hr_academic places them. The o_his_ui
+         class comes from his_hr_base, loaded wherever the menus exist. -->
+
+    <record id="his_academic_semester_view_list" model="ir.ui.view">
+        <field name="name">his.academic.semester.list</field>
+        <field name="model">his.academic.semester</field>
+        <field name="arch" type="xml">
+            <list class="o_his_ui">
+                <field name="name"/>
+                <field name="date_start"/>
+                <field name="date_end"/>
+                <field name="renewal_deadline" optional="show"/>
+            </list>
+        </field>
+    </record>
+    <record id="his_academic_semester_view_form" model="ir.ui.view">
+        <field name="name">his.academic.semester.form</field>
+        <field name="model">his.academic.semester</field>
+        <field name="arch" type="xml">
+            <form class="o_his_ui">
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="academic_year" placeholder="2026-2027"/>
+                            <field name="season"/>
+                        </group>
+                        <group>
+                            <field name="date_start"/>
+                            <field name="date_end"/>
+                            <field name="renewal_deadline"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_his_academic_semester" model="ir.actions.act_window">
+        <field name="name">Semesters</field>
+        <field name="res_model">his.academic.semester</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="his_academic_specialty_view_list" model="ir.ui.view">
+        <field name="name">his.academic.specialty.list</field>
+        <field name="model">his.academic.specialty</field>
+        <field name="arch" type="xml">
+            <list class="o_his_ui" editable="bottom">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="faculty_id"/>
+                <field name="parent_id" optional="show"/>
+            </list>
+        </field>
+    </record>
+    <record id="his_academic_specialty_view_search" model="ir.ui.view">
+        <field name="name">his.academic.specialty.search</field>
+        <field name="model">his.academic.specialty</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="faculty_id"/>
+                <filter name="group_faculty" string="Faculty" context="{'group_by': 'faculty_id'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_his_academic_specialty" model="ir.actions.act_window">
+        <field name="name">Specialties</field>
+        <field name="res_model">his.academic.specialty</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <record id="his_academic_group_view_list" model="ir.ui.view">
+        <field name="name">his.academic.group.list</field>
+        <field name="model">his.academic.group</field>
+        <field name="arch" type="xml">
+            <list class="o_his_ui" editable="bottom">
+                <field name="name"/>
+                <field name="semester_id"/>
+                <field name="level"/>
+                <field name="faculty_id"/>
+                <field name="specialty_id" optional="show"/>
+                <field name="language" optional="show"/>
+            </list>
+        </field>
+    </record>
+    <record id="his_academic_group_view_search" model="ir.ui.view">
+        <field name="name">his.academic.group.search</field>
+        <field name="model">his.academic.group</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="semester_id"/>
+                <field name="faculty_id"/>
+                <filter name="group_semester" string="Semester" context="{'group_by': 'semester_id'}"/>
+                <filter name="group_level" string="Level" context="{'group_by': 'level'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_his_academic_group" model="ir.actions.act_window">
+        <field name="name">Student Groups</field>
+        <field name="res_model">his.academic.group</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <record id="his_academic_module_view_list" model="ir.ui.view">
+        <field name="name">his.academic.module.list</field>
+        <field name="model">his.academic.module</field>
+        <field name="arch" type="xml">
+            <list class="o_his_ui">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="faculty_id"/>
+                <field name="specialty_id" optional="show"/>
+                <field name="level"/>
+                <field name="semester_number" optional="hide"/>
+                <field name="hours_lecture" optional="show"/>
+                <field name="hours_td" optional="show"/>
+                <field name="hours_tp" optional="show"/>
+                <field name="weeks" optional="hide"/>
+                <field name="rate_domain" optional="show"/>
+            </list>
+        </field>
+    </record>
+    <record id="his_academic_module_view_form" model="ir.ui.view">
+        <field name="name">his.academic.module.form</field>
+        <field name="model">his.academic.module</field>
+        <field name="arch" type="xml">
+            <form class="o_his_ui">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name"/></h1>
+                        <field name="code" placeholder="MIN211N"/>
+                    </div>
+                    <group>
+                        <group string="Programme">
+                            <field name="faculty_id"/>
+                            <field name="specialty_id"/>
+                            <field name="level"/>
+                            <field name="semester_number"/>
+                            <field name="unit_type"/>
+                            <field name="language"/>
+                        </group>
+                        <group string="Load">
+                            <field name="hours_lecture"/>
+                            <field name="hours_td"/>
+                            <field name="hours_tp"/>
+                            <field name="weeks"/>
+                            <field name="coefficient"/>
+                            <field name="credits"/>
+                            <field name="rate_domain"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="his_academic_module_view_search" model="ir.ui.view">
+        <field name="name">his.academic.module.search</field>
+        <field name="model">his.academic.module</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="faculty_id"/>
+                <field name="specialty_id"/>
+                <filter name="group_faculty" string="Faculty" context="{'group_by': 'faculty_id'}"/>
+                <filter name="group_level" string="Level" context="{'group_by': 'level'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_his_academic_module" model="ir.actions.act_window">
+        <field name="name">Teaching Modules</field>
+        <field name="res_model">his.academic.module</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>
