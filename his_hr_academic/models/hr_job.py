@@ -1,4 +1,7 @@
-from odoo import fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import AccessError, UserError, ValidationError
+
+TRACK_FLAGS = {"his_academic", "his_staff"}
 
 
 class HrJob(models.Model):
@@ -7,3 +10,39 @@ class HrJob(models.Model):
     his_academic = fields.Boolean(
         string="Academic Recruitment", help="Teaching call: applicants follow the academic track (process 01)."
     )
+
+    @api.constrains("his_academic", "his_staff")
+    def _check_one_track(self):
+        if self.filtered(lambda j: j.his_academic and j.his_staff):
+            raise ValidationError(_("A job is either a teaching call or a staff job, not both."))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        if not self.env.su:
+            if any(v.get("interviewer_ids") for v in vals_list):
+                self._his_acad_check_interviewers()
+            # Le coeur cree l'alias de courriel du poste (champ reserve aux administrateurs) :
+            # les Affaires professorales creent un appel academique en sudo, rien d'autre.
+            if (
+                self.env.user.has_group("his_hr_academic.group_acad_hr")
+                and not self.env.user.has_group("hr_recruitment.group_hr_recruitment_user")
+                and all(v.get("his_academic") and not v.get("his_staff") for v in vals_list)
+            ):
+                return super(HrJob, self.sudo()).create(vals_list).with_env(self.env)
+        return super().create(vals_list)
+
+    def write(self, vals):
+        if not self.env.su:
+            if "interviewer_ids" in vals:
+                self._his_acad_check_interviewers()
+            # Basculer un poste de piste ferait passer ses candidats d'un perimetre a l'autre.
+            if TRACK_FLAGS & set(vals) and self.env["hr.applicant"].sudo().with_context(active_test=False).search_count(
+                [("job_id", "in", self.ids)], limit=1
+            ):
+                raise UserError(_("This job already has applications: its recruitment track cannot change."))
+        return super().write(vals)
+
+    def _his_acad_check_interviewers(self):
+        # Le coeur ajoute les interviewers au groupe d'interviewer en sudo : hors du role par poste.
+        if not self.env.user.has_group("hr_recruitment.group_hr_recruitment_user"):
+            raise AccessError(_("Only recruitment officers choose the interviewers."))

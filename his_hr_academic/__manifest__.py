@@ -38,6 +38,7 @@ les roles par poste et les menus ; les processus arrivent un par PR.
         "data/his_acad_mail_templates.xml",
         "views/hr_applicant_views.xml",
         "views/hr_job_views.xml",
+        "views/application_templates.xml",
         "views/menus.xml",
         "views/his_acad_import_views.xml",
         "views/his_acad_writeback_views.xml",

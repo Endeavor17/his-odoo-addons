@@ -58,7 +58,7 @@
                             <field name="email_from" required="1"/>
                             <field name="partner_phone"/>
                             <field name="job_id" string="Teaching Call" domain="[('his_academic', '=', True)]"
-                                options="{'no_create': True}"/>
+                                options="{'no_create': True}" required="1"/>
                             <field name="his_pool_consent" readonly="1"/>
                             <field name="his_acad_form_on"/>
                         </group>

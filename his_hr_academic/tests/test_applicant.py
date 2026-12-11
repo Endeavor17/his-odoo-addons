@@ -1,4 +1,4 @@
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import tagged
 
 from .common import HisAcadCase
@@ -91,10 +91,59 @@ class TestApplicant(HisAcadCase):
     def test_typed_contact_is_kept(self):
         # Le coeur renommerait le contact trouve par l'email : la fiche saisie est gardee.
         partner = self.env["res.partner"].create({"name": "Someone Else", "email": "teacher@example.dz"})
-        self._apply()
+        app = self._apply()
+        app.write({"partner_name": "Amina Renamed"})
         self.assertEqual(partner.name, "Someone Else")
+        self.assertFalse(app.partner_id)
 
     def test_dayparts_are_seeded(self):
         parts = self.env["his.acad.daypart"].search([])
         self.assertEqual(len(parts), 12)
         self.assertEqual(set(parts.mapped("period")), {"morning", "afternoon"})
+
+    # --- Revue 4.1 -----------------------------------------------------------------------
+
+    def test_fa_cannot_move_applicant_to_staff_job(self):
+        app = self._apply()
+        with self.assertRaises(AccessError):
+            app.with_user(self.users["hr"]).write({"job_id": self.staff_job.id})
+        with self.assertRaises(AccessError):
+            app.with_user(self.users["hr"]).write({"his_is_academic": False})
+
+    def test_track_flags_exclusive(self):
+        with self.assertRaises(ValidationError):
+            self.env["hr.job"].create({"name": "Both (test)", "his_academic": True, "his_staff": True})
+        self._apply()
+        with self.assertRaises(UserError):
+            self.acad_job.with_user(self.users["hr"]).write({"his_academic": False})
+        with self.assertRaises(AccessError):
+            self.staff_job.with_user(self.users["hr"]).write({"name": "Renamed"})
+        call = self.env["hr.job"].with_user(self.users["hr"]).create({"name": "New call", "his_academic": True})
+        self.assertTrue(call.his_academic)
+
+    def test_interviewers_only_by_recruitment_users(self):
+        app = self._apply()
+        with self.assertRaises(AccessError):
+            app.with_user(self.users["hr"]).write({"interviewer_ids": [(4, self.users["pedagogy"].id)]})
+        with self.assertRaises(AccessError):
+            self.acad_job.with_user(self.users["hr"]).write({"interviewer_ids": [(4, self.users["pedagogy"].id)]})
+        self.assertFalse(self.users["pedagogy"].has_group("hr_recruitment.group_hr_recruitment_interviewer"))
+
+    def test_protected_fields_not_set_on_create(self):
+        with self.assertRaises(AccessError):
+            self.env["hr.applicant"].with_user(self.users["hr"]).create(
+                {
+                    "partner_name": "X",
+                    "email_from": "x@example.dz",
+                    "job_id": self.acad_job.id,
+                    "his_acad_state": "in_pool",
+                }
+            )
+
+    def test_interviewer_programme_head_gets_the_academic_form(self):
+        head = self.users["pedagogy"]
+        head.sudo().group_ids = [(4, self.env.ref("hr_recruitment.group_hr_recruitment_interviewer").id)]
+        form = self.env.ref("his_hr_academic.hr_applicant_view_form_his_academic")
+        self.env.invalidate_all()
+        view = self.env["hr.applicant"].with_user(head).get_view(form.id, "form")
+        self.assertEqual(view["id"], form.id)

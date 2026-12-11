@@ -29,6 +29,14 @@
         <field name="domain_force">[('his_academic', '=', True)]</field>
         <field name="perm_read" eval="False"/>
     </record>
+    <!-- Decisions : les Affaires professorales lisent tout (regle explicite, pour qu'un compte
+         qui tient aussi un autre role academique ne soit pas borne par la regle de celui-ci). -->
+    <record id="rule_step_hr" model="ir.rule">
+        <field name="name">Decisions: Faculty Affairs read all</field>
+        <field name="model_id" ref="model_his_acad_step"/>
+        <field name="groups" eval="[(4, ref('group_acad_hr'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
     <!-- Decisions : les responsables pedagogiques lisent celles des processus ou ils agissent. -->
     <record id="rule_step_pedagogy" model="ir.rule">
         <field name="name">Decisions: programme heads read the recruitment ones</field>
