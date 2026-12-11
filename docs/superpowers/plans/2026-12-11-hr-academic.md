@@ -453,3 +453,226 @@ with process 02 (PR 5). This PR delivers the engine, the runtime and the templat
 - [ ] **Step 3:** Push, PR, independent review, merge on green CI, memory-repo sync.
 - [ ] **Step 4:** With the Director's OK: `odoo-upgrade his_report_templates --install` on staging; print the check
       report in French and Arabic from the screen; put the Template Designer role on the right post.
+
+---
+
+## PR 4 — Process 01: academic recruitment (`feature/hr-academic-01`)
+
+Spec sections 5 (D4, Online Jobs, Q6), 6, 7.2 (applicant, need, sheet), 8.1, 12 (W6).
+Written 2026-12-12; the Director asked for no pause, so the plan was executed without a plan
+review. Inputs read for it: the Faculty Affairs file (`FALL 26 I INTERVIEWS` grid headers,
+`DATA BASE CVs` header row and category counts, never a personal value).
+
+### PR 4 constraints (in addition to the Global Constraints)
+
+- **Staff recruitment (`his_hr_recruitment`) must not change behaviour** (anti-goal): its
+  whole suite stays green; the only edit there is the booking hook of Task 4.4.
+- **`website` is never pulled in by `his_hr_academic`.** Online Jobs lives in a new module
+  `his_hr_academic_jobs` (depends `his_hr_academic`, `website_hr_recruitment`,
+  `google_recaptcha`), installed on staging only with the Director's OK. The emailed
+  application link works without it.
+- A py3o report that shows a person's data carries `group_ids` (lesson of PR 3: template
+  expressions read as sudo; `_render_py3o` checks the groups).
+- Applicants: Faculty Affairs reads/writes **academic** applicants only, programme heads
+  read them; both through a group `ir.rule` on `hr.applicant` with `his_is_academic = True`
+  (HANDOFF trap 8: that rule is their whole read scope, which is what we want).
+- Every transition writes `his.acad.step`; the Decisions tab is readable by the groups that
+  act on the record (one `ir.rule` per `res_model`, ruling 2.9).
+- W6 reads the Faculty Affairs sheet; **nothing is ever written to a Google Sheet** in this PR.
+
+### PR 4 rulings (decided while planning)
+
+- R4-1 Online Jobs in its own module (above) — a routine `-u` of `his_hr_academic` on staging
+  must never install `website`.
+- R4-2 Consent is a required box on the application page (Law 18-07): a refused teacher is not
+  asked again; the refusal mail says how to withdraw the CV from the pool.
+- R4-3 W6 keeps a row when both consent columns are `Yes` **or** Status is `Active` (Q6:
+  "consent + active teachers"); Status `Excluded` is skipped. A skipped row's payload is
+  replaced by `{"skipped": "<reason>"}` with its hash kept, so the personal data is not stored
+  and the same row stays "unchanged" on the next run.
+- R4-4 Teaching language = proficiency `بطلاقة` / `طلاقة` (fluent) only.
+- R4-5 One common grid per interview (survey `survey_acad_interview`), answered by the Faculty
+  Affairs user who books; the decision button is for Faculty Affairs and programme heads.
+- R4-6 A default HR-03 teaching sheet ODT ships with the module (free fonts, our layout); Faculty
+  Affairs replaces it from the template screen when they deliver HR-03.
+- R4-7 W6 rows go on a shipped, unpublished academic job "Teachers – CV pool" (`job_acad_pool`).
+- R4-8 Duplicates: on submission, an active academic applicant with the same linked person or
+  the same normalised email is archived and logged `merged` towards the new one.
+- R4-9 A need is `covered` when every need module is on a sent sheet of that need (checked when
+  a sheet is sent); a `not_validated` applicant can be shortlisted again on another need.
+
+### PR 4 Review Focus
+
+1. A candidate opens the application link twice (two tabs) and submits both → one applicant,
+   one set of wishes (the second submission replaces the first, no duplicate rows). Pinned in
+   Task 4.2 (`test_second_submission_replaces_wishes`).
+2. Two Faculty Affairs users book the same slot for two candidates → one booking, the other
+   gets a clear message. Pinned in Task 4.4 (`test_same_slot_twice_refused`).
+3. A staff applicant on a staff job never enters the academic track and vice versa. Pinned in
+   Task 4.1 (`test_staff_applicant_untouched`, `test_academic_applicant_has_no_staff_step`).
+4. A W6 row without consent leaves no personal data in Odoo. Pinned in Task 4.6
+   (`test_row_without_consent_is_not_stored`).
+5. A plain employee or a programme head prints a teaching sheet by URL → refused for the plain
+   employee. Pinned in Task 4.5 (`test_sheet_print_needs_the_groups`).
+
+### Task 4.1: Academic job and applicant track (`his_hr_academic`)
+
+**Files:**
+- Create: `his_hr_academic/models/hr_job.py`, `models/hr_applicant.py`, `models/his_acad_daypart.py`,
+  `models/his_acad_wish.py`, `data/his_acad_daypart_data.xml`, `data/his_acad_job_data.xml`,
+  `data/his_acad_mail_templates.xml` (form link), `views/hr_applicant_views.xml`, `views/hr_job_views.xml`,
+  `tests/test_applicant.py`
+- Modify: `__manifest__.py` (depends += `his_report_templates`), `security/ir.model.access.csv`,
+  `security/his_hr_academic_rules.xml`, `views/menus.xml` (Recruitment: Teaching Calls, Applicants)
+
+**Interfaces (produced):**
+- `hr.job.his_academic` Boolean "Academic Recruitment"; `his_hr_academic.job_acad_pool` (academic, unpublished).
+- `hr.applicant`: `his_is_academic` (related `job_id.his_academic`, stored), `his_acad_state` Selection
+  `[cv_registered, form_sent, in_pool, shortlisted, interview_scheduled, validated, not_validated, sheet_sent]`
+  (labels: "CV Registered", "Form Sent", "In the CV Pool", "Shortlisted", "Interview Scheduled", "Validated",
+  "Not Validated", "Teaching Sheet Sent"; fr from spec 8.1), `his_acad_faculty_id` (his.faculty),
+  `his_acad_specialty_id`, `his_acad_grade` (selection = his.person `rang_academique` values),
+  `his_acad_wish_ids` (O2m `his.acad.wish`: `applicant_id`, `sequence` 1..6, `module_id`), `his_acad_wishes_text`
+  (Text, free wishes when no catalogue match), `his_acad_daypart_ids` (M2m `his.acad.daypart`), `his_acad_teach_ar/fr/en`
+  (Boolean), `his_acad_form_on` (Datetime). Consent reuses `his_pool_consent`; the link reuses `his_token`.
+- `his.acad.daypart` (`name`, `weekday` sat..thu, `period` morning/afternoon), 12 seeded records `daypart_<day>_<period>`.
+- `hr.applicant._his_acad_start()`: on create of an academic applicant: `cv_registered`, step "CV registered", then
+  unless context `his_acad_form_filled`: `_his_send_link("his_hr_academic.mail_template_acad_form")` and `form_sent`.
+- Field guard: `his_acad_state`, `his_acad_form_on` join `PROTECTED` (write only in sudo by the buttons).
+- Inherits `his.acad.steps.mixin` on `hr.applicant` (Decisions tab on the academic form only).
+
+- [ ] Step 1: failing tests `test_applicant.py`: `test_academic_applicant_gets_form_link` (state `form_sent`, token set,
+  one mail whose body contains `/his/acad/application/<token>`, steps "CV registered" + "Form sent");
+  `test_form_filled_context_skips_the_link` (context → `cv_registered`, no mail);
+  `test_staff_applicant_untouched` (staff job: `his_state == "review"`, `his_acad_state` False);
+  `test_academic_applicant_has_no_staff_step` (`his_state` False); `test_state_not_writable_by_hand`
+  (Faculty Affairs writes `his_acad_state` → AccessError); `test_faculty_affairs_sees_only_academic_applicants`
+  (with_user FA: search finds academic, not staff; create academic OK); `test_programme_head_reads_but_cannot_write`.
+- [ ] Step 2: run, expect FAIL. Step 3: implement. Step 4: PASS + `his_hr_recruitment` suite unchanged green;
+  grep `odoo.schema`.
+- [ ] Step 5: fr + ar. Commit `[ADD] RH academique 01 : piste academique des candidatures et lien du formulaire`.
+
+### Task 4.2: Academic application page (emailed link)
+
+**Files:** Create `his_hr_academic/controllers/application.py`, `views/application_templates.xml`,
+`tests/test_application.py` (TransactionCase for the model method, HttpCase for the page).
+
+**Interfaces:**
+- Consumes 4.1. Produces `hr.applicant._his_acad_submit_form(values: dict) -> list[str]` (error keys, empty = OK):
+  keys `faculty_id`, `specialty_id`, `grade`, `module_ids` (ordered list ≤ 6, unique), `wishes_text`,
+  `daypart_ids` (≥ 1), `teach_ar/fr/en`, `consent` (must be true), `phone`. On success: writes the fields,
+  replaces the wishes, `his_pool_consent = True`, `his_acad_form_on = now`, identity via
+  `self._his_link_person()` (staff helper; a suggestion is left for a human), duplicate merge (R4-8),
+  state `in_pool`, step "Form received". Allowed from `cv_registered` / `form_sent` / `in_pool` (re-submission).
+- Routes: GET/POST `/his/acad/application/<token>` (auth public, csrf on POST); modes invalid / expired / form / done.
+  Template `his_hr_academic.application_form` (body only, reused by Task 4.7) + page `application_page`
+  (`web.frontend_layout`, HIS navy/teal, sharp corners, `dir` from the language, fr/ar/en).
+- [ ] Step 1: failing tests: `test_submission_puts_applicant_in_pool` (wishes in rank order, dayparts, languages, consent,
+  state, step); `test_consent_is_required` (error `consent`, state unchanged); `test_more_than_six_modules_refused`;
+  `test_second_submission_replaces_wishes`; `test_duplicate_is_merged` (older archived, step `merged`);
+  `test_identity_suggestion_is_left_for_a_human` (existing person same email → `his_staff_suggested_person_id`, no new person);
+  HttpCase `test_page_shows_form_and_accepts_post`, `test_expired_link_page`.
+- [ ] Steps 2-4 as above. Step 5: fr + ar; **render the page fr + ar (1440 and 390)**. Commit.
+
+### Task 4.3: Teaching needs and shortlist (`his.acad.need`)
+
+**Files:** Create `models/his_acad_need.py`, `views/his_acad_need_views.xml`, `tests/test_need.py`; modify ACL, rules, menus.
+
+**Interfaces:**
+- `his.acad.need` (`mail.thread`, `his.acad.steps.mixin`): `name` (sequence `NEED/2027/0001`), `semester_id`, `faculty_id`,
+  `specialty_id`, `module_ids`, `skills`, `qualifications` (Text), `requester_id` (res.users, default user),
+  `applicant_ids` (M2m hr.applicant, academic), `state` `[draft, submitted, proposed, validated, refused, covered, cancelled]`
+  ("Draft", "Submitted", "List Proposed", "List Validated", "List Refused", "Covered", "Cancelled").
+- Buttons: `action_submit()` (pedagogy, draft→submitted); `action_open_pool()` (FA: act_window on academic applicants
+  in `in_pool`/`not_validated`, domain on faculty OR wished module in need modules, context `his_acad_need_id`);
+  `hr.applicant.action_his_acad_shortlist()` (FA, list action, needs context need) → applicant `shortlisted`, added to the need;
+  `action_propose()` (FA, submitted|refused → proposed, ≥ 1 applicant); `action_validate()` (pedagogy, proposed→validated);
+  `action_refuse(reason)` and `action_cancel(reason)` through `his.acad.reason.wizard` (`_his_reason_methods`).
+- ACL: pedagogy create/read/write; FA read/write; ir.rule: both read `his.acad.step` lines of `his.acad.need` and of
+  academic `hr.applicant`.
+- [ ] Step 1: failing tests per transition and role: `test_need_flow_submit_propose_validate`; `test_refuse_needs_reason_and_back_to_proposal`;
+  `test_cancel_needs_reason`; `test_only_programme_head_submits_and_validates`; `test_only_faculty_affairs_shortlists_and_proposes`;
+  `test_pool_action_filters_on_faculty_and_modules`; `test_propose_without_applicant_refused`; `test_steps_visible_to_both_groups`.
+- [ ] Steps 2-5 (fr + ar, render list/form fr + ar). Commit.
+
+### Task 4.4: Interview booking, common grid and decision
+
+**Files:** Modify `his_hr_recruitment/models/his_hr_interview_slot.py` (`_his_book` calls `applicant._his_on_booked(slot)`;
+staff body moved unchanged to `hr.applicant._his_on_booked` in `his_hr_recruitment/models/hr_applicant.py`).
+Create in `his_hr_academic`: `models/his_hr_interview_slot.py` (job domain: staff or academic), `wizards/his_acad_book_wizard.py`,
+`data/survey_acad_interview.xml`, mail templates (invitation, refusal), `tests/test_interview.py`.
+
+**Interfaces:**
+- `hr.applicant._his_on_booked(slot)` (staff: unchanged behaviour; academic override: `interview_scheduled`, invitation mail,
+  calendar attendees = slot interviewers + need requester, grid answer created for the booking user in `his_acad_grid_input_id`,
+  to-do to the programme head, step "Interview scheduled").
+- Wizard `his.acad.book.wizard` (`applicant_id`, `slot_id` free future slots of the applicant's job): `action_book()` (FA) →
+  `slot._his_book(applicant)`; False → UserError "This time was just taken".
+- Survey `survey_acad_interview`: Attendance (On time / Late / Online), Teaching style, Behaviour and ego, Class management,
+  Expertise (numerical 0–10 each), Micro-teaching (text), Remark (text). `hr.applicant.his_acad_score` (Integer, stored when the
+  decision is taken) = sum of the four scores (out of 40).
+- `action_his_acad_validate()` and `action_his_acad_reject(reason)` (FA or pedagogy; grid must be `done`; reject → `not_validated`,
+  refusal mail R4-2). No-show (`slot.action_no_show`) on an academic applicant → back to `shortlisted`.
+- [ ] Step 1: failing tests: `test_booking_schedules_interview` (state, event attendees, grid created, mail, to-do);
+  `test_same_slot_twice_refused`; `test_decision_needs_finished_grid`; `test_reject_needs_reason_and_mails`; `test_score_is_the_sum`;
+  `test_no_show_goes_back_to_shortlisted`; `test_reminder_day_before_reaches_academic_interview`; `test_staff_booking_unchanged` (staff applicant: `his_state` interview, staff grids);
+  `test_only_faculty_affairs_books`.
+- [ ] Steps 2-5 (run the WHOLE `his_hr_recruitment` suite too). Commit.
+
+### Task 4.5: Teaching sheet (draft → sent) and need coverage
+
+**Files:** Create `models/his_acad_sheet.py` (+ line), `views/his_acad_sheet_views.xml`, `report/acad_sheet.xml`,
+`report/acad_sheet.odt` (generator script kept in the ledger dir), mail template, `tests/test_sheet.py`.
+
+**Interfaces:**
+- `his.acad.sheet` (`mail.thread`, steps mixin): `name`, `person_id` (his.person, required at send), `applicant_id`, `need_id`,
+  `semester_id`, `source` `[classroom_recruitment, flp, renewal, speakers]` (default classroom_recruitment),
+  `state` `[draft, sent]` ("To Complete", "Sent"), `line_ids`. Line: `module_id`, `group_id`, `mode`
+  (`classroom, enhanced, live, flipped, digital`), `hours_lecture/td/tp` (weekly), `weeks`, `planned_hours` (computed),
+  `daypart_ids`.
+- `hr.applicant.action_his_acad_prepare_sheet()` (validated applicant, FA or pedagogy): one draft sheet, lines = need modules
+  ∩ wishes (else need modules), hours and weeks from the module, mode classroom.
+- `his.acad.sheet.action_send()` (pedagogy or FA, ≥ 1 line, person linked else UserError naming the identity step): PDF from
+  `report_acad_sheet` (py3o, pdf, `group_ids` = FA + pedagogy) attached and mailed to the applicant, applicant `sheet_sent`,
+  FA to-do, step, need covered check (R4-9).
+- [ ] Step 1: failing tests: `test_prepare_sheet_prefills_from_need_and_wishes`; `test_send_mails_pdf_and_moves_applicant`;
+  `test_send_needs_a_line_and_a_person`; `test_need_covered_when_all_modules_sent`; `test_sheet_print_needs_the_groups`;
+  `test_planned_hours`.
+- [ ] Steps 2-5 (render the PDF fr + ar and look). Commit.
+
+### Task 4.6: W6 — CV pool import (one-off)
+
+**Files:** Modify `models/his_acad_import.py` (handler `_his_apply_cv_pool`), create `deploy/n8n/w6-cv-pool.json` + README section,
+`tests/test_cv_pool.py`.
+
+**Interfaces:** row `key` = lower-case personal email, else professional email, else `name:<Full Name (FR)>|<Phone>` (computed in
+n8n; documented). `data` = the sheet columns by header name (`DATA BASE CVs`). Handler: R4-3 eligibility; creates or updates one
+academic applicant on `job_acad_pool` with context `his_acad_form_filled` (no mail), state `in_pool`; maps Faculty (his.faculty code),
+rank (Arabic label → code: أستاذ التعليم العالي/استاذ التعليم العالي PROF, محاضر "أ" MCA, محاضر "ب" MCB, مساعد "أ" MAA, مساعد "ب" MAB,
+دكتور متخرج / طالب دكتوراه PHD, معين/مستخلف/متربص/مؤقت VAC, else empty), availability ("Saturday 08:30-12:30 | …" → dayparts: morning
+if start < 12:30, afternoon if end > 12:30), languages (R4-4), HIS Specialty/Modules → catalogue by code or exact name, the rest in
+`his_acad_wishes_text`; consent `his_pool_consent` = both consent columns `Yes`.
+- [ ] Step 1: failing tests: `test_consented_row_creates_pool_applicant`; `test_active_teacher_without_consent_is_imported`;
+  `test_row_without_consent_is_not_stored` (payload replaced, no applicant, re-send = unchanged); `test_excluded_is_skipped`;
+  `test_same_row_twice_is_one_applicant`; `test_availability_and_language_mapping`; `test_rank_mapping`.
+- [ ] Steps 2-5. n8n workflow built from the export but **run only after the Director's OK** (it reads the live Faculty Affairs sheet,
+  read only). Commit.
+
+### Task 4.7: Online Jobs (`his_hr_academic_jobs`)
+
+**Files:** Create module `his_hr_academic_jobs` (manifest depends `his_hr_academic`, `website_hr_recruitment`, `google_recaptcha`;
+`controllers/jobs.py`; `views/templates.xml`; `i18n`; `README.md`; `tests/test_jobs.py`); modify `ci.yml` MODULES.
+
+**Interfaces:** `/jobs/apply/<job>` for an academic job renders `his_hr_academic.application_form` inside the website layout with
+name, email, phone, CV upload (PDF/DOCX ≤ 5 MB) and reCAPTCHA; POST `/his/acad/jobs/apply/<job>` creates the applicant with context
+`his_acad_form_filled`, attaches the CV, then `_his_acad_submit_form`; staff jobs keep the core page.
+- [ ] Step 1: failing tests (HttpCase): `test_academic_job_shows_academic_form`; `test_post_creates_pool_applicant_without_link_mail`;
+  `test_staff_job_keeps_core_form`; `test_bad_cv_file_refused`.
+- [ ] Steps 2-5 (render `/jobs` and the form fr + ar, 1440 and 390). Commit.
+
+### Task 4.8: Ship PR 4
+
+- [ ] Full local CI replay on the image (green, ≥ 1851 + new tests, no `odoo.schema`); lint replay.
+- [ ] HANDOFF (§2 modules, §5 state, §6 open items: HR-03 real template, W6 run, website theme), plan rulings.
+- [ ] Ask the Director: push + PR (+ merge on green), then staging: `-u` happens automatically for `his_hr_academic`;
+  `odoo-upgrade his_hr_academic_jobs --install` and the W6 run each need an explicit OK. HIS-MEMORY sync after each push.
