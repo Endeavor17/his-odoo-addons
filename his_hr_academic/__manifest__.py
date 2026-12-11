@@ -31,6 +31,7 @@ les roles par poste et les menus ; les processus arrivent un par PR.
         "data/his_acad_roles.xml",
         "views/menus.xml",
         "views/his_acad_import_views.xml",
+        "views/his_acad_writeback_views.xml",
     ],
     "installable": True,
 }

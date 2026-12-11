@@ -63,26 +63,31 @@ msgstr "Intégration académique (n8n)"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__message_needaction
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__message_needaction
 msgid "Action Needed"
 msgstr "Action requise"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__activity_ids
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__activity_ids
 msgid "Activities"
 msgstr "Activités"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__activity_exception_decoration
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__activity_exception_decoration
 msgid "Activity Exception Decoration"
 msgstr "Activité exception décoration"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__activity_state
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__activity_state
 msgid "Activity State"
 msgstr "Statut de l'activité"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__activity_type_icon
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__activity_type_icon
 msgid "Activity Type Icon"
 msgstr "Icône de type d’activité"
 
@@ -93,8 +98,14 @@ msgstr "Appliquée"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__message_attachment_count
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__message_attachment_count
 msgid "Attachment Count"
 msgstr "Compteur de pièce jointe"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__attempts
+msgid "Attempts"
+msgstr "Tentatives"
 
 #. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_import__source__cv_pool
@@ -113,6 +124,12 @@ msgid "Catalogue"
 msgstr "Catalogue"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__column
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_writeback_view_search
+msgid "Column"
+msgstr "Colonne"
+
+#. module: his_hr_academic
 #: model:ir.ui.menu,name:his_hr_academic.menu_acad_config
 msgid "Configuration"
 msgstr "Configuration"
@@ -124,29 +141,52 @@ msgid "Confirms the production milestones of Flipped and Digital courses."
 msgstr "Confirme les jalons de production des cours Flipped et Digital."
 
 #. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_writeback__column__contract
+msgid "Contract"
+msgstr "Contrat"
+
+#. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__create_uid
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__create_uid
 msgid "Created by"
 msgstr "Créé par"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__create_date
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__create_date
 msgid "Created on"
 msgstr "Créé le"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__display_name
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__display_name
 msgid "Display Name"
 msgstr "Intitulé"
 
 #. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_import__state__error
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_writeback__state__error
 msgid "Error"
 msgstr "Erreur"
 
 #. module: his_hr_academic
+#: model:ir.actions.act_window,name:his_hr_academic.action_his_acad_writeback
+#: model:ir.model,name:his_hr_academic.model_his_acad_writeback
+#: model:ir.ui.menu,name:his_hr_academic.menu_acad_writeback
+msgid "FLP Write-back"
+msgstr "Réécriture FLP"
+
+#. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_import__source__flp
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_writeback__sheet__flp
 msgid "FLP sheet"
 msgstr "Feuille FLP"
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_writeback.py:0
+msgid "FLP sheet not updated: %(key)s"
+msgstr "Feuille FLP non mise à jour : %(key)s"
 
 #. module: his_hr_academic
 #: model:his.role,name:his_hr_academic.role_acad_faculty_affairs
@@ -156,47 +196,62 @@ msgstr "Affaires professorales"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__message_follower_ids
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__message_follower_ids
 msgid "Followers"
 msgstr "Abonnés"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__message_partner_ids
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__message_partner_ids
 msgid "Followers (Partners)"
 msgstr "Abonnés (Partenaires)"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_import__activity_type_icon
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_writeback__activity_type_icon
 msgid "Font awesome icon e.g. fa-tasks"
 msgstr "Icône Font Awesome par ex fa-tasks"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__row_key
+msgid "HIS_ID"
+msgstr "HIS_ID"
+
+#. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__has_message
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__has_message
 msgid "Has Message"
 msgstr "A un message"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__id
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__id
 msgid "ID"
 msgstr "ID"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__activity_exception_icon
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__activity_exception_icon
 msgid "Icon"
 msgstr "Icône"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_import__activity_exception_icon
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_writeback__activity_exception_icon
 msgid "Icon to indicate an exception activity."
 msgstr "Icône pour indiquer une activité d'exception."
 
 #. module: his_hr_academic
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_import__message_needaction
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_writeback__message_needaction
 msgid "If checked, new messages require your attention."
 msgstr "Si coché de nouveaux messages requièrent votre attention."
 
 #. module: his_hr_academic
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_import__message_has_error
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_import__message_has_sms_error
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_writeback__message_has_error
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_writeback__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
 msgstr "Si coché, des messages n'ont pas pu être livré."
 
@@ -208,6 +263,7 @@ msgstr "Journal d'import"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__message_is_follower
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__message_is_follower
 msgid "Is Follower"
 msgstr "Est abonné"
 
@@ -217,6 +273,11 @@ msgid "Key"
 msgstr "Clé"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__last_error
+msgid "Last Error"
+msgstr "Dernière erreur"
+
+#. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_import_view_form
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_import_view_list
 msgid "Last Received"
@@ -224,11 +285,13 @@ msgstr "Dernière réception"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__write_uid
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__write_uid
 msgid "Last Updated by"
 msgstr "Mis à jour par"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__write_date
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__write_date
 msgid "Last Updated on"
 msgstr "Mis à jour le"
 
@@ -239,16 +302,19 @@ msgstr "Message"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__message_has_error
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__message_has_error
 msgid "Message Delivery error"
 msgstr "Erreur lors de livraison du message"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__message_ids
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__message_ids
 msgid "Messages"
 msgstr "Messages"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__my_activity_date_deadline
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__my_activity_date_deadline
 msgid "My Activity Deadline"
 msgstr "Échéance de mon activité"
 
@@ -259,41 +325,54 @@ msgstr "À vérifier"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__activity_calendar_event_id
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__activity_calendar_event_id
 msgid "Next Activity Calendar Event"
 msgstr "Activité suivante de l’événement du calendrier"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__activity_date_deadline
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__activity_date_deadline
 msgid "Next Activity Deadline"
 msgstr "Échéance de la prochaine activité"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__activity_summary
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__activity_summary
 msgid "Next Activity Summary"
 msgstr "Résumé de la prochaine activité"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__activity_type_id
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__activity_type_id
 msgid "Next Activity Type"
 msgstr "Type de la prochaine activité"
 
 #. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_writeback_view_search
+msgid "Not Written Yet"
+msgstr "Pas encore écrit"
+
+#. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__message_needaction_counter
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__message_needaction_counter
 msgid "Number of Actions"
 msgstr "Nombre d'activités"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__message_has_error_counter
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__message_has_error_counter
 msgid "Number of errors"
 msgstr "Nombre d'erreurs"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_import__message_needaction_counter
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_writeback__message_needaction_counter
 msgid "Number of messages requiring action"
 msgstr "Nombre de messages nécessitant une action"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_import__message_has_error_counter
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_writeback__message_has_error_counter
 msgid "Number of messages with delivery error"
 msgstr "Nombre de messages avec erreur de livraison"
 
@@ -314,6 +393,21 @@ msgid "Payload Hash"
 msgstr "Empreinte du contenu"
 
 #. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_writeback__column__payment_a1
+msgid "Payment Annex 01"
+msgstr "Paiement annexe 01"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_writeback__column__payment_a2
+msgid "Payment Annex 02"
+msgstr "Paiement annexe 02"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_writeback__state__pending
+msgid "Pending"
+msgstr "En attente"
+
+#. module: his_hr_academic
 #: model:his.role,name:his_hr_academic.role_acad_pedagogy
 #: model:res.groups,name:his_hr_academic.group_acad_pedagogy
 msgid "Programme Head"
@@ -328,6 +422,12 @@ msgstr "Qualité"
 #: model:his.role,name:his_hr_academic.role_acad_quality
 msgid "Quality Assurance (Academic)"
 msgstr "Qualité (académique)"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_writeback_view_form
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_writeback_view_list
+msgid "Queued On"
+msgstr "Mis en file le"
 
 #. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_import__state__received
@@ -375,6 +475,7 @@ msgstr "Résolution"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__activity_user_id
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__activity_user_id
 msgid "Responsible User"
 msgstr "Responsable"
 
@@ -385,6 +486,7 @@ msgstr "Ligne telle que reçue"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__message_has_sms_error
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__message_has_sms_error
 msgid "SMS Delivery error"
 msgstr "Erreur d'envoi SMS"
 
@@ -400,6 +502,11 @@ msgid ""
 msgstr ""
 "Compte de service uniquement : appelle les méthodes d'import et de "
 "réécriture, aucun écran."
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__sheet
+msgid "Sheet"
+msgstr "Feuille"
 
 #. module: his_hr_academic
 #: model:res.groups,comment:his_hr_academic.group_acad_director
@@ -424,6 +531,7 @@ msgstr "Spécialités"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__state
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__state
 msgid "State"
 msgstr "État"
 
@@ -434,6 +542,7 @@ msgstr "État"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_import__activity_state
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_writeback__activity_state
 msgid ""
 "Status based on activities\n"
 "Overdue: Due date is already passed\n"
@@ -449,6 +558,11 @@ msgstr ""
 #: model:ir.ui.menu,name:his_hr_academic.menu_acad_group
 msgid "Student Groups"
 msgstr "Groupes d'étudiants"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_writeback__state__superseded
+msgid "Superseded"
+msgstr "Remplacée"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__res_model
@@ -486,18 +600,31 @@ msgstr "À vérifier"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_import__activity_exception_decoration
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_writeback__activity_exception_decoration
 msgid "Type of the exception activity on record."
 msgstr "Type d'activité d'exception enregistrée."
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__value
+msgid "Value"
+msgstr "Valeur"
+
+#. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__website_message_ids
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__website_message_ids
 msgid "Website Messages"
 msgstr "Messages du sites web"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_import__website_message_ids
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_writeback__website_message_ids
 msgid "Website communication history"
 msgstr "Historique de la communication du site web"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_writeback__state__done
+msgid "Written"
+msgstr "Écrite"
 
 #. module: his_hr_academic
 #: model:his.role,name:his_hr_academic.role_n8n_academic

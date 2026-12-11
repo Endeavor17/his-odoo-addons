@@ -8,3 +8,4 @@ access_acad_group_pedagogy,his.academic.group.acad.pedagogy,his_academic_base.mo
 access_acad_module_hr,his.academic.module.acad.hr,his_academic_base.model_his_academic_module,group_acad_hr,1,1,1,1
 access_acad_module_pedagogy,his.academic.module.acad.pedagogy,his_academic_base.model_his_academic_module,group_acad_pedagogy,1,1,1,1
 access_his_acad_import_hr,his.acad.import.hr,model_his_acad_import,group_acad_hr,1,0,0,0
+access_his_acad_writeback_hr,his.acad.writeback.hr,model_his_acad_writeback,group_acad_hr,1,0,0,0
