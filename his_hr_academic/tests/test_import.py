@@ -108,6 +108,7 @@ class TestImport(HisAcadCase):
         self.assertEqual(self.Import.report_failure("W1 FLP read", "again", key="C02-007"), row_id)
         self.assertEqual(row.message, "again")
         self.assertEqual(len(row.activity_ids), 1, "one open to-do, not one per retry")
+        self.assertNotIn(self.users["integration"].partner_id, row.message_partner_ids, "the robot follows nothing")
 
     def test_faculty_affairs_reads_the_log_others_do_not(self):
         self.Import.submit("flp", self._rows())

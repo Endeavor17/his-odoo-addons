@@ -11,23 +11,33 @@ exports **without secrets**: credentials are referenced by name only. Never comm
 
 | Name | Type | What |
 |---|---|---|
-| `Odoo - svc_n8n_academic` | Header Auth | `Authorization: Bearer <API key of svc_n8n_academic>`. The key is minted on each Odoo database for the `svc_n8n_academic` user (service account, role `n8n Academic Service`, group Academic Integration only) and stored only here. |
+| `Odoo - svc_n8n_academic` | Header Auth | `Authorization: Bearer <API key of svc_n8n_academic>`. The key belongs to the `svc_n8n_academic` user (service account, role `n8n Academic Service`, group Academic Integration only) and is stored only here. |
 | `Google - HIS academic` | Google Service Account | Sheets API. Editor on the Campus+ FLP sheet (W1b writes 3 columns only); Viewer on the Registrar sheet. Added by the Director. |
+
+### Minting the Odoo key (once per database)
+
+Odoo's own screen only makes keys for the logged-in user, and the service account has no
+password. An administrator mints it from an `odoo shell` on the server and sends it straight
+into the n8n credential, never printing it:
+`env["res.users.apikeys"].with_user(env.ref("his_hr_academic.user_svc_n8n_academic")).sudo()._generate(None, "n8n academic", None)`
+(no scope, no expiry; revoke it from the user's form to rotate). Check first that no other
+account already uses the login `svc_n8n_academic`.
 
 ## Workflows
 
 | File | Name | Trigger | What it does |
 |---|---|---|---|
-| `w0_error_alert.json` | HIS academic - W0 error alert | Error Trigger | Posts the failing workflow, the error and the last node to `his.acad.import/report_failure`. Odoo keeps one error row per workflow and row key and gives Faculty Affairs one to-do. Set W0 as the **error workflow** of every academic workflow. If Odoo itself is down, the failure stays in n8n's execution list. |
+| `w0_error_alert.json` | HIS academic - W0 error alert | Error Trigger | Posts the failing workflow, the error and the failing node (or `trigger`) to `his.acad.import/report_failure`. Odoo keeps one error row per workflow and failing node, logs each repeat in its chatter, and gives Faculty Affairs one open to-do. Set W0 as the **error workflow** of every academic workflow. If Odoo itself is down, the failure stays in n8n's execution list. |
 
 W1 (FLP read), W1b (FLP write-back), W2 (Registrar catalogue), W3 (Registrar attendance) and
 W6 (CV pool, one-off) arrive with their process PRs. Rules they must follow:
 
 - Odoo endpoint: `POST <odoo>/json/2/<model>/<method>`, JSON body = the method's keyword
   arguments, header `X-Odoo-Database`, credential `Odoo - svc_n8n_academic`.
-- Batches of 50 rows, HTTP retries with backoff (3 tries), error workflow = W0.
-- W1b must **never run twice at the same time** (n8n setting "Timeout"/single execution):
-  two overlapping runs could write an older value after a newer one.
+- Batches of 50 rows, HTTP retries (3 tries, 5 s apart), error workflow = W0.
+- W1b must **never run twice at the same time**: one schedule trigger only, a workflow
+  timeout shorter than the schedule interval, and no manual run while it is active. Two
+  overlapping runs could write an older value after a newer one.
 - Nothing writes to a Google Sheet except W1b, and W1b only writes the FLP columns contract
   (X), payment annex 01 (AO) and payment annex 02 (BA), keyed on `HIS_ID`.
 

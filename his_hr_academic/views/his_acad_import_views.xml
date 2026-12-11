@@ -31,7 +31,7 @@
                             <field name="source"/>
                             <field name="write_date" string="Last Received"/>
                         </group>
-                        <group>
+                        <group invisible="not res_model">
                             <field name="res_model"/>
                             <field name="res_id"/>
                         </group>

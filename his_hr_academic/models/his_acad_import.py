@@ -108,7 +108,7 @@ class HisAcadImport(models.Model):
         """Called by the n8n error workflow (W0). One row per failing workflow and row
         key: a repeat updates it and its chatter; one open to-do for Faculty Affairs."""
         _check_integration(self.env)
-        Import = self.sudo()
+        Import = self.sudo().with_context(mail_create_nolog=True, mail_create_nosubscribe=True)
         full_key = f"{workflow}:{key or ''}"
         rec = Import.search([("source", "=", "n8n_failure"), ("key", "=", full_key)], limit=1)
         vals = {"payload": {"workflow": workflow, "key": key}, "state": "error", "message": message}

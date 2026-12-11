@@ -80,6 +80,11 @@ class TestAccess(HisAcadCase):
         self.assertEqual(svc.his_account_type, "service")
         self.assertFalse(svc.share)
         self.assertTrue(svc.has_group("his_hr_academic.group_acad_integration"))
+        self.assertEqual(
+            svc.group_ids, self.env.ref("base.group_user") | self.env.ref("his_hr_academic.group_acad_integration")
+        )
+        self.assertFalse(svc.employee_ids)
+        self.assertFalse(svc.sudo().his_access_issue)
         for key in ("hr", "pedagogy", "director", "quality", "campus"):
             self.assertFalse(svc.has_group(f"his_hr_academic.group_acad_{key}"), key)
         for group in ("hr.group_hr_user", "base.group_erp_manager", "base.group_system"):

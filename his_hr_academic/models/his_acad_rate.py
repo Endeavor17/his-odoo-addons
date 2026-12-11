@@ -30,7 +30,7 @@ class HisAcadRate(models.Model):
         help="Department code (MI, SEGC, SHS, DSP, ST, EDU) for in-presence; "
         "module rate domain (sb, info, eco, law_edu) for Flipped/Digital.",
     )
-    amount = fields.Float(string="DA per Hour", required=True)
+    amount = fields.Float(string="DA per Hour", required=True, aggregator=None)
 
     _amount_positive = models.Constraint("CHECK(amount > 0)", "An hourly rate is more than 0 DA.")
     _family_grade_domain_unique = models.Constraint(

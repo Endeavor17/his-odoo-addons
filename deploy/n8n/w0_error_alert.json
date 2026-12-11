@@ -20,7 +20,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ workflow: $json.workflow.name, message: (($json.execution.error || {}).message || 'unknown error') + ($json.execution.url ? '\\n' + $json.execution.url : ''), key: $json.execution.lastNodeExecuted || '' }) }}",
+        "jsonBody": "={{ JSON.stringify({ workflow: $json.workflow?.name || 'unknown workflow', message: ($json.execution?.error?.message || $json.trigger?.error?.message || 'unknown error') + ($json.execution?.url ? '\\n' + $json.execution.url : ''), key: $json.execution?.lastNodeExecuted || ($json.trigger ? 'trigger' : '') }) }}",
         "options": {}
       },
       "name": "Report to Odoo",
