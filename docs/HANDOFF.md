@@ -51,7 +51,7 @@ them.
 
 ## 2. Modules (2026-12-11)
 
-43 modules. Every module except `web_responsive` is installed and tested in CI.
+44 modules. Every module except `web_responsive` is installed and tested in CI.
 Each module's `README.md` holds its own rules and assumed gaps. The root `README.md`
 module table is **stale**: it predates purchases, finance, HR, hygiene and roles.
 
@@ -60,7 +60,7 @@ module table is **stale**: it predates purchases, finance, HR, hygiene and roles
 | Identity | `his_person_core`, `his_hr_base`, `his_academic_base`, `his_person_sync_sheets`, `his_partner_dz` (Algerian RC/NIF/NIS/AI/NIN) |
 | Access | `his_access_base`, `his_role_catalogue` |
 | CRM / admission | `his_crm_pipeline` (replaces GoHighLevel), `his_crm_identity_bridge`, `his_admission` |
-| Academic HR (Wave 3) | being built, see §5. Campus+ and InSite were removed on 2026-12-11 (`docs/decisions/2026-12-11-academic-hr-scope.md`) |
+| Academic HR (Wave 3) | `his_academic_base` (catalogue: semesters, specialties, groups, modules), `his_hr_academic` (being built, see §5). Campus+ and InSite were removed on 2026-12-11 (`docs/decisions/2026-12-11-academic-hr-scope.md`) |
 | HR (Waves 1–2 + redesign) | `his_hr_dossier`, `his_hr_lifecycle`, `his_hr_recruitment`, `his_hr_leave`, `his_hr_time`, `his_hr_pay`, `his_hr_training`, `his_hr_mobility`, `his_hr_qvp`, `his_hr_space` |
 | POS (3 tills: Cafeteria, Restaurant, Copy Center) | `his_pos_ui`, `his_pos_copy_center`, `his_pos_menu`, `his_pos_numbering`, `his_pos_partner_scope`, `his_pos_tva` (9 % VAT included), `his_pos_finance`, `his_pos_dashboard` |
 | Meals | `his_meal_management` (cards, prepaid plans, credits at the till) |
@@ -132,7 +132,8 @@ keys only, Dokploy panel by SSH tunnel only). UNVERIFIED (as of 2026-10-25).
 - Any action here needs the Director's explicit OK. Prepare the exact commands
   and the rollback path first.
 
-**n8n**: `n8n.his.edu.dz`, plain docker-compose outside Dokploy. Workflows are
+**n8n**: `n8n.his.edu.dz`, plain docker-compose outside Dokploy. Academic workflows: see
+`deploy/n8n/README.md` (exports without secrets, credentials by name). Workflows are
 inactive on staging. UNVERIFIED (as of 2026-10-14).
 
 Credentials are never kept in this repo. Ask the Director.
@@ -174,8 +175,18 @@ Credentials are never kept in this repo. Ask the Director.
   `docs/superpowers/plans/2026-12-11-hr-academic.md`, decisions
   `docs/decisions/2026-12-11-academic-hr-scope.md`. Nine PRs. PR 1 removes
   `campus_teacher_management`, `campus_identity_bridge` and `insite_recruitment`:
-  they are uninstalled on staging **before** that PR is merged. Next: PR 2
-  (catalogue, `his_hr_academic` foundation, n8n error workflow).
+  they are uninstalled on staging **before** that PR is merged (done 2026-12-11).
+  PR 2 = the foundation: academic catalogue in `his_academic_base`; contract type
+  **Vacataire** and the flag `hr.employee.his_is_vacataire` in `his_hr_base` (vacataires
+  left out of leave accrual, QVP, turnover headcount, training gaps, the personnel register;
+  their versions off the PC Paie sheet and the time clock); new module `his_hr_academic`:
+  groups and roles by post (roles ship in the module, not in `his_role_catalogue`), the n8n
+  import log `his.acad.import.submit` (key + content hash, savepoint per row), the FLP
+  write-back queue (3 columns, exact dropdown values, newest value wins), hourly rate grids,
+  the decision log `his.acad.step` (read by Faculty Affairs only until a process grants more)
+  and its reason dialog, the service account `svc_n8n_academic`, and the W0 n8n error
+  workflow (`deploy/n8n/`). Live n8n steps (W0 creation, key, cleanup of old Campus+
+  workflows) wait for the staging install. Next: PR 3 (documents, `report_py3o`).
 - **Next planned work after that**: HR emails and PDFs. PDFs are to be built as LibreOffice
   templates through OCA `report_py3o`, which was tested OK on 19.0 on 2026-12-06.
   Template upload must be restricted to a trusted group, because templates run
