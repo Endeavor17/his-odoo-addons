@@ -1,0 +1,34 @@
+# Part of Odoo. See LICENSE file for full copyright and licensing details.
+{
+    "name": "Academic HR - Groupe HIS-HTC-IRA",
+    "version": "19.0.1.0.0",
+    "category": "Human Resources",
+    "summary": "Teachers from CV to attestation: recruitment, contracts, service done and pay, renewal, attestations",
+    "description": """
+Spec : docs/superpowers/specs/2026-12-11-hr-academic-design.md.
+Plan : docs/superpowers/plans/2026-12-11-hr-academic.md.
+
+Les cinq processus du RH academique (RH_ACAD TO-BE). Ce socle porte les groupes,
+les roles par poste et les menus ; les processus arrivent un par PR.
+    """,
+    "author": "Groupe HIS-HTC-IRA",
+    "license": "LGPL-3",
+    "depends": [
+        "survey",
+        "his_access_base",
+        "his_academic_base",
+        "his_hr_base",
+        "his_hr_dossier",
+        "his_hr_lifecycle",
+        "his_hr_recruitment",
+        "his_hr_pay",
+        "his_hr_time",
+    ],
+    "data": [
+        "security/his_hr_academic_security.xml",
+        "security/ir.model.access.csv",
+        "data/his_acad_roles.xml",
+        "views/menus.xml",
+    ],
+    "installable": True,
+}

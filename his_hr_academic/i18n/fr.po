@@ -1,0 +1,170 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* his_hr_academic
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20260926\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: his_hr_academic
+#: model:his.role,name:his_hr_academic.role_acad_director
+#: model:res.groups,name:his_hr_academic.group_acad_director
+msgid "Academic Affairs Director"
+msgstr "Directeur pédagogique"
+
+#. module: his_hr_academic
+#: model:ir.ui.menu,name:his_hr_academic.menu_acad_root
+#: model:res.groups.privilege,name:his_hr_academic.res_groups_privilege_acad
+msgid "Academic HR"
+msgstr "RH académique"
+
+#. module: his_hr_academic
+#: model:res.groups,comment:his_hr_academic.group_acad_hr
+msgid ""
+"Academic HR: CVs, shortlists, interviews, teacher files, contracts, pay "
+"checks, attestations."
+msgstr ""
+"RH académique : CV, présélections, entretiens, dossiers enseignants, "
+"contrats, contrôle de la paie, attestations."
+
+#. module: his_hr_academic
+#: model:his.role,description:his_hr_academic.role_acad_faculty_affairs
+msgid ""
+"Academic HR: teacher recruitment, files, contracts, pay checks and "
+"attestations."
+msgstr ""
+"RH académique : recrutement des enseignants, dossiers, contrats, contrôle de"
+" la paie et attestations."
+
+#. module: his_hr_academic
+#: model:res.groups,name:his_hr_academic.group_acad_integration
+msgid "Academic Integration (n8n)"
+msgstr "Intégration académique (n8n)"
+
+#. module: his_hr_academic
+#: model:his.role,name:his_hr_academic.role_acad_campus
+#: model:res.groups,name:his_hr_academic.group_acad_campus
+msgid "Campus+ Team"
+msgstr "Équipe Campus+"
+
+#. module: his_hr_academic
+#: model:ir.ui.menu,name:his_hr_academic.menu_acad_catalogue
+msgid "Catalogue"
+msgstr "Catalogue"
+
+#. module: his_hr_academic
+#: model:ir.ui.menu,name:his_hr_academic.menu_acad_config
+msgid "Configuration"
+msgstr "Configuration"
+
+#. module: his_hr_academic
+#: model:his.role,description:his_hr_academic.role_acad_campus
+#: model:res.groups,comment:his_hr_academic.group_acad_campus
+msgid "Confirms the production milestones of Flipped and Digital courses."
+msgstr "Confirme les jalons de production des cours Flipped et Digital."
+
+#. module: his_hr_academic
+#: model:his.role,name:his_hr_academic.role_acad_faculty_affairs
+#: model:res.groups,name:his_hr_academic.group_acad_hr
+msgid "Faculty Affairs"
+msgstr "RH académique"
+
+#. module: his_hr_academic
+#: model:his.role,name:his_hr_academic.role_acad_pedagogy
+#: model:res.groups,name:his_hr_academic.group_acad_pedagogy
+msgid "Programme Head"
+msgstr "Responsable pédagogique"
+
+#. module: his_hr_academic
+#: model:res.groups,name:his_hr_academic.group_acad_quality
+msgid "Quality Assurance"
+msgstr "Qualité"
+
+#. module: his_hr_academic
+#: model:his.role,name:his_hr_academic.role_acad_quality
+msgid "Quality Assurance (Academic)"
+msgstr "Qualité (académique)"
+
+#. module: his_hr_academic
+#: model:res.groups,comment:his_hr_academic.group_acad_pedagogy
+msgid ""
+"Registrar and department heads: needs, shortlist validation, interviews, "
+"teaching sheets, attendance, renewals."
+msgstr ""
+"Scolarité et chefs de département : besoins, validation des présélections, "
+"entretiens, fiches techniques, présences, renouvellements."
+
+#. module: his_hr_academic
+#: model:his.role,description:his_hr_academic.role_acad_pedagogy
+msgid ""
+"Registrar and department heads: teaching needs, interviews, teaching sheets,"
+" attendance, renewals."
+msgstr ""
+"Scolarité et chefs de département : besoins d'enseignement, entretiens, "
+"fiches techniques, présences, renouvellements."
+
+#. module: his_hr_academic
+#: model:his.role,description:his_hr_academic.role_acad_quality
+#: model:res.groups,comment:his_hr_academic.group_acad_quality
+msgid "Remarks on teachers, supervision and jury missions."
+msgstr "Remarques sur les enseignants, missions d'encadrement et de jury."
+
+#. module: his_hr_academic
+#: model:ir.ui.menu,name:his_hr_academic.menu_acad_semester
+msgid "Semesters"
+msgstr "Semestres"
+
+#. module: his_hr_academic
+#: model:res.groups,comment:his_hr_academic.group_acad_integration
+msgid ""
+"Service account only: calls the import and write-back methods, no screen."
+msgstr ""
+"Compte de service uniquement : appelle les méthodes d'import et de "
+"réécriture, aucun écran."
+
+#. module: his_hr_academic
+#: model:res.groups,comment:his_hr_academic.group_acad_director
+msgid "Signs contract and attestation batches."
+msgstr "Signe les lots de contrats et d'attestations."
+
+#. module: his_hr_academic
+#: model:his.role,description:his_hr_academic.role_acad_director
+msgid "Signs teacher contracts and attestations."
+msgstr "Signe les contrats et attestations des enseignants."
+
+#. module: his_hr_academic
+#: model:ir.ui.menu,name:his_hr_academic.menu_acad_specialty
+msgid "Specialties"
+msgstr "Spécialités"
+
+#. module: his_hr_academic
+#: model:ir.ui.menu,name:his_hr_academic.menu_acad_group
+msgid "Student Groups"
+msgstr "Groupes d'étudiants"
+
+#. module: his_hr_academic
+#: model:ir.ui.menu,name:his_hr_academic.menu_acad_module
+msgid "Teaching Modules"
+msgstr "Modules d'enseignement"
+
+#. module: his_hr_academic
+#: model:his.role,description:his_hr_academic.role_n8n_academic
+msgid ""
+"The n8n account that imports academic sheets and writes back the FLP "
+"columns."
+msgstr ""
+"Le compte n8n qui importe les feuilles académiques et réécrit les colonnes "
+"de la feuille FLP."
+
+#. module: his_hr_academic
+#: model:his.role,name:his_hr_academic.role_n8n_academic
+msgid "n8n Academic Service"
+msgstr "Service n8n académique"

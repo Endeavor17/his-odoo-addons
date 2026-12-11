@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Racine visible des cinq groupes metier ; le compte de service n'a aucun ecran.
+         Les dossiers ne portent pas de groupe, chaque feuille porte les siens. -->
+    <menuitem id="menu_acad_root" name="Academic HR" sequence="77"
+        web_icon="hr_recruitment,static/description/icon.png"
+        groups="group_acad_hr,group_acad_pedagogy,group_acad_director,group_acad_quality,group_acad_campus"/>
+    <menuitem id="menu_acad_config" name="Configuration" parent="menu_acad_root" sequence="100"/>
+    <menuitem id="menu_acad_catalogue" name="Catalogue" parent="menu_acad_config" sequence="10"/>
+    <menuitem id="menu_acad_semester" name="Semesters" parent="menu_acad_catalogue" sequence="10"
+        action="his_academic_base.action_his_academic_semester"/>
+    <menuitem id="menu_acad_specialty" name="Specialties" parent="menu_acad_catalogue" sequence="20"
+        action="his_academic_base.action_his_academic_specialty"/>
+    <menuitem id="menu_acad_group" name="Student Groups" parent="menu_acad_catalogue" sequence="30"
+        action="his_academic_base.action_his_academic_group"/>
+    <menuitem id="menu_acad_module" name="Teaching Modules" parent="menu_acad_catalogue" sequence="40"
+        action="his_academic_base.action_his_academic_module"/>
+</odoo>
