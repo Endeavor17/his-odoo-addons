@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Une fenetre de motif appartient a celui qui l'ouvre (methode, ids, motif). -->
+    <record id="rule_reason_wizard_own" model="ir.rule">
+        <field name="name">Reason dialog: own only</field>
+        <field name="model_id" ref="model_his_acad_reason_wizard"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+</odoo>

@@ -49,6 +49,8 @@ class TestStepLog(HisAcadCase):
         def reject(records, reason):
             calls.append((records.ids, reason))
 
+        # the wizard checks write access on the target, like the button would
+        self.users["hr"].group_ids = [(4, self.env.ref("base.group_partner_manager").id)]
         Partner = type(self.env["res.partner"])
         with (
             patch.object(Partner, "_his_reason_methods", ("his_test_reject",), create=True),
@@ -83,3 +85,36 @@ class TestStepLog(HisAcadCase):
             )
         with self.assertRaises(AccessError):
             line.with_user(self.plain).read(["step"])
+
+    def test_only_faculty_affairs_reads_decisions_until_a_process_grants_more(self):
+        line = self.Step._his_log(self.record, "interview_decide", "rejected", reason="Weak class management")
+        self.env.invalidate_all()
+        for key in ("pedagogy", "director", "quality", "campus", "integration"):
+            with self.assertRaises(AccessError, msg=key):
+                line.with_user(self.users[key]).read(["reason"])
+
+    def test_wizard_refuses_bad_targets(self):
+        Partner = type(self.env["res.partner"])
+        Wizard = self.env["his.acad.reason.wizard"].with_user(self.users["hr"])
+        with (
+            patch.object(Partner, "_his_reason_methods", "action_his_reject", create=True),
+            patch.object(Partner, "reject", lambda records, reason: None, create=True),
+        ):
+            wizard = Wizard.create(
+                {"res_model": "res.partner", "res_ids": [self.record.id], "method": "reject", "reason": "x"}
+            )
+            with self.assertRaises(UserError, msg="a string whitelist is not a substring match"):
+                wizard.action_confirm()
+        unknown = Wizard.create({"res_model": "no.such.model", "res_ids": [1], "method": "x", "reason": "x"})
+        with self.assertRaises(UserError):
+            unknown.action_confirm()
+
+    def test_wizard_of_another_user_is_hidden(self):
+        mine = (
+            self.env["his.acad.reason.wizard"]
+            .with_user(self.users["hr"])
+            .create({"res_model": "res.partner", "res_ids": [self.record.id], "method": "x", "reason": "mine"})
+        )
+        self.env.invalidate_all()
+        others = self.env["his.acad.reason.wizard"].with_user(self.users["pedagogy"])
+        self.assertFalse(others.search([("id", "=", mine.id)]))

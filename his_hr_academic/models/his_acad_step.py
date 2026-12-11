@@ -13,7 +13,10 @@ NEEDS_REASON = ("rejected", "on_hold")
 
 class HisAcadStep(models.Model):
     """Decision log of the academic processes (shape of his.purchase.step): who, when,
-    what, why. Written in sudo, read-only for everyone, kept when the record goes."""
+    what, why. Written in sudo, read-only for everyone, kept when the record goes.
+
+    Read: Faculty Affairs only. A process PR that shows the Decisions tab to another group
+    grants it read with an ir.rule on its own res_model (reasons can name teachers)."""
 
     _name = "his.acad.step"
     _description = "Academic Decision"
