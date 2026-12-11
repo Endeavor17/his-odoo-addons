@@ -14,6 +14,7 @@ les roles par poste et les menus ; les processus arrivent un par PR.
     "author": "Groupe HIS-HTC-IRA",
     "license": "LGPL-3",
     "depends": [
+        "mail",
         "survey",
         "his_access_base",
         "his_academic_base",
@@ -29,6 +30,7 @@ les roles par poste et les menus ; les processus arrivent un par PR.
         "security/ir.model.access.csv",
         "data/his_acad_roles.xml",
         "views/menus.xml",
+        "views/his_acad_import_views.xml",
     ],
     "installable": True,
 }

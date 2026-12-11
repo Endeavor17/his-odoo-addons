@@ -15,6 +15,13 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_import__resolution
+msgid "A person's choice for a row that needed review, reused next time."
+msgstr ""
+"Le choix d'une personne pour une ligne à vérifier, réutilisé à l'import "
+"suivant."
+
+#. module: his_hr_academic
 #: model:his.role,name:his_hr_academic.role_acad_director
 #: model:res.groups,name:his_hr_academic.group_acad_director
 msgid "Academic Affairs Director"
@@ -45,9 +52,54 @@ msgstr ""
 " la paie et attestations."
 
 #. module: his_hr_academic
+#: model:ir.model,name:his_hr_academic.model_his_acad_import
+msgid "Academic Import Row"
+msgstr "Ligne d'import académique"
+
+#. module: his_hr_academic
 #: model:res.groups,name:his_hr_academic.group_acad_integration
 msgid "Academic Integration (n8n)"
 msgstr "Intégration académique (n8n)"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__message_needaction
+msgid "Action Needed"
+msgstr "Action requise"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__activity_ids
+msgid "Activities"
+msgstr "Activités"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr "Activité exception décoration"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__activity_state
+msgid "Activity State"
+msgstr "Statut de l'activité"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__activity_type_icon
+msgid "Activity Type Icon"
+msgstr "Icône de type d’activité"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_import__state__applied
+msgid "Applied"
+msgstr "Appliquée"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__message_attachment_count
+msgid "Attachment Count"
+msgstr "Compteur de pièce jointe"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_import__source__cv_pool
+msgid "CV pool"
+msgstr "Base des CV"
 
 #. module: his_hr_academic
 #: model:his.role,name:his_hr_academic.role_acad_campus
@@ -72,10 +124,194 @@ msgid "Confirms the production milestones of Flipped and Digital courses."
 msgstr "Confirme les jalons de production des cours Flipped et Digital."
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__create_uid
+msgid "Created by"
+msgstr "Créé par"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__create_date
+msgid "Created on"
+msgstr "Créé le"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__display_name
+msgid "Display Name"
+msgstr "Intitulé"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_import__state__error
+msgid "Error"
+msgstr "Erreur"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_import__source__flp
+msgid "FLP sheet"
+msgstr "Feuille FLP"
+
+#. module: his_hr_academic
 #: model:his.role,name:his_hr_academic.role_acad_faculty_affairs
 #: model:res.groups,name:his_hr_academic.group_acad_hr
 msgid "Faculty Affairs"
 msgstr "RH académique"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__message_follower_ids
+msgid "Followers"
+msgstr "Abonnés"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "Abonnés (Partenaires)"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_import__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr "Icône Font Awesome par ex fa-tasks"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__has_message
+msgid "Has Message"
+msgstr "A un message"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__id
+msgid "ID"
+msgstr "ID"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__activity_exception_icon
+msgid "Icon"
+msgstr "Icône"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_import__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr "Icône pour indiquer une activité d'exception."
+
+#. module: his_hr_academic
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_import__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "Si coché de nouveaux messages requièrent votre attention."
+
+#. module: his_hr_academic
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_import__message_has_error
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_import__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "Si coché, des messages n'ont pas pu être livré."
+
+#. module: his_hr_academic
+#: model:ir.actions.act_window,name:his_hr_academic.action_his_acad_import
+#: model:ir.ui.menu,name:his_hr_academic.menu_acad_import
+msgid "Import Log"
+msgstr "Journal d'import"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__message_is_follower
+msgid "Is Follower"
+msgstr "Est abonné"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__key
+msgid "Key"
+msgstr "Clé"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_import_view_form
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_import_view_list
+msgid "Last Received"
+msgstr "Dernière réception"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__write_uid
+msgid "Last Updated by"
+msgstr "Mis à jour par"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__write_date
+msgid "Last Updated on"
+msgstr "Mis à jour le"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__message
+msgid "Message"
+msgstr "Message"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__message_has_error
+msgid "Message Delivery error"
+msgstr "Erreur lors de livraison du message"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__message_ids
+msgid "Messages"
+msgstr "Messages"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr "Échéance de mon activité"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_import__state__review
+msgid "Needs Review"
+msgstr "À vérifier"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__activity_calendar_event_id
+msgid "Next Activity Calendar Event"
+msgstr "Activité suivante de l’événement du calendrier"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr "Échéance de la prochaine activité"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__activity_summary
+msgid "Next Activity Summary"
+msgstr "Résumé de la prochaine activité"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__activity_type_id
+msgid "Next Activity Type"
+msgstr "Type de la prochaine activité"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__message_needaction_counter
+msgid "Number of Actions"
+msgstr "Nombre d'activités"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__message_has_error_counter
+msgid "Number of errors"
+msgstr "Nombre d'erreurs"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_import__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "Nombre de messages nécessitant une action"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_import__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "Nombre de messages avec erreur de livraison"
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_import.py:0
+msgid "Only the academic integration account sends sheet rows."
+msgstr "Seul le compte d'intégration académique envoie des lignes de feuille."
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__payload
+msgid "Payload"
+msgstr "Contenu"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__payload_hash
+msgid "Payload Hash"
+msgstr "Empreinte du contenu"
 
 #. module: his_hr_academic
 #: model:his.role,name:his_hr_academic.role_acad_pedagogy
@@ -92,6 +328,11 @@ msgstr "Qualité"
 #: model:his.role,name:his_hr_academic.role_acad_quality
 msgid "Quality Assurance (Academic)"
 msgstr "Qualité (académique)"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_import__state__received
+msgid "Received"
+msgstr "Reçu"
 
 #. module: his_hr_academic
 #: model:res.groups,comment:his_hr_academic.group_acad_pedagogy
@@ -112,10 +353,40 @@ msgstr ""
 "fiches techniques, présences, renouvellements."
 
 #. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_import__source__registrar_attendance
+msgid "Registrar attendance"
+msgstr "Présences de la scolarité"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_import__source__registrar_catalogue
+msgid "Registrar catalogue"
+msgstr "Catalogue de la scolarité"
+
+#. module: his_hr_academic
 #: model:his.role,description:his_hr_academic.role_acad_quality
 #: model:res.groups,comment:his_hr_academic.group_acad_quality
 msgid "Remarks on teachers, supervision and jury missions."
 msgstr "Remarques sur les enseignants, missions d'encadrement et de jury."
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__resolution
+msgid "Resolution"
+msgstr "Résolution"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__activity_user_id
+msgid "Responsible User"
+msgstr "Responsable"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_import_view_form
+msgid "Row as received"
+msgstr "Ligne telle que reçue"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "Erreur d'envoi SMS"
 
 #. module: his_hr_academic
 #: model:ir.ui.menu,name:his_hr_academic.menu_acad_semester
@@ -141,14 +412,53 @@ msgid "Signs teacher contracts and attestations."
 msgstr "Signe les contrats et attestations des enseignants."
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__source
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_import_view_search
+msgid "Source"
+msgstr "Source"
+
+#. module: his_hr_academic
 #: model:ir.ui.menu,name:his_hr_academic.menu_acad_specialty
 msgid "Specialties"
 msgstr "Spécialités"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__state
+msgid "State"
+msgstr "État"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_import_view_search
+msgid "Status"
+msgstr "État"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_import__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+"Statut basé sur les activités\n"
+"En retard : La date d'échéance est déjà dépassée\n"
+"Aujourd'hui : L'activité est planifiée pour aujourd'hui\n"
+"Planifiées : activités futures."
+
+#. module: his_hr_academic
 #: model:ir.ui.menu,name:his_hr_academic.menu_acad_group
 msgid "Student Groups"
 msgstr "Groupes d'étudiants"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__res_model
+msgid "Target Model"
+msgstr "Modèle cible"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__res_id
+msgid "Target Record"
+msgstr "Enregistrement cible"
 
 #. module: his_hr_academic
 #: model:ir.ui.menu,name:his_hr_academic.menu_acad_module
@@ -165,6 +475,42 @@ msgstr ""
 "de la feuille FLP."
 
 #. module: his_hr_academic
+#: model:ir.model.constraint,message:his_hr_academic.constraint_his_acad_import_source_key_unique
+msgid "This row was already received."
+msgstr "Cette ligne a déjà été reçue."
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_import_view_search
+msgid "To Check"
+msgstr "À vérifier"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_import__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr "Type d'activité d'exception enregistrée."
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__website_message_ids
+msgid "Website Messages"
+msgstr "Messages du sites web"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_import__website_message_ids
+msgid "Website communication history"
+msgstr "Historique de la communication du site web"
+
+#. module: his_hr_academic
 #: model:his.role,name:his_hr_academic.role_n8n_academic
 msgid "n8n Academic Service"
 msgstr "Service n8n académique"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_import__source__n8n_failure
+msgid "n8n failure"
+msgstr "Échec n8n"
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_import.py:0
+msgid "n8n workflow failed: %(workflow)s"
+msgstr "Échec du flux n8n : %(workflow)s"
