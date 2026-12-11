@@ -3,8 +3,9 @@
 Spec : `docs/superpowers/specs/2026-11-29-hr-wave1-design.md` (§ 6.4). Plan et arbitrages :
 `docs/superpowers/plans/2026-11-30-hr-wave1-pr3-recruitment.md`.
 
-Recrutement du **personnel administratif seulement**. Aucune dépendance à Campus+ ou InSite ; une
-candidature du personnel ne déclenche ni Campus+ ni le pont d'identité de Campus+ (test à l'appui).
+Recrutement du **personnel administratif**. Campus+ et InSite ont été retirés le 2026-12-11
+(`docs/decisions/2026-12-11-academic-hr-scope.md`) ; le recrutement des enseignants sera une piste
+de `his_hr_academic`.
 
 ## Le parcours
 

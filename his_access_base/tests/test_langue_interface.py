@@ -27,7 +27,7 @@ from odoo.tools.translate import TranslationModuleReader
 TIERS = {"web_responsive", "helpdesk_mgmt", "helpdesk_mgmt_crm"}
 # Du contenu, pas de l'interface : les intitules de matieres s'enseignent dans
 # la langue ou ils sont ecrits.
-CONTENU = {"campus.subject,name"}
+CONTENU = set()
 ACCENTS = set("éèêëàâîïôûùçœÉÈÊÀÂÎÔÛÇŒ«»")
 
 

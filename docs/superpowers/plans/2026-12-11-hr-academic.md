@@ -1,0 +1,336 @@
+# Academic HR Implementation Plan (roadmap + PR 1 and PR 2 in detail)
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task (**Native**, chosen by the Director on 2026-12-11), **with one independent reviewer at the end of EACH task** (not only at the end of the branch). Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** Bring the five academic HR processes (RH_ACAD TO-BE) into Odoo, starting with the removal of Campus+/InSite and the shared foundation.
+
+**Architecture:** Catalogue in `his_academic_base`; one new module `his_hr_academic` for the processes, the decision log, the n8n import and write-back queue and the rate tables; a computed `his_is_vacataire` flag in `his_hr_base` that the other HR modules use to leave teachers out. n8n is plumbing only (spec section 4, approach X).
+
+**Tech Stack:** Odoo 19 Community (Python 3.12, XML views, `TransactionCase` tests), n8n (public API), Google Sheets API (service account), OCA `report_py3o` (from PR 3).
+
+**Spec:** `docs/superpowers/specs/2026-12-11-hr-academic-design.md` (approved 2026-12-11).
+
+## Global Constraints
+
+- Source strings in **English**; every new term in `i18n/fr.po` **and** `i18n/ar.po` of its module (CI language test is strict on fr).
+- State keys in English snake case; their French labels are the drawio's words (spec section 8).
+- Roles by job position only (`his.role` + `hr.job.role_ids`); never a named user in code or data.
+- Every validation, rejection, hold writes one `his.acad.step` line (user, date-time, decision, reason); a rejection or hold without a reason is refused.
+- Nothing writes to Google Sheets except the FLP columns contract (X), payment annex 01 (AO), payment annex 02 (BA), keyed on `HIS_ID`.
+- No secret (Odoo API key, n8n key, Google key) in the repo, a log, a chatter message or a workflow export.
+- New module → add to `MODULES` in `.github/workflows/ci.yml`. CI floor: 400 tests, lint (ruff 0.16.7 incl. `.md` code blocks, pylint-odoo), gitleaks.
+- Any new field on `hr.employee` carries `groups=` (POS loads `hr.employee`, HANDOFF trap 3).
+- Staging install / uninstall / `-u` only after the Director's explicit OK; never prod.
+- Tests that check access use `with_user(...)` and `invalidate_all()` (HANDOFF trap 4).
+- **Screens use the existing HR design system** (Director, 2026-12-11): the `o_his_ui` classes of `his_hr_base` (`his_ui.scss`), HIS navy `#003874` / teal `#00acc0`, Figtree, sharp corners (radius 0 on controls, cards ≤ 4px). No new palette, never edit `his_theme`; verify screens by rendering them and looking.
+
+## Review Focus
+
+1. **n8n sends the same batch twice, or a row half-applied then retried** → one record, no duplicate pay line or contract. Pinned in Task 2.5 (`test_same_row_twice_is_one_record`, `test_failed_row_is_retried_cleanly`).
+2. **A stale write-back value lands after a newer one** (two changes to the same FLP cell before n8n polls) → only the newest value is sent. Pinned in Task 2.6 (`test_newer_value_supersedes_pending`).
+3. **A salaried employee who also teaches** → keeps their contract type, stays on the pay sheet and the time clock. Pinned in Task 2.3 (`test_staff_member_is_not_vacataire`).
+4. **A plain employee or the admissions n8n account calling the import method** → refused. Pinned in Task 2.5 (`test_submit_refused_without_integration_group`).
+5. **A rate missing for an unusual grade/domain pair** (e.g. EDU, PhD) → a clear error naming the pair, never a silent 0 DA. Pinned in Task 2.7 (`test_missing_rate_raises`).
+
+---
+
+## Roadmap (spec section 16)
+
+| PR | Branch | Content | Needs before it starts |
+|---|---|---|---|
+| 1 | `chore/remove-campus-insite` | delete Campus+ and InSite, decision record | Director's OK to uninstall on staging **before** the merge |
+| 2 | `feature/hr-academic-foundation` | catalogue, `his_is_vacataire`, `his_hr_academic` (groups, roles, decision log, import, write-back, rates, integration account), exclusions, W0 | n8n API key (Task 2.10 only) |
+| 3 | `feature/hr-documents-py3o` | vendor `report_py3o`, Dockerfile (LibreOffice + fonts), template screen | none (shared with the HR PDFs work) |
+| 4 | `feature/hr-academic-01` | process 01, Online Jobs (`website`, `website_hr_recruitment`, `google_recaptcha`), academic application page, W6 CV pool | Faculty Affairs' interview grid wording; Google service account shared on the Faculty Affairs sheet |
+| 5 | `feature/hr-academic-02` | process 02, teacher portal (sheets, contracts, uploads), W1/W1b FLP read + contract write-back | HR-03, HR-04 templates (.docx); HR-05/HR-06 already in `HR Processes/Docs/` |
+| 6 | `feature/hr-academic-03` | process 03, W3 attendance, milestones, payment write-back, missions and flat fees | Registrar's day-code mapping; mission fee formula confirmed by Faculty Affairs; service account shared on the Registrar sheet |
+| 7 | `feature/hr-academic-04` | process 04, renewal survey in the portal, W2 catalogue import | — |
+| 8 | `feature/hr-academic-05` | process 05 attestations | attestation template |
+| 9 | `feature/hr-academic-golive` | load Fall 2026 + Cohort 02 as history (no write-back) | Spring 2027 cut-over date |
+
+PRs 3–9 each get their own detailed plan, written just before they start, appended to this file. Every PR: tests per transition and role, fr + ar, `docs/HANDOFF.md` updated, one independent review, merge on green CI, then the HIS-MEMORY sync (push + PR + merge of the memory folder).
+
+---
+
+## PR 1 — Remove Campus+ and InSite
+
+### Task 1.1: Remove the three modules and every reference
+
+**Files:**
+- Delete: `campus_teacher_management/`, `campus_identity_bridge/`, `insite_recruitment/`
+- Modify: `.github/workflows/ci.yml:17` (drop the three names from `MODULES`)
+- Modify: `his_hr_recruitment/models/hr_job.py` (delete `_check_not_campus`, starts line 29)
+- Modify: `his_hr_recruitment/tests/test_job_request.py` (delete `test_campus_job_cannot_be_staff`, line 143)
+- Modify: `his_hr_recruitment/tests/test_pipeline.py:30-38` (delete the `campus.submission` / `campus_hiring_state` guards)
+- Modify: `his_hr_recruitment/__manifest__.py:11` and `his_hr_recruitment/README.md:6-7` (drop the Campus+/InSite sentences)
+- Modify: `his_access_base/tests/test_langue_interface.py:30` (drop `"campus.subject,name"` from `CONTENU`)
+- Modify: `README.md` (module table) and `docs/HANDOFF.md` (sections 2, 5, 6: Campus+/InSite gone; the "Campus+ adds one2many fields" gap closed)
+- Create: `docs/decisions/2026-12-11-academic-hr-scope.md` (D1–D9, Q2–Q9, the review answers of spec section 5, the date and "Director")
+
+**Interfaces:** Consumes nothing. Produces a repo with no `campus_*` / `insite_*` module; `his_hr_lifecycle/tests/test_departure.py:225` stays (it still passes: no `campus.`/`insite.` model exists).
+
+- [ ] **Step 1: Delete the modules and edit the files listed above.**
+- [ ] **Step 2: Prove nothing references them**
+
+Run: `grep -rn --exclude-dir=.worktrees --exclude-dir=docs -E "campus_teacher_management|campus_identity_bridge|insite_recruitment|campus\.subject|campus_hiring_state|job_campus_teacher" .`
+Expected: no output.
+
+- [ ] **Step 3: Lint and the affected suites locally**
+
+Run the CI lint replay (ruff check, ruff format --check, pylint-odoo on `MODULES`), then `-i his_hr_recruitment,his_access_base,his_hr_lifecycle --test-enable` on a fresh local database.
+Expected: lint clean; 0 failures, 0 errors.
+
+- [ ] **Step 4: Commit**
+
+```bash
+git add -A
+git commit -m "[REM] Campus+ et InSite retires : Campus+ est une entite separee"
+```
+
+### Task 1.2: Staging uninstall (before the merge) and PR
+
+**Order matters:** a merge redeploys staging with an image that no longer carries the code. An installed module without code leaves stored views on `hr.applicant` that point at missing fields, and the applicant form stops opening. Uninstall first, merge second.
+
+- [ ] **Step 1: Ask the Director for the OK** to uninstall on staging and delete the Campus+ applicants (data worthless, D1). Do not continue without it.
+- [ ] **Step 2: Back up, then delete the Campus+ applicants and uninstall** (staging container, `odoo shell -d his_dev`):
+
+```python
+job = env.ref("campus_teacher_management.job_campus_teacher")
+env["hr.applicant"].with_context(active_test=False).search([("job_id", "=", job.id)]).unlink()
+env["ir.module.module"].search(
+    [("name", "in", ["insite_recruitment", "campus_identity_bridge", "campus_teacher_management"])]
+).button_immediate_uninstall()
+env.cr.commit()
+```
+
+Expected: the three modules `uninstalled`; `select count(*) from hr_applicant` = 1 (the fictitious staff applicant); `campus_%`/`insite_%` tables gone.
+
+- [ ] **Step 3: Open the applicant form on staging as an HR recruiter.** Expected: it opens (the "users without Campus+ rights crash" gap is gone).
+- [ ] **Step 4: Push, open the PR, wait for green CI and the review, merge.** Then sync the memory repo.
+
+---
+
+## PR 2 — Foundation
+
+### Task 2.1: Academic catalogue in `his_academic_base`
+
+**Files:**
+- Create: `his_academic_base/models/his_academic_semester.py`, `his_academic_specialty.py`, `his_academic_group.py`, `his_academic_module.py`
+- Modify: `his_academic_base/models/__init__.py`, `his_academic_base/models/his_person.py`, `his_academic_base/security/ir.model.access.csv`, `his_academic_base/__manifest__.py` (version `19.0.1.1.0`, new view file)
+- Create: `his_academic_base/views/his_academic_catalogue_views.xml` (list/form/search, no menu: menus live in `his_hr_academic`)
+- Create: `his_academic_base/i18n/ar.po`; Modify: `his_academic_base/i18n/fr.po`
+- Test: `his_academic_base/tests/__init__.py`, `his_academic_base/tests/test_catalogue.py`
+
+**Interfaces:**
+- Produces:
+  - `his.academic.semester`: `name` (computed "2026-2027 Fall"), `academic_year` Char (`2026-2027`, required, format `YYYY-YYYY`), `season` Selection `[("fall","Fall"),("spring","Spring")]`, `date_start`, `date_end` (required, start < end), `renewal_deadline` Date. SQL unique (`academic_year`, `season`).
+  - `his.academic.specialty`: `code` (unique), `name`, `faculty_id` → `his.faculty` (required), `parent_id` → self.
+  - `his.academic.group`: `name` (unique per semester, e.g. `L1-MI-G1-FR`), `level` Selection `L1,L2,L3,M1,M2`, `faculty_id`, `specialty_id`, `language` Selection `ar,fr,en`, `semester_id`.
+  - `his.academic.module`: `code` (unique), `name`, `faculty_id` (required), `specialty_id`, `level`, `semester_number` Integer 1–10, `unit_type` Selection `uef,uem,ued,uet`, `hours_lecture`/`hours_td`/`hours_tp` Float (weekly), `weeks` Integer, `coefficient`, `credits`, `language`, `rate_domain` Selection `[("sb","S.B"),("info","INFO"),("eco","ECO"),("law_edu","LAW-EDU")]` computed-stored-editable from `faculty_id.code` (MI→info, SEGC→eco, SHS/DSP/EDU→law_edu, ST→sb).
+  - Module constant `TEACHING_MODES = [("classroom","Classroom"),("enhanced","Enhanced"),("live","Live"),("flipped","Flipped"),("digital","Digital")]` in `his_academic_module.py`.
+  - On `his.person`: `rang_academique` gains `("VAC","Part-time Lecturer")`, `("PHD","PhD Candidate")`, `("PRO","Professional")` via `selection_add`; `his_faculty_number` Char(9), unique when set, digits only.
+- ACL: read for `base.group_user`; create/write/unlink for `base.group_system` (the academic groups get write in Task 2.4).
+
+- [ ] **Step 1: Write the failing tests** in `test_catalogue.py`:
+
+```python
+def test_rate_domain_follows_faculty(self):
+    self.assertEqual(self._module("MI").rate_domain, "info")
+    self.assertEqual(self._module("SEGC").rate_domain, "eco")
+    for code in ("SHS", "DSP", "EDU"):
+        self.assertEqual(self._module(code).rate_domain, "law_edu")
+    self.assertEqual(self._module("ST").rate_domain, "sb")
+
+
+def test_semester_dates_and_unicity(self):
+    with self.assertRaises(ValidationError):
+        self._semester("2026-2027", "fall", "2027-02-04", "2026-10-17")
+    self._semester("2026-2027", "fall", "2026-10-17", "2027-02-04")
+    with self.assertRaises(IntegrityError), mute_logger("odoo.sql_db"):
+        self._semester("2026-2027", "fall", "2026-10-17", "2027-02-04")
+
+
+def test_faculty_number_is_nine_digits_and_unique(self):
+    teacher = self._teacher()
+    with self.assertRaises(ValidationError):
+        teacher.his_faculty_number = "2566140"
+    teacher.his_faculty_number = "256614001"
+    with self.assertRaises(ValidationError):
+        self._teacher().his_faculty_number = "256614001"
+
+
+def test_new_ranks(self):
+    self.assertEqual(self._teacher(rang_academique="VAC").rang_academique, "VAC")
+```
+
+The helper `_module(faculty_code)` uses the six `his.faculty` records (codes DSP, MI, SHS, ST, SEGC, EDU), creating them in `setUpClass` when absent.
+
+- [ ] **Step 2: Run them, expect FAIL** (`-i his_academic_base --test-enable --test-tags /his_academic_base`): models do not exist.
+- [ ] **Step 3: Implement the four models, the `his.person` additions, ACL, views, fr + ar.**
+- [ ] **Step 4: Run them, expect PASS.**
+- [ ] **Step 5: Commit** `[ADD] Referentiel academique : semestres, specialites, groupes, modules`.
+
+### Task 2.2: `his_is_vacataire` and the Vacataire contract type in `his_hr_base`
+
+**Files:**
+- Modify: `his_hr_base/data/hr_contract_type_data.xml` (new record `contract_type_dz_vacataire`, name "Vacataire", same block as `contract_type_dz_temps_partiel`)
+- Modify: `his_hr_base/models/hr_employee.py`
+- Modify: `his_hr_base/i18n/fr.po`, `his_hr_base/i18n/ar.po`, `his_hr_base/__manifest__.py` (version bump)
+- Test: `his_hr_base/tests/test_vacataire.py`
+
+**Interfaces:**
+- Produces: `hr.employee.his_is_vacataire` Boolean, `compute="_compute_his_is_vacataire"`, `store=True`, `groups="hr.group_hr_user"`, depends `version_id.contract_type_id`; true when the current version's contract type is `his_hr_base.contract_type_dz_vacataire`.
+
+- [ ] **Step 1: Failing tests:** `test_vacataire_version_sets_flag` (employee whose version has the Vacataire type → `True`); `test_staff_member_is_not_vacataire` (CDI employee → `False`).
+- [ ] **Step 2: FAIL. Step 3: implement. Step 4: PASS.**
+- [ ] **Step 5: Commit** `[ADD] Type de contrat Vacataire et indicateur his_is_vacataire`.
+
+### Task 2.3: Leave vacataires out of the other staff processes
+
+**Files:**
+- Modify: `his_hr_qvp/models/his_hr_qvp_campaign.py:64` (add `("his_is_vacataire", "=", False)` to the employee search)
+- Modify: `his_hr_training/models/his_hr_training_need.py:155` (same)
+- Modify: `his_hr_lifecycle/models/report_personnel_register.py` (`_get_report_values`: drop vacataires from the employees printed)
+- Modify: `his_hr_leave/models/hr_employee.py` (`his_annual_accruing` is `0.0` for a vacataire)
+- Test: one test per module, in its existing test package: `test_vacataire_left_out_of_campaign`, `test_vacataire_left_out_of_training_needs`, `test_vacataire_not_in_personnel_register`, `test_vacataire_accrues_no_leave`
+- Modify: `docs/HANDOFF.md` §6 — "Metabase headcount questions: filter out contract type Vacataire (done in Metabase, not in the repo)".
+
+**Interfaces:** Consumes `hr.employee.his_is_vacataire` (Task 2.2). Check each module's manifest already depends (directly or not) on `his_hr_base`; add it where missing.
+
+Pay sheet and time clock are handled by the version flags in Task 2.8.
+
+- [ ] **Step 1: Failing tests (one per module, each creating one CDI and one Vacataire employee and asserting only the CDI one is selected).**
+- [ ] **Step 2: FAIL. Step 3: add the domain / guard. Step 4: PASS** (`-u his_hr_qvp,his_hr_training,his_hr_lifecycle,his_hr_leave`).
+- [ ] **Step 5: Commit** `[IMP] Les vacataires restent hors conges, QVP, formation et registre du personnel`.
+
+### Task 2.4: Module `his_hr_academic`: groups, roles, menus
+
+**Files:**
+- Create: `his_hr_academic/__init__.py`, `__manifest__.py` (version `19.0.1.0.0`; depends `his_academic_base`, `his_hr_base`, `his_hr_dossier`, `his_hr_lifecycle`, `his_hr_recruitment`, `his_hr_pay`, `his_hr_time`, `his_access_base`, `survey`), `README.md`
+- Create: `his_hr_academic/security/his_hr_academic_security.xml` (privilege "Academic HR" under the HIS heading of `his_role_catalogue/data/his_privilege_heading.xml` pattern; groups `group_acad_hr`, `group_acad_pedagogy`, `group_acad_director`, `group_acad_quality`, `group_acad_campus`, `group_acad_integration`; the groups are independent, no implication between them: the spec's table gives each distinct powers)
+- Create: `his_hr_academic/security/ir.model.access.csv` (catalogue write for `group_acad_hr` and `group_acad_pedagogy`; the Task 2.5–2.7 models)
+- Create: `his_hr_academic/views/menus.xml` (root "Academic HR", visible to the five business groups; Configuration > Catalogue (semesters, specialties, groups, modules), Rates, Import log, Write-back queue)
+- Modify: `his_role_catalogue/__manifest__.py` (depend on `his_hr_academic`), Create: `his_role_catalogue/data/his_acad_roles.xml` (`<data noupdate="1">`, **no** `forcecreate="0"`, same comment as `his_hr_roles.xml`): `role_acad_faculty_affairs`, `role_acad_pedagogy`, `role_acad_director`, `role_acad_quality`, `role_acad_campus` (kind employee) and `role_n8n_academic` (kind service → `group_acad_integration`)
+- Modify: `.github/workflows/ci.yml` (`MODULES` += `his_hr_academic`)
+- Create: `his_hr_academic/i18n/fr.po`, `ar.po`
+- Test: `his_hr_academic/tests/test_access.py`
+
+**Interfaces:** Produces the six group xmlids `his_hr_academic.group_acad_*` and the six role xmlids `his_role_catalogue.role_acad_*` / `role_n8n_academic`.
+
+- [ ] **Step 1: Failing test** `test_plain_employee_sees_no_academic_menu` and `test_role_on_post_grants_group` (a job with `role_acad_pedagogy` → its employee's user is in `group_acad_pedagogy`).
+- [ ] **Step 2: FAIL. Step 3: implement. Step 4: PASS.**
+- [ ] **Step 5: Commit** `[ADD] his_hr_academic : groupes, roles par poste, menus`.
+
+### Task 2.5: Import log and `submit` (n8n → Odoo)
+
+**Files:**
+- Create: `his_hr_academic/models/his_acad_import.py`, `his_hr_academic/views/his_acad_import_views.xml`
+- Test: `his_hr_academic/tests/test_import.py`
+
+**Interfaces:**
+- Produces `his.acad.import`: `source` Selection `[("flp","FLP sheet"),("registrar_catalogue","Registrar catalogue"),("registrar_attendance","Registrar attendance"),("cv_pool","CV pool"),("n8n_failure","n8n failure")]`, `key` Char, `payload` Json, `payload_hash` Char(64), `state` Selection `[("received","Received"),("applied","Applied"),("review","Needs Review"),("error","Error")]`, `message` Text, `res_model` Char, `res_id` Integer, `resolution` Json (a human's choice for a `review` row, reused on the next import of the same key). SQL unique (`source`, `key`).
+- `@api.model def submit(self, source: str, rows: list[dict]) -> dict` — each row `{"key": str, "data": dict}`; returns `{"applied": int, "unchanged": int, "review": int, "error": int, "received": int}`. Refused (`AccessError`) unless the user is in `group_acad_integration` or is a superuser. Hash = SHA-256 of `json.dumps(data, sort_keys=True, ensure_ascii=False)`. Same key + same hash → unchanged. New or changed → stored, then `getattr(self, f"_his_apply_{source}", None)` is called on the row inside `self.env.cr.savepoint()`; no handler → `received`; exception → `error` with the message, and the savepoint rolled back.
+- Handlers `_his_apply_<source>(self) -> None` are added by PRs 4–7; they set `state`, `res_model`, `res_id`.
+- `@api.model def report_failure(self, workflow: str, message: str, key: str = "") -> int` — integration group only; creates an `n8n_failure` row in state `error` (key = `"<workflow>:<key or timestamp>"`) and a to-do activity for the first user of `group_acad_hr`, which Odoo's own mail notifies; returns the row id. Called by W0.
+
+- [ ] **Step 1: Failing tests:**
+  - `test_same_row_twice_is_one_record` (two `submit` calls with identical rows → one `his.acad.import`, second result `unchanged == 1`)
+  - `test_changed_row_is_reapplied` (handler patched to count calls → called twice for two different payloads of one key)
+  - `test_failed_row_is_retried_cleanly` (handler raising on the first call → `error`, no partial write; second submit with the same payload re-runs it and reaches `applied`)
+  - `test_submit_refused_without_integration_group` (a plain user, and a user with only `role_n8n_service`'s groups → `AccessError`)
+  - `test_unknown_source_rejected` (`ValueError`)
+  - `test_report_failure_creates_error_row_and_activity`
+- [ ] **Step 2: FAIL. Step 3: implement. Step 4: PASS.**
+- [ ] **Step 5: Commit** `[ADD] Journal d'import idempotent pour n8n`.
+
+### Task 2.6: Write-back queue (Odoo → FLP sheet)
+
+**Files:**
+- Create: `his_hr_academic/models/his_acad_writeback.py`, `his_hr_academic/views/his_acad_writeback_views.xml`
+- Test: `his_hr_academic/tests/test_writeback.py`
+
+**Interfaces:**
+- Produces `his.acad.writeback`: `sheet` Selection `[("flp","FLP sheet")]`, `row_key` Char (`HIS_ID`), `column` Selection `[("contract","Contract"),("payment_a1","Payment Annex 01"),("payment_a2","Payment Annex 02")]`, `value` Char, `state` Selection `[("pending","Pending"),("done","Written"),("superseded","Superseded"),("error","Error")]`, `attempts` Integer, `last_error` Text.
+- `@api.model def _his_queue(self, row_key: str, column: str, value: str) -> "his.acad.writeback"` — marks any `pending` line with the same `row_key` + `column` `superseded`, creates a new `pending` line. Refuses a `row_key` flagged as history (PR 9 adds the flag; until then no check).
+- `@api.model def pending(self, limit: int = 100) -> list[dict]` → `[{"id", "sheet", "row_key", "column", "value"}]`, oldest first; integration group only.
+- `@api.model def confirm(self, done_ids: list[int], errors: dict | None = None) -> bool` — `done_ids` → `done`; `errors` (`{id: message}`) → `attempts += 1`, `last_error`; at 5 attempts → `error` and a to-do activity on the line for the first user of `group_acad_hr`.
+- Allowed values (spec 8.2, 8.3): contract → `عقد التدريس` / `عقد التدريس بمنهجية الصف المعكوس` / `ملحق عقد التدريس`; payment → `لم تبدأ` / `متواصلـة` / `تم الدفع` (exact strings of the sheet's dropdowns, including the tatweel in `متواصلـة`). Anything else → `ValueError`.
+
+- [ ] **Step 1: Failing tests:** `test_newer_value_supersedes_pending`, `test_confirm_marks_done`, `test_five_errors_raise_activity`, `test_only_owned_columns_and_values` (`column="teacher"` or an unknown value → `ValueError`), `test_pending_refused_without_integration_group`.
+- [ ] **Step 2: FAIL. Step 3: implement. Step 4: PASS.**
+- [ ] **Step 5: Commit** `[ADD] File de reecriture vers la feuille FLP (3 colonnes)`.
+
+### Task 2.7: Hourly rates
+
+**Files:**
+- Create: `his_hr_academic/models/his_acad_rate.py`, `his_hr_academic/data/his_acad_rate_data.xml` (`noupdate="1"`), `his_hr_academic/views/his_acad_rate_views.xml`
+- Test: `his_hr_academic/tests/test_rate.py`
+
+**Interfaces:**
+- Produces `his.acad.rate`: `family` Selection `[("in_presence","In-presence"),("flipped_content","Flipped/Digital content (annex 01)"),("flipped_inclass","Flipped in-class (annex 02)")]`, `grade` Selection (the `rang_academique` keys + `("any","Any grade")`), `domain` Char (faculty code `MI/SEGC/SHS/DSP/ST/EDU` for in-presence; `sb/info/eco/law_edu` for flipped), `amount` Float (DA per hour). SQL unique (`family`, `grade`, `domain`).
+- `@api.model def _his_hourly_rate(self, family: str, grade: str, domain: str) -> float` — exact match, else the `any` grade row, else `UserError` naming the three values.
+- Seed values (spec section 10; in-presence stored as the full rate = 2,500 + supplement):
+
+| in_presence | MI | SEGC | SHS | DSP | ST | EDU |
+|---|---|---|---|---|---|---|
+| PROF | 4200 | 3800 | 3200 | 3200 | 3800 | 3200 |
+| MCA | 3600 | 3600 | 3000 | 3000 | 3600 | 3000 |
+| MCB | 3400 | 3300 | 2800 | 2800 | 3300 | 2800 |
+| MAA | 3200 | 3000 | 2800 | 2800 | 3000 | 2800 |
+| VAC, PHD, PRO | 3000 | 2500 | 2500 | 2500 | 2500 | 2500 |
+
+MAB is absent from the grid: it gets no row, so `_his_hourly_rate` raises for it (Faculty Affairs adds the row).
+  flipped_content, grade `any`: sb 3750, info 4850, eco 4850, law_edu 4250. flipped_inclass, grade `any`: sb 3750, info 5450, eco 5050, law_edu 4450.
+
+- [ ] **Step 1: Failing tests:** `test_in_presence_by_grade_and_department` (PROF/MI 4200, MCA/DSP 3000 — the "HR ACADEMIC" tab's own figures —, VAC/SEGC 2500), `test_flipped_same_for_every_grade` (PROF and VAC on `info` → 4850; `law_edu` → 4250), `test_annex_02_prof_row` (`eco` → 5050), `test_missing_rate_raises` (`("in_presence","MAB","MI")` → `UserError` whose message contains `MAB` and `MI`).
+- [ ] **Step 2: FAIL. Step 3: implement + seed. Step 4: PASS.**
+- [ ] **Step 5: Commit** `[ADD] Grilles horaires des enseignants (presentiel, inverse, annexe 02)`.
+
+### Task 2.8: Vacataire versions off the pay sheet and the time clock
+
+**Files:**
+- Create: `his_hr_academic/models/hr_version.py`
+- Test: `his_hr_academic/tests/test_vacataire_version.py`
+
+**Interfaces:** Consumes `his_hr_base.contract_type_dz_vacataire`, `hr.version.his_on_pay_sheet` (`his_hr_pay`), `hr.version.his_time_tracked` (`his_hr_time`). In `create` and `write`, a version whose `contract_type_id` is Vacataire gets both flags `False`.
+
+- [ ] **Step 1: Failing tests:** `test_vacataire_version_off_pay_and_time`; `test_staff_version_untouched` (a CDI version keeps both flags `True`).
+- [ ] **Step 2: FAIL. Step 3: implement. Step 4: PASS.**
+- [ ] **Step 5: Commit** `[IMP] Version vacataire hors feuille de paie et pointage`.
+
+### Task 2.9: Decision log `his.acad.step`, mixin and reason dialog
+
+**Files:**
+- Create: `his_hr_academic/models/his_acad_step.py`, `his_hr_academic/wizards/__init__.py`, `his_hr_academic/wizards/his_acad_reason_wizard.py`, views `his_acad_step_views.xml`, `his_acad_reason_wizard_views.xml`
+- Test: `his_hr_academic/tests/test_step_log.py`
+
+**Interfaces:**
+- Produces `his.acad.step` (shape of `his_purchase_finance/models/his_purchase_step.py:79-110`): `res_model` Char, `res_id` Integer, `res_name` Char, `step` Char (the transition's code, e.g. `need_validate`), `user_id` (required, readonly), `date` Datetime (default now, readonly), `decision` Selection `[("done","Done"),("approved","Approved"),("rejected","Rejected"),("on_hold","On Hold"),("released","Released")]`, `reason` Text. Read-only for everyone (ACL read for the five business groups, no write/unlink).
+- `@api.model def _his_log(self, record, step: str, decision: str = "done", reason: str | bool = False) -> "his.acad.step"` — written in `sudo()`, user from `self.env.uid`; `rejected` or `on_hold` without a non-blank reason → `UserError`.
+- `his.acad.steps.mixin` (AbstractModel): `his_step_ids` computed Many2many to `his.acad.step` (`res_model = self._name`, `res_id = record.id`), shown as a read-only "Decisions" notebook page by each process form (PRs 4–8).
+- `his.acad.reason.wizard` (TransientModel): `res_model`, `res_ids` (Json), `method` Char, `reason` Text required; `action_confirm()` calls `records.<method>(reason=self.reason)`. Only methods listed in the target model's `_his_reason_methods` tuple are callable (no arbitrary method name).
+
+- [ ] **Step 1: Failing tests:** `test_log_records_user_date_decision_reason`, `test_reject_without_reason_refused`, `test_log_survives_record_deletion` (the step line keeps `res_name`), `test_wizard_only_calls_whitelisted_methods`, `test_step_lines_are_read_only` (a `group_acad_hr` user cannot write or unlink a line).
+- [ ] **Step 2: FAIL. Step 3: implement. Step 4: PASS.**
+- [ ] **Step 5: Commit** `[ADD] Journal des decisions academiques et fenetre de motif`.
+
+### Task 2.10: Integration account and the n8n error workflow (W0)
+
+**Files:**
+- Create: `his_hr_academic/data/his_acad_service_user.xml` (`noupdate="1"`: user `svc_n8n_academic`, `his_account_type` `service`, `his_role_ids` = `role_n8n_academic`, no password, no API key)
+- Create: `deploy/n8n/README.md` (what each workflow does, its credentials **by name only**, how to import), `deploy/n8n/w0_error_alert.json`
+- Test: `his_hr_academic/tests/test_access.py` (add `test_service_account_has_only_integration_group`)
+
+- [ ] **Step 1: Failing test, implement the data file, PASS, commit** `[ADD] Compte de service n8n academique`.
+- [ ] **Step 2: Prerequisites (checked on staging 2026-12-11: n8n 2.36.9, public API on, n8n reaches Odoo; no Google service-account credential and no SMTP credential yet).** Ask the Director for a fresh n8n API key (the only one, "Code", dates from 2026-09-07); never stored on disk, passed through an environment variable for the session only. The Google service-account JSON key is entered by the Director directly in the n8n UI as a "Google Service Account" credential named `Google - HIS academic` (it never passes through the session); needed from PR 5 on.
+- [ ] **Step 3: Create W0 through the n8n API**: Error Trigger → HTTP Request `POST /json/2/his.acad.import/report_failure` with the `Odoo - svc_n8n_academic` credential, body = workflow name, execution URL + error message, row key if present; retries 3. No SMTP credential needed: Odoo notifies Faculty Affairs. If Odoo itself is unreachable, the failure stays in n8n's execution list. Set W0 as the error workflow of every academic workflow created later.
+- [ ] **Step 4: Delete the inactive Campus+ and probe workflows** (`My workflow`, `Campus+ 3-row TEST (temp)`, `verify subject mapping (no POST)` and the seven probes); keep `Admission Workflow`. Export W0 to `deploy/n8n/w0_error_alert.json` and check it carries no secret (`gitleaks detect --no-git -s deploy/n8n`).
+- [ ] **Step 5: Mint the Odoo API key** for `svc_n8n_academic` on staging (admin, in the UI) and store it **only** as an n8n credential named `Odoo - svc_n8n_academic`.
+- [ ] **Step 6: Commit** `[ADD] n8n : flux d'alerte W0 exporte (sans secret)`.
+
+### Task 2.11: Ship PR 2
+
+- [ ] **Step 1:** Full local CI replay (lint + all modules `--test-enable`). Expected: green, ≥ 400 tests.
+- [ ] **Step 2:** `docs/HANDOFF.md`: modules table (+ `his_hr_academic`), state section, the Metabase filter note, the n8n W0 line.
+- [ ] **Step 3:** Push, PR, independent review, merge on green CI, memory-repo sync.
+- [ ] **Step 4:** With the Director's OK: `odoo-upgrade his_hr_academic --install` on staging (≈1 min after the webhook); check each role's menu in French and Arabic.

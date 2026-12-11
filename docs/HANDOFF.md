@@ -5,7 +5,7 @@ modules, deployment, current state and known gaps. **Keep it current**: update
 the "State" and "Open items" sections in the same PR as the work that changes
 them.
 
-- Last updated: **2026-12-09**, on `main` at `8bf1fa1` (PR #118) + purchasing part 3.
+- Last updated: **2026-12-11**, on `main` at `c3ce542` (PR #119) + the Campus+/InSite removal.
 - Facts checked against git, `gh` or the files in this repo on 2026-12-09 have no
   tag. Anything taken from older working notes and not re-checked is tagged
   **UNVERIFIED (as of <date>)**. Server state was not checked in this session:
@@ -49,9 +49,9 @@ them.
   `his_metabase`, `his_pos_dashboard`), n8n (admission webhook relay from
   GoHighLevel and scripts), Google Sheets import (`his_person_sync_sheets`).
 
-## 2. Modules (origin/main, 2026-12-09)
+## 2. Modules (2026-12-11)
 
-46 modules. Every module except `web_responsive` is installed and tested in CI.
+43 modules. Every module except `web_responsive` is installed and tested in CI.
 Each module's `README.md` holds its own rules and assumed gaps. The root `README.md`
 module table is **stale**: it predates purchases, finance, HR, hygiene and roles.
 
@@ -60,7 +60,7 @@ module table is **stale**: it predates purchases, finance, HR, hygiene and roles
 | Identity | `his_person_core`, `his_hr_base`, `his_academic_base`, `his_person_sync_sheets`, `his_partner_dz` (Algerian RC/NIF/NIS/AI/NIN) |
 | Access | `his_access_base`, `his_role_catalogue` |
 | CRM / admission | `his_crm_pipeline` (replaces GoHighLevel), `his_crm_identity_bridge`, `his_admission` |
-| Teacher recruitment | `campus_teacher_management` (Campus+), `campus_identity_bridge`, `insite_recruitment` |
+| Academic HR (Wave 3) | being built, see §5. Campus+ and InSite were removed on 2026-12-11 (`docs/decisions/2026-12-11-academic-hr-scope.md`) |
 | HR (Waves 1–2 + redesign) | `his_hr_dossier`, `his_hr_lifecycle`, `his_hr_recruitment`, `his_hr_leave`, `his_hr_time`, `his_hr_pay`, `his_hr_training`, `his_hr_mobility`, `his_hr_qvp`, `his_hr_space` |
 | POS (3 tills: Cafeteria, Restaurant, Copy Center) | `his_pos_ui`, `his_pos_copy_center`, `his_pos_menu`, `his_pos_numbering`, `his_pos_partner_scope`, `his_pos_tva` (9 % VAT included), `his_pos_finance`, `his_pos_dashboard` |
 | Meals | `his_meal_management` (cards, prepaid plans, credits at the till) |
@@ -137,7 +137,7 @@ inactive on staging. UNVERIFIED (as of 2026-10-14).
 
 Credentials are never kept in this repo. Ask the Director.
 
-## 5. State (2026-12-09)
+## 5. State (2026-12-11)
 
 - **No open PRs.** The last work merged is the HR redesign step 3 (PRs #109–#113,
   2026-12-07): HR screens restyled, surveys, employee and manager journeys,
@@ -169,6 +169,13 @@ Credentials are never kept in this repo. Ask the Director.
   - Defaults waiting for Finance: thresholds 100,000 / 1,000,000 / 1,000,000 DA
     (company settings), cash-box supplier payments exempt from "Finance Head
     only", "Training Services" has no class 6 account mapped.
+- **In progress (2026-12-11): academic HR (Wave 3)**, spec
+  `docs/superpowers/specs/2026-12-11-hr-academic-design.md`, plan
+  `docs/superpowers/plans/2026-12-11-hr-academic.md`, decisions
+  `docs/decisions/2026-12-11-academic-hr-scope.md`. Nine PRs. PR 1 removes
+  `campus_teacher_management`, `campus_identity_bridge` and `insite_recruitment`:
+  they are uninstalled on staging **before** that PR is merged. Next: PR 2
+  (catalogue, `his_hr_academic` foundation, n8n error workflow).
 - **Next planned work after that**: HR emails and PDFs. PDFs are to be built as LibreOffice
   templates through OCA `report_py3o`, which was tested OK on 19.0 on 2026-12-06.
   Template upload must be restricted to a trusted group, because templates run
@@ -222,8 +229,6 @@ Grouped by owner. Items from the notes are UNVERIFIED unless a PR number is give
 - Security: any internal user without a maintenance group can read every
   `maintenance.request`. Not fixed. Fixing it changes access rules, so it needs
   the Director's OK.
-- Campus+ adds one2many fields to `hr.applicant` without `groups=`. Users without
-  Campus+ rights crash on any applicant. This predates the HR work.
 - Copy Center bulk-price tours fail on main. CI does not run tours.
 - Till RPCs do not check that the caller belongs to the till (deferred minor from
   POS finance).
