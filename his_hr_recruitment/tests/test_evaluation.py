@@ -56,7 +56,8 @@ class TestEvaluation(HisRecruitmentCase):
         reminders = lambda: self.env["mail.mail"].search(  # noqa: E731
             [("model", "=", "hr.applicant"), ("res_id", "=", app.id), ("subject", "ilike", "evaluation")]
         )
-        tomorrow = fields.Date.today() + timedelta(days=1)
+        # Day after tomorrow: an interview at now + 2 h can fall on tomorrow's local date after 22:00.
+        tomorrow = fields.Date.today() + timedelta(days=2)
         Applicant._cron_evaluation_reminders(today=tomorrow)
         self.assertEqual(app.his_state, "evaluation")
         self.assertEqual(len(reminders()), 1)
