@@ -152,7 +152,7 @@ msgstr "Feuille FLP"
 #: model:his.role,name:his_hr_academic.role_acad_faculty_affairs
 #: model:res.groups,name:his_hr_academic.group_acad_hr
 msgid "Faculty Affairs"
-msgstr "RH académique"
+msgstr "Affaires professorales"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__message_follower_ids

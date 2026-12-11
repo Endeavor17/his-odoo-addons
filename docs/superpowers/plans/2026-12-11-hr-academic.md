@@ -215,7 +215,7 @@ Pay sheet and time clock are handled by the version flags in Task 2.8.
 - Create: `his_hr_academic/i18n/fr.po`, `ar.po`
 - Test: `his_hr_academic/tests/test_access.py`
 
-**Interfaces:** Produces the six group xmlids `his_hr_academic.group_acad_*` and the six role xmlids `his_role_catalogue.role_acad_*` / `role_n8n_academic`.
+**Interfaces:** Produces the six group xmlids `his_hr_academic.group_acad_*` and the six role xmlids `his_hr_academic.role_acad_*` / `his_hr_academic.role_n8n_academic` (ruling at build time: the roles ship in `his_hr_academic/data/his_acad_roles.xml`, not in `his_role_catalogue`, so the catalogue does not depend on a module staging has not installed).
 
 - [ ] **Step 1: Failing test** `test_plain_employee_sees_no_academic_menu` and `test_role_on_post_grants_group` (a job with `role_acad_pedagogy` → its employee's user is in `group_acad_pedagogy`).
 - [ ] **Step 2: FAIL. Step 3: implement. Step 4: PASS.**

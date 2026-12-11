@@ -54,3 +54,22 @@ class TestAccess(HisAcadCase):
                 self.env["his.academic.module"].with_user(self.users[key]).create(
                     {"code": f"TACL{key}", "name": "Module", "faculty_id": faculty.id}
                 )
+
+    def test_each_role_grants_its_own_group(self):
+        pairs = {
+            "role_acad_faculty_affairs": "group_acad_hr",
+            "role_acad_pedagogy": "group_acad_pedagogy",
+            "role_acad_director": "group_acad_director",
+            "role_acad_quality": "group_acad_quality",
+            "role_acad_campus": "group_acad_campus",
+            "role_n8n_academic": "group_acad_integration",
+        }
+        for role, group in pairs.items():
+            self.assertEqual(
+                self.env.ref(f"his_hr_academic.{role}").group_ids, self.env.ref(f"his_hr_academic.{group}"), role
+            )
+        self.assertEqual(self.env.ref("his_hr_academic.role_n8n_academic").kind, "service")
+        self.assertEqual(
+            self.env.ref("his_hr_academic.res_groups_privilege_acad").category_id,
+            self.env.ref("his_access_base.module_category_his_access"),
+        )
