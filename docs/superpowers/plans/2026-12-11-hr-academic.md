@@ -406,8 +406,8 @@ with process 02 (PR 5). This PR delivers the engine, the runtime and the templat
 
 **Interfaces (produced, used by PRs 5 and 8 and the HR PDFs work):**
 - Group `his_report_templates.group_template_designer` (privilege under the HIS heading; implies
-  `base.group_user` only) and role `his_report_templates.role_template_designer` (kind employee,
-  shipped in this module like the academic roles).
+  `base.group_user` only). **No role** (review 3.2, Critical): the group runs code, so it joins
+  `hr.job._his_groupes_sensibles()` and is given by hand in Settings, never by a post.
 - On `ir.actions.report`: `his_template_source` Selection `[("default","Default file"),("custom","Uploaded")]`
   computed from `py3o_template_id`; `his_template_changed_by` / `his_template_changed_on`
   (related to the template's `write_uid` / `write_date`); `action_his_download_template()` →

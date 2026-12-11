@@ -19,7 +19,6 @@ envoie ou retire un modele, et seulement par l'assistant d'envoi.
     "data": [
         "security/his_report_templates_security.xml",
         "security/ir.model.access.csv",
-        "data/his_report_templates_roles.xml",
         "report/template_check.xml",
         "views/his_template_upload_views.xml",
         "views/his_template_views.xml",

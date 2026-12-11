@@ -1,8 +1,9 @@
 import base64
 import io
 import zipfile
+from unittest.mock import patch
 
-from odoo.exceptions import AccessError, UserError
+from odoo.exceptions import AccessError, ConcurrencyError, UserError, ValidationError
 from odoo.tests import HttpCase, TransactionCase, tagged
 from odoo.tools.misc import file_open
 
@@ -174,6 +175,17 @@ class TestTemplates(TransactionCase):
             self._render("pdf")
         self.assertIn(self.report.name, str(caught.exception))
         self.assertEqual(Attachment.search_count(domain), before, "no attachment written")
+        # Revenir au modele livre apres un mauvais envoi : l'impression remarche.
+        self.report.with_user(self.designer).action_his_reset_template()
+        self.assertTrue(self._render("pdf").startswith(b"%PDF"))
+
+    def test_retryable_errors_are_not_wrapped(self):
+        # ConcurrencyError est rejouee par Odoo : la changer en UserError tuerait le rejeu.
+        with (
+            patch("odoo.addons.report_py3o.wizard.py3o_report.Template.render", side_effect=ConcurrencyError("busy")),
+            self.assertRaises(ConcurrencyError),
+        ):
+            self._render("odt")
 
     def test_download_returns_current_file(self):
         action = self.report.with_user(self.designer).action_his_download_template()
@@ -192,18 +204,26 @@ class TestTemplates(TransactionCase):
         other_company = self.env["res.company"].create({"name": "Other company (test)"})
         hidden = self.env["res.partner"].create({"name": "Hidden", "company_id": other_company.id})
         self.report.py3o_filetype = "odt"
-        Report = self.env["ir.actions.report"].with_user(self.plain).sudo()
+        Report = self.env["ir.actions.report"].with_user(self.designer).sudo()
         with self.assertRaises(AccessError):
             Report._render_py3o(self.report, hidden.ids)
         content, _type = Report._render_py3o(self.report, self.partner.ids)
         self.assertTrue(content.startswith(b"PK"))
 
-    def test_role_on_post_grants_designer(self):
-        role = self.env.ref("his_report_templates.role_template_designer")
-        job = self.env["hr.job"].create({"name": "IT (test)", "role_ids": [(6, 0, role.ids)]})
-        self.env["hr.employee"].create({"name": "IT", "user_id": self.plain.id, "job_id": job.id})
-        self.assertTrue(self.plain.has_group("his_report_templates.group_template_designer"))
+    def test_print_needs_the_report_groups(self):
+        # Les expressions du modele lisent en sudo : les groupes du rapport sont la
+        # barriere, y compris par l'URL /report/py3o (le menu Imprimer seul ne suffit pas).
+        self.report.py3o_filetype = "odt"
+        with self.assertRaises(AccessError):
+            self.env["ir.actions.report"].with_user(self.plain).sudo()._render_py3o(self.report, self.partner.ids)
+
+    def test_designer_group_is_never_given_by_a_post(self):
+        # Le groupe execute du code sur le serveur : comme l'administration, il se donne
+        # a la main dans Reglages, jamais par un poste (qu'un RH peut changer).
         group = self.env.ref("his_report_templates.group_template_designer")
+        self.assertIn(group, self.env["hr.job"]._his_groupes_sensibles())
+        with self.assertRaises(ValidationError):
+            self.env["his.role"].create({"name": "Designer by post", "group_ids": [(6, 0, group.ids)]})
         self.assertEqual(group.implied_ids, self.env.ref("base.group_user"))
 
 

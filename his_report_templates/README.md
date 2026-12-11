@@ -10,9 +10,11 @@ Spec : `docs/superpowers/specs/2026-12-11-hr-academic-design.md`, section 11. Pl
   modèle livré. Les PR des processus ajoutent leur propre menu, filtré sur leurs rapports, avec la
   même vue (`his_template_view_list`) et un droit de lecture sur `ir.actions.report` pour leurs
   groupes (Odoo 19 ne le donne qu'aux administrateurs).
-- **Groupe de confiance « Template Designer »** (`group_template_designer`, rôle
-  `role_template_designer` à poser sur un poste informatique, jamais métier) : seul à envoyer ou
-  retirer un modèle, et seulement par l'assistant `his.template.upload`.
+- **Groupe de confiance « Template Designer »** (`group_template_designer`) : seul à envoyer ou
+  retirer un modèle, et seulement par l'assistant `his.template.upload`. **Groupe sensible** (il
+  exécute du code) : jamais par un poste ni par un rôle métier, comme l'administration ; un
+  administrateur le donne à la main dans Réglages ▸ Utilisateurs et la revue d'accès le montre en
+  dérogation (`hr.job._his_groupes_sensibles`).
 - **Contrôles d'envoi** : ODT seulement (zip dont l'entrée `mimetype` vaut
   `application/vnd.oasis.opendocument.text`, avec `content.xml`), 10 Mo au plus ; un .docx est
   refusé avec un message qui explique quoi faire.
@@ -27,9 +29,12 @@ Spec : `docs/superpowers/specs/2026-12-11-hr-academic-design.md`, section 11. Pl
   modification ou suppression hors de l'assistant (qui écrit en sudo après le contrôle du groupe).
   Elle couvre aussi l'écriture directe de la pièce jointe du modèle. Une règle de ce module
   survit à un `-u report_py3o`, une ACL surchargée non.
-- La route OCA `/report/py3o/...` rend en sudo : `_render_py3o` vérifie que l'utilisateur réel lit
-  les enregistrements imprimés. Un traitement qui imprime pour le compte d'un utilisateur sans ce
-  droit (cron, robot) passe par `SUPERUSER_ID`.
+- La route OCA `/report/py3o/...` rend en sudo, et **les expressions du modèle lisent donc en
+  sudo** (`objects.contract_id.wage` passe outre les règles). `_render_py3o` vérifie que
+  l'utilisateur réel est dans les **groupes du rapport** (`group_ids`, sinon tout employé) et lit
+  les enregistrements imprimés. Tout rapport qui montre des données sensibles (paie, contrats)
+  DOIT porter ses groupes. Un traitement qui imprime pour le compte d'un utilisateur sans ces
+  droits (cron, robot) passe par `SUPERUSER_ID`.
 
 ## Écrire un modèle
 

@@ -193,8 +193,10 @@ Credentials are never kept in this repo. Ask the Director.
   (`39b6308`); W0 is live in n8n. **No change is permitted on the live Google Sheets**
   (Director, 2026-12-11): n8n reads them only.
   PR 3 = documents: vendored `report_py3o` + its runtime in the image and CI, and
-  `his_report_templates` (template screen under Settings, Template Designer role to put
-  on a trusted IT post, ODT-only upload, check page in Arabic). No academic document yet:
+  `his_report_templates` (template screen under Settings, Template Designer group given
+  by hand in Settings like admin rights, never by a post, since templates run code; ODT-only
+  upload; check page in Arabic). A py3o report reads data as sudo: its `group_ids` are the
+  gate, so every report showing pay or contracts must carry them. No academic document yet:
   HR-05 / HR-06 arrive with PR 5.
 - **Next planned work after that**: HR emails and PDFs. PDFs are to be built as LibreOffice
   templates on the engine of PR 3 (`report_py3o` + `his_report_templates`). Not started;

@@ -57,6 +57,7 @@ msgstr "الملف الأصلي"
 
 #. module: his_report_templates
 #: model:ir.model.fields,field_description:his_report_templates.field_his_template_upload__display_name
+#: model:ir.model.fields,field_description:his_report_templates.field_hr_job__display_name
 #: model:ir.model.fields,field_description:his_report_templates.field_ir_actions_report__display_name
 #: model:ir.model.fields,field_description:his_report_templates.field_py3o_report__display_name
 msgid "Display Name"
@@ -99,10 +100,16 @@ msgstr "الرجوع إلى النموذج الأصلي المرفق مع أود
 
 #. module: his_report_templates
 #: model:ir.model.fields,field_description:his_report_templates.field_his_template_upload__id
+#: model:ir.model.fields,field_description:his_report_templates.field_hr_job__id
 #: model:ir.model.fields,field_description:his_report_templates.field_ir_actions_report__id
 #: model:ir.model.fields,field_description:his_report_templates.field_py3o_report__id
 msgid "ID"
 msgstr "المعرّف"
+
+#. module: his_report_templates
+#: model:ir.model,name:his_report_templates.model_hr_job
+msgid "Job Position"
+msgstr "المنصب"
 
 #. module: his_report_templates
 #: model:ir.model.fields,field_description:his_report_templates.field_his_template_upload__write_uid
@@ -151,7 +158,6 @@ msgid "Template (.odt)"
 msgstr "النموذج (ملف odt)"
 
 #. module: his_report_templates
-#: model:his.role,name:his_report_templates.role_template_designer
 #: model:res.groups,name:his_report_templates.group_template_designer
 msgid "Template Designer"
 msgstr "مصمّم النماذج"
@@ -219,15 +225,6 @@ msgid "Uploaded"
 msgstr "مرفوع"
 
 #. module: his_report_templates
-#: model:his.role,description:his_report_templates.role_template_designer
-msgid ""
-"Uploads and resets the LibreOffice templates of printed documents. Trusted "
-"post only: a template runs code on the server."
-msgstr ""
-"يرفع نماذج LibreOffice للوثائق المطبوعة ويعيدها إلى أصلها. لمنصب موثوق فقط: "
-"النموذج ينفّذ شيفرة على الخادم."
-
-#. module: his_report_templates
 #: model:res.groups,comment:his_report_templates.group_template_designer
 msgid ""
 "Uploads and resets the LibreOffice templates of printed documents. Trusted: "
@@ -235,3 +232,9 @@ msgid ""
 msgstr ""
 "يرفع نماذج LibreOffice للوثائق المطبوعة ويعيدها إلى أصلها. موثوق: النموذج "
 "ينفّذ شيفرة على الخادم."
+
+#. module: his_report_templates
+#. odoo-python
+#: code:addons/his_report_templates/models/ir_actions_report.py:0
+msgid "You are not allowed to print the document %s."
+msgstr "لا يحق لك طباعة الوثيقة %s."

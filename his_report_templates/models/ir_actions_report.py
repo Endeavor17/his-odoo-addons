@@ -64,10 +64,14 @@ class IrActionsReport(models.Model):
 
     @api.model
     def _render_py3o(self, report_ref, res_ids, data=None):
-        # La route /report/py3o d'OCA appelle _render en sudo : on verifie que
-        # l'utilisateur reel lit bien les enregistrements imprimes. Un traitement qui
-        # imprime pour le compte d'un utilisateur sans ce droit passe par SUPERUSER_ID.
-        if res_ids and self.env.uid != SUPERUSER_ID:
+        # La route /report/py3o d'OCA appelle _render en sudo, et les expressions du
+        # modele lisent alors en sudo : on verifie que l'utilisateur reel est dans les
+        # groupes du rapport et lit les enregistrements imprimes. Un traitement qui
+        # imprime pour le compte d'un utilisateur sans ces droits passe par SUPERUSER_ID.
+        if self.env.uid != SUPERUSER_ID:
             report = self._get_report(report_ref)
-            self.env(su=False)[report.model].browse(res_ids).check_access("read")
+            if report.group_ids and not report.group_ids & self.env.user.all_group_ids:
+                raise AccessError(self.env._("You are not allowed to print the document %s.", report.name))
+            if res_ids:
+                self.env(su=False)[report.model].browse(res_ids).check_access("read")
         return super()._render_py3o(report_ref, res_ids, data=data)

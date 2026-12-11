@@ -57,6 +57,7 @@ msgstr "Fichier livré"
 
 #. module: his_report_templates
 #: model:ir.model.fields,field_description:his_report_templates.field_his_template_upload__display_name
+#: model:ir.model.fields,field_description:his_report_templates.field_hr_job__display_name
 #: model:ir.model.fields,field_description:his_report_templates.field_ir_actions_report__display_name
 #: model:ir.model.fields,field_description:his_report_templates.field_py3o_report__display_name
 msgid "Display Name"
@@ -99,10 +100,16 @@ msgstr "Revenir au modèle livré avec Odoo ? Le modèle envoyé est supprimé."
 
 #. module: his_report_templates
 #: model:ir.model.fields,field_description:his_report_templates.field_his_template_upload__id
+#: model:ir.model.fields,field_description:his_report_templates.field_hr_job__id
 #: model:ir.model.fields,field_description:his_report_templates.field_ir_actions_report__id
 #: model:ir.model.fields,field_description:his_report_templates.field_py3o_report__id
 msgid "ID"
 msgstr "ID"
+
+#. module: his_report_templates
+#: model:ir.model,name:his_report_templates.model_hr_job
+msgid "Job Position"
+msgstr "Poste"
 
 #. module: his_report_templates
 #: model:ir.model.fields,field_description:his_report_templates.field_his_template_upload__write_uid
@@ -151,7 +158,6 @@ msgid "Template (.odt)"
 msgstr "Modèle (.odt)"
 
 #. module: his_report_templates
-#: model:his.role,name:his_report_templates.role_template_designer
 #: model:res.groups,name:his_report_templates.group_template_designer
 msgid "Template Designer"
 msgstr "Concepteur de modèles"
@@ -221,15 +227,6 @@ msgid "Uploaded"
 msgstr "Envoyé"
 
 #. module: his_report_templates
-#: model:his.role,description:his_report_templates.role_template_designer
-msgid ""
-"Uploads and resets the LibreOffice templates of printed documents. Trusted "
-"post only: a template runs code on the server."
-msgstr ""
-"Envoie et réinitialise les modèles LibreOffice des documents imprimés. Poste"
-" de confiance uniquement : un modèle exécute du code sur le serveur."
-
-#. module: his_report_templates
 #: model:res.groups,comment:his_report_templates.group_template_designer
 msgid ""
 "Uploads and resets the LibreOffice templates of printed documents. Trusted: "
@@ -237,3 +234,9 @@ msgid ""
 msgstr ""
 "Envoie et réinitialise les modèles LibreOffice des documents imprimés. De "
 "confiance : un modèle exécute du code sur le serveur."
+
+#. module: his_report_templates
+#. odoo-python
+#: code:addons/his_report_templates/models/ir_actions_report.py:0
+msgid "You are not allowed to print the document %s."
+msgstr "Vous n'êtes pas autorisé à imprimer le document %s."
