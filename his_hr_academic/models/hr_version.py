@@ -11,7 +11,9 @@ class HrVersion(models.Model):
     _inherit = "hr.version"
 
     def _his_vacataire_id(self):
-        return self.env.ref("his_hr_base.contract_type_dz_vacataire").id
+        # Type deleted by HR (noupdate record): no vacataire, never a blocked hire.
+        vacataire = self.env.ref("his_hr_base.contract_type_dz_vacataire", raise_if_not_found=False)
+        return vacataire.id if vacataire else False
 
     # Un vacataire est paye a l'heure par le RH academique : hors feuille de paie mensuelle
     # (PC Paie) et hors anomalies de pointage. Un salarie qui enseigne garde sa version.
@@ -19,13 +21,13 @@ class HrVersion(models.Model):
     def create(self, vals_list):
         vacataire = self._his_vacataire_id()
         for vals in vals_list:
-            if _id(vals.get("contract_type_id")) == vacataire:
+            if vacataire and _id(vals.get("contract_type_id")) == vacataire:
                 vals.update(OFF)
         return super().create(vals_list)
 
     def write(self, vals):
-        if "contract_type_id" in vals:
-            vacataire = self._his_vacataire_id()
+        vacataire = "contract_type_id" in vals and self._his_vacataire_id()
+        if vacataire:
             if _id(vals["contract_type_id"]) == vacataire:
                 vals = {**vals, **OFF}
             else:

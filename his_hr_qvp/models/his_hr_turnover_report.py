@@ -127,6 +127,7 @@ class HisHrTurnoverReport(models.Model):
                 [
                     ("state", "in", GONE),
                     ("employee_id.company_id", "=", company.id),
+                    ("employee_id.his_is_vacataire", "=", False),
                     ("effective_date", ">=", start),
                     ("effective_date", "<=", end),
                 ]
@@ -143,6 +144,7 @@ class HisHrTurnoverReport(models.Model):
                     [
                         ("state", "in", GONE),
                         ("employee_id.company_id", "=", company.id),
+                        ("employee_id.his_is_vacataire", "=", False),
                         ("effective_date", ">=", year_start),
                         ("effective_date", "<=", year_end),
                     ]

@@ -55,3 +55,14 @@ class TestVacataireVersion(HisAcadCase):
         post_init_hook(self.env)
         self.assertFalse(version.his_on_pay_sheet or version.his_time_tracked)
         self.assertTrue(staff.his_on_pay_sheet and staff.his_time_tracked)
+
+    def test_hiring_still_works_if_the_type_was_deleted(self):
+        self.env.ref("his_hr_base.contract_type_dz_vacataire").unlink()
+        employee = self.env["hr.employee"].create(
+            {"name": "After deletion", "contract_type_id": self.env.ref("his_hr_base.contract_type_dz_cdi").id}
+        )
+        employee.current_version_id.contract_type_id = self.env.ref("his_hr_base.contract_type_dz_cdd")
+        self.assertTrue(employee.current_version_id.his_on_pay_sheet)
+        from odoo.addons.his_hr_academic.hooks import post_init_hook
+
+        post_init_hook(self.env)
