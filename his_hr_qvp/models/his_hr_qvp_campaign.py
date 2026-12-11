@@ -60,8 +60,13 @@ class HisHrQvpCampaign(models.Model):
 
     @api.model
     def _his_invitees(self, company, month):
-        """Salaries actifs avec un compte, sauf leur premier mois (les suivis 1/3/6 mois les couvrent)."""
-        employees = self.env["hr.employee"].sudo().search([("company_id", "=", company.id), ("user_id", "!=", False)])
+        """Salaries actifs avec un compte, sauf leur premier mois (les suivis 1/3/6 mois les couvrent)
+        et les vacataires (enseignants a l'heure, hors processus du personnel)."""
+        employees = (
+            self.env["hr.employee"]
+            .sudo()
+            .search([("company_id", "=", company.id), ("user_id", "!=", False), ("his_is_vacataire", "=", False)])
+        )
         newcomer_after = month - relativedelta(months=1)
         return employees.filtered(
             lambda e: (

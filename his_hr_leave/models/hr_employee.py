@@ -72,6 +72,10 @@ class HrEmployee(models.Model):
         arrondi a la demi-journee."""
         self.ensure_one()
         emp = self.sudo()
+        # Enseignant a l'heure : aucun conge acquis. Statut du jour, pas de la periode :
+        # un salarie garde son type de contrat quand il enseigne (spec 7.2), le cas est rare.
+        if emp.his_is_vacataire:
+            return 0.0
         start = max(date_from, emp.contract_date_start or date_from)
         end = min(date_to, emp.contract_date_end or date_to)
         if end < start:

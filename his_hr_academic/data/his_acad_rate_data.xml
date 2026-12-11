@@ -1,0 +1,311 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Grilles HIS (spec section 10). En presentiel : taux complet = base 2 500 DA
+         + supplement grade x departement ; EDU suit SHS (a confirmer par les
+         Affaires professorales) ; MAB absent de la grille : pas de ligne, le calcul
+         s'arrete avec un message. Inverse/Digital : meme taux pour tout grade, par
+         domaine du module (ligne MCA verte) ; annexe 02 : ligne PROF de la feuille FLP.
+         noupdate : les corrections des Affaires professorales survivent aux mises a jour. -->
+    <data noupdate="1">
+        <record id="rate_in_presence_prof_mi" model="his.acad.rate">
+            <field name="family">in_presence</field>
+            <field name="grade">PROF</field>
+            <field name="domain">MI</field>
+            <field name="amount">4200</field>
+        </record>
+        <record id="rate_in_presence_prof_segc" model="his.acad.rate">
+            <field name="family">in_presence</field>
+            <field name="grade">PROF</field>
+            <field name="domain">SEGC</field>
+            <field name="amount">3800</field>
+        </record>
+        <record id="rate_in_presence_prof_shs" model="his.acad.rate">
+            <field name="family">in_presence</field>
+            <field name="grade">PROF</field>
+            <field name="domain">SHS</field>
+            <field name="amount">3200</field>
+        </record>
+        <record id="rate_in_presence_prof_dsp" model="his.acad.rate">
+            <field name="family">in_presence</field>
+            <field name="grade">PROF</field>
+            <field name="domain">DSP</field>
+            <field name="amount">3200</field>
+        </record>
+        <record id="rate_in_presence_prof_st" model="his.acad.rate">
+            <field name="family">in_presence</field>
+            <field name="grade">PROF</field>
+            <field name="domain">ST</field>
+            <field name="amount">3800</field>
+        </record>
+        <record id="rate_in_presence_prof_edu" model="his.acad.rate">
+            <field name="family">in_presence</field>
+            <field name="grade">PROF</field>
+            <field name="domain">EDU</field>
+            <field name="amount">3200</field>
+        </record>
+        <record id="rate_in_presence_mca_mi" model="his.acad.rate">
+            <field name="family">in_presence</field>
+            <field name="grade">MCA</field>
+            <field name="domain">MI</field>
+            <field name="amount">3600</field>
+        </record>
+        <record id="rate_in_presence_mca_segc" model="his.acad.rate">
+            <field name="family">in_presence</field>
+            <field name="grade">MCA</field>
+            <field name="domain">SEGC</field>
+            <field name="amount">3600</field>
+        </record>
+        <record id="rate_in_presence_mca_shs" model="his.acad.rate">
+            <field name="family">in_presence</field>
+            <field name="grade">MCA</field>
+            <field name="domain">SHS</field>
+            <field name="amount">3000</field>
+        </record>
+        <record id="rate_in_presence_mca_dsp" model="his.acad.rate">
+            <field name="family">in_presence</field>
+            <field name="grade">MCA</field>
+            <field name="domain">DSP</field>
+            <field name="amount">3000</field>
+        </record>
+        <record id="rate_in_presence_mca_st" model="his.acad.rate">
+            <field name="family">in_presence</field>
+            <field name="grade">MCA</field>
+            <field name="domain">ST</field>
+            <field name="amount">3600</field>
+        </record>
+        <record id="rate_in_presence_mca_edu" model="his.acad.rate">
+            <field name="family">in_presence</field>
+            <field name="grade">MCA</field>
+            <field name="domain">EDU</field>
+            <field name="amount">3000</field>
+        </record>
+        <record id="rate_in_presence_mcb_mi" model="his.acad.rate">
+            <field name="family">in_presence</field>
+            <field name="grade">MCB</field>
+            <field name="domain">MI</field>
+            <field name="amount">3400</field>
+        </record>
+        <record id="rate_in_presence_mcb_segc" model="his.acad.rate">
+            <field name="family">in_presence</field>
+            <field name="grade">MCB</field>
+            <field name="domain">SEGC</field>
+            <field name="amount">3300</field>
+        </record>
+        <record id="rate_in_presence_mcb_shs" model="his.acad.rate">
+            <field name="family">in_presence</field>
+            <field name="grade">MCB</field>
+            <field name="domain">SHS</field>
+            <field name="amount">2800</field>
+        </record>
+        <record id="rate_in_presence_mcb_dsp" model="his.acad.rate">
+            <field name="family">in_presence</field>
+            <field name="grade">MCB</field>
+            <field name="domain">DSP</field>
+            <field name="amount">2800</field>
+        </record>
+        <record id="rate_in_presence_mcb_st" model="his.acad.rate">
+            <field name="family">in_presence</field>
+            <field name="grade">MCB</field>
+            <field name="domain">ST</field>
+            <field name="amount">3300</field>
+        </record>
+        <record id="rate_in_presence_mcb_edu" model="his.acad.rate">
+            <field name="family">in_presence</field>
+            <field name="grade">MCB</field>
+            <field name="domain">EDU</field>
+            <field name="amount">2800</field>
+        </record>
+        <record id="rate_in_presence_maa_mi" model="his.acad.rate">
+            <field name="family">in_presence</field>
+            <field name="grade">MAA</field>
+            <field name="domain">MI</field>
+            <field name="amount">3200</field>
+        </record>
+        <record id="rate_in_presence_maa_segc" model="his.acad.rate">
+            <field name="family">in_presence</field>
+            <field name="grade">MAA</field>
+            <field name="domain">SEGC</field>
+            <field name="amount">3000</field>
+        </record>
+        <record id="rate_in_presence_maa_shs" model="his.acad.rate">
+            <field name="family">in_presence</field>
+            <field name="grade">MAA</field>
+            <field name="domain">SHS</field>
+            <field name="amount">2800</field>
+        </record>
+        <record id="rate_in_presence_maa_dsp" model="his.acad.rate">
+            <field name="family">in_presence</field>
+            <field name="grade">MAA</field>
+            <field name="domain">DSP</field>
+            <field name="amount">2800</field>
+        </record>
+        <record id="rate_in_presence_maa_st" model="his.acad.rate">
+            <field name="family">in_presence</field>
+            <field name="grade">MAA</field>
+            <field name="domain">ST</field>
+            <field name="amount">3000</field>
+        </record>
+        <record id="rate_in_presence_maa_edu" model="his.acad.rate">
+            <field name="family">in_presence</field>
+            <field name="grade">MAA</field>
+            <field name="domain">EDU</field>
+            <field name="amount">2800</field>
+        </record>
+        <record id="rate_in_presence_vac_mi" model="his.acad.rate">
+            <field name="family">in_presence</field>
+            <field name="grade">VAC</field>
+            <field name="domain">MI</field>
+            <field name="amount">3000</field>
+        </record>
+        <record id="rate_in_presence_vac_segc" model="his.acad.rate">
+            <field name="family">in_presence</field>
+            <field name="grade">VAC</field>
+            <field name="domain">SEGC</field>
+            <field name="amount">2500</field>
+        </record>
+        <record id="rate_in_presence_vac_shs" model="his.acad.rate">
+            <field name="family">in_presence</field>
+            <field name="grade">VAC</field>
+            <field name="domain">SHS</field>
+            <field name="amount">2500</field>
+        </record>
+        <record id="rate_in_presence_vac_dsp" model="his.acad.rate">
+            <field name="family">in_presence</field>
+            <field name="grade">VAC</field>
+            <field name="domain">DSP</field>
+            <field name="amount">2500</field>
+        </record>
+        <record id="rate_in_presence_vac_st" model="his.acad.rate">
+            <field name="family">in_presence</field>
+            <field name="grade">VAC</field>
+            <field name="domain">ST</field>
+            <field name="amount">2500</field>
+        </record>
+        <record id="rate_in_presence_vac_edu" model="his.acad.rate">
+            <field name="family">in_presence</field>
+            <field name="grade">VAC</field>
+            <field name="domain">EDU</field>
+            <field name="amount">2500</field>
+        </record>
+        <record id="rate_in_presence_phd_mi" model="his.acad.rate">
+            <field name="family">in_presence</field>
+            <field name="grade">PHD</field>
+            <field name="domain">MI</field>
+            <field name="amount">3000</field>
+        </record>
+        <record id="rate_in_presence_phd_segc" model="his.acad.rate">
+            <field name="family">in_presence</field>
+            <field name="grade">PHD</field>
+            <field name="domain">SEGC</field>
+            <field name="amount">2500</field>
+        </record>
+        <record id="rate_in_presence_phd_shs" model="his.acad.rate">
+            <field name="family">in_presence</field>
+            <field name="grade">PHD</field>
+            <field name="domain">SHS</field>
+            <field name="amount">2500</field>
+        </record>
+        <record id="rate_in_presence_phd_dsp" model="his.acad.rate">
+            <field name="family">in_presence</field>
+            <field name="grade">PHD</field>
+            <field name="domain">DSP</field>
+            <field name="amount">2500</field>
+        </record>
+        <record id="rate_in_presence_phd_st" model="his.acad.rate">
+            <field name="family">in_presence</field>
+            <field name="grade">PHD</field>
+            <field name="domain">ST</field>
+            <field name="amount">2500</field>
+        </record>
+        <record id="rate_in_presence_phd_edu" model="his.acad.rate">
+            <field name="family">in_presence</field>
+            <field name="grade">PHD</field>
+            <field name="domain">EDU</field>
+            <field name="amount">2500</field>
+        </record>
+        <record id="rate_in_presence_pro_mi" model="his.acad.rate">
+            <field name="family">in_presence</field>
+            <field name="grade">PRO</field>
+            <field name="domain">MI</field>
+            <field name="amount">3000</field>
+        </record>
+        <record id="rate_in_presence_pro_segc" model="his.acad.rate">
+            <field name="family">in_presence</field>
+            <field name="grade">PRO</field>
+            <field name="domain">SEGC</field>
+            <field name="amount">2500</field>
+        </record>
+        <record id="rate_in_presence_pro_shs" model="his.acad.rate">
+            <field name="family">in_presence</field>
+            <field name="grade">PRO</field>
+            <field name="domain">SHS</field>
+            <field name="amount">2500</field>
+        </record>
+        <record id="rate_in_presence_pro_dsp" model="his.acad.rate">
+            <field name="family">in_presence</field>
+            <field name="grade">PRO</field>
+            <field name="domain">DSP</field>
+            <field name="amount">2500</field>
+        </record>
+        <record id="rate_in_presence_pro_st" model="his.acad.rate">
+            <field name="family">in_presence</field>
+            <field name="grade">PRO</field>
+            <field name="domain">ST</field>
+            <field name="amount">2500</field>
+        </record>
+        <record id="rate_in_presence_pro_edu" model="his.acad.rate">
+            <field name="family">in_presence</field>
+            <field name="grade">PRO</field>
+            <field name="domain">EDU</field>
+            <field name="amount">2500</field>
+        </record>
+        <record id="rate_flipped_content_sb" model="his.acad.rate">
+            <field name="family">flipped_content</field>
+            <field name="grade">any</field>
+            <field name="domain">sb</field>
+            <field name="amount">3750</field>
+        </record>
+        <record id="rate_flipped_content_info" model="his.acad.rate">
+            <field name="family">flipped_content</field>
+            <field name="grade">any</field>
+            <field name="domain">info</field>
+            <field name="amount">4850</field>
+        </record>
+        <record id="rate_flipped_content_eco" model="his.acad.rate">
+            <field name="family">flipped_content</field>
+            <field name="grade">any</field>
+            <field name="domain">eco</field>
+            <field name="amount">4850</field>
+        </record>
+        <record id="rate_flipped_content_law_edu" model="his.acad.rate">
+            <field name="family">flipped_content</field>
+            <field name="grade">any</field>
+            <field name="domain">law_edu</field>
+            <field name="amount">4250</field>
+        </record>
+        <record id="rate_flipped_inclass_sb" model="his.acad.rate">
+            <field name="family">flipped_inclass</field>
+            <field name="grade">any</field>
+            <field name="domain">sb</field>
+            <field name="amount">3750</field>
+        </record>
+        <record id="rate_flipped_inclass_info" model="his.acad.rate">
+            <field name="family">flipped_inclass</field>
+            <field name="grade">any</field>
+            <field name="domain">info</field>
+            <field name="amount">5450</field>
+        </record>
+        <record id="rate_flipped_inclass_eco" model="his.acad.rate">
+            <field name="family">flipped_inclass</field>
+            <field name="grade">any</field>
+            <field name="domain">eco</field>
+            <field name="amount">5050</field>
+        </record>
+        <record id="rate_flipped_inclass_law_edu" model="his.acad.rate">
+            <field name="family">flipped_inclass</field>
+            <field name="grade">any</field>
+            <field name="domain">law_edu</field>
+            <field name="amount">4450</field>
+        </record>
+    </data>
+</odoo>

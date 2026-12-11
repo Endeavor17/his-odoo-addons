@@ -1,0 +1,887 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* his_hr_academic
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20260926\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_import__resolution
+msgid "A person's choice for a row that needed review, reused next time."
+msgstr ""
+"Le choix d'une personne pour une ligne à vérifier, réutilisé à l'import "
+"suivant."
+
+#. module: his_hr_academic
+#: model:his.role,name:his_hr_academic.role_acad_director
+#: model:res.groups,name:his_hr_academic.group_acad_director
+msgid "Academic Affairs Director"
+msgstr "Directeur pédagogique"
+
+#. module: his_hr_academic
+#: model:ir.model,name:his_hr_academic.model_his_acad_step
+msgid "Academic Decision"
+msgstr "Décision académique"
+
+#. module: his_hr_academic
+#: model:ir.model,name:his_hr_academic.model_his_acad_steps_mixin
+msgid "Academic Decisions Mixin"
+msgstr "Mixin des décisions académiques"
+
+#. module: his_hr_academic
+#: model:ir.ui.menu,name:his_hr_academic.menu_acad_root
+#: model:res.groups.privilege,name:his_hr_academic.res_groups_privilege_acad
+msgid "Academic HR"
+msgstr "RH académique"
+
+#. module: his_hr_academic
+#: model:res.groups,comment:his_hr_academic.group_acad_hr
+msgid ""
+"Academic HR: CVs, shortlists, interviews, teacher files, contracts, pay "
+"checks, attestations."
+msgstr ""
+"RH académique : CV, présélections, entretiens, dossiers enseignants, "
+"contrats, contrôle de la paie, attestations."
+
+#. module: his_hr_academic
+#: model:his.role,description:his_hr_academic.role_acad_faculty_affairs
+msgid ""
+"Academic HR: teacher recruitment, files, contracts, pay checks and "
+"attestations."
+msgstr ""
+"RH académique : recrutement des enseignants, dossiers, contrats, contrôle de"
+" la paie et attestations."
+
+#. module: his_hr_academic
+#: model:ir.model,name:his_hr_academic.model_his_acad_import
+msgid "Academic Import Row"
+msgstr "Ligne d'import académique"
+
+#. module: his_hr_academic
+#: model:res.groups,name:his_hr_academic.group_acad_integration
+msgid "Academic Integration (n8n)"
+msgstr "Intégration académique (n8n)"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__message_needaction
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__message_needaction
+msgid "Action Needed"
+msgstr "Action requise"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__activity_ids
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__activity_ids
+msgid "Activities"
+msgstr "Activités"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__activity_exception_decoration
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr "Activité exception décoration"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__activity_state
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__activity_state
+msgid "Activity State"
+msgstr "Statut de l'activité"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__activity_type_icon
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__activity_type_icon
+msgid "Activity Type Icon"
+msgstr "Icône de type d’activité"
+
+#. module: his_hr_academic
+#: model:ir.model.constraint,message:his_hr_academic.constraint_his_acad_rate_amount_positive
+msgid "An hourly rate is more than 0 DA."
+msgstr "Un taux horaire est supérieur à 0 DA."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_rate.py:0
+msgid "Any grade"
+msgstr "Tout grade"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_import__state__applied
+msgid "Applied"
+msgstr "Appliquée"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_step__decision__approved
+msgid "Approved"
+msgstr "Approuvé"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__message_attachment_count
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__message_attachment_count
+msgid "Attachment Count"
+msgstr "Compteur de pièce jointe"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__attempts
+msgid "Attempts"
+msgstr "Tentatives"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_import__source__cv_pool
+msgid "CV pool"
+msgstr "Base des CV"
+
+#. module: his_hr_academic
+#: model:his.role,name:his_hr_academic.role_acad_campus
+#: model:res.groups,name:his_hr_academic.group_acad_campus
+msgid "Campus+ Team"
+msgstr "Équipe Campus+"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_reason_wizard_view_form
+msgid "Cancel"
+msgstr "Annuler"
+
+#. module: his_hr_academic
+#: model:ir.ui.menu,name:his_hr_academic.menu_acad_catalogue
+msgid "Catalogue"
+msgstr "Catalogue"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__column
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_writeback_view_search
+msgid "Column"
+msgstr "Colonne"
+
+#. module: his_hr_academic
+#: model:ir.ui.menu,name:his_hr_academic.menu_acad_config
+msgid "Configuration"
+msgstr "Configuration"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_reason_wizard_view_form
+msgid "Confirm"
+msgstr "Confirmer"
+
+#. module: his_hr_academic
+#: model:his.role,description:his_hr_academic.role_acad_campus
+#: model:res.groups,comment:his_hr_academic.group_acad_campus
+msgid "Confirms the production milestones of Flipped and Digital courses."
+msgstr "Confirme les jalons de production des cours Flipped et Digital."
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_writeback__column__contract
+msgid "Contract"
+msgstr "Contrat"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__create_uid
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_rate__create_uid
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_reason_wizard__create_uid
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_step__create_uid
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__create_uid
+msgid "Created by"
+msgstr "Créé par"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__create_date
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_rate__create_date
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_reason_wizard__create_date
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_step__create_date
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__create_date
+msgid "Created on"
+msgstr "Créé le"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_rate__amount
+msgid "DA per Hour"
+msgstr "DA par heure"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_step__date
+msgid "Date"
+msgstr "Date"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_step__decision
+msgid "Decision"
+msgstr "Décision"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_steps_mixin__his_step_ids
+msgid "Decisions"
+msgstr "Décisions"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_rate__domain
+msgid ""
+"Department code (MI, SEGC, SHS, DSP, ST, EDU) for in-presence; module rate "
+"domain (sb, info, eco, law_edu) for Flipped/Digital."
+msgstr ""
+"Code du département (MI, SEGC, SHS, DSP, ST, EDU) en présentiel ; domaine "
+"tarifaire du module (sb, info, eco, law_edu) en Flipped/Digital."
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__display_name
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_rate__display_name
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_reason_wizard__display_name
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_step__display_name
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_steps_mixin__display_name
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__display_name
+#: model:ir.model.fields,field_description:his_hr_academic.field_hr_version__display_name
+msgid "Display Name"
+msgstr "Intitulé"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_rate__domain
+msgid "Domain"
+msgstr "Domaine"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_step__decision__done
+msgid "Done"
+msgstr "Terminé"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_step__user_id
+msgid "Done By"
+msgstr "Fait par"
+
+#. module: his_hr_academic
+#: model:ir.model,name:his_hr_academic.model_hr_version
+msgid "Employee Contract"
+msgstr "Contrat du salarié"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_import__state__error
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_writeback__state__error
+msgid "Error"
+msgstr "Erreur"
+
+#. module: his_hr_academic
+#: model:ir.actions.act_window,name:his_hr_academic.action_his_acad_writeback
+#: model:ir.model,name:his_hr_academic.model_his_acad_writeback
+#: model:ir.ui.menu,name:his_hr_academic.menu_acad_writeback
+msgid "FLP Write-back"
+msgstr "Réécriture FLP"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_import__source__flp
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_writeback__sheet__flp
+msgid "FLP sheet"
+msgstr "Feuille FLP"
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_writeback.py:0
+msgid "FLP sheet not updated: %(key)s"
+msgstr "Feuille FLP non mise à jour : %(key)s"
+
+#. module: his_hr_academic
+#: model:his.role,name:his_hr_academic.role_acad_faculty_affairs
+#: model:res.groups,name:his_hr_academic.group_acad_hr
+msgid "Faculty Affairs"
+msgstr "Affaires professorales"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_rate__family
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_rate_view_search
+msgid "Family"
+msgstr "Famille"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_rate__family__flipped_inclass
+msgid "Flipped in-class (annex 02)"
+msgstr "Flipped en classe (annexe 02)"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_rate__family__flipped_content
+msgid "Flipped/Digital content (annex 01)"
+msgstr "Contenu Flipped/Digital (annexe 01)"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__message_follower_ids
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__message_follower_ids
+msgid "Followers"
+msgstr "Abonnés"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__message_partner_ids
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "Abonnés (Partenaires)"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_import__activity_type_icon
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_writeback__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr "Icône Font Awesome par ex fa-tasks"
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_rate.py:0
+msgid "For this family the domain is one of: %(allowed)s."
+msgstr "Pour cette famille, le domaine est l'un de : %(allowed)s."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_step.py:0
+msgid "Give the reason for this decision."
+msgstr "Indiquez le motif de cette décision."
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_rate__grade
+msgid "Grade"
+msgstr "Grade"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__row_key
+msgid "HIS_ID"
+msgstr "HIS_ID"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__has_message
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__has_message
+msgid "Has Message"
+msgstr "A un message"
+
+#. module: his_hr_academic
+#: model:ir.actions.act_window,name:his_hr_academic.action_his_acad_rate
+#: model:ir.ui.menu,name:his_hr_academic.menu_acad_rate
+msgid "Hourly Rates"
+msgstr "Taux horaires"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__id
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_rate__id
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_reason_wizard__id
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_step__id
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_steps_mixin__id
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__id
+#: model:ir.model.fields,field_description:his_hr_academic.field_hr_version__id
+msgid "ID"
+msgstr "ID"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__activity_exception_icon
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__activity_exception_icon
+msgid "Icon"
+msgstr "Icône"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_import__activity_exception_icon
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_writeback__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr "Icône pour indiquer une activité d'exception."
+
+#. module: his_hr_academic
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_import__message_needaction
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_writeback__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "Si coché de nouveaux messages requièrent votre attention."
+
+#. module: his_hr_academic
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_import__message_has_error
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_import__message_has_sms_error
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_writeback__message_has_error
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_writeback__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "Si coché, des messages n'ont pas pu être livré."
+
+#. module: his_hr_academic
+#: model:ir.actions.act_window,name:his_hr_academic.action_his_acad_import
+#: model:ir.ui.menu,name:his_hr_academic.menu_acad_import
+msgid "Import Log"
+msgstr "Journal d'import"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_rate__family__in_presence
+msgid "In-presence"
+msgstr "Présentiel"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__message_is_follower
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__message_is_follower
+msgid "Is Follower"
+msgstr "Est abonné"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__key
+msgid "Key"
+msgstr "Clé"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__last_error
+msgid "Last Error"
+msgstr "Dernière erreur"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_import_view_form
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_import_view_list
+msgid "Last Received"
+msgstr "Dernière réception"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__write_uid
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_rate__write_uid
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_reason_wizard__write_uid
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_step__write_uid
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__write_uid
+msgid "Last Updated by"
+msgstr "Mis à jour par"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__write_date
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_rate__write_date
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_reason_wizard__write_date
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_step__write_date
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__write_date
+msgid "Last Updated on"
+msgstr "Mis à jour le"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__message
+msgid "Message"
+msgstr "Message"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__message_has_error
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__message_has_error
+msgid "Message Delivery error"
+msgstr "Erreur lors de livraison du message"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__message_ids
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__message_ids
+msgid "Messages"
+msgstr "Messages"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_reason_wizard__method
+msgid "Method"
+msgstr "Méthode"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_step__res_model
+msgid "Model"
+msgstr "Modèle"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__my_activity_date_deadline
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr "Échéance de mon activité"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_import__state__review
+msgid "Needs Review"
+msgstr "À vérifier"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__activity_calendar_event_id
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__activity_calendar_event_id
+msgid "Next Activity Calendar Event"
+msgstr "Activité suivante de l’événement du calendrier"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__activity_date_deadline
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr "Échéance de la prochaine activité"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__activity_summary
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__activity_summary
+msgid "Next Activity Summary"
+msgstr "Résumé de la prochaine activité"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__activity_type_id
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__activity_type_id
+msgid "Next Activity Type"
+msgstr "Type de la prochaine activité"
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_rate.py:0
+msgid ""
+"No hourly rate for %(family)s, grade %(grade)s, domain %(domain)s. Faculty "
+"Affairs adds it under Academic HR > Configuration > Hourly Rates."
+msgstr ""
+"Aucun taux horaire pour %(family)s, grade %(grade)s, domaine %(domain)s. Les"
+" Affaires professorales l'ajoutent dans RH académique > Configuration > Taux"
+" horaires."
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_writeback_view_search
+msgid "Not Written Yet"
+msgstr "Pas encore écrit"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__message_needaction_counter
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__message_needaction_counter
+msgid "Number of Actions"
+msgstr "Nombre d'activités"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__message_has_error_counter
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__message_has_error_counter
+msgid "Number of errors"
+msgstr "Nombre d'erreurs"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_import__message_needaction_counter
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_writeback__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "Nombre de messages nécessitant une action"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_import__message_has_error_counter
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_writeback__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "Nombre de messages avec erreur de livraison"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_step__decision__on_hold
+msgid "On Hold"
+msgstr "En attente"
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_import.py:0
+msgid "Only the academic integration account sends sheet rows."
+msgstr "Seul le compte d'intégration académique envoie des lignes de feuille."
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__payload
+msgid "Payload"
+msgstr "Contenu"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__payload_hash
+msgid "Payload Hash"
+msgstr "Empreinte du contenu"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_writeback__column__payment_a1
+msgid "Payment Annex 01"
+msgstr "Paiement annexe 01"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_writeback__column__payment_a2
+msgid "Payment Annex 02"
+msgstr "Paiement annexe 02"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_writeback__state__pending
+msgid "Pending"
+msgstr "En attente"
+
+#. module: his_hr_academic
+#: model:his.role,name:his_hr_academic.role_acad_pedagogy
+#: model:res.groups,name:his_hr_academic.group_acad_pedagogy
+msgid "Programme Head"
+msgstr "Responsable pédagogique"
+
+#. module: his_hr_academic
+#: model:res.groups,name:his_hr_academic.group_acad_quality
+msgid "Quality Assurance"
+msgstr "Qualité"
+
+#. module: his_hr_academic
+#: model:his.role,name:his_hr_academic.role_acad_quality
+msgid "Quality Assurance (Academic)"
+msgstr "Qualité (académique)"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_writeback_view_form
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_writeback_view_list
+msgid "Queued On"
+msgstr "Mis en file le"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_reason_wizard__reason
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_step__reason
+msgid "Reason"
+msgstr "Motif"
+
+#. module: his_hr_academic
+#: model:ir.model,name:his_hr_academic.model_his_acad_reason_wizard
+msgid "Reason for the Decision"
+msgstr "Motif de la décision"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_import__state__received
+msgid "Received"
+msgstr "Reçu"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_step__res_id
+msgid "Record"
+msgstr "Enregistrement"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_step__res_name
+msgid "Record Name"
+msgstr "Nom de l'enregistrement"
+
+#. module: his_hr_academic
+#: model:res.groups,comment:his_hr_academic.group_acad_pedagogy
+msgid ""
+"Registrar and department heads: needs, shortlist validation, interviews, "
+"teaching sheets, attendance, renewals."
+msgstr ""
+"Scolarité et chefs de département : besoins, validation des présélections, "
+"entretiens, fiches techniques, présences, renouvellements."
+
+#. module: his_hr_academic
+#: model:his.role,description:his_hr_academic.role_acad_pedagogy
+msgid ""
+"Registrar and department heads: teaching needs, interviews, teaching sheets,"
+" attendance, renewals."
+msgstr ""
+"Scolarité et chefs de département : besoins d'enseignement, entretiens, "
+"fiches techniques, présences, renouvellements."
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_import__source__registrar_attendance
+msgid "Registrar attendance"
+msgstr "Présences de la scolarité"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_import__source__registrar_catalogue
+msgid "Registrar catalogue"
+msgstr "Catalogue de la scolarité"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_step__decision__rejected
+msgid "Rejected"
+msgstr "Rejeté"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_step__decision__released
+msgid "Released"
+msgstr "Libéré"
+
+#. module: his_hr_academic
+#: model:his.role,description:his_hr_academic.role_acad_quality
+#: model:res.groups,comment:his_hr_academic.group_acad_quality
+msgid "Remarks on teachers, supervision and jury missions."
+msgstr "Remarques sur les enseignants, missions d'encadrement et de jury."
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_reason_wizard__res_ids
+msgid "Res"
+msgstr "Enregistrement"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_reason_wizard__res_model
+msgid "Res Model"
+msgstr "Modèle"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__resolution
+msgid "Resolution"
+msgstr "Résolution"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__activity_user_id
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__activity_user_id
+msgid "Responsible User"
+msgstr "Responsable"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_import_view_form
+msgid "Row as received"
+msgstr "Ligne telle que reçue"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__message_has_sms_error
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "Erreur d'envoi SMS"
+
+#. module: his_hr_academic
+#: model:ir.ui.menu,name:his_hr_academic.menu_acad_semester
+msgid "Semesters"
+msgstr "Semestres"
+
+#. module: his_hr_academic
+#: model:res.groups,comment:his_hr_academic.group_acad_integration
+msgid ""
+"Service account only: calls the import and write-back methods, no screen."
+msgstr ""
+"Compte de service uniquement : appelle les méthodes d'import et de "
+"réécriture, aucun écran."
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__sheet
+msgid "Sheet"
+msgstr "Feuille"
+
+#. module: his_hr_academic
+#: model:res.groups,comment:his_hr_academic.group_acad_director
+msgid "Signs contract and attestation batches."
+msgstr "Signe les lots de contrats et d'attestations."
+
+#. module: his_hr_academic
+#: model:his.role,description:his_hr_academic.role_acad_director
+msgid "Signs teacher contracts and attestations."
+msgstr "Signe les contrats et attestations des enseignants."
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__source
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_import_view_search
+msgid "Source"
+msgstr "Source"
+
+#. module: his_hr_academic
+#: model:ir.ui.menu,name:his_hr_academic.menu_acad_specialty
+msgid "Specialties"
+msgstr "Spécialités"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__state
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__state
+msgid "State"
+msgstr "État"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_import_view_search
+msgid "Status"
+msgstr "État"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_import__activity_state
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_writeback__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+"Statut basé sur les activités\n"
+"En retard : La date d'échéance est déjà dépassée\n"
+"Aujourd'hui : L'activité est planifiée pour aujourd'hui\n"
+"Planifiées : activités futures."
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_step__step
+msgid "Step"
+msgstr "Étape"
+
+#. module: his_hr_academic
+#: model:ir.ui.menu,name:his_hr_academic.menu_acad_group
+msgid "Student Groups"
+msgstr "Groupes d'étudiants"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_writeback__state__superseded
+msgid "Superseded"
+msgstr "Remplacée"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__res_model
+msgid "Target Model"
+msgstr "Modèle cible"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__res_id
+msgid "Target Record"
+msgstr "Enregistrement cible"
+
+#. module: his_hr_academic
+#: model:ir.model,name:his_hr_academic.model_his_acad_rate
+msgid "Teacher Hourly Rate"
+msgstr "Taux horaire enseignant"
+
+#. module: his_hr_academic
+#: model:ir.ui.menu,name:his_hr_academic.menu_acad_module
+msgid "Teaching Modules"
+msgstr "Modules d'enseignement"
+
+#. module: his_hr_academic
+#: model:his.role,description:his_hr_academic.role_n8n_academic
+msgid ""
+"The n8n account that imports academic sheets and writes back the FLP "
+"columns."
+msgstr ""
+"Le compte n8n qui importe les feuilles académiques et réécrit les colonnes "
+"de la feuille FLP."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/wizards/his_acad_reason_wizard.py:0
+msgid "This decision cannot be given from this window."
+msgstr "Cette décision ne peut pas être donnée depuis cette fenêtre."
+
+#. module: his_hr_academic
+#: model:ir.model.constraint,message:his_hr_academic.constraint_his_acad_rate_family_grade_domain_unique
+msgid "This rate already exists for this grade and domain."
+msgstr "Ce taux existe déjà pour ce grade et ce domaine."
+
+#. module: his_hr_academic
+#: model:ir.model.constraint,message:his_hr_academic.constraint_his_acad_import_source_key_unique
+msgid "This row was already received."
+msgstr "Cette ligne a déjà été reçue."
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_import_view_search
+msgid "To Check"
+msgstr "À vérifier"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_import__activity_exception_decoration
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_writeback__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr "Type d'activité d'exception enregistrée."
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__value
+msgid "Value"
+msgstr "Valeur"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__website_message_ids
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__website_message_ids
+msgid "Website Messages"
+msgstr "Messages du sites web"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_import__website_message_ids
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_writeback__website_message_ids
+msgid "Website communication history"
+msgstr "Historique de la communication du site web"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_reason_wizard_view_form
+msgid "Why? The person concerned and the next actor will read it."
+msgstr "Pourquoi ? La personne concernée et l'acteur suivant le liront."
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_writeback__state__done
+msgid "Written"
+msgstr "Écrite"
+
+#. module: his_hr_academic
+#: model:his.role,name:his_hr_academic.role_n8n_academic
+msgid "n8n Academic Service"
+msgstr "Service n8n académique"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_import__source__n8n_failure
+msgid "n8n failure"
+msgstr "Échec n8n"
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_import.py:0
+msgid "n8n workflow failed: %(workflow)s"
+msgstr "Échec du flux n8n : %(workflow)s"

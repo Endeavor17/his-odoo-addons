@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Sous la rubrique « HIS » des droits (his_access_base), comme les autres
+         privileges du groupe. Les groupes sont independants : chacun a ses
+         pouvoirs (spec section 6), aucun n'implique un autre. Accordes par le
+         poste (roles de data/his_acad_roles.xml), jamais a la main. -->
+    <record id="res_groups_privilege_acad" model="res.groups.privilege">
+        <field name="name">Academic HR</field>
+        <field name="category_id" ref="his_access_base.module_category_his_access"/>
+    </record>
+
+    <record id="group_acad_hr" model="res.groups">
+        <field name="name">Faculty Affairs</field>
+        <field name="sequence">10</field>
+        <field name="privilege_id" ref="res_groups_privilege_acad"/>
+        <field name="comment">Academic HR: CVs, shortlists, interviews, teacher files, contracts, pay checks, attestations.</field>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="group_acad_pedagogy" model="res.groups">
+        <field name="name">Programme Head</field>
+        <field name="sequence">20</field>
+        <field name="privilege_id" ref="res_groups_privilege_acad"/>
+        <field name="comment">Registrar and department heads: needs, shortlist validation, interviews, teaching sheets, attendance, renewals.</field>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="group_acad_director" model="res.groups">
+        <field name="name">Academic Affairs Director</field>
+        <field name="sequence">30</field>
+        <field name="privilege_id" ref="res_groups_privilege_acad"/>
+        <field name="comment">Signs contract and attestation batches.</field>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="group_acad_quality" model="res.groups">
+        <field name="name">Quality Assurance</field>
+        <field name="sequence">40</field>
+        <field name="privilege_id" ref="res_groups_privilege_acad"/>
+        <field name="comment">Remarks on teachers, supervision and jury missions.</field>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="group_acad_campus" model="res.groups">
+        <field name="name">Campus+ Team</field>
+        <field name="sequence">50</field>
+        <field name="privilege_id" ref="res_groups_privilege_acad"/>
+        <field name="comment">Confirms the production milestones of Flipped and Digital courses.</field>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="group_acad_integration" model="res.groups">
+        <field name="name">Academic Integration (n8n)</field>
+        <field name="sequence">90</field>
+        <field name="privilege_id" ref="res_groups_privilege_acad"/>
+        <field name="comment">Service account only: calls the import and write-back methods, no screen.</field>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+</odoo>

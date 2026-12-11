@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="his_acad_writeback_view_list" model="ir.ui.view">
+        <field name="name">his.acad.writeback.list</field>
+        <field name="model">his.acad.writeback</field>
+        <field name="arch" type="xml">
+            <list class="o_his_ui" create="0" edit="0" delete="0" decoration-danger="state == 'error'"
+                decoration-muted="state == 'superseded'">
+                <field name="create_date" string="Queued On"/>
+                <field name="row_key"/>
+                <field name="column"/>
+                <field name="value"/>
+                <field name="state" widget="badge"
+                    decoration-success="state == 'done'" decoration-danger="state == 'error'"
+                    decoration-info="state == 'pending'"/>
+                <field name="attempts" optional="show"/>
+                <field name="last_error" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="his_acad_writeback_view_form" model="ir.ui.view">
+        <field name="name">his.acad.writeback.form</field>
+        <field name="model">his.acad.writeback</field>
+        <field name="arch" type="xml">
+            <form class="o_his_ui" create="0" edit="0" delete="0">
+                <header>
+                    <field name="state" widget="statusbar" statusbar_visible="pending,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="row_key"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="sheet"/>
+                            <field name="column"/>
+                            <field name="value"/>
+                        </group>
+                        <group>
+                            <field name="create_date" string="Queued On"/>
+                            <field name="attempts"/>
+                        </group>
+                    </group>
+                    <field name="last_error" invisible="not last_error"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="his_acad_writeback_view_search" model="ir.ui.view">
+        <field name="name">his.acad.writeback.search</field>
+        <field name="model">his.acad.writeback</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="row_key"/>
+                <filter name="open" string="Not Written Yet" domain="[('state', 'in', ('pending', 'error'))]"/>
+                <separator/>
+                <filter name="group_column" string="Column" context="{'group_by': 'column'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_his_acad_writeback" model="ir.actions.act_window">
+        <field name="name">FLP Write-back</field>
+        <field name="res_model">his.acad.writeback</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_open': 1}</field>
+    </record>
+    <menuitem id="menu_acad_writeback" name="FLP Write-back" parent="menu_acad_config" sequence="60"
+        action="action_his_acad_writeback" groups="group_acad_hr"/>
+</odoo>

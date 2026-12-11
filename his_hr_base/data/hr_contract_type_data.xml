@@ -46,5 +46,14 @@
             <field name="sequence">4</field>
         </record>
 
+        <!-- Enseignants payes a l'heure (RH academique). Une version de ce type
+             sort l'employe des processus du personnel : voir his_is_vacataire. -->
+        <record id="contract_type_dz_vacataire" model="hr.contract.type">
+            <field name="name">Vacataire</field>
+            <field name="code">VAC</field>
+            <field name="country_id" ref="base.dz"/>
+            <field name="sequence">5</field>
+        </record>
+
     </data>
 </odoo>

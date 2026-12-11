@@ -152,7 +152,11 @@ class HisHrTrainingNeed(models.Model):
             for n in self.sudo().search([("source", "=", "skill_gap"), ("state", "in", ACTIVE_STATES)])
         }
         vals_list = []
-        employees = self.env["hr.employee"].sudo().search([("job_id.job_skill_ids", "!=", False)])
+        employees = (
+            self.env["hr.employee"]
+            .sudo()
+            .search([("job_id.job_skill_ids", "!=", False), ("his_is_vacataire", "=", False)])
+        )
         for emp in employees:
             levels = {s.skill_id: s.level_progress for s in emp.current_employee_skill_ids}
             for required in emp.job_id.current_job_skill_ids:

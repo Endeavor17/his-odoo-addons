@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Le compte de n8n pour le RH academique. Ni mot de passe ni cle API ici :
+         la cle est creee a la main par un administrateur sur chaque base et vit
+         seulement dans les identifiants de n8n (« Odoo - svc_n8n_academic »).
+         Ses droits viennent de son role de service, rien d'autre. -->
+    <data noupdate="1">
+        <record id="user_svc_n8n_academic" model="res.users">
+            <field name="name">n8n Academic Service</field>
+            <field name="login">svc_n8n_academic</field>
+            <field name="his_account_type">service</field>
+            <field name="his_role_ids" eval="[Command.set([ref('role_n8n_academic')])]"/>
+            <field name="group_ids" eval="[Command.set([ref('base.group_user')])]"/>
+        </record>
+    </data>
+</odoo>

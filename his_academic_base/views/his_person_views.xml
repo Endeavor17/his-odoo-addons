@@ -14,6 +14,7 @@
                 </group>
                 <group string="Teacher" invisible="type_personne != 'enseignant'">
                     <field name="rang_academique"/>
+                    <field name="his_faculty_number"/>
                     <field name="specialite"/>
                 </group>
             </xpath>

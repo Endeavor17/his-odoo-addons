@@ -126,3 +126,39 @@ class TestTurnover(HisQvpCase):
             report.with_user(self.manager_user).read(["rate"])
         self.env.invalidate_all()
         self.assertEqual(report.with_user(self.director_user).read(["rate"])[0]["rate"], 10.0)
+
+    def test_vacataire_not_in_headcount(self):
+        from datetime import date
+
+        teacher = self.env["hr.employee"].create(
+            {
+                "name": "Vacataire (turnover)",
+                "company_id": self.co.id,
+                "contract_date_start": "2026-01-01",
+                "contract_type_id": self.env.ref("his_hr_base.contract_type_dz_vacataire").id,
+            }
+        )
+        present = self.Report._his_present(self.co, date(2027, 2, 1))
+        self.assertTrue(present, "the staff of the company are counted")
+        self.assertNotIn(teacher, present)
+
+    def test_vacataire_departure_not_counted(self):
+        teacher = self.env["hr.employee"].create(
+            {
+                "name": "Vacataire parti (turnover)",
+                "company_id": self.co.id,
+                "contract_date_start": "2026-01-01",
+                "contract_type_id": self.env.ref("his_hr_base.contract_type_dz_vacataire").id,
+            }
+        )
+        departure = self.env["his.hr.departure"].create(
+            {
+                "employee_id": teacher.id,
+                "reason": "resignation",
+                "effective_date": "2027-02-20",
+                "resignation_received_on": "2027-01-20",
+            }
+        )
+        departure.sudo().state = "effective"
+        report = self.Report._his_generate(self.co, 2027, 1)
+        self.assertEqual((report.headcount_avg, report.departures), (10, 1))

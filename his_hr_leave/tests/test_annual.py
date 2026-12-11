@@ -58,3 +58,16 @@ class TestAnnual(HisLeaveCase):
     def test_accruing_shown_to_employee(self):
         accruing = self.employee.with_user(self.employee_user).his_annual_accruing
         self.assertGreaterEqual(accruing, 0)
+
+    def test_vacataire_accrues_no_leave(self):
+        teacher = self.env["hr.employee"].create(
+            {
+                "name": "Vera Vacataire",
+                "contract_date_start": date(2020, 1, 1),
+                "contract_type_id": self.env.ref("his_hr_base.contract_type_dz_vacataire").id,
+            }
+        )
+        self.assertEqual(teacher._his_entitlement(date(2026, 7, 1), date(2027, 6, 30)), 0)
+        self.env["hr.employee"]._cron_his_annual_allocation(today=date(2027, 7, 1))
+        self.assertFalse(self.env["hr.leave.allocation"].search([("employee_id", "=", teacher.id)]))
+        self.assertTrue(self.env["hr.leave.allocation"].search([("employee_id", "=", self.worker.id)]), "CDI control")

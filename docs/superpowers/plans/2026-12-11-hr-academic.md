@@ -215,7 +215,7 @@ Pay sheet and time clock are handled by the version flags in Task 2.8.
 - Create: `his_hr_academic/i18n/fr.po`, `ar.po`
 - Test: `his_hr_academic/tests/test_access.py`
 
-**Interfaces:** Produces the six group xmlids `his_hr_academic.group_acad_*` and the six role xmlids `his_role_catalogue.role_acad_*` / `role_n8n_academic`.
+**Interfaces:** Produces the six group xmlids `his_hr_academic.group_acad_*` and the six role xmlids `his_hr_academic.role_acad_*` / `his_hr_academic.role_n8n_academic` (ruling at build time: the roles ship in `his_hr_academic/data/his_acad_roles.xml`, not in `his_role_catalogue`, so the catalogue does not depend on a module staging has not installed).
 
 - [ ] **Step 1: Failing test** `test_plain_employee_sees_no_academic_menu` and `test_role_on_post_grants_group` (a job with `role_acad_pedagogy` → its employee's user is in `group_acad_pedagogy`).
 - [ ] **Step 2: FAIL. Step 3: implement. Step 4: PASS.**
@@ -325,7 +325,7 @@ MAB is absent from the grid: it gets no row, so `_his_hourly_rate` raises for it
 - [ ] **Step 2: Prerequisites (checked on staging 2026-12-11: n8n 2.36.9, public API on, n8n reaches Odoo; no Google service-account credential and no SMTP credential yet).** Ask the Director for a fresh n8n API key (the only one, "Code", dates from 2026-09-07); never stored on disk, passed through an environment variable for the session only. The Google service-account JSON key is entered by the Director directly in the n8n UI as a "Google Service Account" credential named `Google - HIS academic` (it never passes through the session); needed from PR 5 on.
 - [ ] **Step 3: Create W0 through the n8n API**: Error Trigger → HTTP Request `POST /json/2/his.acad.import/report_failure` with the `Odoo - svc_n8n_academic` credential, body = workflow name, execution URL + error message, row key if present; retries 3. No SMTP credential needed: Odoo notifies Faculty Affairs. If Odoo itself is unreachable, the failure stays in n8n's execution list. Set W0 as the error workflow of every academic workflow created later.
 - [ ] **Step 4: Delete the inactive Campus+ and probe workflows** (`My workflow`, `Campus+ 3-row TEST (temp)`, `verify subject mapping (no POST)` and the seven probes); keep `Admission Workflow`. Export W0 to `deploy/n8n/w0_error_alert.json` and check it carries no secret (`gitleaks detect --no-git -s deploy/n8n`).
-- [ ] **Step 5: Mint the Odoo API key** for `svc_n8n_academic` on staging (admin, in the UI) and store it **only** as an n8n credential named `Odoo - svc_n8n_academic`.
+- [ ] **Step 5: Mint the Odoo API key** for `svc_n8n_academic` on staging from an `odoo shell` (Odoo's screen only makes keys for the logged-in user; see `deploy/n8n/README.md`) and store it **only** as an n8n credential named `Odoo - svc_n8n_academic`, never printed. Steps 2-5 run after the staging install of PR 2 (ruling at build time: the service user and `report_failure` exist only then).
 - [ ] **Step 6: Commit** `[ADD] n8n : flux d'alerte W0 exporte (sans secret)`.
 
 ### Task 2.11: Ship PR 2

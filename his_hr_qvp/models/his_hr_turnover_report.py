@@ -83,7 +83,8 @@ class HisHrTurnoverReport(models.Model):
             .search([("state", "in", GONE), ("employee_id.company_id", "=", company.id)])
         }
         present = Employee.browse()
-        for emp in Employee.search([("company_id", "=", company.id)]):
+        # Vacataires (enseignants a l'heure) hors effectif du personnel, comme dans Metabase.
+        for emp in Employee.search([("company_id", "=", company.id), ("his_is_vacataire", "=", False)]):
             first = emp._get_first_contract_date()
             # Archive sans depart enregistre : parti a une date inconnue, plus compte (relecture M2).
             if not emp.active and emp not in gone:
@@ -126,6 +127,7 @@ class HisHrTurnoverReport(models.Model):
                 [
                     ("state", "in", GONE),
                     ("employee_id.company_id", "=", company.id),
+                    ("employee_id.his_is_vacataire", "=", False),
                     ("effective_date", ">=", start),
                     ("effective_date", "<=", end),
                 ]
@@ -142,6 +144,7 @@ class HisHrTurnoverReport(models.Model):
                     [
                         ("state", "in", GONE),
                         ("employee_id.company_id", "=", company.id),
+                        ("employee_id.his_is_vacataire", "=", False),
                         ("effective_date", ">=", year_start),
                         ("effective_date", "<=", year_end),
                     ]
@@ -167,7 +170,7 @@ class HisHrTurnoverReport(models.Model):
                 "undated_count": len(
                     self.env["hr.employee"]
                     .sudo()
-                    .search([("company_id", "=", company.id)])
+                    .search([("company_id", "=", company.id), ("his_is_vacataire", "=", False)])
                     .filtered(lambda e: not e._get_first_contract_date())
                 ),
                 "total_cost": sum(c["total"] for c in costs),

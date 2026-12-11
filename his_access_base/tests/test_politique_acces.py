@@ -32,6 +32,10 @@ REFERENCE_PARTAGEE = {
     "his.document.type": "Types de pieces : configuration, aucune donnee personnelle.",
     "his.content.deliverable.type": "Types de livrables : configuration de la production.",
     "his.faculty": "Facultes : donnee de reference, lue pour afficher un rattachement, ne nomme personne.",
+    "his.academic.semester": "Calendrier academique : dates des semestres, ne nomme personne.",
+    "his.academic.specialty": "Catalogue academique des specialites : ne nomme personne.",
+    "his.academic.group": "Groupes d'etudiants par leur code (L1-MI-G1-FR) : aucun etudiant nomme.",
+    "his.academic.module": "Modules d'enseignement : catalogue public des programmes, ne nomme personne.",
 }
 
 # Paires de roles qui ne se cumulent pas sur un meme compte.
