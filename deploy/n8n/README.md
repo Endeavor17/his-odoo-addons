@@ -50,4 +50,7 @@ W6 (CV pool, one-off) arrive with their process PRs. Rules they must follow:
 1. n8n UI > Workflows > Import from file, or `POST /api/v1/workflows` with an n8n API key.
 2. Check the URL and `X-Odoo-Database` header of each HTTP node (staging: `miniodoo.his.edu.dz`,
    `his_dev`; prod differs).
-3. Select the credentials by name, save, activate.
+3. Select the credentials by name, save, activate. **W0 too:** n8n 2.x only runs published
+   (active) workflows in production, error workflows included; an inactive W0 never fires.
+4. W0 was tested on staging on 2026-12-11 with a temporary workflow failing every minute:
+   Odoo received one `n8n_failure` row per workflow and failing node, with the execution link.
