@@ -6,4 +6,34 @@
         <field name="model_id" ref="model_his_acad_reason_wizard"/>
         <field name="domain_force">[('create_uid', '=', user.id)]</field>
     </record>
+    <!-- Candidatures : les Affaires professorales et les responsables pedagogiques ne voient
+         que la piste academique (regle de groupe = tout leur perimetre de lecture, piege 8). -->
+    <record id="rule_applicant_acad_hr" model="ir.rule">
+        <field name="name">Applicants: academic track only (Faculty Affairs)</field>
+        <field name="model_id" ref="hr_recruitment.model_hr_applicant"/>
+        <field name="groups" eval="[(4, ref('group_acad_hr'))]"/>
+        <field name="domain_force">[('his_is_academic', '=', True)]</field>
+    </record>
+    <record id="rule_applicant_acad_pedagogy" model="ir.rule">
+        <field name="name">Applicants: academic track only (programme heads)</field>
+        <field name="model_id" ref="hr_recruitment.model_hr_applicant"/>
+        <field name="groups" eval="[(4, ref('group_acad_pedagogy'))]"/>
+        <field name="domain_force">[('his_is_academic', '=', True)]</field>
+    </record>
+    <!-- Appels : les Affaires professorales ne modifient que les appels academiques ; la
+         lecture des postes reste celle de tout employe. -->
+    <record id="rule_job_acad_hr" model="ir.rule">
+        <field name="name">Jobs: Faculty Affairs change teaching calls only</field>
+        <field name="model_id" ref="hr.model_hr_job"/>
+        <field name="groups" eval="[(4, ref('group_acad_hr'))]"/>
+        <field name="domain_force">[('his_academic', '=', True)]</field>
+        <field name="perm_read" eval="False"/>
+    </record>
+    <!-- Decisions : les responsables pedagogiques lisent celles des processus ou ils agissent. -->
+    <record id="rule_step_pedagogy" model="ir.rule">
+        <field name="name">Decisions: programme heads read the recruitment ones</field>
+        <field name="model_id" ref="model_his_acad_step"/>
+        <field name="groups" eval="[(4, ref('group_acad_pedagogy'))]"/>
+        <field name="domain_force">[('res_model', 'in', ['hr.applicant'])]</field>
+    </record>
 </odoo>

@@ -18,3 +18,10 @@ access_his_acad_reason_wizard_pedagogy,his.acad.reason.wizard.pedagogy,model_his
 access_his_acad_reason_wizard_director,his.acad.reason.wizard.director,model_his_acad_reason_wizard,group_acad_director,1,1,1,0
 access_his_acad_reason_wizard_quality,his.acad.reason.wizard.quality,model_his_acad_reason_wizard,group_acad_quality,1,1,1,0
 access_his_acad_reason_wizard_campus,his.acad.reason.wizard.campus,model_his_acad_reason_wizard,group_acad_campus,1,1,1,0
+access_hr_applicant_acad_hr,hr.applicant.acad.hr,hr_recruitment.model_hr_applicant,group_acad_hr,1,1,1,0
+access_hr_applicant_acad_pedagogy,hr.applicant.acad.pedagogy,hr_recruitment.model_hr_applicant,group_acad_pedagogy,1,0,0,0
+access_hr_job_acad_hr,hr.job.acad.hr,hr.model_hr_job,group_acad_hr,1,1,1,0
+access_his_acad_wish_hr,his.acad.wish.hr,model_his_acad_wish,group_acad_hr,1,1,1,1
+access_his_acad_wish_pedagogy,his.acad.wish.pedagogy,model_his_acad_wish,group_acad_pedagogy,1,0,0,0
+access_his_acad_daypart_user,his.acad.daypart.user,model_his_acad_daypart,base.group_user,1,0,0,0
+access_his_acad_step_pedagogy,his.acad.step.pedagogy,model_his_acad_step,group_acad_pedagogy,1,0,0,0

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Libelles provisoires : les Affaires professorales les reecrivent, une mise a jour
+         ne les ecrase pas. use_default_to vaut True par defaut en 19 et ignore email_to. -->
+    <data noupdate="1">
+        <record id="mail_template_acad_form" model="mail.template">
+            <field name="name">Academic HR: complete your application form</field>
+            <field name="model_id" ref="hr_recruitment.model_hr_applicant"/>
+            <field name="subject">Teaching at HIS: complete your application form</field>
+            <field name="use_default_to" eval="False"/>
+            <field name="email_to">{{ object.email_from }}</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+<div>
+    <p>Hello <t t-out="object.partner_name"/>,</p>
+    <p>Thank you for your interest in teaching at HIS. Please complete your application form: the modules you wish to teach, your availability and your teaching languages.</p>
+    <p><a t-att-href="'%s/his/acad/application/%s' % (object.get_base_url(), object.his_token)" style="background:#003874;color:#ffffff;padding:10px 16px;text-decoration:none;">Complete my application</a></p>
+    <p>This personal link is valid until <t t-out="object.his_token_expires_on" t-options="{'widget': 'date'}"/>. Do not forward it.</p>
+</div>
+            </field>
+        </record>
+    </data>
+</odoo>

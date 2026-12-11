@@ -27,6 +27,7 @@ NOTRE_PREFIXE = "his_"
 # formalite — c'est le sens d'un registre de derogations : assumer l'exception
 # plutot que l'oublier.
 REFERENCE_PARTAGEE = {
+    "his.acad.daypart": "Demi-journees de la semaine d'enseignement : configuration, aucune donnee personnelle.",
     "his.domaine": "Bareme des domaines : lu pour afficher un score de candidature.",
     "his.specialite": "Catalogue des specialites : lu partout, ne nomme personne.",
     "his.document.type": "Types de pieces : configuration, aucune donnee personnelle.",

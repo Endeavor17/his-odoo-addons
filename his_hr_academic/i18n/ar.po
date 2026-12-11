@@ -15,6 +15,30 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: his_hr_academic
+#: model:mail.template,body_html:his_hr_academic.mail_template_acad_form
+msgid ""
+"<div>\n"
+"    <p>Hello <t t-out=\"object.partner_name\"/>,</p>\n"
+"    <p>Thank you for your interest in teaching at HIS. Please complete your application form: the modules you wish to teach, your availability and your teaching languages.</p>\n"
+"    <p><a t-att-href=\"'%s/his/acad/application/%s' % (object.get_base_url(), object.his_token)\" style=\"background:#003874;color:#ffffff;padding:10px 16px;text-decoration:none;\">Complete my application</a></p>\n"
+"    <p>This personal link is valid until <t t-out=\"object.his_token_expires_on\" t-options=\"{'widget': 'date'}\"/>. Do not forward it.</p>\n"
+"</div>\n"
+"            "
+msgstr ""
+"<div dir=\"rtl\">\n"
+"    <p>مرحبًا <t t-out=\"object.partner_name\"/>,</p>\n"
+"    <p>شكرًا لاهتمامك بالتدريس في HIS. يُرجى إكمال استمارة الترشح: المقاييس التي ترغب في تدريسها، وأوقات تفرغك، ولغات التدريس.</p>\n"
+"    <p><a t-att-href=\"'%s/his/acad/application/%s' % (object.get_base_url(), object.his_token)\" style=\"background:#003874;color:#ffffff;padding:10px 16px;text-decoration:none;\">إكمال ترشحي</a></p>\n"
+"    <p>هذا الرابط الشخصي صالح إلى غاية <t t-out=\"object.his_token_expires_on\" t-options=\"{'widget': 'date'}\"/>. لا تُعِد إرساله لغيرك.</p>\n"
+"</div>\n"
+"            "
+
+#. module: his_hr_academic
+#: model:ir.model.constraint,message:his_hr_academic.constraint_his_acad_wish_applicant_module_unique
+msgid "A module is wished only once by an applicant."
+msgstr "لا يُطلب المقياس إلا مرة واحدة لكل مترشح."
+
+#. module: his_hr_academic
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_import__resolution
 msgid "A person's choice for a row that needed review, reused next time."
 msgstr "اختيار شخص لسطر يحتاج إلى مراجعة، يُعاد استعماله في الاستيراد التالي."
@@ -51,6 +75,11 @@ msgstr ""
 "ملفات الأساتذة، العقود، مراقبة الأجور، الشهادات."
 
 #. module: his_hr_academic
+#: model:mail.template,name:his_hr_academic.mail_template_acad_form
+msgid "Academic HR: complete your application form"
+msgstr "الموارد البشرية الأكاديمية: إكمال استمارة الترشح"
+
+#. module: his_hr_academic
 #: model:his.role,description:his_hr_academic.role_acad_faculty_affairs
 msgid ""
 "Academic HR: teacher recruitment, files, contracts, pay checks and "
@@ -68,6 +97,22 @@ msgstr "سطر استيراد أكاديمي"
 #: model:res.groups,name:his_hr_academic.group_acad_integration
 msgid "Academic Integration (n8n)"
 msgstr "التكامل الأكاديمي (n8n)"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_hr_applicant__his_acad_grade
+msgid "Academic Rank"
+msgstr "الرتبة الأكاديمية"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_hr_applicant__his_is_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_hr_job__his_academic
+msgid "Academic Recruitment"
+msgstr "التوظيف الأكاديمي"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_hr_applicant__his_acad_state
+msgid "Academic Step"
+msgstr "المرحلة الأكاديمية"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__message_needaction
@@ -100,6 +145,11 @@ msgid "Activity Type Icon"
 msgstr "أيقونة نوع النشاط"
 
 #. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_daypart__period__afternoon
+msgid "Afternoon"
+msgstr "مساءً"
+
+#. module: his_hr_academic
 #: model:ir.model.constraint,message:his_hr_academic.constraint_his_acad_rate_amount_positive
 msgid "An hourly rate is more than 0 DA."
 msgstr "الأجر الساعي أكبر من 0 دج."
@@ -109,6 +159,25 @@ msgstr "الأجر الساعي أكبر من 0 دج."
 #: code:addons/his_hr_academic/models/his_acad_rate.py:0
 msgid "Any grade"
 msgstr "أي رتبة"
+
+#. module: his_hr_academic
+#: model:ir.model,name:his_hr_academic.model_hr_applicant
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_wish__applicant_id
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.hr_applicant_view_list_his_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.hr_applicant_view_search_his_academic
+msgid "Applicant"
+msgstr "المترشح"
+
+#. module: his_hr_academic
+#: model:ir.actions.act_window,name:his_hr_academic.action_his_acad_applicants
+#: model:ir.ui.menu,name:his_hr_academic.menu_acad_applicants
+msgid "Applicants"
+msgstr "المترشحون"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.hr_job_view_list_his_academic
+msgid "Applications"
+msgstr "الترشحات"
 
 #. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_import__state__applied
@@ -121,6 +190,11 @@ msgid "Approved"
 msgstr "مقبول"
 
 #. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.hr_applicant_view_search_his_academic
+msgid "Archived"
+msgstr "مؤرشف"
+
+#. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__message_attachment_count
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__message_attachment_count
 msgid "Attachment Count"
@@ -130,6 +204,17 @@ msgstr "عدد المرفقات"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__attempts
 msgid "Attempts"
 msgstr "المحاولات"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_hr_applicant__his_acad_daypart_ids
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.hr_applicant_view_form_his_academic
+msgid "Availability"
+msgstr "أوقات التفرغ"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_applicant__his_acad_state__cv_registered
+msgid "CV Registered"
+msgstr "السيرة الذاتية مسجلة"
 
 #. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_import__source__cv_pool
@@ -175,24 +260,33 @@ msgid "Confirms the production milestones of Flipped and Digital courses."
 msgstr "يؤكد مراحل إنتاج دروس Flipped وDigital."
 
 #. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.hr_applicant_view_form_his_academic
+msgid "Contact"
+msgstr "جهة الاتصال"
+
+#. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_writeback__column__contract
 msgid "Contract"
 msgstr "العقد"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_daypart__create_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__create_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_rate__create_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_reason_wizard__create_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_step__create_uid
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_wish__create_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__create_uid
 msgid "Created by"
 msgstr "أنشئ بواسطة"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_daypart__create_date
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__create_date
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_rate__create_date
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_reason_wizard__create_date
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_step__create_date
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_wish__create_date
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__create_date
 msgid "Created on"
 msgstr "أنشئ في"
@@ -214,8 +308,16 @@ msgstr "القرار"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_steps_mixin__his_step_ids
+#: model:ir.model.fields,field_description:his_hr_academic.field_hr_applicant__his_step_ids
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.hr_applicant_view_form_his_academic
 msgid "Decisions"
 msgstr "القرارات"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_hr_applicant__his_acad_faculty_id
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.hr_applicant_view_search_his_academic
+msgid "Department"
+msgstr "القسم"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_rate__domain
@@ -227,12 +329,16 @@ msgstr ""
 " (sb، info، eco، law_edu) لـ Flipped/Digital."
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_daypart__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_rate__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_reason_wizard__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_step__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_steps_mixin__display_name
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_wish__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__display_name
+#: model:ir.model.fields,field_description:his_hr_academic.field_hr_applicant__display_name
+#: model:ir.model.fields,field_description:his_hr_academic.field_hr_job__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_hr_version__display_name
 msgid "Display Name"
 msgstr "الاسم المعروض"
@@ -329,6 +435,21 @@ msgid "For this family the domain is one of: %(allowed)s."
 msgstr "بالنسبة لهذا الصنف، المجال هو أحد: %(allowed)s."
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_hr_applicant__his_acad_form_on
+msgid "Form Received On"
+msgstr "استُلمت الاستمارة في"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_applicant__his_acad_state__form_sent
+msgid "Form Sent"
+msgstr "أُرسلت الاستمارة"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.hr_applicant_view_form_his_academic
+msgid "Full name"
+msgstr "الاسم الكامل"
+
+#. module: his_hr_academic
 #. odoo-python
 #: code:addons/his_hr_academic/models/his_acad_step.py:0
 msgid "Give the reason for this decision."
@@ -357,12 +478,16 @@ msgid "Hourly Rates"
 msgstr "الأجور الساعية"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_daypart__id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_rate__id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_reason_wizard__id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_step__id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_steps_mixin__id
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_wish__id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__id
+#: model:ir.model.fields,field_description:his_hr_academic.field_hr_applicant__id
+#: model:ir.model.fields,field_description:his_hr_academic.field_hr_job__id
 #: model:ir.model.fields,field_description:his_hr_academic.field_hr_version__id
 msgid "ID"
 msgstr "المعرّف"
@@ -400,15 +525,36 @@ msgid "Import Log"
 msgstr "سجل الاستيراد"
 
 #. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.hr_applicant_view_search_his_academic
+msgid "In Progress"
+msgstr "قيد الإنجاز"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_applicant__his_acad_state__in_pool
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.hr_applicant_view_search_his_academic
+msgid "In the CV Pool"
+msgstr "في قاعدة السير الذاتية"
+
+#. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_rate__family__in_presence
 msgid "In-presence"
 msgstr "حضوري"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_applicant__his_acad_state__interview_scheduled
+msgid "Interview Scheduled"
+msgstr "المقابلة مبرمجة"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__message_is_follower
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__message_is_follower
 msgid "Is Follower"
 msgstr "متابع"
+
+#. module: his_hr_academic
+#: model:ir.model,name:his_hr_academic.model_hr_job
+msgid "Job Position"
+msgstr "المنصب"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__key
@@ -427,19 +573,23 @@ msgid "Last Received"
 msgstr "آخر استلام"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_daypart__write_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__write_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_rate__write_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_reason_wizard__write_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_step__write_uid
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_wish__write_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__write_uid
 msgid "Last Updated by"
 msgstr "آخر تحديث بواسطة"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_daypart__write_date
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__write_date
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_rate__write_date
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_reason_wizard__write_date
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_step__write_date
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_wish__write_date
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__write_date
 msgid "Last Updated on"
 msgstr "آخر تحديث في"
@@ -472,10 +622,40 @@ msgid "Model"
 msgstr "النموذج"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_wish__module_id
+msgid "Module"
+msgstr "المقياس"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_daypart__weekday__mon
+msgid "Monday"
+msgstr "الإثنين"
+
+#. module: his_hr_academic
+#: model:his.acad.daypart,name:his_hr_academic.daypart_mon_afternoon
+msgid "Monday afternoon"
+msgstr "الإثنين مساءً"
+
+#. module: his_hr_academic
+#: model:his.acad.daypart,name:his_hr_academic.daypart_mon_morning
+msgid "Monday morning"
+msgstr "الإثنين صباحًا"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_daypart__period__morning
+msgid "Morning"
+msgstr "صباحًا"
+
+#. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__my_activity_date_deadline
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__my_activity_date_deadline
 msgid "My Activity Deadline"
 msgstr "أجل نشاطي"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_daypart__name
+msgid "Name"
+msgstr "الاسم"
 
 #. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_import__state__review
@@ -515,6 +695,11 @@ msgid ""
 msgstr ""
 "لا يوجد أجر ساعي لـ %(family)s، الرتبة %(grade)s، المجال %(domain)s. تضيفه "
 "شؤون الأساتذة في الموارد البشرية الأكاديمية > الإعدادات > الأجور الساعية."
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_applicant__his_acad_state__not_validated
+msgid "Not Validated"
+msgstr "غير مقبول"
 
 #. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_writeback_view_search
@@ -557,6 +742,11 @@ msgid "Only the academic integration account sends sheet rows."
 msgstr "حساب التكامل الأكاديمي وحده يرسل أسطر الجداول."
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_hr_applicant__his_acad_wishes_text
+msgid "Other Wishes"
+msgstr "رغبات أخرى"
+
+#. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__payload
 msgid "Payload"
 msgstr "المحتوى"
@@ -582,6 +772,16 @@ msgid "Pending"
 msgstr "قيد الانتظار"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_daypart__period
+msgid "Period"
+msgstr "الفترة"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.hr_applicant_view_form_his_academic
+msgid "Profile"
+msgstr "الملف"
+
+#. module: his_hr_academic
 #: model:his.role,name:his_hr_academic.role_acad_pedagogy
 #: model:res.groups,name:his_hr_academic.group_acad_pedagogy
 msgid "Programme Head"
@@ -602,6 +802,11 @@ msgstr "ضمان الجودة (الأكاديمي)"
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_writeback_view_list
 msgid "Queued On"
 msgstr "أُدرج في الطابور في"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_wish__sequence
+msgid "Rank"
+msgstr "الترتيب"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_reason_wizard__reason
@@ -628,6 +833,11 @@ msgstr "السجل"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_step__res_name
 msgid "Record Name"
 msgstr "اسم السجل"
+
+#. module: his_hr_academic
+#: model:ir.ui.menu,name:his_hr_academic.menu_acad_recruitment
+msgid "Recruitment"
+msgstr "التوظيف"
 
 #. module: his_hr_academic
 #: model:res.groups,comment:his_hr_academic.group_acad_pedagogy
@@ -706,9 +916,29 @@ msgid "SMS Delivery error"
 msgstr "خطأ في تسليم الرسائل القصيرة"
 
 #. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_daypart__weekday__sat
+msgid "Saturday"
+msgstr "السبت"
+
+#. module: his_hr_academic
+#: model:his.acad.daypart,name:his_hr_academic.daypart_sat_afternoon
+msgid "Saturday afternoon"
+msgstr "السبت مساءً"
+
+#. module: his_hr_academic
+#: model:his.acad.daypart,name:his_hr_academic.daypart_sat_morning
+msgid "Saturday morning"
+msgstr "السبت صباحًا"
+
+#. module: his_hr_academic
 #: model:ir.ui.menu,name:his_hr_academic.menu_acad_semester
 msgid "Semesters"
 msgstr "السداسيات"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_daypart__sequence
+msgid "Sequence"
+msgstr "الترتيب"
 
 #. module: his_hr_academic
 #: model:res.groups,comment:his_hr_academic.group_acad_integration
@@ -720,6 +950,11 @@ msgstr "حساب خدمة فقط: يستدعي طرق الاستيراد وإع�
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__sheet
 msgid "Sheet"
 msgstr "الكشف"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_applicant__his_acad_state__shortlisted
+msgid "Shortlisted"
+msgstr "منتقى"
 
 #. module: his_hr_academic
 #: model:res.groups,comment:his_hr_academic.group_acad_director
@@ -741,6 +976,11 @@ msgstr "المصدر"
 #: model:ir.ui.menu,name:his_hr_academic.menu_acad_specialty
 msgid "Specialties"
 msgstr "التخصصات"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_hr_applicant__his_acad_specialty_id
+msgid "Specialty"
+msgstr "التخصص"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__state
@@ -769,6 +1009,7 @@ msgstr ""
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_step__step
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.hr_applicant_view_search_his_academic
 msgid "Step"
 msgstr "المرحلة"
 
@@ -776,6 +1017,21 @@ msgstr "المرحلة"
 #: model:ir.ui.menu,name:his_hr_academic.menu_acad_group
 msgid "Student Groups"
 msgstr "أفواج الطلبة"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_daypart__weekday__sun
+msgid "Sunday"
+msgstr "الأحد"
+
+#. module: his_hr_academic
+#: model:his.acad.daypart,name:his_hr_academic.daypart_sun_afternoon
+msgid "Sunday afternoon"
+msgstr "الأحد مساءً"
+
+#. module: his_hr_academic
+#: model:his.acad.daypart,name:his_hr_academic.daypart_sun_morning
+msgid "Sunday morning"
+msgstr "الأحد صباحًا"
 
 #. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_writeback__state__superseded
@@ -798,9 +1054,63 @@ msgid "Teacher Hourly Rate"
 msgstr "الأجر الساعي للأستاذ"
 
 #. module: his_hr_academic
+#: model:hr.job,name:his_hr_academic.job_acad_pool
+msgid "Teachers – CV pool"
+msgstr "الأساتذة – قاعدة السير الذاتية"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_hr_applicant__his_acad_teach_ar
+msgid "Teaches in Arabic"
+msgstr "يدرّس بالعربية"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_hr_applicant__his_acad_teach_en
+msgid "Teaches in English"
+msgstr "يدرّس بالإنجليزية"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_hr_applicant__his_acad_teach_fr
+msgid "Teaches in French"
+msgstr "يدرّس بالفرنسية"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.hr_applicant_view_form_his_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.hr_applicant_view_list_his_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.hr_job_view_list_his_academic
+msgid "Teaching Call"
+msgstr "إعلان التدريس"
+
+#. module: his_hr_academic
+#: model:ir.actions.act_window,name:his_hr_academic.action_his_acad_jobs
+#: model:ir.ui.menu,name:his_hr_academic.menu_acad_jobs
+msgid "Teaching Calls"
+msgstr "إعلانات التدريس"
+
+#. module: his_hr_academic
+#: model:ir.model,name:his_hr_academic.model_his_acad_daypart
+msgid "Teaching Half-Day"
+msgstr "نصف يوم تدريس"
+
+#. module: his_hr_academic
 #: model:ir.ui.menu,name:his_hr_academic.menu_acad_module
 msgid "Teaching Modules"
 msgstr "المقاييس"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_applicant__his_acad_state__sheet_sent
+msgid "Teaching Sheet Sent"
+msgstr "أُرسلت البطاقة التقنية"
+
+#. module: his_hr_academic
+#: model:mail.template,subject:his_hr_academic.mail_template_acad_form
+msgid "Teaching at HIS: complete your application form"
+msgstr "التدريس في HIS: أكمل استمارة ترشحك"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,help:his_hr_academic.field_hr_applicant__his_is_academic
+#: model:ir.model.fields,help:his_hr_academic.field_hr_job__his_academic
+msgid "Teaching call: applicants follow the academic track (process 01)."
+msgstr "إعلان تدريس: يتبع المترشحون المسار الأكاديمي (الإجراء 01)."
 
 #. module: his_hr_academic
 #: model:his.role,description:his_hr_academic.role_n8n_academic
@@ -826,15 +1136,56 @@ msgid "This row was already received."
 msgstr "تم استلام هذا السطر مسبقًا."
 
 #. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/hr_applicant.py:0
+msgid "This step changes through its buttons only."
+msgstr "لا تتغير هذه المرحلة إلا عبر أزرارها."
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_daypart__weekday__thu
+msgid "Thursday"
+msgstr "الخميس"
+
+#. module: his_hr_academic
+#: model:his.acad.daypart,name:his_hr_academic.daypart_thu_afternoon
+msgid "Thursday afternoon"
+msgstr "الخميس مساءً"
+
+#. module: his_hr_academic
+#: model:his.acad.daypart,name:his_hr_academic.daypart_thu_morning
+msgid "Thursday morning"
+msgstr "الخميس صباحًا"
+
+#. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_import_view_search
 msgid "To Check"
 msgstr "للتحقق"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_daypart__weekday__tue
+msgid "Tuesday"
+msgstr "الثلاثاء"
+
+#. module: his_hr_academic
+#: model:his.acad.daypart,name:his_hr_academic.daypart_tue_afternoon
+msgid "Tuesday afternoon"
+msgstr "الثلاثاء مساءً"
+
+#. module: his_hr_academic
+#: model:his.acad.daypart,name:his_hr_academic.daypart_tue_morning
+msgid "Tuesday morning"
+msgstr "الثلاثاء صباحًا"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_import__activity_exception_decoration
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_writeback__activity_exception_decoration
 msgid "Type of the exception activity on record."
 msgstr "نوع النشاط الاستثنائي في السجل."
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_applicant__his_acad_state__validated
+msgid "Validated"
+msgstr "مصادق عليه"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__value
@@ -854,9 +1205,51 @@ msgid "Website communication history"
 msgstr "سجل التواصل عبر الموقع"
 
 #. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_daypart__weekday__wed
+msgid "Wednesday"
+msgstr "الأربعاء"
+
+#. module: his_hr_academic
+#: model:his.acad.daypart,name:his_hr_academic.daypart_wed_afternoon
+msgid "Wednesday afternoon"
+msgstr "الأربعاء مساءً"
+
+#. module: his_hr_academic
+#: model:his.acad.daypart,name:his_hr_academic.daypart_wed_morning
+msgid "Wednesday morning"
+msgstr "الأربعاء صباحًا"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_daypart__weekday
+msgid "Weekday"
+msgstr "اليوم"
+
+#. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_reason_wizard_view_form
 msgid "Why? The person concerned and the next actor will read it."
 msgstr "لماذا؟ سيقرأه الشخص المعني والفاعل التالي."
+
+#. module: his_hr_academic
+#: model:ir.model,name:his_hr_academic.model_his_acad_wish
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.hr_applicant_view_search_his_academic
+msgid "Wished Module"
+msgstr "المقياس المرغوب"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_hr_applicant__his_acad_wish_ids
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.hr_applicant_view_form_his_academic
+msgid "Wished Modules"
+msgstr "المقاييس المرغوبة"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.hr_applicant_view_form_his_academic
+msgid "Wishes that match no module of the catalogue"
+msgstr "رغبات لا تطابق أي مقياس في الدليل"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,help:his_hr_academic.field_hr_applicant__his_acad_wishes_text
+msgid "Wishes that match no module of the catalogue."
+msgstr "رغبات لا تطابق أي مقياس في الدليل."
 
 #. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_writeback__state__done

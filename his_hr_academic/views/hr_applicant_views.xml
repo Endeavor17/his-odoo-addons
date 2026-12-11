@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="hr_applicant_view_list_his_academic" model="ir.ui.view">
+        <field name="name">hr.applicant.list.his_academic</field>
+        <field name="model">hr.applicant</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <list class="o_his_ui" create="1">
+                <field name="partner_name" string="Applicant"/>
+                <field name="job_id" string="Teaching Call"/>
+                <field name="his_acad_faculty_id"/>
+                <field name="his_acad_grade"/>
+                <field name="his_acad_state" widget="badge"
+                    decoration-info="his_acad_state in ('cv_registered', 'form_sent', 'in_pool')"
+                    decoration-warning="his_acad_state in ('shortlisted', 'interview_scheduled')"
+                    decoration-success="his_acad_state in ('validated', 'sheet_sent')"
+                    decoration-danger="his_acad_state == 'not_validated'"/>
+                <field name="his_acad_form_on"/>
+            </list>
+        </field>
+    </record>
+    <record id="hr_applicant_view_search_his_academic" model="ir.ui.view">
+        <field name="name">hr.applicant.search.his_academic</field>
+        <field name="model">hr.applicant</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="partner_name" string="Applicant"/>
+                <field name="email_from"/>
+                <field name="his_acad_faculty_id"/>
+                <field name="his_acad_wish_ids" string="Wished Module" filter_domain="[('his_acad_wish_ids.module_id', 'ilike', self)]"/>
+                <filter name="in_pool" string="In the CV Pool" domain="[('his_acad_state', '=', 'in_pool')]"/>
+                <filter name="running" string="In Progress"
+                    domain="[('his_acad_state', 'in', ('shortlisted', 'interview_scheduled', 'validated'))]"/>
+                <separator/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <filter name="group_state" string="Step" context="{'group_by': 'his_acad_state'}"/>
+                <filter name="group_faculty" string="Department" context="{'group_by': 'his_acad_faculty_id'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="hr_applicant_view_form_his_academic" model="ir.ui.view">
+        <field name="name">hr.applicant.form.his_academic</field>
+        <field name="model">hr.applicant</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <form class="o_his_ui">
+                <header>
+                    <field name="his_acad_state" widget="statusbar"
+                        statusbar_visible="cv_registered,form_sent,in_pool,shortlisted,interview_scheduled,validated,sheet_sent"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="partner_name" placeholder="Full name" required="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Contact">
+                            <field name="email_from" required="1"/>
+                            <field name="partner_phone"/>
+                            <field name="job_id" string="Teaching Call" domain="[('his_academic', '=', True)]"
+                                options="{'no_create': True}"/>
+                            <field name="his_pool_consent" readonly="1"/>
+                            <field name="his_acad_form_on"/>
+                        </group>
+                        <group string="Profile">
+                            <field name="his_acad_faculty_id"/>
+                            <field name="his_acad_specialty_id"/>
+                            <field name="his_acad_grade"/>
+                            <field name="his_acad_teach_ar"/>
+                            <field name="his_acad_teach_fr"/>
+                            <field name="his_acad_teach_en"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="wishes" string="Wished Modules">
+                            <field name="his_acad_wish_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="module_id"/>
+                                </list>
+                            </field>
+                            <field name="his_acad_wishes_text" placeholder="Wishes that match no module of the catalogue"/>
+                        </page>
+                        <page name="availability" string="Availability">
+                            <field name="his_acad_daypart_ids" widget="many2many_checkboxes"/>
+                        </page>
+                        <page name="decisions" string="Decisions">
+                            <field name="his_step_ids" readonly="1">
+                                <list>
+                                    <field name="date"/>
+                                    <field name="step"/>
+                                    <field name="user_id"/>
+                                    <field name="decision"/>
+                                    <field name="reason"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="action_his_acad_applicants" model="ir.actions.act_window">
+        <field name="name">Applicants</field>
+        <field name="res_model">hr.applicant</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('his_is_academic', '=', True)]</field>
+        <field name="search_view_id" ref="hr_applicant_view_search_his_academic"/>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('hr_applicant_view_list_his_academic')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('hr_applicant_view_form_his_academic')})]"/>
+    </record>
+</odoo>
