@@ -18,6 +18,7 @@ class HisAcademicModule(models.Model):
     _name = "his.academic.module"
     _description = "Teaching Module"
     _order = "code"
+    _rec_names_search = ["code", "name"]
 
     code = fields.Char(required=True, index=True, help="Registrar code, e.g. MIN211N.")
     name = fields.Char(string="Title", required=True)
@@ -50,7 +51,8 @@ class HisAcademicModule(models.Model):
     @api.depends("faculty_id.code")
     def _compute_rate_domain(self):
         for module in self:
-            module.rate_domain = RATE_DOMAIN_BY_FACULTY.get(module.faculty_id.code, module.rate_domain)
+            # Unknown faculty: no domain rather than the old faculty's (pay then asks for it).
+            module.rate_domain = RATE_DOMAIN_BY_FACULTY.get(module.faculty_id.code, False)
 
     @api.constrains("semester_number")
     def _check_semester_number(self):

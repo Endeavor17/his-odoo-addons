@@ -188,12 +188,6 @@ msgid "Faculty Number"
 msgstr "رقم الأستاذ"
 
 #. module: his_academic_base
-#. odoo-python
-#: code:addons/his_academic_base/models/his_person.py:0
-msgid "Faculty number %(number)s is already used."
-msgstr "رقم الأستاذ %(number)s مستعمل مسبقًا."
-
-#. module: his_academic_base
 #: model:ir.model.fields.selection,name:his_academic_base.selection__his_academic_semester__season__fall
 msgid "Fall"
 msgstr "الخريف"
@@ -506,6 +500,11 @@ msgstr "رقم السداسي من 1 إلى 10."
 #: model:ir.model.constraint,message:his_academic_base.constraint_his_faculty_code_unique
 msgid "This faculty code already exists."
 msgstr "رمز الكلية هذا موجود مسبقًا."
+
+#. module: his_academic_base
+#: model:ir.model.constraint,message:his_academic_base.constraint_his_person_his_faculty_number_unique
+msgid "This faculty number is already used."
+msgstr "رقم الأستاذ هذا مستعمل مسبقًا."
 
 #. module: his_academic_base
 #: model:ir.model.constraint,message:his_academic_base.constraint_his_academic_group_name_semester_unique

@@ -1,4 +1,4 @@
-from odoo.exceptions import ValidationError
+from odoo.exceptions import AccessError, ValidationError
 from odoo.tests import TransactionCase, tagged
 from odoo.tools import mute_logger
 from psycopg2 import IntegrityError
@@ -82,9 +82,10 @@ class TestCatalogue(TransactionCase):
         with self.assertRaises(ValidationError):
             teacher.his_faculty_number = "25661400A"
         teacher.his_faculty_number = "256614001"
-        with self.assertRaises(ValidationError):
-            self._teacher().his_faculty_number = "256614001"
         self._teacher().his_faculty_number = False
+        self._teacher().his_faculty_number = False
+        with self.assertRaises(IntegrityError), mute_logger("odoo.sql_db"):
+            self._teacher(his_faculty_number="256614001")
 
     def test_new_ranks(self):
         for rank in ("VAC", "PHD", "PRO"):
@@ -97,7 +98,42 @@ class TestCatalogue(TransactionCase):
         module = self._module("MI")
         self.env.invalidate_all()
         self.assertEqual(module.with_user(user).name, "Test module MI")
-        from odoo.exceptions import AccessError
-
         with self.assertRaises(AccessError):
             module.with_user(user).write({"name": "Changed"})
+        with self.assertRaises(AccessError):
+            self.env["his.academic.module"].with_user(user).create(
+                {"code": "TPLAIN", "name": "No", "faculty_id": self.faculties["MI"].id}
+            )
+        with self.assertRaises(AccessError):
+            module.with_user(user).unlink()
+
+    def test_faculty_change_moves_the_rate_domain(self):
+        module = self._module("MI")
+        module.rate_domain = "sb"
+        module.faculty_id = self.faculties["SEGC"]
+        self.assertEqual(module.rate_domain, "eco")
+        unknown = self.env["his.faculty"].create({"code": "ZZTEST", "name": "Unknown"})
+        module.faculty_id = unknown
+        # no silent domain of the old faculty: pay will ask for a domain instead
+        self.assertFalse(module.rate_domain)
+
+    def test_too_long_faculty_number_is_refused_not_cut(self):
+        teacher = self._teacher()
+        with self.assertRaises(ValidationError):
+            teacher.his_faculty_number = "2566140012"
+
+    def test_faculty_number_taken_by_archived_person(self):
+        archived = self._teacher(his_faculty_number="256614002")
+        archived.active = False
+        with self.assertRaises(IntegrityError), mute_logger("odoo.sql_db"):
+            self._teacher(his_faculty_number="256614002")
+
+    def test_semester_found_by_code_and_shown_translated(self):
+        semester = self._semester("2031-2032", "fall", "2031-10-01", "2032-02-01")
+        # stored name in one language whoever creates it; the display follows the reader
+        self.assertEqual(semester.with_context(lang="fr_FR").name, "2031-2032 Fall")
+        semester.invalidate_recordset()
+        self.assertEqual(semester.with_context(lang="fr_FR").display_name, "2031-2032 Automne")
+        module = self._module("MI", code="TSEARCH42")
+        found = self.env["his.academic.module"].name_search("TSEARCH42")
+        self.assertIn(module.id, [r[0] for r in found])

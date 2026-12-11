@@ -5,6 +5,7 @@ class HisAcademicSpecialty(models.Model):
     _name = "his.academic.specialty"
     _description = "Academic Specialty"
     _order = "code"
+    _rec_names_search = ["code", "name"]
 
     code = fields.Char(required=True, index=True)
     name = fields.Char(required=True)

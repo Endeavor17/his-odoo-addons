@@ -6,7 +6,7 @@ from .his_academic_module import LANGUAGES, LEVELS
 class HisAcademicGroup(models.Model):
     _name = "his.academic.group"
     _description = "Student Group"
-    _order = "semester_id desc, name"
+    _order = "semester_id, name"  # semester_id follows the semester order: newest first
 
     name = fields.Char(required=True, help="As written by the Registrar, e.g. L1-MI-G1-FR.")
     level = fields.Selection(LEVELS)

@@ -27,11 +27,14 @@ class HisPerson(models.Model):
     )
     his_faculty_number = fields.Char(
         string="Faculty Number",
-        size=9,
         copy=False,
-        index=True,
         help="Secondary 9-digit teacher number of Faculty Affairs (recruitment year, birth year, "
         "grade, department, serial). The HIS matricule stays the main identifier.",
+    )
+    # Archived and hidden people included, and safe for two transactions at once.
+    _his_faculty_number_unique = models.UniqueIndex(
+        "(his_faculty_number) WHERE his_faculty_number IS NOT NULL AND his_faculty_number != ''",
+        "This faculty number is already used.",
     )
     faculty_ids = fields.Many2many(
         "his.faculty",
@@ -60,12 +63,3 @@ class HisPerson(models.Model):
         for person in self.filtered("his_faculty_number"):
             if not re.fullmatch(r"[0-9]{9}", person.his_faculty_number):
                 raise ValidationError(_("The faculty number has exactly 9 digits."))
-            # sudo + archived included: a number hidden from this user is still taken.
-            if (
-                self.sudo()
-                .with_context(active_test=False)
-                .search_count(
-                    [("his_faculty_number", "=", person.his_faculty_number), ("id", "!=", person.id)], limit=1
-                )
-            ):
-                raise ValidationError(_("Faculty number %(number)s is already used.", number=person.his_faculty_number))
