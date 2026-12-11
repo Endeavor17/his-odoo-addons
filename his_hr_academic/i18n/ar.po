@@ -90,6 +90,12 @@ msgid "Activity Type Icon"
 msgstr "أيقونة نوع النشاط"
 
 #. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_rate.py:0
+msgid "Any grade"
+msgstr "أي رتبة"
+
+#. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_import__state__applied
 msgid "Applied"
 msgstr "مُطبّق"
@@ -145,21 +151,43 @@ msgstr "العقد"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__create_uid
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_rate__create_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__create_uid
 msgid "Created by"
 msgstr "أنشئ بواسطة"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__create_date
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_rate__create_date
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__create_date
 msgid "Created on"
 msgstr "أنشئ في"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_rate__amount
+msgid "DA per Hour"
+msgstr "دج للساعة"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_rate__domain
+msgid ""
+"Department code (MI, SEGC, SHS, DSP, ST, EDU) for in-presence; module rate "
+"domain (sb, info, eco, law_edu) for Flipped/Digital."
+msgstr ""
+"رمز القسم (MI، SEGC، SHS، DSP، ST، EDU) للتدريس الحضوري؛ مجال تسعيرة المقياس"
+" (sb، info، eco، law_edu) لـ Flipped/Digital."
+
+#. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__display_name
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_rate__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__display_name
 msgid "Display Name"
 msgstr "الاسم المعروض"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_rate__domain
+msgid "Domain"
+msgstr "المجال"
 
 #. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_import__state__error
@@ -193,6 +221,22 @@ msgid "Faculty Affairs"
 msgstr "شؤون الأساتذة"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_rate__family
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_rate_view_search
+msgid "Family"
+msgstr "الصنف"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_rate__family__flipped_inclass
+msgid "Flipped in-class (annex 02)"
+msgstr "Flipped حضوري (الملحق 02)"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_rate__family__flipped_content
+msgid "Flipped/Digital content (annex 01)"
+msgstr "محتوى Flipped/Digital (الملحق 01)"
+
+#. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__message_follower_ids
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__message_follower_ids
 msgid "Followers"
@@ -211,6 +255,11 @@ msgid "Font awesome icon e.g. fa-tasks"
 msgstr "أيقونة Font awesome مثل fa-tasks"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_rate__grade
+msgid "Grade"
+msgstr "الرتبة"
+
+#. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__row_key
 msgid "HIS_ID"
 msgstr "HIS_ID"
@@ -222,7 +271,14 @@ msgid "Has Message"
 msgstr "توجد رسالة"
 
 #. module: his_hr_academic
+#: model:ir.actions.act_window,name:his_hr_academic.action_his_acad_rate
+#: model:ir.ui.menu,name:his_hr_academic.menu_acad_rate
+msgid "Hourly Rates"
+msgstr "الأجور الساعية"
+
+#. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__id
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_rate__id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__id
 msgid "ID"
 msgstr "المعرّف"
@@ -260,6 +316,11 @@ msgid "Import Log"
 msgstr "سجل الاستيراد"
 
 #. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_rate__family__in_presence
+msgid "In-presence"
+msgstr "حضوري"
+
+#. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__message_is_follower
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__message_is_follower
 msgid "Is Follower"
@@ -283,12 +344,14 @@ msgstr "آخر استلام"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__write_uid
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_rate__write_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__write_uid
 msgid "Last Updated by"
 msgstr "آخر تحديث بواسطة"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__write_date
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_rate__write_date
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__write_date
 msgid "Last Updated on"
 msgstr "آخر تحديث في"
@@ -344,6 +407,16 @@ msgstr "ملخص النشاط التالي"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__activity_type_id
 msgid "Next Activity Type"
 msgstr "نوع النشاط التالي"
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_rate.py:0
+msgid ""
+"No hourly rate for %(family)s, grade %(grade)s, domain %(domain)s. Faculty "
+"Affairs adds it under Academic HR > Configuration > Hourly Rates."
+msgstr ""
+"لا يوجد أجر ساعي لـ %(family)s، الرتبة %(grade)s، المجال %(domain)s. تضيفه "
+"شؤون الأساتذة في الموارد البشرية الأكاديمية > الإعدادات > الأجور الساعية."
 
 #. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_writeback_view_search
@@ -571,6 +644,11 @@ msgid "Target Record"
 msgstr "السجل الهدف"
 
 #. module: his_hr_academic
+#: model:ir.model,name:his_hr_academic.model_his_acad_rate
+msgid "Teacher Hourly Rate"
+msgstr "الأجر الساعي للأستاذ"
+
+#. module: his_hr_academic
 #: model:ir.ui.menu,name:his_hr_academic.menu_acad_module
 msgid "Teaching Modules"
 msgstr "المقاييس"
@@ -581,6 +659,11 @@ msgid ""
 "The n8n account that imports academic sheets and writes back the FLP "
 "columns."
 msgstr "حساب n8n الذي يستورد الجداول الأكاديمية ويعيد كتابة أعمدة جدول FLP."
+
+#. module: his_hr_academic
+#: model:ir.model.constraint,message:his_hr_academic.constraint_his_acad_rate_family_grade_domain_unique
+msgid "This rate already exists for this grade and domain."
+msgstr "هذا الأجر موجود مسبقًا لهذه الرتبة وهذا المجال."
 
 #. module: his_hr_academic
 #: model:ir.model.constraint,message:his_hr_academic.constraint_his_acad_import_source_key_unique

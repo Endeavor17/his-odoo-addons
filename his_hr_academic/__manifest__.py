@@ -29,9 +29,11 @@ les roles par poste et les menus ; les processus arrivent un par PR.
         "security/his_hr_academic_security.xml",
         "security/ir.model.access.csv",
         "data/his_acad_roles.xml",
+        "data/his_acad_rate_data.xml",
         "views/menus.xml",
         "views/his_acad_import_views.xml",
         "views/his_acad_writeback_views.xml",
+        "views/his_acad_rate_views.xml",
     ],
     "installable": True,
 }

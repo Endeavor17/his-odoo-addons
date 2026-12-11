@@ -92,6 +92,12 @@ msgid "Activity Type Icon"
 msgstr "Icône de type d’activité"
 
 #. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_rate.py:0
+msgid "Any grade"
+msgstr "Tout grade"
+
+#. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_import__state__applied
 msgid "Applied"
 msgstr "Appliquée"
@@ -147,21 +153,43 @@ msgstr "Contrat"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__create_uid
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_rate__create_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__create_uid
 msgid "Created by"
 msgstr "Créé par"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__create_date
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_rate__create_date
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__create_date
 msgid "Created on"
 msgstr "Créé le"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_rate__amount
+msgid "DA per Hour"
+msgstr "DA par heure"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_rate__domain
+msgid ""
+"Department code (MI, SEGC, SHS, DSP, ST, EDU) for in-presence; module rate "
+"domain (sb, info, eco, law_edu) for Flipped/Digital."
+msgstr ""
+"Code du département (MI, SEGC, SHS, DSP, ST, EDU) en présentiel ; domaine "
+"tarifaire du module (sb, info, eco, law_edu) en Flipped/Digital."
+
+#. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__display_name
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_rate__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__display_name
 msgid "Display Name"
 msgstr "Intitulé"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_rate__domain
+msgid "Domain"
+msgstr "Domaine"
 
 #. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_import__state__error
@@ -195,6 +223,22 @@ msgid "Faculty Affairs"
 msgstr "Affaires professorales"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_rate__family
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_rate_view_search
+msgid "Family"
+msgstr "Famille"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_rate__family__flipped_inclass
+msgid "Flipped in-class (annex 02)"
+msgstr "Flipped en classe (annexe 02)"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_rate__family__flipped_content
+msgid "Flipped/Digital content (annex 01)"
+msgstr "Contenu Flipped/Digital (annexe 01)"
+
+#. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__message_follower_ids
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__message_follower_ids
 msgid "Followers"
@@ -213,6 +257,11 @@ msgid "Font awesome icon e.g. fa-tasks"
 msgstr "Icône Font Awesome par ex fa-tasks"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_rate__grade
+msgid "Grade"
+msgstr "Grade"
+
+#. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__row_key
 msgid "HIS_ID"
 msgstr "HIS_ID"
@@ -224,7 +273,14 @@ msgid "Has Message"
 msgstr "A un message"
 
 #. module: his_hr_academic
+#: model:ir.actions.act_window,name:his_hr_academic.action_his_acad_rate
+#: model:ir.ui.menu,name:his_hr_academic.menu_acad_rate
+msgid "Hourly Rates"
+msgstr "Taux horaires"
+
+#. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__id
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_rate__id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__id
 msgid "ID"
 msgstr "ID"
@@ -262,6 +318,11 @@ msgid "Import Log"
 msgstr "Journal d'import"
 
 #. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_rate__family__in_presence
+msgid "In-presence"
+msgstr "Présentiel"
+
+#. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__message_is_follower
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__message_is_follower
 msgid "Is Follower"
@@ -285,12 +346,14 @@ msgstr "Dernière réception"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__write_uid
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_rate__write_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__write_uid
 msgid "Last Updated by"
 msgstr "Mis à jour par"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__write_date
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_rate__write_date
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__write_date
 msgid "Last Updated on"
 msgstr "Mis à jour le"
@@ -346,6 +409,17 @@ msgstr "Résumé de la prochaine activité"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__activity_type_id
 msgid "Next Activity Type"
 msgstr "Type de la prochaine activité"
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_rate.py:0
+msgid ""
+"No hourly rate for %(family)s, grade %(grade)s, domain %(domain)s. Faculty "
+"Affairs adds it under Academic HR > Configuration > Hourly Rates."
+msgstr ""
+"Aucun taux horaire pour %(family)s, grade %(grade)s, domaine %(domain)s. Les"
+" Affaires professorales l'ajoutent dans RH académique > Configuration > Taux"
+" horaires."
 
 #. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_writeback_view_search
@@ -575,6 +649,11 @@ msgid "Target Record"
 msgstr "Enregistrement cible"
 
 #. module: his_hr_academic
+#: model:ir.model,name:his_hr_academic.model_his_acad_rate
+msgid "Teacher Hourly Rate"
+msgstr "Taux horaire enseignant"
+
+#. module: his_hr_academic
 #: model:ir.ui.menu,name:his_hr_academic.menu_acad_module
 msgid "Teaching Modules"
 msgstr "Modules d'enseignement"
@@ -587,6 +666,11 @@ msgid ""
 msgstr ""
 "Le compte n8n qui importe les feuilles académiques et réécrit les colonnes "
 "de la feuille FLP."
+
+#. module: his_hr_academic
+#: model:ir.model.constraint,message:his_hr_academic.constraint_his_acad_rate_family_grade_domain_unique
+msgid "This rate already exists for this grade and domain."
+msgstr "Ce taux existe déjà pour ce grade et ce domaine."
 
 #. module: his_hr_academic
 #: model:ir.model.constraint,message:his_hr_academic.constraint_his_acad_import_source_key_unique

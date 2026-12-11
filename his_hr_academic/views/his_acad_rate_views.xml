@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="his_acad_rate_view_list" model="ir.ui.view">
+        <field name="name">his.acad.rate.list</field>
+        <field name="model">his.acad.rate</field>
+        <field name="arch" type="xml">
+            <list class="o_his_ui" editable="bottom">
+                <field name="family"/>
+                <field name="grade"/>
+                <field name="domain"/>
+                <field name="amount"/>
+            </list>
+        </field>
+    </record>
+    <record id="his_acad_rate_view_search" model="ir.ui.view">
+        <field name="name">his.acad.rate.search</field>
+        <field name="model">his.acad.rate</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="domain"/>
+                <field name="grade"/>
+                <filter name="group_family" string="Family" context="{'group_by': 'family'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_his_acad_rate" model="ir.actions.act_window">
+        <field name="name">Hourly Rates</field>
+        <field name="res_model">his.acad.rate</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'search_default_group_family': 1}</field>
+    </record>
+    <menuitem id="menu_acad_rate" name="Hourly Rates" parent="menu_acad_config" sequence="20"
+        action="action_his_acad_rate" groups="group_acad_hr,group_acad_pedagogy,group_acad_director"/>
+</odoo>

@@ -1,1 +1,1 @@
-from . import his_acad_import, his_acad_writeback
+from . import his_acad_import, his_acad_rate, his_acad_writeback
