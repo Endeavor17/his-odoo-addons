@@ -49,7 +49,7 @@ them.
   `his_metabase`, `his_pos_dashboard`), n8n (admission webhook relay from
   GoHighLevel and scripts), Google Sheets import (`his_person_sync_sheets`).
 
-## 2. Modules (origin/main, 2026-12-09)
+## 2. Modules (2026-12-11)
 
 43 modules. Every module except `web_responsive` is installed and tested in CI.
 Each module's `README.md` holds its own rules and assumed gaps. The root `README.md`
@@ -137,7 +137,7 @@ inactive on staging. UNVERIFIED (as of 2026-10-14).
 
 Credentials are never kept in this repo. Ask the Director.
 
-## 5. State (2026-12-09)
+## 5. State (2026-12-11)
 
 - **No open PRs.** The last work merged is the HR redesign step 3 (PRs #109–#113,
   2026-12-07): HR screens restyled, surveys, employee and manager journeys,

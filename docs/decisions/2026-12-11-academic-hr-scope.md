@@ -31,13 +31,14 @@ unauthenticated intake endpoint.
 | Q2 | Annex 02 (the in-class part of a Flipped course) is an amendment created in Odoo; its hours come from the Registrar attendance. |
 | Q5 | Law (DSP) Flipped/Digital modules use the LAW-EDU rate. |
 | Q6 | The CV pool is imported for rows with consent plus active teachers only (Law 18-07). |
-| Q7 | The Registrar keeps its course-tracking sheet for the first semester; n8n imports it. |
+| Q7 | The Registrar keeps its course-tracking sheet for the first semester; n8n imports it; attendance entry moves into Odoo afterwards. |
 | Q8 | The 9-digit faculty number stays as a secondary ID next to the HIS matricule. |
 | Q9 | All teaching modes are in scope: Classroom, Enhanced, Live, Flipped, Digital. |
 | Roles | RH académique = Faculty Affairs; Responsable pédagogique = Registrar and department heads (they validate the shortlist); Directeur pédagogique = Academic Affairs director; Resp. qualité / PFE = QA; Resp. Campus+ = Campus+ team. |
+| Badge | IT disables the badge and access at the end of the collaboration (drawio 04 Δ6): kept. |
 | Go-live | Spring 2027 is the first semester run fully in Odoo. Fall 2026 and Cohort 02 are loaded once as history and never written back. |
 | Contracts | One main contract per teacher and semester (HR-04 with any in-presence line, else HR-05); later additions, Flipped courses of a classroom teacher and every annex 02 are HR-06 amendments. |
-| Exclusions | Vacataires stay out of leave accrual, the monthly pay sheet, time anomalies, QVP, training needs, staff meals, Metabase headcounts and the personnel register, until the lawyer says otherwise. |
+| Exclusions | Vacataires stay out of leave accrual, the monthly pay sheet, time anomalies, QVP, training needs, staff meals and Metabase headcounts, and out of the personnel register until the lawyer says vacation contracts belong in it. |
 | Speakers | The speakers list is entered in Odoo as a teaching sheet; contract kind HR-06. |
 | Annex 02 rate | The PROF row (4,450 / 5,050 / 5,450 DA/h), as the FLP sheet does. |
 | Online Jobs | Teachers apply on `/jobs` (`website_hr_recruitment`) through a small academic application page. Replaces the Google hiring form. |
