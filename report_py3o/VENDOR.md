@@ -12,9 +12,12 @@ est installe dans l'image par `deploy/image/install-py3o.sh`, que le job de
 tests de la CI rejoue.
 
 Securite : un modele py3o execute ses expressions en Python NON sandboxe
-(Genshi). L'envoi d'un modele est reserve au groupe « Template Designer »
-de `his_report_templates` ; ne jamais donner `base.group_no_one` (droit
-d'ecriture OCA sur `py3o.template`) a un utilisateur metier.
+(Genshi). La ligne OCA `access_py3o_template_admin` donne l'ecriture sur
+`py3o.template` a `base.group_no_one`, qu'Odoo 19 accorde a TOUT utilisateur
+interne (implique par `base.group_user`). `his_report_templates` referme ce
+trou par une regle globale (aucune creation/modification/suppression hors de
+l'assistant d'envoi, reserve au groupe « Template Designer ») : ne jamais
+installer `report_py3o` sans `his_report_templates`.
 
 Mettre a jour : recopier le dossier depuis le nouveau commit OCA, changer le
 commit ci-dessus, relancer les suites `report_py3o` et `his_report_templates`.
