@@ -358,8 +358,8 @@ with process 02 (PR 5). This PR delivers the engine, the runtime and the templat
 - Upload, replace and reset are restricted to a new trusted group **Template Designer**
   (templates run unsandboxed Python). Faculty Affairs / HR read and download only.
 - `report_py3o` is vendored (OCA 19.0, commit `8f62a3d`, 2026-12-10) with `VENDOR.md`; it is a
-  dependency of the new module, **not** in `VENDORED`: its own tests need its demo report and CI
-  installs without demo. Our module's tests prove rendering (Arabic, ODT and PDF).
+  dependency of the new module and **in `VENDORED`** (ruling 3.1: its test report loads as data,
+  its 14 tests pass without demo). Our module's tests prove rendering (Arabic, ODT and PDF).
 
 ### PR 3 Review Focus
 
@@ -400,7 +400,8 @@ with process 02 (PR 5). This PR delivers the engine, the runtime and the templat
   `views/`; `i18n/fr.po`, `ar.po`; `README.md`; `tests/`)
 - Create: `his_report_templates/report/template_check.odt` (a 1-page ODT with user fields
   `py3o.o.name`, `py3o.o.email`, and one Arabic paragraph in Amiri) and its `ir.actions.report`
-  `report_template_check` (report_type `py3o`, model `res.partner`, filetype `pdf`, fallback = that file)
+  `report_template_check` (report_type `py3o`, model `res.partner`, filetype `pdf`, fallback = that file).
+  Fields are `py3o.objects.<field>` (OCA's context has no `o`; ruling 3.2).
 - Modify: `.github/workflows/ci.yml` (`MODULES` += `his_report_templates`)
 
 **Interfaces (produced, used by PRs 5 and 8 and the HR PDFs work):**
@@ -416,9 +417,11 @@ with process 02 (PR 5). This PR delivers the engine, the runtime and the templat
 - Wizard `his.template.upload` (`report_id`, `file` Binary, `filename`): `action_upload()`,
   designers only; refuses a file that is not an ODT (see constraints) or larger than 10 MB;
   creates or replaces the report's `py3o.template` (`filetype` `odt`), in sudo after the group check.
-- ACL override: `py3o.template` write/create/unlink only through the wizard. The vendored
-  `access_py3o_template_admin` line (group `base.group_no_one`) stays; the test proves that
-  Faculty Affairs, HR admins and plain users hold no write on `py3o.template`.
+- `py3o.template` write/create/unlink only through the wizard. The vendored
+  `access_py3o_template_admin` line (group `base.group_no_one`, which Odoo 19 gives to EVERY
+  internal user) stays; a **global record rule** of this module blocks every direct change
+  (ruling 3.2: an ACL edit would be undone by `-u report_py3o`). The test proves that
+  Faculty Affairs, HR admins, plain users and designers outside the wizard hold no write.
 - Action "Document Templates": `ir.actions.report` filtered on `report_type = 'py3o'`, list
   (name, model, source, changed by, changed on) with Download / Upload / Reset buttons; menu
   under Settings > Technical for designers; process PRs add their own menu entry filtered on

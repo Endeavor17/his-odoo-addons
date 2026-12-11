@@ -5,7 +5,8 @@ modules, deployment, current state and known gaps. **Keep it current**: update
 the "State" and "Open items" sections in the same PR as the work that changes
 them.
 
-- Last updated: **2026-12-11**, on `main` at `c3ce542` (PR #119) + the Campus+/InSite removal.
+- Last updated: **2026-12-11**, on `main` at `39b6308` (PR #123) + PR 3 of academic HR
+  (`report_py3o` + `his_report_templates`, branch `feature/hr-documents-py3o`).
 - Facts checked against git, `gh` or the files in this repo on 2026-12-09 have no
   tag. Anything taken from older working notes and not re-checked is tagged
   **UNVERIFIED (as of <date>)**. Server state was not checked in this session:
@@ -23,9 +24,12 @@ them.
   Odoo core is never edited. All custom code lives in this repo as addons.
 - **This repo = custom addons + vendored OCA modules.** Vendored code carries a
   `VENDOR.md` (origin, version, commit): `web_responsive`, `helpdesk_mgmt`,
-  `helpdesk_mgmt_crm`.
+  `helpdesk_mgmt_crm`, `report_py3o` (LibreOffice documents).
 - **Deployment image**: `Dockerfile` copies the repo to `/opt/his-addons` (not
   `/mnt/extra-addons`, which is a volume and would mask the new code).
+  `deploy/image/install-py3o.sh` adds LibreOffice (writer, no GUI), free fonts
+  (Carlito, Caladea, Liberation, Noto, Amiri) and pinned py3o libraries for
+  `report_py3o`: about +113 MB compressed, +530 MB on disk.
   `deploy/image/his-entrypoint.sh` wraps the official entrypoint:
   1. it lists the installed modules whose code changed since their last `-u`
      (`modules_modifies.py`);
@@ -51,7 +55,7 @@ them.
 
 ## 2. Modules (2026-12-11)
 
-44 modules. Every module except `web_responsive` is installed and tested in CI.
+46 modules. Every module except `web_responsive` is installed and tested in CI.
 Each module's `README.md` holds its own rules and assumed gaps. The root `README.md`
 module table is **stale**: it predates purchases, finance, HR, hygiene and roles.
 
@@ -67,6 +71,7 @@ module table is **stale**: it predates purchases, finance, HR, hygiene and roles
 | Stock / purchasing | `his_stock_mdm` (catalogue governance), `his_purchase`, `his_purchase_finance`, `his_patrimoine` (fixed assets) |
 | Facilities / support | `maintenance_university`, `his_hygiene`, `helpdesk_mgmt` + `helpdesk_mgmt_crm` (OCA), `his_helpdesk_identity_bridge` |
 | Platform | `his_theme`, `his_web_ui`, `web_responsive` (OCA), `his_mail_async` (invoice PDF and mail off the request), `his_metabase` |
+| Documents | `report_py3o` (OCA engine: ODT templates → PDF through LibreOffice), `his_report_templates` (template screen, trusted Template Designer group, upload checks; see its README for the security rules) |
 
 Design history: `docs/superpowers/specs/` (what and why) and
 `docs/superpowers/plans/` (how), one pair per feature since 2026-08-25.
@@ -81,7 +86,8 @@ Claude may merge its own PRs once CI is green.
 - `lint`: ruff check + `ruff format --check` (ruff 0.16.7, **also formats Python
   blocks inside `.md` files**), pylint-odoo, the single-font check, eslint, and
   gitleaks over the full history.
-- `tests`: installs `l10n_dz` + POS, loads the DZ chart of accounts and the
+- `tests`: first runs `deploy/image/install-py3o.sh` (same LibreOffice runtime as
+  the image), then installs `l10n_dz` + POS, loads the DZ chart of accounts and the
   category tree, then installs **all** modules with `--test-enable`. It fails on any
   failure or error, **or if fewer than 400 tests ran**.
 - `image` (main only, after lint + tests): pushes
@@ -95,8 +101,6 @@ Claude may merge its own PRs once CI is green.
 `vYYYY.MM.DD` on a main commit already tested on staging. The tag re-labels the
 existing image; nothing is rebuilt. Prod changes only when someone sets
 `IMAGE_TAG` on the prod server by hand, then runs a targeted `-u`.
-- **Known gap**: the header comment of `ci.yml` still says a push to main
-  redeploys production. That is out of date. Fix the comment when next touching CI.
 
 **Local development**: `docker compose up -d` (Odoo on :8069, repo mounted).
 Python 3.12, ruff 0.16.7, pylint-odoo and `gh` are installed on the workstation.
@@ -185,12 +189,16 @@ Credentials are never kept in this repo. Ask the Director.
   write-back queue (3 columns, exact dropdown values, newest value wins), hourly rate grids,
   the decision log `his.acad.step` (read by Faculty Affairs only until a process grants more)
   and its reason dialog, the service account `svc_n8n_academic`, and the W0 n8n error
-  workflow (`deploy/n8n/`). Live n8n steps (W0 creation, key, cleanup of old Campus+
-  workflows) wait for the staging install. Next: PR 3 (documents, `report_py3o`).
+  workflow (`deploy/n8n/`). PRs 1–2 merged (#120–#123) and installed on staging
+  (`39b6308`); W0 is live in n8n. **No change is permitted on the live Google Sheets**
+  (Director, 2026-12-11): n8n reads them only.
+  PR 3 = documents: vendored `report_py3o` + its runtime in the image and CI, and
+  `his_report_templates` (template screen under Settings, Template Designer role to put
+  on a trusted IT post, ODT-only upload, check page in Arabic). No academic document yet:
+  HR-05 / HR-06 arrive with PR 5.
 - **Next planned work after that**: HR emails and PDFs. PDFs are to be built as LibreOffice
-  templates through OCA `report_py3o`, which was tested OK on 19.0 on 2026-12-06.
-  Template upload must be restricted to a trusted group, because templates run
-  unsandboxed Python. Not started; it needs a spec first.
+  templates on the engine of PR 3 (`report_py3o` + `his_report_templates`). Not started;
+  it needs a spec first.
 
 ### Unmerged remote branches: do not merge blindly
 
@@ -296,3 +304,10 @@ Grouped by owner. Items from the notes are UNVERIFIED unless a PR number is give
 16. Staging `odoo-upgrade` still checks `/api/campus/version`, which Campus+'s removal
     turned into a 404: it reports "ECHEC" on every run until the check is updated on the
     VPS (his-infra). The upgrade itself is fine when `-u : code 0`.
+17. In Odoo 19 `base.group_user` implies `base.group_no_one`: an ACL line granted to
+    `group_no_one` (as OCA `report_py3o` does on `py3o.template`) is granted to **every
+    employee**. `his_report_templates` closes it with a global record rule; never install
+    `report_py3o` without it.
+18. A Word `.docx` carries no py3o fields: templates are LibreOffice `.odt` with **user
+    fields** named `py3o.<expression>` (an input field prints literally). In an Arabic
+    paragraph LibreOffice needs `fo:text-align="end"` with `rl-tb` to sit on the right.
