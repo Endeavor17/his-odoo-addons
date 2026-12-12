@@ -27,6 +27,14 @@ msgid "%s still misses pieces after five reminders: call the teacher"
 msgstr "ما زالت وثائق %s ناقصة بعد خمسة تذكيرات: اتصل بالأستاذ"
 
 #. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_contract.py:0
+msgid ""
+"%s's login is archived: an administrator reactivates it before the contract "
+"is sent."
+msgstr "حساب %s مؤرشف: يعيد المسؤول تفعيله قبل إرسال العقد."
+
+#. module: his_hr_academic
 #: model:ir.actions.report,print_report_name:his_hr_academic.report_acad_contract_hr04
 #: model:ir.actions.report,print_report_name:his_hr_academic.report_acad_contract_hr05
 #: model:ir.actions.report,print_report_name:his_hr_academic.report_acad_contract_hr06

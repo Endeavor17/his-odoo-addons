@@ -31,6 +31,16 @@ msgstr ""
 "l'enseignant"
 
 #. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_contract.py:0
+msgid ""
+"%s's login is archived: an administrator reactivates it before the contract "
+"is sent."
+msgstr ""
+"L'identifiant de %s est archivé : un administrateur le réactive avant "
+"l'envoi du contrat."
+
+#. module: his_hr_academic
 #: model:ir.actions.report,print_report_name:his_hr_academic.report_acad_contract_hr04
 #: model:ir.actions.report,print_report_name:his_hr_academic.report_acad_contract_hr05
 #: model:ir.actions.report,print_report_name:his_hr_academic.report_acad_contract_hr06
