@@ -45,6 +45,16 @@
                         invisible="state != 'generated'" groups="his_hr_academic.group_acad_hr"/>
                     <button name="action_convene" type="object" string="Convene the Teacher" class="btn-primary"
                         invisible="state != 'complete'" groups="his_hr_academic.group_acad_hr"/>
+                    <button name="action_add_to_batch" type="object" string="Add to the Signing Batch" class="btn-primary"
+                        invisible="state != 'convened' or batch_id" groups="his_hr_academic.group_acad_hr"/>
+                    <button name="action_copies" type="object" string="Copies Distributed" class="btn-primary"
+                        invisible="state != 'signed'" groups="his_hr_academic.group_acad_hr"/>
+                    <button name="action_notify" type="object" string="Notify the Teacher" class="btn-primary"
+                        invisible="state != 'copies'" groups="his_hr_academic.group_acad_hr"/>
+                    <button name="action_handed" type="object" string="Contract Handed Over" class="btn-primary"
+                        invisible="state != 'notified'" groups="his_hr_academic.group_acad_hr"/>
+                    <button name="action_badge_handed" type="object" string="Badge Handed Over"
+                        invisible="badge_state != 'ready'" groups="his_hr_academic.group_acad_hr"/>
                     <button name="action_open_cancel" type="object" string="Cancel"
                         invisible="state not in ('created', 'checked', 'generated', 'sent', 'documents', 'complete', 'convened')"
                         groups="his_hr_academic.group_acad_hr"/>
@@ -67,6 +77,9 @@
                             <field name="total_amount"/>
                             <field name="home_university" readonly="state not in ('created', 'checked')"/>
                             <field name="date_signed" invisible="not date_signed"/>
+                            <field name="batch_id" invisible="not batch_id"/>
+                            <field name="handed_on" invisible="not handed_on"/>
+                            <field name="handover_ack_id" invisible="not handover_ack_id"/>
                             <field name="badge_state" invisible="not employee_id"
                                 groups="his_hr_academic.group_acad_hr,his_hr_dossier.group_hr_it,hr.group_hr_user"/>
                         </group>
@@ -85,6 +98,15 @@
                                     <field name="planned_amount" sum="Total"/>
                                 </list>
                             </field>
+                        </page>
+                        <page name="handover" string="Copies and Handover" invisible="state not in ('signed', 'copies', 'notified', 'handed')"
+                            groups="his_hr_academic.group_acad_hr">
+                            <group>
+                                <field name="copy_ministry" readonly="state != 'signed'"/>
+                                <field name="copy_teacher" readonly="state != 'signed'"/>
+                                <field name="copy_file" readonly="state != 'signed'"/>
+                                <field name="handover_scan" readonly="state != 'notified'"/>
+                            </group>
                         </page>
                         <page name="pieces" string="Pieces" invisible="state in ('created', 'checked', 'generated')"
                             groups="his_hr_academic.group_acad_hr">

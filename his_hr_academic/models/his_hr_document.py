@@ -1,7 +1,11 @@
 from odoo import _, fields, models
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, UserError
 
 FA = "his_hr_academic.group_acad_hr"
+# What Faculty Affairs may change on a teacher piece themselves (a paper piece brought in, a
+# rejection); accepting goes through action_accept, which checks the file.
+FA_FIELDS = {"file", "file_name", "state", "reject_reason", "checked_by_id", "checked_on"}
+FA_STATES = {"uploaded", "rejected"}
 
 
 class HisHrDocumentType(models.Model):
@@ -15,21 +19,38 @@ class HisHrDocumentType(models.Model):
 class HisHrDocument(models.Model):
     _inherit = "his.hr.document"
 
+    def _his_faculty_affairs_only(self):
+        user = self.env.user
+        return (
+            not self.env.su
+            and user.has_group(FA)
+            and not user.has_group("hr.group_hr_user")
+            and not user.has_group("his_hr_dossier.group_hr_admin")
+        )
+
     def action_accept(self):
         # Faculty Affairs check the teacher pieces (R5-11); HR Administration keeps the others.
-        if (
-            not self.env.su
-            and self.env.user.has_group(FA)
-            and not self.env.user.has_group("his_hr_dossier.group_hr_admin")
-        ):
+        if self._his_faculty_affairs_only():
             if self.filtered(lambda d: not d.type_id.his_academic):
                 raise AccessError(_("Faculty Affairs check the teacher pieces only."))
             self.check_access("write")
+            if self.filtered(lambda d: not d.file):
+                raise UserError(_("A piece is accepted once its file is there."))
             return super(HisHrDocument, self.sudo()).action_accept()
         return super().action_accept()
 
     def write(self, vals):
+        if self._his_faculty_affairs_only() and (
+            set(vals) - FA_FIELDS or ("state" in vals and vals["state"] not in FA_STATES)
+        ):
+            raise AccessError(_("Faculty Affairs check the teacher pieces only."))
         res = super().write(vals)
+        if vals.get("state") == "rejected":
+            # A piece sent back reopens a file that was complete.
+            employees = self.sudo().filtered("type_id.his_academic").employee_id
+            self.env["his.acad.contract"].sudo().search(
+                [("employee_id", "in", employees.ids), ("state", "=", "complete")]
+            ).write({"state": "documents"})
         if vals.get("state") == "accepted":
             teacher = self.sudo().filtered("type_id.his_academic")
             photo = self.env.ref("his_hr_academic.doc_type_acad_photo", raise_if_not_found=False)

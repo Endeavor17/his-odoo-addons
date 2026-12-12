@@ -86,6 +86,7 @@ class IrActionsReport(models.Model):
         an in-memory variant of the report, so OCA and the stored report stay untouched."""
         self._his_check_print(report_ref, res_ids)
         report = self._get_report(report_ref)
-        variant = report.new({"py3o_filetype": filetype}, origin=report)
+        # No attachment reuse: the stored file of the main format must never be read or replaced.
+        variant = report.new({"py3o_filetype": filetype, "attachment": False, "attachment_use": False}, origin=report)
         content, _filetype = self.env["py3o.report"].new({"ir_actions_report_id": variant}).create_report(res_ids, None)
         return content

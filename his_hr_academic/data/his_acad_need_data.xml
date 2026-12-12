@@ -19,5 +19,11 @@
             <field name="prefix">CTR/%(year)s/</field>
             <field name="padding">4</field>
         </record>
+        <record id="seq_acad_batch" model="ir.sequence">
+            <field name="name">Signing Batch</field>
+            <field name="code">his.acad.batch</field>
+            <field name="prefix">BATCH/%(year)s/</field>
+            <field name="padding">4</field>
+        </record>
     </data>
 </odoo>

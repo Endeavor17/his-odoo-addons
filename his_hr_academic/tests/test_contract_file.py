@@ -1,4 +1,5 @@
 from datetime import timedelta
+from unittest.mock import patch
 
 from odoo import fields
 from odoo.exceptions import AccessError, UserError
@@ -61,6 +62,22 @@ class TestContractFile(ContractMixin, InterviewMixin, HisAcadCase):
         self.assertTrue(mails.filtered(lambda m: "/my/teaching" in m.body_html), "the contract mail links the portal")
         self.assertIn(self.env.ref("his_hr_academic.doc_type_acad_photo").name, " ".join(mails.mapped("body_html")))
         self.assertIn("Contract sent", contract.sudo().his_step_ids.mapped("step"))
+
+    def test_send_survives_a_mail_server_down(self):
+        contract = self._generated(email="smtp.down@example.dz")
+        Users = type(self.env["res.users"])
+        with patch.object(Users, "action_reset_password", side_effect=UserError("Could not contact the mail server")):
+            self._send(contract)
+        self.assertEqual(contract.state, "documents")
+        user = contract.person_id.partner_id.user_ids
+        invite = (
+            self.env["mail.mail"]
+            .sudo()
+            .search(
+                [("email_to", "ilike", "smtp.down@example.dz"), ("model", "=", "res.users"), ("res_id", "=", user.id)]
+            )
+        )
+        self.assertTrue(invite, "the invitation waits in the mail queue")
 
     def test_send_without_email_is_refused(self):
         contract = self._generated()
@@ -173,6 +190,78 @@ class TestContractFile(ContractMixin, InterviewMixin, HisAcadCase):
         self.assertEqual(len(self._mails("late@example.dz")), sent + 5, "five reminders, then a person acts")
         todo = contract.activity_ids.filtered(lambda a: a.user_id == self.users["hr"])
         self.assertEqual(len(todo), 1)
+
+    def test_faculty_affairs_cannot_move_retype_or_force_accept_pieces(self):
+        contract = self._generated()
+        self._send(contract)
+        staff = self.env["hr.employee"].create({"name": "Staff Other"})
+        staff_type = self.env["his.hr.document.type"].create({"name": "Staff piece"})
+        piece = self._docs(contract)[:1].with_user(self.users["hr"])
+        for vals in ({"employee_id": staff.id}, {"type_id": staff_type.id}, {"state": "accepted"}):
+            with self.assertRaises(AccessError):
+                piece.write(vals)
+        with self.assertRaises(AccessError):
+            self.env["his.hr.document"].with_user(self.users["hr"]).create(
+                {"employee_id": staff.id, "type_id": self.env.ref("his_hr_academic.doc_type_acad_cv").id}
+            )
+        with self.assertRaises(UserError):
+            piece.action_accept()  # no file yet
+
+    def test_returning_former_staff_gets_teacher_pieces(self):
+        former = self.env["hr.employee"].create(
+            {"name": "Former Staff", "contract_type_id": self.env.ref("his_hr_base.contract_type_dz_cdi").id}
+        )
+        former.person_id.sudo().write({"type_personne": "enseignant", "rang_academique": "MAA"})
+        former.work_contact_id.email = "former.staff@example.dz"
+        former.action_archive()
+        contract = self._generated(email="former.staff@example.dz", person=former.person_id)
+        self._send(contract)
+        self.assertEqual(contract.state, "documents")
+        self.assertEqual(len(self._docs(contract)), len(PIECES))
+
+    def test_send_reactivates_archived_portal_user(self):
+        contract = self._generated(email="archived.portal@example.dz")
+        self._send(contract)
+        user = contract.person_id.partner_id.user_ids
+        user.sudo().active = False
+        second = self._make(
+            self._sheet(
+                contract.person_id,
+                semester=self.env["his.academic.semester"].create(
+                    {
+                        "academic_year": "2027-2028",
+                        "season": "fall",
+                        "date_start": "2027-10-01",
+                        "date_end": "2028-02-01",
+                    }
+                ),
+            )
+        )
+        second.sudo().state = "generated"
+        self._send(second)
+        self.assertTrue(user.active)
+
+    def test_reject_after_complete_reopens_file(self):
+        contract = self._generated()
+        self._send(contract)
+        self._accept_all(contract)
+        self.assertEqual(contract.state, "complete")
+        self._docs(contract)[:1].with_user(self.users["hr"]).action_reject("Expired ID card")
+        self.assertEqual(contract.state, "documents")
+
+    def test_badge_buttons_reachable_by_it_and_fa(self):
+        contract = self._generated()
+        employee = contract.employee_id
+        employee.sudo().his_badge_state = "requested"
+        self.env.flush_all()  # hr.employee.public is an SQL view
+        public = self.env["hr.employee.public"].with_user(self.it).browse(employee.id)
+        self.assertEqual(public.his_badge_state, "requested")
+        public.action_his_badge_ready()
+        self.assertEqual(employee.sudo().his_badge_state, "ready")
+        contract.with_user(self.users["hr"]).action_badge_handed()
+        self.assertEqual(employee.sudo().his_badge_state, "handed")
+        with self.assertRaises(UserError):
+            contract.with_user(self.users["hr"]).action_badge_handed()
 
     def test_convene_needs_complete(self):
         contract = self._generated()

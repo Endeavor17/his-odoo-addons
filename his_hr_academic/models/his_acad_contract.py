@@ -1,4 +1,5 @@
 import base64
+import logging
 from datetime import timedelta
 
 from odoo import _, api, fields, models
@@ -9,6 +10,8 @@ from .his_acad_import import _faculty_affairs_user
 from .his_acad_need import check_group
 from .his_acad_sheet import IN_PRESENCE, RATE_FIELDS
 from .his_acad_writeback import CONTRACT_VALUES
+
+_logger = logging.getLogger(__name__)
 
 KINDS = [
     ("hr04", "Teaching Contract (HR-04)"),
@@ -44,7 +47,12 @@ CONTRACT_PROTECTED = {
     "sent_on",
     "last_reminder_on",
     "reminder_count",
+    "batch_id",
+    "handed_on",
+    "handover_ack_id",
 }
+# Ticked by Faculty Affairs once signed (2.11).
+COPY_FIELDS = ("copy_ministry", "copy_teacher", "copy_file")
 # The FLP contract column's values (exact dropdown text), and the contract's own name in Arabic.
 KIND_VALUE = dict(zip(("hr04", "hr05", "hr06"), CONTRACT_VALUES, strict=True))
 SEASONS_AR = {"fall": "الخريفي", "spring": "الربيعي"}
@@ -83,6 +91,13 @@ class HisAcadContract(models.Model):
     missing_pieces_label = fields.Text(compute="_compute_missing_pieces")
     piece_ids = fields.Many2many("his.hr.document", string="Pieces", compute="_compute_piece_ids")
     badge_state = fields.Selection(related="employee_id.his_badge_state", string="Badge")
+    batch_id = fields.Many2one("his.acad.batch", string="Signing Batch", readonly=True, index=True, copy=False)
+    copy_ministry = fields.Boolean(string="Copy for the Ministry")
+    copy_teacher = fields.Boolean(string="Copy for the Teacher")
+    copy_file = fields.Boolean(string="Copy for the File")
+    handover_scan = fields.Binary(string="Signed Receipt (scan)", attachment=True, copy=False)
+    handed_on = fields.Date(readonly=True, copy=False)
+    handover_ack_id = fields.Many2one("his.hr.acknowledgement", string="Receipt", readonly=True, copy=False)
     # Template fields (HR-04/05/06), in Arabic like the contracts.
     teacher_name = fields.Char(compute="_compute_doc_labels")
     grade_label = fields.Char(compute="_compute_doc_labels")
@@ -109,13 +124,18 @@ class HisAcadContract(models.Model):
         for contract in self:
             contract.total_amount = sum(contract.line_ids.mapped("planned_amount"))
 
+    @api.depends_context("lang")
     def _compute_doc_labels(self):
         role = self.env.ref("his_hr_academic.role_acad_director", raise_if_not_found=False)
-        director = (
-            self.env["hr.employee"].sudo().search([("job_id.role_ids", "in", role.ids)], order="id", limit=1)
-            if role
-            else self.env["hr.employee"]
-        )
+
+        def director_of(company):
+            if not role:
+                return self.env["hr.employee"]
+            return (
+                self.env["hr.employee"]
+                .sudo()
+                .search([("job_id.role_ids", "in", role.ids), ("company_id", "=", company.id)], order="id", limit=1)
+            )
 
         def day(value):
             return value.strftime("%d/%m/%Y") if value else NO_DATE
@@ -141,12 +161,13 @@ class HisAcadContract(models.Model):
                 if company.his_accreditation_number
                 else ""
             )
+            director = director_of(company)
             contract.signatory_label = "%s، المدير البيداغوجي" % director.name if director else "المدير البيداغوجي"
             contract.sign_date_label = day(contract.date_signed)
             contract.total_amount_label = "%s دج" % f"{contract.total_amount:,.2f}".replace(",", "\u202f")
             parent = contract.parent_id
             contract.parent_kind_label = KIND_VALUE.get(parent.kind, "")
-            contract.parent_date_label = day(parent.date_signed or (parent.create_date and parent.create_date.date()))
+            contract.parent_date_label = day(parent.date_signed)  # blank until the main contract is signed
             contract.annex_label = (
                 "الملحق 01" if any(line.rate_family == "flipped_content" for line in contract.line_ids) else ""
             )
@@ -179,11 +200,16 @@ class HisAcadContract(models.Model):
                     }
                     if set(changes) - RATE_FIELDS:
                         raise AccessError(_("This step changes through its buttons only."))
-                    line.write(changes)
+                    if changes:
+                        line.write(changes)
                 if not vals:
                     return True
             if "home_university" in vals:
                 self._his_check_state("created", "checked")
+            if set(vals) & set(COPY_FIELDS):
+                self._his_check_state("signed")
+            if "handover_scan" in vals:
+                self._his_check_state("notified")
         return super().write(vals)
 
     def _his_log(self, step, decision="done", reason=False):
@@ -301,6 +327,8 @@ class HisAcadContract(models.Model):
         contract column when the contract covers FLP rows (R5-9)."""
         check_group(self.env, "hr")
         self._his_check_state("checked")
+        if self.line_ids.filtered(lambda line: line.hourly_rate <= 0):
+            raise UserError(_("A module has no hourly rate: set it before generating the contract."))
         Report = self.env["ir.actions.report"].with_context(lang=his_lang(self.env, "ar_001"))
         Attachment = self.env["ir.attachment"].sudo()
         for contract in self:
@@ -333,10 +361,23 @@ class HisAcadContract(models.Model):
         """Teacher pieces not accepted yet; none for staff who teach (their HR file is HR's)."""
         self.ensure_one()
         employee = self.employee_id.sudo()
-        if not employee.his_is_vacataire:
+        if not self._his_vacataire_for_semester():
             return self.env["his.hr.document.type"]
         required = self.env["his.hr.document.type"].sudo().search([("his_academic", "=", True)])
         return required - employee.his_document_ids.filtered(lambda d: d.state == "accepted").type_id
+
+    def _his_vacataire_for_semester(self):
+        """The version in force at the semester start decides (a returning employee's Vacataire
+        version may start later than today)."""
+        self.ensure_one()
+        vacataire = self.env.ref("his_hr_base.contract_type_dz_vacataire", raise_if_not_found=False)
+        versions = (
+            self.employee_id.sudo()
+            .version_ids.filtered(lambda v: v.date_version <= self.semester_id.date_start)
+            .sorted("date_version")
+        )
+        version = versions[-1:] or self.employee_id.sudo().version_id
+        return bool(vacataire) and version.contract_type_id == vacataire
 
     def _compute_missing_pieces(self):
         for contract in self:
@@ -360,6 +401,9 @@ class HisAcadContract(models.Model):
         """R5-14: the teacher's login; a portal user is created and invited when none exists."""
         partner = self.person_id.sudo().partner_id
         user = partner.with_context(active_test=False).user_ids[:1]
+        if user and not user.active and user.share:
+            user.active = True  # a former teacher's portal account opens again
+            self._his_invite(user)
         if user:
             return user
         email = (partner.email or "").strip().lower()
@@ -371,8 +415,21 @@ class HisAcadContract(models.Model):
         user = Users.create(
             {"login": email, "partner_id": partner.id, "group_ids": [(6, 0, self.env.ref("base.group_portal").ids)]}
         )
-        user.with_context(create_user=True, lang=self._his_teacher_lang()).action_reset_password()
+        self._his_invite(user)
         return user
+
+    def _his_invite(self, user):
+        """The portal invitation; when the mail server is down it waits in the mail queue
+        instead of blocking the send."""
+        lang = self._his_teacher_lang()
+        try:
+            user.with_context(create_user=1, lang=lang).action_reset_password()
+        except UserError as exc:
+            _logger.warning("Teacher portal invitation for user %s queued: %s", user.id, exc)
+            user.partner_id.signup_prepare(signup_type="signup")
+            self.env.ref("auth_signup.portal_set_password_email").sudo().with_context(lang=lang).send_mail(
+                user.id, email_values={"email_to": user.email, "recipient_ids": [], "partner_ids": []}
+            )
 
     def action_send(self):
         """2.3: contract and the list of pieces to the teacher, portal opened; 2.4/2.9: the
@@ -441,12 +498,75 @@ class HisAcadContract(models.Model):
                         ),
                     )
 
+    def action_badge_handed(self):
+        """2.8: Faculty Affairs hand the badge over at the convocation."""
+        check_group(self.env, "hr")
+        self.employee_id.action_his_badge_handed()
+        return True
+
     def action_convene(self):
         """2.7: the teacher is called in to hand the originals and sign."""
         check_group(self.env, "hr")
         self._his_check_state("complete")
         self.sudo().state = "convened"
         self._his_log("Teacher convened")
+        return True
+
+    # --- 2.10-2.13 signature and handover --------------------------------------------------
+
+    def action_add_to_batch(self):
+        """2.10: convened contracts go into the open draft batch (or a new one)."""
+        check_group(self.env, "hr")
+        self._his_check_state("convened")
+        Batch = self.env["his.acad.batch"]
+        batch = Batch.search([("kind", "=", "contracts"), ("state", "=", "draft")], order="id desc", limit=1)
+        batch = batch or Batch.create({"kind": "contracts"})
+        self.sudo().batch_id = batch
+        return {"type": "ir.actions.act_window", "res_model": "his.acad.batch", "res_id": batch.id, "view_mode": "form"}
+
+    def action_copies(self):
+        """2.11: the three copies (Ministry, teacher, file) are recorded."""
+        check_group(self.env, "hr")
+        self._his_check_state("signed")
+        if self.filtered(lambda c: not all(c[f] for f in COPY_FIELDS)):
+            raise UserError(_("Tick the three copies (Ministry, teacher, file) first."))
+        self.sudo().state = "copies"
+        self._his_log("Copies distributed")
+        return True
+
+    def action_notify(self):
+        """2.12: the teacher is told the signed contract is ready."""
+        check_group(self.env, "hr")
+        self._his_check_state("copies")
+        template = self.env.ref("his_hr_academic.mail_template_acad_contract_signed").sudo()
+        for contract in self:
+            template.with_context(lang=contract._his_teacher_lang()).send_mail(contract.id)
+        self.sudo().state = "notified"
+        self._his_log("Teacher notified")
+        return True
+
+    def action_handed(self):
+        """2.13: the contract is handed over against a paper receipt (his.hr.acknowledgement)."""
+        check_group(self.env, "hr")
+        self._his_check_state("notified")
+        Ack = self.env["his.hr.acknowledgement"].sudo()
+        for contract in self:
+            if not contract.handover_scan:
+                raise UserError(_("Attach the scan of the signed receipt first."))
+            ack = Ack.create(
+                {
+                    "name": _("Teaching contract %s handed over", contract.name),
+                    "employee_id": contract.employee_id.id,
+                    "signer_name": contract.teacher_name or contract.person_id.name,
+                    "signer_email": contract.person_id.email,
+                    "res_model": contract._name,
+                    "res_id": contract.id,
+                    "paper_scan": contract.handover_scan,
+                }
+            )
+            ack.action_mark_paper()
+            contract.sudo().write({"state": "handed", "handed_on": fields.Date.today(), "handover_ack_id": ack.id})
+            contract._his_log("Contract handed over")
         return True
 
     def action_cancel(self, reason=None):
@@ -462,6 +582,12 @@ class HisAcadContract(models.Model):
         todo = self | amendments.with_env(self.env)
         todo._his_log("Contract cancelled", decision="rejected", reason=reason)
         todo.sudo().state = "cancelled"
+        # The kind of a cancelled contract must not reach the FLP sheet any more.
+        keys = [key for key in todo.sudo().line_ids.mapped("flp_key") if key]
+        if keys:
+            self.env["his.acad.writeback"].sudo().search(
+                [("row_key", "in", keys), ("column", "=", "contract"), ("state", "=", "pending")]
+            ).state = "superseded"
         return True
 
     def action_open_cancel(self):

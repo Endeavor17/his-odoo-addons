@@ -21,6 +21,8 @@
         groups="group_acad_hr,group_acad_pedagogy,group_acad_director"/>
     <menuitem id="menu_acad_contracts" name="Teaching Contracts" parent="menu_acad_contracts_root" sequence="10"
         action="action_his_acad_contracts"/>
+    <menuitem id="menu_acad_batches" name="Signing Batches" parent="menu_acad_contracts_root" sequence="20"
+        action="action_his_acad_batches" groups="group_acad_hr,group_acad_director"/>
     <menuitem id="menu_acad_config" name="Configuration" parent="menu_acad_root" sequence="100"/>
     <menuitem id="menu_acad_templates" name="Document Templates" parent="menu_acad_config" sequence="50"
         action="action_his_acad_templates" groups="group_acad_hr"/>

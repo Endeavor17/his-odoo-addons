@@ -1,5 +1,5 @@
 from odoo import _, fields, models
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, UserError
 
 BADGE_GROUPS = "his_hr_academic.group_acad_hr,his_hr_dossier.group_hr_it,hr.group_hr_user"
 
@@ -37,7 +37,7 @@ class HrEmployee(models.Model):
             raise AccessError(_("IT makes the badges."))
         for employee in self.sudo():
             if employee.his_badge_state != "requested":
-                raise AccessError(_("This badge was not requested."))
+                raise UserError(_("This badge was not requested."))
             employee.his_badge_state = "ready"
             employee.activity_ids.filtered(lambda a: a.user_id == self.env.user).action_feedback()
         return True
@@ -47,6 +47,30 @@ class HrEmployee(models.Model):
             raise AccessError(_("Faculty Affairs hand the badge over."))
         for employee in self.sudo():
             if employee.his_badge_state != "ready":
-                raise AccessError(_("The badge is not ready yet."))
+                raise UserError(_("The badge is not ready yet."))
             employee.his_badge_state = "handed"
         return True
+
+
+class HrEmployeePublic(models.Model):
+    """IT has no read on hr.employee: the badge shows and is marked ready on the public profile
+    (where Odoo sends them, and where their to-do opens)."""
+
+    _inherit = "hr.employee.public"
+
+    his_badge_state = fields.Selection(
+        [
+            ("none", "None"),
+            ("requested", "Requested"),
+            ("ready", "Ready"),
+            ("handed", "Handed Over"),
+            ("disabled", "Disabled"),
+        ],
+        string="Badge",
+        readonly=True,
+    )
+
+    def action_his_badge_ready(self):
+        if not (self.env.su or self.env.user.has_group("his_hr_dossier.group_hr_it")):
+            raise AccessError(_("IT makes the badges."))
+        return self.env["hr.employee"].browse(self.ids).action_his_badge_ready()

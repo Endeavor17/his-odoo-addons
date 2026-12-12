@@ -51,6 +51,7 @@ les roles par poste et les menus ; les processus arrivent un par PR.
         "views/his_acad_book_wizard_views.xml",
         "views/his_acad_sheet_views.xml",
         "views/his_acad_contract_views.xml",
+        "views/his_acad_batch_views.xml",
         "views/res_company_views.xml",
         "views/hr_employee_views.xml",
         "views/application_templates.xml",

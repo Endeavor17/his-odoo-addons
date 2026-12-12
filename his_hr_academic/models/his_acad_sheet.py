@@ -187,7 +187,9 @@ class HisAcadSheetLine(models.Model):
 
     def _compute_doc_labels(self):
         for line in self:
-            line.hours_label = "%g" % line.planned_hours
+            # Flipped content is paid on the lecture hours only (spec 10): print the hours paid.
+            hours = line.hours_lecture * line.weeks if line.rate_family == "flipped_content" else line.planned_hours
+            line.hours_label = "%g" % hours
             line.weekly_label = "%g" % (line.hours_lecture + line.hours_td + line.hours_tp)
             line.rate_label = f"{line.hourly_rate:,.0f}".replace(",", "\u202f")
             line.amount_label = f"{line.planned_amount:,.2f}".replace(",", "\u202f")
@@ -268,10 +270,13 @@ class HisAcadSheetLine(models.Model):
                 lambda line: line.contract_id.state not in ("created", "checked")
             ):
                 raise UserError(_("The rate changes before the contract is generated, never after."))
+            if "hourly_rate" in vals and (vals["hourly_rate"] or 0) <= 0:
+                raise UserError(_("Give an hourly rate above 0 DA."))
             res = super().write(vals)
             if "hourly_rate" not in vals:
                 for line in self.sudo():
-                    line.hourly_rate = line._his_grid_rate()
+                    # A domain the grid does not know is refused, never a silent 0 DA.
+                    line.hourly_rate = line._his_grid_rate(raise_if_missing=True)
             return res
         if not self.env.su:
             check_sheet_actor(self.env)

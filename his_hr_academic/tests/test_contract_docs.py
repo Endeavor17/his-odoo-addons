@@ -4,6 +4,7 @@ import zipfile
 
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
+from odoo.tools.safe_eval import safe_eval
 
 from .common import HisAcadCase
 from .test_contract import ContractMixin
@@ -72,6 +73,45 @@ class TestContractDocs(ContractMixin, InterviewMixin, HisAcadCase):
             self.assertIn(contract.total_amount_label, xml)
             self.assertNotIn("<text:user-field-get", xml, "every field is filled")
 
+    def test_generate_refuses_zero_rate_line(self):
+        contract = self._checked()
+        contract.line_ids.sudo().hourly_rate = 0
+        with self.assertRaises(UserError):
+            contract.with_user(self.users["hr"]).action_generate()
+
+    def test_generated_contract_labels_follow_the_render_language(self):
+        contract = self._checked()
+        _depends, context = contract._fields["grade_label"].get_depends(contract)
+        self.assertIn("lang", context, "labels computed in one language are not reused in another")
+
+    def test_programme_head_cannot_read_contract_files(self):
+        contract = self._checked()
+        contract.with_user(self.users["hr"]).action_generate()
+        files = self._attachments(contract)
+        with self.assertRaises(AccessError):
+            files.with_user(self.users["pedagogy"]).read(["datas"])
+        self.assertTrue(files.with_user(self.users["director"]).read(["name"]))
+
+    def test_cancel_supersedes_pending_writeback(self):
+        contract = self._checked()
+        contract.line_ids.sudo().flp_key = "C99-002"
+        contract.with_user(self.users["hr"]).action_generate()
+        self._reason(contract, "action_cancel", "Course dropped", self.users["hr"])
+        queued = self.env["his.acad.writeback"].search([("row_key", "=", "C99-002")])
+        self.assertEqual(queued.state, "superseded")
+
+    def test_flipped_contract_hours_match_amount_base(self):
+        contract = self._checked()
+        line = contract.line_ids
+        line.sudo().hours_td = 1.5
+        self.assertEqual(line.hours_label, "%g" % (line.hours_lecture * line.weeks))
+
+    def test_amendment_unsigned_main_prints_blank_date(self):
+        person = self._person(name="Unsigned main")
+        self._make(self._sheet(person, modes=("classroom", "flipped"), modules=[self.mod_a, self.mod_flp]))
+        _main, amendment = self._contracts(person)
+        self.assertEqual(amendment.parent_date_label, "_ _/_ _/_ _ _ _")
+
     def test_amendment_cites_main_contract_date(self):
         person = self._person(name=TEACHER_AR)
         self._make(self._sheet(person, modes=("classroom", "flipped"), modules=[self.mod_a, self.mod_flp]))
@@ -139,15 +179,7 @@ class TestContractDocs(ContractMixin, InterviewMixin, HisAcadCase):
 
     def test_faculty_affairs_downloads_academic_templates(self):
         action = self.env.ref("his_hr_academic.action_his_acad_templates")
-        reports = (
-            self.env["ir.actions.report"]
-            .with_user(self.users["hr"])
-            .search(
-                action._get_eval_domain()
-                if hasattr(action, "_get_eval_domain")
-                else [("report_type", "=", "py3o"), ("model", "in", ["his.acad.sheet", "his.acad.contract"])]
-            )
-        )
+        reports = self.env["ir.actions.report"].with_user(self.users["hr"]).search(safe_eval(action.domain))
         self.assertEqual(len(reports), 4)
         self.assertTrue(reports.filtered(lambda r: r.report_name.endswith("hr05")).his_template_file)
         with self.assertRaises(AccessError):

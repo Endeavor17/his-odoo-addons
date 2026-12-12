@@ -127,6 +127,23 @@ msgstr ""
 "            "
 
 #. module: his_hr_academic
+#: model:mail.template,body_html:his_hr_academic.mail_template_acad_contract_signed
+msgid ""
+"<div>\n"
+"    <p>Hello <t t-out=\"object.teacher_name\"/>,</p>\n"
+"    <p>Your contract for <b t-out=\"object.semester_id.display_name\"/> is signed. Your copy waits for you at Faculty Affairs.</p>\n"
+"    <p><a t-att-href=\"object.get_base_url() + '/my/teaching'\">Open my teacher space</a></p>\n"
+"</div>\n"
+"            "
+msgstr ""
+"<div>\n"
+"    <p>مرحبا <t t-out=\"object.teacher_name\"/>,</p>\n"
+"    <p>عقدك للسداسي <b t-out=\"object.semester_id.display_name\"/> ممضى. نسختك في انتظارك لدى مصلحة شؤون الأساتذة.</p>\n"
+"    <p><a t-att-href=\"object.get_base_url() + '/my/teaching'\">فتح فضاء الأستاذ</a></p>\n"
+"</div>\n"
+"            "
+
+#. module: his_hr_academic
 #: model:mail.template,body_html:his_hr_academic.mail_template_acad_pieces_reminder
 msgid ""
 "<div>\n"
@@ -163,6 +180,12 @@ msgid "A job is either a teaching call or a staff job, not both."
 msgstr "المنصب إما إعلان تدريس وإما منصب موظفين، لا الاثنان معًا."
 
 #. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_contract.py:0
+msgid "A module has no hourly rate: set it before generating the contract."
+msgstr "مقياس بلا سعر ساعة: حدده قبل إعداد العقد."
+
+#. module: his_hr_academic
 #: model:ir.model.constraint,message:his_hr_academic.constraint_his_acad_wish_applicant_module_unique
 msgid "A module is wished only once by an applicant."
 msgstr "لا يُطلب المقياس إلا مرة واحدة لكل مترشح."
@@ -171,6 +194,12 @@ msgstr "لا يُطلب المقياس إلا مرة واحدة لكل مترش�
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_import__resolution
 msgid "A person's choice for a row that needed review, reused next time."
 msgstr "اختيار شخص لسطر يحتاج إلى مراجعة، يُعاد استعماله في الاستيراد التالي."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_hr_document.py:0
+msgid "A piece is accepted once its file is there."
+msgstr "تقبل الوثيقة بعد إرفاق ملفها."
 
 #. module: his_hr_academic
 #. odoo-python
@@ -262,6 +291,11 @@ msgid "Academic HR: your contract and the pieces of your file"
 msgstr "الموارد البشرية الأكاديمية: عقدك ووثائق ملفك"
 
 #. module: his_hr_academic
+#: model:mail.template,name:his_hr_academic.mail_template_acad_contract_signed
+msgid "Academic HR: your signed contract is ready"
+msgstr "الموارد البشرية الأكاديمية: عقدك الممضى جاهز"
+
+#. module: his_hr_academic
 #: model:mail.template,name:his_hr_academic.mail_template_acad_sheet
 msgid "Academic HR: your teaching sheet"
 msgstr "الموارد البشرية الأكاديمية: بطاقتك التقنية"
@@ -318,6 +352,7 @@ msgid "Accreditation Number"
 msgstr "رقم الاعتماد"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_batch__message_needaction
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__message_needaction
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__message_needaction
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__message_needaction
@@ -327,6 +362,7 @@ msgid "Action Needed"
 msgstr "إجراء مطلوب"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_batch__activity_ids
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__activity_ids
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__activity_ids
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__activity_ids
@@ -335,6 +371,7 @@ msgid "Activities"
 msgstr "الأنشطة"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_batch__activity_exception_decoration
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__activity_exception_decoration
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__activity_exception_decoration
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__activity_exception_decoration
@@ -343,6 +380,7 @@ msgid "Activity Exception Decoration"
 msgstr "زخرفة استثناء النشاط"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_batch__activity_state
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__activity_state
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__activity_state
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__activity_state
@@ -351,6 +389,7 @@ msgid "Activity State"
 msgstr "حالة النشاط"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_batch__activity_type_icon
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__activity_type_icon
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__activity_type_icon
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__activity_type_icon
@@ -363,6 +402,17 @@ msgstr "أيقونة نوع النشاط"
 #: code:addons/his_hr_academic/models/his_acad_sheet.py:0
 msgid "Add at least one module to the teaching sheet."
 msgstr "أضف مقياسًا واحدًا على الأقل إلى البطاقة التقنية."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_batch.py:0
+msgid "Add the convened contracts to the batch first."
+msgstr "أضف أولا العقود المستدعى أصحابها إلى الدفعة."
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_contract_view_form
+msgid "Add to the Signing Batch"
+msgstr "إضافة إلى دفعة الإمضاء"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_res_company__his_address_ar
@@ -484,6 +534,13 @@ msgid "Asked of vacataire teachers and checked by Faculty Affairs."
 msgstr "تطلب من الأساتذة المتعاقدين وتتحقق منها مصلحة شؤون الأساتذة."
 
 #. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_contract.py:0
+msgid "Attach the scan of the signed receipt first."
+msgstr "أرفق أولا نسخة ممسوحة من وصل الاستلام الممضى."
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_batch__message_attachment_count
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__message_attachment_count
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__message_attachment_count
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__message_attachment_count
@@ -511,16 +568,17 @@ msgstr "أوقات التفرغ"
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__badge_state
 #: model:ir.model.fields,field_description:his_hr_academic.field_hr_employee__his_badge_state
+#: model:ir.model.fields,field_description:his_hr_academic.field_hr_employee_public__his_badge_state
 msgid "Badge"
 msgstr "الشارة"
 
 #. module: his_hr_academic
-#: model_terms:ir.ui.view,arch_db:his_hr_academic.view_employee_form_acad_badge
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_contract_view_form
 msgid "Badge Handed Over"
 msgstr "تم تسليم الشارة"
 
 #. module: his_hr_academic
-#: model_terms:ir.ui.view,arch_db:his_hr_academic.view_employee_form_acad_badge
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.hr_employee_public_view_form_acad_badge
 msgid "Badge Ready"
 msgstr "الشارة جاهزة"
 
@@ -708,6 +766,7 @@ msgstr "تم إعداد العقد"
 
 #. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_contract__state__handed
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_contract_view_form
 msgid "Contract Handed Over"
 msgstr "تم تسليم العقد"
 
@@ -717,7 +776,10 @@ msgid "Contract Sent"
 msgstr "تم إرسال العقد"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_batch__contract_ids
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_batch__kind__contracts
 #: model:ir.ui.menu,name:his_hr_academic.menu_acad_contracts_root
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_batch_view_form
 msgid "Contracts"
 msgstr "العقود"
 
@@ -733,8 +795,29 @@ msgstr "تم الاستدعاء"
 
 #. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_contract__state__copies
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_contract_view_form
 msgid "Copies Distributed"
 msgstr "تم توزيع النسخ"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_contract_view_form
+msgid "Copies and Handover"
+msgstr "النسخ والتسليم"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__copy_file
+msgid "Copy for the File"
+msgstr "نسخة للملف"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__copy_ministry
+msgid "Copy for the Ministry"
+msgstr "نسخة للوزارة"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__copy_teacher
+msgid "Copy for the Teacher"
+msgstr "نسخة للأستاذ"
 
 #. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_need__state__covered
@@ -742,6 +825,7 @@ msgid "Covered"
 msgstr "مُغطّاة"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_batch__create_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_book_wizard__create_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__create_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_daypart__create_uid
@@ -758,6 +842,7 @@ msgid "Created by"
 msgstr "أنشئ بواسطة"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_batch__create_date
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_book_wizard__create_date
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__create_date
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_daypart__create_date
@@ -815,11 +900,13 @@ msgid "Decision"
 msgstr "القرار"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_batch__his_step_ids
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__his_step_ids
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__his_step_ids
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__his_step_ids
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_steps_mixin__his_step_ids
 #: model:ir.model.fields,field_description:his_hr_academic.field_hr_applicant__his_step_ids
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_batch_view_form
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_contract_view_form
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_need_view_form
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_sheet_view_form
@@ -860,10 +947,12 @@ msgstr "رقمي"
 
 #. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_employee__his_badge_state__disabled
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_employee_public__his_badge_state__disabled
 msgid "Disabled"
 msgstr "معطلة"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_batch__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_book_wizard__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_daypart__display_name
@@ -882,6 +971,7 @@ msgstr "معطلة"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_hr_interview_slot__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_hr_applicant__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_hr_employee__display_name
+#: model:ir.model.fields,field_description:his_hr_academic.field_hr_employee_public__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_hr_job__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_hr_version__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_res_company__display_name
@@ -915,6 +1005,7 @@ msgid "Done By"
 msgstr "أنجزه"
 
 #. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_batch__state__draft
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_need__state__draft
 msgid "Draft"
 msgstr "مسودة"
@@ -1061,6 +1152,7 @@ msgid "Flipped/Digital content (annex 01)"
 msgstr "محتوى Flipped/Digital (الملحق 01)"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_batch__message_follower_ids
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__message_follower_ids
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__message_follower_ids
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__message_follower_ids
@@ -1070,6 +1162,7 @@ msgid "Followers"
 msgstr "المتابعون"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_batch__message_partner_ids
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__message_partner_ids
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__message_partner_ids
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__message_partner_ids
@@ -1079,6 +1172,7 @@ msgid "Followers (Partners)"
 msgstr "المتابعون (الشركاء)"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_batch__activity_type_icon
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_contract__activity_type_icon
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_import__activity_type_icon
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_sheet__activity_type_icon
@@ -1124,6 +1218,12 @@ msgstr "إعداد العقد"
 
 #. module: his_hr_academic
 #. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_sheet.py:0
+msgid "Give an hourly rate above 0 DA."
+msgstr "حدد سعر ساعة أكبر من 0 دج."
+
+#. module: his_hr_academic
+#. odoo-python
 #: code:addons/his_hr_academic/models/his_acad_contract.py:0
 #: code:addons/his_hr_academic/models/his_acad_step.py:0
 msgid "Give the reason for this decision."
@@ -1156,11 +1256,18 @@ msgid "HR Document Type"
 msgstr "نوع وثيقة الموارد البشرية"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__handed_on
+msgid "Handed On"
+msgstr "تاريخ التسليم"
+
+#. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_employee__his_badge_state__handed
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_employee_public__his_badge_state__handed
 msgid "Handed Over"
 msgstr "مسلمة"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_batch__has_message
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__has_message
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__has_message
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__has_message
@@ -1212,6 +1319,7 @@ msgstr ""
 " طلب حذفه في أي وقت."
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_batch__id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_book_wizard__id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_daypart__id
@@ -1230,6 +1338,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_hr_interview_slot__id
 #: model:ir.model.fields,field_description:his_hr_academic.field_hr_applicant__id
 #: model:ir.model.fields,field_description:his_hr_academic.field_hr_employee__id
+#: model:ir.model.fields,field_description:his_hr_academic.field_hr_employee_public__id
 #: model:ir.model.fields,field_description:his_hr_academic.field_hr_job__id
 #: model:ir.model.fields,field_description:his_hr_academic.field_hr_version__id
 #: model:ir.model.fields,field_description:his_hr_academic.field_res_company__id
@@ -1243,6 +1352,7 @@ msgid "IT makes the badges."
 msgstr "تعد مصلحة الإعلام الآلي الشارات."
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_batch__activity_exception_icon
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__activity_exception_icon
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__activity_exception_icon
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__activity_exception_icon
@@ -1251,6 +1361,7 @@ msgid "Icon"
 msgstr "الأيقونة"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_batch__activity_exception_icon
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_contract__activity_exception_icon
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_import__activity_exception_icon
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_sheet__activity_exception_icon
@@ -1259,6 +1370,7 @@ msgid "Icon to indicate an exception activity."
 msgstr "أيقونة تدل على نشاط استثنائي."
 
 #. module: his_hr_academic
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_batch__message_needaction
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_contract__message_needaction
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_import__message_needaction
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_need__message_needaction
@@ -1268,6 +1380,8 @@ msgid "If checked, new messages require your attention."
 msgstr "إذا كان مؤشرًا، فالرسائل الجديدة تتطلب انتباهك."
 
 #. module: his_hr_academic
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_batch__message_has_error
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_batch__message_has_sms_error
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_contract__message_has_error
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_contract__message_has_sms_error
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_import__message_has_error
@@ -1345,6 +1459,7 @@ msgid "Interview of %s: decide with Faculty Affairs"
 msgstr "مقابلة %s: القرار مع مصلحة شؤون الأساتذة"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_batch__message_is_follower
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__message_is_follower
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__message_is_follower
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__message_is_follower
@@ -1370,6 +1485,7 @@ msgid "Key"
 msgstr "المفتاح"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_batch__kind
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__kind
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_contract_view_search
 msgid "Kind"
@@ -1397,6 +1513,7 @@ msgid "Last Reminder On"
 msgstr "تاريخ آخر تذكير"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_batch__write_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_book_wizard__write_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__write_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_daypart__write_uid
@@ -1413,6 +1530,7 @@ msgid "Last Updated by"
 msgstr "آخر تحديث بواسطة"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_batch__write_date
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_book_wizard__write_date
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__write_date
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_daypart__write_date
@@ -1491,6 +1609,7 @@ msgid "Message"
 msgstr "الرسالة"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_batch__message_has_error
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__message_has_error
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__message_has_error
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__message_has_error
@@ -1500,6 +1619,7 @@ msgid "Message Delivery error"
 msgstr "خطأ في تسليم الرسالة"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_batch__message_ids
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__message_ids
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__message_ids
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__message_ids
@@ -1578,6 +1698,7 @@ msgid "Morning"
 msgstr "صباحًا"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_batch__my_activity_date_deadline
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__my_activity_date_deadline
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__my_activity_date_deadline
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__my_activity_date_deadline
@@ -1586,6 +1707,7 @@ msgid "My Activity Deadline"
 msgstr "أجل نشاطي"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_batch__name
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__name
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_daypart__name
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__name
@@ -1610,6 +1732,7 @@ msgstr "يحتاج إلى مراجعة"
 
 #. module: his_hr_academic
 #. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_batch.py:0
 #: code:addons/his_hr_academic/models/his_acad_contract.py:0
 #: code:addons/his_hr_academic/models/his_acad_need.py:0
 #: code:addons/his_hr_academic/models/his_acad_sheet.py:0
@@ -1617,6 +1740,7 @@ msgid "New"
 msgstr "جديد"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_batch__activity_calendar_event_id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__activity_calendar_event_id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__activity_calendar_event_id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__activity_calendar_event_id
@@ -1625,6 +1749,7 @@ msgid "Next Activity Calendar Event"
 msgstr "حدث الرزنامة للنشاط التالي"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_batch__activity_date_deadline
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__activity_date_deadline
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__activity_date_deadline
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__activity_date_deadline
@@ -1633,6 +1758,7 @@ msgid "Next Activity Deadline"
 msgstr "أجل النشاط التالي"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_batch__activity_summary
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__activity_summary
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__activity_summary
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__activity_summary
@@ -1641,6 +1767,7 @@ msgid "Next Activity Summary"
 msgstr "ملخص النشاط التالي"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_batch__activity_type_id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__activity_type_id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__activity_type_id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__activity_type_id
@@ -1666,6 +1793,7 @@ msgstr "لا توجد شبكة بعد: برمج المقابلة أولًا."
 
 #. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_employee__his_badge_state__none
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_employee_public__his_badge_state__none
 msgid "None"
 msgstr "لا شيء"
 
@@ -1683,6 +1811,12 @@ msgid "Not Written Yet"
 msgstr "لم يُكتب بعد"
 
 #. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_contract_view_form
+msgid "Notify the Teacher"
+msgstr "إشعار الأستاذ"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_batch__message_needaction_counter
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__message_needaction_counter
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__message_needaction_counter
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__message_needaction_counter
@@ -1692,6 +1826,7 @@ msgid "Number of Actions"
 msgstr "عدد الإجراءات"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_batch__message_has_error_counter
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__message_has_error_counter
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__message_has_error_counter
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__message_has_error_counter
@@ -1701,6 +1836,7 @@ msgid "Number of errors"
 msgstr "عدد الأخطاء"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_batch__message_needaction_counter
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_contract__message_needaction_counter
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_import__message_needaction_counter
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_need__message_needaction_counter
@@ -1710,6 +1846,7 @@ msgid "Number of messages requiring action"
 msgstr "عدد الرسائل التي تتطلب إجراءً"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_batch__message_has_error_counter
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_contract__message_has_error_counter
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_import__message_has_error_counter
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_need__message_has_error_counter
@@ -1889,6 +2026,11 @@ msgid "Propose the List"
 msgstr "اقتراح القائمة"
 
 #. module: his_hr_academic
+#: model:ir.model,name:his_hr_academic.model_hr_employee_public
+msgid "Public Employee"
+msgstr "الموظف (عام)"
+
+#. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__qualifications
 msgid "Qualifications Required"
 msgstr "المؤهلات المطلوبة"
@@ -1937,6 +2079,7 @@ msgstr "يحدد أودو ومصلحة شؤون الأساتذة التسعير�
 
 #. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_employee__his_badge_state__ready
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_employee_public__his_badge_state__ready
 msgid "Ready"
 msgstr "جاهزة"
 
@@ -1950,6 +2093,11 @@ msgstr "السبب"
 #: model:ir.model,name:his_hr_academic.model_his_acad_reason_wizard
 msgid "Reason for the Decision"
 msgstr "سبب القرار"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__handover_ack_id
+msgid "Receipt"
+msgstr "وصل الاستلام"
 
 #. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_import__state__received
@@ -2049,6 +2197,7 @@ msgstr "تجديد"
 
 #. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_employee__his_badge_state__requested
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_employee_public__his_badge_state__requested
 msgid "Requested"
 msgstr "مطلوبة"
 
@@ -2073,12 +2222,23 @@ msgid "Resolution"
 msgstr "القرار"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_batch__activity_user_id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__activity_user_id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__activity_user_id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__activity_user_id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__activity_user_id
 msgid "Responsible User"
 msgstr "المستخدم المسؤول"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_batch__state__returned
+msgid "Returned"
+msgstr "معادة"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_batch__returned_on
+msgid "Returned On"
+msgstr "تاريخ الإعادة"
 
 #. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_import_view_form
@@ -2091,6 +2251,7 @@ msgid "Row of the FLP sheet."
 msgstr "سطر جدول FLP."
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_batch__message_has_sms_error
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__message_has_sms_error
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__message_has_sms_error
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__message_has_sms_error
@@ -2154,6 +2315,11 @@ msgid "Send my application"
 msgstr "إرسال ترشحي"
 
 #. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_batch_view_form
+msgid "Send to the Director"
+msgstr "إرسال إلى المدير"
+
+#. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_contract_view_form
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_sheet_view_form
 msgid "Send to the Teacher"
@@ -2168,6 +2334,11 @@ msgstr "مُرسلة"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__sent_on
 msgid "Sent On"
 msgstr "تاريخ الإرسال"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_batch__sent_on
+msgid "Sent to the Director On"
+msgstr "تاريخ الإرسال إلى المدير"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_daypart__sequence
@@ -2221,6 +2392,12 @@ msgid "Sign Date Label"
 msgstr "نص تاريخ الإمضاء"
 
 #. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_batch.py:0
+msgid "Sign the %s teaching contracts of batch %s"
+msgstr "إمضاء %s عقود تدريس في الدفعة %s"
+
+#. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__signatory_label
 msgid "Signatory Label"
 msgstr "نص الموقع"
@@ -2234,6 +2411,28 @@ msgstr "موقّع"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__date_signed
 msgid "Signed On"
 msgstr "تاريخ الإمضاء"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__handover_scan
+msgid "Signed Receipt (scan)"
+msgstr "وصل الاستلام الممضى (نسخة ممسوحة)"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_batch_view_form
+msgid "Signed and Returned"
+msgstr "ممضاة ومعادة"
+
+#. module: his_hr_academic
+#: model:ir.model,name:his_hr_academic.model_his_acad_batch
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__batch_id
+msgid "Signing Batch"
+msgstr "دفعة الإمضاء"
+
+#. module: his_hr_academic
+#: model:ir.actions.act_window,name:his_hr_academic.action_his_acad_batches
+#: model:ir.ui.menu,name:his_hr_academic.menu_acad_batches
+msgid "Signing Batches"
+msgstr "دفعات الإمضاء"
 
 #. module: his_hr_academic
 #: model:res.groups,comment:his_hr_academic.group_acad_director
@@ -2284,6 +2483,7 @@ msgid "Specialty Label"
 msgstr "نص التخصص"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_batch__state
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__state
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__state
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__state
@@ -2299,6 +2499,7 @@ msgid "Status"
 msgstr "الحالة"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_batch__activity_state
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_contract__activity_state
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_import__activity_state
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_sheet__activity_state
@@ -2572,6 +2773,12 @@ msgstr "إعلان تدريس: يتبع المترشحون المسار الأك
 
 #. module: his_hr_academic
 #. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_contract.py:0
+msgid "Teaching contract %s handed over"
+msgstr "تم تسليم عقد التدريس %s"
+
+#. module: his_hr_academic
+#. odoo-python
 #: code:addons/his_hr_academic/models/his_acad_sheet.py:0
 msgid "Teaching sheet of %s sent: prepare the file and the contract"
 msgstr "أُرسلت بطاقة %s: حضّر الملف والعقد"
@@ -2675,12 +2882,19 @@ msgstr "تم استلام هذا السطر مسبقًا."
 
 #. module: his_hr_academic
 #. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_batch.py:0
 #: code:addons/his_hr_academic/models/his_acad_contract.py:0
 #: code:addons/his_hr_academic/models/his_acad_need.py:0
 #: code:addons/his_hr_academic/models/his_acad_sheet.py:0
 #: code:addons/his_hr_academic/models/hr_applicant.py:0
 msgid "This step changes through its buttons only."
 msgstr "لا تتغير هذه المرحلة إلا عبر أزرارها."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_batch.py:0
+msgid "This step does not apply to a batch in this state."
+msgstr "لا تنطبق هذه المرحلة على دفعة في هذه الحالة."
 
 #. module: his_hr_academic
 #. odoo-python
@@ -2716,6 +2930,12 @@ msgstr "الخميس مساءً"
 #: model:his.acad.daypart,name:his_hr_academic.daypart_thu_morning
 msgid "Thursday morning"
 msgstr "الخميس صباحًا"
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_contract.py:0
+msgid "Tick the three copies (Ministry, teacher, file) first."
+msgstr "أشر أولا على النسخ الثلاث (الوزارة، الأستاذ، الملف)."
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_book_wizard__slot_id
@@ -2771,6 +2991,7 @@ msgid "Tuesday morning"
 msgstr "الثلاثاء صباحًا"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_batch__activity_exception_decoration
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_contract__activity_exception_decoration
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_import__activity_exception_decoration
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_sheet__activity_exception_decoration
@@ -2804,6 +3025,7 @@ msgid "Value"
 msgstr "القيمة"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_batch__website_message_ids
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__website_message_ids
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__website_message_ids
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__website_message_ids
@@ -2813,6 +3035,7 @@ msgid "Website Messages"
 msgstr "رسائل الموقع"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_batch__website_message_ids
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_contract__website_message_ids
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_import__website_message_ids
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_need__website_message_ids
@@ -2894,6 +3117,11 @@ msgid "Wishes that match no module of the catalogue."
 msgstr "رغبات لا تطابق أي مقياس في الدليل."
 
 #. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_batch__state__sent
+msgid "With the Director"
+msgstr "لدى المدير"
+
+#. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_writeback__state__done
 msgid "Written"
 msgstr "مكتوب"
@@ -2928,6 +3156,11 @@ msgstr "أوقات تفرغك"
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.application_form
 msgid "Your profile"
 msgstr "ملفك"
+
+#. module: his_hr_academic
+#: model:mail.template,subject:his_hr_academic.mail_template_acad_contract_signed
+msgid "Your signed HIS contract is ready"
+msgstr "عقدك الممضى في HIS جاهز"
 
 #. module: his_hr_academic
 #: model:mail.template,subject:his_hr_academic.mail_template_acad_refused

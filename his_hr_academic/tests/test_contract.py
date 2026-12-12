@@ -177,8 +177,10 @@ class TestContract(ContractMixin, InterviewMixin, HisAcadCase):
         contract.with_user(self.users["hr"]).action_check()
         self.assertEqual(contract.line_ids.hourly_rate, amount, "the grid's rate is taken at the check")
         zero = self._make(self._sheet(self._person(name="Zero")))
-        with self.assertRaises(ValidationError):
+        with self.assertRaises(UserError):
             zero.line_ids.with_user(self.users["hr"]).hourly_rate = -5
+        with self.assertRaises(ValidationError):
+            zero.line_ids.sudo().hourly_rate = -5
 
     def test_rate_override_from_contract_form(self):
         contract = self._make(self._sheet(self._person()))
@@ -224,6 +226,19 @@ class TestContract(ContractMixin, InterviewMixin, HisAcadCase):
         self.assertEqual((main.state, amendment.state), ("cancelled", "cancelled"))
         self.assertTrue(main.line_ids, "a cancelled contract keeps the modules it covered")
         self.assertTrue(main.total_amount)
+
+    def test_contract_form_noop_line_command(self):
+        contract = self._make(self._sheet(self._person()))
+        line = contract.line_ids
+        contract.with_user(self.users["hr"]).write({"line_ids": [(1, line.id, {"weeks": line.weeks})]})
+
+    def test_rate_domain_unknown_to_the_grid_refused(self):
+        contract = self._make(self._sheet(self._person()))
+        contract.with_user(self.users["hr"]).action_check()
+        with self.assertRaises(UserError):
+            contract.line_ids.with_user(self.users["hr"]).rate_domain = "XX"
+        with self.assertRaises(UserError):
+            contract.line_ids.with_user(self.users["hr"]).hourly_rate = 0
 
     def test_sender_is_not_a_follower(self):
         sheet = self._sheet(self._person())
@@ -281,9 +296,10 @@ class TestContract(ContractMixin, InterviewMixin, HisAcadCase):
 
     def test_who_reads_contracts(self):
         contract = self._make(self._sheet(self._person()))
-        for key in ("hr", "pedagogy", "director"):
+        for key in ("hr", "director"):
             self.assertTrue(contract.with_user(self.users[key]).read(["name", "state"]))
-        for user in (self.plain, self.users["campus"], self.users["quality"]):
+        # Programme heads have no step in process 02 and must not read the contract files (review 5.2 I-3).
+        for user in (self.plain, self.users["pedagogy"], self.users["campus"], self.users["quality"]):
             with self.assertRaises(AccessError):
                 contract.with_user(user).read(["name"])
         self.env.invalidate_all()
