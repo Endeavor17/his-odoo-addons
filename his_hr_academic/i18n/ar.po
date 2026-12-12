@@ -676,8 +676,8 @@ msgstr "الدليل"
 #. module: his_hr_academic
 #. odoo-python
 #: code:addons/his_hr_academic/controllers/portal.py:0
-msgid "Check the piece sent by %s: %s"
-msgstr "التحقق من الوثيقة التي أرسلها %s: %s"
+msgid "Check the piece sent by %(teacher)s: %(piece)s"
+msgstr "التحقق من الوثيقة التي أرسلها %(teacher)s: %(piece)s"
 
 #. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.application_form
@@ -2574,8 +2574,8 @@ msgstr "نص تاريخ الإمضاء"
 #. module: his_hr_academic
 #. odoo-python
 #: code:addons/his_hr_academic/models/his_acad_batch.py:0
-msgid "Sign the %s teaching contracts of batch %s"
-msgstr "إمضاء %s عقود تدريس في الدفعة %s"
+msgid "Sign the %(count)s teaching contracts of batch %(batch)s"
+msgstr "إمضاء %(count)s عقود تدريس في الدفعة %(batch)s"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__signatory_label

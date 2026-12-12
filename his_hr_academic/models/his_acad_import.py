@@ -92,7 +92,9 @@ class HisAcadImport(models.Model):
     res_model = fields.Char(string="Target Model", readonly=True)
     res_id = fields.Integer(string="Target Record", readonly=True)
     resolution = fields.Json(readonly=True, help="A person's choice for a row that needed review, reused next time.")
-    his_needs_person = fields.Boolean(string="Teacher to Name", readonly=True, help="The row waits for Faculty Affairs to name the teacher.")
+    his_needs_person = fields.Boolean(
+        string="Teacher to Name", readonly=True, help="The row waits for Faculty Affairs to name the teacher."
+    )
 
     _source_key_unique = models.Constraint("UNIQUE(source, key)", "This row was already received.")
 

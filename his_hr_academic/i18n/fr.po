@@ -690,8 +690,8 @@ msgstr "Catalogue"
 #. module: his_hr_academic
 #. odoo-python
 #: code:addons/his_hr_academic/controllers/portal.py:0
-msgid "Check the piece sent by %s: %s"
-msgstr "Vérifier la pièce envoyée par %s : %s"
+msgid "Check the piece sent by %(teacher)s: %(piece)s"
+msgstr "Vérifier la pièce envoyée par %(teacher)s : %(piece)s"
 
 #. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.application_form
@@ -2601,8 +2601,8 @@ msgstr "Libellé de la date de signature"
 #. module: his_hr_academic
 #. odoo-python
 #: code:addons/his_hr_academic/models/his_acad_batch.py:0
-msgid "Sign the %s teaching contracts of batch %s"
-msgstr "Signer les %s contrats d'enseignement du lot %s"
+msgid "Sign the %(count)s teaching contracts of batch %(batch)s"
+msgstr "Signer les %(count)s contrats d'enseignement du lot %(batch)s"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__signatory_label

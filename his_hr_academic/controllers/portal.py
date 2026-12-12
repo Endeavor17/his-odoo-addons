@@ -113,6 +113,10 @@ class TeacherPortal(CustomerPortal):
             contract.activity_schedule(
                 "mail.mail_activity_data_todo",
                 user_id=fa.id,
-                summary=fa._his_lang_env()._("Check the piece sent by %s: %s", contract.teacher_name, doc.type_id.name),
+                summary=fa._his_lang_env()._(
+                    "Check the piece sent by %(teacher)s: %(piece)s",
+                    teacher=contract.teacher_name,
+                    piece=doc.type_id.name,
+                ),
             )
         return request.redirect("/my/teaching?message=uploaded")

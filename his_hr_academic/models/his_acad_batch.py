@@ -69,7 +69,9 @@ class HisAcadBatch(models.Model):
                     "mail.mail_activity_data_todo",
                     user_id=director.id,
                     summary=director._his_lang_env()._(
-                        "Sign the %s teaching contracts of batch %s", len(batch.contract_ids), batch.name
+                        "Sign the %(count)s teaching contracts of batch %(batch)s",
+                        count=len(batch.contract_ids),
+                        batch=batch.name,
                     ),
                 )
         return True
