@@ -7,20 +7,10 @@ from odoo.http import request
 from ..models.his_acad_import import _faculty_affairs_user
 
 MAX_PIECE = 5 * 1024 * 1024
-# The file is checked by its first bytes, not by its name (R5-14).
-SIGNATURES = (b"%PDF", b"\xff\xd8\xff", b"\x89PNG\r\n\x1a\n")
-VISIBLE_STATES = (
-    "generated",
-    "sent",
-    "documents",
-    "complete",
-    "convened",
-    "signing",
-    "signed",
-    "copies",
-    "notified",
-    "handed",
-)
+# The file is checked by its first bytes AND its extension; it is stored under our own name.
+SIGNATURES = {b"%PDF": ("pdf",), b"\xff\xd8\xff": ("jpg", "jpeg"), b"\x89PNG\r\n\x1a\n": ("png",)}
+# The teacher sees a contract once Faculty Affairs sent it (R5-14).
+VISIBLE_STATES = ("documents", "complete", "convened", "signing", "signed", "copies", "notified", "handed")
 UPLOAD_STATES = ("missing", "rejected")
 
 
@@ -29,7 +19,10 @@ class TeacherPortal(CustomerPortal):
     sudo after checking that the record belongs to the logged-in person; no portal ACL."""
 
     def _his_person(self):
-        return request.env["his.person"].sudo().search([("partner_id", "=", request.env.user.partner_id.id)], limit=1)
+        user = request.env.user
+        person = request.env["his.person"].sudo().search([("partner_id", "=", user.partner_id.id)], limit=1)
+        # A staff member who teaches: core links their login to the employee's work contact.
+        return person or user.sudo().employee_ids.person_id[:1]
 
     def _his_records(self):
         person = self._his_person()
@@ -78,19 +71,7 @@ class TeacherPortal(CustomerPortal):
         contract = request.env["his.acad.contract"].sudo().browse(contract_id)
         if not self._his_own(contract) or contract.state not in VISIBLE_STATES:
             raise request.not_found()
-        pdf = (
-            request.env["ir.attachment"]
-            .sudo()
-            .search(
-                [
-                    ("res_model", "=", contract._name),
-                    ("res_id", "=", contract.id),
-                    ("mimetype", "=", "application/pdf"),
-                ],
-                order="id desc",
-                limit=1,
-            )
-        )
+        pdf = contract.pdf_id
         if not pdf:
             raise request.not_found()
         return request.make_response(
@@ -112,17 +93,23 @@ class TeacherPortal(CustomerPortal):
             or doc.state not in UPLOAD_STATES
         ):
             raise request.not_found()
-        data = file.read(MAX_PIECE + 1) if file else b""
-        if not data or len(data) > MAX_PIECE or not data.startswith(SIGNATURES):
-            return request.redirect("/my/teaching?message=bad_file")
-        doc.write({"file": base64.b64encode(data), "file_name": file.filename[:200], "state": "uploaded"})
         contract = (
             request.env["his.acad.contract"]
             .sudo()
-            .search([("employee_id", "=", doc.employee_id.id), ("state", "=", "documents")], limit=1)
+            .search(
+                [("employee_id", "=", doc.employee_id.id), ("state", "in", VISIBLE_STATES)], order="id desc", limit=1
+            )
         )
+        if not contract:
+            raise request.not_found()
+        data = file.read(MAX_PIECE + 1) if hasattr(file, "read") else b""
+        name = (getattr(file, "filename", "") or "").lower()
+        ext = next((exts for sig, exts in SIGNATURES.items() if data.startswith(sig)), ())
+        if not data or len(data) > MAX_PIECE or not ext or not name.endswith(tuple("." + e for e in ext)):
+            return request.redirect("/my/teaching?message=bad_file")
+        doc.write({"file": base64.b64encode(data), "file_name": f"piece_{doc.id}.{ext[0]}", "state": "uploaded"})
         fa = _faculty_affairs_user(request.env)
-        if contract and fa:
+        if fa:
             contract.activity_schedule(
                 "mail.mail_activity_data_todo",
                 user_id=fa.id,

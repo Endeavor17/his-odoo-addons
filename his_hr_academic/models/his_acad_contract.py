@@ -48,6 +48,7 @@ CONTRACT_PROTECTED = {
     "last_reminder_on",
     "reminder_count",
     "batch_id",
+    "pdf_id",
     "handed_on",
     "handover_ack_id",
 }
@@ -95,6 +96,7 @@ class HisAcadContract(models.Model):
     copy_ministry = fields.Boolean(string="Copy for the Ministry")
     copy_teacher = fields.Boolean(string="Copy for the Teacher")
     copy_file = fields.Boolean(string="Copy for the File")
+    pdf_id = fields.Many2one("ir.attachment", string="Contract PDF", readonly=True, copy=False)
     handover_scan = fields.Binary(string="Signed Receipt (scan)", attachment=True, copy=False)
     handed_on = fields.Date(readonly=True, copy=False)
     handover_ack_id = fields.Many2one("his.hr.acknowledgement", string="Receipt", readonly=True, copy=False)
@@ -336,11 +338,12 @@ class HisAcadContract(models.Model):
             name = "%s_%s_%s" % (contract.kind, contract.teacher_name, contract.semester_id.display_name)
             pdf, _filetype = Report._render_py3o(report, contract.ids)
             docx = Report._his_render_py3o_as(report, contract.ids, "docx")
+            files = Attachment
             for data, ext, mimetype in (
                 (pdf, "pdf", "application/pdf"),
                 (docx, "docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"),
             ):
-                Attachment.create(
+                files |= Attachment.create(
                     {
                         "name": f"{name}.{ext}",
                         "datas": base64.b64encode(data),
@@ -349,7 +352,8 @@ class HisAcadContract(models.Model):
                         "mimetype": mimetype,
                     }
                 )
-            contract.sudo().state = "generated"
+            # The generated PDF itself: the portal and the mail never take another attachment.
+            contract.sudo().write({"state": "generated", "pdf_id": files[:1].id})
             contract._his_log("Contract generated")
             for key in sorted(set(filter(None, contract.line_ids.mapped("flp_key")))):
                 self.env["his.acad.writeback"]._his_queue(key, "contract", KIND_VALUE[contract.kind])
@@ -400,7 +404,9 @@ class HisAcadContract(models.Model):
     def _his_portal_user(self):
         """R5-14: the teacher's login; a portal user is created and invited when none exists."""
         partner = self.person_id.sudo().partner_id
-        user = partner.with_context(active_test=False).user_ids[:1]
+        # A staff member who teaches keeps their own login (core links the user's partner to the
+        # employee, not always to the person's).
+        user = self.employee_id.sudo().user_id or partner.with_context(active_test=False).user_ids[:1]
         if user and not user.active and user.share:
             user.active = True  # a former teacher's portal account opens again
             self._his_invite(user)

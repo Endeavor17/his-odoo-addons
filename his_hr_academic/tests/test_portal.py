@@ -42,14 +42,18 @@ class TestPortal(ContractMixin, InterviewMixin, HisAcadCase, HttpCase):
         sheet.state = "sent"
         contract = cls.env["his.acad.contract"].sudo()._his_from_lines(sheet.line_ids)
         contract.state = "generated"
-        cls.env["ir.attachment"].sudo().create(
-            {
-                "name": f"hr04_{name}.pdf",
-                "datas": base64.b64encode(b"%PDF-1.4 contract"),
-                "res_model": contract._name,
-                "res_id": contract.id,
-                "mimetype": "application/pdf",
-            }
+        contract.pdf_id = (
+            cls.env["ir.attachment"]
+            .sudo()
+            .create(
+                {
+                    "name": f"hr04_{name}.pdf",
+                    "datas": base64.b64encode(b"%PDF-1.4 contract"),
+                    "res_model": contract._name,
+                    "res_id": contract.id,
+                    "mimetype": "application/pdf",
+                }
+            )
         )
         contract.action_send()
         user = person.partner_id.user_ids
@@ -127,6 +131,119 @@ class TestPortal(ContractMixin, InterviewMixin, HisAcadCase, HttpCase):
         self.assertTrue(response.content.startswith(b"%PDF"))
         self.mine.sudo().state = "checked"
         self.assertEqual(self.url_open(f"/my/teaching/contract/{self.mine.id}/pdf").status_code, 404)
+
+    def test_portal_contract_pdf_ignores_chatter_attachments(self):
+        self.mine.sudo().message_post(
+            body="internal",
+            message_type="comment",
+            subtype_xmlid="mail.mt_note",
+            attachments=[("internal.pdf", b"%PDF-INTERNAL NOTE")],
+        )
+        self._login()
+        response = self.url_open(f"/my/teaching/contract/{self.mine.id}/pdf")
+        self.assertEqual(response.content, b"%PDF-1.4 contract")
+
+    def test_portal_piece_extension_must_match_content(self):
+        self._login()
+        doc = self._piece(self.mine)
+        self._post_piece(doc, content=b"%PDF\n<script>alert(1)</script>", filename="cv.hta")
+        self.assertEqual(doc.state, "missing")
+        self._post_piece(doc, content=PDF, filename="mon cv\u202e.pdf")
+        self.assertEqual(doc.state, "uploaded")
+        self.assertTrue(doc.file_name.endswith(".pdf"))
+        self.assertNotIn("\u202e", doc.file_name)
+
+    def test_portal_staff_with_linked_user_sees_contract(self):
+        staff = self.env["hr.employee"].create(
+            {"name": "Staff Teaching", "contract_type_id": self.env.ref("his_hr_base.contract_type_dz_cdi").id}
+        )
+        staff.person_id.sudo().write(
+            {"type_personne": "enseignant", "rang_academique": "MAA", "email": "staff.t@example.dz"}
+        )
+        user = (
+            self.env["res.users"]
+            .with_context(no_reset_password=True)
+            .create(
+                {
+                    "name": "Staff Teaching",
+                    "login": "staff.t@his.test",
+                    "password": "Staff-Teach-2026",
+                    "group_ids": [(6, 0, self.env.ref("base.group_user").ids)],
+                }
+            )
+        )
+        staff.user_id = user
+        sheet = (
+            self.env["his.acad.sheet"]
+            .sudo()
+            .create(
+                {
+                    "person_id": staff.person_id.id,
+                    "semester_id": self.semester.id,
+                    "line_ids": [
+                        (0, 0, {"module_id": self.mod_a.id, "mode": "classroom", "hours_lecture": 1.5, "weeks": 12})
+                    ],
+                }
+            )
+        )
+        sheet.state = "sent"
+        contract = self.env["his.acad.contract"].sudo()._his_from_lines(sheet.line_ids)
+        contract.state = "generated"
+        contract.action_send()
+        self.assertEqual(
+            contract.person_id.partner_id.with_context(active_test=False).user_ids - user,
+            self.env["res.users"],
+            "no second (portal) account for a staff member who teaches",
+        )
+        self.authenticate("staff.t@his.test", "Staff-Teach-2026")
+        self.assertIn(contract.name, self.url_open("/my/teaching").text)
+
+    def test_portal_upload_without_a_file_part(self):
+        self._login()
+        doc = self._piece(self.mine)
+        page = self.url_open("/my/teaching")
+        csrf = re.search(r'name="csrf_token" value="([^"]+)"', page.text).group(1)
+        response = self.url_open(f"/my/teaching/piece/{doc.id}", data={"csrf_token": csrf, "file": "not a file"})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(doc.state, "missing")
+
+    def test_portal_upload_refused_when_contract_cancelled(self):
+        self._login()
+        doc = self._piece(self.mine)
+        page = self.url_open("/my/teaching")
+        csrf = re.search(r'name="csrf_token" value="([^"]+)"', page.text).group(1)
+        self.mine.sudo().state = "cancelled"
+        response = self.url_open(
+            f"/my/teaching/piece/{doc.id}",
+            data={"csrf_token": csrf},
+            files={"file": ("cv.pdf", PDF, "application/pdf")},
+        )
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(doc.state, "missing")
+
+    def test_portal_rejected_piece_resent_tells_faculty_affairs(self):
+        self._login()
+        doc = self._piece(self.mine)
+        doc.sudo().write(
+            {"file": base64.b64encode(PDF), "file_name": "cv.pdf", "state": "rejected", "reject_reason": "Old"}
+        )
+        self.mine.sudo().state = "convened"
+        self.mine.activity_ids.unlink()
+        self._post_piece(doc)
+        self.assertEqual(doc.state, "uploaded")
+        self.assertTrue(self.mine.activity_ids.filtered(lambda a: a.user_id == self.users["hr"]))
+
+    def test_portal_contract_hidden_until_sent(self):
+        self._login()
+        self.mine.sudo().state = "generated"
+        self.assertEqual(self.url_open(f"/my/teaching/contract/{self.mine.id}/pdf").status_code, 404)
+        self.assertNotIn(self.mine.name, self.url_open("/my/teaching").text)
+
+    def test_portal_own_staff_document_refused(self):
+        self._login()
+        staff_type = self.env["his.hr.document.type"].create({"name": "Staff only piece (portal)"})
+        doc = self.env["his.hr.document"].create({"employee_id": self.mine.employee_id.id, "type_id": staff_type.id})
+        self.assertEqual(self._post_piece(doc).status_code, 404)
 
     def test_portal_needs_a_login(self):
         response = self.url_open("/my/teaching", allow_redirects=False)
