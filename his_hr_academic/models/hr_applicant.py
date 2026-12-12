@@ -195,7 +195,9 @@ class HrApplicant(models.Model):
             }
         )
         app._his_link_person()
-        app._his_acad_merge_duplicates()
+        # /jobs ne prouve pas l'adresse (pas de lien personnel) : pas de fusion automatique.
+        if not self.env.context.get("his_acad_unverified_email"):
+            app._his_acad_merge_duplicates()
         app._his_acad_log("Form received")
         return []
 

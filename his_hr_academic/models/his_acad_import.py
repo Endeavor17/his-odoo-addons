@@ -227,20 +227,26 @@ class HisAcadImport(models.Model):
         Applicant = self.env["hr.applicant"].sudo().with_context(active_test=False, his_acad_form_filled=True)
         app = Applicant.browse(self.res_id if self.res_model == "hr.applicant" else 0).exists()
         skipped = "excluded" if status == "Excluded" else (False if consent or status == "Active" else "no consent")
+        pool = self.env.ref("his_hr_academic.job_acad_pool")
         if skipped:
             self.write({"payload": {"skipped": skipped}, "message": skipped})
-            if app.active and app.his_acad_state in FORM_STATES:
-                app._his_acad_log("Left the CV pool", reason=skipped)
-                app.active = False
+            if app and app.active and app.his_acad_state in FORM_STATES and app.job_id == pool:
+                self._his_cv_erase(app)
+            elif app:
+                self.write(
+                    {"state": "review", "message": f"{skipped}: the applicant is past the CV pool, check by hand."}
+                )
             return
         vals = self._his_cv_values(data)
         if not vals["partner_name"]:
             raise ValueError("The row has no name.")
         if not app:
-            app = Applicant.create(
-                {"partner_name": vals["partner_name"], "job_id": self.env.ref("his_hr_academic.job_acad_pool").id}
-            )
+            app = Applicant.create({"partner_name": vals["partner_name"], "job_id": pool.id})
             self.write({"res_model": "hr.applicant", "res_id": app.id})
+        elif app.partner_name != vals["partner_name"]:
+            # La meme cle pour un autre nom (adresse partagee) : jamais ecraser une autre personne.
+            self.write({"state": "review", "message": "Same key, another name: check by hand."})
+            return
         elif not app.active or app.his_acad_state not in FORM_STATES:
             # Retenue, fusionnee ou sortie du vivier : la ligne ne la reecrit pas.
             self.message = "Applicant archived or past the CV pool: not updated."
@@ -248,3 +254,24 @@ class HisAcadImport(models.Model):
         app.write({**vals, "his_acad_state": "in_pool"})
         app._his_link_person()
         app._his_acad_log("Imported from the CV pool")
+
+    def _his_cv_erase(self, app):
+        """Consent withdrawn (Law 18-07): the pool applicant, its decision lines and the person
+        record this import created go; a person used elsewhere stays."""
+        person = app.his_staff_person_id
+        Step = self.env["his.acad.step"].sudo()
+        Step.search([("res_model", "=", app._name), ("res_id", "=", app.id)]).unlink()
+        app.unlink()
+        self.write({"res_model": False, "res_id": 0})
+        Applicant = self.env["hr.applicant"].sudo().with_context(active_test=False)
+        if (
+            person
+            and person.create_uid.id == self.env.uid
+            and person.match_method == "new"
+            and not Applicant.search_count([("his_staff_person_id", "=", person.id)])
+        ):
+            try:
+                with self.env.cr.savepoint():
+                    person.unlink()
+            except Exception:  # pylint: disable=broad-exception-caught
+                _logger.warning("CV pool: person %s kept (still referenced)", person.id)

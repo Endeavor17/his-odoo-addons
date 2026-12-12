@@ -78,5 +78,5 @@ class HisAcadJobs(WebsiteHrRecruitment):
         request.env["ir.attachment"].sudo().create(
             {"name": upload.filename, "datas": base64.b64encode(data), "res_model": app._name, "res_id": app.id}
         )
-        app._his_acad_submit_form(values)
+        app.with_context(his_acad_unverified_email=True)._his_acad_submit_form(values)
         return self._his_page(job, thanks=True)

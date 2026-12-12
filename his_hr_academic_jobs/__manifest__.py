@@ -14,5 +14,6 @@ Module a part : his_hr_academic ne tire jamais `website` (R4-1).
     "license": "LGPL-3",
     "depends": ["his_hr_academic", "website_hr_recruitment", "google_recaptcha"],
     "data": ["views/templates.xml"],
+    "post_init_hook": "post_init_hook",
     "installable": True,
 }

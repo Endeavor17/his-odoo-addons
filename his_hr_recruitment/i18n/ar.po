@@ -2340,3 +2340,8 @@ msgstr "يسعدها أن تعرض عليك المنصب التالي."
 #: code:addons/his_hr_recruitment/models/hr_applicant.py:0
 msgid "no registration number yet"
 msgstr "لا رقم تسجيل بعد"
+
+#. module: his_hr_recruitment
+#: model:ir.model,website_form_label:his_hr_recruitment.model_hr_applicant
+msgid "Apply for a Job"
+msgstr "التقدم لوظيفة"

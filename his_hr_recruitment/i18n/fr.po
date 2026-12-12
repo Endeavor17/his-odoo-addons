@@ -2313,3 +2313,8 @@ msgstr "pas encore de matricule"
 #: model_terms:ir.ui.view,arch_db:his_hr_recruitment.hr_applicant_view_form_his_staff
 msgid "Open in Staff Recruitment"
 msgstr "Ouvrir dans Recrutement du personnel"
+
+#. module: his_hr_recruitment
+#: model:ir.model,website_form_label:his_hr_recruitment.model_hr_applicant
+msgid "Apply for a Job"
+msgstr "Postuler à une offre"

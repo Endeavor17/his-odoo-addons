@@ -144,3 +144,8 @@ msgid ""
 msgstr ""
 "de similarité). Aucune fiche n'a été rattachée tant que\n"
 "                            vous n'avez pas tranché."
+
+#. module: his_crm_identity_bridge
+#: model:ir.model,website_form_label:his_crm_identity_bridge.model_crm_lead
+msgid "Create an Opportunity"
+msgstr "Créer une opportunité"

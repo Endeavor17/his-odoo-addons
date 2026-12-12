@@ -314,6 +314,11 @@ msgid "Applied"
 msgstr "مُطبّق"
 
 #. module: his_hr_academic
+#: model:ir.model,website_form_label:his_hr_academic.model_hr_applicant
+msgid "Apply for a Job"
+msgstr "التقدم لوظيفة"
+
+#. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_step__decision__approved
 msgid "Approved"
 msgstr "مقبول"

@@ -119,3 +119,26 @@ class TestCvPool(NeedMixin, HisAcadCase):
         }
         for label, code in cases.items():
             self.assertEqual(Model._his_cv_rank(label), code, label)
+
+    # --- revue 4.6 -------------------------------------------------------------------------
+
+    def test_shared_key_two_names_goes_to_review(self):
+        self.Import.submit("cv_pool", self._row())
+        other = self._row(**{"Full Name (FR)": "Other Person", "Phone": "0770 99 99 99"})
+        self.assertEqual(self.Import.submit("cv_pool", other)["review"], 1)
+        app = self._pool_apps()
+        self.assertEqual((len(app), app.partner_name, app.partner_phone), (1, "Pool Teacher", "0550 00 00 00"))
+        self.assertEqual(self.Import.submit("cv_pool", other)["unchanged"], 1)
+
+    def test_consent_withdrawn_erases_pool_applicant(self):
+        self.Import.submit("cv_pool", self._row())
+        app_id = self._pool_apps().id
+        person = self._pool_apps().his_staff_person_id
+        self.assertTrue(person)
+        self.Import.submit("cv_pool", self._row(**{"Consent: Accuracy": "-", "Consent: Data Processing": "-"}))
+        self.assertFalse(self._pool_apps())
+        self.assertFalse(person.exists())
+        Step = self.env["his.acad.step"].sudo()
+        self.assertFalse(Step.search([("res_model", "=", "hr.applicant"), ("res_id", "=", app_id)]))
+        rec = self.env["his.acad.import"].sudo().search([("source", "=", "cv_pool")])
+        self.assertEqual((rec.payload, rec.res_id), ({"skipped": "no consent"}, 0))

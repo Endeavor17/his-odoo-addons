@@ -86,3 +86,42 @@ class TestJobs(HttpCase):
         page = self._post(consent="")
         self.assertIn("his-acad-error-consent", page.text)
         self.assertFalse(self._apps())
+
+    def test_core_form_refused_for_unpublished_or_academic_job(self):
+        hidden = self.env["hr.job"].create({"name": "Hidden staff job (jobs test)"})
+        pool = self.env.ref("his_hr_academic.job_acad_pool")
+        for job, email in (
+            (hidden, "core.staff@example.dz"),
+            (pool, "core.pool@example.dz"),
+            (self.job, "core.call@example.dz"),
+        ):
+            with self.subTest(job=job.name):
+                page = self.url_open(self._url(self.job))
+                csrf = re.search(r'name="csrf_token" value="([^"]+)"', page.text).group(1)
+                data = {"csrf_token": csrf, "job_id": job.id, "partner_name": "Core Form", "email_from": email}
+                self.url_open("/website/form/hr.applicant", data=data)
+                self.assertFalse(self._apps(email))
+
+    def test_jobs_post_with_existing_email_does_not_archive_it(self):
+        first = (
+            self.env["hr.applicant"]
+            .sudo()
+            .with_context(his_acad_form_filled=True)
+            .create({"partner_name": "Real Teacher", "email_from": "web.teacher@example.dz", "job_id": self.job.id})
+        )
+        first.his_acad_state = "in_pool"
+        self._post()
+        self.assertTrue(first.active)
+        self.assertEqual(len(self._apps()), 2)
+
+    def test_no_odoo_sample_text_on_jobs(self):
+        pool = self.env.ref("his_hr_academic.job_acad_pool").with_context(lang="en_US")
+        self.assertFalse(pool.website_description)
+        self.assertFalse(pool.job_details)
+        self.assertFalse(self.job.website_description)
+
+    def test_public_lead_form_stays_closed(self):
+        """website auto-installs website_crm: the admissions pipeline must not get a public form."""
+        data = {"contact_name": "Spam", "email_from": "lead.spam@example.dz", "name": "Hello", "description": "x"}
+        self.url_open("/website/form/crm.lead", data=data)
+        self.assertFalse(self.env["crm.lead"].sudo().search([("email_from", "=", "lead.spam@example.dz")]))

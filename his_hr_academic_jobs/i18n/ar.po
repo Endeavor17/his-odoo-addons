@@ -20,6 +20,27 @@ msgid "About you"
 msgstr "معلوماتك"
 
 #. module: his_hr_academic_jobs
+#: model:ir.model,name:his_hr_academic_jobs.model_hr_applicant
+msgid "Applicant"
+msgstr "المترشح"
+
+#. module: his_hr_academic_jobs
+#: model:ir.model,website_form_label:his_hr_academic_jobs.model_hr_applicant
+msgid "Apply for a Job"
+msgstr "التقدم لوظيفة"
+
+#. module: his_hr_academic_jobs
+#: model:ir.model.fields,help:his_hr_academic_jobs.field_hr_job__job_details
+msgid "Complementary information that will appear on the job submission page"
+msgstr "معلومات إضافية تظهر في صفحة الترشح"
+
+#. module: his_hr_academic_jobs
+#: model:ir.model.fields,field_description:his_hr_academic_jobs.field_hr_applicant__display_name
+#: model:ir.model.fields,field_description:his_hr_academic_jobs.field_hr_job__display_name
+msgid "Display Name"
+msgstr "الاسم المعروض"
+
+#. module: his_hr_academic_jobs
 #: model_terms:ir.ui.view,arch_db:his_hr_academic_jobs.apply_page
 msgid "E-mail"
 msgstr "البريد الإلكتروني"
@@ -28,6 +49,22 @@ msgstr "البريد الإلكتروني"
 #: model_terms:ir.ui.view,arch_db:his_hr_academic_jobs.apply_page
 msgid "Full name"
 msgstr "الاسم الكامل"
+
+#. module: his_hr_academic_jobs
+#: model:ir.model.fields,field_description:his_hr_academic_jobs.field_hr_applicant__id
+#: model:ir.model.fields,field_description:his_hr_academic_jobs.field_hr_job__id
+msgid "ID"
+msgstr "المعرّف"
+
+#. module: his_hr_academic_jobs
+#: model:ir.model,name:his_hr_academic_jobs.model_hr_job
+msgid "Job Position"
+msgstr "المنصب"
+
+#. module: his_hr_academic_jobs
+#: model:ir.model.fields,field_description:his_hr_academic_jobs.field_hr_job__job_details
+msgid "Process Details"
+msgstr "تفاصيل الإجراء"
 
 #. module: his_hr_academic_jobs
 #: model_terms:ir.ui.view,arch_db:his_hr_academic_jobs.apply_page
@@ -48,6 +85,17 @@ msgstr "شكرًا"
 #: model_terms:ir.ui.view,arch_db:his_hr_academic_jobs.apply_page
 msgid "The anti-spam check failed: please send the form again."
 msgstr "فشل التحقق من الرسائل المزعجة: يرجى إرسال الاستمارة مرة أخرى."
+
+#. module: his_hr_academic_jobs
+#. odoo-python
+#: code:addons/his_hr_academic_jobs/models/hr_applicant.py:0
+msgid "This job does not take applications here."
+msgstr "لا يستقبل هذا العرض الترشحات هنا."
+
+#. module: his_hr_academic_jobs
+#: model:ir.model.fields,field_description:his_hr_academic_jobs.field_hr_job__website_description
+msgid "Website description"
+msgstr "الوصف على الموقع"
 
 #. module: his_hr_academic_jobs
 #: model_terms:ir.ui.view,arch_db:his_hr_academic_jobs.apply_page
