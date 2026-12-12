@@ -1,8 +1,12 @@
+import base64
+
 from odoo import _, api, fields, models
+from odoo.addons.his_hr_dossier.models.lang import his_lang
 from odoo.exceptions import AccessError, UserError
 
 from .his_acad_need import check_group
-from .his_acad_sheet import IN_PRESENCE
+from .his_acad_sheet import IN_PRESENCE, RATE_FIELDS
+from .his_acad_writeback import CONTRACT_VALUES
 
 KINDS = [
     ("hr04", "Teaching Contract (HR-04)"),
@@ -25,7 +29,11 @@ STATES = [
     ("cancelled", "Cancelled"),
 ]
 # Changes only through the buttons (sudo).
-CONTRACT_PROTECTED = {"state", "name", "person_id", "employee_id", "semester_id", "kind", "parent_id", "line_ids"}
+CONTRACT_PROTECTED = {"state", "name", "person_id", "employee_id", "semester_id", "kind", "parent_id", "company_id"}
+# The FLP contract column's values (exact dropdown text), and the contract's own name in Arabic.
+KIND_VALUE = dict(zip(("hr04", "hr05", "hr06"), CONTRACT_VALUES, strict=True))
+SEASONS_AR = {"fall": "الخريفي", "spring": "الربيعي"}
+NO_DATE = "_ _/_ _/_ _ _ _"
 # A contract is cancelled before it is signed; afterwards it is a legal document.
 CANCELLABLE = ("created", "checked", "generated", "sent", "documents", "complete", "convened")
 
@@ -45,11 +53,31 @@ class HisAcadContract(models.Model):
     semester_id = fields.Many2one("his.academic.semester", string="Semester", required=True, readonly=True)
     kind = fields.Selection(KINDS, required=True, readonly=True)
     parent_id = fields.Many2one("his.acad.contract", string="Main Contract", readonly=True, index=True)
-    line_ids = fields.One2many("his.acad.sheet.line", "contract_id", string="Modules", readonly=True)
+    line_ids = fields.One2many("his.acad.sheet.line", "contract_id", string="Modules")
     company_id = fields.Many2one("res.company", required=True, readonly=True, default=lambda self: self.env.company)
     currency_id = fields.Many2one(related="company_id.currency_id")
     total_amount = fields.Monetary(compute="_compute_total_amount", string="Planned Amount")
     state = fields.Selection(STATES, default="created", required=True, readonly=True, tracking=True)
+    home_university = fields.Char(help="The teacher's home university, printed on the contract.")
+    date_signed = fields.Date(string="Signed On", readonly=True, copy=False)
+    # Template fields (HR-04/05/06), in Arabic like the contracts.
+    teacher_name = fields.Char(compute="_compute_doc_labels")
+    grade_label = fields.Char(compute="_compute_doc_labels")
+    home_university_label = fields.Char(compute="_compute_doc_labels")
+    specialty_label = fields.Char(compute="_compute_doc_labels")
+    season_label = fields.Char(compute="_compute_doc_labels")
+    academic_year = fields.Char(related="semester_id.academic_year")
+    date_start_label = fields.Char(compute="_compute_doc_labels")
+    date_end_label = fields.Char(compute="_compute_doc_labels")
+    company_name_label = fields.Char(compute="_compute_doc_labels")
+    company_address_label = fields.Char(compute="_compute_doc_labels")
+    company_accreditation_label = fields.Char(compute="_compute_doc_labels")
+    signatory_label = fields.Char(compute="_compute_doc_labels")
+    sign_date_label = fields.Char(compute="_compute_doc_labels")
+    total_amount_label = fields.Char(compute="_compute_doc_labels")
+    parent_kind_label = fields.Char(compute="_compute_doc_labels")
+    parent_date_label = fields.Char(compute="_compute_doc_labels")
+    annex_label = fields.Char(compute="_compute_doc_labels")
 
     _his_reason_methods = ("action_cancel",)
 
@@ -57,6 +85,48 @@ class HisAcadContract(models.Model):
     def _compute_total_amount(self):
         for contract in self:
             contract.total_amount = sum(contract.line_ids.mapped("planned_amount"))
+
+    def _compute_doc_labels(self):
+        role = self.env.ref("his_hr_academic.role_acad_director", raise_if_not_found=False)
+        director = (
+            self.env["hr.employee"].sudo().search([("job_id.role_ids", "in", role.ids)], order="id", limit=1)
+            if role
+            else self.env["hr.employee"]
+        )
+
+        def day(value):
+            return value.strftime("%d/%m/%Y") if value else NO_DATE
+
+        for contract in self:
+            person = contract.person_id.sudo()
+            company = contract.company_id.sudo()
+            grades = dict(person._fields["rang_academique"]._description_selection(self.env))
+            contract.teacher_name = person.nom_arabe or person.name or ""
+            contract.grade_label = grades.get(person.rang_academique, "")
+            contract.home_university_label = contract.home_university or ""
+            contract.specialty_label = person.specialite or ""
+            contract.season_label = SEASONS_AR.get(contract.semester_id.season, "")
+            contract.date_start_label = day(contract.semester_id.date_start)
+            contract.date_end_label = day(contract.semester_id.date_end)
+            contract.company_name_label = company.his_name_ar or company.name or ""
+            contract.company_address_label = company.his_address_ar or ", ".join(
+                filter(None, (company.street, company.city, company.zip))
+            )
+            contract.company_accreditation_label = (
+                "رخصة الاعتماد رقم %s الصادرة بتاريخ %s"
+                % (company.his_accreditation_number, day(company.his_accreditation_date))
+                if company.his_accreditation_number
+                else ""
+            )
+            contract.signatory_label = "%s، المدير البيداغوجي" % director.name if director else "المدير البيداغوجي"
+            contract.sign_date_label = day(contract.date_signed)
+            contract.total_amount_label = "%s دج" % f"{contract.total_amount:,.2f}".replace(",", "\u202f")
+            parent = contract.parent_id
+            contract.parent_kind_label = KIND_VALUE.get(parent.kind, "")
+            contract.parent_date_label = day(parent.date_signed or (parent.create_date and parent.create_date.date()))
+            contract.annex_label = (
+                "الملحق 01" if any(line.rate_family == "flipped_content" for line in contract.line_ids) else ""
+            )
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -71,6 +141,26 @@ class HisAcadContract(models.Model):
             if set(vals) & CONTRACT_PROTECTED:
                 raise AccessError(_("This step changes through its buttons only."))
             check_group(self.env, "hr")
+            if "line_ids" in vals:
+                # The form only edits rates on existing lines (R5-3); the line checks the rest.
+                vals = dict(vals)
+                for command in vals.pop("line_ids"):
+                    if command[0] != 1 or command[1] not in self.line_ids.ids:
+                        raise AccessError(_("This step changes through its buttons only."))
+                    line = self.line_ids.browse(command[1])
+                    # The form also sends the line's computed values back: only real changes count.
+                    changes = {
+                        k: v
+                        for k, v in command[2].items()
+                        if k in RATE_FIELDS or line._fields[k].convert_to_write(line[k], line) != v
+                    }
+                    if set(changes) - RATE_FIELDS:
+                        raise AccessError(_("This step changes through its buttons only."))
+                    line.write(changes)
+                if not vals:
+                    return True
+            if "home_university" in vals:
+                self._his_check_state("created", "checked")
         return super().write(vals)
 
     def _his_log(self, step, decision="done", reason=False):
@@ -86,7 +176,7 @@ class HisAcadContract(models.Model):
     def _his_from_lines(self, lines):
         """R5-1: lines not yet covered -> main contract (HR-04 if in-presence, else HR-05) or an
         HR-06 amendment of the existing main contract. Idempotent."""
-        Contract = self.sudo()
+        Contract = self.sudo().with_context(mail_create_nosubscribe=True)
         created = Contract.browse()
         lines = lines.sudo().filtered(lambda line: not line.contract_id)
         groups = {}
@@ -94,6 +184,8 @@ class HisAcadContract(models.Model):
             key = (line.sheet_id.person_id, line.sheet_id.semester_id)
             groups[key] = groups.get(key, line.browse()) | line
         for (person, semester), group in groups.items():
+            # Two sends for one teacher at once: the second waits, then finds the main contract.
+            self.env.cr.execute("SELECT id FROM his_person WHERE id = %s FOR UPDATE", [person.id])
             employee = Contract._his_employee(person, semester)
             main = Contract.search(
                 [
@@ -124,6 +216,7 @@ class HisAcadContract(models.Model):
                     }
                 )
                 chunk.contract_id = contract
+                chunk._his_set_rates()
                 if kind != "hr06":
                     main = contract
                 contract._his_log("File created")
@@ -155,9 +248,11 @@ class HisAcadContract(models.Model):
                 }
             )
         version = employee.version_id
-        is_vacataire = not employee.active or (vacataire and version.contract_type_id == vacataire)
-        if is_vacataire and (version.contract_date_end or semester.date_start) < semester.date_start:
-            # Former or earlier-semester vacataire: a new version for this semester.
+        earlier = vacataire and version.contract_type_id == vacataire
+        earlier = earlier and (version.contract_date_end or semester.date_start) < semester.date_start
+        if not employee.active or earlier:
+            # A former employee (staff or teacher) or an earlier semester's vacataire: back as a
+            # vacataire with a version for this semester.
             if not employee.active:
                 employee.action_unarchive()
             new = employee.create_version({**vals, "date_version": semester.date_start})
@@ -169,15 +264,44 @@ class HisAcadContract(models.Model):
     def action_check(self):
         check_group(self.env, "hr")
         self._his_check_state("created")
-        for contract in self:
-            missing = contract.line_ids.filtered(lambda line: line.hourly_rate <= 0)
-            for line in missing:
-                # Shows the rate grid's own message (grade, domain).
-                self.env["his.acad.rate"]._his_hourly_rate(
-                    line.rate_family, line.sheet_id.person_id.rang_academique, line.rate_domain
-                )
+        for line in self.line_ids.filtered(lambda line: line.hourly_rate <= 0):
+            # The grid's rate, or its own message naming the grade and the domain.
+            line.sudo().hourly_rate = line._his_grid_rate(raise_if_missing=True)
         self.sudo().state = "checked"
         self._his_log("Information checked")
+        return True
+
+    # --- 2.2 generation ---------------------------------------------------------------
+
+    def action_generate(self):
+        """2.2: the contract or amendment as PDF and Word, attached; the kind queued for the FLP
+        contract column when the contract covers FLP rows (R5-9)."""
+        check_group(self.env, "hr")
+        self._his_check_state("checked")
+        Report = self.env["ir.actions.report"].with_context(lang=his_lang(self.env, "ar_001"))
+        Attachment = self.env["ir.attachment"].sudo()
+        for contract in self:
+            report = self.env.ref(f"his_hr_academic.report_acad_contract_{contract.kind}")
+            name = "%s_%s_%s" % (contract.kind, contract.teacher_name, contract.semester_id.display_name)
+            pdf, _filetype = Report._render_py3o(report, contract.ids)
+            docx = Report._his_render_py3o_as(report, contract.ids, "docx")
+            for data, ext, mimetype in (
+                (pdf, "pdf", "application/pdf"),
+                (docx, "docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"),
+            ):
+                Attachment.create(
+                    {
+                        "name": f"{name}.{ext}",
+                        "datas": base64.b64encode(data),
+                        "res_model": contract._name,
+                        "res_id": contract.id,
+                        "mimetype": mimetype,
+                    }
+                )
+            contract.sudo().state = "generated"
+            contract._his_log("Contract generated")
+            for key in sorted(set(filter(None, contract.line_ids.mapped("flp_key")))):
+                self.env["his.acad.writeback"]._his_queue(key, "contract", KIND_VALUE[contract.kind])
         return True
 
     def action_cancel(self, reason=None):
@@ -185,9 +309,14 @@ class HisAcadContract(models.Model):
         if not (reason or "").strip():
             raise UserError(_("Give the reason for this decision."))
         self._his_check_state(*CANCELLABLE)
-        self._his_log("Contract cancelled", decision="rejected", reason=reason)
-        self.sudo().line_ids.contract_id = False
-        self.sudo().state = "cancelled"
+        # A main contract's amendments go with it; the lines stay on the cancelled contract as
+        # its history (a new teaching sheet brings them back).
+        amendments = self.sudo().search([("parent_id", "in", self.ids), ("state", "!=", "cancelled")])
+        self._his_check_state(*CANCELLABLE)
+        amendments._his_check_state(*CANCELLABLE)
+        todo = self | amendments.with_env(self.env)
+        todo._his_log("Contract cancelled", decision="rejected", reason=reason)
+        todo.sudo().state = "cancelled"
         return True
 
     def action_open_cancel(self):

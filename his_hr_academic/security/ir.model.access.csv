@@ -43,3 +43,4 @@ access_his_acad_contract_director,his.acad.contract.director,model_his_acad_cont
 access_his_acad_step_director,his.acad.step.director,model_his_acad_step,group_acad_director,1,0,0,0
 access_his_acad_sheet_line_director,his.acad.sheet.line.director,model_his_acad_sheet_line,group_acad_director,1,0,0,0
 access_his_acad_sheet_director,his.acad.sheet.director,model_his_acad_sheet,group_acad_director,1,0,0,0
+access_ir_actions_report_acad_hr,ir.actions.report.acad.hr,base.model_ir_actions_report,group_acad_hr,1,0,0,0

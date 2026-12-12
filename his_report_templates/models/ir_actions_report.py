@@ -64,6 +64,11 @@ class IrActionsReport(models.Model):
 
     @api.model
     def _render_py3o(self, report_ref, res_ids, data=None):
+        self._his_check_print(report_ref, res_ids)
+        return super()._render_py3o(report_ref, res_ids, data=data)
+
+    @api.model
+    def _his_check_print(self, report_ref, res_ids):
         # La route /report/py3o d'OCA appelle _render en sudo, et les expressions du
         # modele lisent alors en sudo : on verifie que l'utilisateur reel est dans les
         # groupes du rapport et lit les enregistrements imprimes. Un traitement qui
@@ -74,4 +79,13 @@ class IrActionsReport(models.Model):
                 raise AccessError(self.env._("You are not allowed to print the document %s.", report.name))
             if res_ids:
                 self.env(su=False)[report.model].browse(res_ids).check_access("read")
-        return super()._render_py3o(report_ref, res_ids, data=data)
+
+    @api.model
+    def _his_render_py3o_as(self, report_ref, res_ids, filetype):
+        """The same report and template in another format (a Word copy of a PDF document):
+        an in-memory variant of the report, so OCA and the stored report stay untouched."""
+        self._his_check_print(report_ref, res_ids)
+        report = self._get_report(report_ref)
+        variant = report.new({"py3o_filetype": filetype}, origin=report)
+        content, _filetype = self.env["py3o.report"].new({"ir_actions_report_id": variant}).create_report(res_ids, None)
+        return content

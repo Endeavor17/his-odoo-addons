@@ -12,4 +12,5 @@ from . import (  # isort: skip
     his_hr_interview_slot,
     hr_job,
     hr_version,
+    res_company,
 )

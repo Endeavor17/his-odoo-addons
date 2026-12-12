@@ -39,6 +39,8 @@
                 <header>
                     <button name="action_check" type="object" string="Information Checked" class="btn-primary"
                         invisible="state != 'created'" groups="his_hr_academic.group_acad_hr"/>
+                    <button name="action_generate" type="object" string="Generate the Contract" class="btn-primary"
+                        invisible="state != 'checked'" groups="his_hr_academic.group_acad_hr"/>
                     <button name="action_open_cancel" type="object" string="Cancel"
                         invisible="state not in ('created', 'checked', 'generated', 'sent', 'documents', 'complete', 'convened')"
                         groups="his_hr_academic.group_acad_hr"/>
@@ -59,6 +61,8 @@
                             <field name="company_id" groups="base.group_multi_company"/>
                             <field name="currency_id" invisible="1"/>
                             <field name="total_amount"/>
+                            <field name="home_university" readonly="state not in ('created', 'checked')"/>
+                            <field name="date_signed" invisible="not date_signed"/>
                         </group>
                     </group>
                     <notebook>
@@ -68,6 +72,7 @@
                                     <field name="module_id" readonly="1"/>
                                     <field name="group_id" readonly="1"/>
                                     <field name="mode" readonly="1"/>
+                                    <field name="flp_key" readonly="1" optional="hide"/>
                                     <field name="planned_hours" readonly="1" sum="Total"/>
                                     <field name="rate_domain" readonly="parent.state not in ('created', 'checked')"/>
                                     <field name="hourly_rate" readonly="parent.state not in ('created', 'checked')"/>

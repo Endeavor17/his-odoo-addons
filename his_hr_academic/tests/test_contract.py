@@ -1,5 +1,5 @@
-from odoo.exceptions import AccessError, UserError
-from odoo.tests import tagged
+from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.tests import Form, tagged
 
 from .common import HisAcadCase
 from .test_interview import InterviewMixin
@@ -129,6 +129,109 @@ class TestContract(ContractMixin, InterviewMixin, HisAcadCase):
         )
         self.assertAlmostEqual(flipped.planned_amount, 4850 * 18 * 1.3)
 
+    # --- review 5.1 -----------------------------------------------------------------
+
+    def _draft_line(self):
+        _need, app = self._validated(email="r51@example.dz", need_modules=self.mod_a)
+        app.with_user(self.users["hr"]).action_his_acad_prepare_sheet()
+        return self.env["his.acad.sheet"].search([("applicant_id", "=", app.id)]).line_ids
+
+    def test_programme_head_cannot_set_rate_on_draft_line(self):
+        line = self._draft_line()
+        for vals in ({"hourly_rate": 99999, "sequence": 11}, {"rate_domain": "SHS", "weeks": 13}):
+            with self.assertRaises(AccessError):
+                line.with_user(self.users["pedagogy"]).write(vals)
+        with self.assertRaises(AccessError):
+            self.env["his.acad.sheet.line"].with_user(self.users["pedagogy"]).create(
+                {"sheet_id": line.sheet_id.id, "module_id": self.mod_b.id, "hourly_rate": 99999}
+            )
+
+    def test_line_contract_link_not_writable_by_rpc(self):
+        other = self._make(self._sheet(self._person(name="Other")))
+        line = self._draft_line()
+        for user in (self.users["pedagogy"], self.users["hr"]):
+            for vals in ({"contract_id": other.id}, {"flp_key": "C02-001"}):
+                with self.assertRaises(AccessError):
+                    line.with_user(user).write(vals)
+
+    def test_grade_change_after_generation_keeps_rate(self):
+        person = self._person(rank="MCA")
+        contract = self._make(self._sheet(person))
+        line = contract.line_ids
+        line.with_user(self.users["hr"]).hourly_rate = 4000
+        contract.sudo().state = "signed"
+        person.rang_academique = "PROF"
+        self.mod_a.sudo().faculty_id = self.eco
+        self.env.flush_all()
+        self.assertEqual((line.hourly_rate, line.rate_domain, line.planned_amount), (4000, "MI", 4000 * 18))
+
+    def test_check_refuses_zero_rate_after_grid_fixed(self):
+        rate = self.env["his.acad.rate"].search(
+            [("family", "=", "in_presence"), ("grade", "=", "MCA"), ("domain", "=", "MI")]
+        )
+        amount = rate.amount
+        rate.unlink()
+        contract = self._make(self._sheet(self._person(rank="MCA")))
+        self.assertEqual(contract.line_ids.hourly_rate, 0)
+        self.env["his.acad.rate"].create({"family": "in_presence", "grade": "MCA", "domain": "MI", "amount": amount})
+        contract.with_user(self.users["hr"]).action_check()
+        self.assertEqual(contract.line_ids.hourly_rate, amount, "the grid's rate is taken at the check")
+        zero = self._make(self._sheet(self._person(name="Zero")))
+        with self.assertRaises(ValidationError):
+            zero.line_ids.with_user(self.users["hr"]).hourly_rate = -5
+
+    def test_rate_override_from_contract_form(self):
+        contract = self._make(self._sheet(self._person()))
+        with Form(contract.with_user(self.users["hr"])) as form, form.line_ids.edit(0) as line:
+            line.hourly_rate = 3900
+        self.assertEqual(contract.line_ids.hourly_rate, 3900)
+        with self.assertRaises(AccessError):
+            contract.with_user(self.users["hr"]).write({"line_ids": [(1, contract.line_ids.id, {"weeks": 3})]})
+        with self.assertRaises(AccessError):
+            contract.with_user(self.users["hr"]).write({"company_id": self.env.company.id})
+
+    def test_flipped_amount_counts_lecture_hours_only(self):
+        person = self._person()
+        sheet = self._sheet(person, modes=("flipped",), modules=[self.mod_flp])
+        sheet.line_ids.sudo().write({"hours_td": 1.5, "hours_tp": 1.5})
+        line = self._make(sheet).line_ids
+        self.assertAlmostEqual(line.planned_amount, 4850 * 1.5 * 12 * 1.3)
+
+    def test_archived_former_staff_gets_vacataire_version(self):
+        cdi = self.env.ref("his_hr_base.contract_type_dz_cdi")
+        former = self.env["hr.employee"].create({"name": "Former Staff", "contract_type_id": cdi.id})
+        person = former.person_id
+        person.sudo().write({"type_personne": "enseignant", "rang_academique": "MAA"})
+        former.action_archive()
+        contract = self._make(self._sheet(person))
+        self.assertEqual(contract.employee_id, former)
+        self.assertTrue(former.active)
+        self.assertTrue(
+            former.sudo().his_is_vacataire
+            or former.sudo().version_ids.filtered(
+                lambda v: (
+                    v.contract_type_id == self.env.ref("his_hr_base.contract_type_dz_vacataire")
+                    and v.date_version == self.semester.date_start
+                )
+            )
+        )
+
+    def test_cancel_main_cancels_its_amendments_and_keeps_its_lines(self):
+        person = self._person()
+        self._make(self._sheet(person, modes=("classroom", "flipped"), modules=[self.mod_a, self.mod_flp]))
+        main, amendment = self._contracts(person)
+        self._reason(main, "action_cancel", "Teacher withdrew", self.users["hr"])
+        self.assertEqual((main.state, amendment.state), ("cancelled", "cancelled"))
+        self.assertTrue(main.line_ids, "a cancelled contract keeps the modules it covered")
+        self.assertTrue(main.total_amount)
+
+    def test_sender_is_not_a_follower(self):
+        sheet = self._sheet(self._person())
+        contract = (
+            self.env["his.acad.contract"].with_user(self.users["pedagogy"]).sudo()._his_from_lines(sheet.line_ids)
+        )
+        self.assertFalse(contract.message_partner_ids & self.users["pedagogy"].partner_id)
+
     def test_missing_rank_blocks_the_check_with_a_clear_message(self):
         person = self._person(rank=False)
         contract = self._make(self._sheet(person))
@@ -144,7 +247,7 @@ class TestContract(ContractMixin, InterviewMixin, HisAcadCase):
         self.assertEqual(line.planned_amount, 4000 * 18)
         with self.assertRaises(AccessError):
             line.with_user(self.users["pedagogy"]).hourly_rate = 4100
-        with self.assertRaises(UserError):
+        with self.assertRaises(UserError):  # AccessError is a UserError
             line.with_user(self.users["hr"]).hours_lecture = 3
         contract.sudo().state = "generated"
         with self.assertRaises(UserError):
@@ -165,8 +268,7 @@ class TestContract(ContractMixin, InterviewMixin, HisAcadCase):
             contract.with_user(self.users["hr"]).action_cancel(reason=" ")
         self._reason(contract, "action_cancel", "Teacher withdrew", self.users["hr"])
         self.assertEqual(contract.state, "cancelled")
-        self.assertFalse(contract.line_ids)
-        self.assertFalse(lines.contract_id, "lines free again for a new contract")
+        self.assertEqual(lines.contract_id, contract, "the cancelled contract keeps its modules")
         step = contract.sudo().his_step_ids.filtered(lambda s: s.step == "Contract cancelled")
         self.assertEqual((step.decision, step.reason), ("rejected", "Teacher withdrew"))
 
