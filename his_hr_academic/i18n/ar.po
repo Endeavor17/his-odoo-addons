@@ -3423,3 +3423,8 @@ msgstr "فشل n8n"
 #: code:addons/his_hr_academic/models/his_acad_import.py:0
 msgid "n8n workflow failed: %(workflow)s"
 msgstr "فشل سير عمل n8n: %(workflow)s"
+
+#. module: his_hr_academic
+#: model:ir.model,website_form_label:his_hr_academic.model_hr_applicant
+msgid "Apply for a Job"
+msgstr "التقدم لوظيفة"
