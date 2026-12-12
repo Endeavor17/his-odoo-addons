@@ -7,7 +7,7 @@
             <form class="o_his_ui">
                 <group>
                     <field name="import_id" readonly="1" string="FLP Row"/>
-                    <field name="person_id" options="{'no_create': True}"/>
+                    <field name="person_id" options="{'no_create': True, 'no_open': True}" context="{'his_acad_pick_teacher': 1}"/>
                 </group>
                 <footer>
                     <button name="action_confirm" type="object" string="Apply the Row" class="btn-primary"/>
@@ -46,7 +46,8 @@
                 <header>
                     <button name="%(action_his_acad_resolve_wizard)d" type="action" string="Choose the Teacher"
                         class="btn-primary" context="{'default_import_id': id}"
-                        invisible="source != 'flp' or state != 'review'" groups="his_hr_academic.group_acad_hr"/>
+                        invisible="source != 'flp' or state != 'review' or not his_needs_person" groups="his_hr_academic.group_acad_hr"/>
+                    <field name="his_needs_person" invisible="1"/>
                     <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>

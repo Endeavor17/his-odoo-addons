@@ -1,5 +1,5 @@
 from odoo import _, fields, models
-from odoo.exceptions import AccessError, UserError
+from odoo.exceptions import UserError
 
 from ..models.his_acad_need import check_group
 
@@ -20,10 +20,13 @@ class HisAcadResolveWizard(models.TransientModel):
         self.ensure_one()
         check_group(self.env, "hr")
         row = self.import_id.sudo()
-        if row.source != "flp" or row.state != "review":
+        if row.source != "flp" or row.state != "review" or not row.his_needs_person:
             raise UserError(_("Only an FLP row waiting for a person is resolved here."))
         if self.person_id.sudo().type_personne != "enseignant":
-            raise AccessError(_("Choose a teacher."))
-        row.write({"resolution": {"person_id": self.person_id.id}, "state": "received", "message": False})
+            raise UserError(_("Choose a teacher."))
+        name = " ".join(str((row.payload or {}).get("W") or "").split())
+        row.write({"resolution": {"person_id": self.person_id.id, "name": name}, "state": "received", "message": False})
         row._his_apply()
+        if row.state != "applied":
+            raise UserError(row.message or _("The row could not be applied."))
         return {"type": "ir.actions.act_window_close"}

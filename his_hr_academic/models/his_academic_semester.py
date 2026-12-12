@@ -8,19 +8,22 @@ class HisAcademicSemester(models.Model):
     his_flp_current = fields.Boolean(
         string="Receives FLP Rows", copy=False, help="The FLP sheet's rows (Flipped courses) go to this semester."
     )
+    _one_flp_semester = models.UniqueIndex("(his_flp_current) WHERE his_flp_current")
 
     @api.model_create_multi
     def create(self, vals_list):
-        semesters = super().create(vals_list)
-        semesters.filtered("his_flp_current")[-1:]._his_only_flp_semester()
-        return semesters
+        if any(vals.get("his_flp_current") for vals in vals_list):
+            self.sudo().search([("his_flp_current", "=", True)]).his_flp_current = False
+            self.env.flush_all()
+        return super().create(vals_list)
 
     def write(self, vals):
-        res = super().write(vals)
         if vals.get("his_flp_current"):
             self[-1:]._his_only_flp_semester()
-        return res
+        return super().write(vals)
 
     def _his_only_flp_semester(self):
         if self:
-            self.sudo().search([("his_flp_current", "=", True), ("id", "!=", self.id)]).his_flp_current = False
+            others = self.sudo().search([("his_flp_current", "=", True), ("id", "!=", self.id)])
+            others.his_flp_current = False
+            others.flush_recordset(["his_flp_current"])  # before the new tick, or the index refuses it

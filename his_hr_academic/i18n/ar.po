@@ -1018,6 +1018,7 @@ msgstr "معطلة"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_hr_document__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_hr_document_type__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_hr_interview_slot__display_name
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_person__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_hr_applicant__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_hr_employee__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_hr_employee_public__display_name
@@ -1413,6 +1414,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_hr_document__id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_hr_document_type__id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_hr_interview_slot__id
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_person__id
 #: model:ir.model.fields,field_description:his_hr_academic.field_hr_applicant__id
 #: model:ir.model.fields,field_description:his_hr_academic.field_hr_employee__id
 #: model:ir.model.fields,field_description:his_hr_academic.field_hr_employee_public__id
@@ -2105,6 +2107,11 @@ msgid "Period"
 msgstr "الفترة"
 
 #. module: his_hr_academic
+#: model:ir.model,name:his_hr_academic.model_his_person
+msgid "Person (HIS-HTC-IRA Group)"
+msgstr "شخص (مجمع HIS-HTC-IRA)"
+
+#. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_hr_applicant__his_acad_person_id
 msgid "Person Record"
 msgstr "بطاقة الشخص"
@@ -2792,6 +2799,11 @@ msgid "Teacher Piece"
 msgstr "وثيقة أستاذ"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__his_needs_person
+msgid "Teacher to Name"
+msgstr "أستاذ يجب تحديده"
+
+#. module: his_hr_academic
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_sheet_line__rate_domain
 msgid ""
 "Teacher's department for in-presence teaching, the module's rate domain for "
@@ -3019,6 +3031,17 @@ msgstr "حساب n8n الذي يستورد الجداول الأكاديمية �
 #: code:addons/his_hr_academic/models/his_acad_sheet.py:0
 msgid "The rate changes before the contract is generated, never after."
 msgstr "تعدل التسعيرة قبل إعداد العقد، وليس بعده أبدا."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/wizards/his_acad_resolve_wizard.py:0
+msgid "The row could not be applied."
+msgstr "تعذر تطبيق السطر."
+
+#. module: his_hr_academic
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_import__his_needs_person
+msgid "The row waits for Faculty Affairs to name the teacher."
+msgstr "ينتظر السطر أن تحدد مصلحة شؤون الأساتذة الأستاذ."
 
 #. module: his_hr_academic
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_contract__home_university

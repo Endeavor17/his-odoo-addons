@@ -12,7 +12,7 @@ exports **without secrets**: credentials are referenced by name only. Never comm
 | Name | Type | What |
 |---|---|---|
 | `Odoo - svc_n8n_academic` | Header Auth | `Authorization: Bearer <API key of svc_n8n_academic>`. The key belongs to the `svc_n8n_academic` user (service account, role `n8n Academic Service`, group Academic Integration only) and is stored only here. |
-| `Google - HIS academic` | Google Service Account | Sheets API. Editor on the Campus+ FLP sheet (W1b writes 3 columns only); Viewer on the Registrar sheet. Added by the Director. |
+| `Google - HIS academic` | Google Service Account | Sheets API. **Viewer** on the live Campus+ FLP sheet, the Registrar sheet and the Faculty Affairs sheet; **Editor on the HIS test copy only** (`FLP – TEST (HIS)`). No change is permitted on the live sheets (Director, 2026-12-11): the service account was shared as Editor on the FLP sheet on 2026-12-10 and must be **downgraded to Viewer** before W1b is activated (the Director does it in the sheet's Share dialog; check it with a read-only Drive permissions list, never with a test write). Added by the Director. |
 
 ### Minting the Odoo key (once per database)
 
@@ -49,6 +49,10 @@ they must follow:
   rehearsed on the live FLP sheet in **dry run**: W1b reads it, computes the cell and the
   old → new value it would write, sends that plan to Odoo, and writes nothing. Writing to the
   live sheet would be a later, explicit decision of the Director.
+
+W1b's only write node targets the test copy id written in the export; never paste the live id
+into it (the live id goes into the two read nodes only). Viewer access on the live sheet is
+what makes a mistake there harmless.
 
 W1 and W1b read Google through an HTTP node with the predefined credential type
 `googleApi` (`Google - HIS academic`, scope `https://www.googleapis.com/auth/spreadsheets`):

@@ -96,7 +96,16 @@
     "url": "https://sheets.googleapis.com/v4/spreadsheets/1x5L8lWvW0eWOjhYHtXyDZmRFT6ZKHMMDNEetWs5zaxU/values/'COHORT 02 Profs Finances'!A1:BC1000",
     "options": {},
     "authentication": "predefinedCredentialType",
-    "nodeCredentialType": "googleApi"
+    "nodeCredentialType": "googleApi",
+    "sendQuery": true,
+    "queryParameters": {
+     "parameters": [
+      {
+       "name": "valueRenderOption",
+       "value": "UNFORMATTED_VALUE"
+      }
+     ]
+    }
    },
    "name": "Read test copy",
    "type": "n8n-nodes-base.httpRequest",
@@ -121,7 +130,16 @@
     "url": "https://sheets.googleapis.com/v4/spreadsheets/SET-THE-LIVE-FLP-SHEET-ID/values/'COHORT 02 Profs Finances'!A1:BC1000",
     "options": {},
     "authentication": "predefinedCredentialType",
-    "nodeCredentialType": "googleApi"
+    "nodeCredentialType": "googleApi",
+    "sendQuery": true,
+    "queryParameters": {
+     "parameters": [
+      {
+       "name": "valueRenderOption",
+       "value": "UNFORMATTED_VALUE"
+      }
+     ]
+    }
    },
    "name": "Read FLP tab (live, read only)",
    "type": "n8n-nodes-base.httpRequest",
@@ -142,7 +160,7 @@
   },
   {
    "parameters": {
-    "jsCode": "// W1b: where each pending value goes. A row of the HIS test copy is written there; a row of the\n// live FLP sheet only gets a dry-run plan (cell, old -> new) sent to Odoo: NOTHING is written to\n// the live sheet (Director, 2026-12-11). A row in neither sheet is reported as an error.\nconst TEST_TITLE = 'FLP – TEST (HIS)';\nconst TAB = 'COHORT 02 Profs Finances';\nconst COLUMN = { contract: 'X', payment_a1: 'AO', payment_a2: 'BA' };\nconst index = l => [...l].reduce((n, c) => n * 26 + c.charCodeAt(0) - 64, 0) - 1;\nif ($('Test copy title').first().json.properties?.title !== TEST_TITLE) throw new Error('Not the HIS test copy: nothing written');\nconst rowsOf = node => {\n  const map = {};\n  ($(node).first().json.values || []).forEach((row, i) => {\n    const key = String(row[index('BC')] ?? '').trim();\n    if (key && i > 0 && !(key in map)) map[key] = { n: i + 1, row };\n  });\n  return map;\n};\nconst test = rowsOf('Read test copy');\nconst live = rowsOf('Read FLP tab (live, read only)');\nconst data = [], done_ids = [], plans = [], errors = {};\nfor (const item of $('Pending write-backs').all()) {\n  const line = item.json;\n  const letter = COLUMN[line.column];\n  if (!letter) { errors[line.id] = `Unknown column ${line.column}`; continue; }\n  if (test[line.row_key]) {\n    data.push({ range: `'${TAB}'!${letter}${test[line.row_key].n}`, values: [[line.value]] });\n    done_ids.push(line.id);\n  } else if (live[line.row_key]) {\n    const { n, row } = live[line.row_key];\n    plans.push({ id: line.id, cell: `${letter}${n}`, old: String(row[index(letter)] ?? ''), new: line.value });\n  } else {\n    errors[line.id] = `HIS_ID ${line.row_key} not found in the test copy nor in the FLP sheet`;\n  }\n}\nreturn [{ json: { data, done_ids, plans, errors } }];"
+    "jsCode": "// W1b: where each pending value goes. A row of the HIS test copy is written there; a row of the\n// live FLP sheet only gets a dry-run plan (cell, old -> new) sent to Odoo: NOTHING is written to\n// the live sheet (Director, 2026-12-11). A row in neither sheet is reported as an error.\nconst TEST_TITLE = 'FLP – TEST (HIS)';\nconst TAB = 'COHORT 02 Profs Finances';\nconst COLUMN = { contract: 'X', payment_a1: 'AO', payment_a2: 'BA' };\nconst index = l => [...l].reduce((n, c) => n * 26 + c.charCodeAt(0) - 64, 0) - 1;\nif ($('Test copy title').first().json.properties?.title !== TEST_TITLE) throw new Error('Not the HIS test copy: nothing written');\nconst rowsOf = node => {\n  const map = {};\n  ($(node).first().json.values || []).forEach((row, i) => {\n    const key = String(row[index('BC')] ?? '').trim();\n    if (key && i > 0 && !(key in map)) map[key] = { n: i + 1, row };\n  });\n  return map;\n};\nconst test = rowsOf('Read test copy');\nconst live = rowsOf('Read FLP tab (live, read only)');\nconst data = [], done_ids = [], plans = [], errors = {};\nfor (const item of $('Pending write-backs').all()) {\n  const line = item.json;\n  const letter = COLUMN[line.column];\n  if (!letter) { errors[line.id] = `Unknown column ${line.column}`; continue; }\n  if (line.row_key.startsWith('C99-') && test[line.row_key]) {\n    data.push({ range: `'${TAB}'!${letter}${test[line.row_key].n}`, values: [[line.value]] });\n    done_ids.push(line.id);\n  } else if (live[line.row_key]) {\n    const { n, row } = live[line.row_key];\n    plans.push({ id: line.id, cell: `${letter}${n}`, old: String(row[index(letter)] ?? ''), new: line.value });\n  } else {\n    errors[line.id] = `HIS_ID ${line.row_key} not found in the test copy nor in the FLP sheet`;\n  }\n}\nreturn [{ json: { data, done_ids, plans, errors } }];"
    },
    "name": "Plan the cells",
    "type": "n8n-nodes-base.code",
