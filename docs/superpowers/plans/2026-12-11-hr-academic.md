@@ -501,6 +501,30 @@ review. Inputs read for it: the Faculty Affairs file (`FALL 26 I INTERVIEWS` gri
 - R4-9 A need is `covered` when every need module is on a sent sheet of that need (checked when
   a sheet is sent); a `not_validated` applicant can be shortlisted again on another need.
 
+### PR 4 rulings made while building (2026-12-12; reasons in the build ledger)
+
+- R4-10 Faculty Affairs create and edit teaching calls through sudo on an allowlist (name,
+  description, number, department, active): never the mail alias nor the interviewers.
+- R4-11 A re-submission of the application form only merges applications still at the form
+  stage; an old link of a merged application answers "already processed". `/jobs` never
+  merges (its e-mail is not proven): Faculty Affairs merge by hand.
+- R4-12 Booking needs the applicant shortlisted on a validated need. The common grid is
+  rebound to whoever opens it while unfinished; Faculty Affairs read only the survey answers
+  of academic applicants; no decision without the four scores.
+- R4-13 Teaching sheets are created only by "Prepare" (sudo), on a validated or covered need,
+  and sent in the teacher's language; a line never moves into a sent sheet.
+- R4-14 W6 stores the row key as its SHA-256; the same key with another name goes to review;
+  withdrawn consent erases the pool applicant, its decision lines and the person record the
+  import created.
+- R4-15 `his_hr_academic_jobs` pulls in `website`, which auto-installs `website_crm` and
+  others: the public lead form stays closed (controller guard, survives `-u`), the core
+  applicant form takes published staff jobs only, and Odoo's English sample job text is
+  cleared (it broke the CI language test). Decided with the Director (2026-12-12, "fix
+  everything now"): the public token pages of `his_hr_dossier`, `his_hr_lifecycle`,
+  `his_hr_recruitment` and `his_hr_academic` become `website=True, multilang=False` routes
+  (they returned 500 once `website` was installed), and the "Website" app is shown to website
+  editors only.
+
 ### PR 4 Review Focus
 
 1. A candidate opens the application link twice (two tabs) and submits both → one applicant,
@@ -673,6 +697,6 @@ name, email, phone, CV upload (PDF/DOCX ≤ 5 MB) and reCAPTCHA; POST `/his/acad
 ### Task 4.8: Ship PR 4
 
 - [ ] Full local CI replay on the image (green, ≥ 1851 + new tests, no `odoo.schema`); lint replay.
-- [ ] HANDOFF (§2 modules, §5 state, §6 open items: HR-03 real template, W6 run, website theme), plan rulings.
+- [x] HANDOFF (§2 modules, §5 state, §6 open items: HR-03 real template, W6 run, website theme), plan rulings.
 - [ ] Ask the Director: push + PR (+ merge on green), then staging: `-u` happens automatically for `his_hr_academic`;
   `odoo-upgrade his_hr_academic_jobs --install` and the W6 run each need an explicit OK. HIS-MEMORY sync after each push.
