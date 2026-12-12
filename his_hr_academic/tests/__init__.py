@@ -2,6 +2,7 @@ from . import (
     test_access,
     test_applicant,
     test_application,
+    test_cv_pool,
     test_import,
     test_interview,
     test_need,

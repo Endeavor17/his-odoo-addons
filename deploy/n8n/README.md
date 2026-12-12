@@ -29,8 +29,10 @@ account already uses the login `svc_n8n_academic`.
 |---|---|---|---|
 | `w0_error_alert.json` | HIS academic - W0 error alert | Error Trigger | Posts the failing workflow, the error and the failing node (or `trigger`) to `his.acad.import/report_failure`. Odoo keeps one error row per workflow and failing node, logs each repeat in its chatter, and gives Faculty Affairs one open to-do. Set W0 as the **error workflow** of every academic workflow. If Odoo itself is down, the failure stays in n8n's execution list. |
 
-W1 (FLP read), W1b (FLP write-back), W2 (Registrar catalogue), W3 (Registrar attendance) and
-W6 (CV pool, one-off) arrive with their process PRs. Rules they must follow:
+| `w6_cv_pool.json` | HIS academic - W6 CV pool (one-off) | By hand | Reads the Faculty Affairs tab `DATA BASE CVs` (**read only**) and sends every row to `his.acad.import/submit` (source `cv_pool`, batches of 50). Row key = personal e-mail, else professional e-mail, else `name:<Full Name (FR)>\|<Phone>`, lower case; Odoo stores only its SHA-256. Odoo keeps a row when both consent columns are `Yes` or `Status` is `Active`, never `Excluded` (R4-3), as an applicant `In the CV Pool` on the call "Teachers – CV pool"; a row it does not keep leaves no personal data (only its hash). Re-running sends unchanged rows for nothing. Set the sheet id in the Google Sheets node before the run. **Run only with the Director's OK.** |
+
+W1 (FLP read), W1b (FLP write-back), W2 (Registrar catalogue) and W3 (Registrar attendance)
+arrive with their process PRs. Rules they must follow:
 
 - Odoo endpoint: `POST <odoo>/json/2/<model>/<method>`, JSON body = the method's keyword
   arguments, header `X-Odoo-Database`, credential `Odoo - svc_n8n_academic`.
