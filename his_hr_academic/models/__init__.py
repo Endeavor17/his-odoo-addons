@@ -4,6 +4,7 @@ from . import (  # isort: skip
     his_acad_import,
     his_acad_need,
     his_acad_rate,
+    his_acad_sheet,
     his_acad_wish,
     his_acad_writeback,
     hr_applicant,

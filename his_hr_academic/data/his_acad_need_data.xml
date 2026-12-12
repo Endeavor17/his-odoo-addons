@@ -7,5 +7,11 @@
             <field name="prefix">NEED/%(year)s/</field>
             <field name="padding">4</field>
         </record>
+        <record id="seq_acad_sheet" model="ir.sequence">
+            <field name="name">Teaching Sheet</field>
+            <field name="code">his.acad.sheet</field>
+            <field name="prefix">SHEET/%(year)s/</field>
+            <field name="padding">4</field>
+        </record>
     </data>
 </odoo>

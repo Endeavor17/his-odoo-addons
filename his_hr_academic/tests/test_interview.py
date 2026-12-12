@@ -10,13 +10,7 @@ from .test_need import NeedMixin
 SCORES = ("style", "behaviour", "class", "expertise")
 
 
-@tagged("post_install", "-at_install")
-class TestInterview(NeedMixin, HisAcadCase):
-    @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
-        cls._need_setup()
-
+class InterviewMixin(NeedMixin):
     def _ready(self, email="i1@example.dz", validate=True, hours=48):
         need = self._need()
         need.action_submit()
@@ -62,6 +56,37 @@ class TestInterview(NeedMixin, HisAcadCase):
 
     def _mails(self, email):
         return self.env["mail.mail"].sudo().search([("email_to", "ilike", email)])
+
+    def _validated(self, email="v1@example.dz", modules=None, need_modules=None):
+        need = self._need(modules=need_modules)
+        need.action_submit()
+        app = self._pool_applicant(email, modules=modules or self.mod_a)
+        self._shortlist(need, app)
+        need.with_user(self.users["hr"]).action_propose()
+        need.action_validate()
+        slot = (
+            self.env["his.hr.interview.slot"]
+            .with_user(self.users["hr"])
+            .create(
+                {
+                    "job_id": self.job.id,
+                    "start": fields.Datetime.now() + timedelta(days=5, minutes=len(email)),
+                    "interviewer_ids": [(6, 0, self.users["hr"].ids)],
+                }
+            )
+        )
+        self._book(app, slot)
+        self._fill_grid(app)
+        app.with_user(self.users["pedagogy"]).action_his_acad_validate()
+        return need, app
+
+
+@tagged("post_install", "-at_install")
+class TestInterview(InterviewMixin, HisAcadCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls._need_setup()
 
     def test_booking_schedules_interview(self):
         need, app, slot = self._ready()

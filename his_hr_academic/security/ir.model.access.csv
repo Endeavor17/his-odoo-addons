@@ -33,3 +33,7 @@ access_his_slot_acad_pedagogy,his.hr.interview.slot.acad.pedagogy,his_hr_recruit
 access_survey_user_input_acad,survey.user_input.acad,survey.model_survey_user_input,group_acad_hr,1,0,0,0
 access_hr_talent_pool_acad_hr,hr.talent.pool.acad.hr,hr_recruitment.model_hr_talent_pool,group_acad_hr,1,0,0,0
 access_hr_talent_pool_acad_pedagogy,hr.talent.pool.acad.pedagogy,hr_recruitment.model_hr_talent_pool,group_acad_pedagogy,1,0,0,0
+access_his_acad_sheet_hr,his.acad.sheet.hr,model_his_acad_sheet,group_acad_hr,1,1,0,0
+access_his_acad_sheet_pedagogy,his.acad.sheet.pedagogy,model_his_acad_sheet,group_acad_pedagogy,1,1,0,0
+access_his_acad_sheet_line_hr,his.acad.sheet.line.hr,model_his_acad_sheet_line,group_acad_hr,1,1,1,1
+access_his_acad_sheet_line_pedagogy,his.acad.sheet.line.pedagogy,model_his_acad_sheet_line,group_acad_pedagogy,1,1,1,1

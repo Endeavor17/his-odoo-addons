@@ -4,6 +4,7 @@ from odoo.addons.his_hr_dossier.models.lang import his_lang, his_lang_id
 from odoo.exceptions import AccessError, UserError
 
 from .his_acad_need import check_group
+from .his_acad_sheet import check_sheet_actor
 
 ACAD_STATES = [
     ("cv_registered", "CV Registered"),
@@ -55,6 +56,8 @@ class HrApplicant(models.Model):
     his_acad_form_on = fields.Datetime(string="Form Received On", readonly=True, copy=False)
     his_acad_grid_input_id = fields.Many2one("survey.user_input", string="Interview Grid", readonly=True, copy=False)
     his_acad_need_id = fields.Many2one("his.acad.need", string="Teaching Need", readonly=True, copy=False, index=True)
+    his_acad_person_id = fields.Many2one(related="his_staff_person_id", string="Person Record")
+    his_acad_suggested_person_id = fields.Many2one(related="his_staff_suggested_person_id", string="Looks Like")
     his_acad_score = fields.Integer(string="Interview Score (/40)", readonly=True, copy=False)
 
     _his_reason_methods = ("action_his_acad_reject",)
@@ -345,3 +348,64 @@ class HrApplicant(models.Model):
 
     def action_his_acad_open_reject(self):
         return self._his_open_reason("action_his_acad_reject", _("Not Validated"))
+
+    # --- Identite : la meme personne, jamais une seconde fiche ----------------------------
+
+    def action_his_acad_use_suggested_person(self):
+        check_group(self.env, "hr")
+        for app in self.sudo().filtered("his_staff_suggested_person_id"):
+            app.write(
+                {"his_staff_person_id": app.his_staff_suggested_person_id.id, "his_staff_suggested_person_id": False}
+            )
+            app._his_acad_log("Person confirmed", reason=app.his_staff_person_id.display_name)
+
+    def action_his_acad_new_person(self):
+        """The suggestion is a namesake: a new person record."""
+        check_group(self.env, "hr")
+        for app in self.sudo().filtered("his_staff_suggested_person_id"):
+            app.write({"his_confirmed_new": True, "his_staff_suggested_person_id": False})
+            app._his_link_person()
+            app._his_acad_log("New person confirmed", reason=app.his_staff_person_id.display_name)
+
+    # --- 1.7 Fiche technique ---------------------------------------------------------------
+
+    def action_his_acad_prepare_sheet(self):
+        self.ensure_one()
+        check_sheet_actor(self.env)
+        app = self.sudo()
+        if app.his_acad_state != "validated" or not app.his_acad_need_id:
+            raise UserError(_("Prepare the teaching sheet of a validated applicant."))
+        Sheet = self.env["his.acad.sheet"].sudo()
+        sheet = Sheet.search([("applicant_id", "=", app.id), ("state", "=", "draft")], limit=1)
+        if not sheet:
+            need = app.his_acad_need_id
+            modules = (need.module_ids & app.his_acad_wish_ids.module_id) or need.module_ids
+            sheet = Sheet.create(
+                {
+                    "applicant_id": app.id,
+                    "need_id": need.id,
+                    "person_id": app.his_staff_person_id.id,
+                    "semester_id": need.semester_id.id,
+                    "line_ids": [
+                        (
+                            0,
+                            0,
+                            {
+                                "module_id": module.id,
+                                "hours_lecture": module.hours_lecture,
+                                "hours_td": module.hours_td,
+                                "hours_tp": module.hours_tp,
+                                "weeks": module.weeks,
+                            },
+                        )
+                        for module in modules
+                    ],
+                }
+            )
+            self.env["his.acad.step"]._his_log(sheet, "Sheet prepared")
+        return {
+            "type": "ir.actions.act_window",
+            "res_model": "his.acad.sheet",
+            "res_id": sheet.id,
+            "view_mode": "form",
+        }

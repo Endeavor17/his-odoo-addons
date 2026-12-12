@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Fiche technique (HR-03) : modele LibreOffice livre par defaut (R4-6), remplace par
+         les Affaires professorales depuis l'ecran des modeles. Les expressions lisent en
+         sudo : les groupes du rapport sont la barriere (lecon de la PR 3). -->
+    <record id="report_acad_sheet" model="ir.actions.report">
+        <field name="name">Teaching Sheet (HR-03)</field>
+        <field name="model">his.acad.sheet</field>
+        <field name="report_name">his_hr_academic.acad_sheet</field>
+        <field name="report_type">py3o</field>
+        <field name="py3o_filetype">pdf</field>
+        <field name="module">his_hr_academic</field>
+        <field name="py3o_template_fallback">report/acad_sheet.odt</field>
+        <field name="print_report_name">'teaching_sheet_%s_%s' % (object.teacher_name, object.semester_id.display_name)</field>
+        <field name="binding_model_id" ref="model_his_acad_sheet"/>
+        <field name="binding_type">report</field>
+        <field name="group_ids" eval="[Command.set([ref('group_acad_hr'), ref('group_acad_pedagogy')])]"/>
+    </record>
+</odoo>

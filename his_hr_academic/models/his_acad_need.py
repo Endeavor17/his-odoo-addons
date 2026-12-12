@@ -136,3 +136,10 @@ class HisAcadNeed(models.Model):
 
     def action_open_cancel(self):
         return self._his_open_reason("action_cancel", _("Cancel the Need"))
+
+    def _his_check_covered(self):
+        """A need is covered when every one of its modules is on a sent sheet of the need (R4-9)."""
+        for need in self.filtered(lambda n: n.state == "validated"):
+            sent = self.env["his.acad.sheet"].sudo().search([("need_id", "=", need.id), ("state", "=", "sent")])
+            if not need.module_ids - sent.line_ids.module_id:
+                need._his_move("covered", "Need covered")

@@ -11,6 +11,8 @@
         action="action_his_acad_needs"/>
     <menuitem id="menu_acad_applicants" name="Applicants" parent="menu_acad_recruitment" sequence="20"
         action="action_his_acad_applicants"/>
+    <menuitem id="menu_acad_sheets" name="Teaching Sheets" parent="menu_acad_recruitment" sequence="40"
+        action="action_his_acad_sheets"/>
     <menuitem id="menu_acad_slots" name="Interview Slots" parent="menu_acad_recruitment" sequence="30"
         action="action_his_acad_slots"/>
     <menuitem id="menu_acad_jobs" name="Teaching Calls" parent="menu_acad_recruitment" sequence="10"

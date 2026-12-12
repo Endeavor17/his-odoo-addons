@@ -6,6 +6,7 @@ from . import (
     test_interview,
     test_need,
     test_rate,
+    test_sheet,
     test_step_log,
     test_vacataire_version,
     test_writeback,
