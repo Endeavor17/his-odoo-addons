@@ -1,0 +1,193 @@
+import base64
+
+from odoo import _, api, fields, models
+from odoo.addons.his_hr_dossier.models.lang import his_lang
+from odoo.exceptions import AccessError, UserError
+
+from .his_acad_import import _faculty_affairs_user
+
+SOURCES = [
+    ("classroom_recruitment", "Classroom Recruitment"),
+    ("flp", "FLP Sheet"),
+    ("renewal", "Renewal"),
+    ("speakers", "Speakers"),
+]
+MODES = [
+    ("classroom", "Classroom"),
+    ("enhanced", "Enhanced"),
+    ("live", "Live"),
+    ("flipped", "Flipped"),
+    ("digital", "Digital"),
+]
+# Changes only through the buttons (sudo).
+SHEET_PROTECTED = {"state", "name", "person_id", "applicant_id", "need_id", "source"}
+
+
+def check_sheet_actor(env):
+    """Faculty Affairs or a programme head (1.7)."""
+    user = env.user
+    if not (env.su or any(user.has_group(f"his_hr_academic.group_acad_{k}") for k in ("hr", "pedagogy"))):
+        raise AccessError(_("This step is not yours to take."))
+
+
+class HisAcadSheet(models.Model):
+    """1.7: the teaching sheet (fiche technique, HR-03), pre-filled from the need, completed
+    by the programme head, then sent to the teacher as a PDF."""
+
+    _name = "his.acad.sheet"
+    _inherit = ["mail.thread", "mail.activity.mixin", "his.acad.steps.mixin"]
+    _description = "Teaching Sheet"
+    _order = "id desc"
+
+    name = fields.Char(readonly=True, copy=False, default=lambda self: _("New"))
+    person_id = fields.Many2one("his.person", string="Teacher", readonly=True, index=True)
+    applicant_id = fields.Many2one("hr.applicant", string="Application", readonly=True, index=True)
+    need_id = fields.Many2one("his.acad.need", string="Teaching Need", readonly=True, index=True)
+    semester_id = fields.Many2one("his.academic.semester", string="Semester", required=True)
+    source = fields.Selection(SOURCES, default="classroom_recruitment", required=True, readonly=True)
+    state = fields.Selection(
+        [("draft", "To Complete"), ("sent", "Sent")], default="draft", required=True, readonly=True, tracking=True
+    )
+    line_ids = fields.One2many("his.acad.sheet.line", "sheet_id", string="Lines")
+    teacher_name = fields.Char(compute="_compute_labels")
+    faculty_label = fields.Char(compute="_compute_labels")
+    total_hours = fields.Float(compute="_compute_labels")
+    total_hours_label = fields.Char(compute="_compute_labels")
+
+    @api.depends("person_id", "applicant_id", "need_id", "line_ids.planned_hours")
+    def _compute_labels(self):
+        for sheet in self:
+            sheet.teacher_name = sheet.person_id.name or sheet.applicant_id.partner_name or ""
+            sheet.faculty_label = sheet.need_id.faculty_id.display_name or ""
+            sheet.total_hours = sum(sheet.line_ids.mapped("planned_hours"))
+            sheet.total_hours_label = "%g h" % sheet.total_hours
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        if not self.env.su:
+            raise AccessError(_("A teaching sheet is prepared from a validated application."))
+        for vals in vals_list:
+            vals["name"] = self.env["ir.sequence"].next_by_code("his.acad.sheet") or _("New")
+        return super().create(vals_list)
+
+    def write(self, vals):
+        if not self.env.su:
+            if set(vals) & SHEET_PROTECTED:
+                raise AccessError(_("This step changes through its buttons only."))
+            check_sheet_actor(self.env)
+            self._his_check_draft()
+        return super().write(vals)
+
+    def _his_check_draft(self):
+        if self.filtered(lambda s: s.state != "draft"):
+            raise UserError(_("A sent teaching sheet no longer changes."))
+
+    def action_send(self):
+        """1.7: the PDF goes to the teacher, Faculty Affairs is told, the need may be covered."""
+        check_sheet_actor(self.env)
+        self._his_check_draft()
+        for sheet in self:
+            if not sheet.line_ids:
+                raise UserError(_("Add at least one module to the teaching sheet."))
+            sheet.need_id.sudo()._his_check_sheet_need()
+            app = sheet.applicant_id.sudo()
+            lang = his_lang(self.env, app.partner_id.lang)
+            if not sheet.person_id and app:
+                app._his_link_person()
+                sheet.sudo().person_id = app.his_staff_person_id
+            if not sheet.person_id:
+                raise UserError(
+                    _(
+                        "Confirm who the teacher is first: on the application, use the suggested person or create a new one."
+                    )
+                )
+            pdf, _filetype = (
+                self.env["ir.actions.report"]
+                .sudo()
+                .with_context(lang=lang)
+                ._render_py3o("his_hr_academic.report_acad_sheet", sheet.ids)
+            )
+            attachment = (
+                self.env["ir.attachment"]
+                .sudo()
+                .create(
+                    {
+                        "name": "teaching_sheet_%s_%s.pdf" % (sheet.teacher_name, sheet.semester_id.display_name),
+                        "datas": base64.b64encode(pdf),
+                        "res_model": sheet._name,
+                        "res_id": sheet.id,
+                        "mimetype": "application/pdf",
+                    }
+                )
+            )
+            sheet.sudo().state = "sent"
+            self.env["his.acad.step"]._his_log(sheet, "Sheet sent")
+            if app:
+                app.his_acad_state = "sheet_sent"
+                app._his_acad_log("Teaching sheet sent", reason=sheet.name)
+                self.env.ref("his_hr_academic.mail_template_acad_sheet").sudo().with_context(lang=lang).send_mail(
+                    sheet.id, email_values={"attachment_ids": [(4, attachment.id)]}
+                )
+            fa = _faculty_affairs_user(self.env)
+            if fa:
+                name = sheet.teacher_name
+                sheet.sudo().activity_schedule(
+                    "mail.mail_activity_data_todo",
+                    summary=fa._his_lang_env()._("Teaching sheet of %s sent: prepare the file and the contract", name),
+                    user_id=fa.id,
+                )
+            sheet.need_id.sudo()._his_check_covered()
+        return True
+
+
+class HisAcadSheetLine(models.Model):
+    _name = "his.acad.sheet.line"
+    _description = "Teaching Sheet Line"
+    _order = "sheet_id, sequence, id"
+
+    sheet_id = fields.Many2one("his.acad.sheet", required=True, ondelete="cascade", index=True)
+    sequence = fields.Integer(default=10)
+    module_id = fields.Many2one("his.academic.module", string="Module", required=True)
+    group_id = fields.Many2one("his.academic.group", string="Student Group")
+    mode = fields.Selection(MODES, default="classroom", required=True)
+    hours_lecture = fields.Float(string="Weekly Lecture Hours")
+    hours_td = fields.Float(string="Weekly TD Hours")
+    hours_tp = fields.Float(string="Weekly TP Hours")
+    weeks = fields.Integer()
+    planned_hours = fields.Float(compute="_compute_planned_hours", store=True)
+    daypart_ids = fields.Many2many("his.acad.daypart", string="Days")
+    mode_label = fields.Char(compute="_compute_labels")
+    dayparts_label = fields.Char(compute="_compute_labels")
+
+    @api.depends("hours_lecture", "hours_td", "hours_tp", "weeks")
+    def _compute_planned_hours(self):
+        for line in self:
+            line.planned_hours = (line.hours_lecture + line.hours_td + line.hours_tp) * line.weeks
+
+    @api.depends("mode", "daypart_ids")
+    def _compute_labels(self):
+        modes = dict(self._fields["mode"]._description_selection(self.env))
+        for line in self:
+            line.mode_label = modes.get(line.mode, "")
+            line.dayparts_label = ", ".join(line.daypart_ids.mapped("name"))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        lines = super().create(vals_list)
+        if not self.env.su:
+            check_sheet_actor(self.env)
+            lines.sheet_id._his_check_draft()
+        return lines
+
+    def write(self, vals):
+        if not self.env.su:
+            check_sheet_actor(self.env)
+            # La feuille d'arrivee aussi : une ligne n'entre pas dans une fiche transmise.
+            (self.sheet_id | self.sheet_id.browse(vals.get("sheet_id") or []))._his_check_draft()
+        return super().write(vals)
+
+    def unlink(self):
+        if not self.env.su:
+            check_sheet_actor(self.env)
+            self.sheet_id._his_check_draft()
+        return super().unlink()

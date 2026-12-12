@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Appel non publie qui recoit le vivier de CV importe une fois (W6, regle R4-7). -->
+    <data noupdate="1">
+        <record id="job_acad_pool" model="hr.job">
+            <field name="name">Teachers – CV pool</field>
+            <field name="his_academic" eval="True"/>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="hr_job_view_list_his_academic" model="ir.ui.view">
+        <field name="name">hr.job.list.his_academic</field>
+        <field name="model">hr.job</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <list class="o_his_ui" editable="bottom">
+                <field name="name" string="Teaching Call"/>
+                <field name="his_academic" column_invisible="1"/>
+                <field name="application_count" string="Applications"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_his_acad_jobs" model="ir.actions.act_window">
+        <field name="name">Teaching Calls</field>
+        <field name="res_model">hr.job</field>
+        <field name="view_mode">list</field>
+        <field name="domain">[('his_academic', '=', True)]</field>
+        <field name="context">{'default_his_academic': True}</field>
+        <field name="view_id" ref="hr_job_view_list_his_academic"/>
+    </record>
+</odoo>

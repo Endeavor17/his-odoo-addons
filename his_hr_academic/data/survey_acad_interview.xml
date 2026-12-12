@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Grille commune de l'entretien (FALL 26 I INTERVIEWS des Affaires professorales) :
+         presence, quatre notes sur 10 (resultat = leur somme sur 40), micro-enseignement, remarque.
+         Provisoire : les Affaires professorales la reecrivent (noupdate). -->
+    <data noupdate="1">
+        <record id="survey_acad_interview" model="survey.survey">
+            <field name="title">Teacher Interview Grid</field>
+            <field name="access_mode">token</field>
+            <field name="users_login_required" eval="False"/>
+            <field name="questions_layout">one_page</field>
+            <field name="description" type="html"><p>Common grid of the teacher interview: four scores out of 10 (the result is their sum out of 40), the micro-teaching and a remark.</p></field>
+        </record>
+        <record id="survey_acad_interview_q_attendance" model="survey.question">
+            <field name="survey_id" ref="survey_acad_interview"/>
+            <field name="sequence">10</field>
+            <field name="title">Attendance</field>
+            <field name="question_type">simple_choice</field>
+            <field name="constr_mandatory" eval="True"/>
+        </record>
+        <record id="survey_acad_interview_q_style" model="survey.question">
+            <field name="survey_id" ref="survey_acad_interview"/>
+            <field name="sequence">20</field>
+            <field name="title">Teaching style</field>
+            <field name="question_type">numerical_box</field>
+            <field name="constr_mandatory" eval="True"/>
+            <field name="validation_required" eval="True"/>
+            <field name="validation_min_float_value">0</field>
+            <field name="validation_max_float_value">10</field>
+        </record>
+        <record id="survey_acad_interview_q_behaviour" model="survey.question">
+            <field name="survey_id" ref="survey_acad_interview"/>
+            <field name="sequence">30</field>
+            <field name="title">Behaviour and ego</field>
+            <field name="question_type">numerical_box</field>
+            <field name="constr_mandatory" eval="True"/>
+            <field name="validation_required" eval="True"/>
+            <field name="validation_min_float_value">0</field>
+            <field name="validation_max_float_value">10</field>
+        </record>
+        <record id="survey_acad_interview_q_class" model="survey.question">
+            <field name="survey_id" ref="survey_acad_interview"/>
+            <field name="sequence">40</field>
+            <field name="title">Class management</field>
+            <field name="question_type">numerical_box</field>
+            <field name="constr_mandatory" eval="True"/>
+            <field name="validation_required" eval="True"/>
+            <field name="validation_min_float_value">0</field>
+            <field name="validation_max_float_value">10</field>
+        </record>
+        <record id="survey_acad_interview_q_expertise" model="survey.question">
+            <field name="survey_id" ref="survey_acad_interview"/>
+            <field name="sequence">50</field>
+            <field name="title">Expertise</field>
+            <field name="question_type">numerical_box</field>
+            <field name="constr_mandatory" eval="True"/>
+            <field name="validation_required" eval="True"/>
+            <field name="validation_min_float_value">0</field>
+            <field name="validation_max_float_value">10</field>
+        </record>
+        <record id="survey_acad_interview_q_micro" model="survey.question">
+            <field name="survey_id" ref="survey_acad_interview"/>
+            <field name="sequence">60</field>
+            <field name="title">Micro-teaching</field>
+            <field name="question_type">text_box</field>
+        </record>
+        <record id="survey_acad_interview_q_remark" model="survey.question">
+            <field name="survey_id" ref="survey_acad_interview"/>
+            <field name="sequence">70</field>
+            <field name="title">Remark</field>
+            <field name="question_type">text_box</field>
+        </record>
+        <record id="survey_acad_interview_q_attendance_a1" model="survey.question.answer">
+            <field name="question_id" ref="survey_acad_interview_q_attendance"/>
+            <field name="sequence">1</field>
+            <field name="value">On time</field>
+        </record>
+        <record id="survey_acad_interview_q_attendance_a2" model="survey.question.answer">
+            <field name="question_id" ref="survey_acad_interview_q_attendance"/>
+            <field name="sequence">2</field>
+            <field name="value">Late</field>
+        </record>
+        <record id="survey_acad_interview_q_attendance_a3" model="survey.question.answer">
+            <field name="question_id" ref="survey_acad_interview_q_attendance"/>
+            <field name="sequence">3</field>
+            <field name="value">Online</field>
+        </record>
+    </data>
+</odoo>

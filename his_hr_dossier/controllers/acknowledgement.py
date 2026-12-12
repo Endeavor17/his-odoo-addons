@@ -26,14 +26,30 @@ class HisHrAcknowledgementController(http.Controller):
         }
         return request.render("his_hr_dossier.acknowledgement_page", values, status=status)
 
-    @http.route("/his/hr/ack/<string:token>", type="http", auth="public", methods=["GET"], sitemap=False)
+    @http.route(
+        "/his/hr/ack/<string:token>",
+        type="http",
+        auth="public",
+        methods=["GET"],
+        sitemap=False,
+        website=True,
+        multilang=False,
+    )
     def show(self, token, **kw):
         ack = self._ack(token)
         if not ack or ack.state == "cancelled":
             return self._page(ack.browse(), status=404)
         return self._page(ack)
 
-    @http.route("/his/hr/ack/<string:token>", type="http", auth="public", methods=["POST"], sitemap=False)
+    @http.route(
+        "/his/hr/ack/<string:token>",
+        type="http",
+        auth="public",
+        methods=["POST"],
+        sitemap=False,
+        website=True,
+        multilang=False,
+    )
     def sign(self, token, typed_name=None, **kw):
         ack = self._ack(token)
         if not ack or ack.state == "cancelled":

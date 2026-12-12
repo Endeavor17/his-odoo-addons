@@ -75,18 +75,14 @@ class HisHrInterviewSlot(models.Model):
                     "name": _("Interview: %(name)s (%(job)s)", name=app.partner_name, job=slot.job_id.name),
                     "start": slot.start,
                     "stop": slot.stop,
-                    "partner_ids": [(6, 0, slot.interviewer_ids.partner_id.ids)],
+                    "partner_ids": [(6, 0, app._his_interview_partners(slot).ids)],
                     "applicant_id": app.id,
                     "user_id": (slot.interviewer_ids[:1] or self.env.user).id,
                 }
             )
         )
         slot.write({"state": "booked", "applicant_id": app.id, "calendar_event_id": meeting.id})
-        app.his_state = "interview"
-        self.env.ref("his_hr_recruitment.mail_template_interview_confirmed").sudo().with_context(
-            lang=his_lang(self.env, app.partner_id.lang)
-        ).send_mail(slot.id)
-        app._his_open_evaluations()
+        app._his_on_booked(slot)
         return True
 
     def action_no_show(self):

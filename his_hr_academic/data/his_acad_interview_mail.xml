@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="mail_template_acad_refused" model="mail.template">
+            <field name="name">Academic HR: interview not validated</field>
+            <field name="model_id" ref="hr_recruitment.model_hr_applicant"/>
+            <field name="subject">Your teaching application at HIS</field>
+            <field name="use_default_to" eval="False"/>
+            <field name="email_to">{{ object.email_from }}</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+<div>
+    <p>Hello <t t-out="object.partner_name"/>,</p>
+    <p>Thank you for your interview. We cannot offer you a teaching assignment for this need.</p>
+    <p t-if="ctx.get('his_reason')">Reason: <t t-out="ctx.get('his_reason')"/></p>
+    <p>As you agreed, your application stays in our CV pool for other teaching needs. Reply to this email if you want it deleted.</p>
+</div>
+            </field>
+        </record>
+    </data>
+</odoo>

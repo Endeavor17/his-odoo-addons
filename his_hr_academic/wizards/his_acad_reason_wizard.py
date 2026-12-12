@@ -23,6 +23,12 @@ class HisAcadReasonWizard(models.TransientModel):
         # A tuple of public method names, never a substring of a string.
         if not isinstance(allowed, (tuple, list, set)) or self.method not in allowed or self.method.startswith("_"):
             raise UserError(_("This decision cannot be given from this window."))
-        records.check_access("write")
+        # A model may decide who gives the reason (a programme head decides on an applicant
+        # they can only read); otherwise the person must be able to change the record.
+        checker = getattr(records, "_his_reason_check", None)
+        if callable(checker):
+            checker(self.method)
+        else:
+            records.check_access("write")
         getattr(records, self.method)(reason=self.reason)
         return {"type": "ir.actions.act_window_close"}

@@ -1,6 +1,7 @@
 import hashlib
 import json
 import logging
+import re
 
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError
@@ -15,6 +16,29 @@ SOURCES = [
     ("n8n_failure", "n8n failure"),
 ]
 STATES = [("received", "Received"), ("applied", "Applied"), ("review", "Needs Review"), ("error", "Error")]
+
+
+# W6 (DATA BASE CVs) : libelles arabes du formulaire -> code de rang, dans l'ordre de test.
+CV_RANKS = (
+    ("التعليم العالي", "PROF"),
+    ('محاضر "أ"', "MCA"),
+    ('محاضر "ب"', "MCB"),
+    ('مساعد "أ"', "MAA"),
+    ('مساعد "ب"', "MAB"),
+    ("دكتور متخرج", "PHD"),
+    ("طالب دكتوراه", "PHD"),
+    ("معين", "VAC"),
+)
+CV_FLUENT = ("بطلاقة", "طلاقة")  # R4-4
+CV_LANGS = {"Arabic Proficiency": "ar", "French Proficiency": "fr", "English Proficiency": "en"}
+CV_DAYS = {"saturday": "sat", "sunday": "sun", "monday": "mon", "tuesday": "tue", "wednesday": "wed", "thursday": "thu"}
+CV_SLOT = re.compile(r"(\w+)\s+(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})")
+NOON = 12 * 60 + 30
+
+
+def _cv(data, column):
+    value = str(data.get(column) or "").strip()
+    return "" if value == "-" else value
 
 
 def _check_integration(env):
@@ -66,6 +90,9 @@ class HisAcadImport(models.Model):
         has_handler = hasattr(Import, f"_his_apply_{source}")
         for row in rows:
             key = str(row["key"]).strip()
+            if source == "cv_pool":
+                # La cle (un e-mail) est une donnee personnelle : seule son empreinte reste.
+                key = hashlib.sha256(key.lower().encode()).hexdigest()
             data = row.get("data") or {}
             digest = hashlib.sha256(json.dumps(data, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
             rec = Import.search([("source", "=", source), ("key", "=", key)], limit=1)
@@ -128,3 +155,123 @@ class HisAcadImport(models.Model):
                 note=message,
             )
         return rec.id
+
+    # --- W6 : vivier de CV des Affaires professorales (une seule fois) ---------------------
+
+    @api.model
+    def _his_cv_rank(self, label):
+        first = _cv({"r": label}, "r").split(",")[0]
+        return next((code for text, code in CV_RANKS if text in first), False)
+
+    def _his_cv_catalogue(self, model, names):
+        """Names (or codes) -> active catalogue records, in order; the rest as text."""
+        Model = self.env[model].sudo()
+        found, rest = Model, []
+        for name in names:
+            rec = Model.search(["|", ("code", "=", name), ("name", "=", name)], limit=1)
+            if rec:
+                found |= rec
+            else:
+                rest.append(name)
+        return found, rest
+
+    def _his_cv_values(self, data):
+        from .hr_applicant import MAX_WISHES  # import circulaire au chargement
+
+        dayparts = self.env["his.acad.daypart"].sudo()
+        wanted = set()
+        for day, h1, m1, h2, m2 in CV_SLOT.findall(_cv(data, "Availability")):
+            weekday = CV_DAYS.get(day.lower())
+            if weekday and int(h1) * 60 + int(m1) < NOON:
+                wanted.add((weekday, "morning"))
+            if weekday and int(h2) * 60 + int(m2) > NOON:
+                wanted.add((weekday, "afternoon"))
+        dayparts = dayparts.search([]).filtered(lambda d: (d.weekday, d.period) in wanted)
+        specs, other_specs = self._his_cv_catalogue(
+            "his.academic.specialty", [s.strip() for s in _cv(data, "HIS Specialty").split(",") if s.strip()]
+        )
+        wishes = [
+            re.sub(r"\s*\(studied_before:.*\)\s*$", "", re.sub(r"^\s*\d+\.\s*", "", w)).strip()
+            for w in _cv(data, "HIS Modules (ranked)").split(" | ")
+        ]
+        modules, other_modules = self._his_cv_catalogue("his.academic.module", [w for w in wishes if w])
+        other_modules += modules[MAX_WISHES:].mapped("name")
+        faculty = self.env["his.faculty"].sudo().search([("code", "=", _cv(data, "Faculty"))], limit=1)
+        langs = {code: _cv(data, column) in CV_FLUENT for column, code in CV_LANGS.items()}
+        return {
+            "partner_name": _cv(data, "Full Name (FR)") or _cv(data, "Full Name (AR)"),
+            "email_from": _cv(data, "Personal Email") or _cv(data, "Professional Email") or False,
+            "partner_phone": _cv(data, "Phone")[:40] or False,
+            "his_acad_faculty_id": faculty.id,
+            "his_acad_specialty_id": specs[:1].id,
+            "his_acad_grade": self._his_cv_rank(_cv(data, "Academic Rank")),
+            "his_acad_wish_ids": [(5, 0, 0)]
+            + [(0, 0, {"sequence": rank, "module_id": m.id}) for rank, m in enumerate(modules[:MAX_WISHES], 1)],
+            "his_acad_wishes_text": "\n".join(other_specs + other_modules)[:2000] or False,
+            "his_acad_daypart_ids": [(6, 0, dayparts.ids)],
+            "his_acad_teach_ar": langs["ar"],
+            "his_acad_teach_fr": langs["fr"],
+            "his_acad_teach_en": langs["en"],
+            "his_pool_consent": _cv(data, "Consent: Accuracy") == "Yes"
+            and _cv(data, "Consent: Data Processing") == "Yes",
+        }
+
+    def _his_apply_cv_pool(self):
+        """R4-3: rows with both consents, or active teachers; Excluded never. A skipped row keeps
+        no personal data (only its hash, so a re-send is "unchanged"). R4-7: job_acad_pool."""
+        from .hr_applicant import FORM_STATES  # import circulaire au chargement
+
+        data = self.payload or {}
+        status = _cv(data, "Status")
+        consent = _cv(data, "Consent: Accuracy") == "Yes" and _cv(data, "Consent: Data Processing") == "Yes"
+        Applicant = self.env["hr.applicant"].sudo().with_context(active_test=False, his_acad_form_filled=True)
+        app = Applicant.browse(self.res_id if self.res_model == "hr.applicant" else 0).exists()
+        skipped = "excluded" if status == "Excluded" else (False if consent or status == "Active" else "no consent")
+        pool = self.env.ref("his_hr_academic.job_acad_pool")
+        if skipped:
+            self.write({"payload": {"skipped": skipped}, "message": skipped})
+            if app and app.active and app.his_acad_state in FORM_STATES and app.job_id == pool:
+                self._his_cv_erase(app)
+            elif app:
+                self.write(
+                    {"state": "review", "message": f"{skipped}: the applicant is past the CV pool, check by hand."}
+                )
+            return
+        vals = self._his_cv_values(data)
+        if not vals["partner_name"]:
+            raise ValueError("The row has no name.")
+        if not app:
+            app = Applicant.create({"partner_name": vals["partner_name"], "job_id": pool.id})
+            self.write({"res_model": "hr.applicant", "res_id": app.id})
+        elif app.partner_name != vals["partner_name"]:
+            # La meme cle pour un autre nom (adresse partagee) : jamais ecraser une autre personne.
+            self.write({"state": "review", "message": "Same key, another name: check by hand."})
+            return
+        elif not app.active or app.his_acad_state not in FORM_STATES:
+            # Retenue, fusionnee ou sortie du vivier : la ligne ne la reecrit pas.
+            self.message = "Applicant archived or past the CV pool: not updated."
+            return
+        app.write({**vals, "his_acad_state": "in_pool"})
+        app._his_link_person()
+        app._his_acad_log("Imported from the CV pool")
+
+    def _his_cv_erase(self, app):
+        """Consent withdrawn (Law 18-07): the pool applicant, its decision lines and the person
+        record this import created go; a person used elsewhere stays."""
+        person = app.his_staff_person_id
+        Step = self.env["his.acad.step"].sudo()
+        Step.search([("res_model", "=", app._name), ("res_id", "=", app.id)]).unlink()
+        app.unlink()
+        self.write({"res_model": False, "res_id": 0})
+        Applicant = self.env["hr.applicant"].sudo().with_context(active_test=False)
+        if (
+            person
+            and person.create_uid.id == self.env.uid
+            and person.match_method == "new"
+            and not Applicant.search_count([("his_staff_person_id", "=", person.id)])
+        ):
+            try:
+                with self.env.cr.savepoint():
+                    person.unlink()
+            except Exception:  # pylint: disable=broad-exception-caught
+                _logger.warning("CV pool: person %s kept (still referenced)", person.id)

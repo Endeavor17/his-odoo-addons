@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- La semaine d'enseignement : samedi a jeudi, matin et apres-midi. -->
+    <data noupdate="1">
+        <record id="daypart_sat_morning" model="his.acad.daypart">
+            <field name="name">Saturday morning</field>
+            <field name="sequence">10</field>
+            <field name="weekday">sat</field>
+            <field name="period">morning</field>
+        </record>
+        <record id="daypart_sat_afternoon" model="his.acad.daypart">
+            <field name="name">Saturday afternoon</field>
+            <field name="sequence">20</field>
+            <field name="weekday">sat</field>
+            <field name="period">afternoon</field>
+        </record>
+        <record id="daypart_sun_morning" model="his.acad.daypart">
+            <field name="name">Sunday morning</field>
+            <field name="sequence">30</field>
+            <field name="weekday">sun</field>
+            <field name="period">morning</field>
+        </record>
+        <record id="daypart_sun_afternoon" model="his.acad.daypart">
+            <field name="name">Sunday afternoon</field>
+            <field name="sequence">40</field>
+            <field name="weekday">sun</field>
+            <field name="period">afternoon</field>
+        </record>
+        <record id="daypart_mon_morning" model="his.acad.daypart">
+            <field name="name">Monday morning</field>
+            <field name="sequence">50</field>
+            <field name="weekday">mon</field>
+            <field name="period">morning</field>
+        </record>
+        <record id="daypart_mon_afternoon" model="his.acad.daypart">
+            <field name="name">Monday afternoon</field>
+            <field name="sequence">60</field>
+            <field name="weekday">mon</field>
+            <field name="period">afternoon</field>
+        </record>
+        <record id="daypart_tue_morning" model="his.acad.daypart">
+            <field name="name">Tuesday morning</field>
+            <field name="sequence">70</field>
+            <field name="weekday">tue</field>
+            <field name="period">morning</field>
+        </record>
+        <record id="daypart_tue_afternoon" model="his.acad.daypart">
+            <field name="name">Tuesday afternoon</field>
+            <field name="sequence">80</field>
+            <field name="weekday">tue</field>
+            <field name="period">afternoon</field>
+        </record>
+        <record id="daypart_wed_morning" model="his.acad.daypart">
+            <field name="name">Wednesday morning</field>
+            <field name="sequence">90</field>
+            <field name="weekday">wed</field>
+            <field name="period">morning</field>
+        </record>
+        <record id="daypart_wed_afternoon" model="his.acad.daypart">
+            <field name="name">Wednesday afternoon</field>
+            <field name="sequence">100</field>
+            <field name="weekday">wed</field>
+            <field name="period">afternoon</field>
+        </record>
+        <record id="daypart_thu_morning" model="his.acad.daypart">
+            <field name="name">Thursday morning</field>
+            <field name="sequence">110</field>
+            <field name="weekday">thu</field>
+            <field name="period">morning</field>
+        </record>
+        <record id="daypart_thu_afternoon" model="his.acad.daypart">
+            <field name="name">Thursday afternoon</field>
+            <field name="sequence">120</field>
+            <field name="weekday">thu</field>
+            <field name="period">afternoon</field>
+        </record>
+    </data>
+</odoo>

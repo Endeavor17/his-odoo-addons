@@ -71,3 +71,14 @@ class HisAcadStepsMixin(models.AbstractModel):
         steps = self.env["his.acad.step"].sudo().search([("res_model", "=", self._name), ("res_id", "in", self.ids)])
         for record in self:
             record.his_step_ids = steps.filtered_domain([("res_id", "=", record.id)])
+
+    def _his_open_reason(self, method, title):
+        """Opens the reason dialog that calls `method(reason=...)` on these records."""
+        return {
+            "type": "ir.actions.act_window",
+            "name": title,
+            "res_model": "his.acad.reason.wizard",
+            "view_mode": "form",
+            "target": "new",
+            "context": {"default_res_model": self._name, "default_res_ids": self.ids, "default_method": method},
+        }

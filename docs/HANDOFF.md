@@ -5,8 +5,8 @@ modules, deployment, current state and known gaps. **Keep it current**: update
 the "State" and "Open items" sections in the same PR as the work that changes
 them.
 
-- Last updated: **2026-12-11**, on `main` at `39b6308` (PR #123) + PR 3 of academic HR
-  (`report_py3o` + `his_report_templates`, branch `feature/hr-documents-py3o`).
+- Last updated: **2026-12-12**, on `main` at `0ab28b5` (PR #124, academic HR PR 3) + PR 4 of
+  academic HR (process 01, recruitment; branch `feature/hr-academic-01`).
 - Facts checked against git, `gh` or the files in this repo on 2026-12-09 have no
   tag. Anything taken from older working notes and not re-checked is tagged
   **UNVERIFIED (as of <date>)**. Server state was not checked in this session:
@@ -64,7 +64,7 @@ module table is **stale**: it predates purchases, finance, HR, hygiene and roles
 | Identity | `his_person_core`, `his_hr_base`, `his_academic_base`, `his_person_sync_sheets`, `his_partner_dz` (Algerian RC/NIF/NIS/AI/NIN) |
 | Access | `his_access_base`, `his_role_catalogue` |
 | CRM / admission | `his_crm_pipeline` (replaces GoHighLevel), `his_crm_identity_bridge`, `his_admission` |
-| Academic HR (Wave 3) | `his_academic_base` (catalogue: semesters, specialties, groups, modules), `his_hr_academic` (being built, see §5). Campus+ and InSite were removed on 2026-12-11 (`docs/decisions/2026-12-11-academic-hr-scope.md`) |
+| Academic HR (Wave 3) | `his_academic_base` (catalogue: semesters, specialties, groups, modules), `his_hr_academic` (being built, see §5), `his_hr_academic_jobs` (teaching calls on the website `/jobs`; the only academic module that pulls in `website`). Campus+ and InSite were removed on 2026-12-11 (`docs/decisions/2026-12-11-academic-hr-scope.md`) |
 | HR (Waves 1–2 + redesign) | `his_hr_dossier`, `his_hr_lifecycle`, `his_hr_recruitment`, `his_hr_leave`, `his_hr_time`, `his_hr_pay`, `his_hr_training`, `his_hr_mobility`, `his_hr_qvp`, `his_hr_space` |
 | POS (3 tills: Cafeteria, Restaurant, Copy Center) | `his_pos_ui`, `his_pos_copy_center`, `his_pos_menu`, `his_pos_numbering`, `his_pos_partner_scope`, `his_pos_tva` (9 % VAT included), `his_pos_finance`, `his_pos_dashboard` |
 | Meals | `his_meal_management` (cards, prepaid plans, credits at the till) |
@@ -196,8 +196,24 @@ Credentials are never kept in this repo. Ask the Director.
   `his_report_templates` (template screen under Settings, Template Designer group given
   by hand in Settings like admin rights, never by a post, since templates run code; ODT-only
   upload; check page in Arabic). A py3o report reads data as sudo: its `group_ids` are the
-  gate, so every report showing pay or contracts must carry them. No academic document yet:
-  HR-05 / HR-06 arrive with PR 5.
+  gate, so every report showing pay or contracts must carry them. PR 3 merged (#124) and on
+  staging (`0ab28b5`). HR-05 / HR-06 arrive with PR 5.
+  PR 4 = process 01, academic recruitment (in `his_hr_academic`): teaching calls are
+  `hr.job.his_academic` and their applicants follow `his_acad_state` (CV registered, form sent,
+  in the CV pool, shortlisted, interview scheduled, validated / not validated, teaching sheet
+  sent), apart from the staff pipeline; Faculty Affairs works academic applicants only and
+  programme heads read them (group rules). Steps: personal application link
+  `/his/acad/application/<token>` (no website needed, consent required, a re-submission
+  before the shortlist replaces the answers, duplicates merged); teaching needs
+  (`his.acad.need`, entered by programme heads, shortlist by Faculty Affairs, list validated by
+  the programme head); interview booking on the staff slots with one common grid (survey
+  `survey_acad_interview`, four scores out of 10) and a decision with a reason; the teaching
+  sheet HR-03 (`his.acad.sheet`, default ODT in `his_hr_academic/report/`, PDF mailed in the
+  teacher's language, need covered when all its modules are on sent sheets). W6
+  (`deploy/n8n/w6_cv_pool.json`) imports the Faculty Affairs CV pool once: rows with both
+  consents or active teachers; a row not kept leaves no personal data (its key is stored as a
+  hash). `his_hr_academic_jobs` shows the academic form on `/jobs/apply/<call>` with CV
+  upload and reCAPTCHA.
 - **Next planned work after that**: HR emails and PDFs. PDFs are to be built as LibreOffice
   templates on the engine of PR 3 (`report_py3o` + `his_report_templates`). Not started;
   it needs a spec first.
@@ -245,6 +261,23 @@ Grouped by owner. Items from the notes are UNVERIFIED unless a PR number is give
   fields). Six suppliers to validate. Finance logins.
 - Copy Center real prices (P-16). Restaurant weekly delivery quantities.
   Small-bottle prices. Unconfirmed identity rules (A1–A5 check digit).
+
+**Academic HR PR 4 (needs the Director or Faculty Affairs)**
+- Install `his_hr_academic_jobs` on staging (`odoo-upgrade his_hr_academic_jobs --install`):
+  it installs `website`, needs the Director's OK. `website` also auto-installs `website_crm`,
+  `website_crm_sms`, `website_sms`, `website_payment`, `website_mail`: the module closes the
+  public form `/website/form/crm.lead` (admissions leads come through n8n only), lets the core
+  `/website/form/hr.applicant` take published staff jobs only, and clears Odoo's English sample
+  job text from existing jobs, and shows the "Website" app to website editors only. The
+  public token pages (acknowledgement, hiring upload, candidate, academic application) are
+  `website=True, multilang=False` routes so they still render once `website` is installed
+  (trap 19). The website then shows Odoo's default theme ("Your Logo"): a
+  HIS website theme is not done. reCAPTCHA keys are not set (Settings > reCAPTCHA): without
+  them the check is inactive.
+- Run W6 once: needs the Director's OK and the Faculty Affairs sheet id (the export holds a
+  placeholder). It reads the sheet only.
+- The real HR-03 teaching sheet template: Faculty Affairs replace the shipped default from the
+  template screen when they deliver it.
 
 **Engineering gaps (ours)**
 - Security: any internal user without a maintenance group can read every
@@ -313,3 +346,9 @@ Grouped by owner. Items from the notes are UNVERIFIED unless a PR number is give
 18. A Word `.docx` carries no py3o fields: templates are LibreOffice `.odt` with **user
     fields** named `py3o.<expression>` (an input field prints literally). In an Arabic
     paragraph LibreOffice needs `fo:text-align="end"` with `rl-tb` to sit on the right.
+19. **Installing `website` breaks every public page that renders `web.frontend_layout` from a
+   plain route** (500, `KeyError: 'website'`): website overrides that layout and only routes
+   declared `website=True` get its variables. Declare public pages `website=True,
+   multilang=False` (no language prefix on their form actions, no language redirect).
+   `website` also auto-installs `website_crm` (public lead form) and opens its app to every
+   employee: see `his_hr_academic_jobs`.

@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Corps du formulaire academique : partage par le lien personnel et par /jobs
+         (his_hr_academic_jobs). Attend v (valeurs), errors, ranks, faculties, specialties,
+         modules, grades, dayparts. -->
+    <template id="application_form" name="Academic Application Form">
+        <div t-if="errors" class="alert alert-warning his-acad-errors">Please check the highlighted answers.</div>
+        <section class="his-acad-block">
+            <h2>Your profile</h2>
+            <div class="mb-3" t-att-class="'mb-3 his-acad-error his-acad-error-faculty' if 'faculty' in errors else 'mb-3'">
+                <label class="form-label" for="faculty_id">Department you wish to teach in</label>
+                <select class="form-select" name="faculty_id" id="faculty_id" required="required">
+                    <option value="">-</option>
+                    <option t-foreach="faculties" t-as="fac" t-att-value="fac.id" t-att-selected="fac.id == v['faculty_id']" t-out="fac.name"/>
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="specialty_id">Specialty (optional)</label>
+                <select class="form-select" name="specialty_id" id="specialty_id">
+                    <option value="">-</option>
+                    <option t-foreach="specialties" t-as="spec" t-att-value="spec.id" t-att-selected="spec.id == v['specialty_id']" t-out="spec.name"/>
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="grade">Academic rank</label>
+                <select class="form-select" name="grade" id="grade">
+                    <option value="">-</option>
+                    <option t-foreach="grades" t-as="grade" t-att-value="grade[0]" t-att-selected="grade[0] == v['grade']" t-out="grade[1]"/>
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="phone">Phone</label>
+                <input class="form-control" type="tel" name="phone" id="phone" maxlength="40" t-att-value="v['phone']"/>
+            </div>
+        </section>
+        <section t-att-class="'his-acad-block his-acad-error his-acad-error-modules' if 'modules' in errors else 'his-acad-block'">
+            <h2>Modules you wish to teach</h2>
+            <p class="text-muted">Up to six, your first choice first.</p>
+            <div t-foreach="ranks" t-as="rank" class="his-acad-rank">
+                <label class="form-label" t-att-for="'module_%s' % rank">Choice <t t-out="rank"/></label>
+                <select class="form-select" t-att-name="'module_%s' % rank" t-att-id="'module_%s' % rank">
+                    <option value="">-</option>
+                    <option t-foreach="modules" t-as="mod" t-att-value="mod.id"
+                        t-att-selected="len(v['module_ids']) &gt;= rank and v['module_ids'][rank - 1] == mod.id"
+                        t-out="'%s – %s' % (mod.code, mod.name)"/>
+                </select>
+            </div>
+            <label class="form-label mt-2" for="wishes_text">Other modules or subjects (optional)</label>
+            <textarea class="form-control" name="wishes_text" id="wishes_text" rows="2" maxlength="2000" t-out="v['wishes_text']"/>
+        </section>
+        <section t-att-class="'his-acad-block his-acad-error his-acad-error-dayparts' if 'dayparts' in errors else 'his-acad-block'">
+            <h2>Your availability</h2>
+            <div class="his-acad-grid">
+                <div t-foreach="dayparts" t-as="part" class="form-check">
+                    <input class="form-check-input" type="checkbox" name="daypart_ids" t-att-value="part.id"
+                        t-att-id="'part_%s' % part.id" t-att-checked="part.id in v['daypart_ids']"/>
+                    <label class="form-check-label" t-att-for="'part_%s' % part.id" t-out="part.name"/>
+                </div>
+            </div>
+        </section>
+        <section t-att-class="'his-acad-block his-acad-error his-acad-error-languages' if 'languages' in errors else 'his-acad-block'">
+            <h2>Languages you teach in</h2>
+            <div class="form-check"><input class="form-check-input" type="checkbox" name="teach_ar" id="teach_ar" t-att-checked="v['teach_ar']"/><label class="form-check-label" for="teach_ar">Arabic</label></div>
+            <div class="form-check"><input class="form-check-input" type="checkbox" name="teach_fr" id="teach_fr" t-att-checked="v['teach_fr']"/><label class="form-check-label" for="teach_fr">French</label></div>
+            <div class="form-check"><input class="form-check-input" type="checkbox" name="teach_en" id="teach_en" t-att-checked="v['teach_en']"/><label class="form-check-label" for="teach_en">English</label></div>
+        </section>
+        <section t-att-class="'his-acad-block his-acad-error his-acad-error-consent' if 'consent' in errors else 'his-acad-block'">
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="consent" id="consent" t-att-checked="v['consent']"/>
+                <label class="form-check-label" for="consent">I confirm that my answers are accurate and I agree that HIS keeps my application in its CV pool to contact me about teaching needs (Law 18-07). I can ask for its deletion at any time.</label>
+            </div>
+        </section>
+    </template>
+
+    <template id="application_page" name="Academic Application Page">
+        <t t-call="web.frontend_layout">
+            <t t-set="no_header" t-value="True"/>
+            <t t-set="no_footer" t-value="True"/>
+            <t t-call="his_hr_academic.application_style"/>
+            <main class="his-acad" t-att-dir="'rtl' if (request.env.lang or '').startswith('ar') else 'ltr'">
+                <nav class="his-acad-langs" t-translation="off"><a href="?lang=fr_FR">Français</a> · <a href="?lang=ar_001">العربية</a> · <a href="?lang=en_US">English</a></nav>
+                <t t-if="mode == 'invalid'">
+                    <div class="his-acad-invalid"><h1>This link is not valid</h1><p>Ask Faculty Affairs for a new link.</p></div>
+                </t>
+                <t t-elif="mode == 'expired'">
+                    <div class="his-acad-expired"><h1>This link has expired</h1><p>Ask Faculty Affairs to send it again.</p></div>
+                </t>
+                <t t-elif="mode == 'thanks'">
+                    <div class="his-acad-done"><h1>Thank you, <t t-out="first_name"/></h1><p>Your application is recorded in our CV pool. Faculty Affairs will contact you when a teaching need matches your profile.</p></div>
+                </t>
+                <t t-elif="mode == 'done'">
+                    <div class="his-acad-done"><h1>Hello <t t-out="first_name"/></h1><p>Your application is already being processed. Faculty Affairs will contact you.</p></div>
+                </t>
+                <t t-else="">
+                    <h1>Teaching at HIS</h1>
+                    <p class="text-muted">Hello <t t-out="first_name"/> — <t t-out="job"/></p>
+                    <form method="post" t-att-action="action">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <t t-call="his_hr_academic.application_form"/>
+                        <button type="submit" class="btn btn-his">Send my application</button>
+                    </form>
+                </t>
+            </main>
+        </t>
+    </template>
+
+    <template id="application_style" name="Academic Application Style">
+        <style>
+            .his-acad { --his-navy: #003874; --his-teal: #00acc0; max-width: 44rem; margin: 2rem auto; padding: 0 1rem; }
+            .his-acad h1 { color: var(--his-navy); font-size: 1.6rem; }
+            .his-acad h2 { color: var(--his-navy); font-size: 1.1rem; margin-bottom: .75rem; }
+            .his-acad .his-acad-langs { text-align: end; font-size: .85rem; margin-bottom: 1rem; }
+            .his-acad .his-acad-langs a { color: var(--his-navy); }
+            .his-acad .his-acad-block { border-top: 3px solid var(--his-teal); background: #fff; padding: 1rem 0 .5rem; margin-bottom: 1rem; }
+            .his-acad .his-acad-error { border-top-color: #c0392b; }
+            .his-acad .his-acad-error h2, .his-acad .his-acad-error .form-label, .his-acad .his-acad-error .form-check-label { color: #c0392b; }
+            .his-acad .his-acad-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .25rem 1rem; }
+            .his-acad .his-acad-rank { margin-bottom: .5rem; }
+            .his-acad .form-control, .his-acad .form-select, .his-acad .btn, .his-acad .alert { border-radius: 0; }
+            .his-acad .form-check { padding-inline-start: 1.75rem; }
+            .his-acad .form-check-input { float: inline-start; margin-inline-start: -1.75rem; }
+            .his-acad .btn-his { background: var(--his-navy); color: #fff; border: 0; padding: .75rem 1.25rem; width: 100%; }
+            .his-acad .btn-his:hover { background: #002a57; color: #fff; }
+        </style>
+    </template>
+</odoo>

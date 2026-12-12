@@ -1,0 +1,129 @@
+{
+ "name": "HIS academic - W6 CV pool (one-off)",
+ "nodes": [
+  {
+   "parameters": {},
+   "name": "Run by hand",
+   "type": "n8n-nodes-base.manualTrigger",
+   "typeVersion": 1,
+   "position": [
+    0,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "authentication": "serviceAccount",
+    "documentId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "SET-THE-FACULTY-AFFAIRS-SHEET-ID"
+    },
+    "sheetName": {
+     "__rl": true,
+     "mode": "name",
+     "value": "DATA BASE CVs"
+    },
+    "options": {}
+   },
+   "name": "Read DATA BASE CVs (read only)",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.5,
+   "position": [
+    240,
+    0
+   ],
+   "credentials": {
+    "googleApi": {
+     "name": "Google - HIS academic"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "jsCode": "// W6: one item per batch of 50 rows. key = personal e-mail, else professional e-mail,\n// else name|phone (Odoo keeps only its SHA-256). Odoo decides what is kept (R4-3).\n// \"-\" is the sheet's empty value: never part of a key (legacy rows would share one).\nconst cell = v => { const s = String(v ?? '').trim(); return s === '-' ? '' : s; };\nconst rows = [];\nfor (const item of $input.all()) {\n  const data = { ...item.json };\n  delete data.row_number; // the row number moves when rows are sorted: not part of the row\n  const name = cell(data['Full Name (FR)']) || cell(data['Full Name (AR)']);\n  const key = cell(data['Personal Email']) || cell(data['Professional Email'])\n    || (name && cell(data['Phone']) ? `name:${name}|${cell(data['Phone'])}` : '');\n  if (key) rows.push({ key: key.toLowerCase(), data });\n}\nconst batches = [];\nfor (let i = 0; i < rows.length; i += 50) batches.push({ json: { rows: rows.slice(i, i + 50) } });\nreturn batches;"
+   },
+   "name": "Key rows, batches of 50",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    480,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "https://miniodoo.his.edu.dz/json/2/his.acad.import/submit",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "X-Odoo-Database",
+       "value": "his_dev"
+      }
+     ]
+    },
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({ source: 'cv_pool', rows: $json.rows }) }}",
+    "options": {}
+   },
+   "name": "Submit to Odoo",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    720,
+    0
+   ],
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 5000,
+   "credentials": {
+    "httpHeaderAuth": {
+     "name": "Odoo - svc_n8n_academic"
+    }
+   }
+  }
+ ],
+ "connections": {
+  "Run by hand": {
+   "main": [
+    [
+     {
+      "node": "Read DATA BASE CVs (read only)",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Read DATA BASE CVs (read only)": {
+   "main": [
+    [
+     {
+      "node": "Key rows, batches of 50",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Key rows, batches of 50": {
+   "main": [
+    [
+     {
+      "node": "Submit to Odoo",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1"
+ }
+}

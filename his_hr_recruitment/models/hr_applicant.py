@@ -248,6 +248,24 @@ class HrApplicant(models.Model):
             if app.sudo().job_id.his_requester_id != self.env.user:
                 raise AccessError(_("Only the requester of the job or Talent Acquisition decides on this CV."))
 
+    # --- Entretien reserve (crochets : la piste academique a les siens) ------------------
+
+    def _his_interview_partners(self, slot):
+        """Les invites du rendez-vous."""
+        return slot.interviewer_ids.partner_id
+
+    def _his_on_booked(self, slot):
+        """Apres la reservation (creneau verrouille, rendez-vous cree) : etape, courriel, grilles."""
+        self.ensure_one()
+        self.his_state = "interview"
+        self._his_send_interview_confirmation(slot)
+        self._his_open_evaluations()
+
+    def _his_send_interview_confirmation(self, slot):
+        self.env.ref("his_hr_recruitment.mail_template_interview_confirmed").sudo().with_context(
+            lang=his_lang(self.env, self.partner_id.lang)
+        ).send_mail(slot.id)
+
     # --- Evaluation partagee (p.1 Δ8-9) -------------------------------------------------
 
     def _his_evaluators(self):

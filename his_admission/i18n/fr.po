@@ -1671,3 +1671,8 @@ msgstr "pondérée %(note).2f : %(pts)s pts"
 #: code:addons/his_admission/models/crm_lead.py:0
 msgid "weighted average not applicable: 0 pt"
 msgstr "moyenne pondérée non applicable : 0 pt"
+
+#. module: his_admission
+#: model:ir.model,website_form_label:his_admission.model_crm_lead
+msgid "Create an Opportunity"
+msgstr "Créer une opportunité"

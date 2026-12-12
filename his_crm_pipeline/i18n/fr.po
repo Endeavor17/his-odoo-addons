@@ -1461,3 +1461,8 @@ msgstr "j ·"
 #: code:addons/his_crm_pipeline/models/crm_lead.py:0
 msgid "none"
 msgstr "aucun"
+
+#. module: his_crm_pipeline
+#: model:ir.model,website_form_label:his_crm_pipeline.model_crm_lead
+msgid "Create an Opportunity"
+msgstr "Créer une opportunité"
