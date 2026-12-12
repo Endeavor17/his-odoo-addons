@@ -15,6 +15,18 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_contract.py:0
+msgid "%s has no e-mail address: add it on the teacher's record first."
+msgstr "لا يملك %s عنوان بريد إلكتروني: أضفه أولا في ملف الأستاذ."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_contract.py:0
+msgid "%s still misses pieces after five reminders: call the teacher"
+msgstr "ما زالت وثائق %s ناقصة بعد خمسة تذكيرات: اتصل بالأستاذ"
+
+#. module: his_hr_academic
 #: model:ir.actions.report,print_report_name:his_hr_academic.report_acad_contract_hr04
 #: model:ir.actions.report,print_report_name:his_hr_academic.report_acad_contract_hr05
 #: model:ir.actions.report,print_report_name:his_hr_academic.report_acad_contract_hr06
@@ -86,6 +98,50 @@ msgstr ""
 "    <p>مرحبًا <t t-out=\"object.teacher_name\"/>,</p>\n"
 "    <p>مرحبًا بك في HIS. تجد مرفقة بطاقتك التقنية للتدريس للسداسي <b t-out=\"object.semester_id.display_name\"/> : المقاييس والأفواج والساعات والأيام.</p>\n"
 "    <p>ستتواصل معك مصلحة شؤون الأساتذة لاستكمال ملفك وتوقيع عقدك.</p>\n"
+"</div>\n"
+"            "
+
+#. module: his_hr_academic
+#: model:mail.template,body_html:his_hr_academic.mail_template_acad_contract_sent
+msgid ""
+"<div>\n"
+"    <p>Hello <t t-out=\"object.teacher_name\"/>,</p>\n"
+"    <p>Your contract for <b t-out=\"object.semester_id.display_name\"/> is attached. Faculty Affairs will call you in to sign it.</p>\n"
+"    <t t-if=\"object.missing_pieces_label\">\n"
+"        <p>Please send these pieces of your file from your teacher space:</p>\n"
+"        <ul><t t-foreach=\"object.missing_pieces_label.splitlines()\" t-as=\"piece\"><li t-out=\"piece\"/></t></ul>\n"
+"    </t>\n"
+"    <p><a t-att-href=\"object.get_base_url() + '/my/teaching'\">Open my teacher space</a></p>\n"
+"</div>\n"
+"            "
+msgstr ""
+"<div>\n"
+"    <p>مرحبا <t t-out=\"object.teacher_name\"/>,</p>\n"
+"    <p>عقدك للسداسي <b t-out=\"object.semester_id.display_name\"/> مرفق. ستستدعيك مصلحة شؤون الأساتذة لإمضائه.</p>\n"
+"    <t t-if=\"object.missing_pieces_label\">\n"
+"        <p>يرجى إرسال وثائق ملفك التالية من فضاء الأستاذ:</p>\n"
+"        <ul><t t-foreach=\"object.missing_pieces_label.splitlines()\" t-as=\"piece\"><li t-out=\"piece\"/></t></ul>\n"
+"    </t>\n"
+"    <p><a t-att-href=\"object.get_base_url() + '/my/teaching'\">فتح فضاء الأستاذ</a></p>\n"
+"</div>\n"
+"            "
+
+#. module: his_hr_academic
+#: model:mail.template,body_html:his_hr_academic.mail_template_acad_pieces_reminder
+msgid ""
+"<div>\n"
+"    <p>Hello <t t-out=\"object.teacher_name\"/>,</p>\n"
+"    <p>Your file is not complete yet. These pieces are still missing or were sent back:</p>\n"
+"    <ul><t t-foreach=\"(object.missing_pieces_label or '').splitlines()\" t-as=\"piece\"><li t-out=\"piece\"/></t></ul>\n"
+"    <p><a t-att-href=\"object.get_base_url() + '/my/teaching'\">Send them from my teacher space</a></p>\n"
+"</div>\n"
+"            "
+msgstr ""
+"<div>\n"
+"    <p>مرحبا <t t-out=\"object.teacher_name\"/>,</p>\n"
+"    <p>ملفك غير مكتمل بعد. هذه الوثائق ناقصة أو أعيدت إليك:</p>\n"
+"    <ul><t t-foreach=\"(object.missing_pieces_label or '').splitlines()\" t-as=\"piece\"><li t-out=\"piece\"/></t></ul>\n"
+"    <p><a t-att-href=\"object.get_base_url() + '/my/teaching'\">إرسالها من فضاء الأستاذ</a></p>\n"
 "</div>\n"
 "            "
 
@@ -182,6 +238,16 @@ msgid "Academic HR: interview not validated"
 msgstr "الموارد البشرية الأكاديمية: مقابلة غير مصادق عليها"
 
 #. module: his_hr_academic
+#: model:mail.template,name:his_hr_academic.mail_template_acad_pieces_reminder
+msgid "Academic HR: pieces still missing"
+msgstr "الموارد البشرية الأكاديمية: وثائق ناقصة"
+
+#. module: his_hr_academic
+#: model:ir.actions.server,name:his_hr_academic.cron_acad_piece_reminders_ir_actions_server
+msgid "Academic HR: reminders of missing teacher pieces"
+msgstr "الموارد البشرية الأكاديمية: تذكير بوثائق الأساتذة الناقصة"
+
+#. module: his_hr_academic
 #: model:his.role,description:his_hr_academic.role_acad_faculty_affairs
 msgid ""
 "Academic HR: teacher recruitment, files, contracts, pay checks and "
@@ -189,6 +255,11 @@ msgid ""
 msgstr ""
 "الموارد البشرية الأكاديمية: توظيف الأساتذة، الملفات، العقود، مراقبة الأجور "
 "والشهادات."
+
+#. module: his_hr_academic
+#: model:mail.template,name:his_hr_academic.mail_template_acad_contract_sent
+msgid "Academic HR: your contract and the pieces of your file"
+msgstr "الموارد البشرية الأكاديمية: عقدك ووثائق ملفك"
 
 #. module: his_hr_academic
 #: model:mail.template,name:his_hr_academic.mail_template_acad_sheet
@@ -230,6 +301,11 @@ msgstr "السنة الجامعية"
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.application_form
 msgid "Academic rank"
 msgstr "الرتبة الأكاديمية"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_contract_view_form
+msgid "Accept"
+msgstr "قبول"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_res_company__his_accreditation_date
@@ -403,6 +479,11 @@ msgid "Ask Faculty Affairs to send it again."
 msgstr "اطلب من مصلحة شؤون الأساتذة إعادة إرساله."
 
 #. module: his_hr_academic
+#: model:ir.model.fields,help:his_hr_academic.field_his_hr_document_type__his_academic
+msgid "Asked of vacataire teachers and checked by Faculty Affairs."
+msgstr "تطلب من الأساتذة المتعاقدين وتتحقق منها مصلحة شؤون الأساتذة."
+
+#. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__message_attachment_count
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__message_attachment_count
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__message_attachment_count
@@ -426,6 +507,22 @@ msgstr "الحضور"
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.hr_applicant_view_form_his_academic
 msgid "Availability"
 msgstr "أوقات التفرغ"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__badge_state
+#: model:ir.model.fields,field_description:his_hr_academic.field_hr_employee__his_badge_state
+msgid "Badge"
+msgstr "الشارة"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.view_employee_form_acad_badge
+msgid "Badge Handed Over"
+msgstr "تم تسليم الشارة"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.view_employee_form_acad_badge
+msgid "Badge Ready"
+msgstr "الشارة جاهزة"
 
 #. module: his_hr_academic
 #: model:survey.question,title:his_hr_academic.survey_acad_interview_q_behaviour
@@ -625,6 +722,11 @@ msgid "Contracts"
 msgstr "العقود"
 
 #. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_contract_view_form
+msgid "Convene the Teacher"
+msgstr "استدعاء الأستاذ"
+
+#. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_contract__state__convened
 msgid "Convened"
 msgstr "تم الاستدعاء"
@@ -757,6 +859,11 @@ msgid "Digital"
 msgstr "رقمي"
 
 #. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_employee__his_badge_state__disabled
+msgid "Disabled"
+msgstr "معطلة"
+
+#. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_book_wizard__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_daypart__display_name
@@ -770,8 +877,11 @@ msgstr "رقمي"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_steps_mixin__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_wish__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__display_name
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_hr_document__display_name
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_hr_document_type__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_hr_interview_slot__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_hr_applicant__display_name
+#: model:ir.model.fields,field_description:his_hr_academic.field_hr_employee__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_hr_job__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_hr_version__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_res_company__display_name
@@ -810,6 +920,7 @@ msgid "Draft"
 msgstr "مسودة"
 
 #. module: his_hr_academic
+#: model:ir.model,name:his_hr_academic.model_hr_employee
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__employee_id
 msgid "Employee"
 msgstr "الموظف"
@@ -878,9 +989,21 @@ msgstr "لا تُعدّل مصلحة شؤون الأساتذة إلا الحقو
 
 #. module: his_hr_academic
 #. odoo-python
+#: code:addons/his_hr_academic/models/his_hr_document.py:0
+msgid "Faculty Affairs check the teacher pieces only."
+msgstr "تتحقق مصلحة شؤون الأساتذة من وثائق الأساتذة فقط."
+
+#. module: his_hr_academic
+#. odoo-python
 #: code:addons/his_hr_academic/models/hr_job.py:0
 msgid "Faculty Affairs create teaching calls with their main fields only."
 msgstr "تُنشئ مصلحة شؤون الأساتذة إعلان التدريس بحقوله الرئيسية فقط."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/hr_employee.py:0
+msgid "Faculty Affairs hand the badge over."
+msgstr "تسلم مصلحة شؤون الأساتذة الشارة."
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__faculty_label
@@ -902,6 +1025,12 @@ msgstr "الملف مكتمل"
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_contract__state__created
 msgid "File Created"
 msgstr "تم إنشاء الملف"
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_contract.py:0
+msgid "File of %s complete: convene the teacher"
+msgstr "ملف %s مكتمل: استدع الأستاذ"
 
 #. module: his_hr_academic
 #. odoo-python
@@ -1017,6 +1146,21 @@ msgid "HIS_ID"
 msgstr "HIS_ID"
 
 #. module: his_hr_academic
+#: model:ir.model,name:his_hr_academic.model_his_hr_document
+msgid "HR Document"
+msgstr "وثيقة الموارد البشرية"
+
+#. module: his_hr_academic
+#: model:ir.model,name:his_hr_academic.model_his_hr_document_type
+msgid "HR Document Type"
+msgstr "نوع وثيقة الموارد البشرية"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_employee__his_badge_state__handed
+msgid "Handed Over"
+msgstr "مسلمة"
+
+#. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__has_message
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__has_message
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__has_message
@@ -1081,13 +1225,22 @@ msgstr ""
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_steps_mixin__id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_wish__id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__id
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_hr_document__id
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_hr_document_type__id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_hr_interview_slot__id
 #: model:ir.model.fields,field_description:his_hr_academic.field_hr_applicant__id
+#: model:ir.model.fields,field_description:his_hr_academic.field_hr_employee__id
 #: model:ir.model.fields,field_description:his_hr_academic.field_hr_job__id
 #: model:ir.model.fields,field_description:his_hr_academic.field_hr_version__id
 #: model:ir.model.fields,field_description:his_hr_academic.field_res_company__id
 msgid "ID"
 msgstr "المعرّف"
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/hr_employee.py:0
+msgid "IT makes the badges."
+msgstr "تعد مصلحة الإعلام الآلي الشارات."
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__activity_exception_icon
@@ -1239,6 +1392,11 @@ msgid "Last Received"
 msgstr "آخر استلام"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__last_reminder_on
+msgid "Last Reminder On"
+msgstr "تاريخ آخر تذكير"
+
+#. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_book_wizard__write_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__write_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_daypart__write_uid
@@ -1317,6 +1475,12 @@ msgstr "العقد الأصلي"
 
 #. module: his_hr_academic
 #. odoo-python
+#: code:addons/his_hr_academic/models/hr_employee.py:0
+msgid "Make the badge of %s (photo accepted)"
+msgstr "إعداد شارة %s (تم قبول الصورة)"
+
+#. module: his_hr_academic
+#. odoo-python
 #: code:addons/his_hr_academic/models/hr_applicant.py:0
 msgid "Merged into %s"
 msgstr "دُمج في %s"
@@ -1353,6 +1517,11 @@ msgstr "الطريقة"
 #: model:survey.question,title:his_hr_academic.survey_acad_interview_q_micro
 msgid "Micro-teaching"
 msgstr "التدريس المصغّر"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__missing_pieces_label
+msgid "Missing Pieces Label"
+msgstr "الوثائق الناقصة"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet_line__mode
@@ -1494,6 +1663,11 @@ msgstr ""
 #: code:addons/his_hr_academic/models/hr_applicant.py:0
 msgid "No interview grid yet: schedule the interview first."
 msgstr "لا توجد شبكة بعد: برمج المقابلة أولًا."
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_employee__his_badge_state__none
+msgid "None"
+msgstr "لا شيء"
 
 #. module: his_hr_academic
 #. odoo-python
@@ -1667,6 +1841,12 @@ msgid "Phone"
 msgstr "الهاتف"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__piece_ids
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_contract_view_form
+msgid "Pieces"
+msgstr "الوثائق"
+
+#. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__total_amount
 msgid "Planned Amount"
 msgstr "المبلغ المقرر"
@@ -1756,6 +1936,11 @@ msgid "Rates and contract links are set by Odoo and Faculty Affairs."
 msgstr "يحدد أودو ومصلحة شؤون الأساتذة التسعيرات وربط العقود."
 
 #. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_employee__his_badge_state__ready
+msgid "Ready"
+msgstr "جاهزة"
+
+#. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_reason_wizard__reason
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_step__reason
 msgid "Reason"
@@ -1822,6 +2007,11 @@ msgid "Registrar catalogue"
 msgstr "دليل مصلحة التمدرس"
 
 #. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_contract_view_form
+msgid "Reject"
+msgstr "رفض"
+
+#. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_step__decision__rejected
 msgid "Rejected"
 msgstr "مرفوضة"
@@ -1843,6 +2033,11 @@ msgid "Remarks on teachers, supervision and jury missions."
 msgstr "ملاحظات حول الأساتذة، مهام الإشراف ولجان المناقشة."
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__reminder_count
+msgid "Reminder Count"
+msgstr "عدد التذكيرات"
+
+#. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_need_view_form
 msgid "Remove"
 msgstr "سحب"
@@ -1851,6 +2046,11 @@ msgstr "سحب"
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_sheet__source__renewal
 msgid "Renewal"
 msgstr "تجديد"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_employee__his_badge_state__requested
+msgid "Requested"
+msgstr "مطلوبة"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__requester_id
@@ -1954,6 +2154,7 @@ msgid "Send my application"
 msgstr "إرسال ترشحي"
 
 #. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_contract_view_form
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_sheet_view_form
 msgid "Send to the Teacher"
 msgstr "إرسال إلى الأستاذ"
@@ -1962,6 +2163,11 @@ msgstr "إرسال إلى الأستاذ"
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_sheet__state__sent
 msgid "Sent"
 msgstr "مُرسلة"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__sent_on
+msgid "Sent On"
+msgstr "تاريخ الإرسال"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_daypart__sequence
@@ -2205,12 +2411,47 @@ msgid "Teacher Notified"
 msgstr "تم إشعار الأستاذ"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_hr_document_type__his_academic
+msgid "Teacher Piece"
+msgstr "وثيقة أستاذ"
+
+#. module: his_hr_academic
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_sheet_line__rate_domain
 msgid ""
 "Teacher's department for in-presence teaching, the module's rate domain for "
 "Flipped/Digital."
 msgstr ""
 "قسم الأستاذ للتدريس الحضوري، وميدان تسعيرة المقياس للتعليم المعكوس والرقمي."
+
+#. module: his_hr_academic
+#: model:his.hr.document.type,name:his_hr_academic.doc_type_acad_cv
+msgid "Teacher: CV"
+msgstr "الأستاذ: السيرة الذاتية"
+
+#. module: his_hr_academic
+#: model:his.hr.document.type,name:his_hr_academic.doc_type_acad_id_card
+msgid "Teacher: ID card"
+msgstr "الأستاذ: بطاقة التعريف"
+
+#. module: his_hr_academic
+#: model:his.hr.document.type,name:his_hr_academic.doc_type_acad_bank
+msgid "Teacher: bank details (RIB or cheque)"
+msgstr "الأستاذ: كشف الهوية البنكية أو صك مشطوب"
+
+#. module: his_hr_academic
+#: model:his.hr.document.type,name:his_hr_academic.doc_type_acad_diplomas
+msgid "Teacher: diplomas"
+msgstr "الأستاذ: الشهادات"
+
+#. module: his_hr_academic
+#: model:his.hr.document.type,name:his_hr_academic.doc_type_acad_employer_authorisation
+msgid "Teacher: employer authorisation"
+msgstr "الأستاذ: ترخيص المستخدم"
+
+#. module: his_hr_academic
+#: model:his.hr.document.type,name:his_hr_academic.doc_type_acad_photo
+msgid "Teacher: photo (badge)"
+msgstr "الأستاذ: صورة (للشارة)"
 
 #. module: his_hr_academic
 #: model:hr.job,name:his_hr_academic.job_acad_pool
@@ -2347,6 +2588,12 @@ msgstr "شكرًا لك،"
 
 #. module: his_hr_academic
 #. odoo-python
+#: code:addons/his_hr_academic/models/hr_employee.py:0
+msgid "The badge is not ready yet."
+msgstr "الشارة ليست جاهزة بعد."
+
+#. module: his_hr_academic
+#. odoo-python
 #: code:addons/his_hr_academic/models/hr_applicant.py:0
 msgid "The decision comes after the interview."
 msgstr "يأتي القرار بعد المقابلة."
@@ -2356,6 +2603,12 @@ msgstr "يأتي القرار بعد المقابلة."
 #: code:addons/his_hr_academic/models/hr_applicant.py:0
 msgid "The list can change only before it is proposed, or after a refusal."
 msgstr "لا تتغير القائمة إلا قبل اقتراحها أو بعد رفضها."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_contract.py:0
+msgid "The login %s is already used by another account."
+msgstr "اسم المستخدم %s مستعمل في حساب آخر."
 
 #. module: his_hr_academic
 #: model:his.role,description:his_hr_academic.role_n8n_academic
@@ -2374,6 +2627,12 @@ msgstr "تعدل التسعيرة قبل إعداد العقد، وليس بعد
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_contract__home_university
 msgid "The teacher's home university, printed on the contract."
 msgstr "الجامعة الأصلية للأستاذ، تطبع على العقد."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/hr_employee.py:0
+msgid "This badge was not requested."
+msgstr "لم تطلب هذه الشارة."
 
 #. module: his_hr_academic
 #. odoo-python
@@ -2640,6 +2899,11 @@ msgid "Written"
 msgstr "مكتوب"
 
 #. module: his_hr_academic
+#: model:mail.template,subject:his_hr_academic.mail_template_acad_pieces_reminder
+msgid "Your HIS teacher file: pieces still missing"
+msgstr "ملفك كأستاذ في HIS: وثائق ناقصة"
+
+#. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.application_page
 msgid ""
 "Your application is already being processed. Faculty Affairs will contact "
@@ -2669,6 +2933,11 @@ msgstr "ملفك"
 #: model:mail.template,subject:his_hr_academic.mail_template_acad_refused
 msgid "Your teaching application at HIS"
 msgstr "ترشحك للتدريس في HIS"
+
+#. module: his_hr_academic
+#: model:mail.template,subject:his_hr_academic.mail_template_acad_contract_sent
+msgid "Your teaching contract at HIS: {{ object.semester_id.display_name }}"
+msgstr "عقد التدريس الخاص بك في HIS: {{ object.semester_id.display_name }}"
 
 #. module: his_hr_academic
 #: model:mail.template,subject:his_hr_academic.mail_template_acad_sheet

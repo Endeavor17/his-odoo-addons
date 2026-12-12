@@ -44,3 +44,6 @@ access_his_acad_step_director,his.acad.step.director,model_his_acad_step,group_a
 access_his_acad_sheet_line_director,his.acad.sheet.line.director,model_his_acad_sheet_line,group_acad_director,1,0,0,0
 access_his_acad_sheet_director,his.acad.sheet.director,model_his_acad_sheet,group_acad_director,1,0,0,0
 access_ir_actions_report_acad_hr,ir.actions.report.acad.hr,base.model_ir_actions_report,group_acad_hr,1,0,0,0
+access_his_hr_document_acad_hr,his.hr.document.acad.hr,his_hr_dossier.model_his_hr_document,group_acad_hr,1,1,1,0
+access_his_hr_document_type_acad_hr,his.hr.document.type.acad.hr,his_hr_dossier.model_his_hr_document_type,group_acad_hr,1,0,0,0
+access_his_hr_document_reject_wizard_acad_hr,his.hr.document.reject.wizard.acad.hr,his_hr_lifecycle.model_his_hr_document_reject_wizard,group_acad_hr,1,1,1,0

@@ -4,6 +4,7 @@ from . import (
     test_application,
     test_contract,
     test_contract_docs,
+    test_contract_file,
     test_cv_pool,
     test_import,
     test_interview,

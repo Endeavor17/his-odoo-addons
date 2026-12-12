@@ -1,9 +1,11 @@
 import base64
+from datetime import timedelta
 
 from odoo import _, api, fields, models
 from odoo.addons.his_hr_dossier.models.lang import his_lang
 from odoo.exceptions import AccessError, UserError
 
+from .his_acad_import import _faculty_affairs_user
 from .his_acad_need import check_group
 from .his_acad_sheet import IN_PRESENCE, RATE_FIELDS
 from .his_acad_writeback import CONTRACT_VALUES
@@ -29,11 +31,26 @@ STATES = [
     ("cancelled", "Cancelled"),
 ]
 # Changes only through the buttons (sudo).
-CONTRACT_PROTECTED = {"state", "name", "person_id", "employee_id", "semester_id", "kind", "parent_id", "company_id"}
+CONTRACT_PROTECTED = {
+    "state",
+    "name",
+    "person_id",
+    "employee_id",
+    "semester_id",
+    "kind",
+    "parent_id",
+    "company_id",
+    "date_signed",
+    "sent_on",
+    "last_reminder_on",
+    "reminder_count",
+}
 # The FLP contract column's values (exact dropdown text), and the contract's own name in Arabic.
 KIND_VALUE = dict(zip(("hr04", "hr05", "hr06"), CONTRACT_VALUES, strict=True))
 SEASONS_AR = {"fall": "الخريفي", "spring": "الربيعي"}
 NO_DATE = "_ _/_ _/_ _ _ _"
+REMINDER_DAYS = 3
+MAX_REMINDERS = 5
 # A contract is cancelled before it is signed; afterwards it is a legal document.
 CANCELLABLE = ("created", "checked", "generated", "sent", "documents", "complete", "convened")
 
@@ -60,6 +77,12 @@ class HisAcadContract(models.Model):
     state = fields.Selection(STATES, default="created", required=True, readonly=True, tracking=True)
     home_university = fields.Char(help="The teacher's home university, printed on the contract.")
     date_signed = fields.Date(string="Signed On", readonly=True, copy=False)
+    sent_on = fields.Date(readonly=True, copy=False)
+    last_reminder_on = fields.Date(readonly=True, copy=False)
+    reminder_count = fields.Integer(readonly=True, copy=False)
+    missing_pieces_label = fields.Text(compute="_compute_missing_pieces")
+    piece_ids = fields.Many2many("his.hr.document", string="Pieces", compute="_compute_piece_ids")
+    badge_state = fields.Selection(related="employee_id.his_badge_state", string="Badge")
     # Template fields (HR-04/05/06), in Arabic like the contracts.
     teacher_name = fields.Char(compute="_compute_doc_labels")
     grade_label = fields.Char(compute="_compute_doc_labels")
@@ -302,6 +325,128 @@ class HisAcadContract(models.Model):
             contract._his_log("Contract generated")
             for key in sorted(set(filter(None, contract.line_ids.mapped("flp_key")))):
                 self.env["his.acad.writeback"]._his_queue(key, "contract", KIND_VALUE[contract.kind])
+        return True
+
+    # --- 2.3-2.9 file ------------------------------------------------------------------
+
+    def _his_missing_pieces(self):
+        """Teacher pieces not accepted yet; none for staff who teach (their HR file is HR's)."""
+        self.ensure_one()
+        employee = self.employee_id.sudo()
+        if not employee.his_is_vacataire:
+            return self.env["his.hr.document.type"]
+        required = self.env["his.hr.document.type"].sudo().search([("his_academic", "=", True)])
+        return required - employee.his_document_ids.filtered(lambda d: d.state == "accepted").type_id
+
+    def _compute_missing_pieces(self):
+        for contract in self:
+            names = contract._his_missing_pieces().with_context(lang=contract._his_teacher_lang()).mapped("name")
+            contract.missing_pieces_label = "\n".join(names)
+
+    def _compute_piece_ids(self):
+        Doc = self.env["his.hr.document"]
+        for contract in self:
+            employee = contract.employee_id
+            contract.piece_ids = (
+                Doc.search([("employee_id", "=", employee.id), ("type_id.his_academic", "=", True)])
+                if employee
+                else Doc
+            )
+
+    def _his_teacher_lang(self):
+        return his_lang(self.env, self.person_id.sudo().partner_id.lang)
+
+    def _his_portal_user(self):
+        """R5-14: the teacher's login; a portal user is created and invited when none exists."""
+        partner = self.person_id.sudo().partner_id
+        user = partner.with_context(active_test=False).user_ids[:1]
+        if user:
+            return user
+        email = (partner.email or "").strip().lower()
+        if not email:
+            raise UserError(_("%s has no e-mail address: add it on the teacher's record first.", partner.name))
+        Users = self.env["res.users"].sudo().with_context(no_reset_password=True)
+        if Users.with_context(active_test=False).search_count([("login", "=", email)]):
+            raise UserError(_("The login %s is already used by another account.", email))
+        user = Users.create(
+            {"login": email, "partner_id": partner.id, "group_ids": [(6, 0, self.env.ref("base.group_portal").ids)]}
+        )
+        user.with_context(create_user=True, lang=self._his_teacher_lang()).action_reset_password()
+        return user
+
+    def action_send(self):
+        """2.3: contract and the list of pieces to the teacher, portal opened; 2.4/2.9: the
+        file is complete at once when nothing is missing (an earlier semester's file)."""
+        check_group(self.env, "hr")
+        self._his_check_state("generated")
+        Doc = self.env["his.hr.document"].sudo()
+        for contract in self:
+            contract._his_portal_user()
+            employee = contract.employee_id.sudo()
+            for doc_type in contract._his_missing_pieces():
+                if doc_type not in employee.his_document_ids.type_id:
+                    Doc.create({"employee_id": employee.id, "type_id": doc_type.id})
+            attachments = (
+                self.env["ir.attachment"]
+                .sudo()
+                .search(
+                    [
+                        ("res_model", "=", contract._name),
+                        ("res_id", "=", contract.id),
+                        ("mimetype", "=", "application/pdf"),
+                    ]
+                )
+            )
+            self.env.ref("his_hr_academic.mail_template_acad_contract_sent").sudo().with_context(
+                lang=contract._his_teacher_lang()
+            ).send_mail(contract.id, email_values={"attachment_ids": [(6, 0, attachments.ids)]})
+            contract.sudo().write({"state": "documents", "sent_on": fields.Date.today()})
+            contract._his_log("Contract sent")
+            contract._his_check_complete()
+        return True
+
+    def _his_check_complete(self):
+        for contract in self.sudo().filtered(lambda c: c.state == "documents"):
+            if contract._his_missing_pieces():
+                continue
+            contract.state = "complete"
+            contract.with_env(self.env)._his_log("File complete")
+            fa = _faculty_affairs_user(self.env)
+            if fa:
+                contract.activity_schedule(
+                    "mail.mail_activity_data_todo",
+                    user_id=fa.id,
+                    summary=fa._his_lang_env()._("File of %s complete: convene the teacher", contract.teacher_name),
+                )
+
+    def _cron_his_acad_piece_reminders(self, today=None):
+        """R5-16: every three days a reminder of the missing pieces; after five, Faculty Affairs act."""
+        today = today or fields.Date.today()
+        template = self.env.ref("his_hr_academic.mail_template_acad_pieces_reminder")
+        for contract in self.sudo().search([("state", "=", "documents")]):
+            if (contract.last_reminder_on or contract.sent_on or today) > today - timedelta(days=REMINDER_DAYS):
+                continue
+            if contract.reminder_count < MAX_REMINDERS:
+                template.with_context(lang=contract._his_teacher_lang()).send_mail(contract.id)
+                contract.write({"reminder_count": contract.reminder_count + 1, "last_reminder_on": today})
+            elif contract.reminder_count == MAX_REMINDERS:
+                contract.write({"reminder_count": MAX_REMINDERS + 1, "last_reminder_on": today})
+                fa = _faculty_affairs_user(self.env)
+                if fa:
+                    contract.activity_schedule(
+                        "mail.mail_activity_data_todo",
+                        user_id=fa.id,
+                        summary=fa._his_lang_env()._(
+                            "%s still misses pieces after five reminders: call the teacher", contract.teacher_name
+                        ),
+                    )
+
+    def action_convene(self):
+        """2.7: the teacher is called in to hand the originals and sign."""
+        check_group(self.env, "hr")
+        self._his_check_state("complete")
+        self.sudo().state = "convened"
+        self._his_log("Teacher convened")
         return True
 
     def action_cancel(self, reason=None):

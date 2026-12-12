@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Badge d'un enseignant (2.5-2.8) : l'IT le fabrique, les Affaires professorales le remettent.
+         Hors de l'en-tete du formulaire (reserve aux RH). -->
+    <record id="view_employee_form_acad_badge" model="ir.ui.view">
+        <field name="name">hr.employee.form.acad.badge</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/notebook" position="before">
+                <group name="his_badge" invisible="his_badge_state == 'none'"
+                    groups="his_hr_academic.group_acad_hr,his_hr_dossier.group_hr_it,hr.group_hr_user">
+                    <field name="his_badge_state"/>
+                    <div colspan="2">
+                        <button name="action_his_badge_ready" type="object" string="Badge Ready" class="btn-primary"
+                            invisible="his_badge_state != 'requested'" groups="his_hr_dossier.group_hr_it"/>
+                        <button name="action_his_badge_handed" type="object" string="Badge Handed Over" class="btn-primary"
+                            invisible="his_badge_state != 'ready'" groups="his_hr_academic.group_acad_hr"/>
+                    </div>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

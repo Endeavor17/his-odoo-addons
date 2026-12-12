@@ -41,6 +41,10 @@
                         invisible="state != 'created'" groups="his_hr_academic.group_acad_hr"/>
                     <button name="action_generate" type="object" string="Generate the Contract" class="btn-primary"
                         invisible="state != 'checked'" groups="his_hr_academic.group_acad_hr"/>
+                    <button name="action_send" type="object" string="Send to the Teacher" class="btn-primary"
+                        invisible="state != 'generated'" groups="his_hr_academic.group_acad_hr"/>
+                    <button name="action_convene" type="object" string="Convene the Teacher" class="btn-primary"
+                        invisible="state != 'complete'" groups="his_hr_academic.group_acad_hr"/>
                     <button name="action_open_cancel" type="object" string="Cancel"
                         invisible="state not in ('created', 'checked', 'generated', 'sent', 'documents', 'complete', 'convened')"
                         groups="his_hr_academic.group_acad_hr"/>
@@ -63,6 +67,8 @@
                             <field name="total_amount"/>
                             <field name="home_university" readonly="state not in ('created', 'checked')"/>
                             <field name="date_signed" invisible="not date_signed"/>
+                            <field name="badge_state" invisible="not employee_id"
+                                groups="his_hr_academic.group_acad_hr,his_hr_dossier.group_hr_it,hr.group_hr_user"/>
                         </group>
                     </group>
                     <notebook>
@@ -77,6 +83,24 @@
                                     <field name="rate_domain" readonly="parent.state not in ('created', 'checked')"/>
                                     <field name="hourly_rate" readonly="parent.state not in ('created', 'checked')"/>
                                     <field name="planned_amount" sum="Total"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page name="pieces" string="Pieces" invisible="state in ('created', 'checked', 'generated')"
+                            groups="his_hr_academic.group_acad_hr">
+                            <field name="piece_ids" readonly="1">
+                                <list>
+                                    <field name="type_id"/>
+                                    <field name="file" filename="file_name" widget="binary"/>
+                                    <field name="file_name" column_invisible="1"/>
+                                    <field name="state" widget="badge" decoration-success="state == 'accepted'"
+                                        decoration-danger="state == 'rejected'" decoration-info="state == 'uploaded'"/>
+                                    <field name="reject_reason" optional="show"/>
+                                    <button name="action_accept" type="object" string="Accept" icon="fa-check"
+                                        invisible="state != 'uploaded'"/>
+                                    <button name="%(his_hr_lifecycle.action_his_hr_document_reject_wizard)d" type="action"
+                                        string="Reject" icon="fa-times" context="{'default_document_id': id}"
+                                        invisible="state not in ('uploaded', 'accepted')"/>
                                 </list>
                             </field>
                         </page>
