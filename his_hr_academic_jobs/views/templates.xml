@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- /jobs/apply/<appel academique> : le formulaire du lien personnel (his_hr_academic)
+         dans la mise en page du site, avec nom, e-mail, CV et reCAPTCHA (data-captcha). -->
+    <template id="apply_page" name="Academic Online Application">
+        <t t-call="website.layout">
+            <t t-call="his_hr_academic.application_style"/>
+            <main class="his-acad">
+                <t t-if="thanks">
+                    <div class="his-acad-done"><h1>Thank you</h1><p>Your application is recorded in our CV pool. Faculty Affairs will contact you when a teaching need matches your profile.</p></div>
+                </t>
+                <t t-else="">
+                    <h1>Teaching at HIS</h1>
+                    <p class="text-muted" t-out="job.name"/>
+                    <form method="post" enctype="multipart/form-data" data-captcha="his_acad_apply" t-att-action="'/his/acad/jobs/apply/%s' % job.id">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <section t-att-class="'his-acad-block his-acad-error' if set(errors) &amp; {'partner_name', 'email_from', 'cv', 'captcha'} else 'his-acad-block'">
+                            <h2>About you</h2>
+                            <div t-att-class="'mb-3 his-acad-error his-acad-error-partner_name' if 'partner_name' in errors else 'mb-3'">
+                                <label class="form-label" for="partner_name">Full name</label>
+                                <input class="form-control" type="text" name="partner_name" id="partner_name" maxlength="128" required="required" t-att-value="contact.get('partner_name')"/>
+                            </div>
+                            <div t-att-class="'mb-3 his-acad-error his-acad-error-email_from' if 'email_from' in errors else 'mb-3'">
+                                <label class="form-label" for="email_from">E-mail</label>
+                                <input class="form-control" type="email" name="email_from" id="email_from" required="required" t-att-value="contact.get('email_from')"/>
+                            </div>
+                            <div t-att-class="'mb-3 his-acad-error his-acad-error-cv' if 'cv' in errors else 'mb-3'">
+                                <label class="form-label" for="cv">Your CV (PDF or Word .docx, 5 MB at most)</label>
+                                <input class="form-control" type="file" name="cv" id="cv" accept=".pdf,.docx" required="required"/>
+                            </div>
+                            <div t-if="'captcha' in errors" class="alert alert-warning his-acad-error-captcha">The anti-spam check failed: please send the form again.</div>
+                        </section>
+                        <t t-call="his_hr_academic.application_form"/>
+                        <button type="submit" class="btn btn-his">Send my application</button>
+                    </form>
+                </t>
+            </main>
+        </t>
+    </template>
+</odoo>
