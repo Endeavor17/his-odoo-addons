@@ -123,6 +123,51 @@ class TestContractSigning(ContractMixin, InterviewMixin, HisAcadCase):
             with self.assertRaises(AccessError):
                 contract.with_user(user).action_add_to_batch()
 
+    def test_cancelled_contract_leaves_its_batch(self):
+        kept, dropped = self._convened("Kept One"), self._convened("Dropped One")
+        batch = self._batch(kept | dropped)
+        self._reason(dropped, "action_cancel", "Wrong teacher", self.users["hr"])
+        self.assertFalse(dropped.batch_id)
+        batch.with_user(self.users["hr"]).action_send()
+        batch.with_user(self.users["director"]).action_return()
+        self.assertEqual((kept.state, dropped.state), ("signed", "cancelled"))
+        self.assertFalse(dropped.date_signed)
+
+    def test_batch_send_refuses_non_convened_contracts(self):
+        contract = self._convened("Late Change")
+        batch = self._batch(contract)
+        contract.sudo().state = "complete"
+        with self.assertRaises(UserError):
+            batch.with_user(self.users["hr"]).action_send()
+
+    def test_batch_create_with_contracts_refused(self):
+        contract = self._convened("Rpc Batch")
+        with self.assertRaises(AccessError):
+            self.env["his.acad.batch"].with_user(self.users["hr"]).create(
+                {"kind": "contracts", "contract_ids": [(6, 0, contract.ids)]}
+            )
+
+    def test_copies_and_scan_locked_outside_their_state(self):
+        contract = self._convened("Locked Copies")
+        with self.assertRaises(UserError):
+            contract.with_user(self.users["hr"]).copy_file = True
+        with self.assertRaises(UserError):
+            contract.with_user(self.users["hr"]).handover_scan = SCAN
+
+    def test_faculty_affairs_opens_handover_receipt(self):
+        contract = self._signed()
+        contract.sudo().state = "notified"
+        contract.with_user(self.users["hr"]).handover_scan = SCAN
+        contract.with_user(self.users["hr"]).action_handed()
+        self.env.invalidate_all()
+        ack = contract.with_user(self.users["hr"]).handover_ack_id
+        self.assertTrue(ack.read(["name", "state"]))
+
+    def test_batch_and_badge_steps_are_logged(self):
+        contract = self._convened("Logged One")
+        self._batch(contract)
+        self.assertIn("Added to the signing batch", contract.sudo().his_step_ids.mapped("step"))
+
     def test_signed_contract_cannot_be_cancelled(self):
         contract = self._signed()
         with self.assertRaises(UserError):

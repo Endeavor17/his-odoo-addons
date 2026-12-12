@@ -502,6 +502,7 @@ class HisAcadContract(models.Model):
         """2.8: Faculty Affairs hand the badge over at the convocation."""
         check_group(self.env, "hr")
         self.employee_id.action_his_badge_handed()
+        self._his_log("Badge handed over")
         return True
 
     def action_convene(self):
@@ -522,6 +523,7 @@ class HisAcadContract(models.Model):
         batch = Batch.search([("kind", "=", "contracts"), ("state", "=", "draft")], order="id desc", limit=1)
         batch = batch or Batch.create({"kind": "contracts"})
         self.sudo().batch_id = batch
+        self._his_log("Added to the signing batch", reason=batch.name)
         return {"type": "ir.actions.act_window", "res_model": "his.acad.batch", "res_id": batch.id, "view_mode": "form"}
 
     def action_copies(self):
@@ -581,7 +583,7 @@ class HisAcadContract(models.Model):
         amendments._his_check_state(*CANCELLABLE)
         todo = self | amendments.with_env(self.env)
         todo._his_log("Contract cancelled", decision="rejected", reason=reason)
-        todo.sudo().state = "cancelled"
+        todo.sudo().write({"state": "cancelled", "batch_id": False})  # never signed with its old batch
         # The kind of a cancelled contract must not reach the FLP sheet any more.
         keys = [key for key in todo.sudo().line_ids.mapped("flp_key") if key]
         if keys:

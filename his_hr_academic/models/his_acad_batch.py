@@ -53,6 +53,8 @@ class HisAcadBatch(models.Model):
         for batch in self:
             if not batch.contract_ids:
                 raise UserError(_("Add the convened contracts to the batch first."))
+            if batch.contract_ids.filtered(lambda c: c.state != "convened"):
+                raise UserError(_("Only convened contracts go to the director: take the others out of the batch."))
             batch.sudo().write({"state": "sent", "sent_on": fields.Date.today()})
             batch.contract_ids.sudo().state = "signing"
             batch.env["his.acad.step"]._his_log(batch, "Sent to the director")
@@ -80,7 +82,8 @@ class HisAcadBatch(models.Model):
         for batch in self:
             batch.sudo().write({"state": "returned", "returned_on": today})
             batch.sudo().activity_ids.action_feedback()
-            batch.contract_ids.sudo().write({"state": "signed", "date_signed": today})
+            signing = batch.contract_ids.filtered(lambda c: c.state == "signing")
+            signing.sudo().write({"state": "signed", "date_signed": today})
             batch.env["his.acad.step"]._his_log(batch, "Returned signed", decision="approved")
-            batch.contract_ids._his_log("Signed", decision="approved", reason=batch.name)
+            signing._his_log("Signed", decision="approved", reason=batch.name)
         return True

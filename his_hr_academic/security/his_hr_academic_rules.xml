@@ -66,6 +66,13 @@
         <field name="groups" eval="[(4, ref('group_acad_hr'))]"/>
         <field name="domain_force">[('type_id.his_academic', '=', True)]</field>
     </record>
+    <!-- Decharges : les Affaires professorales lisent celles des contrats d'enseignement. -->
+    <record id="rule_acknowledgement_acad_hr" model="ir.rule">
+        <field name="name">Acknowledgements: teaching contracts only (Faculty Affairs)</field>
+        <field name="model_id" ref="his_hr_dossier.model_his_hr_acknowledgement"/>
+        <field name="groups" eval="[(4, ref('group_acad_hr'))]"/>
+        <field name="domain_force">[('res_model', '=', 'his.acad.contract')]</field>
+    </record>
     <!-- Creneaux d'entretien : les appels academiques seulement. -->
     <record id="rule_slot_acad" model="ir.rule">
         <field name="name">Interview Slot: teaching calls (academic HR)</field>

@@ -80,7 +80,7 @@
                             <field name="batch_id" invisible="not batch_id"/>
                             <field name="handed_on" invisible="not handed_on"/>
                             <field name="handover_ack_id" invisible="not handover_ack_id"/>
-                            <field name="badge_state" invisible="not employee_id"
+                            <field name="badge_state" invisible="not employee_id or badge_state in (False, 'none')"
                                 groups="his_hr_academic.group_acad_hr,his_hr_dossier.group_hr_it,hr.group_hr_user"/>
                         </group>
                     </group>

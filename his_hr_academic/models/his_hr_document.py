@@ -4,8 +4,7 @@ from odoo.exceptions import AccessError, UserError
 FA = "his_hr_academic.group_acad_hr"
 # What Faculty Affairs may change on a teacher piece themselves (a paper piece brought in, a
 # rejection); accepting goes through action_accept, which checks the file.
-FA_FIELDS = {"file", "file_name", "state", "reject_reason", "checked_by_id", "checked_on"}
-FA_STATES = {"uploaded", "rejected"}
+FA_FIELDS = {"file", "file_name"}
 
 
 class HisHrDocumentType(models.Model):
@@ -39,14 +38,24 @@ class HisHrDocument(models.Model):
             return super(HisHrDocument, self.sudo()).action_accept()
         return super().action_accept()
 
+    def action_reject(self, reason=None):
+        # Same path as accepting: Faculty Affairs reject teacher pieces through the button only.
+        if self._his_faculty_affairs_only():
+            if self.filtered(lambda d: not d.type_id.his_academic):
+                raise AccessError(_("Faculty Affairs check the teacher pieces only."))
+            self.check_access("write")
+            return super(HisHrDocument, self.sudo()).action_reject(reason)
+        return super().action_reject(reason)
+
     def write(self, vals):
-        if self._his_faculty_affairs_only() and (
-            set(vals) - FA_FIELDS or ("state" in vals and vals["state"] not in FA_STATES)
-        ):
-            raise AccessError(_("Faculty Affairs check the teacher pieces only."))
+        if self._his_faculty_affairs_only():
+            if set(vals) - FA_FIELDS:
+                raise AccessError(_("Faculty Affairs check the teacher pieces only."))
+            if "file" in vals:
+                vals = {**vals, "state": "uploaded"}  # a new file is checked again
         res = super().write(vals)
-        if vals.get("state") == "rejected":
-            # A piece sent back reopens a file that was complete.
+        if vals.get("state") in ("rejected", "uploaded", "missing"):
+            # A piece sent back or replaced reopens a file that was complete.
             employees = self.sudo().filtered("type_id.his_academic").employee_id
             self.env["his.acad.contract"].sudo().search(
                 [("employee_id", "in", employees.ids), ("state", "=", "complete")]

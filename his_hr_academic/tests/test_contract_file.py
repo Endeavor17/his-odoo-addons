@@ -207,6 +207,34 @@ class TestContractFile(ContractMixin, InterviewMixin, HisAcadCase):
         with self.assertRaises(UserError):
             piece.action_accept()  # no file yet
 
+    def test_faculty_affairs_cannot_forge_check_trace_or_swap_accepted_file(self):
+        contract = self._generated()
+        self._send(contract)
+        self._accept_all(contract)
+        piece = self._docs(contract)[:1]
+        hr = piece.with_user(self.users["hr"])
+        for vals in ({"checked_by_id": self.plain.id}, {"checked_on": "2020-01-01"}, {"state": "rejected"}):
+            with self.assertRaises(AccessError):
+                hr.write(vals)
+        hr.write({"file": b"UEsDBA==", "file_name": "new.pdf"})
+        self.assertEqual(piece.state, "uploaded", "a new file is checked again")
+        self.assertEqual(contract.state, "documents", "and the file is open again")
+
+    def test_faculty_affairs_rejects_through_the_wizard(self):
+        contract = self._generated()
+        self._send(contract)
+        piece = self._docs(contract)[:1]
+        piece.sudo().write({"file": b"UEsDBA==", "file_name": "p.pdf", "state": "uploaded"})
+        wizard = (
+            self.env["his.hr.document.reject.wizard"]
+            .with_user(self.users["hr"])
+            .create({"document_id": piece.id, "reason": "Unreadable"})
+        )
+        wizard.action_reject()
+        self.assertEqual(
+            (piece.state, piece.reject_reason, piece.checked_by_id), ("rejected", "Unreadable", self.users["hr"])
+        )
+
     def test_returning_former_staff_gets_teacher_pieces(self):
         former = self.env["hr.employee"].create(
             {"name": "Former Staff", "contract_type_id": self.env.ref("his_hr_base.contract_type_dz_cdi").id}
@@ -260,6 +288,7 @@ class TestContractFile(ContractMixin, InterviewMixin, HisAcadCase):
         self.assertEqual(employee.sudo().his_badge_state, "ready")
         contract.with_user(self.users["hr"]).action_badge_handed()
         self.assertEqual(employee.sudo().his_badge_state, "handed")
+        self.assertIn("Badge handed over", contract.sudo().his_step_ids.mapped("step"))
         with self.assertRaises(UserError):
             contract.with_user(self.users["hr"]).action_badge_handed()
 

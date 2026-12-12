@@ -48,3 +48,4 @@ access_his_hr_document_type_acad_hr,his.hr.document.type.acad.hr,his_hr_dossier.
 access_his_hr_document_reject_wizard_acad_hr,his.hr.document.reject.wizard.acad.hr,his_hr_lifecycle.model_his_hr_document_reject_wizard,group_acad_hr,1,1,1,0
 access_his_acad_batch_hr,his.acad.batch.hr,model_his_acad_batch,group_acad_hr,1,1,1,0
 access_his_acad_batch_director,his.acad.batch.director,model_his_acad_batch,group_acad_director,1,1,0,0
+access_his_hr_acknowledgement_acad_hr,his.hr.acknowledgement.acad.hr,his_hr_dossier.model_his_hr_acknowledgement,group_acad_hr,1,0,0,0
