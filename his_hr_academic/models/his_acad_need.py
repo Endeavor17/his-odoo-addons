@@ -117,6 +117,10 @@ class HisAcadNeed(models.Model):
         self._his_check_state("proposed")
         self._his_move("refused", "List refused", decision="rejected", reason=reason)
 
+    def _his_check_sheet_need(self):
+        if self.filtered(lambda n: n.state not in ("validated", "covered")):
+            raise UserError(_("A teaching sheet needs a validated teaching need."))
+
     def action_cancel(self, reason=False):
         if not (
             self.env.su or any(self.env.user.has_group(f"his_hr_academic.group_acad_{k}") for k in ("hr", "pedagogy"))

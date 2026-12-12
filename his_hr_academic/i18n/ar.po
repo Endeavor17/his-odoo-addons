@@ -118,6 +118,12 @@ msgid "A teaching sheet is prepared from a validated application."
 msgstr "تُعدّ البطاقة التقنية انطلاقًا من ترشح مصادق عليه."
 
 #. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_need.py:0
+msgid "A teaching sheet needs a validated teaching need."
+msgstr "تتطلب البطاقة التقنية احتياجًا تدريسيًا مصادقًا عليه."
+
+#. module: his_hr_academic
 #: model:his.role,name:his_hr_academic.role_acad_director
 #: model:res.groups,name:his_hr_academic.group_acad_director
 msgid "Academic Affairs Director"

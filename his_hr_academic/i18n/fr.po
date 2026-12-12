@@ -123,6 +123,12 @@ msgid "A teaching sheet is prepared from a validated application."
 msgstr "Une fiche technique se prépare depuis une candidature validée."
 
 #. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_need.py:0
+msgid "A teaching sheet needs a validated teaching need."
+msgstr "Une fiche technique demande un besoin d'enseignement validé."
+
+#. module: his_hr_academic
 #: model:his.role,name:his_hr_academic.role_acad_director
 #: model:res.groups,name:his_hr_academic.group_acad_director
 msgid "Academic Affairs Director"
@@ -1642,7 +1648,7 @@ msgstr "Transmettre à l'enseignant"
 #. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_sheet__state__sent
 msgid "Sent"
-msgstr "Remis"
+msgstr "Transmise"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_daypart__sequence

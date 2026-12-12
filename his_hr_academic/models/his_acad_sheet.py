@@ -1,6 +1,7 @@
 import base64
 
 from odoo import _, api, fields, models
+from odoo.addons.his_hr_dossier.models.lang import his_lang
 from odoo.exceptions import AccessError, UserError
 
 from .his_acad_import import _faculty_affairs_user
@@ -88,7 +89,9 @@ class HisAcadSheet(models.Model):
         for sheet in self:
             if not sheet.line_ids:
                 raise UserError(_("Add at least one module to the teaching sheet."))
+            sheet.need_id.sudo()._his_check_sheet_need()
             app = sheet.applicant_id.sudo()
+            lang = his_lang(self.env, app.partner_id.lang)
             if not sheet.person_id and app:
                 app._his_link_person()
                 sheet.sudo().person_id = app.his_staff_person_id
@@ -99,7 +102,10 @@ class HisAcadSheet(models.Model):
                     )
                 )
             pdf, _filetype = (
-                self.env["ir.actions.report"].sudo()._render_py3o("his_hr_academic.report_acad_sheet", sheet.ids)
+                self.env["ir.actions.report"]
+                .sudo()
+                .with_context(lang=lang)
+                ._render_py3o("his_hr_academic.report_acad_sheet", sheet.ids)
             )
             attachment = (
                 self.env["ir.attachment"]
@@ -119,7 +125,7 @@ class HisAcadSheet(models.Model):
             if app:
                 app.his_acad_state = "sheet_sent"
                 app._his_acad_log("Teaching sheet sent", reason=sheet.name)
-                self.env.ref("his_hr_academic.mail_template_acad_sheet").sudo().send_mail(
+                self.env.ref("his_hr_academic.mail_template_acad_sheet").sudo().with_context(lang=lang).send_mail(
                     sheet.id, email_values={"attachment_ids": [(4, attachment.id)]}
                 )
             fa = _faculty_affairs_user(self.env)
@@ -176,7 +182,8 @@ class HisAcadSheetLine(models.Model):
     def write(self, vals):
         if not self.env.su:
             check_sheet_actor(self.env)
-            self.sheet_id._his_check_draft()
+            # La feuille d'arrivee aussi : une ligne n'entre pas dans une fiche transmise.
+            (self.sheet_id | self.sheet_id.browse(vals.get("sheet_id") or []))._his_check_draft()
         return super().write(vals)
 
     def unlink(self):

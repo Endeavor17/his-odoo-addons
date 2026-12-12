@@ -125,3 +125,66 @@ class TestSheet(InterviewMixin, HisAcadCase):
         _need, app = self._validated(email="v10@example.dz")
         with self.assertRaises(AccessError):
             app.with_user(self.users["quality"]).action_his_acad_prepare_sheet()
+
+    # --- revue 4.5 -------------------------------------------------------------------------
+
+    def _suggested(self, app, email):
+        person = (
+            self.env["his.person"]
+            .sudo()
+            .create({"name": app.partner_name, "email_personnel": email, "type_personne": "candidat"})
+        )
+        app.sudo().his_staff_suggested_person_id = person
+        return person
+
+    def test_identity_buttons_refuse_staff_applicants(self):
+        job = self.env["hr.job"].create({"name": "Staff job (identity test)"})
+        staff = self.env["hr.applicant"].sudo().create({"partner_name": "Staff Two", "job_id": job.id})
+        self._suggested(staff, "staff2@example.dz")
+        for method in ("action_his_acad_use_suggested_person", "action_his_acad_new_person"):
+            with self.subTest(method=method), self.assertRaises(AccessError):
+                getattr(staff.with_user(self.users["hr"]), method)()
+            self.env.invalidate_all()
+            self.assertFalse(staff.sudo().his_staff_person_id)
+
+    def test_academic_groups_see_the_person_fields(self):
+        _need, app = self._validated(email="v11@example.dz")
+        person = self._suggested(app, "v11@example.dz")
+        self.env.invalidate_all()
+        for key in ("hr", "pedagogy"):
+            spec = {"his_acad_suggested_person_id": {"fields": {"display_name": {}}}, "his_acad_person_id": {}}
+            data = app.with_user(self.users[key]).web_read(spec)[0]
+            self.assertEqual(data["his_acad_suggested_person_id"]["id"], person.id, key)
+
+    def test_line_cannot_move_into_a_sent_sheet(self):
+        _need, app = self._validated(email="v12@example.dz", need_modules=self.mod_a)
+        app.sudo()._his_link_person()
+        sent = self._prepare(app)
+        self._send(sent)
+        _need2, app2 = self._validated(email="v13@example.dz", need_modules=self.mod_a)
+        draft = self._prepare(app2)
+        with self.assertRaises(UserError):
+            draft.line_ids.with_user(self.users["pedagogy"]).write({"sheet_id": sent.id})
+        self.env.invalidate_all()
+        self.assertEqual(len(sent.line_ids), 1)
+
+    def test_no_sheet_on_a_cancelled_need(self):
+        need, app = self._validated(email="v14@example.dz", need_modules=self.mod_a)
+        app.sudo()._his_link_person()
+        sheet = self._prepare(app)
+        need.with_user(self.users["pedagogy"]).action_cancel(reason="Module closed")
+        with self.assertRaises(UserError):
+            self._send(sheet)
+        sheet.sudo().unlink()
+        with self.assertRaises(UserError):
+            self._prepare(app)
+
+    def test_sheet_mail_in_the_teachers_language(self):
+        if "fr_FR" not in dict(self.env["res.lang"].get_installed()):
+            self.skipTest("French not installed")
+        _need, app = self._validated(email="v15@example.dz", need_modules=self.mod_a)
+        app.sudo()._his_link_person()
+        self.users["pedagogy"].sudo().lang = "en_US"
+        self._send(self._prepare(app))
+        mail = self.env["mail.mail"].sudo().search([("email_to", "ilike", "v15@example.dz")], order="id desc", limit=1)
+        self.assertTrue(mail.subject.startswith("Votre fiche technique"), mail.subject)

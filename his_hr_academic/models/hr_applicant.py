@@ -56,8 +56,15 @@ class HrApplicant(models.Model):
     his_acad_form_on = fields.Datetime(string="Form Received On", readonly=True, copy=False)
     his_acad_grid_input_id = fields.Many2one("survey.user_input", string="Interview Grid", readonly=True, copy=False)
     his_acad_need_id = fields.Many2one("his.acad.need", string="Teaching Need", readonly=True, copy=False, index=True)
-    his_acad_person_id = fields.Many2one(related="his_staff_person_id", string="Person Record")
-    his_acad_suggested_person_id = fields.Many2one(related="his_staff_suggested_person_id", string="Looks Like")
+    # Les champs du personnel sont reserves a hr.group_hr_user : les groupes academiques les lisent ici.
+    his_acad_person_id = fields.Many2one(
+        related="his_staff_person_id", string="Person Record", groups=",".join((*ACADEMIC_GROUPS, "hr.group_hr_user"))
+    )
+    his_acad_suggested_person_id = fields.Many2one(
+        related="his_staff_suggested_person_id",
+        string="Looks Like",
+        groups=",".join((*ACADEMIC_GROUPS, "hr.group_hr_user")),
+    )
     his_acad_score = fields.Integer(string="Interview Score (/40)", readonly=True, copy=False)
 
     _his_reason_methods = ("action_his_acad_reject",)
@@ -356,8 +363,13 @@ class HrApplicant(models.Model):
 
     # --- Identite : la meme personne, jamais une seconde fiche ----------------------------
 
-    def action_his_acad_use_suggested_person(self):
+    def _his_acad_check_identity(self):
         check_group(self.env, "hr")
+        if self.sudo().filtered(lambda a: not a.his_is_academic):
+            raise AccessError(_("This step is not yours to take."))
+
+    def action_his_acad_use_suggested_person(self):
+        self._his_acad_check_identity()
         for app in self.sudo().filtered("his_staff_suggested_person_id"):
             app.write(
                 {"his_staff_person_id": app.his_staff_suggested_person_id.id, "his_staff_suggested_person_id": False}
@@ -366,7 +378,7 @@ class HrApplicant(models.Model):
 
     def action_his_acad_new_person(self):
         """The suggestion is a namesake: a new person record."""
-        check_group(self.env, "hr")
+        self._his_acad_check_identity()
         for app in self.sudo().filtered("his_staff_suggested_person_id"):
             app.write({"his_confirmed_new": True, "his_staff_suggested_person_id": False})
             app._his_link_person()
@@ -380,6 +392,7 @@ class HrApplicant(models.Model):
         app = self.sudo()
         if app.his_acad_state != "validated" or not app.his_acad_need_id:
             raise UserError(_("Prepare the teaching sheet of a validated applicant."))
+        app.his_acad_need_id._his_check_sheet_need()
         Sheet = self.env["his.acad.sheet"].sudo()
         sheet = Sheet.search([("applicant_id", "=", app.id), ("state", "=", "draft")], limit=1)
         if not sheet:
