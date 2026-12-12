@@ -1,5 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <record id="his_acad_resolve_wizard_view_form" model="ir.ui.view">
+        <field name="name">his.acad.resolve.wizard.form</field>
+        <field name="model">his.acad.resolve.wizard</field>
+        <field name="arch" type="xml">
+            <form class="o_his_ui">
+                <group>
+                    <field name="import_id" readonly="1" string="FLP Row"/>
+                    <field name="person_id" options="{'no_create': True}"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Apply the Row" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_his_acad_resolve_wizard" model="ir.actions.act_window">
+        <field name="name">Choose the Teacher</field>
+        <field name="res_model">his.acad.resolve.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
     <record id="his_acad_import_view_list" model="ir.ui.view">
         <field name="name">his.acad.import.list</field>
         <field name="model">his.acad.import</field>
@@ -22,6 +44,9 @@
         <field name="arch" type="xml">
             <form class="o_his_ui" create="0" edit="0" delete="0">
                 <header>
+                    <button name="%(action_his_acad_resolve_wizard)d" type="action" string="Choose the Teacher"
+                        class="btn-primary" context="{'default_import_id': id}"
+                        invisible="source != 'flp' or state != 'review'" groups="his_hr_academic.group_acad_hr"/>
                     <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>

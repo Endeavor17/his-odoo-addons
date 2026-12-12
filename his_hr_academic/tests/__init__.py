@@ -7,6 +7,7 @@ from . import (
     test_contract_file,
     test_contract_signing,
     test_cv_pool,
+    test_flp,
     test_import,
     test_interview,
     test_need,

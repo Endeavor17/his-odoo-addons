@@ -1,0 +1,399 @@
+{
+ "name": "HIS academic - W1b FLP write-back (test copy; dry run on the live sheet)",
+ "nodes": [
+  {
+   "parameters": {
+    "rule": {
+     "interval": [
+      {
+       "field": "minutes",
+       "minutesInterval": 15
+      }
+     ]
+    }
+   },
+   "name": "Every 15 minutes",
+   "type": "n8n-nodes-base.scheduleTrigger",
+   "typeVersion": 1.2,
+   "position": [
+    0,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "https://miniodoo.his.edu.dz/json/2/his.acad.writeback/pending",
+    "options": {},
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "X-Odoo-Database",
+       "value": "his_dev"
+      }
+     ]
+    },
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({ limit: 100 }) }}"
+   },
+   "name": "Pending write-backs",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    240,
+    0
+   ],
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 5000,
+   "credentials": {
+    "httpHeaderAuth": {
+     "name": "Odoo - svc_n8n_academic"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "method": "GET",
+    "url": "https://sheets.googleapis.com/v4/spreadsheets/1x5L8lWvW0eWOjhYHtXyDZmRFT6ZKHMMDNEetWs5zaxU",
+    "options": {},
+    "authentication": "predefinedCredentialType",
+    "nodeCredentialType": "googleApi",
+    "sendQuery": true,
+    "queryParameters": {
+     "parameters": [
+      {
+       "name": "fields",
+       "value": "properties.title"
+      }
+     ]
+    }
+   },
+   "name": "Test copy title",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    480,
+    0
+   ],
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 5000,
+   "credentials": {
+    "googleApi": {
+     "name": "Google - HIS academic"
+    }
+   },
+   "executeOnce": true
+  },
+  {
+   "parameters": {
+    "method": "GET",
+    "url": "https://sheets.googleapis.com/v4/spreadsheets/1x5L8lWvW0eWOjhYHtXyDZmRFT6ZKHMMDNEetWs5zaxU/values/'COHORT 02 Profs Finances'!A1:BC1000",
+    "options": {},
+    "authentication": "predefinedCredentialType",
+    "nodeCredentialType": "googleApi"
+   },
+   "name": "Read test copy",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    720,
+    0
+   ],
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 5000,
+   "credentials": {
+    "googleApi": {
+     "name": "Google - HIS academic"
+    }
+   },
+   "executeOnce": true
+  },
+  {
+   "parameters": {
+    "method": "GET",
+    "url": "https://sheets.googleapis.com/v4/spreadsheets/SET-THE-LIVE-FLP-SHEET-ID/values/'COHORT 02 Profs Finances'!A1:BC1000",
+    "options": {},
+    "authentication": "predefinedCredentialType",
+    "nodeCredentialType": "googleApi"
+   },
+   "name": "Read FLP tab (live, read only)",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    960,
+    0
+   ],
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 5000,
+   "credentials": {
+    "googleApi": {
+     "name": "Google - HIS academic"
+    }
+   },
+   "executeOnce": true
+  },
+  {
+   "parameters": {
+    "jsCode": "// W1b: where each pending value goes. A row of the HIS test copy is written there; a row of the\n// live FLP sheet only gets a dry-run plan (cell, old -> new) sent to Odoo: NOTHING is written to\n// the live sheet (Director, 2026-12-11). A row in neither sheet is reported as an error.\nconst TEST_TITLE = 'FLP – TEST (HIS)';\nconst TAB = 'COHORT 02 Profs Finances';\nconst COLUMN = { contract: 'X', payment_a1: 'AO', payment_a2: 'BA' };\nconst index = l => [...l].reduce((n, c) => n * 26 + c.charCodeAt(0) - 64, 0) - 1;\nif ($('Test copy title').first().json.properties?.title !== TEST_TITLE) throw new Error('Not the HIS test copy: nothing written');\nconst rowsOf = node => {\n  const map = {};\n  ($(node).first().json.values || []).forEach((row, i) => {\n    const key = String(row[index('BC')] ?? '').trim();\n    if (key && i > 0 && !(key in map)) map[key] = { n: i + 1, row };\n  });\n  return map;\n};\nconst test = rowsOf('Read test copy');\nconst live = rowsOf('Read FLP tab (live, read only)');\nconst data = [], done_ids = [], plans = [], errors = {};\nfor (const item of $('Pending write-backs').all()) {\n  const line = item.json;\n  const letter = COLUMN[line.column];\n  if (!letter) { errors[line.id] = `Unknown column ${line.column}`; continue; }\n  if (test[line.row_key]) {\n    data.push({ range: `'${TAB}'!${letter}${test[line.row_key].n}`, values: [[line.value]] });\n    done_ids.push(line.id);\n  } else if (live[line.row_key]) {\n    const { n, row } = live[line.row_key];\n    plans.push({ id: line.id, cell: `${letter}${n}`, old: String(row[index(letter)] ?? ''), new: line.value });\n  } else {\n    errors[line.id] = `HIS_ID ${line.row_key} not found in the test copy nor in the FLP sheet`;\n  }\n}\nreturn [{ json: { data, done_ids, plans, errors } }];"
+   },
+   "name": "Plan the cells",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1200,
+    0
+   ],
+   "executeOnce": true
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "strict",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "leftValue": "={{ $json.data.length }}",
+       "rightValue": 0,
+       "operator": {
+        "type": "number",
+        "operation": "gt"
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   },
+   "name": "Anything for the test copy?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    1440,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "https://sheets.googleapis.com/v4/spreadsheets/1x5L8lWvW0eWOjhYHtXyDZmRFT6ZKHMMDNEetWs5zaxU/values:batchUpdate",
+    "options": {},
+    "authentication": "predefinedCredentialType",
+    "nodeCredentialType": "googleApi",
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({ valueInputOption: 'RAW', data: $json.data }) }}"
+   },
+   "name": "Write test copy only",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1680,
+    -120
+   ],
+   "retryOnFail": false,
+   "maxTries": 3,
+   "waitBetweenTries": 5000,
+   "credentials": {
+    "googleApi": {
+     "name": "Google - HIS academic"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "https://miniodoo.his.edu.dz/json/2/his.acad.writeback/confirm",
+    "options": {},
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "X-Odoo-Database",
+       "value": "his_dev"
+      }
+     ]
+    },
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({ done_ids: $('Plan the cells').first().json.done_ids, errors: $('Plan the cells').first().json.errors }) }}"
+   },
+   "name": "Confirm to Odoo",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1920,
+    0
+   ],
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 5000,
+   "credentials": {
+    "httpHeaderAuth": {
+     "name": "Odoo - svc_n8n_academic"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "https://miniodoo.his.edu.dz/json/2/his.acad.writeback/report_plan",
+    "options": {},
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "X-Odoo-Database",
+       "value": "his_dev"
+      }
+     ]
+    },
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({ plans: $('Plan the cells').first().json.plans }) }}"
+   },
+   "name": "Dry-run plan to Odoo",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    2160,
+    0
+   ],
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 5000,
+   "credentials": {
+    "httpHeaderAuth": {
+     "name": "Odoo - svc_n8n_academic"
+    }
+   }
+  }
+ ],
+ "connections": {
+  "Every 15 minutes": {
+   "main": [
+    [
+     {
+      "node": "Pending write-backs",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Pending write-backs": {
+   "main": [
+    [
+     {
+      "node": "Test copy title",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Test copy title": {
+   "main": [
+    [
+     {
+      "node": "Read test copy",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Read test copy": {
+   "main": [
+    [
+     {
+      "node": "Read FLP tab (live, read only)",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Read FLP tab (live, read only)": {
+   "main": [
+    [
+     {
+      "node": "Plan the cells",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Plan the cells": {
+   "main": [
+    [
+     {
+      "node": "Anything for the test copy?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Anything for the test copy?": {
+   "main": [
+    [
+     {
+      "node": "Write test copy only",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Confirm to Odoo",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Write test copy only": {
+   "main": [
+    [
+     {
+      "node": "Confirm to Odoo",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Confirm to Odoo": {
+   "main": [
+    [
+     {
+      "node": "Dry-run plan to Odoo",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1",
+  "executionTimeout": 600
+ }
+}

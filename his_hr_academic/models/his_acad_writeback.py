@@ -45,6 +45,11 @@ class HisAcadWriteback(models.Model):
         "(row_key, \"column\") WHERE state = 'pending'"
     )  # column is a SQL keyword
     last_error = fields.Text(readonly=True)
+    # Dry run on the live FLP sheet (Director, 2026-12-11): what W1b would write, never written.
+    plan_cell = fields.Char(string="Planned Cell", readonly=True)
+    plan_old = fields.Char(string="Current Value", readonly=True)
+    plan_new = fields.Char(string="Planned Value", readonly=True)
+    plan_on = fields.Datetime(string="Planned On", readonly=True)
 
     @api.model
     def _his_queue(self, row_key, column, value):
@@ -74,6 +79,29 @@ class HisAcadWriteback(models.Model):
             {"id": line.id, "sheet": line.sheet, "row_key": line.row_key, "column": line.column, "value": line.value}
             for line in lines
         ]
+
+    @api.model
+    def report_plan(self, plans):
+        """Called by W1b for rows of the live FLP sheet: the cell and old -> new value it would
+        write. Nothing is written; the line stays pending (the queue is the record)."""
+        _check_integration(self.env)
+        Queue = self.sudo()
+        count = 0
+        now = fields.Datetime.now()
+        for plan in plans or []:
+            line = Queue.browse(int(plan.get("id") or 0)).exists()
+            if not line or line.state != "pending":
+                continue
+            line.write(
+                {
+                    "plan_cell": str(plan.get("cell") or "")[:20],
+                    "plan_old": str(plan.get("old") or "")[:200],
+                    "plan_new": str(plan.get("new") or "")[:200],
+                    "plan_on": now,
+                }
+            )
+            count += 1
+        return count
 
     @api.model
     def confirm(self, done_ids, errors=None):

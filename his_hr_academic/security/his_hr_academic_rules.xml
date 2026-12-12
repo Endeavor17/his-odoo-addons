@@ -73,6 +73,14 @@
         <field name="groups" eval="[(4, ref('group_acad_hr'))]"/>
         <field name="domain_force">[('res_model', '=', 'his.acad.contract')]</field>
     </record>
+    <!-- Personnes : les Affaires professorales lisent les enseignants (choisir l'enseignant
+         d'une ligne FLP, R5-7), jamais les autres fiches. -->
+    <record id="rule_person_acad_hr" model="ir.rule">
+        <field name="name">Persons: teachers only (Faculty Affairs)</field>
+        <field name="model_id" ref="his_person_core.model_his_person"/>
+        <field name="groups" eval="[(4, ref('group_acad_hr'))]"/>
+        <field name="domain_force">[('type_personne', '=', 'enseignant')]</field>
+    </record>
     <!-- Creneaux d'entretien : les appels academiques seulement. -->
     <record id="rule_slot_acad" model="ir.rule">
         <field name="name">Interview Slot: teaching calls (academic HR)</field>

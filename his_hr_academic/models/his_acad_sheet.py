@@ -167,6 +167,7 @@ class HisAcadSheetLine(models.Model):
     dayparts_label = fields.Char(compute="_compute_labels")
     contract_id = fields.Many2one("his.acad.contract", string="Contract", readonly=True, index=True, copy=False)
     flp_key = fields.Char(string="HIS_ID", readonly=True, index=True, copy=False, help="Row of the FLP sheet.")
+    flp_course_ids = fields.Char(string="FLP Course IDs", readonly=True, copy=False)
     hours_label = fields.Char(compute="_compute_doc_labels")
     weekly_label = fields.Char(compute="_compute_doc_labels")
     rate_label = fields.Char(compute="_compute_doc_labels")

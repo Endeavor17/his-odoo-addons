@@ -58,6 +58,7 @@ les roles par poste et les menus ; les processus arrivent un par PR.
         "views/portal_templates.xml",
         "views/menus.xml",
         "views/his_acad_import_views.xml",
+        "views/his_academic_semester_views.xml",
         "views/his_acad_writeback_views.xml",
         "views/his_acad_rate_views.xml",
         "views/his_acad_step_views.xml",

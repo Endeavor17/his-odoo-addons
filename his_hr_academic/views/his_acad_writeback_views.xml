@@ -14,6 +14,9 @@
                     decoration-success="state == 'done'" decoration-danger="state == 'error'"
                     decoration-info="state == 'pending'"/>
                 <field name="attempts" optional="show"/>
+                <field name="plan_cell" optional="show"/>
+                <field name="plan_old" optional="show"/>
+                <field name="plan_on" optional="hide"/>
                 <field name="last_error" optional="hide"/>
             </list>
         </field>
@@ -37,6 +40,12 @@
                         <group>
                             <field name="create_date" string="Queued On"/>
                             <field name="attempts"/>
+                        </group>
+                        <group string="Dry run on the live sheet" invisible="not plan_on">
+                            <field name="plan_cell"/>
+                            <field name="plan_old"/>
+                            <field name="plan_new"/>
+                            <field name="plan_on"/>
                         </group>
                     </group>
                     <field name="last_error" invisible="not last_error"/>
