@@ -5,6 +5,7 @@ from odoo.addons.his_hr_dossier.models.lang import his_lang
 from odoo.exceptions import AccessError, UserError
 
 from .his_acad_import import _faculty_affairs_user
+from .his_acad_need import check_group
 
 SOURCES = [
     ("classroom_recruitment", "Classroom Recruitment"),
@@ -19,6 +20,10 @@ MODES = [
     ("flipped", "Flipped"),
     ("digital", "Digital"),
 ]
+IN_PRESENCE = ("classroom", "enhanced", "live")
+FOLLOW_UP = 0.3  # Flipped content: 30 % follow-up on top of the content fees (spec 10)
+# Faculty Affairs set the rate until the contract is generated (R5-3).
+RATE_FIELDS = {"rate_domain", "hourly_rate"}
 # Changes only through the buttons (sudo).
 SHEET_PROTECTED = {"state", "name", "person_id", "applicant_id", "need_id", "source"}
 
@@ -137,6 +142,7 @@ class HisAcadSheet(models.Model):
                     user_id=fa.id,
                 )
             sheet.need_id.sudo()._his_check_covered()
+        self.env["his.acad.contract"]._his_from_lines(self.line_ids)
         return True
 
 
@@ -158,6 +164,56 @@ class HisAcadSheetLine(models.Model):
     daypart_ids = fields.Many2many("his.acad.daypart", string="Days")
     mode_label = fields.Char(compute="_compute_labels")
     dayparts_label = fields.Char(compute="_compute_labels")
+    contract_id = fields.Many2one("his.acad.contract", string="Contract", readonly=True, index=True, copy=False)
+    rate_family = fields.Selection(
+        [("in_presence", "In-presence"), ("flipped_content", "Flipped/Digital content (annex 01)")],
+        compute="_compute_rate_family",
+        store=True,
+    )
+    rate_domain = fields.Char(
+        compute="_compute_rate_domain",
+        store=True,
+        readonly=False,
+        help="Teacher's department for in-presence teaching, the module's rate domain for Flipped/Digital.",
+    )
+    hourly_rate = fields.Float(
+        string="DA per Hour", compute="_compute_hourly_rate", store=True, readonly=False, aggregator=None
+    )
+    planned_amount = fields.Float(compute="_compute_planned_amount", store=True, string="Planned Amount (DA)")
+
+    @api.depends("mode")
+    def _compute_rate_family(self):
+        for line in self:
+            line.rate_family = "in_presence" if line.mode in IN_PRESENCE else "flipped_content"
+
+    @api.depends("rate_family", "module_id.rate_domain", "module_id.faculty_id")
+    def _compute_rate_domain(self):
+        for line in self:
+            sheet = line.sheet_id
+            if line.rate_family == "in_presence":
+                faculty = (
+                    sheet.applicant_id.his_acad_faculty_id or sheet.need_id.faculty_id or line.module_id.faculty_id
+                )
+                line.rate_domain = faculty.code or False
+            else:
+                line.rate_domain = line.module_id.rate_domain or False
+
+    @api.depends("rate_family", "rate_domain", "sheet_id.person_id.rang_academique")
+    def _compute_hourly_rate(self):
+        Rate = self.env["his.acad.rate"]
+        for line in self:
+            try:
+                line.hourly_rate = Rate._his_hourly_rate(
+                    line.rate_family, line.sheet_id.person_id.rang_academique, line.rate_domain
+                )
+            except UserError:
+                line.hourly_rate = 0  # never paid: the contract check names the missing rate
+
+    @api.depends("hourly_rate", "planned_hours", "rate_family")
+    def _compute_planned_amount(self):
+        for line in self:
+            factor = 1 + FOLLOW_UP if line.rate_family == "flipped_content" else 1
+            line.planned_amount = line.hourly_rate * line.planned_hours * factor
 
     @api.depends("hours_lecture", "hours_td", "hours_tp", "weeks")
     def _compute_planned_hours(self):
@@ -180,6 +236,11 @@ class HisAcadSheetLine(models.Model):
         return lines
 
     def write(self, vals):
+        if not self.env.su and vals and set(vals) <= RATE_FIELDS:
+            check_group(self.env, "hr")
+            if self.filtered(lambda line: line.contract_id.state not in ("created", "checked")):
+                raise UserError(_("The rate changes before the contract is generated, never after."))
+            return super().write(vals)
         if not self.env.su:
             check_sheet_actor(self.env)
             # La feuille d'arrivee aussi : une ligne n'entre pas dans une fiche transmise.
