@@ -54,7 +54,15 @@ class HisHrCandidate(http.Controller):
                 values["degrees"] = request.env["hr.recruitment.degree"].sudo().search([])
         return request.render("his_hr_recruitment.candidate_page", values, status=status)
 
-    @http.route("/his/hr/candidate/<string:token>", type="http", auth="public", methods=["GET"], sitemap=False)
+    @http.route(
+        "/his/hr/candidate/<string:token>",
+        type="http",
+        auth="public",
+        methods=["GET"],
+        sitemap=False,
+        website=True,
+        multilang=False,
+    )
     def show(self, token, **kw):
         app = self._app(token)
         if not app:
@@ -71,7 +79,15 @@ class HisHrCandidate(http.Controller):
         except ValueError:
             return None
 
-    @http.route("/his/hr/candidate/<string:token>/book", type="http", auth="public", methods=["POST"], sitemap=False)
+    @http.route(
+        "/his/hr/candidate/<string:token>/book",
+        type="http",
+        auth="public",
+        methods=["POST"],
+        sitemap=False,
+        website=True,
+        multilang=False,
+    )
     def book(self, token, slot_id=None, degree_id=None, availability=None, birthdate=None, address=None, **kw):
         app = self._app(token)
         if not app:
@@ -101,7 +117,15 @@ class HisHrCandidate(http.Controller):
             return self._page(app, message="taken")
         return self._page(app, message="booked")
 
-    @http.route("/his/hr/candidate/<string:token>/offer", type="http", auth="public", methods=["POST"], sitemap=False)
+    @http.route(
+        "/his/hr/candidate/<string:token>/offer",
+        type="http",
+        auth="public",
+        methods=["POST"],
+        sitemap=False,
+        website=True,
+        multilang=False,
+    )
     def offer(self, token, answer=None, reason=None, **kw):
         app = self._app(token)
         if not app:
@@ -112,7 +136,15 @@ class HisHrCandidate(http.Controller):
             return self._page(app, message="accepted" if answer == "accept" else "declined")
         return self._page(app)
 
-    @http.route("/his/hr/candidate/<string:token>/pool", type="http", auth="public", methods=["POST"], sitemap=False)
+    @http.route(
+        "/his/hr/candidate/<string:token>/pool",
+        type="http",
+        auth="public",
+        methods=["POST"],
+        sitemap=False,
+        website=True,
+        multilang=False,
+    )
     def pool(self, token, answer=None, **kw):
         app = self._app(token)
         if not app:

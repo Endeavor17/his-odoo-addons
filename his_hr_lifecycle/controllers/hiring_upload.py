@@ -39,14 +39,30 @@ class HisHrHiringUpload(http.Controller):
         }
         return request.render("his_hr_lifecycle.hiring_upload_page", values, status=status)
 
-    @http.route("/his/hr/hiring/<string:token>", type="http", auth="public", methods=["GET"], sitemap=False)
+    @http.route(
+        "/his/hr/hiring/<string:token>",
+        type="http",
+        auth="public",
+        methods=["GET"],
+        sitemap=False,
+        website=True,
+        multilang=False,
+    )
     def show(self, token, **kw):
         hiring = self._hiring(token)
         if not hiring:
             return self._page(hiring, status=404)
         return self._page(hiring)
 
-    @http.route("/his/hr/hiring/<string:token>", type="http", auth="public", methods=["POST"], sitemap=False)
+    @http.route(
+        "/his/hr/hiring/<string:token>",
+        type="http",
+        auth="public",
+        methods=["POST"],
+        sitemap=False,
+        website=True,
+        multilang=False,
+    )
     def upload(self, token, **kw):
         hiring = self._hiring(token)
         if not hiring:

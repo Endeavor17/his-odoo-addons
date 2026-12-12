@@ -92,13 +92,29 @@ class HisAcadApplication(http.Controller):
             return "expired"
         return "form" if app.active and app.his_acad_state in FORM_STATES else "done"
 
-    @http.route("/his/acad/application/<string:token>", type="http", auth="public", methods=["GET"], sitemap=False)
+    @http.route(
+        "/his/acad/application/<string:token>",
+        type="http",
+        auth="public",
+        methods=["GET"],
+        sitemap=False,
+        website=True,
+        multilang=False,
+    )
     def show(self, token, **kw):
         app = self._app(token)
         mode = self._mode(app)
         return self._page(app, mode, status=404 if mode == "invalid" else 200)
 
-    @http.route("/his/acad/application/<string:token>", type="http", auth="public", methods=["POST"], sitemap=False)
+    @http.route(
+        "/his/acad/application/<string:token>",
+        type="http",
+        auth="public",
+        methods=["POST"],
+        sitemap=False,
+        website=True,
+        multilang=False,
+    )
     def submit(self, token, **post):
         app = self._app(token)
         mode = self._mode(app)

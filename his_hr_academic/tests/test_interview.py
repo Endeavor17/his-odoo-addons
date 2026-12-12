@@ -70,7 +70,9 @@ class InterviewMixin(NeedMixin):
             .create(
                 {
                     "job_id": self.job.id,
-                    "start": fields.Datetime.now() + timedelta(days=5, minutes=len(email)),
+                    # une minute de plus par creneau : (poste, debut) est unique
+                    "start": fields.Datetime.now()
+                    + timedelta(days=5, minutes=self.env["his.hr.interview.slot"].sudo().search_count([]) + 1),
                     "interviewer_ids": [(6, 0, self.users["hr"].ids)],
                 }
             )
