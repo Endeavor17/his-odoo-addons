@@ -136,6 +136,7 @@ msgstr "Rang académique"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__message_needaction
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__message_needaction
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__message_needaction
 msgid "Action Needed"
 msgstr "Action requise"
@@ -189,6 +190,7 @@ msgstr "Tout grade"
 #. module: his_hr_academic
 #: model:ir.model,name:his_hr_academic.model_hr_applicant
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_wish__applicant_id
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_need_view_form
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.hr_applicant_view_list_his_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.hr_applicant_view_search_his_academic
 msgid "Applicant"
@@ -237,6 +239,7 @@ msgstr "Demandez aux Affaires professorales de vous le renvoyer."
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__message_attachment_count
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__message_attachment_count
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__message_attachment_count
 msgid "Attachment Count"
 msgstr "Compteur de pièce jointe"
@@ -251,6 +254,12 @@ msgstr "Tentatives"
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.hr_applicant_view_form_his_academic
 msgid "Availability"
 msgstr "Disponibilités"
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_need.py:0
+msgid "CV Pool for %s"
+msgstr "Base des CV pour %s"
 
 #. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_applicant__his_acad_state__cv_registered
@@ -272,6 +281,18 @@ msgstr "Équipe Campus+"
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_reason_wizard_view_form
 msgid "Cancel"
 msgstr "Annuler"
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_need.py:0
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_need_view_form
+msgid "Cancel the Need"
+msgstr "Annuler le besoin"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_need__state__cancelled
+msgid "Cancelled"
+msgstr "Annulé"
 
 #. module: his_hr_academic
 #: model:ir.ui.menu,name:his_hr_academic.menu_acad_catalogue
@@ -316,8 +337,14 @@ msgid "Contract"
 msgstr "Contrat"
 
 #. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_need__state__covered
+msgid "Covered"
+msgstr "Couvert"
+
+#. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_daypart__create_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__create_uid
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__create_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_rate__create_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_reason_wizard__create_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_step__create_uid
@@ -329,6 +356,7 @@ msgstr "Créé par"
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_daypart__create_date
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__create_date
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__create_date
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_rate__create_date
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_reason_wizard__create_date
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_step__create_date
@@ -353,13 +381,16 @@ msgid "Decision"
 msgstr "Décision"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__his_step_ids
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_steps_mixin__his_step_ids
 #: model:ir.model.fields,field_description:his_hr_academic.field_hr_applicant__his_step_ids
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_need_view_form
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.hr_applicant_view_form_his_academic
 msgid "Decisions"
 msgstr "Décisions"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__faculty_id
 #: model:ir.model.fields,field_description:his_hr_academic.field_hr_applicant__his_acad_faculty_id
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.hr_applicant_view_search_his_academic
 msgid "Department"
@@ -382,6 +413,7 @@ msgstr "Département où vous souhaitez enseigner"
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_daypart__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__display_name
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_rate__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_reason_wizard__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_step__display_name
@@ -410,13 +442,17 @@ msgid "Done By"
 msgstr "Fait par"
 
 #. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_need__state__draft
+msgid "Draft"
+msgstr "Brouillon"
+
+#. module: his_hr_academic
 #: model:ir.model,name:his_hr_academic.model_hr_version
 msgid "Employee Contract"
 msgstr "Contrat du salarié"
 
 #. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.application_form
-#: model_terms:ir.ui.view,arch_db:his_hr_academic.application_page
 msgid "English"
 msgstr "Anglais"
 
@@ -452,6 +488,24 @@ msgid "Faculty Affairs"
 msgstr "Affaires professorales"
 
 #. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/hr_job.py:0
+msgid ""
+"Faculty Affairs change the name and description of teaching calls only."
+msgstr ""
+"Les Affaires professorales ne modifient que le nom et la description des "
+"appels à enseignants."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/hr_job.py:0
+msgid ""
+"Faculty Affairs create teaching calls with their name and description only."
+msgstr ""
+"Les Affaires professorales créent un appel à enseignants avec son nom et sa "
+"description seulement."
+
+#. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_rate__family
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_rate_view_search
 msgid "Family"
@@ -469,12 +523,14 @@ msgstr "Contenu Flipped/Digital (annexe 01)"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__message_follower_ids
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__message_follower_ids
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__message_follower_ids
 msgid "Followers"
 msgstr "Abonnés"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__message_partner_ids
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__message_partner_ids
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__message_partner_ids
 msgid "Followers (Partners)"
 msgstr "Abonnés (Partenaires)"
@@ -500,11 +556,6 @@ msgstr "Formulaire reçu le"
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_applicant__his_acad_state__form_sent
 msgid "Form Sent"
 msgstr "Formulaire envoyé"
-
-#. module: his_hr_academic
-#: model_terms:ir.ui.view,arch_db:his_hr_academic.application_page
-msgid "Français"
-msgstr "Français"
 
 #. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.application_form
@@ -534,6 +585,7 @@ msgstr "HIS_ID"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__has_message
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__has_message
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__has_message
 msgid "Has Message"
 msgstr "A un message"
@@ -564,6 +616,7 @@ msgstr ""
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_daypart__id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__id
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_rate__id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_reason_wizard__id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_step__id
@@ -590,6 +643,7 @@ msgstr "Icône pour indiquer une activité d'exception."
 
 #. module: his_hr_academic
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_import__message_needaction
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_need__message_needaction
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_writeback__message_needaction
 msgid "If checked, new messages require your attention."
 msgstr "Si coché de nouveaux messages requièrent votre attention."
@@ -597,6 +651,8 @@ msgstr "Si coché de nouveaux messages requièrent votre attention."
 #. module: his_hr_academic
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_import__message_has_error
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_import__message_has_sms_error
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_need__message_has_error
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_need__message_has_sms_error
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_writeback__message_has_error
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_writeback__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
@@ -631,6 +687,7 @@ msgstr "Entretien planifié"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__message_is_follower
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__message_is_follower
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__message_is_follower
 msgid "Is Follower"
 msgstr "Est abonné"
@@ -664,6 +721,7 @@ msgstr "Dernière réception"
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_daypart__write_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__write_uid
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__write_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_rate__write_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_reason_wizard__write_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_step__write_uid
@@ -675,6 +733,7 @@ msgstr "Mis à jour par"
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_daypart__write_date
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__write_date
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__write_date
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_rate__write_date
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_reason_wizard__write_date
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_step__write_date
@@ -682,6 +741,21 @@ msgstr "Mis à jour par"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__write_date
 msgid "Last Updated on"
 msgstr "Mis à jour le"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_need__state__proposed
+msgid "List Proposed"
+msgstr "Liste proposée"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_need__state__refused
+msgid "List Refused"
+msgstr "Liste refusée"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_need__state__validated
+msgid "List Validated"
+msgstr "Liste validée"
 
 #. module: his_hr_academic
 #. odoo-python
@@ -696,12 +770,14 @@ msgstr "Message"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__message_has_error
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__message_has_error
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__message_has_error
 msgid "Message Delivery error"
 msgstr "Erreur lors de livraison du message"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__message_ids
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__message_ids
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__message_ids
 msgid "Messages"
 msgstr "Messages"
@@ -720,6 +796,11 @@ msgstr "Modèle"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_wish__module_id
 msgid "Module"
 msgstr "Module"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__module_ids
+msgid "Modules"
+msgstr "Modules"
 
 #. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.application_form
@@ -754,13 +835,25 @@ msgstr "Échéance de mon activité"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_daypart__name
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__name
 msgid "Name"
 msgstr "Nom"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_need_view_form
+msgid "Need"
+msgstr "Besoin"
 
 #. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_import__state__review
 msgid "Needs Review"
 msgstr "À vérifier"
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_need.py:0
+msgid "New"
+msgstr "Nouveau"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__activity_calendar_event_id
@@ -809,24 +902,28 @@ msgstr "Pas encore écrit"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__message_needaction_counter
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__message_needaction_counter
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__message_needaction_counter
 msgid "Number of Actions"
 msgstr "Nombre d'activités"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__message_has_error_counter
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__message_has_error_counter
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__message_has_error_counter
 msgid "Number of errors"
 msgstr "Nombre d'erreurs"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_import__message_needaction_counter
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_need__message_needaction_counter
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_writeback__message_needaction_counter
 msgid "Number of messages requiring action"
 msgstr "Nombre de messages nécessitant une action"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_import__message_has_error_counter
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_need__message_has_error_counter
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_writeback__message_has_error_counter
 msgid "Number of messages with delivery error"
 msgstr "Nombre de messages avec erreur de livraison"
@@ -835,6 +932,12 @@ msgstr "Nombre de messages avec erreur de livraison"
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_step__decision__on_hold
 msgid "On Hold"
 msgstr "En attente"
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/hr_applicant.py:0
+msgid "Only applicants in the CV pool can be shortlisted."
+msgstr "Seuls les candidats de la base des CV peuvent être présélectionnés."
 
 #. module: his_hr_academic
 #. odoo-python
@@ -847,6 +950,23 @@ msgstr "Seuls les chargés de recrutement choisissent les interviewers."
 #: code:addons/his_hr_academic/models/his_acad_import.py:0
 msgid "Only the academic integration account sends sheet rows."
 msgstr "Seul le compte d'intégration académique envoie des lignes de feuille."
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_need_view_search
+msgid "Open"
+msgstr "Ouvert"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_need_view_form
+msgid "Open the CV Pool"
+msgstr "Ouvrir la base des CV"
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/hr_applicant.py:0
+msgid "Open the CV pool from a teaching need to shortlist."
+msgstr ""
+"Ouvrez la base des CV depuis un besoin d'enseignement pour présélectionner."
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_hr_applicant__his_acad_wishes_text
@@ -910,6 +1030,16 @@ msgid "Programme Head"
 msgstr "Responsable pédagogique"
 
 #. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_need_view_form
+msgid "Propose the List"
+msgstr "Proposer la liste"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__qualifications
+msgid "Qualifications Required"
+msgstr "Qualifications requises"
+
+#. module: his_hr_academic
 #: model:res.groups,name:his_hr_academic.group_acad_quality
 msgid "Quality Assurance"
 msgstr "Qualité"
@@ -962,6 +1092,13 @@ msgid "Recruitment"
 msgstr "Recrutement"
 
 #. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_need.py:0
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_need_view_form
+msgid "Refuse the List"
+msgstr "Refuser la liste"
+
+#. module: his_hr_academic
 #: model:res.groups,comment:his_hr_academic.group_acad_pedagogy
 msgid ""
 "Registrar and department heads: needs, shortlist validation, interviews, "
@@ -1006,6 +1143,16 @@ msgid "Remarks on teachers, supervision and jury missions."
 msgstr "Remarques sur les enseignants, missions d'encadrement et de jury."
 
 #. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_need_view_form
+msgid "Remove"
+msgstr "Retirer"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__requester_id
+msgid "Requested By"
+msgstr "Demandé par"
+
+#. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_reason_wizard__res_ids
 msgid "Res"
 msgstr "Enregistrement"
@@ -1033,6 +1180,7 @@ msgstr "Ligne telle que reçue"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__message_has_sms_error
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__message_has_sms_error
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__message_has_sms_error
 msgid "SMS Delivery error"
 msgstr "Erreur d'envoi SMS"
@@ -1051,6 +1199,11 @@ msgstr "Samedi après-midi"
 #: model:his.acad.daypart,name:his_hr_academic.daypart_sat_morning
 msgid "Saturday morning"
 msgstr "Samedi matin"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__semester_id
+msgid "Semester"
+msgstr "Semestre"
 
 #. module: his_hr_academic
 #: model:ir.ui.menu,name:his_hr_academic.menu_acad_semester
@@ -1081,6 +1234,29 @@ msgid "Sheet"
 msgstr "Feuille"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__applicant_ids
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_need_view_form
+msgid "Shortlist"
+msgstr "Présélection"
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_need.py:0
+msgid "Shortlist at least one applicant before proposing the list."
+msgstr "Présélectionnez au moins un candidat avant de proposer la liste."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/hr_applicant.py:0
+msgid "Shortlist on a submitted need, or on a refused list."
+msgstr "Présélectionnez sur un besoin soumis, ou sur une liste refusée."
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.hr_applicant_view_list_his_academic
+msgid "Shortlist on the Need"
+msgstr "Présélectionner sur le besoin"
+
+#. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_applicant__his_acad_state__shortlisted
 msgid "Shortlisted"
 msgstr "Présélectionné"
@@ -1096,6 +1272,11 @@ msgid "Signs teacher contracts and attestations."
 msgstr "Signe les contrats et attestations des enseignants."
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__skills
+msgid "Skills Sought"
+msgstr "Compétences recherchées"
+
+#. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__source
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_import_view_search
 msgid "Source"
@@ -1107,6 +1288,7 @@ msgid "Specialties"
 msgstr "Spécialités"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__specialty_id
 #: model:ir.model.fields,field_description:his_hr_academic.field_hr_applicant__his_acad_specialty_id
 msgid "Specialty"
 msgstr "Spécialité"
@@ -1118,6 +1300,7 @@ msgstr "Spécialité (facultatif)"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__state
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__state
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__state
 msgid "State"
 msgstr "État"
@@ -1143,6 +1326,7 @@ msgstr ""
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_step__step
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_need_view_search
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.hr_applicant_view_search_his_academic
 msgid "Step"
 msgstr "Étape"
@@ -1151,6 +1335,16 @@ msgstr "Étape"
 #: model:ir.ui.menu,name:his_hr_academic.menu_acad_group
 msgid "Student Groups"
 msgstr "Groupes d'étudiants"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_need_view_form
+msgid "Submit"
+msgstr "Soumettre"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_need__state__submitted
+msgid "Submitted"
+msgstr "Soumise"
 
 #. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_daypart__weekday__sun
@@ -1231,6 +1425,17 @@ msgid "Teaching Modules"
 msgstr "Modules d'enseignement"
 
 #. module: his_hr_academic
+#: model:ir.model,name:his_hr_academic.model_his_acad_need
+msgid "Teaching Need"
+msgstr "Besoin d'enseignement"
+
+#. module: his_hr_academic
+#: model:ir.actions.act_window,name:his_hr_academic.action_his_acad_needs
+#: model:ir.ui.menu,name:his_hr_academic.menu_acad_needs
+msgid "Teaching Needs"
+msgstr "Besoins d'enseignement"
+
+#. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_applicant__his_acad_state__sheet_sent
 msgid "Teaching Sheet Sent"
 msgstr "Fiche transmise"
@@ -1257,6 +1462,12 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.application_page
 msgid "Thank you,"
 msgstr "Merci,"
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/hr_applicant.py:0
+msgid "The list can change only before it is proposed, or after a refusal."
+msgstr "La liste ne change qu'avant d'être proposée, ou après un refus."
 
 #. module: his_hr_academic
 #: model:his.role,description:his_hr_academic.role_n8n_academic
@@ -1293,6 +1504,12 @@ msgid "This link is not valid"
 msgstr "Ce lien n'est pas valable"
 
 #. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_need.py:0
+msgid "This need is not at the right step for this action."
+msgstr "Ce besoin n'est pas à la bonne étape pour cette action."
+
+#. module: his_hr_academic
 #: model:ir.model.constraint,message:his_hr_academic.constraint_his_acad_rate_family_grade_domain_unique
 msgid "This rate already exists for this grade and domain."
 msgstr "Ce taux existe déjà pour ce grade et ce domaine."
@@ -1307,6 +1524,12 @@ msgstr "Cette ligne a déjà été reçue."
 #: code:addons/his_hr_academic/models/hr_applicant.py:0
 msgid "This step changes through its buttons only."
 msgstr "Cette étape ne change que par ses boutons."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_need.py:0
+msgid "This step is not yours to take."
+msgstr "Cette étape ne vous revient pas."
 
 #. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_daypart__weekday__thu
@@ -1355,6 +1578,11 @@ msgid "Up to six, your first choice first."
 msgstr "Six au plus, votre premier choix en premier."
 
 #. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_need_view_form
+msgid "Validate the List"
+msgstr "Valider la liste"
+
+#. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_applicant__his_acad_state__validated
 msgid "Validated"
 msgstr "Validé"
@@ -1366,12 +1594,14 @@ msgstr "Valeur"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__website_message_ids
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__website_message_ids
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__website_message_ids
 msgid "Website Messages"
 msgstr "Messages du sites web"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_import__website_message_ids
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_need__website_message_ids
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_writeback__website_message_ids
 msgid "Website communication history"
 msgstr "Historique de la communication du site web"
@@ -1472,8 +1702,3 @@ msgstr "Échec n8n"
 #: code:addons/his_hr_academic/models/his_acad_import.py:0
 msgid "n8n workflow failed: %(workflow)s"
 msgstr "Échec du flux n8n : %(workflow)s"
-
-#. module: his_hr_academic
-#: model_terms:ir.ui.view,arch_db:his_hr_academic.application_page
-msgid "العربية"
-msgstr "العربية"

@@ -42,6 +42,6 @@
         <field name="name">Decisions: programme heads read the recruitment ones</field>
         <field name="model_id" ref="model_his_acad_step"/>
         <field name="groups" eval="[(4, ref('group_acad_pedagogy'))]"/>
-        <field name="domain_force">[('res_model', 'in', ['hr.applicant'])]</field>
+        <field name="domain_force">[('res_model', 'in', ['hr.applicant', 'his.acad.need'])]</field>
     </record>
 </odoo>

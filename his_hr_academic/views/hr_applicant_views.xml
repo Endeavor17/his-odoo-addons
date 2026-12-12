@@ -6,6 +6,11 @@
         <field name="priority">99</field>
         <field name="arch" type="xml">
             <list class="o_his_ui" create="1">
+                <header>
+                    <button name="action_his_acad_shortlist" type="object" string="Shortlist on the Need"
+                        class="btn-primary" invisible="not context.get('his_acad_need_id')"
+                        groups="his_hr_academic.group_acad_hr"/>
+                </header>
                 <field name="partner_name" string="Applicant"/>
                 <field name="job_id" string="Teaching Call"/>
                 <field name="his_acad_faculty_id"/>

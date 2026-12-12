@@ -1,5 +1,7 @@
 from odoo import _, api, fields, models, tools
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, UserError
+
+from .his_acad_need import check_group
 
 ACAD_STATES = [
     ("cv_registered", "CV Registered"),
@@ -113,14 +115,14 @@ class HrApplicant(models.Model):
 
     def _his_acad_form_errors(self, values):
         errors = []
-        faculty = self.env["his.faculty"].sudo().browse(values.get("faculty_id") or 0).exists()
-        if not faculty:
+        # search, pas browse().exists() : un enregistrement archive n'est pas un choix.
+        if not self._his_acad_active("his.faculty", [values.get("faculty_id") or 0]):
             errors.append("faculty")
         modules = values.get("module_ids") or []
-        found = self.env["his.academic.module"].sudo().browse(modules).exists()
+        found = self._his_acad_active("his.academic.module", modules)
         if not modules or len(modules) > MAX_WISHES or len(set(modules)) != len(modules) or len(found) != len(modules):
             errors.append("modules")
-        if not self.env["his.acad.daypart"].sudo().browse(values.get("daypart_ids") or []).exists():
+        if not self._his_acad_active("his.acad.daypart", values.get("daypart_ids") or []):
             errors.append("dayparts")
         if not any(values.get(k) for k in ("teach_ar", "teach_fr", "teach_en")):
             errors.append("languages")
@@ -128,27 +130,35 @@ class HrApplicant(models.Model):
             errors.append("consent")
         return errors
 
+    def _his_acad_active(self, model, ids):
+        ids = [i for i in ids if isinstance(i, int) and i > 0]
+        Model = self.env[model].sudo().with_context(active_test=True)
+        return Model.search([("id", "in", ids)]) if ids else Model
+
     def _his_acad_submit_form(self, values):
         """1.3: the application form, from the personal link or /jobs. Returns the error keys
         (empty = recorded). A re-submission before the shortlist replaces the answers."""
         self.ensure_one()
-        app = self.sudo()
-        if app.his_acad_state not in FORM_STATES:
+        app = self.sudo().with_context(active_test=True)
+        # Une candidature archivee (fusionnee) ne se remplit plus : son vieux lien ne
+        # doit pas archiver la candidature active.
+        if not app.active or app.his_acad_state not in FORM_STATES:
             return ["state"]
         errors = self._his_acad_form_errors(values)
         if errors:
             return errors
         grades = dict(self._selection_his_acad_grade())
-        specialty = self.env["his.academic.specialty"].sudo().browse(values.get("specialty_id") or 0).exists()
+        specialty = self._his_acad_active("his.academic.specialty", [values.get("specialty_id") or 0])
+        dayparts = self._his_acad_active("his.acad.daypart", values["daypart_ids"])
         app.write(
             {
                 "his_acad_faculty_id": values["faculty_id"],
-                "his_acad_specialty_id": specialty.id,
+                "his_acad_specialty_id": specialty[:1].id,
                 "his_acad_grade": values.get("grade") if values.get("grade") in grades else False,
                 "his_acad_wish_ids": [(5, 0, 0)]
                 + [(0, 0, {"sequence": rank, "module_id": mid}) for rank, mid in enumerate(values["module_ids"], 1)],
                 "his_acad_wishes_text": (values.get("wishes_text") or "").strip()[:2000] or False,
-                "his_acad_daypart_ids": [(6, 0, values["daypart_ids"])],
+                "his_acad_daypart_ids": [(6, 0, dayparts.ids)],
                 "his_acad_teach_ar": bool(values.get("teach_ar")),
                 "his_acad_teach_fr": bool(values.get("teach_fr")),
                 "his_acad_teach_en": bool(values.get("teach_en")),
@@ -168,15 +178,51 @@ class HrApplicant(models.Model):
         track is archived towards this application, with a trace."""
         self.ensure_one()
         email = tools.email_normalize(self.email_from or "")
-        person = self.his_staff_person_id | self.his_staff_suggested_person_id
+        # La personne LIEE seulement : une suggestion attend encore un humain (R4-8).
+        person = self.his_staff_person_id
         # Seules les candidatures encore au formulaire : une candidature retenue reste en course.
         domain = [("his_is_academic", "=", True), ("id", "!=", self.id), ("his_acad_state", "in", FORM_STATES)]
         others = self.search(domain).filtered(
             lambda a: (
                 (email and tools.email_normalize(a.email_from or "") == email)
-                or (person and (a.his_staff_person_id | a.his_staff_suggested_person_id) & person)
+                or (person and a.his_staff_person_id == person)
             )
         )
         for other in others:
             other._his_acad_log("Merged", reason=_("Merged into %s", self.display_name))
         others.write({"active": False})
+
+    # --- 1.4 Preselection sur un besoin ---------------------------------------------------
+
+    def _his_acad_need(self):
+        need = self.env["his.acad.need"].browse(self.env.context.get("his_acad_need_id") or 0).exists()
+        if not need:
+            raise UserError(_("Open the CV pool from a teaching need to shortlist."))
+        return need
+
+    def action_his_acad_shortlist(self):
+        check_group(self.env, "hr")
+        need = self._his_acad_need()
+        if need.state not in ("submitted", "refused"):
+            raise UserError(_("Shortlist on a submitted need, or on a refused list."))
+        if self.filtered(lambda a: a.his_acad_state not in ("in_pool", "not_validated")):
+            raise UserError(_("Only applicants in the CV pool can be shortlisted."))
+        for app in self.sudo():
+            app.his_acad_state = "shortlisted"
+            app._his_acad_log("Shortlisted", reason=need.name)
+        need.sudo().applicant_ids = [(4, app.id) for app in self]
+        return True
+
+    def action_his_acad_unshortlist(self):
+        check_group(self.env, "hr")
+        need = self._his_acad_need()
+        if need.state not in ("submitted", "refused"):
+            raise UserError(_("The list can change only before it is proposed, or after a refusal."))
+        self.filtered(lambda a: a.his_acad_state == "shortlisted").sudo()._his_acad_back_to_pool(need)
+        return True
+
+    def _his_acad_back_to_pool(self, need):
+        for app in self:
+            app.his_acad_state = "in_pool"
+            app._his_acad_log("Back to the CV pool", reason=need.name)
+        need.sudo().applicant_ids = [(3, app.id) for app in self]

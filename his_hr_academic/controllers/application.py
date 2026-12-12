@@ -72,7 +72,13 @@ class HisAcadApplication(http.Controller):
 
     def _page(self, app, mode, values=None, errors=(), status=200):
         request.update_context(lang=his_lang(request.env, request.params.get("lang")))
-        page = {"app": app, "mode": mode, "action": f"/his/acad/application/{app.his_token}" if app else ""}
+        lang = request.env.lang
+        page = {
+            "app": app,
+            "mode": mode,
+            # La langue choisie suit le formulaire (sinon la reponse revient dans la langue par defaut).
+            "action": f"/his/acad/application/{app.his_token}?lang={lang}" if app else "",
+        }
         if app:
             page.update(first_name=(app.partner_name or "").split()[0] if app.partner_name else "", job=app.job_id.name)
         if mode == "form":
@@ -84,7 +90,7 @@ class HisAcadApplication(http.Controller):
             return "invalid"
         if not app._his_link_valid():
             return "expired"
-        return "form" if app.his_acad_state in FORM_STATES else "done"
+        return "form" if app.active and app.his_acad_state in FORM_STATES else "done"
 
     @http.route("/his/acad/application/<string:token>", type="http", auth="public", methods=["GET"], sitemap=False)
     def show(self, token, **kw):

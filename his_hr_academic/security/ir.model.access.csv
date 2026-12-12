@@ -25,3 +25,5 @@ access_his_acad_wish_hr,his.acad.wish.hr,model_his_acad_wish,group_acad_hr,1,1,1
 access_his_acad_wish_pedagogy,his.acad.wish.pedagogy,model_his_acad_wish,group_acad_pedagogy,1,0,0,0
 access_his_acad_daypart_user,his.acad.daypart.user,model_his_acad_daypart,base.group_user,1,0,0,0
 access_his_acad_step_pedagogy,his.acad.step.pedagogy,model_his_acad_step,group_acad_pedagogy,1,0,0,0
+access_his_acad_need_pedagogy,his.acad.need.pedagogy,model_his_acad_need,group_acad_pedagogy,1,1,1,0
+access_his_acad_need_hr,his.acad.need.hr,model_his_acad_need,group_acad_hr,1,1,0,0

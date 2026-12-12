@@ -2,6 +2,9 @@ from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 
 TRACK_FLAGS = {"his_academic", "his_staff"}
+# Ce que les Affaires professorales ecrivent sur un appel (en sudo : le coeur lit des
+# champs reserves, alias et interviewers). Jamais l'alias : il porterait des interviewers.
+FA_CALL_FIELDS = {"name", "his_academic", "description", "no_of_recruitment", "department_id", "active"}
 
 
 class HrJob(models.Model):
@@ -22,16 +25,18 @@ class HrJob(models.Model):
             if any(v.get("interviewer_ids") for v in vals_list):
                 self._his_acad_check_interviewers()
             # Le coeur cree l'alias de courriel du poste (champ reserve aux administrateurs) :
-            # les Affaires professorales creent un appel academique en sudo, rien d'autre.
-            if (
-                self.env.user.has_group("his_hr_academic.group_acad_hr")
-                and not self.env.user.has_group("hr_recruitment.group_hr_recruitment_user")
-                and all(v.get("his_academic") and not v.get("his_staff") for v in vals_list)
-            ):
+            # les Affaires professorales creent un appel academique en sudo, champs listes seulement.
+            if self._his_acad_fa_only():
+                if any(not v.get("his_academic") or set(v) - FA_CALL_FIELDS for v in vals_list):
+                    raise AccessError(_("Faculty Affairs create teaching calls with their name and description only."))
                 return super(HrJob, self.sudo()).create(vals_list).with_env(self.env)
         return super().create(vals_list)
 
     def write(self, vals):
+        if not self.env.su and self._his_acad_fa_only():
+            if self.filtered(lambda j: not j.his_academic) or set(vals) - FA_CALL_FIELDS or "his_academic" in vals:
+                raise AccessError(_("Faculty Affairs change the name and description of teaching calls only."))
+            return super(HrJob, self.sudo()).write(vals)
         if not self.env.su:
             if "interviewer_ids" in vals:
                 self._his_acad_check_interviewers()
@@ -41,6 +46,12 @@ class HrJob(models.Model):
             ):
                 raise UserError(_("This job already has applications: its recruitment track cannot change."))
         return super().write(vals)
+
+    def _his_acad_fa_only(self):
+        user = self.env.user
+        return user.has_group("his_hr_academic.group_acad_hr") and not user.has_group(
+            "hr_recruitment.group_hr_recruitment_user"
+        )
 
     def _his_acad_check_interviewers(self):
         # Le coeur ajoute les interviewers au groupe d'interviewer en sudo : hors du role par poste.
