@@ -1,0 +1,188 @@
+{
+ "name": "HIS academic - W1 FLP read",
+ "nodes": [
+  {
+   "parameters": {
+    "rule": {
+     "interval": [
+      {
+       "field": "minutes",
+       "minutesInterval": 15
+      }
+     ]
+    }
+   },
+   "name": "Every 15 minutes",
+   "type": "n8n-nodes-base.scheduleTrigger",
+   "typeVersion": 1.2,
+   "position": [
+    0,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "method": "GET",
+    "url": "https://sheets.googleapis.com/v4/spreadsheets/SET-THE-LIVE-FLP-SHEET-ID/values/'COHORT 02 Profs Finances'!A1:BC1000",
+    "options": {},
+    "authentication": "predefinedCredentialType",
+    "nodeCredentialType": "googleApi",
+    "sendQuery": true,
+    "queryParameters": {
+     "parameters": [
+      {
+       "name": "valueRenderOption",
+       "value": "UNFORMATTED_VALUE"
+      }
+     ]
+    }
+   },
+   "name": "Read FLP tab (live, read only)",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    240,
+    0
+   ],
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 5000,
+   "credentials": {
+    "googleApi": {
+     "name": "Google - HIS academic"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "method": "GET",
+    "url": "https://sheets.googleapis.com/v4/spreadsheets/1x5L8lWvW0eWOjhYHtXyDZmRFT6ZKHMMDNEetWs5zaxU/values/'COHORT 02 Profs Finances'!A1:BC1000",
+    "options": {},
+    "authentication": "predefinedCredentialType",
+    "nodeCredentialType": "googleApi",
+    "sendQuery": true,
+    "queryParameters": {
+     "parameters": [
+      {
+       "name": "valueRenderOption",
+       "value": "UNFORMATTED_VALUE"
+      }
+     ]
+    }
+   },
+   "name": "Read FLP tab (HIS test copy, read only)",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    480,
+    0
+   ],
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 5000,
+   "credentials": {
+    "googleApi": {
+     "name": "Google - HIS academic"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "jsCode": "// W1: one item per batch of 50 FLP rows. key = HIS_ID (column BC); data = the cells Odoo\n// reads, by column letter (the sheet repeats some header names). Odoo applies the rules.\nconst LETTERS = ['B', 'C', 'D', 'G', 'I', 'J', 'K', 'L', 'M', 'O', 'W', 'AC'];\nconst index = l => [...l].reduce((n, c) => n * 26 + c.charCodeAt(0) - 64, 0) - 1;\n// One row per HIS_ID (the first wins, live sheet first); from the test copy only its fictional\n// C99-* rows, so test data can never rewrite a real line.\nconst rows = [], seen = new Set();\nfor (const [node, onlyTest] of [['Read FLP tab (live, read only)', false], ['Read FLP tab (HIS test copy, read only)', true]]) {\n  const values = $(node).first().json.values || [];\n  for (const row of values.slice(1)) {\n    const key = String(row[index('BC')] ?? '').trim();\n    if (!key || seen.has(key) || (onlyTest && !key.startsWith('C99-'))) continue;\n    seen.add(key);\n    const data = {};\n    for (const l of LETTERS) data[l] = String(row[index(l)] ?? '').trim();\n    rows.push({ key, data });\n  }\n}\nconst out = [];\nfor (let i = 0; i < rows.length; i += 50) out.push({ json: { rows: rows.slice(i, i + 50) } });\nreturn out;"
+   },
+   "name": "Rows by HIS_ID, batches of 50",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    720,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "https://miniodoo.his.edu.dz/json/2/his.acad.import/submit",
+    "options": {},
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "X-Odoo-Database",
+       "value": "his_dev"
+      }
+     ]
+    },
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({ source: 'flp', rows: $json.rows }) }}"
+   },
+   "name": "Submit to Odoo",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    960,
+    0
+   ],
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 5000,
+   "credentials": {
+    "httpHeaderAuth": {
+     "name": "Odoo - svc_n8n_academic"
+    }
+   }
+  }
+ ],
+ "connections": {
+  "Every 15 minutes": {
+   "main": [
+    [
+     {
+      "node": "Read FLP tab (live, read only)",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Read FLP tab (live, read only)": {
+   "main": [
+    [
+     {
+      "node": "Read FLP tab (HIS test copy, read only)",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Read FLP tab (HIS test copy, read only)": {
+   "main": [
+    [
+     {
+      "node": "Rows by HIS_ID, batches of 50",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Rows by HIS_ID, batches of 50": {
+   "main": [
+    [
+     {
+      "node": "Submit to Odoo",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1",
+  "executionTimeout": 600
+ }
+}

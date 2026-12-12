@@ -6,6 +6,8 @@ import re
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError
 
+from .his_person import TEACHER_TYPES
+
 _logger = logging.getLogger(__name__)
 
 SOURCES = [
@@ -34,6 +36,27 @@ CV_LANGS = {"Arabic Proficiency": "ar", "French Proficiency": "fr", "English Pro
 CV_DAYS = {"saturday": "sat", "sunday": "sun", "monday": "mon", "tuesday": "tue", "wednesday": "wed", "thursday": "thu"}
 CV_SLOT = re.compile(r"(\w+)\s+(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})")
 NOON = 12 * 60 + 30
+
+
+FLP_LEVELS = ("L1", "L2", "L3", "M1", "M2")
+FLP_UNITS = ("uef", "uem", "ued", "uet")
+FLP_LANGS = ("ar", "fr", "en")
+
+
+def _num(value):
+    """A sheet number (raw, or formatted "10 000,00" / "10,000.00"); a formula error or text is
+    an error, never a silent 0 (review 5.6 I5)."""
+    if isinstance(value, (int, float)):
+        return float(value)
+    text = str(value or "").strip()
+    for space in (" ", "\u00a0", "\u202f"):
+        text = text.replace(space, "")
+    if "," in text and "." in text:
+        text = text.replace(",", "")
+    try:
+        return float(text.replace(",", ".") or 0)
+    except ValueError:
+        raise ValueError(f"Not a number in the sheet: {value!r}") from None
 
 
 def _cv(data, column):
@@ -71,6 +94,9 @@ class HisAcadImport(models.Model):
     res_model = fields.Char(string="Target Model", readonly=True)
     res_id = fields.Integer(string="Target Record", readonly=True)
     resolution = fields.Json(readonly=True, help="A person's choice for a row that needed review, reused next time.")
+    his_needs_person = fields.Boolean(
+        string="Teacher to Name", readonly=True, help="The row waits for Faculty Affairs to name the teacher."
+    )
 
     _source_key_unique = models.Constraint("UNIQUE(source, key)", "This row was already received.")
 
@@ -275,3 +301,131 @@ class HisAcadImport(models.Model):
                     person.unlink()
             except Exception:  # pylint: disable=broad-exception-caught
                 _logger.warning("CV pool: person %s kept (still referenced)", person.id)
+
+    # --- W1 : feuille FLP (Flipped), une ligne = un cours x un enseignant ---------------------
+
+    def _his_flp_person(self, name):
+        """R5-7: the person a human chose for this HIS_ID while the sheet still shows the same
+        name, else the one active teacher of exactly that name (case and spaces aside)."""
+        Person = self.env["his.person"].sudo()
+        resolution = self.resolution or {}
+        chosen = Person.browse(resolution.get("person_id") or 0).exists().filtered("active")
+        if chosen and resolution.get("name") == name:
+            return chosen, ""
+        candidates = Person.search(
+            [("type_personne", "in", TEACHER_TYPES), "|", ("name", "ilike", name), ("nom_arabe", "ilike", name)]
+        )
+        key = name.casefold()
+        people = candidates.filtered(
+            lambda p: (
+                key in {" ".join((p.name or "").split()).casefold(), " ".join((p.nom_arabe or "").split()).casefold()}
+            )
+        )
+        if len(people) == 1:
+            return people, ""
+        return Person, (
+            "Several teachers are named %s: choose one." if people else "No teacher named %s: choose the person."
+        ) % name
+
+    def _his_flp_module(self, code, data):
+        """R5-5: the catalogue module (exact code, case aside), created from the row when the
+        Registrar has not loaded it; an archived module is an error, never reused silently."""
+        if code.startswith("#"):
+            raise ValueError(f"The course cell holds a formula error: {code}")
+        Module = self.env["his.academic.module"].sudo().with_context(active_test=False)
+        module = Module.search([("code", "ilike", code)]).filtered(lambda m: m.code.casefold() == code.casefold())[:1]
+        if module and not module.active:
+            raise ValueError(f"Module {module.code} is archived in the catalogue.")
+        if module:
+            return module
+        faculty = (
+            self.env["his.faculty"]
+            .sudo()
+            .with_context(active_test=False)
+            .search([("code", "=", _cv(data, "D"))], limit=1)
+        )
+        if not faculty:
+            raise ValueError(f"Unknown department {_cv(data, 'D')!r} for the new module {code}.")
+        level = _cv(data, "G").upper()
+        unit = _cv(data, "J").lower()
+        lang = _cv(data, "I").lower()
+        return Module.create(
+            {
+                "code": code.upper(),
+                "name": _cv(data, "C") or code,
+                "faculty_id": faculty.id,
+                "level": level if level in FLP_LEVELS else False,
+                "unit_type": unit if unit in FLP_UNITS else False,
+                "language": lang if lang in FLP_LANGS else False,
+                "hours_lecture": _num(data.get("K")),
+                "hours_td": _num(data.get("L")),
+                "hours_tp": _num(data.get("M")),
+                "weeks": int(_num(data.get("O"))),
+            }
+        )
+
+    def _his_review(self, message, needs_person=False):
+        self.write({"state": "review", "message": message, "his_needs_person": needs_person})
+
+    def _his_apply_flp(self):
+        """W1 (R5-5..R5-8): an FLP row with a teacher and a course becomes a Flipped line on the
+        teacher's FLP sheet for the FLP semester, then a contract or an amendment."""
+        data = self.payload or {}
+        self.his_needs_person = False
+        semester = self.env["his.academic.semester"].sudo().search([("his_flp_current", "=", True)], limit=1)
+        if not semester:
+            raise ValueError("No semester receives the FLP rows: tick Receives FLP Rows on the semester.")
+        line = self.env["his.acad.sheet.line"].sudo().search([("flp_key", "=", self.key)], limit=1)
+        name = " ".join(_cv(data, "W").split())
+        codes = re.split(r"[\s,;/+]+", _cv(data, "B"))
+        code = codes[0] if codes else ""
+        if not name or not code:
+            if line and line.contract_id.state != "cancelled":
+                self._his_review("Teacher or course removed from the sheet: check the contract.")
+            else:
+                self.message = "No teacher or no course code yet: nothing created."
+            return
+        hours, weeks = _num(data.get("K")), int(_num(data.get("O")))
+        person, problem = self._his_flp_person(name)
+        if problem:
+            self._his_review(problem, needs_person=True)
+            return
+        module = self._his_flp_module(code, data)
+        vals = {"module_id": module.id, "hours_lecture": hours, "weeks": weeks, "flp_course_ids": _cv(data, "B")}
+        if line and line.sheet_id.person_id != person and line.contract_id.state in (False, "cancelled"):
+            # The row went to another teacher after the first one's contract was cancelled: the old
+            # line stays with the cancelled contract as its history (review 5.6 I4).
+            line.flp_key = False
+            line = line.browse()
+        if line:
+            changed = line.sheet_id.person_id != person or any(
+                line[k].id != v if k == "module_id" else line[k] != v for k, v in vals.items()
+            )
+            if changed:
+                if line.sheet_id.person_id != person or line.contract_id.state not in ("created", "checked"):
+                    # R5-8: never a silent change to a prepared contract (or another teacher's).
+                    self._his_review("Changed after the contract was prepared: check by hand.")
+                    return
+                overridden = line.hourly_rate != line._his_grid_rate()
+                module_changed = line.module_id != module
+                line.write(vals)
+                if module_changed and not overridden:
+                    line._his_set_rates()  # a Faculty Affairs rate is never replaced (R5-17)
+        else:
+            Sheet = self.env["his.acad.sheet"].sudo()
+            sheet = Sheet.search(
+                [("person_id", "=", person.id), ("semester_id", "=", semester.id), ("source", "=", "flp")], limit=1
+            ) or Sheet.create({"person_id": person.id, "semester_id": semester.id, "source": "flp", "state": "sent"})
+            line = (
+                self.env["his.acad.sheet.line"]
+                .sudo()
+                .create({**vals, "sheet_id": sheet.id, "mode": "flipped", "flp_key": self.key})
+            )
+            self.env["his.acad.contract"]._his_from_lines(line)
+        self.write({"res_model": line._name, "res_id": line.id})
+        total = _num(data.get("AC"))
+        if total and abs(total - line.planned_amount) > 1:
+            self.message = "Sheet total %s DA, Odoo %.2f DA: check the rate or the hours." % (
+                data.get("AC"),
+                line.planned_amount,
+            )

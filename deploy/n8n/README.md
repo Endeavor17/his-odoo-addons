@@ -12,7 +12,7 @@ exports **without secrets**: credentials are referenced by name only. Never comm
 | Name | Type | What |
 |---|---|---|
 | `Odoo - svc_n8n_academic` | Header Auth | `Authorization: Bearer <API key of svc_n8n_academic>`. The key belongs to the `svc_n8n_academic` user (service account, role `n8n Academic Service`, group Academic Integration only) and is stored only here. |
-| `Google - HIS academic` | Google Service Account | Sheets API. Editor on the Campus+ FLP sheet (W1b writes 3 columns only); Viewer on the Registrar sheet. Added by the Director. |
+| `Google - HIS academic` | Google Service Account | Sheets API. **Viewer** on the live Campus+ FLP sheet, the Registrar sheet and the Faculty Affairs sheet; **Editor on the HIS test copy only** (`FLP – TEST (HIS)`). No change is permitted on the live sheets (Director, 2026-12-11): the service account was shared as Editor on the FLP sheet on 2026-12-10 and must be **downgraded to Viewer** before W1b is activated (the Director does it in the sheet's Share dialog; check it with a read-only Drive permissions list, never with a test write). Added by the Director. |
 
 ### Minting the Odoo key (once per database)
 
@@ -31,8 +31,11 @@ account already uses the login `svc_n8n_academic`.
 
 | `w6_cv_pool.json` | HIS academic - W6 CV pool (one-off) | By hand | Reads the Faculty Affairs tab `DATA BASE CVs` (**read only**) and sends every row to `his.acad.import/submit` (source `cv_pool`, batches of 50). Row key = personal e-mail, else professional e-mail, else `name:<Full Name (FR or AR)>\|<Phone>`, lower case (`-` counts as empty; a row with none of them is not sent); Odoo stores only its SHA-256. The same key with another name goes to **Needs Review**, never overwrites; a row whose consent is withdrawn erases its pool applicant. Odoo keeps a row when both consent columns are `Yes` or `Status` is `Active`, never `Excluded` (R4-3), as an applicant `In the CV Pool` on the call "Teachers – CV pool"; a row it does not keep leaves no personal data (only its hash). Re-running sends unchanged rows for nothing. Set the sheet id in the Google Sheets node before the run. **Run only with the Director's OK.** |
 
-W1 (FLP read), W1b (FLP write-back), W2 (Registrar catalogue) and W3 (Registrar attendance)
-arrive with their process PRs. Rules they must follow:
+| `w1_flp_read.json` | HIS academic - W1 FLP read | Every 15 min | Reads the FLP tab `COHORT 02 Profs Finances` of the **live** FLP sheet and of the HIS **test copy** (both **read only**, Sheets API `values.get A1:BC1000`) and sends every row with a `HIS_ID` (column BC) to `his.acad.import/submit` (source `flp`, batches of 50). Cells go by **column letter** (`B C D G I J K L M O W AC`), because the sheet repeats some header names. Odoo decides (R5-5..R5-8): a row with a teacher and a course becomes a Flipped line on the teacher's FLP teaching sheet for the semester ticked **Receives FLP Rows**, then a contract (HR-05) or an amendment (HR-06); an unknown teacher name goes to **Needs Review** (Faculty Affairs click *Choose the Teacher*, the choice is kept for that `HIS_ID`); a row changed after its contract was generated goes to review, never changes the contract. Set the live sheet id (`SET-THE-LIVE-FLP-SHEET-ID`) before activating. **First run only with the Director's OK.** |
+| `w1b_flp_writeback.json` | HIS academic - W1b FLP write-back | Every 15 min (**never twice at once**: 10 min timeout) | Takes `his.acad.writeback/pending`, reads both sheets, then: a `HIS_ID` of the **test copy** is written there (column X / AO / BA, the only write node, hard-wired to the test copy id, refused unless its title is `FLP – TEST (HIS)`) and confirmed; a `HIS_ID` of the **live** sheet gets a **dry-run plan** (cell, current value, planned value) sent to `his.acad.writeback/report_plan` and stays pending: **nothing is written to the live sheet**; a `HIS_ID` in neither sheet is reported as an error (five errors raise a to-do). Odoo's queue is the record. **First run only with the Director's OK.** |
+
+W2 (Registrar catalogue) and W3 (Registrar attendance) arrive with their process PRs. Rules
+they must follow:
 
 - Odoo endpoint: `POST <odoo>/json/2/<model>/<method>`, JSON body = the method's keyword
   arguments, header `X-Odoo-Database`, credential `Odoo - svc_n8n_academic`.
@@ -46,6 +49,15 @@ arrive with their process PRs. Rules they must follow:
   rehearsed on the live FLP sheet in **dry run**: W1b reads it, computes the cell and the
   old → new value it would write, sends that plan to Odoo, and writes nothing. Writing to the
   live sheet would be a later, explicit decision of the Director.
+
+W1b's only write node targets the test copy id written in the export; never paste the live id
+into it (the live id goes into the two read nodes only). Viewer access on the live sheet is
+what makes a mistake there harmless.
+
+W1 and W1b read Google through an HTTP node with the predefined credential type
+`googleApi` (`Google - HIS academic`, scope `https://www.googleapis.com/auth/spreadsheets`):
+check on the first run that n8n signs the call with the service account; if not, switch the
+read nodes to the Google Sheets node (*Get rows*, raw values) and keep the column letters.
 
 ## Importing a workflow
 

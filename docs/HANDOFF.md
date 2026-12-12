@@ -5,8 +5,8 @@ modules, deployment, current state and known gaps. **Keep it current**: update
 the "State" and "Open items" sections in the same PR as the work that changes
 them.
 
-- Last updated: **2026-12-12**, on `main` at `0ab28b5` (PR #124, academic HR PR 3) + PR 4 of
-  academic HR (process 01, recruitment; branch `feature/hr-academic-01`).
+- Last updated: **2026-12-12**, on `main` at `6a46ee2` (PR #125, academic HR PR 4) + PR 5 of
+  academic HR (process 02, contract and file; branch `feature/hr-academic-02`).
 - Facts checked against git, `gh` or the files in this repo on 2026-12-09 have no
   tag. Anything taken from older working notes and not re-checked is tagged
   **UNVERIFIED (as of <date>)**. Server state was not checked in this session:
@@ -213,7 +213,25 @@ Credentials are never kept in this repo. Ask the Director.
   (`deploy/n8n/w6_cv_pool.json`) imports the Faculty Affairs CV pool once: rows with both
   consents or active teachers; a row not kept leaves no personal data (its key is stored as a
   hash). `his_hr_academic_jobs` shows the academic form on `/jobs/apply/<call>` with CV
-  upload and reCAPTCHA.
+  upload and reCAPTCHA. PR 4 merged (#125) and on staging (`6a46ee2`).
+  PR 5 = process 02, contract and file (in `his_hr_academic`): sending a teaching sheet (or
+  applying an FLP row) creates `his.acad.contract` (HR-04 if any in-presence line, else HR-05;
+  later lines and the Flipped part of a classroom teacher go on an HR-06 amendment) and, when
+  the person has none, an employee with a **Vacataire** version over the semester (staff who
+  teach keep theirs). Rates sit on the sheet lines, set when the contract is created and frozen
+  after (Faculty Affairs may change them until the contract is generated). States: created,
+  checked, generated (PDF + Word from the example ODTs `his_hr_academic/report/acad_contract_hr0*.odt`,
+  institution block from the company's Arabic name/address and accreditation, signatory = the
+  holder of the Academic Affairs director post), sent (portal account invited, six teacher pieces
+  asked), documents → complete (Faculty Affairs check teacher pieces only; reminders every 3
+  days, 5 at most), convened, signing → signed (`his.acad.batch`, returned by the director),
+  copies, notified, handed (paper receipt). Badge: photo accepted → IT marks it ready on the
+  employee's public profile → Faculty Affairs hand it over. Teacher portal `/my/teaching`
+  (sheets, sent contracts, piece upload). W1 (`deploy/n8n/w1_flp_read.json`) reads the FLP tab
+  of the live sheet and of the HIS test copy (read only) into `his.acad.import` (source `flp`);
+  W1b (`w1b_flp_writeback.json`) writes the contract kind only to the **HIS test copy** and, for
+  live rows, sends Odoo a **dry-run plan** (`report_plan`: cell, current → planned value) and
+  writes nothing. Programme heads no longer read contracts (pay data).
 - **Next planned work after that**: HR emails and PDFs. PDFs are to be built as LibreOffice
   templates on the engine of PR 3 (`report_py3o` + `his_report_templates`). Not started;
   it needs a spec first.
@@ -278,6 +296,24 @@ Grouped by owner. Items from the notes are UNVERIFIED unless a PR number is give
   placeholder). It reads the sheet only.
 - The real HR-03 teaching sheet template: Faculty Affairs replace the shipped default from the
   template screen when they deliver it.
+
+**Academic HR PR 5 (needs the Director or Faculty Affairs)**
+- Run W1 and W1b on staging (import both exports, set the live FLP sheet id in W1/W1b, W0 as
+  error workflow, tick **Receives FLP Rows** on the right semester): needs the Director's OK.
+  The live sheet is only read; W1b writes only to the HIS test copy (C99-* fictional rows).
+- Question for the Director: should a separate HIS-owned sheet mirror the values Odoo decides
+  (contract kind, later payment status), since the live FLP sheet is never written?
+- Real HR-04 (classroom contract) template; HR-05 / HR-06 were rebuilt from the Campus+ Word
+  models as examples: Faculty Affairs check the wording and replace them from Academic HR >
+  Configuration > Document Templates (upload needs the Template Designer group, given by hand).
+  HR-06's payment wording is Flipped-specific.
+- Company fields to fill per company (HIS, IRA, HTC): Arabic name and address, accreditation
+  number and date (Settings > Companies > Teaching Contracts tab); a director post holder per
+  company for the signatory.
+- Teacher pieces asked of every vacataire (ID card, photo, diplomas, CV, bank details,
+  employer authorisation): HR can edit the list (Document Types, flag "Teacher Piece").
+- A cancelled contract whose kind was already written to the test copy keeps it there (the
+  queue has no "blank" value).
 
 **Engineering gaps (ours)**
 - Security: any internal user without a maintenance group can read every
@@ -352,3 +388,10 @@ Grouped by owner. Items from the notes are UNVERIFIED unless a PR number is give
    multilang=False` (no language prefix on their form actions, no language redirect).
    `website` also auto-installs `website_crm` (public lead form) and opens its app to every
    employee: see `his_hr_academic_jobs`.
+20. **Odoo 19 `hr.employee` user link moves the employee's work contact to the user's partner**
+   (`_sync_user`), so a person's `partner_id` may no longer be the login's partner. Find a
+   staff member's person through `user.employee_ids.person_id`, not only the partner.
+21. A non-stored compute used in a template must carry `@api.depends_context("lang")` when it
+   reads translated labels: otherwise reading it once (a file name) in the user's language caches
+   it, and the Arabic render prints French labels. QWeb refuses `t-field` on a `<td>`: wrap it in
+   a `<span>`.

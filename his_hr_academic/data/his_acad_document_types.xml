@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Pieces du dossier enseignant (R5-11), demandees aux vacataires seulement. Le RH
+         administratif peut les modifier (noupdate). -->
+    <data noupdate="1">
+        <record id="doc_type_acad_id_card" model="his.hr.document.type">
+            <field name="name">Teacher: ID card</field>
+            <field name="sequence">101</field>
+            <field name="his_academic" eval="True"/>
+            <field name="contract_type_ids" eval="[(4, ref('his_hr_base.contract_type_dz_vacataire'))]"/>
+        </record>
+        <record id="doc_type_acad_photo" model="his.hr.document.type">
+            <field name="name">Teacher: photo (badge)</field>
+            <field name="sequence">102</field>
+            <field name="his_academic" eval="True"/>
+            <field name="contract_type_ids" eval="[(4, ref('his_hr_base.contract_type_dz_vacataire'))]"/>
+        </record>
+        <record id="doc_type_acad_diplomas" model="his.hr.document.type">
+            <field name="name">Teacher: diplomas</field>
+            <field name="sequence">103</field>
+            <field name="his_academic" eval="True"/>
+            <field name="contract_type_ids" eval="[(4, ref('his_hr_base.contract_type_dz_vacataire'))]"/>
+        </record>
+        <record id="doc_type_acad_cv" model="his.hr.document.type">
+            <field name="name">Teacher: CV</field>
+            <field name="sequence">104</field>
+            <field name="his_academic" eval="True"/>
+            <field name="contract_type_ids" eval="[(4, ref('his_hr_base.contract_type_dz_vacataire'))]"/>
+        </record>
+        <record id="doc_type_acad_bank" model="his.hr.document.type">
+            <field name="name">Teacher: bank details (RIB or cheque)</field>
+            <field name="sequence">105</field>
+            <field name="his_academic" eval="True"/>
+            <field name="confidentiality">hr_restricted</field>
+            <field name="contract_type_ids" eval="[(4, ref('his_hr_base.contract_type_dz_vacataire'))]"/>
+        </record>
+        <record id="doc_type_acad_employer_authorisation" model="his.hr.document.type">
+            <field name="name">Teacher: employer authorisation</field>
+            <field name="sequence">106</field>
+            <field name="his_academic" eval="True"/>
+            <field name="contract_type_ids" eval="[(4, ref('his_hr_base.contract_type_dz_vacataire'))]"/>
+        </record>
+    </data>
+</odoo>

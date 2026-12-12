@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="his_academic_semester_view_form_flp" model="ir.ui.view">
+        <field name="name">his.academic.semester.form.flp</field>
+        <field name="model">his.academic.semester</field>
+        <field name="inherit_id" ref="his_academic_base.his_academic_semester_view_form"/>
+        <field name="arch" type="xml">
+            <field name="date_end" position="after">
+                <field name="his_flp_current"/>
+            </field>
+        </field>
+    </record>
+    <record id="his_academic_semester_view_list_flp" model="ir.ui.view">
+        <field name="name">his.academic.semester.list.flp</field>
+        <field name="model">his.academic.semester</field>
+        <field name="inherit_id" ref="his_academic_base.his_academic_semester_view_list"/>
+        <field name="arch" type="xml">
+            <field name="date_end" position="after">
+                <field name="his_flp_current" optional="show"/>
+            </field>
+        </field>
+    </record>
+</odoo>

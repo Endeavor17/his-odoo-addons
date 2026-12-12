@@ -700,3 +700,306 @@ name, email, phone, CV upload (PDF/DOCX ≤ 5 MB) and reCAPTCHA; POST `/his/acad
 - [x] HANDOFF (§2 modules, §5 state, §6 open items: HR-03 real template, W6 run, website theme), plan rulings.
 - [ ] Ask the Director: push + PR (+ merge on green), then staging: `-u` happens automatically for `his_hr_academic`;
   `odoo-upgrade his_hr_academic_jobs --install` and the W6 run each need an explicit OK. HIS-MEMORY sync after each push.
+
+---
+
+## PR 5 — Process 02: contract and file (`feature/hr-academic-02`)
+
+Spec sections 5 (D3, D5, Kinds, Speakers, Portal), 7.2 (`his.acad.contract`, `his.acad.batch`,
+teacher file), 8.2, 11, 12 (W1, W1b). Written 2026-12-12; the Director asked for no pause, so
+the plan is executed without a plan review. Inputs read for it: the FLP export's header row and
+value counts of non-personal columns (`X`, `AE`–`BA`, `D`–`O`), and the two Campus+ Word models
+in `HR Processes/Docs/` (text only, to rebuild HR-05 / HR-06 as ODT; the originals are never
+committed).
+
+### PR 5 constraints (in addition to the Global Constraints)
+
+- **Pay is NOT built here** (PR 6): no pay run, no hours done, no payment status. Lines carry
+  only the hourly rate and the planned amount the contract shows.
+- **Every py3o report of this PR carries `group_ids`** (Faculty Affairs + Academic Affairs
+  director): templates read as sudo, `_render_py3o` checks those groups (PR 3 fact).
+- **Google Sheets:** W1 only reads (the live FLP sheet, and the HIS test copy). W1b writes only
+  to the HIS test copy `1x5L8lWvW0eWOjhYHtXyDZmRFT6ZKHMMDNEetWs5zaxU` (title checked
+  `FLP – TEST (HIS)`, fictional rows `C99-*`); for a live row it sends Odoo a **dry-run plan**
+  (row, cell, old → new) and writes nothing. `his.acad.writeback` stays the record. No n8n run
+  against a live sheet without the Director's OK.
+- Contract dropdown values are the PR 2 constants (`his_acad_writeback.CONTRACT_VALUES`):
+  HR-04 → `عقد التدريس`, HR-05 → `عقد التدريس بمنهجية الصف المعكوس`, HR-06 → `ملحق عقد التدريس`.
+- Teachers are employees with a Vacataire version; **staff who teach keep their version and
+  contract type** (the engagement lives on the sheet and the contract only).
+- New public / portal pages: `website=True, multilang=False` (trap 19). New `hr.employee`
+  fields carry `groups=`.
+- HR-04 / HR-05 / HR-06 ship as **generated example ODTs** (our layout, Amiri / Carlito, built
+  like the HR-03 default of PR 4 by a generator kept in the ledger dir); Faculty Affairs replace
+  them from the template screen. The institution block comes from company fields; the signatory
+  is the holder of the Academic Affairs director post; no person's name is hard-coded.
+
+### PR 5 rulings (decided while planning)
+
+- R5-1 A contract is created by Odoo when a teaching sheet is sent (classroom, renewal,
+  speakers) and when an FLP row with an assigned teacher is applied. Kind: the teacher's first
+  contract of the semester is the main one, HR-04 if it covers any in-presence line
+  (classroom / enhanced / live), else HR-05; Flipped/Digital lines of a teacher who gets an
+  HR-04 in the same step, and every later line, go on an HR-06 amendment whose `parent_id` is
+  the main contract. One contract per (teacher, semester, kind, step); a line is covered by one
+  contract only.
+- R5-2 The employee is created at contract creation when the person has none (type
+  `enseignant`, version Vacataire, dates = semester, company of the user); an existing employee
+  (staff who teach, or a teacher from an earlier semester) keeps their version; a former
+  vacataire gets a new Vacataire version dated to the semester start.
+- R5-3 Rates live on the sheet line: `rate_family` from the mode (in-presence / flipped
+  content; annex 02 = PR 6), `rate_domain` (teacher's department for in-presence, module rate
+  domain for Flipped/Digital), `hourly_rate` computed by `his.acad.rate._his_hourly_rate`
+  (grade = the person's `rang_academique`; Flipped ignores the grade, the seeded "any" row),
+  overridable by Faculty Affairs while the covering contract is `created` or `checked`;
+  `planned_amount` = rate × planned hours (× 1.3 for Flipped content: 30 % follow-up).
+- R5-4 Annex 02 amendments (in-class part of a Flipped course) are created in PR 6 from the
+  attendance; HR-06 already prints an "annex" label.
+- R5-5 An FLP row is a **Flipped** line (the FLP sheet has no mode column); hours = `K` weekly
+  lecture hours × `O` weeks; the module is the first code of `B` (the raw cell is kept on the
+  line); an unknown code creates the module from the row (title `C`, faculty `D`, level `G`,
+  unit `J`, hours `K/L/M`, weeks `O`, language `I`), searched with `active_test=False` and
+  stripped. Blank `B` or blank `W` → the row is applied with a message and nothing created (a
+  later edit re-applies it).
+- R5-6 The FLP semester is the semester flagged **Receives FLP Rows** (one at a time); none →
+  the row is in error with a message naming the flag.
+- R5-7 The teacher (`W`, free Arabic text) is matched on the exact normalised name (spaces
+  collapsed) against teacher persons' `name` and `nom_arabe`; none or several → `review`.
+  Faculty Affairs pick the person in a dialog on the row; the choice is stored in
+  `resolution` (`{"person_id": id}`) and reused by every later import of that `HIS_ID`.
+- R5-8 An FLP row that changes (teacher, module or hours) after its contract is `generated`
+  goes to `review` with the reason; the contract is never changed silently.
+- R5-9 Write-back of the contract kind is queued when a contract that covers FLP lines reaches
+  `generated` (one queue line per `HIS_ID`).
+- R5-10 The `.docx` copy is rendered from the same report through an in-memory variant of the
+  report (`report.new({"py3o_filetype": "docx"}, origin=report)`), so Faculty Affairs keep one
+  template per document and OCA stays unchanged.
+- R5-11 Teacher pieces are `his.hr.document.type` records flagged `his_academic` (stage
+  hiring, contract type Vacataire): ID card, photo, diplomas, CV, bank details (RIB / cheque),
+  employer authorisation. Faculty Affairs accept / reject those only (staff HR rules unchanged).
+- R5-12 `documents` → `complete` automatically when every teacher piece of the employee is
+  accepted; a file already complete from an earlier semester jumps from `sent` to `complete`.
+- R5-13 Badge status on `hr.employee` (`his_badge_state`, groups: academic HR + IT + HR
+  officer): photo accepted → to-do for the company's IT contact (`_his_hr_user("it")`) and
+  `requested`; IT marks `ready`; Faculty Affairs mark `handed` at the convocation.
+- R5-14 Teacher portal `/my/teaching`: controllers read in sudo after an ownership check on the
+  logged-in partner (no portal ACL); a portal user is created and invited at `sent` when the
+  teacher's partner has no user; staff who teach use their own login.
+- R5-15 Signing: Faculty Affairs put `convened` contracts in a `his.acad.batch` (kind
+  contracts, sent on); the director marks it returned (signed): every contract `signed`. No
+  separation-of-duties pair (spec section 9).
+- R5-16 Missing-piece reminders: a daily cron mails the teacher every 3 days while the
+  contract is `documents` (at most 5 reminders, then a to-do for Faculty Affairs).
+
+### PR 5 rulings made while building (2026-12-12; reasons in the build ledger)
+
+- R5-17 Rates are plain fields set when the contract is created and frozen afterwards (a later
+  grade or module change never rewrites a contract); the check takes the grid's rate for a line
+  still at 0 and refuses a domain the grid does not know; no contract is generated at 0 DA.
+- R5-18 A cancelled contract keeps its lines as history, takes its amendments with it, leaves its
+  signing batch and supersedes its pending FLP write-back.
+- R5-19 Contracts render in Arabic with labels computed in the render language; thousands are
+  separated by a narrow no-break space (a plain space let bidi reorder the digit groups).
+- R5-20 Programme heads lose read on contracts (pay data, no step in process 02).
+- R5-21 Staff who teach have no teacher pieces (their file is HR's) and keep their own login in
+  the portal; pieces are decided from the version in force at the semester start.
+- R5-22 Faculty Affairs change only the file of a teacher piece (a new file is checked again);
+  accept and reject go through the buttons; they read teacher persons only (to name the teacher
+  of an FLP row).
+- R5-23 The badge is marked ready by IT on the employee's public profile (IT has no employee
+  access) and handed over from the contract.
+- R5-24 The portal shows a contract once sent, serves only the generated PDF, and stores an
+  upload under its own name after checking its signature and extension; the portal invitation
+  waits in the mail queue when the mail server is down.
+- R5-25 W1/W1b read Google by column letter through the Sheets API (the FLP header repeats
+  names); the live sheet id is set at activation; W1 also reads the HIS test copy so its
+  fictional rows reach Odoo.
+
+### PR 5 Review Focus
+
+1. The same sheet or FLP row arrives twice (n8n retry, double click) → one line, one contract.
+   Pinned in Task 5.1 (`test_sheet_sent_twice_one_contract`) and Task 5.6
+   (`test_flp_row_twice_one_line_one_contract`).
+2. A teacher opens another teacher's contract or uploads to another teacher's piece by changing
+   the id in the URL → 404, nothing stored. Pinned in Task 5.5
+   (`test_portal_other_teacher_refused`).
+3. A plain employee, a programme head or the teacher prints a contract by URL → refused.
+   Pinned in Task 5.2 (`test_contract_print_needs_the_groups`).
+4. An FLP row edited after its contract was generated → review, the contract untouched.
+   Pinned in Task 5.6 (`test_flp_change_after_generation_goes_to_review`).
+5. A salaried staff member who teaches → no second employee, version and contract type kept,
+   still on the pay sheet. Pinned in Task 5.1 (`test_staff_who_teaches_keeps_version`).
+
+### Task 5.1: Teaching contract: creation, kinds, employee, rates
+
+**Files:** Create `his_hr_academic/models/his_acad_contract.py`, `views/his_acad_contract_views.xml`,
+`tests/test_contract.py`; modify `models/his_acad_sheet.py` (rates on lines, call on send),
+`data/his_acad_need_data.xml` (sequence `his.acad.contract`), ACL, rules, menus.
+
+**Interfaces (produced):**
+- `his.acad.contract` (`mail.thread`, `mail.activity.mixin`, steps mixin): `name` (sequence
+  `CTR/2027/0001`), `person_id`, `employee_id`, `semester_id`, `kind`
+  `[hr04, hr05, hr06]` ("Teaching Contract (HR-04)", "Campus+ Contract (HR-05)",
+  "Amendment (HR-06)"), `parent_id` (main contract of an amendment), `line_ids` (O2m
+  `his.acad.sheet.line.contract_id`), `total_amount`, `state` `[created, checked, generated,
+  sent, documents, complete, convened, signing, signed, copies, notified, handed, cancelled]`
+  (fr: Dossier créé, Informations vérifiées, Contrat généré, Contrat envoyé, Pièces en cours,
+  Dossier complet, Convoqué, En signature, Signé, Exemplaires répartis, Enseignant notifié,
+  Contrat remis, Annulé). Created only in sudo by `_his_from_lines`; `state` and links
+  protected (buttons only).
+- `@api.model his.acad.contract._his_from_lines(lines) -> recordset` (R5-1, R5-2): idempotent
+  (lines already covered are skipped).
+- `action_check()` (FA, created → checked, step "Information checked"); `action_cancel(reason)`
+  (FA, any state before `signed`, through the reason dialog; frees its lines).
+- Sheet line: `contract_id`, `rate_family`, `rate_domain`, `hourly_rate`, `planned_amount`,
+  `flp_key` (HIS_ID, Task 5.6), `flp_course_ids` (raw cell); rate fields writable by FA while
+  the contract is created/checked, everything else as in PR 4.
+- `his.acad.sheet.action_send()` ends with `self.env["his.acad.contract"]._his_from_lines(sheet.line_ids)`.
+- ACL: FA read/write, director read, pedagogy read; rules: steps of `his.acad.contract`
+  readable by FA, director, pedagogy.
+
+- [ ] Step 1: failing tests: `test_sent_sheet_creates_main_contract` (classroom → hr04, employee
+  created with a Vacataire version over the semester, step "File created");
+  `test_flipped_only_is_hr05`; `test_flipped_with_classroom_goes_on_amendment` (hr04 + hr06,
+  parent set); `test_later_lines_are_an_amendment`; `test_sheet_sent_twice_one_contract`;
+  `test_staff_who_teaches_keeps_version` (CDI employee: no new employee, contract type kept,
+  `his_is_vacataire` False); `test_line_rates` (classroom MCA in MI = 3,600; Flipped INFO =
+  4,850 × hours × 1.3); `test_rate_override_only_before_generation`; `test_check_and_cancel_by_role`
+  (FA only; cancel needs a reason; pedagogy / plain refused).
+- [ ] Steps 2-5: FAIL → implement → PASS + `odoo.schema` grep → fr + ar, render list/form fr + ar.
+  Commit `[ADD] RH academique 02 : contrat d'enseignement, nature et salarie vacataire`.
+
+### Task 5.2: Contract documents HR-04 / HR-05 / HR-06
+
+**Files:** Create `his_hr_academic/report/acad_contract.xml` + `acad_contract_hr04.odt`,
+`acad_contract_hr05.odt`, `acad_contract_hr06.odt` (generator `make_contract_odt.py` in the
+ledger dir), `models/res_company.py`, `tests/test_contract_docs.py`; modify
+`his_report_templates/models/ir_actions_report.py` (+ test), company form view, `menus.xml`
+(Document Templates for FA filtered on academic reports; read ACL on `ir.actions.report`).
+
+**Interfaces:**
+- `res.company`: `his_accreditation_number` (Char), `his_accreditation_date` (Date),
+  `his_name_ar`, `his_address_ar` (Char) — shown on the company form.
+- `ir.actions.report._his_render_py3o_as(report_ref, res_ids, filetype) -> bytes` in
+  `his_report_templates` (same access check as `_render_py3o`, R5-10).
+- Contract computed labels for the templates: `teacher_name`, `grade_label`, `home_university`
+  (person `specialite`'s neighbour: new person-free Char on the contract, editable at `created`),
+  `specialty_label`, `semester_label`, `season_ar`, `academic_year`, `parent_date`,
+  `signatory_name` (first active employee whose job carries `role_acad_director`, else empty),
+  `company_*` labels, line `amount_label`.
+- `action_generate()` (FA, checked → generated): renders the kind's report as PDF and DOCX,
+  attaches both named `<kind>_<teacher>_<semester>`, step; if lines carry `flp_key`, queues
+  `his.acad.writeback._his_queue(key, "contract", CONTRACT_VALUE[kind])` (R5-9).
+- Reports `report_acad_contract_hr04/05/06` (py3o, pdf, `group_ids` = FA + director).
+
+- [ ] Step 1: failing tests: `test_render_as_docx` (his_report_templates: docx bytes are a zip
+  with `word/document.xml`); `test_generate_attaches_pdf_and_docx`;
+  `test_generated_odt_shows_the_fields` (render as odt: teacher name, module, amount, company
+  accreditation, signatory); `test_contract_print_needs_the_groups` (plain, pedagogy, teacher
+  portal user → AccessError); `test_generate_queues_contract_writeback` (FLP line → one pending
+  line with the HR-05 value; classroom → none); `test_amendment_cites_main_contract_date`.
+- [ ] Steps 2-5: render the three PDFs and look (Arabic RTL, joined). Commit
+  `[ADD] RH academique 02 : contrats HR-04, HR-05 et avenant HR-06 (modeles d'exemple)`.
+
+### Task 5.3: Teacher file: send, pieces, badge, convocation
+
+**Files:** Create `models/his_hr_document.py` (inherit), `models/hr_employee.py`,
+`data/his_acad_document_types.xml`, `data/his_acad_contract_mail.xml`, cron data,
+`tests/test_contract_file.py`; modify contract model/views, ACL, rules.
+
+**Interfaces:**
+- `his.hr.document.type.his_academic` Boolean; six seeded types (R5-11).
+- `his.hr.document`: FA may read / accept / reject documents whose type is `his_academic`
+  (rule + override of `action_accept`), and accepting the photo triggers the badge (R5-13).
+- `hr.employee.his_badge_state` Selection `[none, requested, ready, handed, disabled]`
+  (groups FA + `his_hr_dossier.group_hr_it` + `hr.group_hr_user`); `action_his_badge_ready()`
+  (IT), `action_his_badge_handed()` (FA).
+- `action_send()` (FA, generated → sent → `documents` or `complete`): portal user + invitation
+  (R5-14), missing teacher pieces created as `missing` documents, mail with the PDF and the list
+  of pieces; `_his_check_complete()` (R5-12) called on accept; cron
+  `_cron_his_acad_piece_reminders` (R5-16); `action_convene()` (FA, complete → convened).
+
+- [ ] Step 1: failing tests: `test_send_invites_teacher_and_lists_pieces`;
+  `test_complete_when_all_pieces_accepted`; `test_file_complete_from_earlier_semester_skips`;
+  `test_faculty_affairs_checks_teacher_pieces_only` (FA accepts a teacher piece, refused on a
+  staff piece); `test_photo_accepted_asks_it_for_badge`; `test_badge_by_role`;
+  `test_reminders_every_three_days_then_todo`; `test_convene_needs_complete`.
+- [ ] Steps 2-5. Commit `[ADD] RH academique 02 : dossier enseignant, pieces, badge, convocation`.
+
+### Task 5.4: Signing batch, copies, notification, handover
+
+**Files:** Create `models/his_acad_batch.py`, `views/his_acad_batch_views.xml`,
+`tests/test_contract_signing.py`; modify contract model/views, mail data, ACL, rules.
+
+**Interfaces:**
+- `his.acad.batch` (`mail.thread`, steps mixin): `name`, `kind` `[contracts]` (attestations
+  in PR 8), `contract_ids`, `sent_on`, `returned_on`, `state` `[draft, sent, returned]`
+  ("Draft", "With the Director", "Returned").
+- `his.acad.contract.action_add_to_batch()` (FA, list action on convened contracts → the open
+  draft batch, else a new one); `batch.action_send()` (FA: contracts `signing`, `sent_on`);
+  `batch.action_return()` (director: contracts `signed`, `returned_on`, `date_signed`).
+- `action_copies()` (FA, signed → copies: `copy_ministry`, `copy_teacher`, `copy_file` all ticked);
+  `action_notify()` (FA, copies → notified: mail "signed contract available", portal link);
+  `action_handed()` (FA, notified → handed: `his.hr.acknowledgement` in paper mode with the
+  scan, `handed_on`).
+
+- [ ] Step 1: failing tests: `test_batch_flow_signs_contracts`; `test_only_director_returns`;
+  `test_copies_need_three_ticks`; `test_notify_mails_teacher`; `test_handed_records_paper_ack`;
+  `test_wrong_state_transitions_refused`.
+- [ ] Steps 2-5. Commit `[ADD] RH academique 02 : signature par lot, exemplaires, remise`.
+
+### Task 5.5: Teacher portal `/my/teaching`
+
+**Files:** Create `controllers/portal.py`, `views/portal_templates.xml`, `tests/test_portal.py`;
+modify manifest (depends `portal`).
+
+**Interfaces:** `/my/teaching` (sheets with lines, contracts with state and PDF link, pieces with
+state and upload form); `/my/teaching/contract/<id>/pdf`; POST `/my/teaching/piece/<id>`
+(PDF / JPEG / PNG ≤ 5 MB, signature checked, missing or rejected pieces only → `uploaded`,
+FA to-do). Home card on `/my` with the count of pieces to send.
+
+- [ ] Step 1: failing tests (HttpCase): `test_portal_lists_own_sheets_contracts_pieces`;
+  `test_portal_upload_marks_uploaded`; `test_portal_other_teacher_refused`;
+  `test_portal_bad_file_refused`; `test_portal_contract_pdf_only_when_generated`.
+- [ ] Steps 2-5: render `/my/teaching` fr + ar, 1440 + 390. Commit
+  `[ADD] RH academique 02 : portail enseignant (fiches, contrats, pieces)`.
+
+### Task 5.6: W1 FLP read and W1b contract write-back (dry run on the live sheet)
+
+**Files:** Modify `models/his_acad_import.py` (`_his_apply_flp`), `models/his_acad_writeback.py`
+(`report_plan`), semester flag; create `wizards/his_acad_resolve_wizard.py` + view,
+`deploy/n8n/w1_flp_read.json`, `deploy/n8n/w1b_flp_writeback.json`, README sections,
+`tests/test_flp.py`.
+
+**Interfaces:**
+- `his.academic.semester.his_flp_current` Boolean "Receives FLP Rows" (one at a time).
+- `_his_apply_flp()` (R5-5..R5-8): row data = the sheet columns by letter (`B`, `C`, `D`, `G`,
+  `I`, `J`, `K`, `L`, `M`, `O`, `W`, `X`, `AC`) as n8n reads them; creates / updates one FLP
+  sheet (`source` flp, sent) per teacher and semester, one line per `HIS_ID`, then
+  `_his_from_lines`.
+- `his.acad.resolve.wizard` (`import_id`, `person_id`): FA picks the teacher of a `review` FLP
+  row → `resolution`, re-applied.
+- `his.acad.writeback.report_plan(plans: list[dict]) -> int` (integration only): each
+  `{"id", "cell", "old", "new"}` stored on the pending line (`plan_cell`, `plan_old`,
+  `plan_on`); the line stays `pending`.
+- n8n: W1 every 15 min reads the FLP tab (live and test copy, read-only nodes), batches of 50 to
+  `his.acad.import/submit` source `flp`; W1b every 15 min (never overlapping): `pending` →
+  rows found in the test copy are written (`X`) and confirmed; rows found in the live sheet get
+  a plan through `report_plan`; the only write node is hard-wired to the test copy id.
+
+- [ ] Step 1: failing tests: `test_flp_row_creates_flipped_line_and_contract`;
+  `test_flp_row_twice_one_line_one_contract`; `test_unknown_teacher_goes_to_review_then_resolution_reused`;
+  `test_unknown_module_is_created`; `test_no_flp_semester_is_an_error`;
+  `test_flp_change_after_generation_goes_to_review`; `test_blank_teacher_creates_nothing`;
+  `test_report_plan_keeps_line_pending`; `test_report_plan_refused_without_integration_group`.
+- [ ] Steps 2-5. Check the exports: `grep -c` of write nodes = 1 and its sheet id = the test copy.
+  Commit `[ADD] RH academique 02 : W1 lecture FLP et W1b reecriture (essai a blanc sur la feuille vive)`.
+
+### Task 5.7: Ship PR 5
+
+- [ ] Full local CI replay on `his-odoo:py3o` (green, ≥ 1946 + new tests, no `odoo.schema`); lint replay.
+- [ ] HANDOFF (§5 state, §6 open items: real HR-04 template, W1 / W1b runs, mirror-sheet
+  question), plan rulings made while building.
+- [ ] Ask the Director: push + PR (+ merge on green), staging `-u`, the W1 / W1b runs (live sheet
+  = read + dry run), and whether a separate HIS-owned sheet should mirror the values.
+  HIS-MEMORY sync after each push.

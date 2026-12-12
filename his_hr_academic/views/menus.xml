@@ -17,7 +17,15 @@
         action="action_his_acad_slots"/>
     <menuitem id="menu_acad_jobs" name="Teaching Calls" parent="menu_acad_recruitment" sequence="10"
         action="action_his_acad_jobs" groups="group_acad_hr"/>
+    <menuitem id="menu_acad_contracts_root" name="Contracts" parent="menu_acad_root" sequence="20"
+        groups="group_acad_hr,group_acad_pedagogy,group_acad_director"/>
+    <menuitem id="menu_acad_contracts" name="Teaching Contracts" parent="menu_acad_contracts_root" sequence="10"
+        action="action_his_acad_contracts"/>
+    <menuitem id="menu_acad_batches" name="Signing Batches" parent="menu_acad_contracts_root" sequence="20"
+        action="action_his_acad_batches" groups="group_acad_hr,group_acad_director"/>
     <menuitem id="menu_acad_config" name="Configuration" parent="menu_acad_root" sequence="100"/>
+    <menuitem id="menu_acad_templates" name="Document Templates" parent="menu_acad_config" sequence="50"
+        action="action_his_acad_templates" groups="group_acad_hr"/>
     <menuitem id="menu_acad_catalogue" name="Catalogue" parent="menu_acad_config" sequence="10"/>
     <menuitem id="menu_acad_semester" name="Semesters" parent="menu_acad_catalogue" sequence="10"
         action="his_academic_base.action_his_academic_semester"/>

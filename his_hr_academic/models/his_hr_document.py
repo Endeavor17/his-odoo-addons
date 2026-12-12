@@ -1,0 +1,70 @@
+from odoo import _, fields, models
+from odoo.exceptions import AccessError, UserError
+
+FA = "his_hr_academic.group_acad_hr"
+# What Faculty Affairs may change on a teacher piece themselves (a paper piece brought in, a
+# rejection); accepting goes through action_accept, which checks the file.
+FA_FIELDS = {"file", "file_name"}
+
+
+class HisHrDocumentType(models.Model):
+    _inherit = "his.hr.document.type"
+
+    his_academic = fields.Boolean(
+        string="Teacher Piece", help="Asked of vacataire teachers and checked by Faculty Affairs."
+    )
+
+
+class HisHrDocument(models.Model):
+    _inherit = "his.hr.document"
+
+    def _his_faculty_affairs_only(self):
+        user = self.env.user
+        return (
+            not self.env.su
+            and user.has_group(FA)
+            and not user.has_group("hr.group_hr_user")
+            and not user.has_group("his_hr_dossier.group_hr_admin")
+        )
+
+    def action_accept(self):
+        # Faculty Affairs check the teacher pieces (R5-11); HR Administration keeps the others.
+        if self._his_faculty_affairs_only():
+            if self.filtered(lambda d: not d.type_id.his_academic):
+                raise AccessError(_("Faculty Affairs check the teacher pieces only."))
+            self.check_access("write")
+            if self.filtered(lambda d: not d.file):
+                raise UserError(_("A piece is accepted once its file is there."))
+            return super(HisHrDocument, self.sudo()).action_accept()
+        return super().action_accept()
+
+    def action_reject(self, reason=None):
+        # Same path as accepting: Faculty Affairs reject teacher pieces through the button only.
+        if self._his_faculty_affairs_only():
+            if self.filtered(lambda d: not d.type_id.his_academic):
+                raise AccessError(_("Faculty Affairs check the teacher pieces only."))
+            self.check_access("write")
+            return super(HisHrDocument, self.sudo()).action_reject(reason)
+        return super().action_reject(reason)
+
+    def write(self, vals):
+        if self._his_faculty_affairs_only():
+            if set(vals) - FA_FIELDS:
+                raise AccessError(_("Faculty Affairs check the teacher pieces only."))
+            if "file" in vals:
+                vals = {**vals, "state": "uploaded"}  # a new file is checked again
+        res = super().write(vals)
+        if vals.get("state") in ("rejected", "uploaded", "missing"):
+            # A piece sent back or replaced reopens a file that was complete.
+            employees = self.sudo().filtered("type_id.his_academic").employee_id
+            self.env["his.acad.contract"].sudo().search(
+                [("employee_id", "in", employees.ids), ("state", "=", "complete")]
+            ).write({"state": "documents"})
+        if vals.get("state") == "accepted":
+            teacher = self.sudo().filtered("type_id.his_academic")
+            photo = self.env.ref("his_hr_academic.doc_type_acad_photo", raise_if_not_found=False)
+            teacher.filtered(lambda d: d.type_id == photo).employee_id._his_badge_request()
+            self.env["his.acad.contract"].sudo().search(
+                [("employee_id", "in", teacher.employee_id.ids), ("state", "=", "documents")]
+            )._his_check_complete()
+        return res

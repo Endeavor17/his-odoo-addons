@@ -2,7 +2,7 @@ import base64
 
 from odoo import _, api, fields, models
 from odoo.addons.his_hr_dossier.models.lang import his_lang
-from odoo.exceptions import AccessError, UserError
+from odoo.exceptions import AccessError, UserError, ValidationError
 
 from .his_acad_import import _faculty_affairs_user
 
@@ -19,6 +19,14 @@ MODES = [
     ("flipped", "Flipped"),
     ("digital", "Digital"),
 ]
+IN_PRESENCE = ("classroom", "enhanced", "live")
+FOLLOW_UP = 0.3  # Flipped content: 30 % follow-up on top of the content fees (spec 10)
+# Faculty Affairs set the rate until the contract is generated (R5-3).
+RATE_FIELDS = {"rate_domain", "hourly_rate"}
+# Pay figures: Faculty Affairs and the director only (final review I2; R5-20).
+PAY_GROUPS = "his_hr_academic.group_acad_hr,his_hr_academic.group_acad_director"
+# Set by Odoo only (contract creation, FLP import).
+LINE_PROTECTED = {"contract_id", "flp_key", "flp_course_ids"}
 # Changes only through the buttons (sudo).
 SHEET_PROTECTED = {"state", "name", "person_id", "applicant_id", "need_id", "source"}
 
@@ -137,6 +145,7 @@ class HisAcadSheet(models.Model):
                     user_id=fa.id,
                 )
             sheet.need_id.sudo()._his_check_covered()
+        self.env["his.acad.contract"]._his_from_lines(self.line_ids)
         return True
 
 
@@ -158,6 +167,77 @@ class HisAcadSheetLine(models.Model):
     daypart_ids = fields.Many2many("his.acad.daypart", string="Days")
     mode_label = fields.Char(compute="_compute_labels")
     dayparts_label = fields.Char(compute="_compute_labels")
+    contract_id = fields.Many2one("his.acad.contract", string="Contract", readonly=True, index=True, copy=False)
+    flp_key = fields.Char(string="HIS_ID", readonly=True, index=True, copy=False, help="Row of the FLP sheet.")
+    flp_course_ids = fields.Char(string="FLP Course IDs", readonly=True, copy=False)
+    hours_label = fields.Char(compute="_compute_doc_labels")
+    weekly_label = fields.Char(compute="_compute_doc_labels")
+    rate_label = fields.Char(compute="_compute_doc_labels", groups=PAY_GROUPS)
+    amount_label = fields.Char(compute="_compute_doc_labels", groups=PAY_GROUPS)
+    rate_family = fields.Selection(
+        [("in_presence", "In-presence"), ("flipped_content", "Flipped/Digital content (annex 01)")],
+        compute="_compute_rate_family",
+        store=True,
+    )
+    # Set when the contract is created, then frozen (R5-3): a later grade or module change
+    # never rewrites a contract's rate. Faculty Affairs change them until the generation.
+    rate_domain = fields.Char(
+        readonly=True,
+        groups=PAY_GROUPS,
+        help="Teacher's department for in-presence teaching, the module's rate domain for Flipped/Digital.",
+    )
+    hourly_rate = fields.Float(string="DA per Hour", readonly=True, aggregator=None, groups=PAY_GROUPS)
+    planned_amount = fields.Float(
+        compute="_compute_planned_amount", store=True, string="Planned Amount (DA)", groups=PAY_GROUPS
+    )
+
+    def _compute_doc_labels(self):
+        for line in self:
+            # Flipped content is paid on the lecture hours only (spec 10): print the hours paid.
+            hours = line.hours_lecture * line.weeks if line.rate_family == "flipped_content" else line.planned_hours
+            line.hours_label = "%g" % hours
+            line.weekly_label = "%g" % (line.hours_lecture + line.hours_td + line.hours_tp)
+            line.rate_label = f"{line.hourly_rate:,.0f}".replace(",", "\u202f")
+            line.amount_label = f"{line.planned_amount:,.2f}".replace(",", "\u202f")
+
+    @api.depends("mode")
+    def _compute_rate_family(self):
+        for line in self:
+            line.rate_family = "in_presence" if line.mode in IN_PRESENCE else "flipped_content"
+
+    def _his_default_rate_domain(self):
+        self.ensure_one()
+        if self.rate_family == "in_presence":
+            sheet = self.sheet_id
+            faculty = sheet.applicant_id.his_acad_faculty_id or sheet.need_id.faculty_id or self.module_id.faculty_id
+            return faculty.code or False
+        return self.module_id.rate_domain or False
+
+    def _his_grid_rate(self, raise_if_missing=False):
+        """The grid's rate for this line; 0 when the grid lacks it (the check then names it)."""
+        self.ensure_one()
+        try:
+            return self.env["his.acad.rate"]._his_hourly_rate(
+                self.rate_family, self.sheet_id.person_id.sudo().rang_academique, self.rate_domain
+            )
+        except UserError:
+            if raise_if_missing:
+                raise
+            return 0
+
+    def _his_set_rates(self):
+        for line in self.sudo():
+            line.rate_domain = line._his_default_rate_domain()
+            line.hourly_rate = line._his_grid_rate()
+
+    @api.depends("hourly_rate", "planned_hours", "rate_family", "hours_lecture", "weeks")
+    def _compute_planned_amount(self):
+        for line in self:
+            if line.rate_family == "flipped_content":
+                # spec 10: content fees = rate x weeks x weekly lecture hours, + 30 % follow-up
+                line.planned_amount = line.hourly_rate * line.hours_lecture * line.weeks * (1 + FOLLOW_UP)
+            else:
+                line.planned_amount = line.hourly_rate * line.planned_hours
 
     @api.depends("hours_lecture", "hours_td", "hours_tp", "weeks")
     def _compute_planned_hours(self):
@@ -171,8 +251,15 @@ class HisAcadSheetLine(models.Model):
             line.mode_label = modes.get(line.mode, "")
             line.dayparts_label = ", ".join(line.daypart_ids.mapped("name"))
 
+    @api.constrains("hourly_rate")
+    def _check_hourly_rate(self):
+        if self.filtered(lambda line: line.hourly_rate < 0):
+            raise ValidationError(_("An hourly rate is never negative."))
+
     @api.model_create_multi
     def create(self, vals_list):
+        if not self.env.su and any(set(vals) & (RATE_FIELDS | LINE_PROTECTED) for vals in vals_list):
+            raise AccessError(_("Rates and contract links are set by Odoo and Faculty Affairs."))
         lines = super().create(vals_list)
         if not self.env.su:
             check_sheet_actor(self.env)
@@ -180,6 +267,23 @@ class HisAcadSheetLine(models.Model):
         return lines
 
     def write(self, vals):
+        if not self.env.su and set(vals) & LINE_PROTECTED:
+            raise AccessError(_("Rates and contract links are set by Odoo and Faculty Affairs."))
+        if not self.env.su and set(vals) & RATE_FIELDS:
+            if not self.env.user.has_group("his_hr_academic.group_acad_hr"):
+                raise AccessError(_("Rates and contract links are set by Odoo and Faculty Affairs."))
+            if set(vals) - RATE_FIELDS or self.filtered(
+                lambda line: line.contract_id.state not in ("created", "checked")
+            ):
+                raise UserError(_("The rate changes before the contract is generated, never after."))
+            if "hourly_rate" in vals and (vals["hourly_rate"] or 0) <= 0:
+                raise UserError(_("Give an hourly rate above 0 DA."))
+            res = super().write(vals)
+            if "hourly_rate" not in vals:
+                for line in self.sudo():
+                    # A domain the grid does not know is refused, never a silent 0 DA.
+                    line.hourly_rate = line._his_grid_rate(raise_if_missing=True)
+            return res
         if not self.env.su:
             check_sheet_actor(self.env)
             # La feuille d'arrivee aussi : une ligne n'entre pas dans une fiche transmise.

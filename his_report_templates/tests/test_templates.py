@@ -83,6 +83,22 @@ class TestTemplates(TransactionCase):
         self.assertNotIn("<text:user-field-get", xml, "every field is filled")
         self.assertTrue(self._render("pdf").startswith(b"%PDF"))
 
+    def test_render_as_docx(self):
+        """R5-10: a second format from the same report and template, the report untouched."""
+        self.report.py3o_filetype = "pdf"
+        content = (
+            self.env["ir.actions.report"]
+            .with_user(self.designer)
+            ._his_render_py3o_as(self.report, self.partner.ids, "docx")
+        )
+        with zipfile.ZipFile(io.BytesIO(content)) as rendered:
+            self.assertIn(ARABIC_NAME, rendered.read("word/document.xml").decode())
+        self.assertEqual(self.report.py3o_filetype, "pdf")
+        with self.assertRaises(AccessError):
+            self.env["ir.actions.report"].with_user(self.plain)._his_render_py3o_as(
+                self.report, self.partner.ids, "docx"
+            )
+
     def test_designer_uploads_and_resets(self):
         self.assertEqual(self.report.his_template_source, "default")
         self._upload(odt((b"Document template check", b"Uploaded template")))
