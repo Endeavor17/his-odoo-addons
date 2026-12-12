@@ -1,5 +1,6 @@
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
+from odoo.tools import mute_logger
 
 from .common import HisAcadCase
 from .test_contract import ContractMixin
@@ -232,7 +233,7 @@ class TestFlp(ContractMixin, InterviewMixin, HisAcadCase):
         other = self.env["his.academic.semester"].create(
             {"academic_year": "2028-2029", "season": "fall", "date_start": "2028-10-01", "date_end": "2029-02-01"}
         )
-        with self.assertRaises(Exception), self.env.cr.savepoint():
+        with self.assertRaises(Exception), self.env.cr.savepoint(), mute_logger("odoo.sql_db"):
             self.env.cr.execute("UPDATE his_academic_semester SET his_flp_current = TRUE WHERE id = %s", [other.id])
 
     def test_report_plan_ignores_bad_input(self):
