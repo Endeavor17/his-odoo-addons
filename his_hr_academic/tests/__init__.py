@@ -10,6 +10,7 @@ from . import (
     test_import,
     test_interview,
     test_need,
+    test_portal,
     test_rate,
     test_sheet,
     test_step_log,
