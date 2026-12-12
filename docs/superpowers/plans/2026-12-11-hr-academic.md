@@ -791,6 +791,30 @@ committed).
 - R5-16 Missing-piece reminders: a daily cron mails the teacher every 3 days while the
   contract is `documents` (at most 5 reminders, then a to-do for Faculty Affairs).
 
+### PR 5 rulings made while building (2026-12-12; reasons in the build ledger)
+
+- R5-17 Rates are plain fields set when the contract is created and frozen afterwards (a later
+  grade or module change never rewrites a contract); the check takes the grid's rate for a line
+  still at 0 and refuses a domain the grid does not know; no contract is generated at 0 DA.
+- R5-18 A cancelled contract keeps its lines as history, takes its amendments with it, leaves its
+  signing batch and supersedes its pending FLP write-back.
+- R5-19 Contracts render in Arabic with labels computed in the render language; thousands are
+  separated by a narrow no-break space (a plain space let bidi reorder the digit groups).
+- R5-20 Programme heads lose read on contracts (pay data, no step in process 02).
+- R5-21 Staff who teach have no teacher pieces (their file is HR's) and keep their own login in
+  the portal; pieces are decided from the version in force at the semester start.
+- R5-22 Faculty Affairs change only the file of a teacher piece (a new file is checked again);
+  accept and reject go through the buttons; they read teacher persons only (to name the teacher
+  of an FLP row).
+- R5-23 The badge is marked ready by IT on the employee's public profile (IT has no employee
+  access) and handed over from the contract.
+- R5-24 The portal shows a contract once sent, serves only the generated PDF, and stores an
+  upload under its own name after checking its signature and extension; the portal invitation
+  waits in the mail queue when the mail server is down.
+- R5-25 W1/W1b read Google by column letter through the Sheets API (the FLP header repeats
+  names); the live sheet id is set at activation; W1 also reads the HIS test copy so its
+  fictional rows reach Odoo.
+
 ### PR 5 Review Focus
 
 1. The same sheet or FLP row arrives twice (n8n retry, double click) → one line, one contract.
