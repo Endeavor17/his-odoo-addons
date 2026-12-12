@@ -12,6 +12,7 @@ exports **without secrets**: credentials are referenced by name only. Never comm
 | Name | Type | What |
 |---|---|---|
 | `Odoo - svc_n8n_academic` | Header Auth | `Authorization: Bearer <API key of svc_n8n_academic>`. The key belongs to the `svc_n8n_academic` user (service account, role `n8n Academic Service`, group Academic Integration only) and is stored only here. |
+| `Google - HIS academic (HTTP, Sheets)` | Google Service Account, **"Set up for use in HTTP Request node" on, scope `https://www.googleapis.com/auth/spreadsheets`** | Same service account and key, for the HTTP nodes of W1 / W1b (the Sheets API by column letter). Without the HTTP option n8n sends no usable token and Google answers 403 (seen on staging 2026-12-12). Created by a script that posts the JSON key to n8n without printing it. |
 | `Google - HIS academic` | Google Service Account | Sheets API. **Viewer** on the live Campus+ FLP sheet, the Registrar sheet and the Faculty Affairs sheet; **Editor on the HIS test copy only** (`FLP – TEST (HIS)`). No change is permitted on the live sheets (Director, 2026-12-11): the service account was shared as Editor on the FLP sheet on 2026-12-10 and must be **downgraded to Viewer** before W1b is activated (the Director does it in the sheet's Share dialog; check it with a read-only Drive permissions list, never with a test write). Added by the Director. |
 
 ### Minting the Odoo key (once per database)
@@ -54,10 +55,8 @@ W1b's only write node targets the test copy id written in the export; never past
 into it (the live id goes into the two read nodes only). Viewer access on the live sheet is
 what makes a mistake there harmless.
 
-W1 and W1b read Google through an HTTP node with the predefined credential type
-`googleApi` (`Google - HIS academic`, scope `https://www.googleapis.com/auth/spreadsheets`):
-check on the first run that n8n signs the call with the service account; if not, switch the
-read nodes to the Google Sheets node (*Get rows*, raw values) and keep the column letters.
+W1 and W1b read Google through HTTP nodes with the predefined credential type `googleApi`
+(`Google - HIS academic (HTTP, Sheets)`, see the credentials table).
 
 ## Importing a workflow
 
