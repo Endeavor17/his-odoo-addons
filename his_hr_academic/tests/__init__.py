@@ -3,6 +3,7 @@ from . import (
     test_applicant,
     test_application,
     test_import,
+    test_interview,
     test_need,
     test_rate,
     test_step_log,

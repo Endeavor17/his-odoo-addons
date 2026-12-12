@@ -147,3 +147,10 @@ class TestApplicant(HisAcadCase):
         self.env.invalidate_all()
         view = self.env["hr.applicant"].with_user(head).get_view(form.id, "form")
         self.assertEqual(view["id"], form.id)
+
+    def test_academic_users_can_open_the_chatter_fields(self):
+        # Le fil de discussion lit talent_pool_ids (vu au rendu : formulaire en erreur).
+        app = self._apply()
+        for key in ("hr", "pedagogy"):
+            self.env.invalidate_all()
+            self.assertFalse(app.with_user(self.users[key]).talent_pool_ids)

@@ -28,14 +28,19 @@ class HrJob(models.Model):
             # les Affaires professorales creent un appel academique en sudo, champs listes seulement.
             if self._his_acad_fa_only():
                 if any(not v.get("his_academic") or set(v) - FA_CALL_FIELDS for v in vals_list):
-                    raise AccessError(_("Faculty Affairs create teaching calls with their name and description only."))
+                    raise AccessError(_("Faculty Affairs create teaching calls with their main fields only."))
                 return super(HrJob, self.sudo()).create(vals_list).with_env(self.env)
         return super().create(vals_list)
 
     def write(self, vals):
         if not self.env.su and self._his_acad_fa_only():
-            if self.filtered(lambda j: not j.his_academic) or set(vals) - FA_CALL_FIELDS or "his_academic" in vals:
-                raise AccessError(_("Faculty Affairs change the name and description of teaching calls only."))
+            pool = self.env.ref("his_hr_academic.job_acad_pool", raise_if_not_found=False)
+            if (
+                self.filtered(lambda j: not j.his_academic or j == pool)
+                or set(vals) - FA_CALL_FIELDS
+                or "his_academic" in vals
+            ):
+                raise AccessError(_("Faculty Affairs change the main fields of their teaching calls only."))
             return super(HrJob, self.sudo()).write(vals)
         if not self.env.su:
             if "interviewer_ids" in vals:

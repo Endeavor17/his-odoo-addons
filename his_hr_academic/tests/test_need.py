@@ -180,3 +180,92 @@ class TestNeed(NeedMixin, HisAcadCase):
         for key in ("pedagogy", "hr"):
             lines = self.env["his.acad.step"].with_user(self.users[key]).search([("res_model", "=", "his.acad.need")])
             self.assertTrue(lines, key)
+
+
+@tagged("post_install", "-at_install")
+class TestNeedReview(NeedMixin, HisAcadCase):
+    """Revue 4.3."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls._need_setup()
+
+    def test_need_state_and_list_not_writable_by_hand(self):
+        head, fa = self.users["pedagogy"], self.users["hr"]
+        with self.assertRaises(AccessError):
+            self.env["his.acad.need"].with_user(head).create(
+                {
+                    "semester_id": self.semester.id,
+                    "faculty_id": self.mi.id,
+                    "module_ids": [(6, 0, self.mod_a.ids)],
+                    "state": "validated",
+                }
+            )
+        need = self._need()
+        app = self._pool_applicant("r1@example.dz", modules=self.mod_a)
+        for user, vals in (
+            (head, {"state": "validated"}),
+            (head, {"applicant_ids": [(4, app.id)]}),
+            (fa, {"requester_id": fa.id}),
+            (fa, {"module_ids": [(5, 0, 0)]}),
+        ):
+            with self.subTest(vals=vals), self.assertRaises(AccessError):
+                need.with_user(user).write(vals)
+
+    def test_content_editable_in_draft_only(self):
+        need = self._need()
+        need.write({"skills": "SQL"})
+        need.action_submit()
+        with self.assertRaises(UserError):
+            need.write({"module_ids": [(6, 0, self.mod_b.ids)]})
+
+    def test_unshortlist_only_from_its_need(self):
+        need_a = self._need()
+        need_a.action_submit()
+        app = self._pool_applicant("r2@example.dz", modules=self.mod_a)
+        self._shortlist(need_a, app)
+        self.assertEqual(app.his_acad_need_id, need_a)
+        need_a.with_user(self.users["hr"]).action_propose()
+        need_b = self._need()
+        need_b.action_submit()
+        with self.assertRaises(UserError):
+            app.with_user(self.users["hr"]).with_context(his_acad_need_id=need_b.id).action_his_acad_unshortlist()
+        self.assertEqual(app.his_acad_state, "shortlisted")
+
+    def test_cancel_frees_only_its_own_shortlist(self):
+        need_a = self._need()
+        need_a.action_submit()
+        app = self._pool_applicant("r3@example.dz", modules=self.mod_a)
+        self._shortlist(need_a, app)
+        need_b = self._need()
+        need_b.action_submit()
+        self._reason(need_b, "action_cancel", "Not needed any more", self.users["pedagogy"])
+        self.assertEqual(app.his_acad_state, "shortlisted")
+        self.assertEqual(app.his_acad_need_id, need_a)
+
+    def test_wrong_state_transitions(self):
+        head, fa = self.users["pedagogy"], self.users["hr"]
+        need = self._need()
+        with self.assertRaises(UserError):
+            need.with_user(fa).action_propose()
+        need.action_submit()
+        with self.assertRaises(UserError):
+            need.action_validate()
+        with self.assertRaises(UserError):
+            need.action_refuse(reason="Too early")
+        app = self._pool_applicant("r4@example.dz", modules=self.mod_a)
+        self._shortlist(need, app)
+        with self.assertRaises(AccessError):
+            app.with_user(head).with_context(his_acad_need_id=need.id).action_his_acad_unshortlist()
+        need.with_user(fa).action_propose()
+        with self.assertRaises(UserError):
+            app.with_user(fa).with_context(his_acad_need_id=need.id).action_his_acad_unshortlist()
+        self._reason(need, "action_cancel", "Course closed", head)
+        with self.assertRaises(UserError):
+            need.action_cancel(reason="Again")
+
+    def test_cv_pool_call_is_not_editable_by_faculty_affairs(self):
+        pool = self.env.ref("his_hr_academic.job_acad_pool")
+        with self.assertRaises(AccessError):
+            pool.with_user(self.users["hr"]).write({"name": "Renamed pool"})

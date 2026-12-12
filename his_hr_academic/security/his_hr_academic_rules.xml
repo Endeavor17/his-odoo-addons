@@ -44,4 +44,16 @@
         <field name="groups" eval="[(4, ref('group_acad_pedagogy'))]"/>
         <field name="domain_force">[('res_model', 'in', ['hr.applicant', 'his.acad.need'])]</field>
     </record>
+    <!-- Creneaux d'entretien : les appels academiques seulement. -->
+    <record id="rule_slot_acad" model="ir.rule">
+        <field name="name">Interview Slot: teaching calls (academic HR)</field>
+        <field name="model_id" ref="his_hr_recruitment.model_his_hr_interview_slot"/>
+        <field name="groups" eval="[(4, ref('group_acad_hr')), (4, ref('group_acad_pedagogy'))]"/>
+        <field name="domain_force">[('job_id.his_academic', '=', True)]</field>
+    </record>
+    <record id="rule_book_wizard_own" model="ir.rule">
+        <field name="name">Interview booking dialog: own only</field>
+        <field name="model_id" ref="model_his_acad_book_wizard"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
 </odoo>

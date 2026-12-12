@@ -34,6 +34,25 @@ msgstr ""
 "            "
 
 #. module: his_hr_academic
+#: model:mail.template,body_html:his_hr_academic.mail_template_acad_refused
+msgid ""
+"<div>\n"
+"    <p>Hello <t t-out=\"object.partner_name\"/>,</p>\n"
+"    <p>Thank you for your interview. We cannot offer you a teaching assignment for this need.</p>\n"
+"    <p t-if=\"ctx.get('his_reason')\">Reason: <t t-out=\"ctx.get('his_reason')\"/></p>\n"
+"    <p>As you agreed, your application stays in our CV pool for other teaching needs. Reply to this email if you want it deleted.</p>\n"
+"</div>\n"
+"            "
+msgstr ""
+"<div>\n"
+"    <p>Bonjour <t t-out=\"object.partner_name\"/>,</p>\n"
+"    <p>Merci pour votre entretien. Nous ne pouvons pas vous confier d'enseignement pour ce besoin.</p>\n"
+"    <p t-if=\"ctx.get('his_reason')\">Motif : <t t-out=\"ctx.get('his_reason')\"/></p>\n"
+"    <p>Comme vous l'avez accepté, votre candidature reste dans notre base des CV pour d'autres besoins d'enseignement. Répondez à ce courriel si vous souhaitez qu'elle soit supprimée.</p>\n"
+"</div>\n"
+"            "
+
+#. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.application_form
 msgid "<option value=\"\">-</option>"
 msgstr "<option value=\"\">-</option>"
@@ -57,6 +76,13 @@ msgid "A person's choice for a row that needed review, reused next time."
 msgstr ""
 "Le choix d'une personne pour une ligne à vérifier, réutilisé à l'import "
 "suivant."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_need.py:0
+msgid "A submitted need no longer changes: cancel it and enter a new one."
+msgstr ""
+"Un besoin soumis ne change plus : annulez-le et saisissez-en un nouveau."
 
 #. module: his_hr_academic
 #: model:his.role,name:his_hr_academic.role_acad_director
@@ -93,6 +119,11 @@ msgstr ""
 #: model:mail.template,name:his_hr_academic.mail_template_acad_form
 msgid "Academic HR: complete your application form"
 msgstr "RH académique : compléter le formulaire de candidature"
+
+#. module: his_hr_academic
+#: model:mail.template,name:his_hr_academic.mail_template_acad_refused
+msgid "Academic HR: interview not validated"
+msgstr "RH académique : entretien non validé"
 
 #. module: his_hr_academic
 #: model:his.role,description:his_hr_academic.role_acad_faculty_affairs
@@ -166,6 +197,16 @@ msgid "Activity Type Icon"
 msgstr "Icône de type d’activité"
 
 #. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_book_wizard_view_form
+msgid ""
+"After the phone call, book the time agreed with the candidate. The candidate,\n"
+"                    the interviewers and the programme head receive the invitation; the day before, a reminder."
+msgstr ""
+"Après l'appel téléphonique, réservez l'horaire convenu avec le candidat. Le "
+"candidat, les interviewers et le responsable pédagogique reçoivent "
+"l'invitation ; la veille, un rappel."
+
+#. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_daypart__period__afternoon
 msgid "Afternoon"
 msgstr "Après-midi"
@@ -189,6 +230,7 @@ msgstr "Tout grade"
 
 #. module: his_hr_academic
 #: model:ir.model,name:his_hr_academic.model_hr_applicant
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_book_wizard__applicant_id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_wish__applicant_id
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_need_view_form
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.hr_applicant_view_list_his_academic
@@ -250,10 +292,32 @@ msgid "Attempts"
 msgstr "Tentatives"
 
 #. module: his_hr_academic
+#: model:survey.question,title:his_hr_academic.survey_acad_interview_q_attendance
+msgid "Attendance"
+msgstr "Présence"
+
+#. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_hr_applicant__his_acad_daypart_ids
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.hr_applicant_view_form_his_academic
 msgid "Availability"
 msgstr "Disponibilités"
+
+#. module: his_hr_academic
+#: model:survey.question,title:his_hr_academic.survey_acad_interview_q_behaviour
+msgid "Behaviour and ego"
+msgstr "Comportement et ego"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_book_wizard_view_form
+msgid "Book"
+msgstr "Réserver"
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/wizards/his_acad_book_wizard.py:0
+msgid "Book an interview for a shortlisted applicant of a validated list."
+msgstr ""
+"Réservez un entretien pour un candidat présélectionné d'une liste validée."
 
 #. module: his_hr_academic
 #. odoo-python
@@ -278,6 +342,7 @@ msgid "Campus+ Team"
 msgstr "Équipe Campus+"
 
 #. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_book_wizard_view_form
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_reason_wizard_view_form
 msgid "Cancel"
 msgstr "Annuler"
@@ -305,10 +370,24 @@ msgid "Choice"
 msgstr "Choix"
 
 #. module: his_hr_academic
+#: model:survey.question,title:his_hr_academic.survey_acad_interview_q_class
+msgid "Class management"
+msgstr "Gestion de classe"
+
+#. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__column
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_writeback_view_search
 msgid "Column"
 msgstr "Colonne"
+
+#. module: his_hr_academic
+#: model_terms:survey.survey,description:his_hr_academic.survey_acad_interview
+msgid ""
+"Common grid of the teacher interview: four scores out of 10 (the result is "
+"their sum out of 40), the micro-teaching and a remark."
+msgstr ""
+"Grille commune de l'entretien enseignant : quatre notes sur 10 (le résultat "
+"est leur somme sur 40), le micro-enseignement et une remarque."
 
 #. module: his_hr_academic
 #: model:ir.ui.menu,name:his_hr_academic.menu_acad_config
@@ -342,6 +421,7 @@ msgid "Covered"
 msgstr "Couvert"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_book_wizard__create_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_daypart__create_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__create_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__create_uid
@@ -354,6 +434,7 @@ msgid "Created by"
 msgstr "Créé par"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_book_wizard__create_date
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_daypart__create_date
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__create_date
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__create_date
@@ -411,6 +492,7 @@ msgid "Department you wish to teach in"
 msgstr "Département où vous souhaitez enseigner"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_book_wizard__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_daypart__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__display_name
@@ -420,6 +502,7 @@ msgstr "Département où vous souhaitez enseigner"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_steps_mixin__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_wish__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__display_name
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_hr_interview_slot__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_hr_applicant__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_hr_job__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_hr_version__display_name
@@ -463,6 +546,11 @@ msgid "Error"
 msgstr "Erreur"
 
 #. module: his_hr_academic
+#: model:survey.question,title:his_hr_academic.survey_acad_interview_q_expertise
+msgid "Expertise"
+msgstr "Expertise"
+
+#. module: his_hr_academic
 #: model:ir.actions.act_window,name:his_hr_academic.action_his_acad_writeback
 #: model:ir.model,name:his_hr_academic.model_his_acad_writeback
 #: model:ir.ui.menu,name:his_hr_academic.menu_acad_writeback
@@ -490,26 +578,36 @@ msgstr "Affaires professorales"
 #. module: his_hr_academic
 #. odoo-python
 #: code:addons/his_hr_academic/models/hr_job.py:0
-msgid ""
-"Faculty Affairs change the name and description of teaching calls only."
+msgid "Faculty Affairs change the main fields of their teaching calls only."
 msgstr ""
-"Les Affaires professorales ne modifient que le nom et la description des "
+"Les Affaires professorales ne modifient que les champs principaux de leurs "
 "appels à enseignants."
 
 #. module: his_hr_academic
 #. odoo-python
 #: code:addons/his_hr_academic/models/hr_job.py:0
-msgid ""
-"Faculty Affairs create teaching calls with their name and description only."
+msgid "Faculty Affairs create teaching calls with their main fields only."
 msgstr ""
-"Les Affaires professorales créent un appel à enseignants avec son nom et sa "
-"description seulement."
+"Les Affaires professorales créent un appel à enseignants avec ses champs "
+"principaux seulement."
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_rate__family
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_rate_view_search
 msgid "Family"
 msgstr "Famille"
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/hr_applicant.py:0
+msgid "Fill the interview grid before deciding."
+msgstr "Remplissez la grille d'entretien avant de décider."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/hr_applicant.py:0
+msgid "Fill the interview grid of %s"
+msgstr "Remplir la grille d'entretien de %s"
 
 #. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_rate__family__flipped_inclass
@@ -614,6 +712,7 @@ msgstr ""
 "moment."
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_book_wizard__id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_daypart__id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__id
@@ -623,6 +722,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_steps_mixin__id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_wish__id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__id
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_hr_interview_slot__id
 #: model:ir.model.fields,field_description:his_hr_academic.field_hr_applicant__id
 #: model:ir.model.fields,field_description:his_hr_academic.field_hr_job__id
 #: model:ir.model.fields,field_description:his_hr_academic.field_hr_version__id
@@ -681,9 +781,37 @@ msgid "In-presence"
 msgstr "Présentiel"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_hr_applicant__his_acad_grid_input_id
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.hr_applicant_view_form_his_academic
+msgid "Interview Grid"
+msgstr "Grille d'entretien"
+
+#. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_applicant__his_acad_state__interview_scheduled
 msgid "Interview Scheduled"
 msgstr "Entretien planifié"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_hr_applicant__his_acad_score
+msgid "Interview Score (/40)"
+msgstr "Note d'entretien (/40)"
+
+#. module: his_hr_academic
+#: model:ir.model,name:his_hr_academic.model_his_hr_interview_slot
+msgid "Interview Slot"
+msgstr "Créneau d'entretien"
+
+#. module: his_hr_academic
+#: model:ir.actions.act_window,name:his_hr_academic.action_his_acad_slots
+#: model:ir.ui.menu,name:his_hr_academic.menu_acad_slots
+msgid "Interview Slots"
+msgstr "Créneaux d'entretien"
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/hr_applicant.py:0
+msgid "Interview of %s: decide with Faculty Affairs"
+msgstr "Entretien de %s : décider avec les Affaires professorales"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__message_is_follower
@@ -693,7 +821,13 @@ msgid "Is Follower"
 msgstr "Est abonné"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_hr_interview_slot__job_id
+msgid "Job"
+msgstr "Poste"
+
+#. module: his_hr_academic
 #: model:ir.model,name:his_hr_academic.model_hr_job
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_book_wizard__job_id
 msgid "Job Position"
 msgstr "Poste"
 
@@ -719,6 +853,7 @@ msgid "Last Received"
 msgstr "Dernière réception"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_book_wizard__write_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_daypart__write_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__write_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__write_uid
@@ -731,6 +866,7 @@ msgid "Last Updated by"
 msgstr "Mis à jour par"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_book_wizard__write_date
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_daypart__write_date
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__write_date
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__write_date
@@ -741,6 +877,11 @@ msgstr "Mis à jour par"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__write_date
 msgid "Last Updated on"
 msgstr "Mis à jour le"
+
+#. module: his_hr_academic
+#: model:survey.question.answer,value:his_hr_academic.survey_acad_interview_q_attendance_a2
+msgid "Late"
+msgstr "En retard"
 
 #. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_need__state__proposed
@@ -786,6 +927,11 @@ msgstr "Messages"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_reason_wizard__method
 msgid "Method"
 msgstr "Méthode"
+
+#. module: his_hr_academic
+#: model:survey.question,title:his_hr_academic.survey_acad_interview_q_micro
+msgid "Micro-teaching"
+msgstr "Micro-enseignement"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_step__res_model
@@ -891,7 +1037,16 @@ msgstr ""
 " horaires."
 
 #. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/hr_applicant.py:0
+msgid "No interview grid yet: schedule the interview first."
+msgstr "Pas encore de grille : planifiez d'abord l'entretien."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/hr_applicant.py:0
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_applicant__his_acad_state__not_validated
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.hr_applicant_view_form_his_academic
 msgid "Not Validated"
 msgstr "Non validé"
 
@@ -934,6 +1089,24 @@ msgid "On Hold"
 msgstr "En attente"
 
 #. module: his_hr_academic
+#: model:survey.question.answer,value:his_hr_academic.survey_acad_interview_q_attendance_a1
+msgid "On time"
+msgstr "À l'heure"
+
+#. module: his_hr_academic
+#: model:survey.question.answer,value:his_hr_academic.survey_acad_interview_q_attendance_a3
+msgid "Online"
+msgstr "En ligne"
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/hr_applicant.py:0
+msgid ""
+"Only an applicant shortlisted on this need can be removed from its list."
+msgstr ""
+"Seul un candidat présélectionné sur ce besoin peut être retiré de sa liste."
+
+#. module: his_hr_academic
 #. odoo-python
 #: code:addons/his_hr_academic/models/hr_applicant.py:0
 msgid "Only applicants in the CV pool can be shortlisted."
@@ -967,6 +1140,12 @@ msgstr "Ouvrir la base des CV"
 msgid "Open the CV pool from a teaching need to shortlist."
 msgstr ""
 "Ouvrez la base des CV depuis un besoin d'enseignement pour présélectionner."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/hr_applicant.py:0
+msgid "Open the interview grid"
+msgstr "Ouvrir la grille d'entretien"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_hr_applicant__his_acad_wishes_text
@@ -1137,6 +1316,11 @@ msgid "Released"
 msgstr "Libéré"
 
 #. module: his_hr_academic
+#: model:survey.question,title:his_hr_academic.survey_acad_interview_q_remark
+msgid "Remark"
+msgstr "Remarque"
+
+#. module: his_hr_academic
 #: model:his.role,description:his_hr_academic.role_acad_quality
 #: model:res.groups,comment:his_hr_academic.group_acad_quality
 msgid "Remarks on teachers, supervision and jury missions."
@@ -1199,6 +1383,18 @@ msgstr "Samedi après-midi"
 #: model:his.acad.daypart,name:his_hr_academic.daypart_sat_morning
 msgid "Saturday morning"
 msgstr "Samedi matin"
+
+#. module: his_hr_academic
+#: model:ir.model,name:his_hr_academic.model_his_acad_book_wizard
+msgid "Schedule a Teacher Interview"
+msgstr "Planifier un entretien enseignant"
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/hr_applicant.py:0
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.hr_applicant_view_form_his_academic
+msgid "Schedule the Interview"
+msgstr "Planifier l'entretien"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__semester_id
@@ -1382,6 +1578,11 @@ msgid "Teacher Hourly Rate"
 msgstr "Taux horaire enseignant"
 
 #. module: his_hr_academic
+#: model:survey.survey,title:his_hr_academic.survey_acad_interview
+msgid "Teacher Interview Grid"
+msgstr "Grille d'entretien enseignant"
+
+#. module: his_hr_academic
 #: model:hr.job,name:his_hr_academic.job_acad_pool
 msgid "Teachers – CV pool"
 msgstr "Enseignants – base des CV"
@@ -1426,6 +1627,7 @@ msgstr "Modules d'enseignement"
 
 #. module: his_hr_academic
 #: model:ir.model,name:his_hr_academic.model_his_acad_need
+#: model:ir.model.fields,field_description:his_hr_academic.field_hr_applicant__his_acad_need_id
 msgid "Teaching Need"
 msgstr "Besoin d'enseignement"
 
@@ -1459,9 +1661,20 @@ msgstr ""
 "01)."
 
 #. module: his_hr_academic
+#: model:survey.question,title:his_hr_academic.survey_acad_interview_q_style
+msgid "Teaching style"
+msgstr "Style d'enseignement"
+
+#. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.application_page
 msgid "Thank you,"
 msgstr "Merci,"
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/hr_applicant.py:0
+msgid "The decision comes after the interview."
+msgstr "La décision vient après l'entretien."
 
 #. module: his_hr_academic
 #. odoo-python
@@ -1521,6 +1734,7 @@ msgstr "Cette ligne a déjà été reçue."
 
 #. module: his_hr_academic
 #. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_need.py:0
 #: code:addons/his_hr_academic/models/hr_applicant.py:0
 msgid "This step changes through its buttons only."
 msgstr "Cette étape ne change que par ses boutons."
@@ -1528,8 +1742,16 @@ msgstr "Cette étape ne change que par ses boutons."
 #. module: his_hr_academic
 #. odoo-python
 #: code:addons/his_hr_academic/models/his_acad_need.py:0
+#: code:addons/his_hr_academic/models/hr_applicant.py:0
 msgid "This step is not yours to take."
 msgstr "Cette étape ne vous revient pas."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/wizards/his_acad_book_wizard.py:0
+msgid "This time was just taken or is no longer open: choose another one."
+msgstr ""
+"Cet horaire vient d'être pris ou n'est plus ouvert : choisissez-en un autre."
 
 #. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_daypart__weekday__thu
@@ -1545,6 +1767,11 @@ msgstr "Jeudi après-midi"
 #: model:his.acad.daypart,name:his_hr_academic.daypart_thu_morning
 msgid "Thursday morning"
 msgstr "Jeudi matin"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_book_wizard__slot_id
+msgid "Time"
+msgstr "Temps"
 
 #. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_import_view_search
@@ -1576,6 +1803,11 @@ msgstr "Type d'activité d'exception enregistrée."
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.application_form
 msgid "Up to six, your first choice first."
 msgstr "Six au plus, votre premier choix en premier."
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.hr_applicant_view_form_his_academic
+msgid "Validate"
+msgstr "Valider"
 
 #. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_need_view_form
@@ -1686,6 +1918,11 @@ msgstr "Vos disponibilités"
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.application_form
 msgid "Your profile"
 msgstr "Votre profil"
+
+#. module: his_hr_academic
+#: model:mail.template,subject:his_hr_academic.mail_template_acad_refused
+msgid "Your teaching application at HIS"
+msgstr "Votre candidature d'enseignant à HIS"
 
 #. module: his_hr_academic
 #: model:his.role,name:his_hr_academic.role_n8n_academic

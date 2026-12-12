@@ -51,6 +51,17 @@
         <field name="arch" type="xml">
             <form class="o_his_ui">
                 <header>
+                    <button name="action_his_acad_open_booking" type="object" string="Schedule the Interview"
+                        class="btn-primary" invisible="his_acad_state != 'shortlisted'"
+                        groups="his_hr_academic.group_acad_hr"/>
+                    <button name="action_his_acad_open_grid" type="object" string="Interview Grid"
+                        invisible="his_acad_state != 'interview_scheduled'"/>
+                    <button name="action_his_acad_validate" type="object" string="Validate" class="btn-primary"
+                        invisible="his_acad_state != 'interview_scheduled'"
+                        groups="his_hr_academic.group_acad_hr,his_hr_academic.group_acad_pedagogy"/>
+                    <button name="action_his_acad_open_reject" type="object" string="Not Validated"
+                        invisible="his_acad_state != 'interview_scheduled'"
+                        groups="his_hr_academic.group_acad_hr,his_hr_academic.group_acad_pedagogy"/>
                     <field name="his_acad_state" widget="statusbar"
                         statusbar_visible="cv_registered,form_sent,in_pool,shortlisted,interview_scheduled,validated,sheet_sent"/>
                 </header>
@@ -66,6 +77,7 @@
                                 options="{'no_create': True}" required="1"/>
                             <field name="his_pool_consent" readonly="1"/>
                             <field name="his_acad_form_on"/>
+                            <field name="his_acad_score" invisible="not his_acad_score"/>
                         </group>
                         <group string="Profile">
                             <field name="his_acad_faculty_id"/>

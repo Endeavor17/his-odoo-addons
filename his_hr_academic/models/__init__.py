@@ -7,6 +7,7 @@ from . import (  # isort: skip
     his_acad_wish,
     his_acad_writeback,
     hr_applicant,
+    his_hr_interview_slot,
     hr_job,
     hr_version,
 )

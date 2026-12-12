@@ -12,6 +12,12 @@ NEED_STATES = [
 ]
 
 
+# Changes only through the buttons (sudo): never written by hand, nor over RPC.
+NEED_PROTECTED = {"state", "applicant_ids", "requester_id", "name"}
+# The programme head's need, editable while it is a draft.
+NEED_CONTENT = {"semester_id", "faculty_id", "specialty_id", "module_ids", "skills", "qualifications"}
+
+
 def check_group(env, key):
     """The acting group of an academic step (sudo passes: buttons of other steps)."""
     if not (env.su or env.user.has_group(f"his_hr_academic.group_acad_{key}")):
@@ -47,9 +53,21 @@ class HisAcadNeed(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         check_group(self.env, "pedagogy")
+        if not self.env.su and any(set(vals) & NEED_PROTECTED for vals in vals_list):
+            raise AccessError(_("This step changes through its buttons only."))
         for vals in vals_list:
             vals["name"] = self.env["ir.sequence"].sudo().next_by_code("his.acad.need") or _("New")
         return super().create(vals_list)
+
+    def write(self, vals):
+        if not self.env.su:
+            if set(vals) & NEED_PROTECTED:
+                raise AccessError(_("This step changes through its buttons only."))
+            if set(vals) & NEED_CONTENT:
+                check_group(self.env, "pedagogy")
+                if self.filtered(lambda n: n.state != "draft"):
+                    raise UserError(_("A submitted need no longer changes: cancel it and enter a new one."))
+        return super().write(vals)
 
     def _his_move(self, state, step, decision="done", reason=False):
         self.env["his.acad.step"]._his_log(self, step, decision=decision, reason=reason)
@@ -106,9 +124,12 @@ class HisAcadNeed(models.Model):
             raise AccessError(_("This step is not yours to take."))
         self._his_check_state("draft", "submitted", "proposed", "refused", "validated")
         self._his_move("cancelled", "Need cancelled", decision="rejected", reason=reason)
-        # Les candidats retenus sans entretien retournent dans la base des CV.
+        # Ses candidats retenus sans entretien retournent dans la base des CV (pas ceux
+        # d'un autre besoin : le lien du candidat dit sur quel besoin il est retenu).
         for need in self.sudo():
-            need.applicant_ids.filtered(lambda a: a.his_acad_state == "shortlisted")._his_acad_back_to_pool(need)
+            need.applicant_ids.filtered(
+                lambda a, need=need: a.his_acad_state == "shortlisted" and a.his_acad_need_id == need
+            )._his_acad_back_to_pool(need)
 
     def action_open_refuse(self):
         return self._his_open_reason("action_refuse", _("Refuse the List"))

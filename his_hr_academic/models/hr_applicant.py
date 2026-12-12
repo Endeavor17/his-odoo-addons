@@ -1,4 +1,6 @@
+from markupsafe import Markup
 from odoo import _, api, fields, models, tools
+from odoo.addons.his_hr_dossier.models.lang import his_lang, his_lang_id
 from odoo.exceptions import AccessError, UserError
 
 from .his_acad_need import check_group
@@ -17,7 +19,16 @@ ACAD_STATES = [
 FORM_STATES = ("cv_registered", "form_sent", "in_pool")
 MAX_WISHES = 6
 # Ecrits par les boutons (sudo) seulement, comme le deroule du personnel.
-ACAD_PROTECTED = {"his_acad_state", "his_acad_form_on", "his_is_academic", "his_is_staff"}
+ACAD_PROTECTED = {
+    "his_acad_state",
+    "his_acad_form_on",
+    "his_acad_grid_input_id",
+    "his_acad_need_id",
+    "his_acad_score",
+    "his_is_academic",
+    "his_is_staff",
+}
+GRID_SCORES = ("style", "behaviour", "class", "expertise")
 ACADEMIC_GROUPS = ("his_hr_academic.group_acad_hr", "his_hr_academic.group_acad_pedagogy")
 
 
@@ -42,6 +53,11 @@ class HrApplicant(models.Model):
     his_acad_teach_fr = fields.Boolean(string="Teaches in French")
     his_acad_teach_en = fields.Boolean(string="Teaches in English")
     his_acad_form_on = fields.Datetime(string="Form Received On", readonly=True, copy=False)
+    his_acad_grid_input_id = fields.Many2one("survey.user_input", string="Interview Grid", readonly=True, copy=False)
+    his_acad_need_id = fields.Many2one("his.acad.need", string="Teaching Need", readonly=True, copy=False, index=True)
+    his_acad_score = fields.Integer(string="Interview Score (/40)", readonly=True, copy=False)
+
+    _his_reason_methods = ("action_his_acad_reject",)
 
     @api.model
     def _selection_his_acad_grade(self):
@@ -208,7 +224,7 @@ class HrApplicant(models.Model):
         if self.filtered(lambda a: a.his_acad_state not in ("in_pool", "not_validated")):
             raise UserError(_("Only applicants in the CV pool can be shortlisted."))
         for app in self.sudo():
-            app.his_acad_state = "shortlisted"
+            app.write({"his_acad_state": "shortlisted", "his_acad_need_id": need.id})
             app._his_acad_log("Shortlisted", reason=need.name)
         need.sudo().applicant_ids = [(4, app.id) for app in self]
         return True
@@ -218,11 +234,114 @@ class HrApplicant(models.Model):
         need = self._his_acad_need()
         if need.state not in ("submitted", "refused"):
             raise UserError(_("The list can change only before it is proposed, or after a refusal."))
-        self.filtered(lambda a: a.his_acad_state == "shortlisted").sudo()._his_acad_back_to_pool(need)
+        if self.sudo().filtered(lambda a: a.his_acad_state != "shortlisted" or a.his_acad_need_id != need):
+            raise UserError(_("Only an applicant shortlisted on this need can be removed from its list."))
+        self.sudo()._his_acad_back_to_pool(need)
         return True
 
     def _his_acad_back_to_pool(self, need):
         for app in self:
-            app.his_acad_state = "in_pool"
+            app.write({"his_acad_state": "in_pool", "his_acad_need_id": False})
             app._his_acad_log("Back to the CV pool", reason=need.name)
         need.sudo().applicant_ids = [(3, app.id) for app in self]
+
+    # --- 1.5 Entretien : reservation par les Affaires professorales --------------------
+
+    def _his_acad_validated_needs(self):
+        return self.sudo().his_acad_need_id.filtered(lambda n: n.state == "validated")
+
+    def action_his_acad_open_booking(self):
+        self.ensure_one()
+        check_group(self.env, "hr")
+        return {
+            "type": "ir.actions.act_window",
+            "name": _("Schedule the Interview"),
+            "res_model": "his.acad.book.wizard",
+            "view_mode": "form",
+            "target": "new",
+            "context": {"default_applicant_id": self.id},
+        }
+
+    def _his_interview_partners(self, slot):
+        partners = super()._his_interview_partners(slot)
+        if self.his_is_academic:
+            partners |= self._his_acad_validated_needs().requester_id.partner_id
+        return partners
+
+    def _his_on_booked(self, slot):
+        if not self.his_is_academic:
+            return super()._his_on_booked(slot)
+        self.his_acad_state = "interview_scheduled"
+        self._his_send_interview_confirmation(slot)
+        user = self.env.user
+        survey = self.env.ref("his_hr_academic.survey_acad_interview").sudo()
+        answer = survey._create_answer(user=user, check_attempts=False, lang_id=his_lang_id(self.env, user.lang))
+        answer.applicant_id = self
+        self.his_acad_grid_input_id = answer
+        name, when = self.partner_name, slot.start.date()
+        link = answer.get_base_url() + answer.get_start_url()
+        self._his_task(
+            user,
+            lambda env: env._("Fill the interview grid of %s", name),
+            when,
+            note=Markup("<a href='%s'>%s</a>") % (link, user._his_lang_env()._("Open the interview grid")),
+        )
+        for head in self._his_acad_validated_needs().requester_id:
+            self._his_task(head, lambda env: env._("Interview of %s: decide with Faculty Affairs", name), when)
+        self._his_acad_log("Interview scheduled")
+
+    def action_his_acad_open_grid(self):
+        self.ensure_one()
+        self._his_acad_check_decider()
+        answer = self.sudo().his_acad_grid_input_id
+        if not answer:
+            raise UserError(_("No interview grid yet: schedule the interview first."))
+        return {"type": "ir.actions.act_url", "target": "new", "url": answer.get_start_url()}
+
+    # --- 1.6 Decision apres la grille commune -------------------------------------------
+
+    def _his_acad_check_decider(self):
+        user = self.env.user
+        if not (self.env.su or any(user.has_group(f"his_hr_academic.group_acad_{k}") for k in ("hr", "pedagogy"))):
+            raise AccessError(_("This step is not yours to take."))
+        if self.sudo().filtered(lambda a: not a.his_is_academic):
+            raise AccessError(_("This step is not yours to take."))
+
+    def _his_reason_check(self, method):
+        """The reason dialog: programme heads decide on applicants they may only read."""
+        self._his_acad_check_decider()
+
+    def _his_acad_grid_score(self):
+        questions = [self.env.ref(f"his_hr_academic.survey_acad_interview_q_{k}").id for k in GRID_SCORES]
+        lines = self.his_acad_grid_input_id.user_input_line_ids.filtered(lambda line: line.question_id.id in questions)
+        return round(sum(lines.mapped("value_numerical_box")))
+
+    def _his_acad_decide(self, decision, reason):
+        self._his_acad_check_decider()
+        for app in self.sudo():
+            if app.his_acad_state != "interview_scheduled":
+                raise UserError(_("The decision comes after the interview."))
+            if app.his_acad_grid_input_id.state != "done":
+                raise UserError(_("Fill the interview grid before deciding."))
+            app._his_acad_log("Interview decision", decision=decision, reason=reason)
+            app.write(
+                {
+                    "his_acad_score": app._his_acad_grid_score(),
+                    "his_acad_state": "validated" if decision == "approved" else "not_validated",
+                }
+            )
+            app.activity_ids.action_feedback()
+            if decision == "rejected":
+                self.env.ref("his_hr_academic.mail_template_acad_refused").sudo().with_context(
+                    lang=his_lang(self.env), his_reason=reason
+                ).send_mail(app.id)
+        return True
+
+    def action_his_acad_validate(self, reason=False):
+        return self._his_acad_decide("approved", reason)
+
+    def action_his_acad_reject(self, reason=False):
+        return self._his_acad_decide("rejected", reason)
+
+    def action_his_acad_open_reject(self):
+        return self._his_open_reason("action_his_acad_reject", _("Not Validated"))
