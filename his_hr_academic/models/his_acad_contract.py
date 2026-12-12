@@ -247,6 +247,17 @@ class HisAcadContract(models.Model):
                 ],
                 limit=1,
             )
+            if main and main.state == "created":
+                # The main contract is still being put together (FLP rows of one teacher arrive
+                # one by one): lines of its own kind join it instead of an amendment each.
+                same = group.filtered(lambda line, main=main: (line.mode in IN_PRESENCE) == (main.kind == "hr04"))
+                if same:
+                    same.contract_id = main
+                    same._his_set_rates()
+                    main._his_log("Modules added", reason=", ".join(same.module_id.mapped("code")))
+                    group -= same
+                if not group:
+                    continue
             in_presence = group.filtered(lambda line: line.mode in IN_PRESENCE)
             if main:
                 todo = [("hr06", group)]
@@ -410,6 +421,10 @@ class HisAcadContract(models.Model):
         if user and not user.active and user.share:
             user.active = True  # a former teacher's portal account opens again
             self._his_invite(user)
+        elif user and not user.active:
+            raise UserError(
+                _("%s's login is archived: an administrator reactivates it before the contract is sent.", partner.name)
+            )
         if user:
             return user
         email = (partner.email or "").strip().lower()
@@ -449,17 +464,7 @@ class HisAcadContract(models.Model):
             for doc_type in contract._his_missing_pieces():
                 if doc_type not in employee.his_document_ids.type_id:
                     Doc.create({"employee_id": employee.id, "type_id": doc_type.id})
-            attachments = (
-                self.env["ir.attachment"]
-                .sudo()
-                .search(
-                    [
-                        ("res_model", "=", contract._name),
-                        ("res_id", "=", contract.id),
-                        ("mimetype", "=", "application/pdf"),
-                    ]
-                )
-            )
+            attachments = contract.sudo().pdf_id  # the generated contract only, never the chatter's files
             self.env.ref("his_hr_academic.mail_template_acad_contract_sent").sudo().with_context(
                 lang=contract._his_teacher_lang()
             ).send_mail(contract.id, email_values={"attachment_ids": [(6, 0, attachments.ids)]})

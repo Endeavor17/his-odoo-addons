@@ -22,6 +22,25 @@ class HrEmployee(models.Model):
         groups=BADGE_GROUPS,
     )
 
+    def _his_sync_contract_deadlines(self):
+        # A vacataire's version ends with the semester: not a staff end of contract (no
+        # contract review, no notice; final review I1). Their open ones are cancelled.
+        vacataire = self.env.ref("his_hr_base.contract_type_dz_vacataire", raise_if_not_found=False)
+        teachers = self.sudo().filtered(
+            lambda e: e.active and vacataire and e.current_version_id.contract_type_id == vacataire
+        )
+        res = super(HrEmployee, self - teachers)._his_sync_contract_deadlines()
+        if teachers:
+            self.env["his.hr.deadline"].sudo().search(
+                [
+                    ("employee_id", "in", teachers.ids),
+                    ("res_model", "=", "hr.employee"),
+                    ("kind", "in", ("trial_end", "contract_end")),
+                    ("state", "in", ("open", "alerted", "reminded", "escalated")),
+                ]
+            ).action_cancel()
+        return res
+
     def _his_badge_request(self):
         for employee in self.sudo().filtered(lambda e: e.his_badge_state == "none"):
             employee.his_badge_state = "requested"

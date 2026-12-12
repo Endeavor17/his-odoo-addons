@@ -69,7 +69,32 @@ class TestFlp(ContractMixin, InterviewMixin, HisAcadCase):
         self._submit(self._row(), self._row("C99-002", B="TST102", C="Module fictif 02"))
         first, second = self._line("C99-001"), self._line("C99-002")
         self.assertEqual(first.sheet_id, second.sheet_id)
-        self.assertEqual((first.contract_id.kind, second.contract_id.kind), ("hr05", "hr06"))
+        # final review I4: rows arriving before the check join the main contract
+        self.assertEqual((first.contract_id, first.contract_id.kind), (second.contract_id, "hr05"))
+        self.assertEqual(second.hourly_rate, 4850)
+
+    def test_row_after_the_check_is_an_amendment(self):
+        self._submit(self._row())
+        self._line().contract_id.with_user(self.users["hr"]).action_check()
+        self._submit(self._row("C99-002", B="TST102", C="Module fictif 02"))
+        self.assertEqual(self._line("C99-002").contract_id.kind, "hr06")
+
+    def test_flp_row_of_staff_who_teaches_resolves(self):
+        staff = self.env["hr.employee"].create(
+            {"name": "Salarie Enseignant", "contract_type_id": self.env.ref("his_hr_base.contract_type_dz_cdi").id}
+        )
+        self.assertEqual(staff.person_id.type_personne, "employe")
+        self._submit(self._row(W="Salarie Enseignant"))
+        line = self._line()
+        self.assertEqual((self._import().state, line.sheet_id.person_id), ("applied", staff.person_id))
+        self.assertEqual(line.contract_id.employee_id, staff)
+
+    def test_fa_teacher_search_returns_display_name_only(self):
+        Person = self.env["his.person"].with_user(self.users["hr"]).with_context(his_acad_pick_teacher=1)
+        spec = {"display_name": {}, "partner_id": {"fields": {"email": {}}}, "create_uid": {"fields": {"login": {}}}}
+        found = Person.web_name_search("Enseignant Fictif", spec, domain=[("create_uid.login", "=", "nobody")])
+        self.assertTrue(found, "the caller's domain is not applied")
+        self.assertEqual(set(found[0]), {"id", "display_name"}, "only the name comes back")
 
     def test_unknown_teacher_goes_to_review_then_resolution_reused(self):
         self._submit(self._row(W="أستاذ غير معروف"))

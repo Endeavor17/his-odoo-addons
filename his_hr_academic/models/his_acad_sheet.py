@@ -23,6 +23,8 @@ IN_PRESENCE = ("classroom", "enhanced", "live")
 FOLLOW_UP = 0.3  # Flipped content: 30 % follow-up on top of the content fees (spec 10)
 # Faculty Affairs set the rate until the contract is generated (R5-3).
 RATE_FIELDS = {"rate_domain", "hourly_rate"}
+# Pay figures: Faculty Affairs and the director only (final review I2; R5-20).
+PAY_GROUPS = "his_hr_academic.group_acad_hr,his_hr_academic.group_acad_director"
 # Set by Odoo only (contract creation, FLP import).
 LINE_PROTECTED = {"contract_id", "flp_key", "flp_course_ids"}
 # Changes only through the buttons (sudo).
@@ -170,8 +172,8 @@ class HisAcadSheetLine(models.Model):
     flp_course_ids = fields.Char(string="FLP Course IDs", readonly=True, copy=False)
     hours_label = fields.Char(compute="_compute_doc_labels")
     weekly_label = fields.Char(compute="_compute_doc_labels")
-    rate_label = fields.Char(compute="_compute_doc_labels")
-    amount_label = fields.Char(compute="_compute_doc_labels")
+    rate_label = fields.Char(compute="_compute_doc_labels", groups=PAY_GROUPS)
+    amount_label = fields.Char(compute="_compute_doc_labels", groups=PAY_GROUPS)
     rate_family = fields.Selection(
         [("in_presence", "In-presence"), ("flipped_content", "Flipped/Digital content (annex 01)")],
         compute="_compute_rate_family",
@@ -181,10 +183,13 @@ class HisAcadSheetLine(models.Model):
     # never rewrites a contract's rate. Faculty Affairs change them until the generation.
     rate_domain = fields.Char(
         readonly=True,
+        groups=PAY_GROUPS,
         help="Teacher's department for in-presence teaching, the module's rate domain for Flipped/Digital.",
     )
-    hourly_rate = fields.Float(string="DA per Hour", readonly=True, aggregator=None)
-    planned_amount = fields.Float(compute="_compute_planned_amount", store=True, string="Planned Amount (DA)")
+    hourly_rate = fields.Float(string="DA per Hour", readonly=True, aggregator=None, groups=PAY_GROUPS)
+    planned_amount = fields.Float(
+        compute="_compute_planned_amount", store=True, string="Planned Amount (DA)", groups=PAY_GROUPS
+    )
 
     def _compute_doc_labels(self):
         for line in self:

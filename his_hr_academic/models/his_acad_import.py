@@ -6,6 +6,8 @@ import re
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError
 
+from .his_person import TEACHER_TYPES
+
 _logger = logging.getLogger(__name__)
 
 SOURCES = [
@@ -311,7 +313,7 @@ class HisAcadImport(models.Model):
         if chosen and resolution.get("name") == name:
             return chosen, ""
         candidates = Person.search(
-            [("type_personne", "=", "enseignant"), "|", ("name", "ilike", name), ("nom_arabe", "ilike", name)]
+            [("type_personne", "in", TEACHER_TYPES), "|", ("name", "ilike", name), ("nom_arabe", "ilike", name)]
         )
         key = name.casefold()
         people = candidates.filtered(

@@ -240,6 +240,32 @@ class TestContract(ContractMixin, InterviewMixin, HisAcadCase):
         with self.assertRaises(UserError):
             contract.line_ids.with_user(self.users["hr"]).hourly_rate = 0
 
+    def test_vacataire_contract_opens_no_contract_end_deadline(self):
+        contract = self._make(self._sheet(self._person(name="No Deadline")))
+        deadlines = (
+            self.env["his.hr.deadline"]
+            .sudo()
+            .search(
+                [
+                    ("employee_id", "=", contract.employee_id.id),
+                    ("kind", "in", ("contract_end", "trial_end")),
+                    ("state", "!=", "cancelled"),
+                ]
+            )
+        )
+        self.assertFalse(deadlines, "a vacataire's semester end is not a staff end of contract")
+
+    def test_programme_head_cannot_read_line_rates(self):
+        contract = self._make(self._sheet(self._person(name="Rates Hidden")))
+        line = contract.line_ids
+        self.env.invalidate_all()
+        with self.assertRaises(AccessError):
+            line.with_user(self.users["pedagogy"]).read(["hourly_rate"])
+        with self.assertRaises(AccessError):
+            line.with_user(self.users["pedagogy"]).read(["planned_amount"])
+        self.assertTrue(line.with_user(self.users["pedagogy"]).read(["module_id", "planned_hours"]))
+        self.assertTrue(line.with_user(self.users["director"]).read(["hourly_rate", "planned_amount"]))
+
     def test_sender_is_not_a_follower(self):
         sheet = self._sheet(self._person())
         contract = (

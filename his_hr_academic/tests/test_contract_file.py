@@ -79,6 +79,59 @@ class TestContractFile(ContractMixin, InterviewMixin, HisAcadCase):
         )
         self.assertTrue(invite, "the invitation waits in the mail queue")
 
+    def test_send_mail_attaches_only_the_generated_pdf(self):
+        import base64
+
+        contract = self._generated(email="only.pdf@example.dz")
+        Att = self.env["ir.attachment"].sudo()
+        main = Att.create(
+            {
+                "name": "hr04.pdf",
+                "datas": base64.b64encode(b"%PDF main"),
+                "res_model": contract._name,
+                "res_id": contract.id,
+                "mimetype": "application/pdf",
+            }
+        )
+        Att.create(
+            {
+                "name": "other_teacher_scan.pdf",
+                "datas": base64.b64encode(b"%PDF other"),
+                "res_model": contract._name,
+                "res_id": contract.id,
+                "mimetype": "application/pdf",
+            }
+        )
+        contract.sudo().pdf_id = main
+        self._send(contract)
+        mail = self._mails("only.pdf@example.dz").filtered(lambda m: m.attachment_ids)
+        self.assertEqual(mail.attachment_ids.mapped("name"), ["hr04.pdf"])
+
+    def test_send_former_staff_with_archived_login(self):
+        former = self.env["hr.employee"].create(
+            {"name": "Former Login", "contract_type_id": self.env.ref("his_hr_base.contract_type_dz_cdi").id}
+        )
+        user = (
+            self.env["res.users"]
+            .with_context(no_reset_password=True)
+            .create(
+                {
+                    "name": "Former Login",
+                    "login": "former.login@his.test",
+                    "group_ids": [(6, 0, self.env.ref("base.group_user").ids)],
+                }
+            )
+        )
+        former.user_id = user
+        former.person_id.sudo().write(
+            {"type_personne": "enseignant", "rang_academique": "MAA", "email": "former.login@example.dz"}
+        )
+        user.active = False
+        former.action_archive()
+        contract = self._generated(email="former.login@example.dz", person=former.person_id)
+        with self.assertRaises(UserError):
+            self._send(contract)
+
     def test_send_without_email_is_refused(self):
         contract = self._generated()
         contract.person_id.sudo().email = False
