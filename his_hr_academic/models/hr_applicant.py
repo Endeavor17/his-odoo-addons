@@ -299,6 +299,9 @@ class HrApplicant(models.Model):
         answer = self.sudo().his_acad_grid_input_id
         if not answer:
             raise UserError(_("No interview grid yet: schedule the interview first."))
+        # Grille commune : le portail refuse une reponse liee a un autre partenaire.
+        if answer.state != "done":
+            answer.partner_id = self.env.user.partner_id
         return {"type": "ir.actions.act_url", "target": "new", "url": answer.get_start_url()}
 
     # --- 1.6 Decision apres la grille commune -------------------------------------------
@@ -324,7 +327,9 @@ class HrApplicant(models.Model):
         for app in self.sudo():
             if app.his_acad_state != "interview_scheduled":
                 raise UserError(_("The decision comes after the interview."))
-            if app.his_acad_grid_input_id.state != "done":
+            scored = app.his_acad_grid_input_id.user_input_line_ids.question_id.mapped("id")
+            score_ids = [self.env.ref(f"his_hr_academic.survey_acad_interview_q_{k}").id for k in GRID_SCORES]
+            if app.his_acad_grid_input_id.state != "done" or not set(score_ids) <= set(scored):
                 raise UserError(_("Fill the interview grid before deciding."))
             app._his_acad_log("Interview decision", decision=decision, reason=reason)
             app.write(

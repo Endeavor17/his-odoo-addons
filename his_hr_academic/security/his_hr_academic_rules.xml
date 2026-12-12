@@ -6,6 +6,14 @@
         <field name="model_id" ref="model_his_acad_reason_wizard"/>
         <field name="domain_force">[('create_uid', '=', user.id)]</field>
     </record>
+    <!-- Reponses aux enquetes : les Affaires professorales ne lisent que les grilles des candidatures academiques,
+         jamais les grilles du personnel ni les formations. -->
+    <record id="rule_survey_input_acad_hr" model="ir.rule">
+        <field name="name">Survey answers: academic applications only (Faculty Affairs)</field>
+        <field name="model_id" ref="survey.model_survey_user_input"/>
+        <field name="groups" eval="[(4, ref('group_acad_hr'))]"/>
+        <field name="domain_force">[('applicant_id.his_is_academic', '=', True)]</field>
+    </record>
     <!-- Candidatures : les Affaires professorales et les responsables pedagogiques ne voient
          que la piste academique (regle de groupe = tout leur perimetre de lecture, piege 8). -->
     <record id="rule_applicant_acad_hr" model="ir.rule">

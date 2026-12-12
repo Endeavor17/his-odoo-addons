@@ -2,7 +2,7 @@ from datetime import timedelta
 
 from odoo import fields
 from odoo.exceptions import AccessError, UserError
-from odoo.tests import tagged
+from odoo.tests import HttpCase, tagged
 
 from .common import HisAcadCase
 from .test_need import NeedMixin
@@ -150,6 +150,24 @@ class TestInterview(InterviewMixin, HisAcadCase):
         refusal = self._mails("i1@example.dz").filtered(lambda m: "Micro-teaching too weak" in (m.body_html or ""))
         self.assertTrue(refusal)
 
+    def test_decision_needs_every_score(self):
+        _need, app, slot = self._ready()
+        self._book(app, slot)
+        self._fill_grid(app)
+        app.sudo().his_acad_grid_input_id.user_input_line_ids[:1].unlink()
+        with self.assertRaises(UserError):
+            app.with_user(self.users["pedagogy"]).action_his_acad_validate()
+        self.assertEqual(self.env.ref("his_hr_academic.survey_acad_interview").questions_layout, "one_page")
+
+    def test_faculty_affairs_reads_academic_grids_only(self):
+        _need, app, slot = self._ready()
+        self._book(app, slot)
+        other = self.env["survey.survey"].sudo().create({"title": "Staff evaluation"})
+        staff_answer = other._create_answer(user=self.env.user, check_attempts=False)
+        Inputs = self.env["survey.user_input"].with_user(self.users["hr"])
+        self.assertFalse(Inputs.search([("id", "=", staff_answer.id)]))
+        self.assertEqual(Inputs.search([("id", "=", app.sudo().his_acad_grid_input_id.id)]).applicant_id, app)
+
     def test_others_cannot_decide(self):
         _need, app, slot = self._ready()
         self._book(app, slot)
@@ -174,3 +192,22 @@ class TestInterview(InterviewMixin, HisAcadCase):
         self.env["his.hr.interview.slot"]._cron_interview_reminders()
         self.assertTrue(slot.sudo().reminded)
         self.assertEqual(len(self._mails("i1@example.dz")), before + 1)
+
+
+@tagged("post_install", "-at_install")
+class TestInterviewGridPage(InterviewMixin, HisAcadCase, HttpCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls._need_setup()
+        cls.users["pedagogy"].sudo().password = "acad-pedagogy-pw"  # noqa: S105
+
+    def test_programme_head_opens_the_common_grid(self):
+        _need, app, slot = self._ready()
+        self._book(app, slot)
+        action = app.with_user(self.users["pedagogy"]).action_his_acad_open_grid()
+        self.authenticate("acad.pedagogy@his.test", "acad-pedagogy-pw")
+        page = self.url_open(action["url"])
+        self.assertEqual(page.status_code, 200)
+        self.assertNotIn("Survey Access Error", page.text)
+        self.assertIn("Teacher Interview Grid", page.text)

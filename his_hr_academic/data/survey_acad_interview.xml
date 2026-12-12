@@ -8,6 +8,7 @@
             <field name="title">Teacher Interview Grid</field>
             <field name="access_mode">token</field>
             <field name="users_login_required" eval="False"/>
+            <field name="questions_layout">one_page</field>
             <field name="description" type="html"><p>Common grid of the teacher interview: four scores out of 10 (the result is their sum out of 40), the micro-teaching and a remark.</p></field>
         </record>
         <record id="survey_acad_interview_q_attendance" model="survey.question">
