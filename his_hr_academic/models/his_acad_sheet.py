@@ -108,7 +108,8 @@ class HisAcadSheet(models.Model):
                 raise UserError(_("Add at least one module to the teaching sheet."))
             sheet.need_id.sudo()._his_check_sheet_need()
             app = sheet.applicant_id.sudo()
-            lang = his_lang(self.env, (app.partner_id or sheet.person_id.sudo().partner_id).lang)
+            # The application's language; a renewal sheet (no application) uses the teacher's.
+            lang = his_lang(self.env, (app.partner_id if app else sheet.person_id.sudo().partner_id).lang)
             if not sheet.person_id and app:
                 app._his_link_person()
                 sheet.sudo().person_id = app.his_staff_person_id
