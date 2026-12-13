@@ -1306,4 +1306,7 @@ of runs, lines, missions; `i18n/fr.po`, `i18n/ar.po`; `tests/test_portal.py`.
   be confirmed once its semester's pay table exists.
 - R6-21 The xlsx keeps every text as text (no formula, no link); gap reasons, the run name and
   the menu are translated at display.
-
+- R6-22 (final review) The pay table re-collects and recomputes first and stops on a new gap; it
+  lists the contracts of the semester not signed yet; one pay line per teaching line and per
+  mission in a run; the justify dialog takes a reason and, optionally, another amount; a line fed
+  by two Registrar rows shows "Attendance missing"; W1 sends one batch at a time.

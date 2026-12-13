@@ -347,10 +347,13 @@ Grouped by owner. Items from the notes are UNVERIFIED unless a PR number is give
   mission-only or flat-fee-only person (outside examiner) reaches Finance without ID / bank piece.
 - Before the first W3 run (Director's OK): import the W3 export, set the Registrar sheet id and
   the tab in its read node, W0 as error workflow, set **Registrar Attendance Tab** on the
-  semester (e.g. `FALL 26 I COURSES TRACKING`). W1 must be re-imported (or its code node edited)
-  for the new letters `AL AR AX`. Upload the Moustachir agreement and give the Finance post the
+  semester (e.g. `FALL 26 I COURSES TRACKING`). W1 must be re-imported: new letters `AL AR AX`
+  and a "One batch at a time" loop (the first run after it re-applies every FLP row once). Upload the Moustachir agreement and give the Finance post the
   role "Academic Pay (Finance)".
 - Every n8n `submit` call reaching Odoo three times (see PR 4/5 notes) also applies to W3.
+- One pay run per semester: a contract signed, or an annex 01 finished, after the pay table is
+  not paid by that run (the table lists the contracts not signed yet). A supplementary run is a
+  decision for the Director; until then Faculty Affairs pay those by hand.
 
 **Engineering gaps (ours)**
 - Security: any internal user without a maintenance group can read every
