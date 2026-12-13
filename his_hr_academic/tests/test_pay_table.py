@@ -5,6 +5,8 @@ import openpyxl
 from odoo import fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
+from odoo.tools import mute_logger
+from psycopg2 import IntegrityError
 
 from .common import HisAcadCase
 from .test_contract import ContractMixin
@@ -204,3 +206,47 @@ class TestPayTable(PayMixin, ContractMixin, InterviewMixin, HisAcadCase):
         sheet = openpyxl.load_workbook(io.BytesIO(base64.b64decode(run.table_xlsx_id.datas))).active
         cell = next(c for row in sheet.iter_rows() for c in row if c.value == "=1+1")
         self.assertEqual(cell.data_type, "s", "a name typed by an applicant stays text in Excel")
+
+    # --- final review fixes -------------------------------------------------------------
+
+    def test_table_collects_and_computes_again(self):
+        run, _line = self._ready_run()
+        late = self._paid_line(person=self._person("Enseignant tardif"))
+        self._attend(late, 1.0)
+        run.with_user(self.users["hr"]).action_his_table()
+        pay = self._pay(run, late)
+        self.assertEqual((run.state, pay.sudo().amount), ("table", 86400), "a late contract is in the table, computed")
+
+    def test_table_lists_contracts_not_signed_yet(self):
+        run, _line = self._ready_run()
+        waiting = self._paid_line(person=self._person("Enseignant pas signe"), state="checked")
+        run.with_user(self.users["hr"]).action_his_table()
+        self.assertIn(waiting.sheet_id.person_id.name, " ".join(run.message_ids.mapped("body")))
+
+    def test_two_collects_never_duplicate_a_line(self):
+        run, line = self._ready_run()
+        Line = self.env["his.acad.pay.line"].sudo()
+        with mute_logger("odoo.sql_db"), self.assertRaises(IntegrityError), self.cr.savepoint():
+            Line.create(
+                {
+                    "run_id": run.id,
+                    "person_id": line.sheet_id.person_id.id,
+                    "kind": "teaching",
+                    "sheet_line_id": line.id,
+                }
+            )
+
+    def test_negative_absence_hours_refused(self):
+        settings = self.env["his.acad.pay.settings"].with_user(self.users["hr"]).create({"absence_hours": -1})
+        with self.assertRaises(UserError):
+            settings.action_save()
+
+    def test_justify_dialog_changes_the_amount(self):
+        line = self._paid_line()
+        self._attend(line, 0.75)
+        run = self._computed()
+        pay = self._pay(run, line)
+        self.env["his.acad.pay.justify.wizard"].with_user(self.users["hr"]).create(
+            {"line_ids": [(6, 0, pay.ids)], "reason": "18 h taught", "change_amount": True, "amount": 64800}
+        ).action_confirm()
+        self.assertEqual((pay.gap_state, pay.sudo().amount), ("justified", 64800))

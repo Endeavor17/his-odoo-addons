@@ -531,6 +531,7 @@ msgstr "ملحق عقد (HR-06)"
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_mission__amount
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_flat_wizard__amount
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_justify_wizard__amount
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_line__amount
 msgid "Amount (DA)"
 msgstr "المبلغ (دج)"
@@ -791,6 +792,7 @@ msgstr "فريق Campus+"
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_reason_wizard_view_form
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_resolve_wizard_view_form
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_pay_flat_wizard_form
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_pay_justify_wizard_form
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_pay_settings_form
 msgid "Cancel"
 msgstr "إلغاء"
@@ -818,6 +820,11 @@ msgstr "ملغى"
 #: model:ir.ui.menu,name:his_hr_academic.menu_acad_catalogue
 msgid "Catalogue"
 msgstr "الدليل"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_justify_wizard__change_amount
+msgid "Change the Amount"
+msgstr "تعديل المبلغ"
 
 #. module: his_hr_academic
 #. odoo-python
@@ -1054,6 +1061,7 @@ msgstr "مُغطّاة"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_mission_rate__create_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__create_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_flat_wizard__create_uid
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_justify_wizard__create_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_line__create_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_run__create_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_settings__create_uid
@@ -1078,6 +1086,7 @@ msgstr "أنشئ بواسطة"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_mission_rate__create_date
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__create_date
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_flat_wizard__create_date
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_justify_wizard__create_date
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_line__create_date
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_run__create_date
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_settings__create_date
@@ -1210,6 +1219,7 @@ msgstr "معطلة"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_mission_rate__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_flat_wizard__display_name
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_justify_wizard__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_line__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_run__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_settings__display_name
@@ -1745,6 +1755,12 @@ msgid "Hours Label"
 msgstr "نص الساعات"
 
 #. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/wizards/his_acad_pay_settings.py:0
+msgid "Hours deducted per absence are never negative."
+msgstr "لا تكون الساعات المخصومة عن كل غياب سالبة أبداً."
+
+#. module: his_hr_academic
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_mission_rate__hours
 msgid "Hours paid per supervised work; 0 for the jury kinds."
 msgstr "الساعات المدفوعة لكل عمل مؤطَّر؛ 0 لأنواع اللجان."
@@ -1770,6 +1786,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_mission_rate__id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_flat_wizard__id
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_justify_wizard__id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_line__id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_run__id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_settings__id
@@ -1984,13 +2001,20 @@ msgid "Justified Inputs"
 msgstr "المعطيات المبررة"
 
 #. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_pay_justify_wizard_form
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_pay_line_list
 msgid "Justify"
 msgstr "تبرير"
 
 #. module: his_hr_academic
+#: model:ir.model,name:his_hr_academic.model_his_acad_pay_justify_wizard
+msgid "Justify a Pay Gap"
+msgstr "تبرير فارق في الأجر"
+
+#. module: his_hr_academic
 #. odoo-python
 #: code:addons/his_hr_academic/models/his_acad_pay.py:0
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_pay_justify_wizard_form
 msgid "Justify the Gap"
 msgstr "تبرير الفارق"
 
@@ -2051,6 +2075,7 @@ msgstr "آخر ظهور"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_mission_rate__write_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__write_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_flat_wizard__write_uid
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_justify_wizard__write_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_line__write_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_run__write_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_settings__write_uid
@@ -2075,6 +2100,7 @@ msgstr "آخر تحديث بواسطة"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_mission_rate__write_date
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__write_date
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_flat_wizard__write_date
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_justify_wizard__write_date
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_line__write_date
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_run__write_date
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_settings__write_date
@@ -2110,6 +2136,11 @@ msgstr "مذكرة ليسانس"
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_mission_rate__kind__licence_1275
 msgid "Licence Project (1275)"
 msgstr "مشروع ليسانس (1275)"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_justify_wizard__line_ids
+msgid "Line"
+msgstr "السطر"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_run__line_ids
@@ -2389,6 +2420,14 @@ msgid "New"
 msgstr "جديد"
 
 #. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_pay.py:0
+msgid ""
+"New lines or gaps since the last computation: check them, then generate the "
+"table."
+msgstr "أسطر أو فوارق جديدة منذ آخر حساب: تحقق منها ثم أنشئ الجدول."
+
+#. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_batch__activity_calendar_event_id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__activity_calendar_event_id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__activity_calendar_event_id
@@ -2492,6 +2531,12 @@ msgstr "غير مصادق عليه"
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_writeback_view_search
 msgid "Not Written Yet"
 msgstr "لم يُكتب بعد"
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_pay.py:0
+msgid "Not in this pay table, contract not signed yet: %s"
+msgstr "غير مدرجين في جدول الأجور هذا، العقد لم يُوقَّع بعد: %s"
 
 #. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_teaching
@@ -2950,6 +2995,7 @@ msgid "Ready"
 msgstr "جاهزة"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_justify_wizard__reason
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_reason_wizard__reason
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_step__reason
 msgid "Reason"
@@ -4219,6 +4265,11 @@ msgstr "ساعات الأعمال التطبيقية أسبوعيًا"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet_line__weeks
 msgid "Weeks"
 msgstr "الأسابيع"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_pay_justify_wizard_form
+msgid "Why this gap is accepted"
+msgstr "لماذا يُقبل هذا الفارق"
 
 #. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_reason_wizard_view_form

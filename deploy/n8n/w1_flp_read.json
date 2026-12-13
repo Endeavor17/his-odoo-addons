@@ -100,6 +100,19 @@
   },
   {
    "parameters": {
+    "batchSize": 1,
+    "options": {}
+   },
+   "name": "One batch at a time",
+   "type": "n8n-nodes-base.splitInBatches",
+   "typeVersion": 3,
+   "position": [
+    960,
+    0
+   ]
+  },
+  {
+   "parameters": {
     "method": "POST",
     "url": "https://miniodoo.his.edu.dz/json/2/his.acad.import/submit",
     "options": {},
@@ -122,8 +135,8 @@
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
    "position": [
-    960,
-    0
+    1200,
+    80
    ],
    "retryOnFail": true,
    "maxTries": 3,
@@ -173,7 +186,30 @@
    "main": [
     [
      {
+      "node": "One batch at a time",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "One batch at a time": {
+   "main": [
+    [],
+    [
+     {
       "node": "Submit to Odoo",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Submit to Odoo": {
+   "main": [
+    [
+     {
+      "node": "One batch at a time",
       "type": "main",
       "index": 0
      }

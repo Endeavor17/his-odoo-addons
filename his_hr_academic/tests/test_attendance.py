@@ -148,9 +148,7 @@ class TestAttendance(ContractMixin, InterviewMixin, HisAcadCase):
         line = self._classroom_line()  # no group: both rows match it
         self._submit(self._row("r1", B="L1-MI-G1-FR", DW="71%"), self._row("r2", B="L1-MI-G2-FR", DW="100%"))
         self.assertEqual((self._import("r1").state, self._import("r2").state), ("applied", "review"))
-        self.assertAlmostEqual(line.att_progress, 0.71, msg="never overwritten by another row")
-        self._submit(self._row("r2", B="L1-MI-G2-FR", DW=""))
-        self.assertEqual(line.att_import_id, self._import("r1"), "a blank row never clears another row's data")
+        self.assertFalse(line.att_import_id, "two rows on one line: the pay line shows the attendance as missing")
 
     def test_several_lines_go_to_review(self):
         person = self._person()

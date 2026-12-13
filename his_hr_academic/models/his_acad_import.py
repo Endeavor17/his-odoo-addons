@@ -444,13 +444,17 @@ class HisAcadImport(models.Model):
         if len(line) == 1 and line.att_import_id and line.att_import_id != self:
             # Two Registrar rows on one line (several groups, one line without a group): never
             # the last one wins silently (review 6.2 I1).
-            self._his_review("Another Registrar row already feeds this line: enter the attendance on the pay line.")
+            # Neither row is paid as if alone: the pay line shows the attendance as missing (final review I3).
+            line.write({"att_import_id": False, "att_progress": 0, "att_absences": 0})
+            self._his_review(
+                "Another Registrar row already feeds this line: justify or return the gap on the pay line."
+            )
             return
         if len(line) != 1:
             self._his_review(
-                "Several teaching lines match this row: enter the attendance on the pay line."
+                "Several teaching lines match this row: justify or return the gap on the pay line."
                 if line
-                else "No teaching line for this row: enter the attendance on the pay line."
+                else "No teaching line for this row: justify or return the gap on the pay line."
             )
             return
         progress = _pct(data.get("DW"))

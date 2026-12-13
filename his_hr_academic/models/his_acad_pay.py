@@ -189,10 +189,39 @@ class HisAcadPayRun(models.Model):
         """R6-10: the pay table as PDF (template Faculty Affairs can replace) and Excel."""
         check_group(self.env, "hr")
         self._his_check_state("computed", "justified")
+        # Never a table from a stale collect: late contracts, missions and rates come in first,
+        # and a new gap stops the table (final review I1).
+        self.action_his_collect()
+        self.action_his_compute()
+        ready = self.filtered(lambda run: run.state in ("computed", "justified"))
+        for run in (self - ready).sudo():
+            run.message_post(
+                body=_("New lines or gaps since the last computation: check them, then generate the table.")
+            )
+        for run in ready.sudo():
+            waiting = (
+                self.env["his.acad.contract"]
+                .sudo()
+                .search(
+                    [
+                        ("semester_id", "=", run.semester_id.id),
+                        ("company_id", "=", run.company_id.id),
+                        ("state", "not in", (*PAYABLE_CONTRACT_STATES, "cancelled")),
+                    ]
+                )
+            )
+            if waiting:
+                # A contract signed after the table is not in this run (final review I2): said now.
+                run.message_post(
+                    body=_(
+                        "Not in this pay table, contract not signed yet: %s",
+                        ", ".join(sorted(set(waiting.person_id.mapped("name")))),
+                    )
+                )
         Report = self.env["ir.actions.report"].with_context(lang=his_lang(self.env, "fr_FR"))
         report = self.env.ref("his_hr_academic.report_acad_pay_table")
         Attachment = self.env["ir.attachment"].sudo()
-        for run in self:
+        for run in ready:
             name = "pay_table_%s" % (run.semester_id.display_name or run.id)
             pdf, _filetype = Report._render_py3o(report, run.ids)
             files = [
@@ -453,6 +482,9 @@ class HisAcadPayLine(models.Model):
         return self.action_his_payment("paid")
 
     _his_reason_methods = ("action_his_justify", "action_his_return")
+    # One line per teaching line and per mission in a run: two collects at once never pay twice.
+    _one_line_per_sheet_line = models.UniqueIndex("(run_id, sheet_line_id) WHERE sheet_line_id IS NOT NULL")
+    _one_line_per_mission = models.UniqueIndex("(run_id, mission_id) WHERE mission_id IS NOT NULL")
 
     def _his_reason_check(self, method):
         check_group(self.env, "hr")
@@ -549,7 +581,14 @@ class HisAcadPayLine(models.Model):
         self.sudo().run_id._his_update_state()
 
     def action_his_open_justify(self):
-        return self._his_open_reason("action_his_justify", _("Justify the Gap"))
+        return {
+            "type": "ir.actions.act_window",
+            "name": _("Justify the Gap"),
+            "res_model": "his.acad.pay.justify.wizard",
+            "view_mode": "form",
+            "target": "new",
+            "context": {"default_line_ids": [(6, 0, self.ids)]},
+        }
 
     def action_his_open_return(self):
         return self._his_open_reason("action_his_return", _("Return for Correction"))

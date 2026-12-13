@@ -1,4 +1,5 @@
-from odoo import api, fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import UserError
 
 from ..models.his_acad_need import check_group
 
@@ -32,6 +33,8 @@ class HisAcadPaySettings(models.TransientModel):
     def action_save(self):
         self.ensure_one()
         check_group(self.env, "hr")
+        if self.absence_hours < 0:
+            raise UserError(_("Hours deducted per absence are never negative."))
         self.env.company.sudo().write(
             {
                 "his_acad_absence_hours": self.absence_hours,
