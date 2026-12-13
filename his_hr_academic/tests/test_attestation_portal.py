@@ -29,7 +29,7 @@ class TestAttestationPortal(ContractMixin, InterviewMixin, HisAcadCase, HttpCase
                     "academic_year": year,
                     "company_id": contract.company_id.id,
                     "state": state,
-                    "signed_scan": base64.b64encode(SCAN) if state == "handed" else False,
+                    "signed_scan": base64.b64encode(SCAN),
                 }
             )
         )
@@ -61,6 +61,9 @@ class TestAttestationPortal(ContractMixin, InterviewMixin, HisAcadCase, HttpCase
         self.assertNotIn(theirs.name, self.url_open("/my/teaching").text)
 
     def test_portal_hides_unhanded(self):
+        # Both carry the signed scan: only the state keeps them out (review 8.4 I1).
         signed = self._attestation(self.mine, state="signed")
+        cancelled = self._attestation(self.mine, state="cancelled", year="2024-2025")
         self._login()
-        self.assertEqual(self.url_open(f"/my/teaching/attestation/{signed.id}/pdf").status_code, 404)
+        for attestation in (signed, cancelled):
+            self.assertEqual(self.url_open(f"/my/teaching/attestation/{attestation.id}/pdf").status_code, 404)
