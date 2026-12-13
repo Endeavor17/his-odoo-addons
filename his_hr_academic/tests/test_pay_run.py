@@ -1,0 +1,164 @@
+from odoo.exceptions import AccessError, UserError
+from odoo.tests import tagged
+from odoo.tools import mute_logger
+from psycopg2 import IntegrityError
+
+from .common import HisAcadCase
+from .test_contract import ContractMixin
+from .test_interview import InterviewMixin
+
+
+class PayMixin:
+    def _paid_line(self, hours=2, modes=("classroom",), modules=None, person=None, state="signed"):
+        """A signed contract line: 2 h x 12 weeks = 24 h at 3,600 DA (MCA, MI) by default."""
+        sheet = self._sheet(person or self._person(), modes=modes, modules=modules)
+        sheet.line_ids.sudo().write({"hours_lecture": hours})
+        for contract in self._make(sheet):
+            contract.sudo().state = state
+        return sheet.line_ids
+
+    def _attend(self, line, progress, absences=0):
+        Import = self.env["his.acad.import"].sudo()
+        row = Import.search([("source", "=", "registrar_attendance"), ("key", "=", f"att-{line.id}")]) or Import.create(
+            {"source": "registrar_attendance", "key": f"att-{line.id}", "payload": {}, "state": "applied"}
+        )
+        line.sudo().write({"att_import_id": row.id, "att_progress": progress, "att_absences": absences})
+
+    def _run(self):
+        return self.env["his.acad.pay.run"].with_user(self.users["hr"]).create({"semester_id": self.semester.id})
+
+    def _computed(self, *lines):
+        run = self._run()
+        run.action_his_collect()
+        run.action_his_compute()
+        return run
+
+    def _pay(self, run, line):
+        return run.line_ids.filtered(lambda p: p.sheet_line_id == line)
+
+
+@tagged("post_install", "-at_install")
+class TestPayRun(PayMixin, ContractMixin, InterviewMixin, HisAcadCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls._contract_setup()
+
+    def test_full_progress_pays_planned_hours_minus_absences(self):
+        line = self._paid_line()
+        self._attend(line, 1.0, 2)
+        run = self._computed()
+        pay = self._pay(run, line)
+        self.assertEqual((pay.kind, pay.planned_hours, pay.hours_due, pay.hours_deducted), ("teaching", 24, 24, 3))
+        self.assertEqual((pay.hourly_rate, pay.amount, pay.gap), (3600, 75600, False))
+        self.assertEqual(run.state, "computed")
+
+    def test_short_progress_holds_the_line(self):
+        line = self._paid_line()
+        self._attend(line, 0.75)
+        run = self._computed()
+        pay = self._pay(run, line)
+        self.assertEqual(
+            (pay.gap, pay.gap_reason, pay.hours_due, pay.amount), (True, "Progress under 100 %", 24, 86400)
+        )
+        self.assertEqual(run.state, "gaps")
+
+    def test_short_progress_pro_rata_setting(self):
+        self.env.company.his_acad_short_progress = "pro_rata"
+        line = self._paid_line()
+        self._attend(line, 0.75)
+        pay = self._pay(self._computed(), line)
+        self.assertEqual((pay.gap, pay.hours_due, pay.amount), (False, 18, 64800))
+
+    def test_progress_over_100_not_paid_extra(self):
+        line = self._paid_line()
+        self._attend(line, 1.2)
+        pay = self._pay(self._computed(), line)
+        self.assertEqual((pay.hours_due, pay.amount, pay.gap), (24, 86400, False))
+
+    def test_absences_never_make_a_negative_amount(self):
+        line = self._paid_line()
+        self._attend(line, 1.0, 20)
+        pay = self._pay(self._computed(), line)
+        self.assertEqual((pay.hours_deducted, pay.amount), (30, 0))
+
+    def test_missing_attendance_is_a_gap(self):
+        line = self._paid_line()
+        pay = self._pay(self._computed(), line)
+        self.assertEqual((pay.gap, pay.gap_reason), (True, "Attendance missing"))
+
+    def test_annex_01_paid_when_done_else_gap(self):
+        line = self._paid_line(hours=1.5, modes=("flipped",), modules=[self.mod_flp])
+        run = self._computed()
+        pay = self._pay(run, line)
+        self.assertEqual((pay.kind, pay.gap, pay.gap_reason), ("annex01", True, "Annex 01 not completed"))
+        self.assertAlmostEqual(pay.amount, line.planned_amount)
+        line.sudo().flp_done = True
+        run.action_his_compute()
+        self.assertEqual((pay.gap, run.state), (False, "computed"))
+
+    def test_only_signed_contracts_are_collected(self):
+        signed = self._paid_line()
+        created = self._paid_line(person=self._person("Enseignant B"), state="created")
+        cancelled = self._paid_line(person=self._person("Enseignant C"), state="cancelled")
+        run = self._run()
+        run.action_his_collect()
+        self.assertEqual(run.line_ids.sheet_line_id, signed)
+        self.assertFalse(self._pay(run, created) | self._pay(run, cancelled))
+
+    def test_justify_needs_a_reason_and_clears_the_gap(self):
+        line = self._paid_line()
+        self._attend(line, 0.75)
+        run = self._computed()
+        pay = self._pay(run, line).with_user(self.users["hr"])
+        with self.assertRaises(UserError):
+            pay.action_his_justify(reason=" ")
+        pay.action_his_justify(reason="Sessions made up in January", amount=80000)
+        self.assertEqual((pay.gap_state, pay.amount, run.state), ("justified", 80000, "justified"))
+        run.action_his_compute()
+        self.assertEqual((pay.gap_state, pay.amount), ("justified", 80000), "same data: the justification stays")
+        self._attend(line, 0.8)
+        run.action_his_compute()
+        self.assertEqual(pay.gap_state, "open", "the attendance changed: checked again")
+
+    def test_return_sends_run_to_correction(self):
+        line = self._paid_line()
+        self._attend(line, 0.75)
+        run = self._computed()
+        self._pay(run, line).with_user(self.users["hr"]).action_his_return(reason="Check the January sessions")
+        self.assertEqual((self._pay(run, line).gap_state, run.state), ("returned", "correction"))
+        self.assertTrue(
+            self.env["mail.activity"].sudo().search([("res_model", "=", "his.acad.pay.run"), ("res_id", "=", run.id)])
+        )
+
+    def test_one_run_per_semester(self):
+        self._run()
+        with mute_logger("odoo.sql_db"), self.assertRaises(IntegrityError), self.cr.savepoint():
+            self._run()
+
+    def test_every_transition_logs_a_step(self):
+        line = self._paid_line()
+        self._attend(line, 0.75)
+        run = self._computed()
+        self._pay(run, line).with_user(self.users["hr"]).action_his_justify(reason="Made up")
+        steps = (
+            self.env["his.acad.step"].sudo().search([("res_model", "=", "his.acad.pay.run"), ("res_id", "=", run.id)])
+        )
+        self.assertGreaterEqual(len(steps), 3)
+
+    def test_pay_access_by_role(self):
+        line = self._paid_line()
+        self._attend(line, 1.0)
+        run = self._computed()
+        pay = self._pay(run, line)
+        self.assertEqual(pay.with_user(self.users["hr"]).amount, 86400)
+        Run = self.env["his.acad.pay.run"]
+        self.assertFalse(Run.with_user(self.users["finance"]).search([]), "Finance waits for sent_finance")
+        run.sudo().state = "sent_finance"
+        self.assertEqual(Run.with_user(self.users["finance"]).search([]), run)
+        self.assertEqual(pay.with_user(self.users["finance"]).amount, 86400)
+        for key in ("pedagogy", "quality", "director", "campus", "integration"):
+            with self.assertRaises(AccessError, msg=key):
+                pay.with_user(self.users[key]).read(["amount"])
+        with self.assertRaises(AccessError):
+            pay.with_user(self.plain).read(["amount"])

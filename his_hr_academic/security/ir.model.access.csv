@@ -51,3 +51,8 @@ access_his_acad_batch_director,his.acad.batch.director,model_his_acad_batch,grou
 access_his_hr_acknowledgement_acad_hr,his.hr.acknowledgement.acad.hr,his_hr_dossier.model_his_hr_acknowledgement,group_acad_hr,1,0,0,0
 access_his_acad_resolve_wizard_hr,his.acad.resolve.wizard.hr,model_his_acad_resolve_wizard,group_acad_hr,1,1,1,0
 access_his_acad_pay_settings_hr,his.acad.pay.settings.hr,model_his_acad_pay_settings,group_acad_hr,1,1,1,0
+access_his_acad_pay_run_hr,his.acad.pay.run.hr,model_his_acad_pay_run,group_acad_hr,1,1,1,0
+access_his_acad_pay_run_finance,his.acad.pay.run.finance,model_his_acad_pay_run,group_acad_finance,1,0,0,0
+access_his_acad_pay_line_hr,his.acad.pay.line.hr,model_his_acad_pay_line,group_acad_hr,1,0,0,0
+access_his_acad_pay_line_finance,his.acad.pay.line.finance,model_his_acad_pay_line,group_acad_finance,1,0,0,0
+access_his_acad_step_finance,his.acad.step.finance,model_his_acad_step,group_acad_finance,1,0,0,0
