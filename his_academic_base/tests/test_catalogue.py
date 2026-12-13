@@ -152,3 +152,11 @@ class TestCatalogue(TransactionCase):
         other = self._semester("2031-2032", "fall", "2031-10-01", "2032-02-01")
         with self.assertRaises(ValidationError):
             Course.create({**vals, "semester_id": other.id, "mode": "live"})
+
+    def test_semester_name_follows_the_reading_language(self):
+        # A mail in Arabic once showed "Spring": the English name was served from the cache.
+        if "fr_FR" not in dict(self.env["res.lang"].get_installed()):
+            self.skipTest("French not installed")
+        semester = self._semester("2032-2033", "spring", "2033-02-15", "2033-06-30")
+        self.assertIn("Spring", semester.with_context(lang="en_US").display_name)
+        self.assertIn("Printemps", semester.with_context(lang="fr_FR").display_name)

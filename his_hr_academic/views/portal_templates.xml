@@ -28,10 +28,13 @@
                             <tr t-foreach="renewals" t-as="renewal">
                                 <td t-out="renewal.next_semester_id.display_name"/>
                                 <td><span t-field="renewal.deadline"/></td>
-                                <td><span t-out="'Answer received' if renewal.answered_on else 'Waiting for your answer'"/></td>
                                 <td>
-                                    <a t-attf-href="/my/teaching/renewal/#{renewal.id}" class="btn btn-sm rounded-0"
-                                       t-att-class="'btn-primary' if renewal._his_can_answer() and not renewal.answered_on else 'btn-secondary'">
+                                    <span t-if="renewal.answered_on">Answer received</span>
+                                    <span t-else="">Waiting for your answer</span>
+                                </td>
+                                <td>
+                                    <a t-attf-href="/my/teaching/renewal/#{renewal.id}"
+                                       t-attf-class="btn btn-sm rounded-0 #{'btn-primary' if renewal._his_can_answer() and not renewal.answered_on else 'btn-secondary'}">
                                         <t t-if="renewal._his_can_answer()">Answer</t>
                                         <t t-else="">View</t>
                                     </a>

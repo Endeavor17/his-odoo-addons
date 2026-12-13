@@ -261,6 +261,15 @@ class TestRenewal(RenewalMixin, ContractMixin, InterviewMixin, HisAcadCase):
         renewal = self._renewals().filtered(lambda r: r.person_id == person)
         self.assertEqual(renewal.employee_id, employee)
 
+    def test_open_mails_in_teacher_language(self):
+        if "fr_FR" not in dict(self.env["res.lang"].get_installed()):
+            self.skipTest("French not installed")
+        self.signed.person_id.partner_id.lang = "fr_FR"
+        self._open()
+        mail = self._renewal_mails("signe@example.dz")
+        self.assertTrue(mail.subject.startswith("Enseigner à HIS"), mail.subject)
+        self.assertIn("Bonjour", mail.body_html)
+
 
 @tagged("post_install", "-at_install")
 class TestRenewalPortal(RenewalMixin, ContractMixin, InterviewMixin, HisAcadCase, HttpCase):

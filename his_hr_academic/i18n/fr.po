@@ -24,6 +24,12 @@ msgstr ""
 
 #. module: his_hr_academic
 #. odoo-python
+#: code:addons/his_hr_academic/models/his_academic_semester.py:0
+msgid "%s renewal survey(s) sent."
+msgstr "%s enquête(s) de renouvellement envoyée(s)."
+
+#. module: his_hr_academic
+#. odoo-python
 #: code:addons/his_hr_academic/models/his_acad_contract.py:0
 msgid "%s still misses pieces after five reminders: call the teacher"
 msgstr ""
@@ -100,6 +106,93 @@ msgstr ""
 "    <p>Merci pour votre entretien. Nous ne pouvons pas vous confier d'enseignement pour ce besoin.</p>\n"
 "    <p t-if=\"ctx.get('his_reason')\">Motif : <t t-out=\"ctx.get('his_reason')\"/></p>\n"
 "    <p>Comme vous l'avez accepté, votre candidature reste dans notre base des CV pour d'autres besoins d'enseignement. Répondez à ce courriel si vous souhaitez qu'elle soit supprimée.</p>\n"
+"</div>\n"
+"            "
+
+#. module: his_hr_academic
+#: model:mail.template,body_html:his_hr_academic.mail_template_acad_renewal_end
+msgid ""
+"<div>\n"
+"    <p>Hello <t t-out=\"object.person_id.name\"/>,</p>\n"
+"    <p>Thank you for your teaching at HIS during <t t-out=\"object.semester_id.display_name\"/>. Your contract ends with this semester and will not be renewed for <t t-out=\"object.next_semester_id.display_name\"/>.</p>\n"
+"    <p>Faculty Affairs will contact you to collect your file and your badge. Your teacher space stays open for your documents.</p>\n"
+"</div>\n"
+"            "
+msgstr ""
+"<div>\n"
+"    <p>Bonjour <t t-out=\"object.person_id.name\"/>,</p>\n"
+"    <p>Merci pour votre enseignement à HIS durant <t t-out=\"object.semester_id.display_name\"/>. Votre contrat prend fin avec ce semestre et ne sera pas renouvelé pour <t t-out=\"object.next_semester_id.display_name\"/>.</p>\n"
+"    <p>Les Affaires professorales vous contacteront pour récupérer votre dossier et votre badge. Votre espace enseignant reste ouvert pour vos documents.</p>\n"
+"</div>\n"
+"            "
+
+#. module: his_hr_academic
+#: model:mail.template,body_html:his_hr_academic.mail_template_acad_renewal_open
+msgid ""
+"<div>\n"
+"    <p>Hello <t t-out=\"object.person_id.name\"/>,</p>\n"
+"    <p>The semester <t t-out=\"object.semester_id.display_name\"/> is ending. Do you wish to teach at HIS in <b t-out=\"object.next_semester_id.display_name\"/>? Tell us which modules and when you are available.</p>\n"
+"    <p>Please answer by <b t-out=\"format_date(object.deadline)\"/>.</p>\n"
+"    <p><a t-att-href=\"object.get_base_url() + '/my/teaching'\">Answer in my teacher space</a></p>\n"
+"</div>\n"
+"            "
+msgstr ""
+"<div>\n"
+"    <p>Bonjour <t t-out=\"object.person_id.name\"/>,</p>\n"
+"    <p>Le semestre <t t-out=\"object.semester_id.display_name\"/> se termine. Souhaitez-vous enseigner à HIS en <b t-out=\"object.next_semester_id.display_name\"/> ? Dites-nous quels modules et quand vous êtes disponible.</p>\n"
+"    <p>Merci de répondre avant le <b t-out=\"format_date(object.deadline)\"/>.</p>\n"
+"    <p><a t-att-href=\"object.get_base_url() + '/my/teaching'\">Répondre dans mon espace enseignant</a></p>\n"
+"</div>\n"
+"            "
+
+#. module: his_hr_academic
+#: model:mail.template,body_html:his_hr_academic.mail_template_acad_renewal_continue
+msgid ""
+"<div>\n"
+"    <p>Hello <t t-out=\"object.person_id.name\"/>,</p>\n"
+"    <p>We are glad to confirm that you will teach at HIS in <b t-out=\"object.next_semester_id.display_name\"/>. Your teaching sheet for that semester will follow.</p>\n"
+"</div>\n"
+"            "
+msgstr ""
+"<div>\n"
+"    <p>Bonjour <t t-out=\"object.person_id.name\"/>,</p>\n"
+"    <p>Nous avons le plaisir de vous confirmer que vous enseignerez à HIS en <b t-out=\"object.next_semester_id.display_name\"/>. Votre fiche technique pour ce semestre suivra.</p>\n"
+"</div>\n"
+"            "
+
+#. module: his_hr_academic
+#: model:mail.template,body_html:his_hr_academic.mail_template_acad_renewal_reminder
+msgid ""
+"<div>\n"
+"    <p>Hello <t t-out=\"object.person_id.name\"/>,</p>\n"
+"    <p>We have not received your answer about teaching in <t t-out=\"object.next_semester_id.display_name\"/>. The survey closes on <b t-out=\"format_date(object.deadline)\"/>.</p>\n"
+"    <p><a t-att-href=\"object.get_base_url() + '/my/teaching'\">Answer in my teacher space</a></p>\n"
+"</div>\n"
+"            "
+msgstr ""
+"<div>\n"
+"    <p>Bonjour <t t-out=\"object.person_id.name\"/>,</p>\n"
+"    <p>Nous n'avons pas reçu votre réponse concernant l'enseignement en <t t-out=\"object.next_semester_id.display_name\"/>. L'enquête se clôt le <b t-out=\"format_date(object.deadline)\"/>.</p>\n"
+"    <p><a t-att-href=\"object.get_base_url() + '/my/teaching'\">Répondre dans mon espace enseignant</a></p>\n"
+"</div>\n"
+"            "
+
+#. module: his_hr_academic
+#: model:mail.template,body_html:his_hr_academic.mail_template_acad_renewal_conditional
+msgid ""
+"<div>\n"
+"    <p>Hello <t t-out=\"object.person_id.name\"/>,</p>\n"
+"    <p>You will teach at HIS in <b t-out=\"object.next_semester_id.display_name\"/>, under this condition:</p>\n"
+"    <p t-out=\"object.condition\"/>\n"
+"    <p>Your teaching sheet for that semester will follow.</p>\n"
+"</div>\n"
+"            "
+msgstr ""
+"<div>\n"
+"    <p>Bonjour <t t-out=\"object.person_id.name\"/>,</p>\n"
+"    <p>Vous enseignerez à HIS en <b t-out=\"object.next_semester_id.display_name\"/>, sous cette condition :</p>\n"
+"    <p t-out=\"object.condition\"/>\n"
+"    <p>Votre fiche technique pour ce semestre suivra.</p>\n"
 "</div>\n"
 "            "
 
@@ -183,6 +276,7 @@ msgstr ""
 
 #. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.application_form
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_renewal
 msgid "<option value=\"\">-</option>"
 msgstr "<option value=\"\">-</option>"
 
@@ -241,6 +335,11 @@ msgid "A module is wished only once by an applicant."
 msgstr "Un module n'est souhaité qu'une fois par candidat."
 
 #. module: his_hr_academic
+#: model:ir.model.constraint,message:his_hr_academic.constraint_his_acad_wish_renewal_module_unique
+msgid "A module is wished only once."
+msgstr "Un module n'est souhaité qu'une fois."
+
+#. module: his_hr_academic
 #. odoo-python
 #: code:addons/his_hr_academic/models/his_acad_pay.py:0
 msgid "A pay run moves only through its buttons."
@@ -269,6 +368,12 @@ msgstr "Une pièce s'accepte une fois son fichier présent."
 
 #. module: his_hr_academic
 #. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_remark.py:0
+msgid "A remark is written on a teacher."
+msgstr "Une remarque porte sur un enseignant."
+
+#. module: his_hr_academic
+#. odoo-python
 #: code:addons/his_hr_academic/models/his_acad_sheet.py:0
 msgid "A sent teaching sheet no longer changes."
 msgstr "Une fiche transmise ne change plus."
@@ -281,6 +386,15 @@ msgstr ""
 "Un besoin soumis ne change plus : annulez-le et saisissez-en un nouveau."
 
 #. module: his_hr_academic
+#: model:ir.model.fields,help:his_hr_academic.field_his_academic_course__his_acad_covered
+msgid ""
+"A teaching line of the semester (not cancelled) covers this module, mode and"
+" group."
+msgstr ""
+"Une ligne d'enseignement du semestre (non annulée) couvre ce module, ce mode"
+" et ce groupe."
+
+#. module: his_hr_academic
 #. odoo-python
 #: code:addons/his_hr_academic/models/his_acad_sheet.py:0
 msgid "A teaching sheet is prepared from a validated application."
@@ -291,6 +405,11 @@ msgstr "Une fiche technique se prépare depuis une candidature validée."
 #: code:addons/his_hr_academic/models/his_acad_need.py:0
 msgid "A teaching sheet needs a validated teaching need."
 msgstr "Une fiche technique demande un besoin d'enseignement validé."
+
+#. module: his_hr_academic
+#: model:ir.model.constraint,message:his_hr_academic.constraint_his_acad_wish_one_owner
+msgid "A wish belongs to an application or a renewal."
+msgstr "Un souhait appartient à une candidature ou à un renouvellement."
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_line__absences
@@ -334,6 +453,11 @@ msgid "Academic HR: complete your application form"
 msgstr "RH académique : compléter le formulaire de candidature"
 
 #. module: his_hr_academic
+#: model:mail.template,name:his_hr_academic.mail_template_acad_renewal_end
+msgid "Academic HR: end of collaboration"
+msgstr "RH académique : fin de collaboration"
+
+#. module: his_hr_academic
 #: model:mail.template,name:his_hr_academic.mail_template_acad_refused
 msgid "Academic HR: interview not validated"
 msgstr "RH académique : entretien non validé"
@@ -347,6 +471,31 @@ msgstr "RH académique : pièces encore manquantes"
 #: model:ir.actions.server,name:his_hr_academic.cron_acad_piece_reminders_ir_actions_server
 msgid "Academic HR: reminders of missing teacher pieces"
 msgstr "RH académique : relances des pièces enseignant manquantes"
+
+#. module: his_hr_academic
+#: model:mail.template,name:his_hr_academic.mail_template_acad_renewal_continue
+msgid "Academic HR: renewal confirmed"
+msgstr "RH académique : renouvellement confirmé"
+
+#. module: his_hr_academic
+#: model:mail.template,name:his_hr_academic.mail_template_acad_renewal_open
+msgid "Academic HR: renewal survey"
+msgstr "RH académique : enquête de renouvellement"
+
+#. module: his_hr_academic
+#: model:mail.template,name:his_hr_academic.mail_template_acad_renewal_reminder
+msgid "Academic HR: renewal survey reminder"
+msgstr "RH académique : rappel de l'enquête de renouvellement"
+
+#. module: his_hr_academic
+#: model:ir.actions.server,name:his_hr_academic.cron_acad_renewal_reminders_ir_actions_server
+msgid "Academic HR: renewal survey reminders"
+msgstr "RH académique : rappels de l'enquête de renouvellement"
+
+#. module: his_hr_academic
+#: model:mail.template,name:his_hr_academic.mail_template_acad_renewal_conditional
+msgid "Academic HR: renewal under a condition"
+msgstr "RH académique : poursuite sous condition"
 
 #. module: his_hr_academic
 #: model:his.role,description:his_hr_academic.role_acad_faculty_affairs
@@ -441,6 +590,7 @@ msgstr "Numéro d'agrément"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_mission__message_needaction
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__message_needaction
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_run__message_needaction
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal__message_needaction
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__message_needaction
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__message_needaction
 msgid "Action Needed"
@@ -451,6 +601,7 @@ msgstr "Action requise"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__activity_ids
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__activity_ids
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_run__activity_ids
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal__activity_ids
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__activity_ids
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__activity_ids
 msgid "Activities"
@@ -461,6 +612,7 @@ msgstr "Activités"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__activity_exception_decoration
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__activity_exception_decoration
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_run__activity_exception_decoration
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal__activity_exception_decoration
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__activity_exception_decoration
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__activity_exception_decoration
 msgid "Activity Exception Decoration"
@@ -471,6 +623,7 @@ msgstr "Activité exception décoration"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__activity_state
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__activity_state
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_run__activity_state
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal__activity_state
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__activity_state
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__activity_state
 msgid "Activity State"
@@ -481,6 +634,7 @@ msgstr "Statut de l'activité"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__activity_type_icon
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__activity_type_icon
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_run__activity_type_icon
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal__activity_type_icon
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__activity_type_icon
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__activity_type_icon
 msgid "Activity Type Icon"
@@ -564,6 +718,12 @@ msgid "An application stays in its track: academic or staff."
 msgstr "Une candidature reste dans sa piste : académique ou personnel."
 
 #. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_renewal.py:0
+msgid "An archived renewal no longer changes."
+msgstr "Un renouvellement archivé ne change plus."
+
+#. module: his_hr_academic
 #: model:ir.model.constraint,message:his_hr_academic.constraint_his_acad_rate_amount_positive
 msgid "An hourly rate is more than 0 DA."
 msgstr "Un taux horaire est supérieur à 0 DA."
@@ -603,6 +763,37 @@ msgstr "Annexe 02 (présentiel)"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__annex_label
 msgid "Annex Label"
 msgstr "Libellé de l'annexe"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_teaching
+msgid "Answer"
+msgstr "Répondre"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal__deadline
+msgid "Answer By"
+msgstr "Réponse avant le"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_renewal__state__answered
+msgid "Answer Received"
+msgstr "Réponse reçue"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_renewal
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_teaching
+msgid "Answer by"
+msgstr "Répondre avant le"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_teaching
+msgid "Answer received"
+msgstr "Réponse reçue"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal__answered_on
+msgid "Answered On"
+msgstr "Répondu le"
 
 #. module: his_hr_academic
 #. odoo-python
@@ -657,6 +848,17 @@ msgid "Arabic"
 msgstr "Arabe"
 
 #. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_renewal_form
+msgid "Archive"
+msgstr "Archiver"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal__archive_box
+msgid "Archive Box"
+msgstr "Boîte d'archive"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_renewal__state__archived
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.hr_applicant_view_search_his_academic
 msgid "Archived"
 msgstr "Archivé"
@@ -679,6 +881,42 @@ msgstr ""
 "professorales."
 
 #. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_renewal.py:0
+#: model:ir.model,name:his_hr_academic.model_his_acad_renewal_assign_wizard
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_renewal_assign_wizard_form
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_renewal_form
+msgid "Assign Modules"
+msgstr "Affecter les modules"
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_renewal.py:0
+msgid "Assign modules once the continuation is decided."
+msgstr "Affectez les modules une fois la poursuite décidée."
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_academic_course__his_acad_covered
+msgid "Assigned"
+msgstr "Assignée"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_academic_semester_view_form_flp
+msgid "Assignment Table"
+msgstr "Tableau des affectations"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_academic_semester__his_acad_assignments_ready
+msgid "Assignments Ready"
+msgstr "Affectations prêtes"
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_academic_semester.py:0
+msgid "Assignments: %s"
+msgstr "Affectations : %s"
+
+#. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_pay_run_form
 msgid "Attach the Pieces"
 msgstr "Joindre les pièces"
@@ -696,6 +934,7 @@ msgstr "Joignez d'abord le scan de la décharge signée."
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_mission__message_attachment_count
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__message_attachment_count
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_run__message_attachment_count
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal__message_attachment_count
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__message_attachment_count
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__message_attachment_count
 msgid "Attachment Count"
@@ -727,10 +966,20 @@ msgid "Attendance not in the last Registrar import"
 msgstr "Présences absentes du dernier import du Registrar"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_remark__author_id
+msgid "Author"
+msgstr "Auteur"
+
+#. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_hr_applicant__his_acad_daypart_ids
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.hr_applicant_view_form_his_academic
 msgid "Availability"
 msgstr "Disponibilités"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal__daypart_ids
+msgid "Available Half-Days"
+msgstr "Demi-journées disponibles"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__badge_state
@@ -738,6 +987,11 @@ msgstr "Disponibilités"
 #: model:ir.model.fields,field_description:his_hr_academic.field_hr_employee_public__his_badge_state
 msgid "Badge"
 msgstr "Badge"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.hr_employee_public_view_form_acad_badge
+msgid "Badge Disabled"
+msgstr "Badge désactivé"
 
 #. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_contract_view_form
@@ -748,6 +1002,11 @@ msgstr "Badge remis"
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.hr_employee_public_view_form_acad_badge
 msgid "Badge Ready"
 msgstr "Badge prêt"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.hr_employee_public_view_form_acad_badge
+msgid "Badge and access disabled?"
+msgstr "Badge et accès désactivés ?"
 
 #. module: his_hr_academic
 #: model:survey.question,title:his_hr_academic.survey_acad_interview_q_behaviour
@@ -812,6 +1071,7 @@ msgstr "Équipe Campus+"
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_pay_flat_wizard_form
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_pay_justify_wizard_form
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_pay_settings_form
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_renewal_assign_wizard_form
 msgid "Cancel"
 msgstr "Annuler"
 
@@ -840,6 +1100,16 @@ msgid "Catalogue"
 msgstr "Catalogue"
 
 #. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_import__source__registrar_catalogue
+msgid "Catalogue (Faculty Affairs)"
+msgstr "Catalogue (Affaires professorales)"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_academic_semester__his_acad_catalogue_tab
+msgid "Catalogue Tab"
+msgstr "Onglet du catalogue"
+
+#. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_justify_wizard__change_amount
 msgid "Change the Amount"
 msgstr "Modifier le montant"
@@ -860,6 +1130,12 @@ msgstr "Choix"
 #: code:addons/his_hr_academic/wizards/his_acad_resolve_wizard.py:0
 msgid "Choose a teacher."
 msgstr "Choisissez un enseignant."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_renewal.py:0
+msgid "Choose at least one module."
+msgstr "Choisissez au moins un module."
 
 #. module: his_hr_academic
 #: model:ir.actions.act_window,name:his_hr_academic.action_his_acad_resolve_wizard
@@ -888,6 +1164,11 @@ msgid "Classroom Recruitment"
 msgstr "Recrutement présentiel"
 
 #. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_renewal__state__ended
+msgid "Collaboration Ended"
+msgstr "Fin de collaboration"
+
+#. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_pay_run_form
 msgid "Collect the Lines"
 msgstr "Rassembler les lignes"
@@ -902,6 +1183,12 @@ msgstr "Saisie en cours"
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_writeback_view_search
 msgid "Column"
 msgstr "Colonne"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal__comment
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_renewal
+msgid "Comment"
+msgstr "Commentaire"
 
 #. module: his_hr_academic
 #: model_terms:survey.survey,description:his_hr_academic.survey_acad_interview
@@ -946,6 +1233,16 @@ msgid "Compute the Hours"
 msgstr "Calculer les heures"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal__condition
+msgid "Condition"
+msgstr "Condition"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_renewal__condition
+msgid "Condition of a conditional continuation."
+msgstr "Condition d'une poursuite sous condition."
+
+#. module: his_hr_academic
 #: model:ir.ui.menu,name:his_hr_academic.menu_acad_config
 msgid "Configuration"
 msgstr "Configuration"
@@ -981,6 +1278,23 @@ msgstr "Confirme les jalons de production des cours Flipped et Digital."
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.hr_applicant_view_form_his_academic
 msgid "Contact"
 msgstr "Contact"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_renewal__state__continue
+msgid "Continuation Decided"
+msgstr "Poursuite décidée"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_renewal_form
+msgid "Continue"
+msgstr "Poursuivre"
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_renewal.py:0
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_renewal_form
+msgid "Continue with a Condition"
+msgstr "Poursuivre sous condition"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_line__contract_id
@@ -1065,9 +1379,25 @@ msgid "Count"
 msgstr "Comptage"
 
 #. module: his_hr_academic
+#: model:ir.model,name:his_hr_academic.model_his_academic_course
+msgid "Course Offered"
+msgstr "Cours proposé"
+
+#. module: his_hr_academic
+#: model:ir.ui.menu,name:his_hr_academic.menu_acad_course
+msgid "Courses Offered"
+msgstr "Cours proposés"
+
+#. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_need__state__covered
 msgid "Covered"
 msgstr "Couvert"
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_academic_semester.py:0
+msgid "Create the next semester first: the renewal prepares it."
+msgstr "Créez d'abord le semestre suivant : le renouvellement le prépare."
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_batch__create_uid
@@ -1085,6 +1415,9 @@ msgstr "Couvert"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_settings__create_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_rate__create_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_reason_wizard__create_uid
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_remark__create_uid
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal__create_uid
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal_assign_wizard__create_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_resolve_wizard__create_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__create_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet_line__create_uid
@@ -1110,6 +1443,9 @@ msgstr "Créé par"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_settings__create_date
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_rate__create_date
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_reason_wizard__create_date
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_remark__create_date
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal__create_date
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal_assign_wizard__create_date
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_resolve_wizard__create_date
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__create_date
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet_line__create_date
@@ -1138,6 +1474,7 @@ msgid "DA per Hour"
 msgstr "DA par heure"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_remark__date
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_step__date
 msgid "Date"
 msgstr "Date"
@@ -1164,6 +1501,13 @@ msgid "Days"
 msgstr "Jours"
 
 #. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_renewal.py:0
+msgid "Decide once the teacher has answered, or once the deadline is past."
+msgstr ""
+"Décidez une fois que l'enseignant a répondu, ou une fois l'échéance passée."
+
+#. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_step__decision
 msgid "Decision"
 msgstr "Décision"
@@ -1173,6 +1517,7 @@ msgstr "Décision"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__his_step_ids
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__his_step_ids
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_run__his_step_ids
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal__his_step_ids
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__his_step_ids
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_steps_mixin__his_step_ids
 #: model:ir.model.fields,field_description:his_hr_academic.field_hr_applicant__his_step_ids
@@ -1182,6 +1527,7 @@ msgstr "Décision"
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_sheet_view_form
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.hr_applicant_view_form_his_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_pay_run_form
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_renewal_form
 msgid "Decisions"
 msgstr "Décisions"
 
@@ -1222,6 +1568,12 @@ msgid "Digital"
 msgstr "Digital"
 
 #. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/hr_employee.py:0
+msgid "Disable the badge and access of %s (end of collaboration)"
+msgstr "Désactiver le badge et les accès de %s (fin de collaboration)"
+
+#. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_employee__his_badge_state__disabled
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_employee_public__his_badge_state__disabled
 msgid "Disabled"
@@ -1243,6 +1595,9 @@ msgstr "Désactivé"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_settings__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_rate__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_reason_wizard__display_name
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_remark__display_name
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal__display_name
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal_assign_wizard__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_resolve_wizard__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet_line__display_name
@@ -1250,6 +1605,7 @@ msgstr "Désactivé"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_steps_mixin__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_wish__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__display_name
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_academic_course__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_academic_semester__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_hr_document__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_hr_document_type__display_name
@@ -1263,6 +1619,11 @@ msgstr "Désactivé"
 #: model:ir.model.fields,field_description:his_hr_academic.field_res_company__display_name
 msgid "Display Name"
 msgstr "Intitulé"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_renewal
+msgid "Do you wish to keep teaching at HIS next semester?"
+msgstr "Souhaitez-vous continuer à enseigner à HIS le semestre prochain ?"
 
 #. module: his_hr_academic
 #: model:ir.actions.act_window,name:his_hr_academic.action_his_acad_templates
@@ -1332,6 +1693,7 @@ msgstr ""
 #: model:ir.model,name:his_hr_academic.model_hr_employee
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__employee_id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_line__employee_id
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal__employee_id
 msgid "Employee"
 msgstr "Employé"
 
@@ -1339,6 +1701,18 @@ msgstr "Employé"
 #: model:ir.model,name:his_hr_academic.model_hr_version
 msgid "Employee Contract"
 msgstr "Contrat du salarié"
+
+#. module: his_hr_academic
+#: model:ir.ui.menu,name:his_hr_academic.menu_acad_end_root
+msgid "End of Semester"
+msgstr "Fin de semestre"
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_renewal.py:0
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_renewal_form
+msgid "End the Collaboration"
+msgstr "Mettre fin à la collaboration"
 
 #. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_mission__kind__pfe
@@ -1361,6 +1735,20 @@ msgstr "Enrichi"
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_writeback__state__error
 msgid "Error"
 msgstr "Erreur"
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_academic_semester.py:0
+msgid ""
+"Every course of this semester is assigned or already on a teaching need."
+msgstr ""
+"Chaque cours de ce semestre est affecté ou déjà dans un besoin "
+"d'enseignement."
+
+#. module: his_hr_academic
+#: model:ir.model.fields,help:his_hr_academic.field_his_academic_semester__his_acad_assignments_ready
+msgid "Every course offered this semester is on a teaching line."
+msgstr "Chaque cours proposé ce semestre figure sur une ligne d'enseignement."
 
 #. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_mission__role__examiner
@@ -1467,6 +1855,12 @@ msgid "Fee (DA)"
 msgstr "Honoraire (DA)"
 
 #. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_renewal__state__collected
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_renewal_form
+msgid "File Collected"
+msgstr "Dossier récupéré"
+
+#. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_contract__state__complete
 msgid "File Complete"
 msgstr "Dossier complet"
@@ -1543,6 +1937,7 @@ msgstr "Contenu Flipped/Digital (annexe 01)"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_mission__message_follower_ids
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__message_follower_ids
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_run__message_follower_ids
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal__message_follower_ids
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__message_follower_ids
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__message_follower_ids
 msgid "Followers"
@@ -1555,6 +1950,7 @@ msgstr "Abonnés"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_mission__message_partner_ids
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__message_partner_ids
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_run__message_partner_ids
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal__message_partner_ids
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__message_partner_ids
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__message_partner_ids
 msgid "Followers (Partners)"
@@ -1565,6 +1961,7 @@ msgstr "Abonnés (Partenaires)"
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_contract__activity_type_icon
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_import__activity_type_icon
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_pay_run__activity_type_icon
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_renewal__activity_type_icon
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_sheet__activity_type_icon
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_writeback__activity_type_icon
 msgid "Font awesome icon e.g. fa-tasks"
@@ -1657,6 +2054,12 @@ msgid "Give the reason for this decision."
 msgstr "Indiquez le motif de cette décision."
 
 #. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_renewal.py:0
+msgid "Give the weekly hours you can teach (1 to %s)."
+msgstr "Indiquez les heures que vous pouvez enseigner par semaine (1 à %s)."
+
+#. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_rate__grade
 msgid "Grade"
 msgstr "Grade"
@@ -1705,6 +2108,7 @@ msgstr "Remis"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_mission__has_message
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__has_message
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_run__has_message
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal__has_message
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__has_message
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__has_message
 msgid "Has Message"
@@ -1792,6 +2196,11 @@ msgid "Hours paid per supervised work; 0 for the jury kinds."
 msgstr "Heures payées par travail encadré ; 0 pour les jurys."
 
 #. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_renewal
+msgid "Hours you can teach per week"
+msgstr "Heures que vous pouvez enseigner par semaine"
+
+#. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.application_form
 msgid ""
 "I confirm that my answers are accurate and I agree that HIS keeps my "
@@ -1819,6 +2228,9 @@ msgstr ""
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_settings__id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_rate__id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_reason_wizard__id
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_remark__id
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal__id
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal_assign_wizard__id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_resolve_wizard__id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet_line__id
@@ -1826,6 +2238,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_steps_mixin__id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_wish__id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__id
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_academic_course__id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_academic_semester__id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_hr_document__id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_hr_document_type__id
@@ -1843,6 +2256,18 @@ msgstr "ID"
 #. module: his_hr_academic
 #. odoo-python
 #: code:addons/his_hr_academic/models/hr_employee.py:0
+msgid "IT disables the badges."
+msgstr "L'informatique désactive les badges."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_renewal.py:0
+msgid "IT has not disabled the badge of %s yet."
+msgstr "L'informatique n'a pas encore désactivé le badge de %s."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/hr_employee.py:0
 msgid "IT makes the badges."
 msgstr "L'informatique fabrique les badges."
 
@@ -1851,6 +2276,7 @@ msgstr "L'informatique fabrique les badges."
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__activity_exception_icon
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__activity_exception_icon
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_run__activity_exception_icon
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal__activity_exception_icon
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__activity_exception_icon
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__activity_exception_icon
 msgid "Icon"
@@ -1861,6 +2287,7 @@ msgstr "Icône"
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_contract__activity_exception_icon
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_import__activity_exception_icon
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_pay_run__activity_exception_icon
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_renewal__activity_exception_icon
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_sheet__activity_exception_icon
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_writeback__activity_exception_icon
 msgid "Icon to indicate an exception activity."
@@ -1873,6 +2300,7 @@ msgstr "Icône pour indiquer une activité d'exception."
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_mission__message_needaction
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_need__message_needaction
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_pay_run__message_needaction
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_renewal__message_needaction
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_sheet__message_needaction
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_writeback__message_needaction
 msgid "If checked, new messages require your attention."
@@ -1891,6 +2319,8 @@ msgstr "Si coché de nouveaux messages requièrent votre attention."
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_need__message_has_sms_error
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_pay_run__message_has_error
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_pay_run__message_has_sms_error
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_renewal__message_has_error
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_renewal__message_has_sms_error
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_sheet__message_has_error
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_sheet__message_has_sms_error
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_writeback__message_has_error
@@ -1979,6 +2409,7 @@ msgstr "Entretien de %s : décider avec les Affaires professorales"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_mission__message_is_follower
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__message_is_follower
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_run__message_is_follower
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal__message_is_follower
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__message_is_follower
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__message_is_follower
 msgid "Is Follower"
@@ -2108,6 +2539,9 @@ msgstr "Vue pour la dernière fois"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_settings__write_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_rate__write_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_reason_wizard__write_uid
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_remark__write_uid
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal__write_uid
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal_assign_wizard__write_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_resolve_wizard__write_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__write_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet_line__write_uid
@@ -2133,6 +2567,9 @@ msgstr "Mis à jour par"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_settings__write_date
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_rate__write_date
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_reason_wizard__write_date
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_remark__write_date
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal__write_date
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal_assign_wizard__write_date
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_resolve_wizard__write_date
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__write_date
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet_line__write_date
@@ -2141,6 +2578,13 @@ msgstr "Mis à jour par"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__write_date
 msgid "Last Updated on"
 msgstr "Mis à jour le"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_renewal__deadline
+msgid "Last day for teachers to answer the renewal survey."
+msgstr ""
+"Dernier jour pour que les enseignants répondent au questionnaire de "
+"renouvellement."
 
 #. module: his_hr_academic
 #: model:survey.question.answer,value:his_hr_academic.survey_acad_interview_q_attendance_a2
@@ -2213,6 +2657,20 @@ msgid "Main Contract"
 msgstr "Contrat principal"
 
 #. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_academic_semester_view_form_flp
+msgid ""
+"Make one draft teaching need per department with the courses nobody teaches "
+"yet?"
+msgstr ""
+"Créer un besoin d'enseignement brouillon par département avec les cours que "
+"personne n'enseigne encore ?"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_renewal_assign_wizard_form
+msgid "Make the Teaching Sheet"
+msgstr "Établir la fiche technique"
+
+#. module: his_hr_academic
 #. odoo-python
 #: code:addons/his_hr_academic/models/hr_employee.py:0
 msgid "Make the badge of %s (photo accepted)"
@@ -2248,6 +2706,7 @@ msgstr "Message"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_mission__message_has_error
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__message_has_error
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_run__message_has_error
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal__message_has_error
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__message_has_error
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__message_has_error
 msgid "Message Delivery error"
@@ -2260,6 +2719,7 @@ msgstr "Erreur lors de livraison du message"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_mission__message_ids
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__message_ids
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_run__message_ids
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal__message_ids
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__message_ids
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__message_ids
 msgid "Messages"
@@ -2345,15 +2805,26 @@ msgstr "Responsable de module (par semestre)"
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__line_ids
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__module_ids
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal_assign_wizard__module_ids
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_contract_view_form
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_sheet_view_form
 msgid "Modules"
 msgstr "Modules"
 
 #. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_renewal__state__assigned
+msgid "Modules Assigned"
+msgstr "Modules affectés"
+
+#. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.application_form
 msgid "Modules you wish to teach"
 msgstr "Modules que vous souhaitez enseigner"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_renewal
+msgid "Modules you wish to teach, first choice first"
+msgstr "Modules que vous souhaitez enseigner, premier choix en premier"
 
 #. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_daypart__weekday__mon
@@ -2392,6 +2863,7 @@ msgstr "Nom du fichier de la convention Moustachir"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__my_activity_date_deadline
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__my_activity_date_deadline
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_run__my_activity_date_deadline
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal__my_activity_date_deadline
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__my_activity_date_deadline
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__my_activity_date_deadline
 msgid "My Activity Deadline"
@@ -2408,6 +2880,11 @@ msgid "My file"
 msgstr "Mon dossier"
 
 #. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_renewal
+msgid "My teaching"
+msgstr "Mon enseignement"
+
+#. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_teaching
 msgid "My teaching sheets"
 msgstr "Mes fiches techniques"
@@ -2418,6 +2895,7 @@ msgstr "Mes fiches techniques"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_daypart__name
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__name
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_run__name
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal__name
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__name
 msgid "Name"
 msgstr "Nom"
@@ -2436,6 +2914,11 @@ msgstr "Besoin"
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_import__state__review
 msgid "Needs Review"
 msgstr "À vérifier"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_academic_semester_view_form_flp
+msgid "Needs for Unassigned Courses"
+msgstr "Besoins pour les cours non affectés"
 
 #. module: his_hr_academic
 #. odoo-python
@@ -2461,6 +2944,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__activity_calendar_event_id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__activity_calendar_event_id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_run__activity_calendar_event_id
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal__activity_calendar_event_id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__activity_calendar_event_id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__activity_calendar_event_id
 msgid "Next Activity Calendar Event"
@@ -2471,6 +2955,7 @@ msgstr "Activité suivante de l’événement du calendrier"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__activity_date_deadline
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__activity_date_deadline
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_run__activity_date_deadline
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal__activity_date_deadline
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__activity_date_deadline
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__activity_date_deadline
 msgid "Next Activity Deadline"
@@ -2481,6 +2966,7 @@ msgstr "Échéance de la prochaine activité"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__activity_summary
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__activity_summary
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_run__activity_summary
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal__activity_summary
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__activity_summary
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__activity_summary
 msgid "Next Activity Summary"
@@ -2491,10 +2977,32 @@ msgstr "Résumé de la prochaine activité"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__activity_type_id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__activity_type_id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_run__activity_type_id
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal__activity_type_id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__activity_type_id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__activity_type_id
 msgid "Next Activity Type"
 msgstr "Type de la prochaine activité"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal__next_semester_id
+msgid "Next Semester"
+msgstr "Semestre suivant"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal__sheet_id
+msgid "Next Teaching Sheet"
+msgstr "Fiche technique suivante"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_teaching
+msgid "Next semester"
+msgstr "Semestre suivant"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_renewal__continue_wish__no
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_renewal
+msgid "No"
+msgstr "Non"
 
 #. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_teaching
@@ -2586,6 +3094,7 @@ msgstr "Notifier l'enseignant"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_mission__message_needaction_counter
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__message_needaction_counter
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_run__message_needaction_counter
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal__message_needaction_counter
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__message_needaction_counter
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__message_needaction_counter
 msgid "Number of Actions"
@@ -2598,6 +3107,7 @@ msgstr "Nombre d'activités"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_mission__message_has_error_counter
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__message_has_error_counter
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_run__message_has_error_counter
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal__message_has_error_counter
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__message_has_error_counter
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__message_has_error_counter
 msgid "Number of errors"
@@ -2610,6 +3120,7 @@ msgstr "Nombre d'erreurs"
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_mission__message_needaction_counter
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_need__message_needaction_counter
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_pay_run__message_needaction_counter
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_renewal__message_needaction_counter
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_sheet__message_needaction_counter
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_writeback__message_needaction_counter
 msgid "Number of messages requiring action"
@@ -2622,6 +3133,7 @@ msgstr "Nombre de messages nécessitant une action"
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_mission__message_has_error_counter
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_need__message_has_error_counter
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_pay_run__message_has_error_counter
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_renewal__message_has_error_counter
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_sheet__message_has_error_counter
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_writeback__message_has_error_counter
 msgid "Number of messages with delivery error"
@@ -2713,6 +3225,11 @@ msgstr "Seul le compte d'intégration académique envoie des lignes de feuille."
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_need_view_search
 msgid "Open"
 msgstr "Ouvert"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_academic_semester_view_form_flp
+msgid "Open Renewal Survey"
+msgstr "Ouvrir l'enquête de renouvellement"
 
 #. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_need_view_form
@@ -2997,6 +3514,7 @@ msgstr "Mis en file le"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_wish__sequence
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_renewal_form
 msgid "Rank"
 msgstr "Rang"
 
@@ -3113,11 +3631,6 @@ msgid "Registrar attendance"
 msgstr "Présences de la scolarité"
 
 #. module: his_hr_academic
-#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_import__source__registrar_catalogue
-msgid "Registrar catalogue"
-msgstr "Catalogue de la scolarité"
-
-#. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_contract_view_form
 msgid "Reject"
 msgstr "Refuser"
@@ -3133,9 +3646,25 @@ msgid "Released"
 msgstr "Libéré"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_remark__body
 #: model:survey.question,title:his_hr_academic.survey_acad_interview_q_remark
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_remark_form
 msgid "Remark"
 msgstr "Remarque"
+
+#. module: his_hr_academic
+#: model:ir.model,name:his_hr_academic.model_his_acad_remark
+msgid "Remark on a Teacher"
+msgstr "Remarque sur un enseignant"
+
+#. module: his_hr_academic
+#: model:ir.actions.act_window,name:his_hr_academic.action_his_acad_remark
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal__remark_ids
+#: model:ir.ui.menu,name:his_hr_academic.menu_acad_remarks
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_remark_list
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_renewal_form
+msgid "Remarks"
+msgstr "Remarques"
 
 #. module: his_hr_academic
 #: model:his.role,description:his_hr_academic.role_acad_quality
@@ -3144,9 +3673,23 @@ msgid "Remarks on teachers, supervision and jury missions."
 msgstr "Remarques sur les enseignants, missions d'encadrement et de jury."
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal__reminded
+msgid "Reminded"
+msgstr "Rappelé"
+
+#. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__reminder_count
 msgid "Reminder Count"
 msgstr "Nombre de relances"
+
+#. module: his_hr_academic
+#: model:mail.template,subject:his_hr_academic.mail_template_acad_renewal_reminder
+msgid ""
+"Reminder: your answer for next semester by {{ format_date(object.deadline) "
+"}}"
+msgstr ""
+"Rappel : votre réponse pour le semestre prochain avant le {{ "
+"format_date(object.deadline) }}"
 
 #. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_need_view_form
@@ -3160,9 +3703,27 @@ msgid "Remove this flat fee?"
 msgstr "Retirer ce forfait ?"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal_assign_wizard__renewal_id
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_wish__renewal_id
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_sheet__source__renewal
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_renewal_form
 msgid "Renewal"
 msgstr "Renouvellement"
+
+#. module: his_hr_academic
+#: model:ir.actions.act_window,name:his_hr_academic.action_his_acad_renewal
+#: model:ir.ui.menu,name:his_hr_academic.menu_acad_renewals
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_renewal_list
+msgid "Renewals"
+msgstr "Renouvellements"
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_renewal.py:0
+msgid "Renewals are opened from the semester by Faculty Affairs."
+msgstr ""
+"Les renouvellements sont ouverts depuis le semestre par les Affaires "
+"professorales."
 
 #. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_employee__his_badge_state__requested
@@ -3195,6 +3756,7 @@ msgstr "Résolution"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__activity_user_id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__activity_user_id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_run__activity_user_id
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal__activity_user_id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__activity_user_id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__activity_user_id
 msgid "Responsible User"
@@ -3260,6 +3822,7 @@ msgstr "SHS / DSP"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_mission__message_has_sms_error
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__message_has_sms_error
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_run__message_has_sms_error
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal__message_has_sms_error
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__message_has_sms_error
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__message_has_sms_error
 msgid "SMS Delivery error"
@@ -3291,6 +3854,12 @@ msgid "Save"
 msgstr "Enregistrer"
 
 #. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_renewal.py:0
+msgid "Say whether you wish to continue."
+msgstr "Dites si vous souhaitez continuer."
+
+#. module: his_hr_academic
 #: model:ir.model,name:his_hr_academic.model_his_acad_book_wizard
 msgid "Schedule a Teacher Interview"
 msgstr "Planifier un entretien enseignant"
@@ -3312,8 +3881,11 @@ msgstr "Libellé de la saison"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_mission__semester_id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__semester_id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_run__semester_id
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_remark__semester_id
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal__semester_id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__semester_id
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_teaching
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_renewal_search
 msgid "Semester"
 msgstr "Semestre"
 
@@ -3328,9 +3900,23 @@ msgid "Send"
 msgstr "Envoyer"
 
 #. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_renewal
+msgid "Send my answer"
+msgstr "Envoyer ma réponse"
+
+#. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.application_page
 msgid "Send my application"
 msgstr "Envoyer ma candidature"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_academic_semester_view_form_flp
+msgid ""
+"Send the renewal survey to every teacher of this semester whose contract is "
+"signed?"
+msgstr ""
+"Envoyer l'enquête de renouvellement à chaque enseignant de ce semestre dont "
+"le contrat est signé ?"
 
 #. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_pay_run_form
@@ -3386,6 +3972,12 @@ msgid ""
 msgstr ""
 "Compte de service uniquement : appelle les méthodes d'import et de "
 "réécriture, aucun écran."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_academic_semester.py:0
+msgid "Set a renewal deadline that is not past first."
+msgstr "Fixez d'abord une échéance de renouvellement qui n'est pas passée."
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet_line__sheet_id
@@ -3530,6 +4122,7 @@ msgstr "Libellé de la spécialité"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_mission__state
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__state
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_run__state
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal__state
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__state
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__state
 msgid "State"
@@ -3539,6 +4132,7 @@ msgstr "État"
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_contract_view_search
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_import_view_search
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_teaching
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_renewal_search
 msgid "Status"
 msgstr "État"
 
@@ -3547,6 +4141,7 @@ msgstr "État"
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_contract__activity_state
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_import__activity_state
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_pay_run__activity_state
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_renewal__activity_state
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_sheet__activity_state
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_writeback__activity_state
 msgid ""
@@ -3618,6 +4213,11 @@ msgid "Supervisor"
 msgstr "Encadrant"
 
 #. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_renewal__state__form_sent
+msgid "Survey Sent"
+msgstr "Formulaire envoyé"
+
+#. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_sheet_view_form
 msgid "TD/wk"
 msgstr "TD/sem."
@@ -3626,6 +4226,15 @@ msgstr "TD/sem."
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_sheet_view_form
 msgid "TP/wk"
 msgstr "TP/sem."
+
+#. module: his_hr_academic
+#: model:ir.model.fields,help:his_hr_academic.field_his_academic_semester__his_acad_catalogue_tab
+msgid ""
+"Tab name of the Faculty Affairs sheet, e.g. SPRING27 I Teachers Final "
+"Affiliation."
+msgstr ""
+"Nom de l'onglet du classeur des Affaires professorales, p. ex. SPRING27 I "
+"Teachers Final Affiliation."
 
 #. module: his_hr_academic
 #: model:ir.model.fields,help:his_hr_academic.field_his_academic_semester__his_acad_attendance_tab
@@ -3654,10 +4263,13 @@ msgstr "Enregistrement cible"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_mission__person_id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_flat_wizard__person_id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_line__person_id
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_remark__person_id
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal__person_id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_resolve_wizard__person_id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__person_id
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_sheet_view_form
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_sheet_view_list
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_remark_search
 msgid "Teacher"
 msgstr "Enseignant"
 
@@ -3727,6 +4339,11 @@ msgid "Teacher Piece"
 msgstr "Pièce enseignant"
 
 #. module: his_hr_academic
+#: model:ir.model,name:his_hr_academic.model_his_acad_renewal
+msgid "Teacher Renewal"
+msgstr "Renouvellement d'un enseignant"
+
+#. module: his_hr_academic
 #. odoo-python
 #: code:addons/his_hr_academic/models/his_acad_pay.py:0
 msgid "Teacher pay to settle: %s"
@@ -3736,6 +4353,11 @@ msgstr "Paie des enseignants à régler : %s"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__his_needs_person
 msgid "Teacher to Name"
 msgstr "Enseignant à désigner"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_renewal_form
+msgid "Teacher's Answer"
+msgstr "Réponse de l'enseignant"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_sheet_line__rate_domain
@@ -3894,6 +4516,31 @@ msgid "Teaching at HIS"
 msgstr "Enseigner à HIS"
 
 #. module: his_hr_academic
+#: model:mail.template,subject:his_hr_academic.mail_template_acad_renewal_continue
+msgid ""
+"Teaching at HIS in {{ object.next_semester_id.display_name }}: confirmed"
+msgstr ""
+"Enseigner à HIS en {{ object.next_semester_id.display_name }} : confirmé"
+
+#. module: his_hr_academic
+#: model:mail.template,subject:his_hr_academic.mail_template_acad_renewal_conditional
+msgid ""
+"Teaching at HIS in {{ object.next_semester_id.display_name }}: continuation "
+"under a condition"
+msgstr ""
+"Enseigner à HIS en {{ object.next_semester_id.display_name }} : poursuite "
+"sous condition"
+
+#. module: his_hr_academic
+#: model:mail.template,subject:his_hr_academic.mail_template_acad_renewal_open
+msgid ""
+"Teaching at HIS next semester: your answer by {{ "
+"format_date(object.deadline) }}"
+msgstr ""
+"Enseigner à HIS le semestre prochain : votre réponse avant le {{ "
+"format_date(object.deadline) }}"
+
+#. module: his_hr_academic
 #: model:mail.template,subject:his_hr_academic.mail_template_acad_form
 msgid "Teaching at HIS: complete your application form"
 msgstr "Enseigner à HIS : complétez votre formulaire de candidature"
@@ -3911,6 +4558,11 @@ msgstr ""
 #: code:addons/his_hr_academic/models/his_acad_contract.py:0
 msgid "Teaching contract %s handed over"
 msgstr "Contrat d'enseignement %s remis"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_renewal
+msgid "Teaching in"
+msgstr "Enseigner en"
 
 #. module: his_hr_academic
 #. odoo-python
@@ -3932,6 +4584,14 @@ msgstr "Merci,"
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_teaching
 msgid "Thank you: Faculty Affairs will check your piece."
 msgstr "Merci : les Affaires professorales vont vérifier votre pièce."
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_renewal
+msgid ""
+"Thank you: your answer was received. You can change it until the deadline."
+msgstr ""
+"Merci : votre réponse a été reçue. Vous pouvez la modifier jusqu'à "
+"l'échéance."
 
 #. module: his_hr_academic
 #: model:ir.model.fields,help:his_hr_academic.field_his_academic_semester__his_flp_current
@@ -4000,9 +4660,32 @@ msgstr ""
 "La ligne attend que les Affaires professorales désignent l'enseignant."
 
 #. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_renewal.py:0
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_renewal
+msgid "The survey is closed."
+msgstr "L'enquête est close."
+
+#. module: his_hr_academic
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_contract__home_university
 msgid "The teacher's home university, printed on the contract."
 msgstr "L'université d'origine de l'enseignant, imprimée sur le contrat."
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_renewal_assign_wizard_form
+msgid ""
+"The teacher's wished modules are ticked. A draft teaching sheet of the next "
+"semester is made with them; complete it, then send it."
+msgstr ""
+"Les modules souhaités par l'enseignant sont cochés. Une fiche technique "
+"brouillon du semestre suivant est établie avec eux ; complétez-la, puis "
+"envoyez-la."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/hr_employee.py:0
+msgid "There is no badge to disable."
+msgstr "Il n'y a pas de badge à désactiver."
 
 #. module: his_hr_academic
 #. odoo-python
@@ -4054,6 +4737,12 @@ msgid "This rate already exists for this grade and domain."
 msgstr "Ce taux existe déjà pour ce grade et ce domaine."
 
 #. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_renewal.py:0
+msgid "This renewal is not at the right step for this action."
+msgstr "Ce renouvellement n'est pas à la bonne étape pour cette action."
+
+#. module: his_hr_academic
 #: model:ir.model.constraint,message:his_hr_academic.constraint_his_acad_import_source_key_unique
 msgid "This row was already received."
 msgstr "Cette ligne a déjà été reçue."
@@ -4068,6 +4757,7 @@ msgstr "Ce semestre a déjà sa campagne de paie."
 #: code:addons/his_hr_academic/models/his_acad_batch.py:0
 #: code:addons/his_hr_academic/models/his_acad_contract.py:0
 #: code:addons/his_hr_academic/models/his_acad_need.py:0
+#: code:addons/his_hr_academic/models/his_acad_renewal.py:0
 #: code:addons/his_hr_academic/models/his_acad_sheet.py:0
 #: code:addons/his_hr_academic/models/hr_applicant.py:0
 msgid "This step changes through its buttons only."
@@ -4098,6 +4788,11 @@ msgstr "Cette étape ne s'applique pas à une campagne de paie dans cet état."
 #: code:addons/his_hr_academic/models/hr_applicant.py:0
 msgid "This step is not yours to take."
 msgstr "Cette étape ne vous revient pas."
+
+#. module: his_hr_academic
+#: model:ir.model.constraint,message:his_hr_academic.constraint_his_acad_renewal_person_semester_unique
+msgid "This teacher already has a renewal for this semester."
+msgstr "Cet enseignant a déjà un renouvellement pour ce semestre."
 
 #. module: his_hr_academic
 #. odoo-python
@@ -4143,6 +4838,11 @@ msgstr "À vérifier"
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_sheet__state__draft
 msgid "To Complete"
 msgstr "À compléter"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_renewal_search
+msgid "To Decide"
+msgstr "À décider"
 
 #. module: his_hr_academic
 #. odoo-python
@@ -4206,10 +4906,16 @@ msgstr "Mardi matin"
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_contract__activity_exception_decoration
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_import__activity_exception_decoration
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_pay_run__activity_exception_decoration
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_renewal__activity_exception_decoration
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_sheet__activity_exception_decoration
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_writeback__activity_exception_decoration
 msgid "Type of the exception activity on record."
 msgstr "Type d'activité d'exception enregistrée."
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_academic_course_view_search_assigned
+msgid "Unassigned"
+msgstr "Non affectés"
 
 #. module: his_hr_academic
 #. odoo-python
@@ -4253,12 +4959,23 @@ msgid "Value"
 msgstr "Valeur"
 
 #. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_teaching
+msgid "View"
+msgstr "Voir"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_teaching
+msgid "Waiting for your answer"
+msgstr "En attente de votre réponse"
+
+#. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_batch__website_message_ids
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__website_message_ids
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__website_message_ids
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_mission__website_message_ids
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__website_message_ids
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_run__website_message_ids
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal__website_message_ids
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__website_message_ids
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_writeback__website_message_ids
 msgid "Website Messages"
@@ -4271,6 +4988,7 @@ msgstr "Messages du sites web"
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_mission__website_message_ids
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_need__website_message_ids
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_pay_run__website_message_ids
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_renewal__website_message_ids
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_sheet__website_message_ids
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_writeback__website_message_ids
 msgid "Website communication history"
@@ -4295,6 +5013,11 @@ msgstr "Mercredi matin"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_daypart__weekday
 msgid "Weekday"
 msgstr "Jour"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal__weekly_hours
+msgid "Weekly Hours Available"
+msgstr "Heures disponibles par semaine"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet_line__weekly_label
@@ -4322,6 +5045,21 @@ msgid "Weeks"
 msgstr "Semaines"
 
 #. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_remark_form
+msgid "What happened, when, and what was said to the teacher."
+msgstr "Ce qui s'est passé, quand, et ce qui a été dit à l'enseignant."
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_renewal
+msgid "When are you available?"
+msgstr "Quand êtes-vous disponible ?"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_renewal__archive_box
+msgid "Where the paper file is kept."
+msgstr "Où le dossier papier est rangé."
+
+#. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_pay_justify_wizard_form
 msgid "Why this gap is accepted"
 msgstr "Pourquoi cet écart est accepté"
@@ -4338,6 +5076,7 @@ msgid "Wished Module"
 msgstr "Module souhaité"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal__wish_ids
 #: model:ir.model.fields,field_description:his_hr_academic.field_hr_applicant__his_acad_wish_ids
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.hr_applicant_view_form_his_academic
 msgid "Wished Modules"
@@ -4354,14 +5093,37 @@ msgid "Wishes that match no module of the catalogue."
 msgstr "Souhaits qui ne correspondent à aucun module du catalogue."
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal__continue_wish
+msgid "Wishes to Continue"
+msgstr "Souhaite poursuivre"
+
+#. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_batch__state__sent
 msgid "With the Director"
 msgstr "Chez le directeur"
 
 #. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_renewal.py:0
+msgid "Write the archive box of %s first."
+msgstr "Indiquez d'abord la boîte d'archive de %s."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_renewal.py:0
+msgid "Write the condition of the continuation."
+msgstr "Écrivez la condition de la poursuite."
+
+#. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_writeback__state__done
 msgid "Written"
 msgstr "Écrite"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_renewal__continue_wish__yes
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_renewal
+msgid "Yes"
+msgstr "Oui"
 
 #. module: his_hr_academic
 #: model:mail.template,subject:his_hr_academic.mail_template_acad_pieces_reminder
@@ -4391,6 +5153,11 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.application_form
 msgid "Your availability"
 msgstr "Vos disponibilités"
+
+#. module: his_hr_academic
+#: model:mail.template,subject:his_hr_academic.mail_template_acad_renewal_end
+msgid "Your collaboration with HIS"
+msgstr "Votre collaboration avec HIS"
 
 #. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.application_form

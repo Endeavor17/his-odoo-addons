@@ -23,7 +23,7 @@ class HisAcademicSemester(models.Model):
     his_acad_assignments_ready = fields.Boolean(
         string="Assignments Ready",
         compute="_compute_his_acad_assignments_ready",
-        help="Every course offered this semester is on a teaching line (R7-8).",
+        help="Every course offered this semester is on a teaching line.",
     )
     # R7-1: the Faculty Affairs tab whose courses belong to this semester (W2).
     his_acad_catalogue_tab = fields.Char(
@@ -115,7 +115,8 @@ class HisAcademicSemester(models.Model):
         nxt = self._his_next_semester()
         if not nxt:
             raise UserError(_("Create the next semester first: the renewal prepares it."))
-        Renewal = self.env["his.acad.renewal"].sudo()
+        # The decision log records the opening: no "created" note in the chatter.
+        Renewal = self.env["his.acad.renewal"].sudo().with_context(mail_create_nolog=True)
         contracts = (
             self.env["his.acad.contract"]
             .sudo()
