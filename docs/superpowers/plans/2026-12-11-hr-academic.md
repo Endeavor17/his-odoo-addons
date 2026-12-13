@@ -1310,3 +1310,213 @@ of runs, lines, missions; `i18n/fr.po`, `i18n/ar.po`; `tests/test_portal.py`.
   lists the contracts of the semester not signed yet; one pay line per teaching line and per
   mission in a run; the justify dialog takes a reason and, optionally, another amount; a line fed
   by two Registrar rows shows "Attendance missing"; W1 sends one batch at a time.
+
+---
+
+## PR 7 — Process 04: end of semester (`feature/hr-academic-04`)
+
+Spec sections 5 (D6, Portal), 7.1, 7.2 (`his.acad.remark`, `his.acad.renewal`), 8.4, 12.2 (W2).
+Written 2026-12-13. Inputs read for it (read only, header row and per-column counts only):
+the Faculty Affairs sheet `FACULTY AFFAIRS 26-27` (id `1XlZqABMs1tWV7TnaeFIkVJTiHvaBF-uot_b522F0wu4`)
+tabs `SPRING27 I Teachers Final Affiliation` (283 course rows) and `FALL 26 I Teachers Final
+Affiliation`; the renewal form labels (HR-02) in the local copy of its `PROCESSUS` tab. The tabs
+`SPRING 27 I RENEW ENGAGEMENT (Form)` and `Teacher Assessement 26-27` are empty.
+
+**The catalogue tab is in the Faculty Affairs sheet, not the Registrar sheet** (spec 12.2 says
+Registrar). Header row 1, data from row 2. Spring layout, the one W2 reads: `A` offer (New / …),
+`B` season, `C` department code (MI, SEGC…), `D` level-specialty (`L1-MI`), `E` group code
+(`L1-MI-G1-FR`), `F` module title, `G` module code (`MIN211N`), `H` unit (UEF…), `I` / `J` / `K`
+weekly lecture / TD / TP hours, `L` weekly total, `M` semester total, `N` teaching method,
+`O` coefficient, `P` credits; `Q`–`AM` teachers of past years, `AN`–`AT` availability (**never
+sent**). The Fall tab has another layout and **no module code**: W2 does not read it (Fall 2026
+comes with the go-live load, PR 9).
+
+### PR 7 constraints (in addition to the Global Constraints)
+
+- W2 only reads (Sheets API `values.get`, GET node); n8n sends columns `A`–`P` only. No write node.
+- Renewal answers are entered in the teacher portal (`/my/teaching`), no Google Form, no token link.
+- No new module: catalogue offering in `his_academic_base`, the rest in `his_hr_academic`.
+- Every decision (continue, end, collect, archive, assign) writes a `his.acad.step`; ending a
+  collaboration without a reason is refused.
+
+### PR 7 rulings (decided while planning; R7-4, R7-6, R7-7, R7-9 need the Director)
+
+- R7-1 W2 reads the Faculty Affairs tab named on the semester:
+  `his.academic.semester.his_acad_catalogue_tab` (Char "Catalogue Tab", e.g.
+  `SPRING27 I Teachers Final Affiliation`); unknown tab → `error` naming the field. Source key
+  `registrar_catalogue` (exists since PR 2) is kept; label becomes "Catalogue (Faculty Affairs)".
+- R7-2 Row key = `<tab>|<G>|<E>|<N>` (lower case, spaces collapsed). A cell `G` with several
+  codes (split on `,` `/` `;` or spaces) gives one course per code, same title. Blank `G` or `E`
+  → `review` "No module code" / "No group".
+- R7-3 New `his.academic.course` (the offering, `his_academic_base`): semester, group, module,
+  mode, weekly lecture / TD / TP hours, total hours, `import_key`, active. Unique
+  (semester, group, module, mode). The module is upserted by code (title, faculty `C`, level,
+  unit, hours, weeks = round(`M` ÷ `L`) when `L` > 0, from the row: the sheet is the authority);
+  an archived module → `error`; the group by (name `E`, semester) with level and language from
+  its code (`…-FR` → fr, `-AR` → ar, `-EN` → en). A course gone from the sheet stays; Faculty
+  Affairs archive it by hand.
+- R7-4 **Renewal survey content** (spec: continue, modules, availability): continue yes / no, up
+  to 6 ranked modules of the catalogue (`MAX_WISHES`), half-day availability
+  (`his.acad.daypart`), weekly hours available, free comment. The HR-02 Google form's identity,
+  digital-skills and fee-expectation blocks are **not** asked (Odoo has them, or nobody uses them).
+- R7-5 Survey opening: Faculty Affairs press "Open Renewal Survey" on the closing semester. It
+  needs the semester's `renewal_deadline` and a **next semester** (the first one starting after
+  this one ends; none → error "Create the next semester first"). One `his.acad.renewal` per
+  person with a contract of the semester in `signed`, `copies`, `notified` or `handed` (staff who
+  teach included), unique (person, semester): pressing again adds only the new teachers. Mail
+  in the teacher's language with the deadline and `/my/teaching`; one reminder 3 days before the
+  deadline (daily cron, `form_sent` only, once).
+- R7-6 **Who decides** (10.2/11.1): a programme head, from `answered`, or from `form_sent` once
+  the deadline is past (no answer). `continue` (optional condition text: then the "conditional
+  continuation" mail) or `ended` (reason required). Mails: confirmation / conditional
+  continuation / end of contract, teacher's language.
+- R7-7 **Remarks** (9.1) are written by QA and Faculty Affairs, never edited or deleted (a
+  correction is a new remark), and **read by programme heads** on the renewal (spec 8.4 shows
+  the remark history at the decision). Teachers, Finance, IT, plain employees never read them.
+- R7-8 Assignment (10.2): "Assign Modules" (programme head, `continue`) creates a **draft
+  teaching sheet** (source `renewal`, next semester) with one line per wished module the head
+  ticks (mode, hours from the next semester's course when there is one, else the module's),
+  then `assigned`; the existing sheet → contract flow does the rest. Assignment table = the next
+  semester's courses with "covered" (a non-cancelled sheet line of that semester with the same
+  module, mode, and group when the line has one); "Create Needs for Uncovered" makes one draft
+  `his.acad.need` per department (requester = the user); `his.academic.semester.his_acad_assignments_ready`
+  (computed) when no active course is uncovered.
+- R7-9 **End of collaboration** (11.1): `ended` → IT to-do "Disable the badge and access of …"
+  (badge `disabled` by IT from the public profile, like "ready") → Faculty Affairs `collected`
+  (file and contracts back) → `archived` with the archive box (Char, required); archiving waits
+  for the badge to be `disabled` or `none`. The employee and the portal login are **kept**
+  (attestations, PR 8, go through the portal).
+- R7-10 `his.acad.wish` is reused for renewals: `applicant_id` no longer required, new
+  `renewal_id`; a CHECK keeps exactly one of the two; unique (renewal, module).
+
+### PR 7 Review Focus
+
+1. A teacher opens or posts another teacher's renewal by id → 404. Pinned in Task 7.3
+   (`test_portal_renewal_of_another_teacher_is_404`).
+2. Answer after the deadline or after the decision → refused, page read only. Task 7.3
+   (`test_answer_refused_after_deadline_or_decision`).
+3. "Open Renewal Survey" pressed twice → no second renewal, no second mail. Task 7.3
+   (`test_open_twice_no_duplicate`).
+4. The same W2 row twice, or a changed title → one module, one course, updated, never a second.
+   Task 7.2 (`test_catalogue_row_twice_one_course`, `test_changed_title_updates_module`).
+5. Archived before IT disabled the badge, or a remark changed by RPC → refused. Task 7.5
+   (`test_archive_waits_for_badge`), Task 7.1 (`test_remark_never_changes`).
+
+### Task 7.1: Remarks
+
+**Files:** Create `his_hr_academic/models/his_acad_remark.py`, `views/his_acad_remark_views.xml`
+(list / form, menu Academic HR > Teachers > Remarks), `tests/test_remark.py`; modify
+`security/ir.model.access.csv`, `security/his_hr_academic_rules.xml` (none needed if ACL suffices),
+`models/__init__.py`, manifest.
+
+**Interfaces:**
+- `his.acad.remark`: `person_id` (his.person, required, teachers only), `semester_id`, `date`
+  (default today), `author_id` (res.users, default user, readonly), `body` Text required.
+  `create` by `group_acad_quality` / `group_acad_hr`; `write` / `unlink` refused to all but su.
+  ACL read: quality, hr, pedagogy (R7-7).
+
+- [ ] Step 1: failing tests: `test_quality_and_faculty_affairs_write_a_remark`;
+  `test_remark_never_changes` (write / unlink by author → AccessError);
+  `test_remark_read_by_role` (pedagogy reads; Finance, IT, plain employee, portal → AccessError).
+- [ ] Step 2: run `t.sh "his_hr_academic" "/his_hr_academic:TestRemark"`: FAIL.
+- [ ] Step 3: implement.
+- [ ] Step 4: PASS.
+- [ ] Step 5: commit `[ADD] RH academique 04 : remarques qualite`.
+
+### Task 7.2: Catalogue offering and W2
+
+**Files:** Create `his_academic_base/models/his_academic_course.py` (+ views, ACL, tests
+`his_academic_base/tests/test_course.py`), `deploy/n8n/w2_catalogue.json` + README row,
+`his_hr_academic/tests/test_catalogue_import.py`; modify `his_hr_academic/models/his_academic_semester.py`
+(`his_acad_catalogue_tab`), `his_hr_academic/models/his_acad_import.py`
+(`_his_apply_registrar_catalogue`, source label).
+
+**Interfaces:**
+- `his.academic.course` per R7-3; `_compute_display_name` = `<group> · <module code> · <mode>`.
+- Payload = `{"tab", "A".."P"}` as text. `_his_apply_registrar_catalogue()` → `res_model`
+  `his.academic.course`, `res_id` = first course.
+- W2 (n8n, manual trigger, inactive): GET `'<tab>'!A2:P2000` `UNFORMATTED_VALUE`, code node
+  keeps rows with `E` and `G`, key per R7-2, batches of 50, one batch at a time, POST `submit`
+  source `registrar_catalogue`, error workflow W0.
+
+- [ ] Step 1: failing tests: `test_course_unique_per_semester_group_module_mode`;
+  `test_catalogue_row_creates_module_group_course` (MIN211N, L1-MI-G1-FR → level L1, lang fr,
+  hours 3/2/0, weeks round(54/5) = 11, mode classroom); `test_catalogue_row_twice_one_course`;
+  `test_changed_title_updates_module`; `test_several_codes_one_course_each`;
+  `test_unknown_tab_is_an_error`; `test_unknown_department_or_method_is_an_error`;
+  `test_archived_module_is_an_error`; `test_blank_code_goes_to_review`.
+- [ ] Step 2: FAIL. Step 3: implement; export checked (no non-GET Google node, loop present).
+- [ ] Step 4: PASS (both modules). Step 5: commit `[ADD] RH academique 04 : offre de cours et import W2 du catalogue`.
+
+### Task 7.3: Renewal survey in the portal
+
+**Files:** Create `models/his_acad_renewal.py`, `data/his_acad_renewal_mail.xml` (open, reminder,
+cron), `tests/test_renewal.py`; modify `models/his_acad_wish.py` (R7-10),
+`models/his_academic_semester.py` (`action_his_open_renewal`), `controllers/portal.py`
+(`/my/teaching/renewal/<int:renewal_id>` GET + POST), `views/portal_templates.xml`.
+
+**Interfaces:**
+- `his.acad.renewal`: `name`, `person_id`, `employee_id`, `semester_id`, `next_semester_id`,
+  `deadline` (related), `state` `[form_sent, answered, continue, ended, assigned, collected, archived]`
+  (French labels spec 8.4), `continue_wish` Selection `[yes, no]`, `wish_ids`, `daypart_ids`,
+  `weekly_hours` Integer, `comment`, `answered_on`, `condition`, `archive_box`, `sheet_id`,
+  `remark_ids` (computed: the person's remarks, R7-7), `reminded` Boolean. Mixin
+  `his.acad.steps.mixin`. `RENEWAL_PROTECTED` like `NEED_PROTECTED`.
+- `his.academic.semester.action_his_open_renewal()` (FA) → count created; `_his_next_semester()`.
+- `his.acad.renewal._his_portal_answer(values) -> list[str]` (errors), `_cron_his_acad_renewal_reminders()`.
+
+- [ ] Step 1: failing tests: `test_open_creates_one_per_signed_teacher` (cancelled / created
+  contracts left out, staff who teach in); `test_open_needs_deadline_and_next_semester`;
+  `test_open_twice_no_duplicate`; `test_open_mails_in_teacher_language`;
+  `test_reminder_once_three_days_before`; `test_portal_answer_stores_wishes_ranked`
+  (HttpCase); `test_portal_renewal_of_another_teacher_is_404`;
+  `test_answer_refused_after_deadline_or_decision`; `test_wish_needs_exactly_one_owner`.
+- [ ] Steps 2-4. Step 5: commit `[ADD] RH academique 04 : enquete de renouvellement au portail`.
+
+### Task 7.4: Decision, assignment and the assignment table
+
+**Files:** Modify `models/his_acad_renewal.py`, `models/his_academic_semester.py`
+(`his_acad_assignments_ready`, `action_his_create_uncovered_needs`), `his_academic_base` course
+(`his_acad_covered` computed in `his_hr_academic`), views; create `tests/test_renewal_decision.py`.
+
+**Interfaces:**
+- `action_his_continue(condition=False)`, `action_his_end(reason)` (pedagogy; R7-6),
+  `action_his_assign(module_ids)` (pedagogy, `continue` → `assigned`, returns the sheet action).
+- `his.academic.course.his_acad_covered` Boolean (computed, not stored, searchable).
+
+- [ ] Step 1: failing tests: `test_decision_by_programme_head_only`;
+  `test_end_needs_a_reason`; `test_decide_without_answer_only_after_deadline`;
+  `test_condition_sends_conditional_mail`; `test_assign_creates_draft_renewal_sheet`
+  (next semester, lines from the ticked wishes, hours from the course);
+  `test_course_covered_by_sheet_line`; `test_uncovered_make_one_draft_need_per_department`;
+  `test_semester_ready_when_nothing_uncovered`; `test_every_decision_logs_a_step`.
+- [ ] Steps 2-4. Step 5: commit `[ADD] RH academique 04 : decision, affectation et tableau des affectations`.
+
+### Task 7.5: End of collaboration
+
+**Files:** Modify `models/his_acad_renewal.py`, `models/hr_employee.py`
+(`action_his_badge_disable` on employee and public profile, IT only), views; create
+`tests/test_renewal_end.py`.
+
+- [ ] Step 1: failing tests: `test_end_gives_it_a_todo`; `test_only_it_disables_the_badge`;
+  `test_collect_then_archive_with_box` (box required); `test_archive_waits_for_badge`;
+  `test_login_and_employee_kept_after_archive`.
+- [ ] Steps 2-4. Step 5: commit `[ADD] RH academique 04 : fin de collaboration et archivage`.
+
+### Task 7.6: Screens and translations
+
+- [ ] Views: renewal list / kanban by state / form (answers, remark history, decision buttons,
+  steps tab), semester form buttons and the assignment table, portal renewal card + form
+  (`o_his_ui`, sharp corners). fr + ar for every new term (`i18n.sh` + `po.sh`), then **diff
+  each po against main for removed msgids**.
+- [ ] Render (FA fr, programme head ar, teacher portal ar and fr) with `shot.mjs` and look.
+- [ ] Commit `[ADD] RH academique 04 : ecrans et traductions`.
+
+### Task 7.7: Ship PR 7
+
+- [ ] Final independent review of the whole branch (access first); fixes test-first.
+- [ ] Full CI replay on its own database (`ci_replay.sh acad_ci7`), lint replay, no `odoo.schema`.
+- [ ] HANDOFF §5 / §6, `deploy/n8n/README.md` (W2), plan rulings made while building.
+- [ ] Push + PR + merge on green; staging auto `-u`; staging check (renewal opened in a
+  rolled-back shell as FA, answered as a portal teacher, decided as a programme head);
+  W2 import and its first run only with the Director's OK. HIS-MEMORY sync.
