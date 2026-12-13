@@ -1541,3 +1541,173 @@ cron), `tests/test_renewal.py`; modify `models/his_acad_wish.py` (R7-10),
 - R7-16 Found while building (PR 5 code): a returning vacataire's sheet sent by a programme head crashed (core
   `create_version` drops sudo): it runs as the superuser user; a renewal sheet is mailed to the teacher's own
   address; the semester name follows the reading language (cache).
+
+## PR 8 — Process 05: attestations (`feature/hr-academic-05`)
+
+Spec sections 5 (Portal), 7.2 (`his.acad.batch`, `his.acad.attestation`), 8.5, 11. Diagram
+`RH_ACAD_TOBE_05_Attestations.drawio` (5.1, Δ1–Δ4). Written 2026-12-13.
+
+Reuse, nothing rebuilt: the signing batch (`his.acad.batch`, kind `attestations` was planned in
+PR 5), the steps mixin and reason dialog, `report_py3o` + `his_report_templates` (template screen),
+`_his_portal_user()` / `_his_teacher_lang()` patterns of the contract, `/my/teaching`, the teacher
+file (`his.hr.document`), and the employee and login that PR 7 keeps after an end of collaboration.
+
+Default template HR-07 (`his_hr_academic/report/acad_attestation.odt`): **an example, not the
+official text** (Director, 2026-12-13). Bilingual (French left, Arabic right, one signature), built
+by `.superpowers/sdd/2026-12-11-hr-academic/odt/make_attestation_odt.py`; Faculty Affairs replace it
+from the template screen. Fields: `name`, `company_name_fr/ar`, `company_address_fr/ar`,
+`teacher_name_fr/ar`, `grade_label_fr/ar`, `period_label_fr/ar`, `total_hours_label`, `city_fr/ar`,
+`date_label`, `signatory_fr/ar`; loops `line in objects.teaching_line_ids` (`semester_label`,
+`module_label`, `group_label`, `mode_label`, `hours_label`) and, inside
+`if objects.mission_line_ids`, `mission in objects.mission_line_ids` (`kind_label`, `role_label`,
+`semester_label`, `count_label`).
+
+### PR 8 constraints (in addition to the Global Constraints)
+
+- No new module: everything in `his_hr_academic`.
+- The report carries `group_ids` = Faculty Affairs + director (py3o renders as sudo, PR 3).
+- Every transition writes a `his.acad.step`; "to complete" and "cancel" need a reason.
+- An attestation never changes pay data: it reads sheet lines, pay lines and missions, writes none.
+- Arabic text that holds a Latin year range wraps it in U+2066 … U+2069 (otherwise LibreOffice
+  prints "2027-2026", checked on the render 2026-12-13).
+
+### PR 8 rulings (decided while planning; R8-2, R8-3, R8-5, R8-7 need the Director)
+
+- R8-1 One attestation per (teacher, academic year, company), unique among non-cancelled ones;
+  sequence `ATT/%(year)s/0001`. States `generated` Générée, `to_complete` Encadrements à compléter,
+  `checked` Vérifiée, `signing` En signature, `signed` Signée, `handed` Remise, `cancelled` Annulée.
+- R8-2 **What is attested.** Teaching = the sheet lines of the person's contracts of that year and
+  company in `signed`, `copies`, `notified` or `handed` (amendments included, cancelled left out).
+  Missions = `his.acad.mission` `confirmed` of that year's semesters and company.
+- R8-3 **Hours printed** = the line's `hours_due` on a pay line of a run sent to Finance when there
+  is one (hours really done), else its planned hours. Total = sum of the printed hours.
+- R8-4 Snapshot: generation writes `his.acad.attestation.line` rows (kind `teaching` / `mission`,
+  semester, module, group, mode, hours, mission kind, role, count, `manual`). Later changes to
+  sheets or missions do not move a generated attestation; **Regenerate** (from `generated` or
+  `to_complete`) rebuilds the non-manual rows and the files.
+- R8-5 **"Complete" (5.1, Δ2)**: Faculty Affairs add the missing supervision / jury rows by hand on
+  the attestation (`manual`, kept on Regenerate). Not through `his.acad.mission`: that model is
+  QA's pay input and refuses confirmations after the pay table, which a late PFE or jury would hit.
+- R8-6 Generation: from the list (New: teacher, year, company → **Generate**) or the action
+  **Generate Attestations** (wizard: year, company, teachers; empty = every teacher with a signed
+  contract that year and no live attestation). A teacher with nothing to attest → refused by name.
+  Archived employees and archived logins are found (`active_test=False`).
+- R8-7 **Handover (Δ4)**: Faculty Affairs attach the scan of the signed attestation (required), press
+  **Handed**: a `his.hr.document` of the new type "Teacher: teaching attestation" (`multiple`,
+  not a teacher piece, `accepted`) is created on the employee with that scan; the teacher gets a
+  mail in their language and downloads **the scan** from `/my/teaching` (login re-enabled through
+  `_his_portal_user()` like the contract). Only `handed` attestations show in the portal.
+- R8-8 Batch: `his.acad.batch.kind` gains `attestations`, with `attestation_ids` (One2many
+  `batch_id`). Send: contracts need `convened`, attestations `checked` → `signing`; the director's
+  to-do names the kind; Return: `signing` → `signed`, `date_signed` = return day. "Add to Batch"
+  takes the open draft batch of the same kind.
+- R8-9 Access: Faculty Affairs create / write through the buttons (protected fields like
+  `BATCH_PROTECTED`), no unlink (cancel with a reason); the director reads; nobody else (programme
+  heads, QA, Finance, IT, employees) reads attestations or their lines. Portal = sudo after an
+  ownership check (404 otherwise).
+
+### PR 8 Review Focus
+
+1. A teacher downloads another teacher's attestation, or their own before `handed` → 404. Task 8.4
+   (`test_portal_attestation_of_another_teacher_is_404`, `test_portal_hides_unhanded`).
+2. Regenerate drops the rows Faculty Affairs added → never. Task 8.1 (`test_regenerate_keeps_manual_rows`).
+3. Cancelled contracts / draft missions / another company's lines on the attestation → never. Task 8.1
+   (`test_only_signed_contracts_and_confirmed_missions`).
+4. A batch mixing contracts and attestations, or an attestation sent unchecked → refused. Task 8.3
+   (`test_batch_kinds_do_not_mix`).
+5. A programme head or plain employee printing the report by URL → refused. Task 8.2
+   (`test_attestation_print_needs_the_groups`).
+
+### Task 8.1: Attestation model, snapshot and generation wizard
+
+**Files:** Create `his_hr_academic/models/his_acad_attestation.py`
+(`his.acad.attestation`, `his.acad.attestation.line`), `wizards/his_acad_attestation_generate.py`,
+`tests/test_attestation.py`; modify `models/__init__.py`, `wizards/__init__.py`,
+`security/ir.model.access.csv`, `security/his_hr_academic_rules.xml` (company rule),
+`data/` sequence, manifest; `his_access_base` `REFERENCE_PARTAGEE` only if a model is opened to
+`base.group_user` (it is not).
+
+**Interfaces:**
+- `his.acad.attestation`: `name`, `person_id`, `employee_id` (computed stored, active_test off),
+  `academic_year` Char, `company_id`, `state` (R8-1), `line_ids`, `teaching_line_ids` /
+  `mission_line_ids` (computed filters), `batch_id`, `date_signed`, `pdf_id`, `signed_scan`
+  Binary, `handed_on`, `document_id` (his.hr.document); mixin `his.acad.steps.mixin`.
+- `action_generate()` / `action_regenerate()` → `_his_snapshot()` (R8-2..R8-4); files come in 8.2.
+- `action_to_complete(reason)`, `action_check()`, `action_cancel(reason)` (+ `action_open_*`).
+- Wizard `his.acad.attestation.generate`: `academic_year`, `company_id`, `person_ids` → `action_generate()`
+  returns the list of created attestations.
+
+- [ ] Step 1: failing tests: `test_snapshot_lines_of_signed_contracts_of_the_year`;
+  `test_only_signed_contracts_and_confirmed_missions` (cancelled, created, other year, other company,
+  draft mission out); `test_hours_from_pay_line_else_planned`; `test_regenerate_keeps_manual_rows`;
+  `test_unique_live_attestation_per_teacher_year_company`; `test_nothing_to_attest_is_refused`;
+  `test_archived_teacher_still_generates`; `test_to_complete_and_cancel_need_a_reason`;
+  `test_wizard_generates_for_every_teacher_without_one`; `test_access_by_role`
+  (FA create/write by buttons, director read, pedagogy / QA / Finance / employee → AccessError).
+- [ ] Step 2: `t.sh "his_hr_academic" "/his_hr_academic:TestAttestation"`: FAIL.
+- [ ] Step 3: implement. Step 4: PASS. Step 5: commit `[ADD] RH academique 05 : attestation et instantane`.
+
+### Task 8.2: HR-07 document
+
+**Files:** Create `report/acad_attestation.odt` (from `make_attestation_odt.py`),
+`report/acad_attestation.xml` (report `report_acad_attestation`, `group_ids` FA + director,
+`print_report_name` `'attestation_%s_%s' % (object.teacher_name_fr, object.academic_year)`),
+`tests/test_attestation_docs.py`; modify `models/his_acad_attestation.py` (labels, files).
+
+**Interfaces:** label fields of the template (see the PR header), computed in **both** languages
+regardless of the render language (`with_context(lang=his_lang(env, "fr_FR"))` and `"ar_001"`),
+`@api.depends_context("lang")` not needed since both are explicit; Arabic period wrapped per the
+constraint. `_his_render_files()` → PDF + DOCX attachments, `pdf_id` set; called by generate and
+regenerate.
+
+- [ ] Step 1: failing tests: `test_generate_attaches_pdf_and_docx`;
+  `test_generated_odt_shows_the_fields` (teacher fr + ar, module code, total hours, a mission row;
+  no mission block when none); `test_arabic_year_is_isolated`; `test_attestation_print_needs_the_groups`;
+  `test_faculty_affairs_downloads_the_attestation_template` (template screen).
+- [ ] Steps 2-4. Render the real PDF with sample data and look (fr + ar). Step 5: commit
+  `[ADD] RH academique 05 : document HR-07`.
+
+### Task 8.3: Signing batch and handover
+
+**Files:** Modify `models/his_acad_batch.py` (R8-8), `models/his_acad_attestation.py`
+(`action_add_to_batch`, `action_handed`), `data/his_acad_document_types.xml` (type R8-7),
+`data/his_acad_attestation_mail.xml` (handed mail fr / ar / en), `tests/test_attestation_batch.py`.
+
+**Interfaces:** `his.acad.batch.attestation_ids`; `_his_items()` → the batch's records of its kind;
+`his.acad.attestation.action_handed()` → `document_id`.
+
+- [ ] Step 1: failing tests: `test_checked_attestations_go_to_the_director` (signing, director to-do);
+  `test_batch_kinds_do_not_mix`; `test_return_signs_with_the_date`; `test_contract_batches_unchanged`
+  (existing contract batch tests still pass untouched); `test_handed_needs_the_scan`;
+  `test_handed_files_a_copy_in_the_employee_file`; `test_handed_mails_in_teacher_language`.
+- [ ] Steps 2-4. Step 5: commit `[ADD] RH academique 05 : signature par lot et remise`.
+
+### Task 8.4: Portal
+
+**Files:** Modify `controllers/portal.py` (`/my/teaching/attestation/<int:attestation_id>/pdf`),
+`views/portal_templates.xml` (attestations card on `/my/teaching`); test in `tests/test_portal.py`
+(or a new `tests/test_attestation_portal.py`, HttpCase).
+
+- [ ] Step 1: failing tests: `test_portal_lists_handed_attestations`;
+  `test_portal_downloads_the_signed_scan`; `test_portal_attestation_of_another_teacher_is_404`;
+  `test_portal_hides_unhanded`.
+- [ ] Steps 2-4. Step 5: commit `[ADD] RH academique 05 : attestations au portail`.
+
+### Task 8.5: Screens and translations
+
+- [ ] Views: list / kanban by state / form (rows editable only for manual rows in `generated` /
+  `to_complete`, buttons by state, steps tab), wizard, batch form shows the attestations tab, menu
+  Academic HR > Teachers > Attestations (FA, director). `o_his_ui`, sharp corners.
+- [ ] fr + ar for every new term (`i18n.sh` + `po.sh`), **diff each po against main for removed msgids**.
+- [ ] Render (FA fr, director ar, teacher portal fr + ar) with `shot.mjs` and look. Commit
+  `[ADD] RH academique 05 : ecrans et traductions`.
+
+### Task 8.6: Ship PR 8
+
+- [ ] Final independent review of the whole branch (access first); fixes test-first.
+- [ ] Full CI replay on its own database (`ci_replay.sh acad_ci8`), lint replay, no `odoo.schema`.
+- [ ] HANDOFF §5 / §6: PR 7 on staging (smoke 7/7), W2 run once (283 rows: 198 applied, 85 review,
+  Spring 2027 created 05/02–30/06/2027 without renewal deadline), PR 8 state; plan rulings made
+  while building.
+- [ ] Push + PR + merge on green; staging auto `-u` (with the Director's OK); staging check in a
+  rolled-back shell (generate → check → batch → signed → handed → portal). HIS-MEMORY sync.
