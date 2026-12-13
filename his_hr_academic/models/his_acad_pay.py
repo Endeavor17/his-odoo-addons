@@ -1,7 +1,7 @@
 from datetime import timedelta
 
 from odoo import _, api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 
 from .his_acad_need import check_group
 from .his_acad_sheet import PAY_GROUPS
@@ -28,6 +28,10 @@ PAYMENT_STATES = [("not_started", "Not Started"), ("ongoing", "Ongoing"), ("paid
 # R6-6: a line is paid once its contract is signed.
 PAYABLE_CONTRACT_STATES = ("signed", "copies", "notified", "handed")
 PAY_LINE_GROUPS = PAY_GROUPS + ",his_hr_academic.group_acad_finance"
+# Changes only through the buttons (sudo): never a run sent to Finance by a plain write (review 6.3 I1).
+RUN_PROTECTED = {"state", "sent_on", "company_id", "semester_id"}
+# Lines may still be collected until the table is generated (review 6.3 I3).
+COLLECTABLE = ("collecting", "computed", "gaps", "correction", "justified")
 GAP_ATTENDANCE = "Attendance missing"
 GAP_PROGRESS = "Progress under 100 %"
 GAP_ANNEX01 = "Annex 01 not completed"
@@ -56,6 +60,17 @@ class HisAcadPayRun(models.Model):
         "UNIQUE(company_id, semester_id)", "This semester already has its pay run."
     )
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        if not self.env.su and any({"state", "sent_on"} & set(vals) for vals in vals_list):
+            raise AccessError(_("A pay run moves only through its buttons."))
+        return super().create(vals_list)
+
+    def write(self, vals):
+        if not self.env.su and RUN_PROTECTED & set(vals):
+            raise AccessError(_("A pay run moves only through its buttons."))
+        return super().write(vals)
+
     @api.depends("semester_id")
     def _compute_name(self):
         for run in self:
@@ -79,7 +94,7 @@ class HisAcadPayRun(models.Model):
         """R6-6: one pay line per line of a signed contract of the semester (new ones added, lines
         of a contract cancelled since then removed)."""
         check_group(self.env, "hr")
-        self._his_check_state("collecting")
+        self._his_check_state(*COLLECTABLE)
         Line = self.env["his.acad.pay.line"].sudo()
         for run in self.sudo():
             sheet_lines = (
@@ -224,6 +239,7 @@ class HisAcadPayLine(models.Model):
     def action_his_justify(self, reason=None, amount=None):
         """A gap Faculty Affairs accept, with the reason (and, if they say so, another amount)."""
         check_group(self.env, "hr")
+        self.check_access("read")  # record rules (company) before the sudo writes (review 6.3 I2)
         if not (reason or "").strip():
             raise UserError(_("Give the reason for this decision."))
         for line in self.sudo():
@@ -239,6 +255,7 @@ class HisAcadPayLine(models.Model):
     def action_his_return(self, reason=None):
         """An unjustified gap goes back to whoever enters the attendance (programme heads)."""
         check_group(self.env, "hr")
+        self.check_access("read")
         if not (reason or "").strip():
             raise UserError(_("Give the reason for this decision."))
         heads = self.env.ref("his_hr_academic.group_acad_pedagogy").sudo().user_ids

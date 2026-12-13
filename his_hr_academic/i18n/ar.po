@@ -199,6 +199,12 @@ msgid "A module is wished only once by an applicant."
 msgstr "لا يُطلب المقياس إلا مرة واحدة لكل مترشح."
 
 #. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_pay.py:0
+msgid "A pay run moves only through its buttons."
+msgstr "لا تتقدم دورة الأجور إلا عبر أزرارها."
+
+#. module: his_hr_academic
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_import__resolution
 msgid "A person's choice for a row that needed review, reused next time."
 msgstr "اختيار شخص لسطر يحتاج إلى مراجعة، يُعاد استعماله في الاستيراد التالي."

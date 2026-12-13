@@ -173,3 +173,51 @@ class TestPayRun(PayMixin, ContractMixin, InterviewMixin, HisAcadCase):
         run = self._computed()
         self.assertEqual(self._pay(run, line).gap_reason, "Attendance not in the last Registrar import")
         self.assertFalse(self._pay(run, other).gap)
+
+    def test_run_state_only_through_the_buttons(self):
+        run = self._run().with_user(self.users["hr"])
+        Semester = self.env["his.academic.semester"]
+        other, third = (
+            Semester.create(
+                {
+                    "academic_year": year,
+                    "season": "fall",
+                    "date_start": f"{year[:4]}-10-01",
+                    "date_end": f"{year[5:]}-02-01",
+                }
+            )
+            for year in ("2030-2031", "2031-2032")
+        )
+        for vals in ({"state": "sent_finance"}, {"sent_on": "2027-02-10"}, {"semester_id": other.id}):
+            with self.assertRaises(AccessError, msg=vals):
+                run.write(vals)
+        with self.assertRaises(AccessError):
+            self.env["his.acad.pay.run"].with_user(self.users["hr"]).create(
+                {"semester_id": third.id, "state": "sent_finance"}
+            )
+        self.assertEqual(run.state, "collecting")
+
+    def test_other_company_line_cannot_be_justified(self):
+        other = self.env["res.company"].create({"name": "Autre societe paie"})
+        run = self.env["his.acad.pay.run"].sudo().create({"semester_id": self.semester.id, "company_id": other.id})
+        run.state = "gaps"
+        line = (
+            self.env["his.acad.pay.line"]
+            .sudo()
+            .create(
+                {"run_id": run.id, "person_id": self._person().id, "kind": "teaching", "gap": True, "gap_state": "open"}
+            )
+        )
+        with self.assertRaises(AccessError):
+            line.with_user(self.users["hr"]).action_his_justify(reason="Not my company")
+        self.assertEqual(line.gap_state, "open")
+
+    def test_contract_signed_late_is_collected(self):
+        first = self._paid_line()
+        self._attend(first, 1.0)
+        run = self._computed()
+        late = self._paid_line(person=self._person("Enseignant tardif"))
+        run.action_his_collect()
+        run.action_his_compute()
+        self.assertTrue(self._pay(run, late), "a contract signed after the first compute is paid too")
+        self.assertEqual(len(self._pay(run, first)), 1)
