@@ -1,0 +1,127 @@
+from odoo import _, api, fields, models
+from odoo.exceptions import AccessError, UserError
+
+from .his_acad_need import check_group
+from .his_acad_pay import PAY_LINE_GROUPS
+from .his_person import TEACHER_TYPES
+
+MISSION_KINDS = [
+    ("internship_report", "Internship Report"),
+    ("pfe", "End-of-Studies Project (PFE)"),
+    ("licence_dissertation", "Licence Dissertation"),
+    ("licence_1275", "Licence Project (1275)"),
+    ("master_dissertation", "Master Dissertation"),
+    ("master_1275", "Master Project (1275)"),
+    ("jury_licence", "Jury (Licence)"),
+    ("jury_master", "Jury (Master)"),
+]
+JURY_KINDS = ("jury_licence", "jury_master")
+ROLES = [("supervisor", "Supervisor"), ("jury_president", "Jury President"), ("examiner", "Examiner")]
+DOMAIN_GROUPS = [("mi_st", "MI / ST"), ("eco", "ECO"), ("shs_dsp", "SHS / DSP")]
+# Changes only through the buttons (sudo).
+MISSION_PROTECTED = {"state"}
+
+
+class HisAcadMissionRate(models.Model):
+    """R6-8: supervision fee per hour and hours by domain group; flat fee per jury. Seeded from
+    spec 10, kept by Faculty Affairs."""
+
+    _name = "his.acad.mission.rate"
+    _description = "Mission Rate"
+    _order = "kind, domain_group"
+
+    kind = fields.Selection(MISSION_KINDS, required=True)
+    domain_group = fields.Selection(DOMAIN_GROUPS, help="Blank for the jury kinds (one flat fee).")
+    fee = fields.Float(string="Fee (DA)", required=True, help="Per hour for supervision, per jury for the jury kinds.")
+    hours = fields.Float(help="Hours paid per supervised work; 0 for the jury kinds.")
+
+    _kind_domain_unique = models.UniqueIndex("(kind, COALESCE(domain_group, ''))")
+    _amounts_positive = models.Constraint("CHECK(fee >= 0 AND hours >= 0)", "A mission fee or hours is never negative.")
+
+    @api.model
+    def _his_amount(self, kind, domain_group, count):
+        rate = self.sudo().search(
+            [("kind", "=", kind), ("domain_group", "=", False if kind in JURY_KINDS else domain_group)], limit=1
+        )
+        if not rate:
+            raise UserError(
+                _(
+                    "No mission rate for %(kind)s / %(domain)s: Faculty Affairs add it under Configuration.",
+                    kind=kind,
+                    domain=domain_group or "-",
+                )
+            )
+        return rate.fee * count if kind in JURY_KINDS else rate.fee * rate.hours * count
+
+
+class HisAcadMission(models.Model):
+    """R6-8: supervision and jury missions, entered and confirmed by Quality Assurance."""
+
+    _name = "his.acad.mission"
+    _inherit = ["mail.thread"]
+    _description = "Teacher Mission"
+    _order = "semester_id desc, person_id"
+
+    person_id = fields.Many2one(
+        "his.person", string="Teacher", required=True, domain=[("type_personne", "in", TEACHER_TYPES)]
+    )
+    semester_id = fields.Many2one("his.academic.semester", string="Semester", required=True)
+    company_id = fields.Many2one("res.company", required=True, default=lambda self: self.env.company)
+    kind = fields.Selection(MISSION_KINDS, required=True)
+    role = fields.Selection(ROLES, default="supervisor", required=True)
+    domain_group = fields.Selection(DOMAIN_GROUPS)
+    count = fields.Integer(default=1, required=True)
+    state = fields.Selection(
+        [("draft", "Draft"), ("confirmed", "Confirmed")], default="draft", required=True, readonly=True, tracking=True
+    )
+    amount = fields.Float(string="Amount (DA)", compute="_compute_amount", groups=PAY_LINE_GROUPS)
+
+    _count_positive = models.Constraint("CHECK(count > 0)", "A mission counts at least one work.")
+
+    @api.depends("kind", "domain_group", "count")
+    def _compute_amount(self):
+        Rate = self.env["his.acad.mission.rate"]
+        for mission in self:
+            ready = mission.kind and (mission.domain_group or mission.kind in JURY_KINDS)
+            mission.amount = Rate._his_amount(mission.kind, mission.domain_group, mission.count) if ready else 0
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        if not self.env.su:
+            check_group(self.env, "quality")
+            if any(MISSION_PROTECTED & set(vals) for vals in vals_list):
+                raise AccessError(_("A mission is confirmed with its button."))
+        return super().create(vals_list)
+
+    def write(self, vals):
+        if not self.env.su:
+            if MISSION_PROTECTED & set(vals):
+                raise AccessError(_("A mission is confirmed with its button."))
+            if self.filtered(lambda m: m.state == "confirmed"):
+                raise UserError(_("A confirmed mission is not changed."))
+        return super().write(vals)
+
+    def action_his_confirm(self):
+        check_group(self.env, "quality")
+        self.check_access("write")
+        from .his_acad_pay import TABLE_DONE  # import circulaire au chargement
+
+        for mission in self.sudo():
+            # A mission confirmed after its pay table would never be paid (review 6.4 I3).
+            if (
+                self.env["his.acad.pay.run"]
+                .sudo()
+                .search_count(
+                    [
+                        ("semester_id", "=", mission.semester_id.id),
+                        ("company_id", "=", mission.company_id.id),
+                        ("state", "in", TABLE_DONE),
+                    ],
+                    limit=1,
+                )
+            ):
+                raise UserError(_("The pay table of this semester is already generated: ask Faculty Affairs."))
+            if not mission.domain_group and mission.kind not in JURY_KINDS:
+                raise UserError(_("Give the domain group of the supervised work."))
+            mission.state = "confirmed"
+            self.env["his.acad.step"]._his_log(mission, "Mission confirmed")

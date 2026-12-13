@@ -1003,3 +1003,310 @@ FA to-do). Home card on `/my` with the count of pieces to send.
 - [ ] Ask the Director: push + PR (+ merge on green), staging `-u`, the W1 / W1b runs (live sheet
   = read + dry run), and whether a separate HIS-owned sheet should mirror the values.
   HIS-MEMORY sync after each push.
+
+---
+
+## PR 6 — Process 03: service done and pay (`feature/hr-academic-03`)
+
+Spec sections 5 (Q2, Annex 02, Go-live), 7.2 (`his.acad.pay.run`, `his.acad.mission`), 8.3, 10,
+12 (W3). Written 2026-12-13. Inputs read for it (read only, no personal data kept): the header
+rows and value counts of the Registrar tab `FALL 26 I COURSES TRACKING` (sheet `REGISTRAR 26-27`,
+id `1rIA4atXmXpt8aU9XiQQsIYXQleZuPRK64NtGcJK6nqo`, 329 course rows: Classroom 214, Digital 44,
+Enhanced 42, Live 23, Flipped 6; key method + group + module + teacher unique on every row) and
+of the FLP columns `AE`–`BB`.
+
+**Registrar columns** (header on row 3, data from row 4): `A` teaching method, `B` group code
+(`L1-MI-G1-FR`), `C` module **title** (not a code), `D` teacher (free Arabic text), `K`/`L`/`M`
+weekly lecture / TD / TP hours, `DW` `%` = (cells with ✓ + cells with Recup) ÷ planned sessions
+(24 or 12, typed inside each row's formula), `DY` teacher absences = `COUNTIF("*ab*")`.
+**FLP columns added to W1:** `AL` annex 01 all stages done (TRUE/FALSE), `AR` annex 02 in-class
+hours, `AX` annex 02 all stages done (TRUE/FALSE).
+
+### PR 6 constraints (in addition to the Global Constraints)
+
+- **Decided by the Director 2026-12-12/13:** pay at the end of the semester from the Registrar's
+  progress % and absence count only; Odoo never parses day codes. The three rules HR has not
+  answered ship as **editable defaults** (company settings, Academic HR > Configuration):
+  an absence costs one session (`his_acad_absence_hours` = 1.5 h × the line's hourly rate);
+  progress under 100 % **holds the line for review** (`his_acad_short_progress` = `hold`, other
+  value `pro_rata`); annex 02 hours = the amendment's planned hours (FLP `AR`). Changing a
+  default is a setting, never code.
+- **Google Sheets:** W3 only reads the Registrar sheet. Payment status goes to the FLP sheet
+  through the existing W1b only (`payment_a1` → `AO`, `payment_a2` → `BA`, values
+  `his_acad_writeback.PAYMENT_VALUES`): written to the HIS test copy, **dry-run plan** for live
+  rows. No new write node anywhere.
+- **Every py3o report of this PR carries `group_ids`** (Faculty Affairs + Academic Finance).
+  Pay amounts are `groups=` fields (`PAY_GROUPS` + the new Finance group).
+- n8n workflows send **one batch at a time** (Loop Over Items, as W6 since PR #128).
+- No new module: everything lives in `his_hr_academic` (CI `MODULES` unchanged).
+
+### PR 6 rulings (decided while planning)
+
+- R6-1 Finance gets its own group `his_hr_academic.group_acad_finance` ("Academic Pay –
+  Finance") and a service role `role_acad_finance` given to the Finance posts; it does **not**
+  depend on `his_purchase_finance` (no purchase/account dependency for academic HR). Finance
+  reads pay runs at `sent_finance`, sets line payment status, nothing else.
+- R6-2 W3 row key = `<tab>|<A>|<B>|<C>|<D>` (spaces collapsed, lower case). The semester comes
+  from the tab: `his.academic.semester.his_acad_attendance_tab` (Char, e.g.
+  `FALL 26 I COURSES TRACKING`); an unknown tab → `error` naming the field.
+- R6-3 The teacher of a Registrar row is matched like an FLP row (R5-7, same function, same
+  review + "Choose the Teacher" dialog, choice kept per key). The sheet line = the teacher's
+  line of that semester whose mode = `A` (lower case), module title = `C` (case and spaces
+  aside; module code also accepted) and group code = `B` when the line has a group. `Flipped`
+  rows feed the **annex 02** line; `Digital` rows are applied with the message "Digital is paid
+  from the FLP milestones" and change nothing. No line → `review` "No teaching line for this
+  row"; Faculty Affairs then enter the attendance on the pay line by hand.
+- R6-4 Attendance on the sheet line: `att_progress` (Float, 0.71 for `71%`, blank = not set),
+  `att_absences` (Integer), `att_import_id`. A newer import overwrites them until the line's
+  pay run reaches `table`; after that a changed row goes to `review`.
+- R6-5 Annex 02: an FLP row with `AR` > 0 gives a second sheet line on the same `HIS_ID`
+  (`flp_annex` = `02`, mode flipped, `rate_family` `flipped_inclass`, hours `AR` as one week of
+  `AR` lecture hours), covered by an HR-06 amendment through `_his_from_lines` (R5-1). The
+  first line gets `flp_annex` = `01`; the FLP line search becomes `(flp_key, flp_annex)`. `AR`
+  changed after the amendment is generated → `review` (R5-8). `AL` / `AX` are stored on the
+  matching line as `flp_done` at any time (pay data, never a contract change).
+- R6-6 Pay run `his.acad.pay.run`: one per (company, semester), opened by Faculty Affairs. Its
+  lines are built from every sheet line covered by a contract in `signed`, `copies`, `notified`
+  or `handed`, plus confirmed missions and flat fees. Rules per line (`_his_compute`):
+  - in-presence and annex 02: progress `p` and absences `n` required (missing → gap
+    "Attendance missing"); `p` ≥ 1 → hours due = planned hours (above 100 % is not paid: no
+    extra without Faculty Affairs); `p` < 1 → `hold`: gap "Progress under 100 %", hours due =
+    planned hours, or `pro_rata`: hours due = planned × `p`, no gap; deducted hours =
+    `n` × `his_acad_absence_hours`; amount = max(0, hours due − deducted) × hourly rate.
+  - annex 01 (Flipped/Digital content): amount = the line's planned amount when `flp_done`,
+    else gap "Annex 01 not completed".
+  - mission and flat lines: amount as entered (R6-8, R6-9).
+  A gap line is `justified` by Faculty Affairs (reason required; the amount may be changed
+  with the reason) or `returned` (reason required; to-do for the programme heads of the line's
+  faculty, the run goes to `correction`); recompute clears lines whose data changed.
+- R6-7 Run states: `collecting` → `computed` (no gap) or `gaps` → `correction` / `justified`
+  → `table` → `attached` → `sent_finance`. Every button writes a `his.acad.step`.
+- R6-8 Missions `his.acad.mission`: QA enter and confirm (teacher, semester, kind, role,
+  domain group `mi_st` / `eco` / `shs_dsp`, count). Amount = `his.acad.mission.rate`
+  (seeded from spec 10, editable by Faculty Affairs): supervision = hourly fee × hours of the
+  domain group × count; jury examiner = flat fee × count. Rates seeded: internship report
+  1,000; PFE 1,200; licence dissertation 1,200; "1275" licence 1,500; master dissertation
+  1,500; "1275" master 1,700 DA/h, hours 12 / 10 / 8 (MI-ST / ECO / SHS-DSP) for the first
+  four and 15 / 15 / 15 for the master kinds; jury examiner 2,300 (licence) / 2,500 (master)
+  per jury. Faculty Affairs confirm the formula (spec 10): until then these are defaults.
+- R6-9 Flat fees are pay lines Faculty Affairs add on the run (`kind` flat, `flat_kind`
+  `specialty_head` 120,000 / `module_lead` 8,000 / `other`, amount prefilled, editable).
+- R6-10 Pay table: PDF through py3o (`acad_pay_table.odt`, editable on the template screen,
+  `group_ids` FA + Finance) and an **xlsx built with `xlsxwriter`** (shipped with Odoo; py3o
+  has no xlsx): one row per line (teacher, matricule, grade, module / mission, kind, hours due,
+  deducted, rate, amount), totals per teacher. Both attached to the run.
+- R6-11 `attached`: for every teacher of the run, the accepted pieces ID card
+  (`doc_type_acad_id_card`) and bank details (`doc_type_acad_bank`), plus the company's
+  Moustachir agreement (`res.company.his_acad_moustachir_agreement`, Binary), are linked to the
+  run; a missing piece lists the teachers and refuses. Staff who teach (R5-21) are skipped.
+- R6-12 `sent_finance`: dated, a to-do for every user of `group_acad_finance` of the company.
+  Finance set each line's `payment_state` (`not_started` → `ongoing` → `paid`) with buttons;
+  an FLP line queues `payment_a1` / `payment_a2` with the Arabic value (`_his_queue`).
+- R6-13 Portal `/my/teaching` shows each sent contract's payment status (worst of its lines),
+  never amounts of another teacher; staff who teach see the same on their own login.
+- R6-14 The PR 2 import tests that used `registrar_attendance` as a source without handler move
+  to `registrar_catalogue` (handler in PR 7), same intent.
+
+### PR 6 Review Focus
+
+1. A Registrar row arrives twice, or with a changed `%` after the pay table → one attendance,
+   and after `table` a review, never a silent change of a paid amount. Pinned in Task 6.2
+   (`test_attendance_twice_one_record`) and Task 6.5 (`test_attendance_change_after_table_goes_to_review`).
+2. Progress blank, `#DIV/0!` or `120%` in the sheet → "Attendance missing" gap / capped at the
+   planned hours, never a crash or extra pay. Pinned in Task 6.2 (`test_attendance_odd_values`)
+   and Task 6.3 (`test_progress_over_100_not_paid_extra`).
+3. More absences than hours due → amount 0, never negative. Pinned in Task 6.3
+   (`test_absences_never_make_a_negative_amount`).
+4. A teacher, a programme head or a plain employee reads a pay run, a pay line amount or the
+   pay table by URL → refused; Finance sees runs only from `sent_finance`. Pinned in Task 6.5
+   (`test_pay_table_print_needs_the_groups`) and Task 6.3 (`test_pay_access_by_role`).
+5. Two Finance users mark the same line paid, or Finance pays a line of a run not sent → one
+   write-back value, refused before `sent_finance`. Pinned in Task 6.5
+   (`test_payment_state_only_after_sent_finance`, `test_paid_twice_one_writeback`).
+
+### Task 6.1: Settings, Finance group, semester tab, annex 02 lines from the FLP sheet
+
+**Files:** Modify `models/res_company.py`, `models/his_academic_semester.py`,
+`models/his_acad_sheet.py` (`flp_annex`, `flp_done`, `rate_family` + `flipped_inclass`,
+attendance fields), `models/his_acad_import.py` (`_his_apply_flp`), `security/*` (group, role
+in `data/his_acad_roles.xml`, ACL), `deploy/n8n/w1_flp_read.json` (letters + `AL AR AX`),
+`tests/test_import.py` (R6-14); create `tests/test_pay_settings.py`; extend `tests/test_flp.py`.
+
+**Interfaces:**
+- `res.company.his_acad_absence_hours` Float default 1.5; `his_acad_short_progress`
+  Selection `[("hold","Hold for review"),("pro_rata","Pay pro rata")]` default `hold`;
+  `his_acad_moustachir_agreement` Binary + `_filename`; shown in Settings > Companies, teaching
+  contracts tab, `groups` FA.
+- `his.academic.semester.his_acad_attendance_tab` Char "Registrar Attendance Tab".
+- `his.acad.sheet.line`: `flp_annex` Selection `[("01","Annex 01"),("02","Annex 02")]`,
+  `flp_done` Boolean, `att_progress` Float, `att_absences` Integer, `att_import_id`
+  Many2one `his.acad.import` (all readonly, `groups` = PAY_GROUPS for the att fields).
+- `group_acad_finance`, `role_acad_finance` (sensitive: no; given through the post).
+
+- [ ] Step 1: failing tests: `test_pay_settings_defaults` (1.5, `hold`);
+  `test_finance_group_sees_no_sheet_or_contract`; `test_flp_row_with_in_class_hours_gives_annex_02_amendment`
+  (`AR` = 6 → second line `flp_annex` 02, `planned_hours` 6, `rate_family` flipped_inclass,
+  rate = the grid's `flipped_inclass` row of the module's domain, on an HR-06 whose parent is
+  the HR-05); `test_flp_row_twice_with_annex_02_one_each`; `test_flp_done_flags_stored_without_review`
+  (`AL` TRUE after `generated` → `flp_done`, row `applied`); `test_annex_02_hours_changed_after_generation_goes_to_review`.
+- [ ] Step 2: run them (`t.sh "" "/his_hr_academic"`): FAIL.
+- [ ] Step 3: implement; W1 export letters gain `AL`, `AR`, `AX` (the code node only; the read
+  nodes stay GET). R6-14 test move.
+- [ ] Step 4: tests PASS, whole module green; fr + ar terms.
+- [ ] Step 5: commit `[ADD] RH academique 03 : reglages de paie, groupe Finance, annexe 02 depuis la feuille FLP`.
+
+### Task 6.2: W3 Registrar attendance import
+
+**Files:** Modify `models/his_acad_import.py` (`_his_apply_registrar_attendance`, teacher
+matching shared with FLP as `_his_teacher_person(name)`), `wizards/his_acad_resolve_wizard.py`
+(accept this source); create `deploy/n8n/w3_registrar_attendance.json` + README section,
+`tests/test_attendance.py`.
+
+**Interfaces:**
+- Payload = `{"tab", "A", "B", "C", "D", "DW", "DY"}` as text. `_his_apply_registrar_attendance()`
+  per R6-2..R6-4; `_his_pct(text) -> float | None` (`"71%"` → 0.71, `""` / `#…` → None).
+- W3 (n8n, daily 06:00 UTC, inactive until the Director's OK): Sheets API `values.get`
+  `'<tab>'!A4:DZ1000` (tab set at activation, read-only node), code node keeps rows with `C`
+  and `D`, key per R6-2, batches of 50, Loop Over Items, POST `submit` source
+  `registrar_attendance`, error workflow W0.
+
+- [ ] Step 1: failing tests: `test_attendance_lands_on_the_matching_line` (progress 0.71,
+  absences 1); `test_attendance_twice_one_record`; `test_flipped_row_feeds_annex_02_line`;
+  `test_digital_row_changes_nothing`; `test_unknown_tab_is_an_error`;
+  `test_no_line_goes_to_review`; `test_unknown_teacher_review_and_choice_reused`;
+  `test_attendance_odd_values` (`""`, `#DIV/0!` → progress unset, `120%` → 1.2 stored).
+  (The R6-4 guard "after `table` → review" needs the pay run: Task 6.5.)
+- [ ] Steps 2-4 (FAIL, implement, PASS). Check the export: no write node (`grep -c` of
+  non-GET Google calls = 0), loop node present.
+- [ ] Step 5: commit `[ADD] RH academique 03 : W3 import des presences du Registrar`.
+
+### Task 6.3: Pay run, rules and gaps
+
+**Files:** Create `models/his_acad_pay.py` (`his.acad.pay.run`, `his.acad.pay.line`), views
+`views/his_acad_pay_views.xml`, menu, ACL + record rules (company, Finance from
+`sent_finance`), reason wizard reuse; `tests/test_pay_run.py`.
+
+**Interfaces:**
+- `his.acad.pay.run`: `name` (sequence `PAY/<semester>/<n>`), `company_id`, `semester_id`,
+  `state` (R6-7 keys, French labels from spec 8.3), `line_ids`, `table_pdf_id` / `table_xlsx_id`
+  (ir.attachment), `sent_on` Date. `_one_run_per_semester` unique (company, semester).
+- `his.acad.pay.line`: `run_id`, `person_id`, `employee_id`, `sheet_line_id`, `contract_id`,
+  `mission_id`, `kind` `[teaching, annex01, annex02, mission, flat]`, `flat_kind`,
+  `planned_hours`, `progress`, `absences`, `hours_due`, `hours_deducted`, `hourly_rate`,
+  `amount`, `gap` Boolean, `gap_reason`, `gap_state` `[open, justified, returned]`,
+  `justification`, `payment_state` `[not_started, ongoing, paid]`; amounts `groups` =
+  PAY_GROUPS + Finance.
+- `action_his_collect()` (FA, `collecting`: build / refresh lines, R6-6), `action_his_compute()`
+  (→ `computed` or `gaps`), `his.acad.pay.line.action_his_justify(reason, amount=None)`,
+  `action_his_return(reason)` (→ run `correction`, to-do programme heads of the line's faculty).
+
+- [ ] Step 1: failing tests: `test_full_progress_pays_planned_hours_minus_absences`
+  (24 h planned, p 1, n 2, rate 3,600 → (24 − 3) × 3,600 = 75,600);
+  `test_short_progress_holds_the_line` (`hold`: gap, amount on planned hours);
+  `test_short_progress_pro_rata_setting` (p 0.75 → 18 h, no gap);
+  `test_progress_over_100_not_paid_extra`; `test_absences_never_make_a_negative_amount`;
+  `test_missing_attendance_is_a_gap`; `test_annex_01_paid_when_done_else_gap`;
+  `test_only_signed_contracts_are_collected` (`created` / `cancelled` left out);
+  `test_justify_needs_a_reason_and_clears_the_gap`; `test_return_sends_run_to_correction`;
+  `test_one_run_per_semester`; `test_every_transition_logs_a_step`;
+  `test_pay_access_by_role` (FA all; Finance nothing before `sent_finance`; programme head,
+  QA, director, plain employee, integration: no pay amount).
+- [ ] Steps 2-5. Commit `[ADD] RH academique 03 : campagne de paie, regles et ecarts`.
+
+### Task 6.4: Missions and flat fees
+
+**Files:** Create `models/his_acad_mission.py` (`his.acad.mission`, `his.acad.mission.rate`),
+`data/his_acad_mission_rate_data.xml` (R6-8, `noupdate`), views + menu (QA: missions; FA:
+mission rates), `tests/test_mission.py`; modify `models/his_acad_pay.py` (collect confirmed
+missions; flat lines).
+
+**Interfaces:**
+- `his.acad.mission`: `person_id`, `semester_id`, `kind`
+  `[internship_report, pfe, licence_dissertation, licence_1275, master_dissertation, master_1275, jury_licence, jury_master]`,
+  `role` `[supervisor, jury_president, examiner]`, `domain_group` `[mi_st, eco, shs_dsp]`,
+  `count` Integer > 0, `state` `[draft, confirmed]`, `amount` computed (`groups` pay).
+  `action_his_confirm()` QA only.
+- `his.acad.mission.rate`: `kind`, `domain_group` (blank for jury kinds), `fee`, `hours`
+  (0 for jury kinds); `_his_amount(kind, domain_group, count) -> float`.
+
+- [ ] Step 1: failing tests: `test_pfe_mi_st_amount` (1,200 × 12 × 2 = 28,800);
+  `test_master_kind_uses_15_hours`; `test_jury_master_is_flat` (2,500 × 3 = 7,500);
+  `test_only_quality_confirms`; `test_confirmed_missions_join_the_run`;
+  `test_flat_fee_prefilled_and_editable` (specialty head 120,000).
+- [ ] Steps 2-5. Commit `[ADD] RH academique 03 : missions d'encadrement et forfaits`.
+
+### Task 6.5: Pay table, pieces, Finance and payment write-back
+
+**Files:** Create `report/acad_pay_table.xml` + `report/acad_pay_table.odt` (generated example,
+same generator family as HR-03), xlsx builder in `models/his_acad_pay.py`; modify the run
+(`action_his_table`, `action_his_attach`, `action_his_send_finance`, line payment buttons),
+`tests/test_pay_table.py`.
+
+**Interfaces:**
+- `action_his_table()` (`computed` / `justified` → `table`): renders PDF (py3o) + xlsx
+  (`xlsxwriter`, sheet "Pay", columns per R6-10), stores both, names
+  `pay_table_<semester>.pdf|.xlsx`.
+- `action_his_attach()` (→ `attached`, R6-11) raises `UserError` listing teachers with a
+  missing piece.
+- `action_his_send_finance()` (→ `sent_finance`, R6-12).
+- `his.acad.pay.line.action_his_payment(state)` Finance only, run `sent_finance`; FLP lines
+  queue `payment_a1` (annex 01) / `payment_a2` (annex 02) with `PAYMENT_VALUES[index]`.
+
+- [ ] Step 1: failing tests: `test_attendance_change_after_table_goes_to_review` (R6-4 guard
+  added to `_his_apply_registrar_attendance`: the line's pay line belongs to a run at `table` or
+  later); `test_table_pdf_and_xlsx_attached` (xlsx opened with `openpyxl`
+  or `zipfile`: header row and one row per line, totals); `test_pay_table_print_needs_the_groups`;
+  `test_attach_refuses_missing_bank_details`; `test_attach_skips_staff_who_teach`;
+  `test_send_finance_creates_finance_todo`; `test_payment_state_only_after_sent_finance`;
+  `test_paid_flp_line_queues_ba_value`; `test_paid_twice_one_writeback`.
+- [ ] Step 2-4. Render the PDF in Arabic and French and look at it (Amiri / Carlito embedded,
+  digits not reordered), as in PR 5.
+- [ ] Step 5: commit `[ADD] RH academique 03 : tableau de paie, pieces, Finances et statut de paiement`.
+
+### Task 6.6: Portal payment status, screens, translations
+
+**Files:** Modify `views/portal_templates.xml`, controllers, `views/menus.xml`, form/list views
+of runs, lines, missions; `i18n/fr.po`, `i18n/ar.po`; `tests/test_portal.py`.
+
+- [ ] Step 1: failing tests: `test_portal_shows_payment_status_not_amounts_of_others`;
+  `test_portal_status_is_worst_of_lines`.
+- [ ] Steps 2-4; render the run form (FA fr / ar) and the portal page (teacher ar) on the UI
+  base and look at them (`shot.mjs`); the HR design system classes (`o_his_ui`), sharp corners.
+- [ ] Step 5: commit `[ADD] RH academique 03 : statut de paiement au portail, ecrans et traductions`.
+
+### Task 6.7: Ship PR 6
+
+- [ ] Final independent review of the whole branch (access rules and money first); fix
+  Critical / Important test-first.
+- [ ] Full local CI replay on `his-odoo:py3o` (green, ≥ 1946 + new tests, no `odoo.schema`);
+  lint replay; i18n export complete.
+- [ ] HANDOFF (§5 state, §6 open items: the three HR answers as settings, mission formula to
+  confirm, W3 run), README of `deploy/n8n` (W3 row, W1 new letters), plan rulings made while
+  building.
+- [ ] Push + PR + merge on green (approved 2026-12-09); staging auto `-u`; ask the Director
+  before the first W3 run (Registrar sheet read only, semester tab set, W3 activated) and before
+  re-importing W1 with the new letters. HIS-MEMORY sync after each push.
+
+### PR 6 rulings made while building (2026-12-13; reasons in the build ledger)
+
+- R6-15 Annex 02 lines always go on an HR-06 amendment of a live main contract; with no live main
+  the FLP row goes to review (never a main contract made of in-class hours). Migration
+  19.0.1.1.0 marks existing FLP lines `flp_annex = 01`.
+- R6-16 Registrar rows: a line fed by another row, several matching lines, a line whose pay table
+  exists -> review; progress outside 0–2 or absences not a whole non-negative number -> error;
+  blank progress clears the line's attendance; review rows are re-applied at every W3 run;
+  `last_seen` marks rows W3 still sends, and a line whose row stopped coming is a pay gap.
+- R6-17 Pay runs move only through their buttons (state, semester, company, sent date protected);
+  lines can be collected until the table; justify / return check the record rules first.
+- R6-18 Faculty Affairs keep the pay settings through a dialog (they cannot edit the company);
+  the Moustachir agreement is readable by Faculty Affairs and Finance only.
+- R6-19 Pieces are copied onto the pay run (Finance cannot read the HR documents); only teachers
+  on a Vacataire contract need them.
+- R6-20 Flat fees > 0, removable until the table; mission rates never negative; a mission cannot
+  be confirmed once its semester's pay table exists.
+- R6-21 The xlsx keeps every text as text (no formula, no link); gap reasons, the run name and
+  the menu are translated at display.
+- R6-22 (final review) The pay table re-collects and recomputes first and stops on a new gap; it
+  lists the contracts of the semester not signed yet; one pay line per teaching line and per
+  mission in a run; the justify dialog takes a reason and, optionally, another amount; a line fed
+  by two Registrar rows shows "Attendance missing"; W1 sends one batch at a time.

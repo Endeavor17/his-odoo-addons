@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- R6-8 : grille de la specification (section 10), modifiable par les Affaires professorales.
+         La formule reste a confirmer par elles : ce sont des valeurs par defaut. -->
+    <data noupdate="1">
+        <record id="mission_rate_internship_report_mi_st" model="his.acad.mission.rate">
+            <field name="kind">internship_report</field>
+            <field name="domain_group">mi_st</field>
+            <field name="fee">1000</field>
+            <field name="hours">12</field>
+        </record>
+        <record id="mission_rate_internship_report_eco" model="his.acad.mission.rate">
+            <field name="kind">internship_report</field>
+            <field name="domain_group">eco</field>
+            <field name="fee">1000</field>
+            <field name="hours">10</field>
+        </record>
+        <record id="mission_rate_internship_report_shs_dsp" model="his.acad.mission.rate">
+            <field name="kind">internship_report</field>
+            <field name="domain_group">shs_dsp</field>
+            <field name="fee">1000</field>
+            <field name="hours">8</field>
+        </record>
+        <record id="mission_rate_pfe_mi_st" model="his.acad.mission.rate">
+            <field name="kind">pfe</field>
+            <field name="domain_group">mi_st</field>
+            <field name="fee">1200</field>
+            <field name="hours">12</field>
+        </record>
+        <record id="mission_rate_pfe_eco" model="his.acad.mission.rate">
+            <field name="kind">pfe</field>
+            <field name="domain_group">eco</field>
+            <field name="fee">1200</field>
+            <field name="hours">10</field>
+        </record>
+        <record id="mission_rate_pfe_shs_dsp" model="his.acad.mission.rate">
+            <field name="kind">pfe</field>
+            <field name="domain_group">shs_dsp</field>
+            <field name="fee">1200</field>
+            <field name="hours">8</field>
+        </record>
+        <record id="mission_rate_licence_dissertation_mi_st" model="his.acad.mission.rate">
+            <field name="kind">licence_dissertation</field>
+            <field name="domain_group">mi_st</field>
+            <field name="fee">1200</field>
+            <field name="hours">12</field>
+        </record>
+        <record id="mission_rate_licence_dissertation_eco" model="his.acad.mission.rate">
+            <field name="kind">licence_dissertation</field>
+            <field name="domain_group">eco</field>
+            <field name="fee">1200</field>
+            <field name="hours">10</field>
+        </record>
+        <record id="mission_rate_licence_dissertation_shs_dsp" model="his.acad.mission.rate">
+            <field name="kind">licence_dissertation</field>
+            <field name="domain_group">shs_dsp</field>
+            <field name="fee">1200</field>
+            <field name="hours">8</field>
+        </record>
+        <record id="mission_rate_licence_1275_mi_st" model="his.acad.mission.rate">
+            <field name="kind">licence_1275</field>
+            <field name="domain_group">mi_st</field>
+            <field name="fee">1500</field>
+            <field name="hours">12</field>
+        </record>
+        <record id="mission_rate_licence_1275_eco" model="his.acad.mission.rate">
+            <field name="kind">licence_1275</field>
+            <field name="domain_group">eco</field>
+            <field name="fee">1500</field>
+            <field name="hours">10</field>
+        </record>
+        <record id="mission_rate_licence_1275_shs_dsp" model="his.acad.mission.rate">
+            <field name="kind">licence_1275</field>
+            <field name="domain_group">shs_dsp</field>
+            <field name="fee">1500</field>
+            <field name="hours">8</field>
+        </record>
+        <record id="mission_rate_master_dissertation_mi_st" model="his.acad.mission.rate">
+            <field name="kind">master_dissertation</field>
+            <field name="domain_group">mi_st</field>
+            <field name="fee">1500</field>
+            <field name="hours">15</field>
+        </record>
+        <record id="mission_rate_master_dissertation_eco" model="his.acad.mission.rate">
+            <field name="kind">master_dissertation</field>
+            <field name="domain_group">eco</field>
+            <field name="fee">1500</field>
+            <field name="hours">15</field>
+        </record>
+        <record id="mission_rate_master_dissertation_shs_dsp" model="his.acad.mission.rate">
+            <field name="kind">master_dissertation</field>
+            <field name="domain_group">shs_dsp</field>
+            <field name="fee">1500</field>
+            <field name="hours">15</field>
+        </record>
+        <record id="mission_rate_master_1275_mi_st" model="his.acad.mission.rate">
+            <field name="kind">master_1275</field>
+            <field name="domain_group">mi_st</field>
+            <field name="fee">1700</field>
+            <field name="hours">15</field>
+        </record>
+        <record id="mission_rate_master_1275_eco" model="his.acad.mission.rate">
+            <field name="kind">master_1275</field>
+            <field name="domain_group">eco</field>
+            <field name="fee">1700</field>
+            <field name="hours">15</field>
+        </record>
+        <record id="mission_rate_master_1275_shs_dsp" model="his.acad.mission.rate">
+            <field name="kind">master_1275</field>
+            <field name="domain_group">shs_dsp</field>
+            <field name="fee">1700</field>
+            <field name="hours">15</field>
+        </record>
+        <record id="mission_rate_jury_licence" model="his.acad.mission.rate">
+            <field name="kind">jury_licence</field>
+            <field name="fee">2300</field>
+            <field name="hours">0</field>
+        </record>
+        <record id="mission_rate_jury_master" model="his.acad.mission.rate">
+            <field name="kind">jury_master</field>
+            <field name="fee">2500</field>
+            <field name="hours">0</field>
+        </record>
+    </data>
+</odoo>

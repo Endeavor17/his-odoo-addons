@@ -1,0 +1,181 @@
+{
+ "name": "HIS academic - W3 Registrar attendance",
+ "nodes": [
+  {
+   "parameters": {
+    "rule": {
+     "interval": [
+      {
+       "field": "cronExpression",
+       "expression": "0 6 * * *"
+      }
+     ]
+    }
+   },
+   "name": "Every day at 06:00",
+   "type": "n8n-nodes-base.scheduleTrigger",
+   "typeVersion": 1.2,
+   "position": [
+    0,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "method": "GET",
+    "url": "https://sheets.googleapis.com/v4/spreadsheets/SET-THE-REGISTRAR-SHEET-ID/values/'SET-THE-ATTENDANCE-TAB'!A4:DZ1000",
+    "options": {},
+    "authentication": "predefinedCredentialType",
+    "nodeCredentialType": "googleApi",
+    "sendQuery": true,
+    "queryParameters": {
+     "parameters": [
+      {
+       "name": "valueRenderOption",
+       "value": "UNFORMATTED_VALUE"
+      }
+     ]
+    }
+   },
+   "name": "Read attendance tab (read only)",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    240,
+    0
+   ],
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 5000,
+   "credentials": {
+    "googleApi": {
+     "name": "Google - HIS academic (HTTP, Sheets)"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "jsCode": "// W3: one item per batch of 50 Registrar rows. key = tab|A|B|C|D (spaces collapsed, lower case);\n// data = the cells Odoo reads (R6-2): method, group, module, teacher, progress (DW), absences (DY).\n// The tab comes from the range Google returns; Odoo maps it to the semester.\nconst res = $input.first().json;\nconst tab = String(res.range || '').replace(/!.*$/, '').replace(/^'|'$/g, '').replace(/''/g, \"'\");\nconst col = l => [...l].reduce((n, c) => n * 26 + c.charCodeAt(0) - 64, 0) - 1;\nconst norm = v => String(v ?? '').split(/\\s+/).filter(Boolean).join(' ');\nconst rows = [], seen = new Set();\nfor (const row of res.values || []) {\n  const data = { tab };\n  for (const l of ['A', 'B', 'C', 'D']) data[l] = norm(row[col(l)]);\n  for (const l of ['DW', 'DY']) data[l] = typeof row[col(l)] === 'number' ? row[col(l)] : norm(row[col(l)]);\n  if (!data.C || !data.D) continue;\n  const key = [tab, data.A, data.B, data.C, data.D].join('|').toLowerCase();\n  if (seen.has(key)) continue; // one row per key: the first wins\n  seen.add(key);\n  rows.push({ key, data });\n}\nconst out = [];\nfor (let i = 0; i < rows.length; i += 50) out.push({ json: { rows: rows.slice(i, i + 50) } });\nreturn out;"
+   },
+   "name": "Rows by course, batches of 50",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    480,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "batchSize": 1,
+    "options": {}
+   },
+   "name": "One batch at a time",
+   "type": "n8n-nodes-base.splitInBatches",
+   "typeVersion": 3,
+   "position": [
+    720,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "https://miniodoo.his.edu.dz/json/2/his.acad.import/submit",
+    "options": {},
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "X-Odoo-Database",
+       "value": "his_dev"
+      }
+     ]
+    },
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({ source: 'registrar_attendance', rows: $json.rows }) }}"
+   },
+   "name": "Submit to Odoo",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    960,
+    80
+   ],
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 5000,
+   "credentials": {
+    "httpHeaderAuth": {
+     "name": "Odoo - svc_n8n_academic"
+    }
+   }
+  }
+ ],
+ "connections": {
+  "Every day at 06:00": {
+   "main": [
+    [
+     {
+      "node": "Read attendance tab (read only)",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Read attendance tab (read only)": {
+   "main": [
+    [
+     {
+      "node": "Rows by course, batches of 50",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Rows by course, batches of 50": {
+   "main": [
+    [
+     {
+      "node": "One batch at a time",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "One batch at a time": {
+   "main": [
+    [],
+    [
+     {
+      "node": "Submit to Odoo",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Submit to Odoo": {
+   "main": [
+    [
+     {
+      "node": "One batch at a time",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1",
+  "executionTimeout": 600,
+  "timezone": "UTC"
+ }
+}

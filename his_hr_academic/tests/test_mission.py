@@ -1,0 +1,120 @@
+from odoo.exceptions import AccessError, UserError
+from odoo.tests import tagged
+from odoo.tools import mute_logger
+from psycopg2 import IntegrityError
+
+from .common import HisAcadCase
+from .test_contract import ContractMixin
+from .test_interview import InterviewMixin
+from .test_pay_run import PayMixin
+
+
+@tagged("post_install", "-at_install")
+class TestMission(PayMixin, ContractMixin, InterviewMixin, HisAcadCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls._contract_setup()
+
+    def _mission(self, kind="pfe", domain="mi_st", count=2, role="supervisor", person=None):
+        return (
+            self.env["his.acad.mission"]
+            .with_user(self.users["quality"])
+            .create(
+                {
+                    "person_id": (person or self._person()).id,
+                    "semester_id": self.semester.id,
+                    "kind": kind,
+                    "role": role,
+                    "domain_group": domain,
+                    "count": count,
+                }
+            )
+        )
+
+    def test_pfe_mi_st_amount(self):
+        self.assertEqual(self._mission().sudo().amount, 1200 * 12 * 2)
+
+    def test_master_kind_uses_15_hours(self):
+        self.assertEqual(self._mission("master_dissertation", "shs_dsp", 1).sudo().amount, 1500 * 15)
+
+    def test_jury_master_is_flat(self):
+        mission = self._mission("jury_master", False, 3, role="examiner")
+        self.assertEqual(mission.sudo().amount, 2500 * 3)
+
+    def test_only_quality_confirms(self):
+        mission = self._mission()
+        with self.assertRaises(AccessError):
+            mission.with_user(self.users["hr"]).action_his_confirm()
+        mission.with_user(self.users["quality"]).action_his_confirm()
+        self.assertEqual(mission.state, "confirmed")
+        with self.assertRaises(UserError):
+            mission.with_user(self.users["quality"]).write({"count": 5})
+
+    def test_confirmed_missions_join_the_run(self):
+        confirmed = self._mission()
+        confirmed.with_user(self.users["quality"]).action_his_confirm()
+        draft = self._mission(person=self._person("Enseignant brouillon"))
+        run = self._run()
+        run.action_his_collect()
+        line = run.line_ids.filtered(lambda p: p.mission_id == confirmed)
+        self.assertEqual((line.kind, line.person_id, line.sudo().amount), ("mission", confirmed.person_id, 28800))
+        self.assertFalse(run.line_ids.filtered(lambda p: p.mission_id == draft))
+        run.action_his_collect()
+        self.assertEqual(len(run.line_ids.filtered(lambda p: p.mission_id == confirmed)), 1)
+
+    def test_flat_fee_prefilled_and_editable(self):
+        run = self._run()
+        Wizard = self.env["his.acad.pay.flat.wizard"].with_user(self.users["hr"])
+        person = self._person()
+        wizard = Wizard.create({"run_id": run.id, "person_id": person.id, "flat_kind": "specialty_head"})
+        self.assertEqual(wizard.amount, 120000)
+        self.assertEqual(Wizard.new({"flat_kind": "module_lead"}).amount, 8000)
+        wizard.amount = 100000
+        wizard.action_add()
+        line = run.line_ids.filtered(lambda p: p.kind == "flat")
+        self.assertEqual((line.flat_kind, line.person_id, line.sudo().amount), ("specialty_head", person, 100000))
+        run.action_his_compute()
+        self.assertEqual(line.sudo().amount, 100000, "a flat fee is never recomputed")
+        with self.assertRaises(AccessError):
+            Wizard.with_user(self.users["quality"]).create(
+                {"run_id": run.id, "person_id": person.id, "flat_kind": "module_lead"}
+            ).action_add()
+
+    def test_negative_amounts_refused(self):
+        run = self._run()
+        wizard = (
+            self.env["his.acad.pay.flat.wizard"]
+            .with_user(self.users["hr"])
+            .create({"run_id": run.id, "person_id": self._person().id, "flat_kind": "other", "amount": -120000})
+        )
+        with self.assertRaises(UserError):
+            wizard.action_add()
+        self.assertFalse(run.line_ids)
+        with mute_logger("odoo.sql_db"), self.assertRaises(IntegrityError), self.cr.savepoint():
+            self.env["his.acad.mission.rate"].sudo().create(
+                {"kind": "jury_master", "domain_group": "eco", "fee": -1, "hours": 0}
+            )
+
+    def test_wrong_flat_fee_removed(self):
+        run = self._run()
+        self.env["his.acad.pay.flat.wizard"].with_user(self.users["hr"]).create(
+            {"run_id": run.id, "person_id": self._person().id, "flat_kind": "module_lead"}
+        ).action_add()
+        line = run.line_ids
+        line.with_user(self.users["hr"]).action_his_remove_flat()
+        self.assertFalse(line.exists())
+        self.env["his.acad.pay.flat.wizard"].with_user(self.users["hr"]).create(
+            {"run_id": run.id, "person_id": self._person("Autre").id, "flat_kind": "module_lead"}
+        ).action_add()
+        run.sudo().state = "table"
+        with self.assertRaises(UserError):
+            run.line_ids.with_user(self.users["hr"]).action_his_remove_flat()
+
+    def test_mission_confirm_refused_after_table(self):
+        run = self._run()
+        run.sudo().state = "table"
+        mission = self._mission()
+        with self.assertRaises(UserError):
+            mission.with_user(self.users["quality"]).action_his_confirm()
+        self.assertEqual(mission.state, "draft")

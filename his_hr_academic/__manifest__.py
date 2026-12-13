@@ -1,7 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 {
     "name": "Academic HR - Groupe HIS-HTC-IRA",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.1.0",
     "category": "Human Resources",
     "summary": "Teachers from CV to attestation: recruitment, contracts, service done and pay, renewal, attestations",
     "description": """
@@ -33,6 +33,7 @@ les roles par poste et les menus ; les processus arrivent un par PR.
         "security/his_hr_academic_rules.xml",
         "data/his_acad_roles.xml",
         "data/his_acad_rate_data.xml",
+        "data/his_acad_mission_rate_data.xml",
         "data/his_acad_service_user.xml",
         "data/his_acad_daypart_data.xml",
         "data/his_acad_job_data.xml",
@@ -41,6 +42,7 @@ les roles par poste et les menus ; les processus arrivent un par PR.
         "data/survey_acad_interview.xml",
         "data/his_acad_interview_mail.xml",
         "report/acad_sheet.xml",
+        "report/acad_pay_table.xml",
         "report/acad_contract.xml",
         "data/his_acad_document_types.xml",
         "data/his_acad_contract_mail.xml",
@@ -57,6 +59,9 @@ les roles par poste et les menus ; les processus arrivent un par PR.
         "views/application_templates.xml",
         "views/portal_templates.xml",
         "views/menus.xml",
+        "views/his_acad_pay_settings_views.xml",
+        "views/his_acad_pay_views.xml",
+        "views/his_acad_mission_views.xml",
         "views/his_acad_import_views.xml",
         "views/his_academic_semester_views.xml",
         "views/his_acad_writeback_views.xml",

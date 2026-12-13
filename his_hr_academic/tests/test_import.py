@@ -18,14 +18,12 @@ class TestImport(HisAcadCase):
         return [{"key": "C02-001", "data": {"teacher": "Nom Prenom", "hours": 30, **data}}]
 
     def test_same_row_twice_is_one_record(self):
-        first = self.Import.submit("registrar_attendance", self._rows())
-        second = self.Import.submit("registrar_attendance", self._rows())
+        first = self.Import.submit("registrar_catalogue", self._rows())
+        second = self.Import.submit("registrar_catalogue", self._rows())
         self.assertEqual(first["received"], 1)
         self.assertEqual(second["unchanged"], 1)
         self.assertEqual(
-            self.env["his.acad.import"].search_count(
-                [("source", "=", "registrar_attendance"), ("key", "=", "C02-001")]
-            ),
+            self.env["his.acad.import"].search_count([("source", "=", "registrar_catalogue"), ("key", "=", "C02-001")]),
             1,
         )
 
@@ -125,16 +123,16 @@ class TestImport(HisAcadCase):
             self.env["his.acad.import"].with_user(self.users["hr"]).create({"source": "flp", "key": "x"})
 
     def test_row_received_before_its_handler_is_applied_later(self):
-        self.assertEqual(self.Import.submit("registrar_attendance", self._rows())["received"], 1)
+        self.assertEqual(self.Import.submit("registrar_catalogue", self._rows())["received"], 1)
         self.assertEqual(
-            self.Import.submit("registrar_attendance", self._rows())["unchanged"], 1, "still no handler: nothing to do"
+            self.Import.submit("registrar_catalogue", self._rows())["unchanged"], 1, "still no handler: nothing to do"
         )
 
         def apply(rec):
             rec.state = "applied"
 
-        with patch.object(self.Model, "_his_apply_registrar_attendance", apply, create=True):
-            self.assertEqual(self.Import.submit("registrar_attendance", self._rows())["applied"], 1)
+        with patch.object(self.Model, "_his_apply_registrar_catalogue", apply, create=True):
+            self.assertEqual(self.Import.submit("registrar_catalogue", self._rows())["applied"], 1)
 
     def test_one_failing_row_leaves_the_others_applied(self):
         def apply(rec):

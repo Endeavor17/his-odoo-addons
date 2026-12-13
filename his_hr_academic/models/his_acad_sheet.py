@@ -26,7 +26,16 @@ RATE_FIELDS = {"rate_domain", "hourly_rate"}
 # Pay figures: Faculty Affairs and the director only (final review I2; R5-20).
 PAY_GROUPS = "his_hr_academic.group_acad_hr,his_hr_academic.group_acad_director"
 # Set by Odoo only (contract creation, FLP import).
-LINE_PROTECTED = {"contract_id", "flp_key", "flp_course_ids"}
+LINE_PROTECTED = {
+    "contract_id",
+    "flp_key",
+    "flp_course_ids",
+    "flp_annex",
+    "flp_done",
+    "att_progress",
+    "att_absences",
+    "att_import_id",
+}
 # Changes only through the buttons (sudo).
 SHEET_PROTECTED = {"state", "name", "person_id", "applicant_id", "need_id", "source"}
 
@@ -170,12 +179,27 @@ class HisAcadSheetLine(models.Model):
     contract_id = fields.Many2one("his.acad.contract", string="Contract", readonly=True, index=True, copy=False)
     flp_key = fields.Char(string="HIS_ID", readonly=True, index=True, copy=False, help="Row of the FLP sheet.")
     flp_course_ids = fields.Char(string="FLP Course IDs", readonly=True, copy=False)
+    # R6-5: one HIS_ID gives the content line (annex 01) and, with in-class hours, an annex 02 line.
+    flp_annex = fields.Selection(
+        [("01", "Annex 01"), ("02", "Annex 02")], string="FLP Annex", readonly=True, copy=False
+    )
+    flp_done = fields.Boolean(string="FLP Stages Done", readonly=True, copy=False)
+    # R6-4: the Registrar's progress (0.71 for 71 %) and teacher absences, set by W3.
+    att_progress = fields.Float(string="Progress", readonly=True, copy=False, groups=PAY_GROUPS)
+    att_absences = fields.Integer(string="Teacher Absences", readonly=True, copy=False, groups=PAY_GROUPS)
+    att_import_id = fields.Many2one(
+        "his.acad.import", string="Attendance Row", readonly=True, copy=False, groups=PAY_GROUPS
+    )
     hours_label = fields.Char(compute="_compute_doc_labels")
     weekly_label = fields.Char(compute="_compute_doc_labels")
     rate_label = fields.Char(compute="_compute_doc_labels", groups=PAY_GROUPS)
     amount_label = fields.Char(compute="_compute_doc_labels", groups=PAY_GROUPS)
     rate_family = fields.Selection(
-        [("in_presence", "In-presence"), ("flipped_content", "Flipped/Digital content (annex 01)")],
+        [
+            ("in_presence", "In-presence"),
+            ("flipped_content", "Flipped/Digital content (annex 01)"),
+            ("flipped_inclass", "Flipped in-class (annex 02)"),
+        ],
         compute="_compute_rate_family",
         store=True,
     )
@@ -200,10 +224,13 @@ class HisAcadSheetLine(models.Model):
             line.rate_label = f"{line.hourly_rate:,.0f}".replace(",", "\u202f")
             line.amount_label = f"{line.planned_amount:,.2f}".replace(",", "\u202f")
 
-    @api.depends("mode")
+    @api.depends("mode", "flp_annex")
     def _compute_rate_family(self):
         for line in self:
-            line.rate_family = "in_presence" if line.mode in IN_PRESENCE else "flipped_content"
+            if line.flp_annex == "02":
+                line.rate_family = "flipped_inclass"
+            else:
+                line.rate_family = "in_presence" if line.mode in IN_PRESENCE else "flipped_content"
 
     def _his_default_rate_domain(self):
         self.ensure_one()

@@ -52,6 +52,62 @@
         <field name="groups" eval="[(4, ref('group_acad_pedagogy'))]"/>
         <field name="domain_force">[('res_model', 'in', ['hr.applicant', 'his.acad.need', 'his.acad.sheet'])]</field>
     </record>
+    <!-- Paie (R6-1, R6-12) : une campagne par societe ; les Finances ne la voient qu'une fois transmise. -->
+    <record id="rule_pay_run_company" model="ir.rule">
+        <field name="name">Pay runs: own companies</field>
+        <field name="model_id" ref="model_his_acad_pay_run"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_pay_line_company" model="ir.rule">
+        <field name="name">Pay lines: own companies</field>
+        <field name="model_id" ref="model_his_acad_pay_line"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_mission_company" model="ir.rule">
+        <field name="name">Missions: own companies</field>
+        <field name="model_id" ref="model_his_acad_mission"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_pay_flat_wizard_own" model="ir.rule">
+        <field name="name">Flat fee dialog: own only</field>
+        <field name="model_id" ref="model_his_acad_pay_flat_wizard"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+    <record id="rule_pay_justify_wizard_own" model="ir.rule">
+        <field name="name">Justify dialog: own only</field>
+        <field name="model_id" ref="model_his_acad_pay_justify_wizard"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+    <record id="rule_pay_run_hr" model="ir.rule">
+        <field name="name">Pay runs: Faculty Affairs all</field>
+        <field name="model_id" ref="model_his_acad_pay_run"/>
+        <field name="groups" eval="[(4, ref('group_acad_hr'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="rule_pay_run_finance" model="ir.rule">
+        <field name="name">Pay runs: Finance once sent</field>
+        <field name="model_id" ref="model_his_acad_pay_run"/>
+        <field name="groups" eval="[(4, ref('group_acad_finance'))]"/>
+        <field name="domain_force">[('state', '=', 'sent_finance')]</field>
+    </record>
+    <record id="rule_pay_line_hr" model="ir.rule">
+        <field name="name">Pay lines: Faculty Affairs all</field>
+        <field name="model_id" ref="model_his_acad_pay_line"/>
+        <field name="groups" eval="[(4, ref('group_acad_hr'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="rule_pay_line_finance" model="ir.rule">
+        <field name="name">Pay lines: Finance once sent</field>
+        <field name="model_id" ref="model_his_acad_pay_line"/>
+        <field name="groups" eval="[(4, ref('group_acad_finance'))]"/>
+        <field name="domain_force">[('run_id.state', '=', 'sent_finance')]</field>
+    </record>
+    <record id="rule_step_finance" model="ir.rule">
+        <field name="name">Decisions: Finance reads the pay ones</field>
+        <field name="model_id" ref="model_his_acad_step"/>
+        <field name="groups" eval="[(4, ref('group_acad_finance'))]"/>
+        <field name="domain_force">[('res_model', '=', 'his.acad.pay.run')]</field>
+    </record>
     <!-- Decisions : le directeur pedagogique lit celles des contrats qu'il signe. -->
     <record id="rule_step_director" model="ir.rule">
         <field name="name">Decisions: the director reads the contract ones</field>

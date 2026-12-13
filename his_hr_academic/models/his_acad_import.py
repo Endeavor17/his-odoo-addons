@@ -41,6 +41,23 @@ NOON = 12 * 60 + 30
 FLP_LEVELS = ("L1", "L2", "L3", "M1", "M2")
 FLP_UNITS = ("uef", "uem", "ued", "uet")
 FLP_LANGS = ("ar", "fr", "en")
+# Column holding the teacher's name, per source (the "Choose the Teacher" dialog reads it).
+TEACHER_COLUMN = {"flp": "W", "registrar_attendance": "D"}
+ATTENDANCE_MODES = ("classroom", "enhanced", "live", "flipped")
+
+
+def _pct(value):
+    """A Registrar progress cell: "71%" -> 0.71, a bare number as is; blank or a formula error
+    (#DIV/0!) -> None (progress unknown)."""
+    text = str(value if value is not None else "").strip().replace("\u00a0", "").replace(" ", "")
+    if not text or text.startswith("#"):
+        return None
+    percent = text.endswith("%")
+    try:
+        number = float(text.rstrip("%").replace(",", "."))
+    except ValueError:
+        return None
+    return number / 100 if percent else number
 
 
 def _num(value):
@@ -94,6 +111,9 @@ class HisAcadImport(models.Model):
     res_model = fields.Char(string="Target Model", readonly=True)
     res_id = fields.Integer(string="Target Record", readonly=True)
     resolution = fields.Json(readonly=True, help="A person's choice for a row that needed review, reused next time.")
+    # Registrar rows: last time W3 sent the row (unchanged ones too), so a row gone from the
+    # sheet is told apart from current data (review 6.2 I2).
+    last_seen = fields.Datetime(readonly=True)
     his_needs_person = fields.Boolean(
         string="Teacher to Name", readonly=True, help="The row waits for Faculty Affairs to name the teacher."
     )
@@ -124,14 +144,20 @@ class HisAcadImport(models.Model):
             rec = Import.search([("source", "=", source), ("key", "=", key)], limit=1)
             # Same content already handled: nothing to do. An error is retried, and so is a row
             # received before its source had a handler.
+            # A Registrar row in review is tried again: the line or the teacher may exist now
+            # and the sheet stops changing at the end of the semester (review 6.2 M5).
+            done = ("applied",) if source == "registrar_attendance" else ("applied", "review")
+            seen = {"last_seen": fields.Datetime.now()} if source == "registrar_attendance" else {}
             if (
                 rec
                 and rec.payload_hash == digest
-                and (rec.state in ("applied", "review") or (rec.state == "received" and not has_handler))
+                and (rec.state in done or (rec.state == "received" and not has_handler))
             ):
+                if seen:
+                    rec.write(seen)
                 counts["unchanged"] += 1
                 continue
-            vals = {"payload": data, "payload_hash": digest, "state": "received", "message": False}
+            vals = {"payload": data, "payload_hash": digest, "state": "received", "message": False, **seen}
             if rec:
                 rec.write(vals)
             else:
@@ -304,7 +330,7 @@ class HisAcadImport(models.Model):
 
     # --- W1 : feuille FLP (Flipped), une ligne = un cours x un enseignant ---------------------
 
-    def _his_flp_person(self, name):
+    def _his_teacher_person(self, name):
         """R5-7: the person a human chose for this HIS_ID while the sheet still shows the same
         name, else the one active teacher of exactly that name (case and spaces aside)."""
         Person = self.env["his.person"].sudo()
@@ -367,31 +393,103 @@ class HisAcadImport(models.Model):
     def _his_review(self, message, needs_person=False):
         self.write({"state": "review", "message": message, "his_needs_person": needs_person})
 
-    def _his_apply_flp(self):
-        """W1 (R5-5..R5-8): an FLP row with a teacher and a course becomes a Flipped line on the
-        teacher's FLP sheet for the FLP semester, then a contract or an amendment."""
+    # --- W3 : presences du Registrar, une ligne = methode x groupe x module x enseignant ---------
+
+    def _his_attendance_line(self, person, semester, mode, group, module):
+        """R6-3: the teacher's line of that semester for the row's mode (Flipped -> the annex 02
+        line), module title or code and group (when the line has one)."""
+        Line = self.env["his.acad.sheet.line"].sudo()
+        domain = [("sheet_id.person_id", "=", person.id), ("sheet_id.semester_id", "=", semester.id)]
+        domain += [("flp_annex", "=", "02")] if mode == "flipped" else [("mode", "=", mode)]
+        module_key, group_key = " ".join(module.split()).casefold(), group.strip().casefold()
+        lines = Line.search(domain).filtered(
+            lambda line: (
+                line.contract_id.state != "cancelled"
+                and module_key
+                in {" ".join((line.module_id.name or "").split()).casefold(), (line.module_id.code or "").casefold()}
+                and (not line.group_id or (line.group_id.name or "").strip().casefold() == group_key)
+            )
+        )
+        exact = lines.filtered(lambda line: line.group_id)
+        return exact if len(exact) == 1 else lines
+
+    def _his_apply_registrar_attendance(self):
+        """W3 (R6-2..R6-4): the Registrar's progress (`DW`) and teacher absences (`DY`) land on
+        the matching sheet line. Odoo never reads the day codes (Director, 2026-12-12)."""
         data = self.payload or {}
         self.his_needs_person = False
-        semester = self.env["his.academic.semester"].sudo().search([("his_flp_current", "=", True)], limit=1)
+        tab = " ".join(_cv(data, "tab").split())
+        semester = (
+            self.env["his.academic.semester"].sudo().search([("his_acad_attendance_tab", "=ilike", tab)], limit=1)
+            if tab
+            else None
+        )
         if not semester:
-            raise ValueError("No semester receives the FLP rows: tick Receives FLP Rows on the semester.")
-        line = self.env["his.acad.sheet.line"].sudo().search([("flp_key", "=", self.key)], limit=1)
-        name = " ".join(_cv(data, "W").split())
-        codes = re.split(r"[\s,;/+]+", _cv(data, "B"))
-        code = codes[0] if codes else ""
-        if not name or not code:
-            if line and line.contract_id.state != "cancelled":
-                self._his_review("Teacher or course removed from the sheet: check the contract.")
-            else:
-                self.message = "No teacher or no course code yet: nothing created."
+            raise ValueError(f"No semester has the tab {tab!r}: set Registrar Attendance Tab on the semester.")
+        mode = _cv(data, "A").lower()
+        if mode == "digital":
+            self.message = "Digital is paid from the FLP milestones: nothing changed."
             return
-        hours, weeks = _num(data.get("K")), int(_num(data.get("O")))
-        person, problem = self._his_flp_person(name)
+        if mode not in ATTENDANCE_MODES:
+            raise ValueError(f"Unknown teaching method {_cv(data, 'A')!r}.")
+        person, problem = self._his_teacher_person(" ".join(_cv(data, "D").split()))
         if problem:
             self._his_review(problem, needs_person=True)
             return
-        module = self._his_flp_module(code, data)
-        vals = {"module_id": module.id, "hours_lecture": hours, "weeks": weeks, "flp_course_ids": _cv(data, "B")}
+        line = self._his_attendance_line(person, semester, mode, _cv(data, "B"), _cv(data, "C"))
+        if len(line) == 1 and self._his_table_done(line):
+            # R6-4: an unchanged row never gets here; a changed or new one waits for a person.
+            self._his_review("The pay table of this line is already generated: check by hand.")
+            return
+        if len(line) == 1 and line.att_import_id and line.att_import_id != self:
+            # Two Registrar rows on one line (several groups, one line without a group): never
+            # the last one wins silently (review 6.2 I1).
+            # Neither row is paid as if alone: the pay line shows the attendance as missing (final review I3).
+            line.write({"att_import_id": False, "att_progress": 0, "att_absences": 0})
+            self._his_review(
+                "Another Registrar row already feeds this line: justify or return the gap on the pay line."
+            )
+            return
+        if len(line) != 1:
+            self._his_review(
+                "Several teaching lines match this row: justify or return the gap on the pay line."
+                if line
+                else "No teaching line for this row: justify or return the gap on the pay line."
+            )
+            return
+        progress = _pct(data.get("DW"))
+        if progress is None:
+            line.write({"att_import_id": False, "att_progress": 0, "att_absences": 0})
+            self.message = "Progress not readable (%s): attendance cleared." % (_cv(data, "DW") or "blank")
+        else:
+            if not 0 <= progress <= 2:
+                raise ValueError(f"Progress out of range: {_cv(data, 'DW')!r} (a percentage is expected).")
+            absences = _num(data.get("DY"))
+            if absences < 0 or absences != int(absences):
+                raise ValueError(f"Teacher absences must be a whole number: {_cv(data, 'DY')!r}.")
+            absences = int(absences)
+            line.write({"att_import_id": self.id, "att_progress": progress, "att_absences": absences})
+        self.write({"res_model": line._name, "res_id": line.id})
+
+    def _his_table_done(self, line):
+        from .his_acad_pay import TABLE_DONE  # import circulaire au chargement
+
+        return bool(
+            self.env["his.acad.pay.line"]
+            .sudo()
+            .search_count([("sheet_line_id", "=", line.id), ("run_id.state", "in", TABLE_DONE)], limit=1)
+        )
+
+    def _his_flp_line(self, annex):
+        return (
+            self.env["his.acad.sheet.line"]
+            .sudo()
+            .search([("flp_key", "=", self.key), ("flp_annex", "=", annex)], limit=1)
+        )
+
+    def _his_flp_upsert(self, line, person, semester, vals, annex):
+        """One FLP line (annex 01 content or annex 02 in-class, R6-5) created or updated.
+        Returns (line, review message)."""
         if line and line.sheet_id.person_id != person and line.contract_id.state in (False, "cancelled"):
             # The row went to another teacher after the first one's contract was cancelled: the old
             # line stays with the cancelled contract as its history (review 5.6 I4).
@@ -404,24 +502,72 @@ class HisAcadImport(models.Model):
             if changed:
                 if line.sheet_id.person_id != person or line.contract_id.state not in ("created", "checked"):
                     # R5-8: never a silent change to a prepared contract (or another teacher's).
-                    self._his_review("Changed after the contract was prepared: check by hand.")
-                    return
+                    return line, "Changed after the contract was prepared: check by hand."
                 overridden = line.hourly_rate != line._his_grid_rate()
-                module_changed = line.module_id != module
+                module_changed = line.module_id.id != vals["module_id"]
                 line.write(vals)
                 if module_changed and not overridden:
                     line._his_set_rates()  # a Faculty Affairs rate is never replaced (R5-17)
-        else:
-            Sheet = self.env["his.acad.sheet"].sudo()
-            sheet = Sheet.search(
-                [("person_id", "=", person.id), ("semester_id", "=", semester.id), ("source", "=", "flp")], limit=1
-            ) or Sheet.create({"person_id": person.id, "semester_id": semester.id, "source": "flp", "state": "sent"})
-            line = (
-                self.env["his.acad.sheet.line"]
-                .sudo()
-                .create({**vals, "sheet_id": sheet.id, "mode": "flipped", "flp_key": self.key})
-            )
-            self.env["his.acad.contract"]._his_from_lines(line)
+            return line, ""
+        Sheet = self.env["his.acad.sheet"].sudo()
+        sheet = Sheet.search(
+            [("person_id", "=", person.id), ("semester_id", "=", semester.id), ("source", "=", "flp")], limit=1
+        ) or Sheet.create({"person_id": person.id, "semester_id": semester.id, "source": "flp", "state": "sent"})
+        line = (
+            self.env["his.acad.sheet.line"]
+            .sudo()
+            .create({**vals, "sheet_id": sheet.id, "mode": "flipped", "flp_key": self.key, "flp_annex": annex})
+        )
+        self.env["his.acad.contract"]._his_from_lines(line)
+        return line, ""
+
+    def _his_apply_flp(self):
+        """W1 (R5-5..R5-8, R6-5): an FLP row with a teacher and a course becomes a Flipped line
+        (annex 01) on the teacher's FLP sheet for the FLP semester, plus an annex 02 line when the
+        row has in-class hours (`AR`), then a contract or an amendment."""
+        data = self.payload or {}
+        self.his_needs_person = False
+        semester = self.env["his.academic.semester"].sudo().search([("his_flp_current", "=", True)], limit=1)
+        if not semester:
+            raise ValueError("No semester receives the FLP rows: tick Receives FLP Rows on the semester.")
+        line, line02 = self._his_flp_line("01"), self._his_flp_line("02")
+        name = " ".join(_cv(data, "W").split())
+        codes = re.split(r"[\s,;/+]+", _cv(data, "B"))
+        code = codes[0] if codes else ""
+        if not name or not code:
+            if any(old.contract_id.state != "cancelled" for old in line | line02):
+                self._his_review("Teacher or course removed from the sheet: check the contract.")
+            else:
+                self.message = "No teacher or no course code yet: nothing created."
+            return
+        hours, weeks = _num(data.get("K")), int(_num(data.get("O")))
+        in_class = _num(data.get("AR"))
+        person, problem = self._his_teacher_person(name)
+        if problem:
+            self._his_review(problem, needs_person=True)
+            return
+        module = self._his_flp_module(code, data)
+        vals = {"module_id": module.id, "hours_lecture": hours, "weeks": weeks, "flp_course_ids": _cv(data, "B")}
+        line, problem = self._his_flp_upsert(line, person, semester, vals, "01")
+        if not problem and in_class > 0:
+            # R6-5: the in-class part is one week of AR hours, on an HR-06 amendment.
+            vals02 = {**vals, "hours_lecture": in_class, "weeks": 1}
+            line02, problem = self._his_flp_upsert(line02, person, semester, vals02, "02")
+        elif not problem and line02 and line02.contract_id.state not in (False, "cancelled"):
+            problem = "In-class hours removed from the sheet: check the amendment."
+        if not problem and in_class > 0 and not line02.contract_id:
+            # Every annex 02 is an amendment of a live main contract (spec 5, Kinds): one may exist now.
+            self.env["his.acad.contract"]._his_from_lines(line02)
+            if not line02.contract_id:
+                problem = "No live main contract for the in-class hours: check the teacher's contract."
+        # Milestones are pay data, never a contract change (R6-5): stored at any time, review or not.
+        if line:
+            line.flp_done = _cv(data, "AL").upper() == "TRUE"
+        if line02:
+            line02.flp_done = _cv(data, "AX").upper() == "TRUE"
+        if problem:
+            self._his_review(problem)
+            return
         self.write({"res_model": line._name, "res_id": line.id})
         total = _num(data.get("AC"))
         if total and abs(total - line.planned_amount) > 1:

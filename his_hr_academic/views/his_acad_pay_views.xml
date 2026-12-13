@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_his_acad_pay_line_list" model="ir.ui.view">
+        <field name="name">his.acad.pay.line.list</field>
+        <field name="model">his.acad.pay.line</field>
+        <field name="arch" type="xml">
+            <list string="Pay Lines" create="0" delete="0" decoration-warning="gap and gap_state == 'open'"
+                  decoration-danger="gap_state == 'returned'">
+                <field name="person_id"/>
+                <field name="kind"/>
+                <field name="module_id"/>
+                <field name="sheet_line_id" column_invisible="1"/>
+                <field name="mission_id" optional="hide"/>
+                <field name="flat_kind" optional="hide"/>
+                <field name="planned_hours" optional="hide" invisible="not sheet_line_id"/>
+                <field name="progress" widget="percentage" optional="show" invisible="not sheet_line_id"/>
+                <field name="absences" optional="hide" invisible="not sheet_line_id"/>
+                <field name="hours_due" invisible="not sheet_line_id"/>
+                <field name="hours_deducted" optional="hide" invisible="not sheet_line_id"/>
+                <field name="hourly_rate" optional="hide" invisible="not sheet_line_id"/>
+                <field name="amount" sum="Total"/>
+                <field name="gap" column_invisible="1"/>
+                <field name="gap_reason" optional="show"/>
+                <field name="gap_state" optional="hide"/>
+                <field name="payment_state" widget="badge" optional="show"/>
+                <button name="action_his_remove_flat" type="object" string="Remove" icon="fa-trash"
+                        invisible="kind != 'flat'" groups="his_hr_academic.group_acad_hr"
+                        confirm="Remove this flat fee?"/>
+                <button name="action_his_open_justify" type="object" string="Justify" icon="fa-check"
+                        invisible="not gap or gap_state == 'justified'" groups="his_hr_academic.group_acad_hr"/>
+                <button name="action_his_mark_ongoing" type="object" string="Ongoing" icon="fa-hourglass-half"
+                        invisible="payment_state != 'not_started'" groups="his_hr_academic.group_acad_finance"/>
+                <button name="action_his_mark_paid" type="object" string="Paid" icon="fa-check-circle"
+                        invisible="payment_state == 'paid'" groups="his_hr_academic.group_acad_finance"/>
+                <button name="action_his_open_return" type="object" string="Return" icon="fa-undo"
+                        invisible="not gap or gap_state != 'open'" groups="his_hr_academic.group_acad_hr"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_his_acad_pay_run_list" model="ir.ui.view">
+        <field name="name">his.acad.pay.run.list</field>
+        <field name="model">his.acad.pay.run</field>
+        <field name="arch" type="xml">
+            <list string="Pay Runs">
+                <field name="name"/>
+                <field name="semester_id"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="total_amount"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_his_acad_pay_run_form" model="ir.ui.view">
+        <field name="name">his.acad.pay.run.form</field>
+        <field name="model">his.acad.pay.run</field>
+        <field name="arch" type="xml">
+            <form string="Pay Run" class="o_his_ui">
+                <header>
+                    <button name="action_his_collect" type="object" string="Collect the Lines" class="btn-primary"
+                            invisible="state not in ('collecting', 'computed', 'gaps', 'correction', 'justified')" groups="his_hr_academic.group_acad_hr"/>
+                    <button name="action_his_open_flat" type="object" string="Add a Flat Fee"
+                            invisible="state not in ('collecting', 'computed', 'gaps', 'correction', 'justified')"
+                            groups="his_hr_academic.group_acad_hr"/>
+                    <button name="action_his_compute" type="object" string="Compute the Hours"
+                            invisible="state not in ('collecting', 'computed', 'gaps', 'correction', 'justified')"
+                            groups="his_hr_academic.group_acad_hr"/>
+                    <button name="action_his_table" type="object" string="Generate the Pay Table" class="btn-primary"
+                            invisible="state not in ('computed', 'justified')" groups="his_hr_academic.group_acad_hr"/>
+                    <button name="action_his_attach" type="object" string="Attach the Pieces" class="btn-primary"
+                            invisible="state != 'table'" groups="his_hr_academic.group_acad_hr"/>
+                    <button name="action_his_send_finance" type="object" string="Send to Finance" class="btn-primary"
+                            invisible="state != 'attached'" groups="his_hr_academic.group_acad_hr"/>
+                    <field name="state" widget="statusbar" statusbar_visible="collecting,computed,table,attached,sent_finance"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="semester_id" readonly="id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group>
+                            <field name="total_amount"/>
+                            <field name="sent_on" invisible="not sent_on"/>
+                            <field name="table_pdf_id" invisible="not table_pdf_id"/>
+                            <field name="table_xlsx_id" invisible="not table_xlsx_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="lines" string="Lines">
+                            <field name="line_ids" readonly="1" context="{'list_view_ref': 'his_hr_academic.view_his_acad_pay_line_list'}"/>
+                        </page>
+                        <page name="pieces" string="Pieces for Finance" invisible="not piece_ids">
+                            <field name="piece_ids" widget="many2many_binary" readonly="1"/>
+                        </page>
+                        <page name="decisions" string="Decisions">
+                            <field name="his_step_ids" readonly="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="action_his_acad_pay_run" model="ir.actions.act_window">
+        <field name="name">Pay Runs</field>
+        <field name="res_model">his.acad.pay.run</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <menuitem id="menu_acad_pay_root" name="Teacher Pay" parent="menu_acad_root" sequence="30"
+              groups="his_hr_academic.group_acad_hr,his_hr_academic.group_acad_finance"/>
+    <menuitem id="menu_acad_pay_runs" name="Pay Runs" parent="menu_acad_pay_root" sequence="10"
+              action="action_his_acad_pay_run"/>
+</odoo>

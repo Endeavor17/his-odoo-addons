@@ -31,6 +31,12 @@
             <field name="description">Confirms the production milestones of Flipped and Digital courses.</field>
             <field name="group_ids" eval="[Command.set([ref('group_acad_campus')])]"/>
         </record>
+        <!-- R6-1 : la Finance a son propre groupe, sans dependre des achats. -->
+        <record id="role_acad_finance" model="his.role">
+            <field name="name">Academic Pay (Finance)</field>
+            <field name="description">Finance: teacher pay runs sent by Faculty Affairs, payment status of each line.</field>
+            <field name="group_ids" eval="[Command.set([ref('group_acad_finance')])]"/>
+        </record>
         <!-- Role de service : sur le compte svc_n8n_academic, jamais sur un poste.
              Distinct de role_n8n_service (compte des admissions) : moindre privilege. -->
         <record id="role_n8n_academic" model="his.role">

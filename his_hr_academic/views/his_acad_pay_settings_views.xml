@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_his_acad_pay_settings_form" model="ir.ui.view">
+        <field name="name">his.acad.pay.settings.form</field>
+        <field name="model">his.acad.pay.settings</field>
+        <field name="arch" type="xml">
+            <form string="Teacher Pay Settings" class="o_his_ui">
+                <group>
+                    <field name="absence_hours"/>
+                    <field name="short_progress" required="1"/>
+                    <field name="agreement" filename="agreement_filename"/>
+                    <field name="agreement_filename" invisible="1"/>
+                </group>
+                <footer>
+                    <button name="action_save" type="object" string="Save" class="btn-primary"/>
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_his_acad_pay_settings" model="ir.actions.act_window">
+        <field name="name">Teacher Pay Settings</field>
+        <field name="res_model">his.acad.pay.settings</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+    <record id="view_his_acad_pay_justify_wizard_form" model="ir.ui.view">
+        <field name="name">his.acad.pay.justify.wizard.form</field>
+        <field name="model">his.acad.pay.justify.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Justify the Gap" class="o_his_ui">
+                <group>
+                    <field name="line_ids" invisible="1"/>
+                    <field name="reason" placeholder="Why this gap is accepted"/>
+                    <field name="change_amount"/>
+                    <field name="amount" invisible="not change_amount" required="change_amount"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Justify" class="btn-primary"/>
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <menuitem id="menu_acad_pay_settings" name="Teacher Pay Settings" parent="menu_acad_config" sequence="40"
+              action="action_his_acad_pay_settings" groups="his_hr_academic.group_acad_hr"/>
+</odoo>
