@@ -1286,3 +1286,24 @@ of runs, lines, missions; `i18n/fr.po`, `i18n/ar.po`; `tests/test_portal.py`.
 - [ ] Push + PR + merge on green (approved 2026-12-09); staging auto `-u`; ask the Director
   before the first W3 run (Registrar sheet read only, semester tab set, W3 activated) and before
   re-importing W1 with the new letters. HIS-MEMORY sync after each push.
+
+### PR 6 rulings made while building (2026-12-13; reasons in the build ledger)
+
+- R6-15 Annex 02 lines always go on an HR-06 amendment of a live main contract; with no live main
+  the FLP row goes to review (never a main contract made of in-class hours). Migration
+  19.0.1.1.0 marks existing FLP lines `flp_annex = 01`.
+- R6-16 Registrar rows: a line fed by another row, several matching lines, a line whose pay table
+  exists -> review; progress outside 0–2 or absences not a whole non-negative number -> error;
+  blank progress clears the line's attendance; review rows are re-applied at every W3 run;
+  `last_seen` marks rows W3 still sends, and a line whose row stopped coming is a pay gap.
+- R6-17 Pay runs move only through their buttons (state, semester, company, sent date protected);
+  lines can be collected until the table; justify / return check the record rules first.
+- R6-18 Faculty Affairs keep the pay settings through a dialog (they cannot edit the company);
+  the Moustachir agreement is readable by Faculty Affairs and Finance only.
+- R6-19 Pieces are copied onto the pay run (Finance cannot read the HR documents); only teachers
+  on a Vacataire contract need them.
+- R6-20 Flat fees > 0, removable until the table; mission rates never negative; a mission cannot
+  be confirmed once its semester's pay table exists.
+- R6-21 The xlsx keeps every text as text (no formula, no link); gap reasons, the run name and
+  the menu are translated at display.
+

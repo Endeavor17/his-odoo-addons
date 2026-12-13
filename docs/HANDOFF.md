@@ -5,7 +5,7 @@ modules, deployment, current state and known gaps. **Keep it current**: update
 the "State" and "Open items" sections in the same PR as the work that changes
 them.
 
-- Last updated: **2026-12-13**: staging steps of academic HR PR 4 and PR 5 done (academic jobs
+- Last updated: **2026-12-13**: academic HR PR 6 (process 03, pay) built; staging steps of PR 4 and PR 5 done (academic jobs
   installed, W6 run once, W1/W1b active, FLP teachers loaded); W6 sends one batch at a time.
 - Facts checked against git, `gh` or the files in this repo on 2026-12-09 have no
   tag. Anything taken from older working notes and not re-checked is tagged
@@ -232,6 +232,21 @@ Credentials are never kept in this repo. Ask the Director.
   W1b (`w1b_flp_writeback.json`) writes the contract kind only to the **HIS test copy** and, for
   live rows, sends Odoo a **dry-run plan** (`report_plan`: cell, current → planned value) and
   writes nothing. Programme heads no longer read contracts (pay data).
+  PR 6 = process 03, service done and pay (in `his_hr_academic`): W3
+  (`deploy/n8n/w3_registrar_attendance.json`, daily, read only) brings the Registrar's progress %
+  (`DW`) and teacher absences (`DY`) per course row onto the teaching line (Odoo never reads the
+  day codes); an FLP row with in-class hours (`AR`) gets an annex 02 line on an HR-06 amendment,
+  and its milestones (`AL` / `AX`) mark the line done. The pay run `his.acad.pay.run` (Academic
+  HR > Teacher Pay) collects the lines of signed contracts, confirmed missions (QA) and flat fees,
+  computes hours due (progress ≥ 100 % = planned hours, never extra; absences deduct
+  `his_acad_absence_hours` each; under 100 % held for review or pro rata, a company setting),
+  shows gaps that Faculty Affairs justify (reason, amount) or return to the programme heads,
+  then generates the pay table (PDF from `report/acad_pay_table.odt`, xlsx), copies each
+  vacataire's ID card and bank details plus the company's Moustachir agreement onto the run, and
+  sends it to Finance (`group_acad_finance`, role "Academic Pay (Finance)"), who record each
+  line's payment status; FLP lines queue that status for W1b (columns `AO` / `BA`). The portal
+  shows each contract's payment status. Settings: Academic HR > Configuration > Teacher Pay
+  Settings; mission rates: Configuration > Mission Rates.
 - **Next planned work after that**: HR emails and PDFs. PDFs are to be built as LibreOffice
   templates on the engine of PR 3 (`report_py3o` + `his_report_templates`). Not started;
   it needs a spec first.
@@ -321,6 +336,21 @@ Grouped by owner. Items from the notes are UNVERIFIED unless a PR number is give
   employer authorisation): HR can edit the list (Document Types, flag "Teacher Piece").
 - A cancelled contract whose kind was already written to the test copy keeps it there (the
   queue has no "blank" value).
+
+**Academic HR PR 6 (needs the Director, HR or Faculty Affairs)**
+- Three pay rules HR has not answered ship as company settings (Teacher Pay Settings): an absence
+  deducts 1.5 h at the line's rate; progress under 100 % holds the line for review (other choice:
+  pro rata); annex 02 hours = the FLP sheet's `AR`. HR to confirm. Question for HR: with pro rata
+  an absence costs twice (no ✓ lowers the progress, then 1.5 h is deducted), and the Registrar's
+  absence count still counts an absence made up later.
+- Mission fees are the spec's grid (Mission Rates): Faculty Affairs to confirm the formula. A
+  mission-only or flat-fee-only person (outside examiner) reaches Finance without ID / bank piece.
+- Before the first W3 run (Director's OK): import the W3 export, set the Registrar sheet id and
+  the tab in its read node, W0 as error workflow, set **Registrar Attendance Tab** on the
+  semester (e.g. `FALL 26 I COURSES TRACKING`). W1 must be re-imported (or its code node edited)
+  for the new letters `AL AR AX`. Upload the Moustachir agreement and give the Finance post the
+  role "Academic Pay (Finance)".
+- Every n8n `submit` call reaching Odoo three times (see PR 4/5 notes) also applies to W3.
 
 **Engineering gaps (ours)**
 - Security: any internal user without a maintenance group can read every
