@@ -49,7 +49,7 @@
    "waitBetweenTries": 5000,
    "credentials": {
     "googleApi": {
-     "name": "Google - HIS academic"
+     "name": "Google - HIS academic (HTTP, Sheets)"
     }
    }
   },
@@ -82,7 +82,7 @@
    "waitBetweenTries": 5000,
    "credentials": {
     "googleApi": {
-     "name": "Google - HIS academic"
+     "name": "Google - HIS academic (HTTP, Sheets)"
     }
    }
   },
