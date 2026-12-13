@@ -5,8 +5,8 @@ modules, deployment, current state and known gaps. **Keep it current**: update
 the "State" and "Open items" sections in the same PR as the work that changes
 them.
 
-- Last updated: **2026-12-12**, on `main` at `6a46ee2` (PR #125, academic HR PR 4) + PR 5 of
-  academic HR (process 02, contract and file; branch `feature/hr-academic-02`).
+- Last updated: **2026-12-13**: staging steps of academic HR PR 4 and PR 5 done (academic jobs
+  installed, W6 run once, W1/W1b active, FLP teachers loaded); W6 sends one batch at a time.
 - Facts checked against git, `gh` or the files in this repo on 2026-12-09 have no
   tag. Anything taken from older working notes and not re-checked is tagged
   **UNVERIFIED (as of <date>)**. Server state was not checked in this session:
@@ -280,27 +280,34 @@ Grouped by owner. Items from the notes are UNVERIFIED unless a PR number is give
 - Copy Center real prices (P-16). Restaurant weekly delivery quantities.
   Small-bottle prices. Unconfirmed identity rules (A1–A5 check digit).
 
-**Academic HR PR 4 (needs the Director or Faculty Affairs)**
-- Install `his_hr_academic_jobs` on staging (`odoo-upgrade his_hr_academic_jobs --install`):
-  it installs `website`, needs the Director's OK. `website` also auto-installs `website_crm`,
-  `website_crm_sms`, `website_sms`, `website_payment`, `website_mail`: the module closes the
-  public form `/website/form/crm.lead` (admissions leads come through n8n only), lets the core
-  `/website/form/hr.applicant` take published staff jobs only, and clears Odoo's English sample
-  job text from existing jobs, and shows the "Website" app to website editors only. The
-  public token pages (acknowledgement, hiring upload, candidate, academic application) are
-  `website=True, multilang=False` routes so they still render once `website` is installed
-  (trap 19). The website then shows Odoo's default theme ("Your Logo"): a
-  HIS website theme is not done. reCAPTCHA keys are not set (Settings > reCAPTCHA): without
-  them the check is inactive.
-- Run W6 once: needs the Director's OK and the Faculty Affairs sheet id (the export holds a
-  placeholder). It reads the sheet only.
+**Academic HR PR 4 (staging done 2026-12-13)**
+- `his_hr_academic_jobs` is installed on staging (with the Director's OK; it brought `website`,
+  `website_crm`, `website_crm_sms`, `website_sms`, `website_payment`, `website_mail`,
+  `website_links`, `website_hr_recruitment`, `google_recaptcha`). `/jobs` answers, the public
+  form `/website/form/crm.lead` is closed (404). Still open: the website shows Odoo's default
+  theme ("Your Logo"), a HIS website theme is not done; reCAPTCHA keys are not set (Settings >
+  reCAPTCHA), so the check is inactive.
+- W6 ran once on staging (2026-12-13, workflow kept in n8n, manual trigger, inactive): 2,767
+  sheet rows, 2,321 keys, **541 applicants in the CV pool**, 1,780 rows skipped with no personal
+  data kept (1,718 no consent, 62 Excluded), 70 in **Needs Review** ("Same key, another name":
+  left by the first runs, before one row per key). W6 now sends **one batch at a time** and
+  **one row per key (the last in sheet order)**: in parallel, rows sharing a key raced on the
+  same import record and every applicant touched the pool job's counter (serialization
+  failures recorded as row errors).
 - The real HR-03 teaching sheet template: Faculty Affairs replace the shipped default from the
   template screen when they deliver it.
 
 **Academic HR PR 5 (needs the Director or Faculty Affairs)**
-- Run W1 and W1b on staging (import both exports, set the live FLP sheet id in W1/W1b, W0 as
-  error workflow, tick **Receives FLP Rows** on the right semester): needs the Director's OK.
-  The live sheet is only read; W1b writes only to the HIS test copy (C99-* fictional rows).
+- W1 and W1b are **active** on staging every 15 min since 2026-12-13 (semester "2026-2027
+  Automne" receives the FLP rows). The live sheet is only read; W1b writes only to the HIS test
+  copy (C99-* fictional rows). 2026-12-13: the 23 teacher names of the FLP rows were loaded on
+  staging as Teacher persons (name only: the sheet has no e-mail or phone), so the 26 rows with a
+  teacher and a course are applied (23 contracts in state "created"); 17 rows still have no
+  teacher or course in the sheet. On prod the teachers come from the
+  go-live load, not from the FLP names.
+- Every n8n call to `his.acad.import/submit` (W1 and W6) reaches Odoo **three times**, 5 s apart
+  (the retry wait), each answered 200, with no error in n8n's log; a plain GET with the same
+  retry setting is sent once. Harmless (a resent row is "unchanged") but not understood.
 - Question for the Director: should a separate HIS-owned sheet mirror the values Odoo decides
   (contract kind, later payment status), since the live FLP sheet is never written?
 - Real HR-04 (classroom contract) template; HR-05 / HR-06 were rebuilt from the Campus+ Word
