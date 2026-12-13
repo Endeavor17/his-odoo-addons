@@ -83,7 +83,10 @@ class HisAcadAttestationGenerate(models.TransientModel):
             if not (lines or missions):
                 empty.append(person.name)
                 continue
-            attestation = Attestation.create({"person_id": person.id, "academic_year": year, "company_id": company.id})
+            # No English "created" note in the chatter: the step log says it (as for renewals, PR 7).
+            attestation = Attestation.with_context(mail_create_nolog=True).create(
+                {"person_id": person.id, "academic_year": year, "company_id": company.id}
+            )
             attestation._his_snapshot()
             if named:
                 attestation._his_render_files()
