@@ -194,6 +194,12 @@ msgstr "ينشئ أودو العقد انطلاقا من البطاقة التق
 
 #. module: his_hr_academic
 #. odoo-python
+#: code:addons/his_hr_academic/wizards/his_acad_pay_flat.py:0
+msgid "A flat fee is more than 0 DA."
+msgstr "يفوق المبلغ الجزافي 0 دج."
+
+#. module: his_hr_academic
+#. odoo-python
 #: code:addons/his_hr_academic/models/hr_job.py:0
 msgid "A job is either a teaching call or a staff job, not both."
 msgstr "المنصب إما إعلان تدريس وإما منصب موظفين، لا الاثنان معًا."
@@ -202,6 +208,11 @@ msgstr "المنصب إما إعلان تدريس وإما منصب موظفين
 #: model:ir.model.constraint,message:his_hr_academic.constraint_his_acad_mission_count_positive
 msgid "A mission counts at least one work."
 msgstr "تضم المهمة عملاً واحداً على الأقل."
+
+#. module: his_hr_academic
+#: model:ir.model.constraint,message:his_hr_academic.constraint_his_acad_mission_rate_amounts_positive
+msgid "A mission fee or hours is never negative."
+msgstr "لا تكون أتعاب المهمة أو ساعاتها سالبة أبداً."
 
 #. module: his_hr_academic
 #. odoo-python
@@ -2548,6 +2559,12 @@ msgstr "عن بُعد"
 #. module: his_hr_academic
 #. odoo-python
 #: code:addons/his_hr_academic/models/his_acad_pay.py:0
+msgid "Only a flat fee of a pay run not yet tabled is removed."
+msgstr "لا يُسحب إلا مبلغ جزافي لدورة أجور لم يُنشأ جدولها بعد."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_pay.py:0
 msgid "Only a gap of a pay run being checked is justified."
 msgstr "لا يُبرَّر إلا فارق في دورة أجور قيد التحقق."
 
@@ -3031,8 +3048,14 @@ msgstr "عدد التذكيرات"
 
 #. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_need_view_form
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_pay_line_list
 msgid "Remove"
 msgstr "سحب"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_pay_line_list
+msgid "Remove this flat fee?"
+msgstr "سحب هذا المبلغ الجزافي؟"
 
 #. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_sheet__source__renewal
@@ -3835,6 +3858,13 @@ msgid ""
 "The n8n account that imports academic sheets and writes back the FLP "
 "columns."
 msgstr "حساب n8n الذي يستورد الجداول الأكاديمية ويعيد كتابة أعمدة جدول FLP."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_mission.py:0
+msgid ""
+"The pay table of this semester is already generated: ask Faculty Affairs."
+msgstr "جدول أجور هذا السداسي مُنشأ بالفعل: راجع شؤون الأساتذة."
 
 #. module: his_hr_academic
 #. odoo-python

@@ -36,6 +36,7 @@ class HisAcadMissionRate(models.Model):
     hours = fields.Float(help="Hours paid per supervised work; 0 for the jury kinds.")
 
     _kind_domain_unique = models.UniqueIndex("(kind, COALESCE(domain_group, ''))")
+    _amounts_positive = models.Constraint("CHECK(fee >= 0 AND hours >= 0)", "A mission fee or hours is never negative.")
 
     @api.model
     def _his_amount(self, kind, domain_group, count):
@@ -103,7 +104,23 @@ class HisAcadMission(models.Model):
     def action_his_confirm(self):
         check_group(self.env, "quality")
         self.check_access("write")
+        from .his_acad_pay import TABLE_DONE  # import circulaire au chargement
+
         for mission in self.sudo():
+            # A mission confirmed after its pay table would never be paid (review 6.4 I3).
+            if (
+                self.env["his.acad.pay.run"]
+                .sudo()
+                .search_count(
+                    [
+                        ("semester_id", "=", mission.semester_id.id),
+                        ("company_id", "=", mission.company_id.id),
+                        ("state", "in", TABLE_DONE),
+                    ],
+                    limit=1,
+                )
+            ):
+                raise UserError(_("The pay table of this semester is already generated: ask Faculty Affairs."))
             if not mission.domain_group and mission.kind not in JURY_KINDS:
                 raise UserError(_("Give the domain group of the supervised work."))
             mission.state = "confirmed"

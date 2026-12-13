@@ -22,6 +22,9 @@
                 <field name="gap_reason" optional="show"/>
                 <field name="gap_state" optional="show"/>
                 <field name="payment_state" widget="badge" optional="show"/>
+                <button name="action_his_remove_flat" type="object" string="Remove" icon="fa-trash"
+                        invisible="kind != 'flat'" groups="his_hr_academic.group_acad_hr"
+                        confirm="Remove this flat fee?"/>
                 <button name="action_his_open_justify" type="object" string="Justify" icon="fa-check"
                         invisible="not gap or gap_state == 'justified'" groups="his_hr_academic.group_acad_hr"/>
                 <button name="action_his_mark_ongoing" type="object" string="Ongoing" icon="fa-hourglass-half"

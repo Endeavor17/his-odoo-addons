@@ -429,6 +429,16 @@ class HisAcadPayLine(models.Model):
                     key, column, PAYMENT_VALUES[[k for k, _l in PAYMENT_STATES].index(state)]
                 )
 
+    def action_his_remove_flat(self):
+        """A flat fee entered by mistake goes, until the table is generated (review 6.4 I2)."""
+        check_group(self.env, "hr")
+        self.check_access("read")
+        for line in self.sudo():
+            if line.kind != "flat" or line.run_id.state not in COLLECTABLE:
+                raise UserError(_("Only a flat fee of a pay run not yet tabled is removed."))
+            line.run_id._his_log("Flat fee removed", reason=f"{line.person_id.name}: {line.amount:g} DA")
+            line.unlink()
+
     def action_his_mark_ongoing(self):
         return self.action_his_payment("ongoing")
 

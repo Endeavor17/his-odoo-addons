@@ -1,5 +1,7 @@
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
+from odoo.tools import mute_logger
+from psycopg2 import IntegrityError
 
 from .common import HisAcadCase
 from .test_contract import ContractMixin
@@ -78,3 +80,41 @@ class TestMission(PayMixin, ContractMixin, InterviewMixin, HisAcadCase):
             Wizard.with_user(self.users["quality"]).create(
                 {"run_id": run.id, "person_id": person.id, "flat_kind": "module_lead"}
             ).action_add()
+
+    def test_negative_amounts_refused(self):
+        run = self._run()
+        wizard = (
+            self.env["his.acad.pay.flat.wizard"]
+            .with_user(self.users["hr"])
+            .create({"run_id": run.id, "person_id": self._person().id, "flat_kind": "other", "amount": -120000})
+        )
+        with self.assertRaises(UserError):
+            wizard.action_add()
+        self.assertFalse(run.line_ids)
+        with mute_logger("odoo.sql_db"), self.assertRaises(IntegrityError), self.cr.savepoint():
+            self.env["his.acad.mission.rate"].sudo().create(
+                {"kind": "jury_master", "domain_group": "eco", "fee": -1, "hours": 0}
+            )
+
+    def test_wrong_flat_fee_removed(self):
+        run = self._run()
+        self.env["his.acad.pay.flat.wizard"].with_user(self.users["hr"]).create(
+            {"run_id": run.id, "person_id": self._person().id, "flat_kind": "module_lead"}
+        ).action_add()
+        line = run.line_ids
+        line.with_user(self.users["hr"]).action_his_remove_flat()
+        self.assertFalse(line.exists())
+        self.env["his.acad.pay.flat.wizard"].with_user(self.users["hr"]).create(
+            {"run_id": run.id, "person_id": self._person("Autre").id, "flat_kind": "module_lead"}
+        ).action_add()
+        run.sudo().state = "table"
+        with self.assertRaises(UserError):
+            run.line_ids.with_user(self.users["hr"]).action_his_remove_flat()
+
+    def test_mission_confirm_refused_after_table(self):
+        run = self._run()
+        run.sudo().state = "table"
+        mission = self._mission()
+        with self.assertRaises(UserError):
+            mission.with_user(self.users["quality"]).action_his_confirm()
+        self.assertEqual(mission.state, "draft")

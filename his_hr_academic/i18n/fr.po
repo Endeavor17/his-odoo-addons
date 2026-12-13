@@ -200,6 +200,12 @@ msgstr "Un contrat est créé par Odoo à partir de la fiche technique."
 
 #. module: his_hr_academic
 #. odoo-python
+#: code:addons/his_hr_academic/wizards/his_acad_pay_flat.py:0
+msgid "A flat fee is more than 0 DA."
+msgstr "Un forfait dépasse 0 DA."
+
+#. module: his_hr_academic
+#. odoo-python
 #: code:addons/his_hr_academic/models/hr_job.py:0
 msgid "A job is either a teaching call or a staff job, not both."
 msgstr ""
@@ -210,6 +216,11 @@ msgstr ""
 #: model:ir.model.constraint,message:his_hr_academic.constraint_his_acad_mission_count_positive
 msgid "A mission counts at least one work."
 msgstr "Une mission compte au moins un travail."
+
+#. module: his_hr_academic
+#: model:ir.model.constraint,message:his_hr_academic.constraint_his_acad_mission_rate_amounts_positive
+msgid "A mission fee or hours is never negative."
+msgstr "Un honoraire ou des heures de mission ne sont jamais négatifs."
 
 #. module: his_hr_academic
 #. odoo-python
@@ -2577,6 +2588,12 @@ msgstr "En ligne"
 #. module: his_hr_academic
 #. odoo-python
 #: code:addons/his_hr_academic/models/his_acad_pay.py:0
+msgid "Only a flat fee of a pay run not yet tabled is removed."
+msgstr "Seul le forfait d'une campagne sans tableau de paie se retire."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_pay.py:0
 msgid "Only a gap of a pay run being checked is justified."
 msgstr "Seul l'écart d'une campagne de paie en vérification se justifie."
 
@@ -3065,8 +3082,14 @@ msgstr "Nombre de relances"
 
 #. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_need_view_form
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_pay_line_list
 msgid "Remove"
 msgstr "Retirer"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_pay_line_list
+msgid "Remove this flat fee?"
+msgstr "Retirer ce forfait ?"
 
 #. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_sheet__source__renewal
@@ -3879,6 +3902,15 @@ msgid ""
 msgstr ""
 "Le compte n8n qui importe les feuilles académiques et réécrit les colonnes "
 "de la feuille FLP."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_mission.py:0
+msgid ""
+"The pay table of this semester is already generated: ask Faculty Affairs."
+msgstr ""
+"Le tableau de paie de ce semestre est déjà généré : voyez les Affaires "
+"professorales."
 
 #. module: his_hr_academic
 #. odoo-python

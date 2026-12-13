@@ -1,4 +1,5 @@
-from odoo import api, fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import UserError
 
 from ..models.his_acad_need import check_group
 from ..models.his_acad_pay import COLLECTABLE
@@ -35,6 +36,8 @@ class HisAcadPayFlatWizard(models.TransientModel):
     def action_add(self):
         self.ensure_one()
         check_group(self.env, "hr")
+        if self.amount <= 0:
+            raise UserError(_("A flat fee is more than 0 DA."))
         self.run_id.check_access("read")
         self.run_id._his_check_state(*COLLECTABLE)
         self.env["his.acad.pay.line"].sudo().create(
