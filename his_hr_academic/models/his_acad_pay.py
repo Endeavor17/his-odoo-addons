@@ -3,7 +3,6 @@ import io
 from datetime import timedelta
 
 import xlsxwriter
-
 from odoo import _, api, fields, models
 from odoo.addons.his_hr_dossier.models.lang import his_lang
 from odoo.exceptions import AccessError, UserError
