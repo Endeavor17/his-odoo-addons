@@ -30,6 +30,7 @@ class HisAcademicSemester(models.Model):
             semester.name = f"{semester.academic_year or ''} {dict(SEASONS).get(semester.season, '')}".strip()
 
     @api.depends("academic_year", "season")
+    @api.depends_context("lang")
     def _compute_display_name(self):
         seasons = dict(self._fields["season"]._description_selection(self.env))
         for semester in self:

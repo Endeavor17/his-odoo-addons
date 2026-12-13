@@ -4,5 +4,6 @@ from . import (
     his_acad_pay_justify,
     his_acad_pay_settings,
     his_acad_reason_wizard,
+    his_acad_renewal_assign,
     his_acad_resolve_wizard,
 )

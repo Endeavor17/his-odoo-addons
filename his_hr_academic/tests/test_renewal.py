@@ -1,0 +1,320 @@
+import re
+from datetime import date
+
+from odoo.exceptions import AccessError, UserError
+from odoo.tests import HttpCase, tagged
+from odoo.tools import mute_logger
+from psycopg2 import IntegrityError
+
+from .common import HisAcadCase
+from .test_contract import ContractMixin
+from .test_interview import InterviewMixin
+
+
+class RenewalMixin:
+    @classmethod
+    def _renewal_setup(cls):
+        cls._contract_setup()
+        cls.semester.renewal_deadline = "2027-06-20"
+        cls.next_semester = cls.env["his.academic.semester"].create(
+            {"academic_year": "2027-2028", "season": "fall", "date_start": "2027-10-01", "date_end": "2028-02-01"}
+        )
+
+    @classmethod
+    def _signed_teacher(cls, name, email, state="signed"):
+        person = (
+            cls.env["his.person"]
+            .sudo()
+            .create({"name": name, "type_personne": "enseignant", "rang_academique": "MCA", "email": email})
+        )
+        sheet = (
+            cls.env["his.acad.sheet"]
+            .sudo()
+            .create(
+                {
+                    "person_id": person.id,
+                    "semester_id": cls.semester.id,
+                    "line_ids": [
+                        (0, 0, {"module_id": cls.mod_a.id, "mode": "classroom", "hours_lecture": 1.5, "weeks": 12})
+                    ],
+                }
+            )
+        )
+        sheet.state = "sent"
+        contract = cls.env["his.acad.contract"].sudo()._his_from_lines(sheet.line_ids)
+        contract._his_portal_user()
+        contract.state = state
+        person.partner_id.user_ids.password = f"Renew-{name.split()[0]}-2027"
+        return contract
+
+    def _open(self, user_key="hr"):
+        return (
+            self.semester.with_user(self.users[user_key])
+            .with_context(his_acad_today=date(2027, 6, 1))
+            .action_his_open_renewal()
+        )
+
+    def _renewal_mails(self, email):
+        # The portal invitation sent with the contract is not counted.
+        return self.env["mail.mail"].sudo().search([("email_to", "ilike", email), ("model", "=", "his.acad.renewal")])
+
+    def _renewals(self):
+        return self.env["his.acad.renewal"].sudo().search([("semester_id", "=", self.semester.id)], order="id")
+
+
+@tagged("post_install", "-at_install")
+class TestRenewal(RenewalMixin, ContractMixin, InterviewMixin, HisAcadCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls._renewal_setup()
+        cls.signed = cls._signed_teacher("Signe Enseignant", "signe@example.dz")
+        cls.handed = cls._signed_teacher("Remis Enseignant", "remis@example.dz", state="handed")
+        cls.created = cls._signed_teacher("Cree Enseignant", "cree@example.dz", state="created")
+        cls.cancelled = cls._signed_teacher("Annule Enseignant", "annule@example.dz", state="cancelled")
+
+    def test_open_creates_one_per_signed_teacher(self):
+        self._open()
+        renewals = self._renewals()
+        self.assertEqual(renewals.person_id, self.signed.person_id | self.handed.person_id)
+        self.assertEqual(set(renewals.mapped("state")), {"form_sent"})
+        self.assertEqual(renewals.next_semester_id, self.next_semester)
+        self.assertEqual(renewals.mapped("deadline"), [date(2027, 6, 20)] * 2)
+        mails = self._renewal_mails("signe@example.dz")
+        self.assertEqual(len(mails), 1)
+        self.assertIn("/my/teaching", mails.body_html)
+        self.assertTrue(renewals[0].his_step_ids, "opening is logged")
+
+    def test_open_only_by_faculty_affairs(self):
+        with self.assertRaises(AccessError):
+            self._open("pedagogy")
+
+    def test_open_needs_deadline_and_next_semester(self):
+        self.semester.renewal_deadline = False
+        with self.assertRaises(UserError):
+            self._open()
+        self.semester.renewal_deadline = "2027-06-20"
+        self.next_semester.active = False
+        with self.assertRaises(UserError):
+            self._open()
+        self.assertFalse(self._renewals())
+
+    def test_open_twice_no_duplicate(self):
+        self._open()
+        late = self._signed_teacher("Tardif Enseignant", "tardif@example.dz")
+        self._open()
+        self.assertEqual(len(self._renewals()), 3)
+        self.assertIn(late.person_id, self._renewals().person_id)
+        self.assertEqual(len(self._renewal_mails("signe@example.dz")), 1, "no second mail")
+
+    def test_reminder_once_three_days_before(self):
+        self._open()
+        renewal = self._renewals()[0]
+        Renewal = self.env["his.acad.renewal"].sudo()
+        count = lambda: len(self._renewal_mails(renewal.person_id.email))  # noqa: E731
+        before = count()
+        Renewal._cron_his_acad_renewal_reminders(today=date(2027, 6, 16))
+        self.assertEqual(count(), before, "too early")
+        Renewal._cron_his_acad_renewal_reminders(today=date(2027, 6, 17))
+        Renewal._cron_his_acad_renewal_reminders(today=date(2027, 6, 18))
+        self.assertEqual(count(), before + 1, "one reminder, once")
+        self.assertTrue(renewal.reminded)
+
+    def test_answered_renewal_gets_no_reminder(self):
+        self._open()
+        renewal = self._renewals()[0]
+        renewal._his_portal_answer({"continue_wish": "no"}, today=date(2027, 6, 1))
+        renewal.env["his.acad.renewal"]._cron_his_acad_renewal_reminders(today=date(2027, 6, 18))
+        self.assertFalse(renewal.reminded)
+
+    def test_answer_stores_wishes_ranked(self):
+        self._open()
+        renewal = self._renewals()[0]
+        errors = renewal._his_portal_answer(
+            {
+                "continue_wish": "yes",
+                "module_ids": [self.mod_b.id, self.mod_a.id, self.mod_b.id],
+                "daypart_ids": self.env["his.acad.daypart"].search([], limit=2).ids,
+                "weekly_hours": 6,
+                "comment": "Plutot le matin",
+            },
+            today=date(2027, 6, 1),
+        )
+        self.assertEqual(errors, [])
+        self.assertEqual(renewal.state, "answered")
+        self.assertEqual(renewal.wish_ids.sorted("sequence").module_id, self.mod_b | self.mod_a)
+        self.assertEqual((renewal.weekly_hours, len(renewal.daypart_ids)), (6, 2))
+        self.assertEqual(renewal.answered_on, date(2027, 6, 1))
+
+    def test_answer_needs_choice_and_modules_when_continuing(self):
+        self._open()
+        renewal = self._renewals()[0]
+        self.assertTrue(renewal._his_portal_answer({}, today=date(2027, 6, 1)))
+        self.assertTrue(renewal._his_portal_answer({"continue_wish": "yes", "weekly_hours": 4}, today=date(2027, 6, 1)))
+        self.assertEqual(renewal.state, "form_sent")
+
+    def test_answer_refused_after_deadline_or_decision(self):
+        self._open()
+        renewal = self._renewals()[0]
+        self.assertTrue(renewal._his_portal_answer({"continue_wish": "no"}, today=date(2027, 6, 21)))
+        self.assertEqual(renewal.state, "form_sent")
+        renewal.state = "ended"
+        self.assertTrue(renewal._his_portal_answer({"continue_wish": "no"}, today=date(2027, 6, 1)))
+        self.assertEqual(renewal.state, "ended")
+
+    def test_renewal_changes_only_through_buttons(self):
+        self._open()
+        renewal = self._renewals()[0]
+        for key in ("hr", "pedagogy"):
+            with self.assertRaises(AccessError):
+                renewal.with_user(self.users[key]).write({"state": "continue"})
+        for key in ("finance", "quality", "director"):
+            self.env.invalidate_all()
+            with self.assertRaises(AccessError):
+                renewal.with_user(self.users[key]).read(["state"])
+
+    def test_wish_needs_exactly_one_owner(self):
+        self._open()
+        Wish = self.env["his.acad.wish"].sudo()
+        with self.assertRaises(IntegrityError), mute_logger("odoo.sql_db"), self.env.cr.savepoint():
+            Wish.create({"module_id": self.mod_a.id})
+        app = self.env["hr.applicant"].sudo().create({"partner_name": "x", "job_id": self.job.id})
+        with self.assertRaises(IntegrityError), mute_logger("odoo.sql_db"), self.env.cr.savepoint():
+            Wish.create({"module_id": self.mod_a.id, "applicant_id": app.id, "renewal_id": self._renewals()[0].id})
+
+    def test_programme_head_and_faculty_affairs_open_the_form(self):
+        # review 7.3 I1: the form reads steps, remarks and wishes with the user's own rights
+        self._open()
+        renewal = self._renewals()[0]
+        renewal._his_portal_answer(
+            {"continue_wish": "yes", "module_ids": [self.mod_a.id], "weekly_hours": 4}, today=date(2027, 6, 1)
+        )
+        self.env["his.acad.remark"].with_user(self.users["quality"]).create(
+            {"person_id": renewal.person_id.id, "body": "r"}
+        )
+        spec = {
+            "name": {},
+            "his_step_ids": {"fields": {"display_name": {}}},
+            "remark_ids": {"fields": {"body": {}}},
+            "wish_ids": {"fields": {"module_id": {"fields": {"display_name": {}}}}},
+        }
+        for key in ("pedagogy", "hr"):
+            self.env.invalidate_all()
+            data = renewal.with_user(self.users[key]).web_read(spec)[0]
+            self.assertEqual(len(data["remark_ids"]), 1, key)
+            self.assertTrue(data["his_step_ids"], key)
+
+    def test_no_answer_clears_modules_and_hours(self):
+        # review 7.3 I2
+        self._open()
+        renewal = self._renewals()[0]
+        renewal._his_portal_answer(
+            {"continue_wish": "no", "module_ids": [self.mod_a.id], "weekly_hours": 5}, today=date(2027, 6, 1)
+        )
+        self.assertEqual((renewal.wish_ids, renewal.weekly_hours), (self.env["his.acad.wish"], 0))
+
+    def test_open_refused_after_deadline(self):
+        with self.assertRaises(UserError):
+            self.semester.with_user(self.users["hr"]).with_context(
+                his_acad_today=date(2027, 6, 21)
+            ).action_his_open_renewal()
+
+    def test_no_reminder_right_after_a_late_opening(self):
+        self.semester.with_user(self.users["hr"]).with_context(
+            his_acad_today=date(2027, 6, 18)
+        ).action_his_open_renewal()
+        renewal = self._renewals()[0]
+        before = len(self._renewal_mails(renewal.person_id.email))
+        self.env["his.acad.renewal"]._cron_his_acad_renewal_reminders(today=date(2027, 6, 19))
+        self.assertEqual(len(self._renewal_mails(renewal.person_id.email)), before)
+
+    def test_staff_who_teach_are_asked(self):
+        person = (
+            self.env["his.person"]
+            .sudo()
+            .create(
+                {
+                    "name": "Staff Enseignant",
+                    "type_personne": "employe",
+                    "email": "staff.t@example.dz",
+                }
+            )
+        )
+        employee = self.env["hr.employee"].sudo().create({"name": "Staff Enseignant", "person_id": person.id})
+        sheet = (
+            self.env["his.acad.sheet"]
+            .sudo()
+            .create(
+                {
+                    "person_id": person.id,
+                    "semester_id": self.semester.id,
+                    "line_ids": [
+                        (0, 0, {"module_id": self.mod_a.id, "mode": "classroom", "hours_lecture": 1.5, "weeks": 12})
+                    ],
+                }
+            )
+        )
+        sheet.state = "sent"
+        contract = self.env["his.acad.contract"].sudo()._his_from_lines(sheet.line_ids)
+        contract.state = "signed"
+        self._open()
+        renewal = self._renewals().filtered(lambda r: r.person_id == person)
+        self.assertEqual(renewal.employee_id, employee)
+
+    def test_open_mails_in_teacher_language(self):
+        if "fr_FR" not in dict(self.env["res.lang"].get_installed()):
+            self.skipTest("French not installed")
+        self.signed.person_id.partner_id.lang = "fr_FR"
+        self._open()
+        mail = self._renewal_mails("signe@example.dz")
+        self.assertTrue(mail.subject.startswith("Enseigner à HIS"), mail.subject)
+        self.assertIn("Bonjour", mail.body_html)
+
+
+@tagged("post_install", "-at_install")
+class TestRenewalPortal(RenewalMixin, ContractMixin, InterviewMixin, HisAcadCase, HttpCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls._renewal_setup()
+        cls.mine = cls._signed_teacher("Moi Enseignant", "moi@example.dz")
+        cls.other = cls._signed_teacher("Autre Enseignant", "autre@example.dz")
+        cls.semester.renewal_deadline = "2099-06-20"  # the portal compares with today
+        cls.semester.sudo().action_his_open_renewal()
+        Renewal = cls.env["his.acad.renewal"].sudo()
+        cls.my_renewal = Renewal.search([("person_id", "=", cls.mine.person_id.id)])
+        cls.other_renewal = Renewal.search([("person_id", "=", cls.other.person_id.id)])
+
+    def _login(self):
+        self.authenticate(self.mine.person_id.partner_id.user_ids.login, "Renew-Moi-2027")
+
+    def _csrf(self, url):
+        return re.search(r'name="csrf_token" value="([^"]+)"', self.url_open(url).text).group(1)
+
+    def test_portal_answer_stores_wishes_ranked(self):
+        self._login()
+        self.assertIn(f"/my/teaching/renewal/{self.my_renewal.id}", self.url_open("/my/teaching").text)
+        url = f"/my/teaching/renewal/{self.my_renewal.id}"
+        response = self.url_open(
+            url,
+            data={
+                "csrf_token": self._csrf(url),
+                "continue_wish": "yes",
+                "module_1": str(self.mod_b.id),
+                "module_2": str(self.mod_a.id),
+                "weekly_hours": "6",
+                "comment": "ok",
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(self.my_renewal.state, "answered")
+        self.assertEqual(self.my_renewal.wish_ids.sorted("sequence").module_id, self.mod_b | self.mod_a)
+
+    def test_portal_renewal_of_another_teacher_is_404(self):
+        self._login()
+        url = f"/my/teaching/renewal/{self.other_renewal.id}"
+        self.assertEqual(self.url_open(url).status_code, 404)
+        csrf = self._csrf(f"/my/teaching/renewal/{self.my_renewal.id}")
+        response = self.url_open(url, data={"csrf_token": csrf, "continue_wish": "no"})
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(self.other_renewal.state, "form_sent")

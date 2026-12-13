@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_his_acad_remark_list" model="ir.ui.view">
+        <field name="name">his.acad.remark.list</field>
+        <field name="model">his.acad.remark</field>
+        <field name="arch" type="xml">
+            <list string="Remarks">
+                <field name="date"/>
+                <field name="person_id"/>
+                <field name="semester_id" optional="show"/>
+                <field name="body"/>
+                <field name="author_id" widget="many2one_avatar_user" optional="show"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_his_acad_remark_form" model="ir.ui.view">
+        <field name="name">his.acad.remark.form</field>
+        <field name="model">his.acad.remark</field>
+        <field name="arch" type="xml">
+            <form string="Remark" class="o_his_ui">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="person_id" options="{'no_create': True, 'no_open': True}" context="{'his_acad_pick_teacher': 1}"/>
+                            <field name="semester_id" options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="date"/>
+                            <field name="author_id"/>
+                        </group>
+                    </group>
+                    <field name="body" placeholder="What happened, when, and what was said to the teacher."/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_his_acad_remark_search" model="ir.ui.view">
+        <field name="name">his.acad.remark.search</field>
+        <field name="model">his.acad.remark</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="teacher_name" string="Teacher"/>
+                <field name="body"/>
+                <field name="semester_id"/>
+                <group>
+                    <filter name="group_person" string="Teacher" context="{'group_by': 'teacher_name'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_his_acad_remark" model="ir.actions.act_window">
+        <field name="name">Remarks</field>
+        <field name="res_model">his.acad.remark</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <menuitem id="menu_acad_end_root" name="End of Semester" parent="menu_acad_root" sequence="40"
+        groups="group_acad_hr,group_acad_pedagogy,group_acad_quality"/>
+    <menuitem id="menu_acad_remarks" name="Remarks" parent="menu_acad_end_root" sequence="20"
+        action="action_his_acad_remark"/>
+</odoo>

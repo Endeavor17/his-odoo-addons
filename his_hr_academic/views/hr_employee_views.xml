@@ -24,6 +24,9 @@
             <xpath expr="//header" position="inside">
                 <button name="action_his_badge_ready" type="object" string="Badge Ready" class="btn-primary"
                     invisible="his_badge_state != 'requested'" groups="his_hr_dossier.group_hr_it"/>
+                <button name="action_his_badge_disable" type="object" string="Badge Disabled"
+                    invisible="his_badge_state in (False, 'none', 'disabled')" groups="his_hr_dossier.group_hr_it"
+                    confirm="Badge and access disabled?"/>
             </xpath>
             <xpath expr="//sheet/notebook" position="before">
                 <group name="his_badge" invisible="his_badge_state in (False, 'none')"

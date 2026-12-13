@@ -2,6 +2,7 @@ from . import (  # isort: skip
     his_acad_step,  # the steps mixin first: other models inherit it
     his_acad_daypart,
     his_academic_semester,
+    his_academic_course,
     his_person,
     his_acad_import,
     his_acad_need,
@@ -10,6 +11,8 @@ from . import (  # isort: skip
     his_acad_contract,
     his_acad_pay,
     his_acad_mission,
+    his_acad_remark,
+    his_acad_renewal,
     his_acad_batch,
     his_acad_wish,
     his_acad_writeback,
