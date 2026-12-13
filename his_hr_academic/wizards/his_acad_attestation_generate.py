@@ -85,7 +85,11 @@ class HisAcadAttestationGenerate(models.TransientModel):
                 continue
             attestation = Attestation.create({"person_id": person.id, "academic_year": year, "company_id": company.id})
             attestation._his_snapshot()
-            attestation._his_render_files()
+            if named:
+                attestation._his_render_files()
+            else:
+                # A whole year: LibreOffice runs in the cron, the request would time out (review 8.2 I2).
+                attestation.files_pending = True
             attestation.with_env(self.env)._his_log("Attestation generated")
             created |= attestation
         if named and empty:

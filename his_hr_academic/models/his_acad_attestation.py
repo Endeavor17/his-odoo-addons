@@ -84,6 +84,9 @@ class HisAcadAttestation(models.Model):
     batch_id = fields.Many2one("his.acad.batch", string="Signing Batch", readonly=True, index=True, copy=False)
     date_signed = fields.Date(string="Signed On", readonly=True, copy=False)
     pdf_id = fields.Many2one("ir.attachment", string="Attestation PDF", readonly=True, copy=False)
+    docx_id = fields.Many2one("ir.attachment", string="Attestation (Word)", readonly=True, copy=False)
+    # A year generated at once is rendered by the cron, not inside the request (review 8.2 I2).
+    files_pending = fields.Boolean(string="Files Being Prepared", readonly=True, copy=False)
     signed_scan = fields.Binary(string="Signed Attestation (scan)", attachment=True, copy=False)
     handed_on = fields.Date(readonly=True, copy=False)
     document_id = fields.Many2one("his.hr.document", string="Copy in the File", readonly=True, copy=False)
@@ -143,13 +146,8 @@ class HisAcadAttestation(models.Model):
         Attachment = self.env["ir.attachment"].sudo()
         for attestation in self:
             name = "attestation_%s_%s" % (attestation.teacher_name_fr, attestation.academic_year)
-            Attachment.search(
-                [
-                    ("res_model", "=", attestation._name),
-                    ("res_id", "=", attestation.id),
-                    ("name", "in", (f"{name}.pdf", f"{name}.docx")),
-                ]
-            ).unlink()
+            # Only the files generated before: never a file posted in the chatter (review 8.2 I1).
+            (attestation.sudo().pdf_id | attestation.sudo().docx_id).unlink()
             pdf, _filetype = Report._render_py3o("his_hr_academic.report_acad_attestation", attestation.ids)
             docx = Report._his_render_py3o_as("his_hr_academic.report_acad_attestation", attestation.ids, "docx")
             files = Attachment.create(
@@ -164,8 +162,22 @@ class HisAcadAttestation(models.Model):
                     for data, ext, mimetype in ((pdf, "pdf", "application/pdf"), (docx, "docx", DOCX))
                 ]
             )
-            attestation.sudo().pdf_id = files[:1]
+            attestation.sudo().write({"pdf_id": files[0].id, "docx_id": files[1].id, "files_pending": False})
         return True
+
+    @api.model
+    def _cron_his_render_files(self):
+        """Renders the files of the attestations generated for a whole year, one commit each."""
+        todo = self.sudo().search([("files_pending", "=", True), ("state", "in", EDITABLE)], limit=200)
+        # Commits only inside the cron run (outside, _commit_progress commits the caller's cursor).
+        in_cron = bool(self.env.context.get("cron_id"))
+        Cron = self.env["ir.cron"]
+        if in_cron:
+            Cron._commit_progress(remaining=len(todo))
+        for attestation in todo:
+            attestation._his_render_files()
+            if in_cron and not Cron._commit_progress(1):
+                break
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -311,6 +323,8 @@ class HisAcadAttestation(models.Model):
     def action_check(self):
         check_group(self.env, "hr")
         self._his_check_state("generated")
+        if self.filtered("files_pending"):
+            raise UserError(_("The attestation file is still being prepared: check it in a few minutes."))
         self.sudo().state = "checked"
         self._his_log("Attestation checked")
         return True

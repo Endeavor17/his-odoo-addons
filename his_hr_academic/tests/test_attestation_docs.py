@@ -3,7 +3,7 @@ import io
 import zipfile
 from xml.sax.saxutils import escape
 
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
 from odoo.tools.safe_eval import safe_eval
 
@@ -57,6 +57,39 @@ class TestAttestationDocs(AttestationMixin, ContractMixin, InterviewMixin, HisAc
         )
         self.assertEqual(len(again), 2, "regenerating replaces the files")
         self.assertNotEqual(attestation.pdf_id, pdf)
+
+    def _files(self, attestation):
+        return self.env["ir.attachment"].search(
+            [("res_model", "=", "his.acad.attestation"), ("res_id", "=", attestation.id)]
+        )
+
+    def test_regenerate_replaces_its_own_files_only(self):
+        attestation = self._attested(missions=False, name="Misspelt Teacher")
+        old = self._files(attestation)
+        attestation.message_post(body="Marked up", attachments=[(attestation.pdf_id.name, b"%PDF-1.4 notes")])
+        upload = self._files(attestation) - old
+        attestation.person_id.sudo().name = "Renamed Teacher"
+        attestation.action_to_complete(reason="Name misspelt")
+        attestation.action_regenerate()
+        files = self._files(attestation)
+        self.assertFalse(old & files, "the previous generated files go")
+        self.assertIn(upload, files, "a file posted in the chatter stays")
+        self.assertEqual(len(files - upload), 2)
+        self.assertEqual(attestation.pdf_id.name, f"attestation_Renamed Teacher_{YEAR}.pdf")
+
+    def test_bulk_generation_renders_files_later(self):
+        for name in ("Bulk One", "Bulk Two"):
+            self._signed(self._person(name=name))
+        attestations = self._generate()
+        self.assertEqual(len(attestations), 2)
+        self.assertEqual(attestations.mapped("files_pending"), [True, True])
+        self.assertFalse(attestations.pdf_id, "no LibreOffice run inside the request")
+        with self.assertRaises(UserError):
+            attestations[:1].action_check()
+        self.env["his.acad.attestation"]._cron_his_render_files()
+        self.assertEqual(attestations.mapped("files_pending"), [False, False])
+        self.assertEqual(len(attestations.pdf_id), 2)
+        attestations[:1].action_check()
 
     def test_generated_odt_shows_the_fields(self):
         attestation = self._attested()

@@ -102,3 +102,38 @@ class TestAttestationBatch(AttestationMixin, ContractMixin, InterviewMixin, HisA
         attestation.action_handed()
         mail = self._mails("mailed@example.dz")
         self.assertTrue(mail.filtered(lambda m: "/my/teaching" in m.body_html))
+
+    def test_attestation_copy_never_asked_at_hiring(self):
+        doc_type = self.env.ref("his_hr_academic.doc_type_acad_attestation")
+        Type = self.env["his.hr.document.type"]
+        for contract_type in self.env["hr.contract.type"].search([]):
+            self.assertNotIn(doc_type, Type._his_required("hiring", contract_type), contract_type.name)
+
+    def test_handed_reopens_portal_login(self):
+        attestation = self._signed_attestation("Returning Teacher")
+        contract = self.env["his.acad.contract"].search([("person_id", "=", attestation.person_id.id)], limit=1)
+        user = contract.sudo()._his_portal_user()
+        user.active = False
+        attestation.write({"signed_scan": SCAN})
+        attestation.action_handed()
+        self.assertTrue(user.active)
+
+    def test_handed_with_archived_internal_login_notes_and_hands(self):
+        attestation = self._signed_attestation("Staff Teacher")
+        internal = (
+            self.env["res.users"]
+            .with_context(no_reset_password=True)
+            .create({"name": "Staff Teacher", "login": "staff.teacher@his.test"})
+        )
+        attestation.employee_id.sudo().user_id = internal
+        internal.active = False
+        attestation.write({"signed_scan": SCAN})
+        attestation.action_handed()
+        self.assertEqual(attestation.state, "handed")
+        self.assertTrue(attestation.sudo().message_ids.filtered(lambda m: "archived" in (m.body or "")))
+        self.assertFalse(internal.active)
+
+    def test_empty_contract_batch_keeps_its_message(self):
+        batch = self.env["his.acad.batch"].with_user(self.users["hr"]).create({"kind": "contracts"})
+        with self.assertRaisesRegex(UserError, "Add the convened contracts"):
+            batch.action_send()

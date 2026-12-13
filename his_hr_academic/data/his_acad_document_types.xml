@@ -44,6 +44,8 @@
         <record id="doc_type_acad_attestation" model="his.hr.document.type">
             <field name="name">Teacher: teaching attestation</field>
             <field name="sequence">120</field>
+            <!-- Produced by Odoo, never asked at a hiring (review 8.3 C1): stage "contract" like the payslip. -->
+            <field name="stage">contract</field>
             <field name="multiple" eval="True"/>
         </record>
     </data>

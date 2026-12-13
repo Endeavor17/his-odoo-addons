@@ -65,7 +65,9 @@ class HisAcadBatch(models.Model):
         for batch in self:
             items = batch._his_items()
             if not items:
-                raise UserError(_("Add the documents to sign to the batch first."))
+                if batch.kind == "contracts":
+                    raise UserError(_("Add the convened contracts to the batch first."))
+                raise UserError(_("Add the checked attestations to the batch first."))
             if items.filtered(lambda i, ready=READY[batch.kind]: i.state != ready):
                 if batch.kind == "contracts":
                     raise UserError(_("Only convened contracts go to the director: take the others out of the batch."))
