@@ -75,8 +75,16 @@ class HisAcademicSemester(models.Model):
         check_group(self.env, "pedagogy")
         self.ensure_one()
         uncovered = self._his_courses().filtered(lambda c: not c.his_acad_covered)
+        # A module already on a need of the semester is not asked twice (review 7.4 I3).
+        asked = (
+            self.env["his.acad.need"]
+            .sudo()
+            .search([("semester_id", "=", self.id), ("state", "!=", "cancelled")])
+            .module_ids
+        )
+        uncovered = uncovered.filtered(lambda c: c.module_id not in asked)
         if not uncovered:
-            raise UserError(_("Every course of this semester is assigned."))
+            raise UserError(_("Every course of this semester is assigned or already on a teaching need."))
         Need = self.env["his.acad.need"]
         needs = Need
         for faculty in uncovered.module_id.faculty_id:
@@ -101,7 +109,7 @@ class HisAcademicSemester(models.Model):
 
         check_group(self.env, "hr")
         self.ensure_one()
-        today = self.env.context.get("his_acad_today") or fields.Date.context_today(self)
+        today = self.env["his.acad.renewal"].with_context(self.env.context)._his_today()
         if not self.renewal_deadline or self.renewal_deadline < today:
             raise UserError(_("Set a renewal deadline that is not past first."))
         nxt = self._his_next_semester()

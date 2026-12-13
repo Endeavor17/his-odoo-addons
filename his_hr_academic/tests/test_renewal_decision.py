@@ -187,3 +187,43 @@ class TestRenewalDecision(RenewalMixin, ContractMixin, InterviewMixin, HisAcadCa
         steps = self.renewal.his_step_ids.mapped("step")
         for step in ("Renewal survey sent", "Survey answered", "Continuation decided", "Modules assigned"):
             self.assertIn(step, steps)
+
+    def test_line_without_group_covers_one_course_only(self):
+        # review 7.4 I1: a module offered to two groups, a sheet line without group
+        group_2 = self.env["his.academic.group"].create(
+            {"name": "L1-MI-G2-FR", "semester_id": self.next_semester.id, "faculty_id": self.mi.id}
+        )
+        course_2 = self.env["his.academic.course"].create(
+            {
+                "semester_id": self.next_semester.id,
+                "group_id": group_2.id,
+                "module_id": self.mod_a.id,
+                "mode": "classroom",
+            }
+        )
+        self._answer()
+        self._head().action_his_continue()
+        self._head().action_his_assign(self.mod_a)
+        self.assertFalse(self.renewal.sheet_id.line_ids.group_id, "two courses: the head picks the group")
+        self.env.invalidate_all()
+        self.assertEqual((self.course_a | course_2).filtered("his_acad_covered"), self.env["his.academic.course"])
+        self.renewal.sheet_id.line_ids.group_id = group_2
+        self.env.invalidate_all()
+        self.assertEqual((self.course_a | course_2).filtered("his_acad_covered"), course_2)
+        Course = self.env["his.academic.course"]
+        self.assertIn(self.course_a, Course.search([("his_acad_covered", "in", [False])]))
+
+    def test_needs_for_unassigned_twice_make_no_duplicate(self):
+        # review 7.4 I3
+        Semester = self.next_semester.with_user(self.users["pedagogy"])
+        Semester.action_his_create_uncovered_needs()
+        count = self.env["his.acad.need"].sudo().search_count([("semester_id", "=", self.next_semester.id)])
+        with self.assertRaises(UserError):
+            Semester.action_his_create_uncovered_needs()
+        self.assertEqual(
+            self.env["his.acad.need"].sudo().search_count([("semester_id", "=", self.next_semester.id)]), count
+        )
+
+    def test_today_hook_ignores_text(self):
+        # review 7.4 minor: an RPC context cannot move the deadline
+        self.assertNotEqual(self.renewal.with_context(his_acad_today="2099-01-01")._his_today(), "2099-01-01")

@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import date, timedelta
 
 from odoo import _, api, fields, models
 from odoo.addons.his_hr_dossier.models.lang import his_lang
@@ -102,7 +102,9 @@ class HisAcadRenewal(models.Model):
         self.env["his.acad.step"]._his_log(self, step, decision=decision, reason=reason)
 
     def _his_today(self):
-        return self.env.context.get("his_acad_today") or fields.Date.context_today(self)
+        # Test hook: a date object only (a text sent over RPC is ignored).
+        today = self.env.context.get("his_acad_today")
+        return today if isinstance(today, date) else fields.Date.context_today(self)
 
     def _his_can_answer(self, today=None):
         self.ensure_one()
