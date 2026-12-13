@@ -109,6 +109,25 @@ class TestFlp(ContractMixin, InterviewMixin, HisAcadCase):
         first = self._line().filtered(lambda l: l.flp_annex == "01")
         self.assertEqual((first.flp_done, self._line02().flp_done), (True, False))
 
+    def test_milestone_kept_when_row_goes_to_review(self):
+        self._submit(self._row(AR="6"))
+        self._line02().contract_id.sudo().state = "generated"
+        self._submit(self._row(AR="8", AL="TRUE"))
+        self.assertEqual(self._import().state, "review")
+        first = self._line().filtered(lambda l: l.flp_annex == "01")
+        self.assertTrue(first.flp_done, "a milestone is pay data: stored even when the row waits for review")
+
+    def test_annex_02_without_main_contract_goes_to_review(self):
+        self._submit(self._row())
+        main = self._line().contract_id
+        main.sudo().state = "cancelled"
+        self._submit(self._row(AR="6"))
+        self.assertEqual(self._import().state, "review")
+        self.assertFalse(self._line02().contract_id, "an annex 02 never becomes a main contract")
+        self.assertFalse(
+            self.env["his.acad.contract"].sudo().search([("person_id", "=", self.teacher.id), ("id", "!=", main.id)])
+        )
+
     def test_annex_02_hours_changed_after_generation_goes_to_review(self):
         self._submit(self._row(AR="6"))
         self._line02().contract_id.sudo().state = "generated"

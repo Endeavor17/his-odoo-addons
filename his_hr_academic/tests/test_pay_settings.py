@@ -23,3 +23,23 @@ class TestPaySettings(HisAcadCase):
         )
         semester.his_acad_attendance_tab = "FALL 26 I COURSES TRACKING"
         self.assertEqual(semester.his_acad_attendance_tab, "FALL 26 I COURSES TRACKING")
+
+    def test_faculty_affairs_save_pay_settings(self):
+        wizard = (
+            self.env["his.acad.pay.settings"]
+            .with_user(self.users["hr"])
+            .create({"absence_hours": 2, "short_progress": "pro_rata"})
+        )
+        wizard.action_save()
+        company = self.env.company
+        self.assertEqual((company.his_acad_absence_hours, company.his_acad_short_progress), (2, "pro_rata"))
+
+    def test_others_cannot_save_pay_settings(self):
+        for key in ("pedagogy", "finance"):
+            with self.assertRaises(AccessError, msg=key):
+                self.env["his.acad.pay.settings"].with_user(self.users[key]).create({"absence_hours": 9}).action_save()
+        self.assertEqual(self.env.company.his_acad_absence_hours, 1.5)
+
+    def test_agreement_not_readable_by_employees(self):
+        with self.assertRaises(AccessError):
+            self.env.company.with_user(self.plain).read(["his_acad_moustachir_agreement"])

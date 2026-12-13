@@ -675,6 +675,7 @@ msgstr "فريق Campus+"
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_contract_view_form
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_reason_wizard_view_form
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_resolve_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_pay_settings_form
 msgid "Cancel"
 msgstr "إلغاء"
 
@@ -899,6 +900,7 @@ msgstr "مُغطّاة"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_daypart__create_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__create_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__create_uid
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_settings__create_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_rate__create_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_reason_wizard__create_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_resolve_wizard__create_uid
@@ -917,6 +919,7 @@ msgstr "أنشئ بواسطة"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_daypart__create_date
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__create_date
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__create_date
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_settings__create_date
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_rate__create_date
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_reason_wizard__create_date
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_resolve_wizard__create_date
@@ -1034,6 +1037,7 @@ msgstr "معطلة"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_daypart__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__display_name
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_settings__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_rate__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_reason_wizard__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_resolve_wizard__display_name
@@ -1420,6 +1424,7 @@ msgid "Hello"
 msgstr "مرحبًا"
 
 #. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_pay_settings__short_progress__hold
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__res_company__his_acad_short_progress__hold
 msgid "Hold for review"
 msgstr "تعليق للمراجعة"
@@ -1456,6 +1461,7 @@ msgid "Hours"
 msgstr "الساعات"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_settings__absence_hours
 #: model:ir.model.fields,field_description:his_hr_academic.field_res_company__his_acad_absence_hours
 msgid "Hours Deducted per Absence"
 msgstr "الساعات المخصومة عن كل غياب"
@@ -1483,6 +1489,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_daypart__id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__id
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_settings__id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_rate__id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_reason_wizard__id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_resolve_wizard__id
@@ -1686,6 +1693,7 @@ msgstr "تاريخ آخر تذكير"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_daypart__write_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__write_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__write_uid
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_settings__write_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_rate__write_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_reason_wizard__write_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_resolve_wizard__write_uid
@@ -1704,6 +1712,7 @@ msgstr "آخر تحديث بواسطة"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_daypart__write_date
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__write_date
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__write_date
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_settings__write_date
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_rate__write_date
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_reason_wizard__write_date
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_resolve_wizard__write_date
@@ -1869,11 +1878,13 @@ msgid "Morning"
 msgstr "صباحًا"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_settings__agreement
 #: model:ir.model.fields,field_description:his_hr_academic.field_res_company__his_acad_moustachir_agreement
 msgid "Moustachir Agreement"
 msgstr "اتفاقية Moustachir"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_settings__agreement_filename
 #: model:ir.model.fields,field_description:his_hr_academic.field_res_company__his_acad_moustachir_agreement_filename
 msgid "Moustachir Agreement File Name"
 msgstr "اسم ملف اتفاقية Moustachir"
@@ -2169,6 +2180,7 @@ msgid "Parent Kind Label"
 msgstr "نص العقد الأصلي"
 
 #. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_pay_settings__short_progress__pro_rata
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__res_company__his_acad_short_progress__pro_rata
 msgid "Pay pro rata"
 msgstr "الدفع بالتناسب"
@@ -2287,6 +2299,7 @@ msgid "Progress"
 msgstr "نسبة التقدم"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_settings__short_progress
 #: model:ir.model.fields,field_description:his_hr_academic.field_res_company__his_acad_short_progress
 msgid "Progress under 100 %"
 msgstr "نسبة تقدم أقل من 100 %"
@@ -2565,6 +2578,11 @@ msgstr "السبت مساءً"
 #: model:his.acad.daypart,name:his_hr_academic.daypart_sat_morning
 msgid "Saturday morning"
 msgstr "السبت صباحًا"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_pay_settings_form
+msgid "Save"
+msgstr "حفظ"
 
 #. module: his_hr_academic
 #: model:ir.model,name:his_hr_academic.model_his_acad_book_wizard
@@ -2919,6 +2937,14 @@ msgstr "تم إشعار الأستاذ"
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.view_company_form_acad
 msgid "Teacher Pay"
 msgstr "أجور الأساتذة"
+
+#. module: his_hr_academic
+#: model:ir.actions.act_window,name:his_hr_academic.action_his_acad_pay_settings
+#: model:ir.model,name:his_hr_academic.model_his_acad_pay_settings
+#: model:ir.ui.menu,name:his_hr_academic.menu_acad_pay_settings
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_pay_settings_form
+msgid "Teacher Pay Settings"
+msgstr "إعدادات أجور الأساتذة"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_hr_document_type__his_academic

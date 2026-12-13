@@ -519,13 +519,19 @@ class HisAcadImport(models.Model):
             line02, problem = self._his_flp_upsert(line02, person, semester, vals02, "02")
         elif not problem and line02 and line02.contract_id.state not in (False, "cancelled"):
             problem = "In-class hours removed from the sheet: check the amendment."
+        if not problem and in_class > 0 and not line02.contract_id:
+            # Every annex 02 is an amendment of a live main contract (spec 5, Kinds): one may exist now.
+            self.env["his.acad.contract"]._his_from_lines(line02)
+            if not line02.contract_id:
+                problem = "No live main contract for the in-class hours: check the teacher's contract."
+        # Milestones are pay data, never a contract change (R6-5): stored at any time, review or not.
+        if line:
+            line.flp_done = _cv(data, "AL").upper() == "TRUE"
+        if line02:
+            line02.flp_done = _cv(data, "AX").upper() == "TRUE"
         if problem:
             self._his_review(problem)
             return
-        # Milestones are pay data, never a contract change (R6-5): stored at any time.
-        line.flp_done = _cv(data, "AL").upper() == "TRUE"
-        if line02:
-            line02.flp_done = _cv(data, "AX").upper() == "TRUE"
         self.write({"res_model": line._name, "res_id": line.id})
         total = _num(data.get("AC"))
         if total and abs(total - line.planned_amount) > 1:

@@ -269,7 +269,9 @@ class HisAcadContract(models.Model):
                 todo = [("hr04", in_presence), ("hr06", group - in_presence)]
             else:
                 in_class = group.filtered(lambda line: line.flp_annex == "02")
-                todo = [("hr05", group - in_class), ("hr06", in_class)] if group - in_class else [("hr05", group)]
+                if not group - in_class:
+                    continue  # an annex 02 alone never becomes a main contract: the import reviews it
+                todo = [("hr05", group - in_class), ("hr06", in_class)]
             for kind, chunk in todo:
                 if not chunk:
                     continue

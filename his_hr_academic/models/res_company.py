@@ -1,5 +1,7 @@
 from odoo import fields, models
 
+PAY_FILE_GROUPS = "his_hr_academic.group_acad_hr,his_hr_academic.group_acad_finance"
+
 
 class ResCompany(models.Model):
     _inherit = "res.company"
@@ -23,5 +25,11 @@ class ResCompany(models.Model):
         required=True,
         help="Hold: the line waits for Faculty Affairs. Pro rata: hours due = planned hours x progress.",
     )
-    his_acad_moustachir_agreement = fields.Binary(string="Moustachir Agreement", attachment=True)
-    his_acad_moustachir_agreement_filename = fields.Char(string="Moustachir Agreement File Name")
+    # Piece du dossier de paie : lisible des seules Affaires professorales et Finances (res.company
+    # est lisible de tous les employes, portail compris).
+    his_acad_moustachir_agreement = fields.Binary(
+        string="Moustachir Agreement", attachment=True, groups=PAY_FILE_GROUPS
+    )
+    his_acad_moustachir_agreement_filename = fields.Char(
+        string="Moustachir Agreement File Name", groups=PAY_FILE_GROUPS
+    )
