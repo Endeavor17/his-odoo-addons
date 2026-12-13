@@ -86,14 +86,39 @@ class TestCatalogueImport(HisAcadCase):
         self.assertEqual(self._courses().hours_total, 60)
         self.assertEqual(self.env["his.academic.module"].sudo().search_count([("code", "=", "ZZN211N")]), 1)
 
-    def test_changed_title_updates_module(self):
-        self._submit(self._row())
-        self._submit(self._row(F="Analyse II"))
-        self.assertEqual(self._courses().module_id.name, "Analyse II")
+    def test_existing_module_is_not_overwritten(self):
+        # review 7.2 I1/I2: one module, many rows (one per group): the module is filled, never
+        # rewritten; a row that disagrees goes to review, its course is still offered
+        module = (
+            self.env["his.academic.module"]
+            .sudo()
+            .create(
+                {"code": "ZZN211N", "name": "Analyse 2", "faculty_id": self.mi.id, "weeks": 14, "rate_domain": "sb"}
+            )
+        )
+        self.assertEqual(self._submit(self._row(L=""))["applied"], 1)
+        self.assertEqual((module.weeks, module.rate_domain, module.hours_lecture), (14, "sb", 3), "blanks filled only")
+        self._submit(self._row("k2", E="L1-MI-G2-FR", F="Analyse II", I="4"))
+        self.assertEqual((module.name, module.hours_lecture), ("Analyse 2", 3))
+        self.assertEqual(self._import("k2").state, "review")
+        self.assertIn("Analyse II", self._import("k2").message)
+        self.assertEqual(len(self._courses()), 2)
 
     def test_several_codes_one_course_each(self):
         self.assertEqual(self._submit(self._row(G="ZZA101 / ZZB102"))["applied"], 1)
         self.assertEqual(sorted(self._courses().module_id.mapped("code")), ["ZZA101", "ZZB102"])
+
+    def test_formula_error_or_text_is_not_a_module(self):
+        # review 7.2 I3
+        self._submit(self._row("k1", G="#N/A"), self._row("k2", G="MIN211N et MIN212N"))
+        self.assertEqual((self._import("k1").state, self._import("k2").state), ("error", "review"))
+        self.assertFalse(self._courses())
+        self.assertFalse(self.env["his.academic.module"].sudo().search([("code", "in", ("#N", "A", "ET"))]))
+
+    def test_group_found_whatever_the_case(self):
+        self._submit(self._row())
+        self._submit(self._row("k2", E="l1-mi-g1-fr", N="Flipped"))
+        self.assertEqual(len(self._courses().group_id), 1)
 
     def test_unknown_tab_is_an_error(self):
         self._submit(self._row(tab="SPRING99 I Other"))

@@ -45,6 +45,7 @@ FLP_LANGS = ("ar", "fr", "en")
 TEACHER_COLUMN = {"flp": "W", "registrar_attendance": "D"}
 ATTENDANCE_MODES = ("classroom", "enhanced", "live", "flipped")
 CATALOGUE_MODES = ("classroom", "enhanced", "live", "flipped", "digital")
+MODULE_CODE = re.compile(r"[A-Za-z]{2,}[A-Za-z0-9]*\d[A-Za-z0-9]*")  # MIN211N: letters, then a digit somewhere
 
 
 def _pct(value):
@@ -410,8 +411,9 @@ class HisAcadImport(models.Model):
         return semesters
 
     def _his_catalogue_module(self, code, data, faculty):
-        """R7-3: the module by code, created or updated from the row (the sheet is the authority);
-        an archived module is an error, never revived silently."""
+        """R7-3 (review 7.2 I1/I2): the module by code. A new one is made from the row; an existing
+        one (on several rows, one per group, and maybe set by hand) is only FILLED where blank,
+        never rewritten. Returns (module, differences with the row as text)."""
         Module = self.env["his.academic.module"].sudo().with_context(active_test=False)
         module = Module.search([("code", "=ilike", code)]).filtered(lambda m: m.code.casefold() == code.casefold())[:1]
         if module and not module.active:
@@ -421,22 +423,32 @@ class HisAcadImport(models.Model):
         weekly, total = _num(data.get("L")), _num(data.get("M"))
         vals = {
             "name": _cv(data, "F") or code,
-            "faculty_id": faculty.id,
             "level": level if level in FLP_LEVELS else False,
             "unit_type": unit if unit in FLP_UNITS else False,
             "hours_lecture": _num(data.get("I")),
             "hours_td": _num(data.get("J")),
             "hours_tp": _num(data.get("K")),
-            "weeks": round(total / weekly) if weekly > 0 else 0,
+            "weeks": round(total / weekly) if weekly > 0 else 0,  # round(): 10.5 -> 10 (half to even)
         }
-        if module:
-            module.write(vals)
-            return module
-        return Module.create({"code": code.upper(), **vals})
+        if not module:
+            return Module.create({"code": code.upper(), "faculty_id": faculty.id, **vals}), ""
+        blanks = {k: v for k, v in vals.items() if v and not module[k]}
+        if blanks:
+            module.write(blanks)
+        differs = [
+            f"{module._fields[k].string}: {module[k]} / {v}"
+            for k, v in vals.items()
+            if v and module[k] and module[k] != v
+        ]
+        if module.faculty_id != faculty:
+            differs.append(f"Faculty: {module.faculty_id.code} / {faculty.code}")
+        return module, "; ".join(differs)
 
     def _his_catalogue_group(self, name, semester, faculty):
         Group = self.env["his.academic.group"].sudo()
-        group = Group.search([("name", "=", name), ("semester_id", "=", semester.id)], limit=1)
+        group = Group.search([("name", "=ilike", name), ("semester_id", "=", semester.id)]).filtered(
+            lambda g: g.name.casefold() == name.casefold()
+        )[:1]
         if group:
             return group
         parts = name.split("-")
@@ -456,9 +468,16 @@ class HisAcadImport(models.Model):
         data = self.payload or {}
         semester = self._his_catalogue_semester(_cv(data, "tab"))
         group_name = " ".join(_cv(data, "E").split())
-        codes = [c for c in re.split(r"[,/;\s]+", _cv(data, "G")) if c]
+        cell = _cv(data, "G")
+        if cell.startswith("#"):
+            raise ValueError(f"The module code cell holds a formula error: {cell}")
+        codes = [c for c in re.split(r"[,/;\s]+", cell) if c]
         if not codes:
             self._his_review("No module code in column G.")
+            return
+        if any(not MODULE_CODE.fullmatch(c) for c in codes):
+            # review 7.2 I3: "MIN211N et MIN212N" must not make a module "ET"
+            self._his_review(f"Column G is not a list of module codes: {cell}")
             return
         if not group_name:
             self._his_review("No group in column E.")
@@ -482,9 +501,11 @@ class HisAcadImport(models.Model):
             "hours_tp": _num(data.get("K")),
             "hours_total": _num(data.get("M")),
         }
-        courses = Course
+        courses, differs = Course, []
         for code in codes:
-            module = self._his_catalogue_module(code, data, faculty)
+            module, differ = self._his_catalogue_module(code, data, faculty)
+            if differ:
+                differs.append(f"{module.code} ({differ})")
             key = [("semester_id", "=", semester.id), ("group_id", "=", group.id), ("module_id", "=", module.id)]
             course = Course.search([*key, ("mode", "=", mode)], limit=1)
             if course:
@@ -495,6 +516,9 @@ class HisAcadImport(models.Model):
                 )
             courses |= course
         self.write({"res_model": "his.academic.course", "res_id": courses[:1].id})
+        if differs:
+            # The course is offered; Faculty Affairs check the module (sheet / catalogue).
+            self._his_review("The row differs from the catalogue module, which was kept: " + ", ".join(differs))
 
     # --- W3 : presences du Registrar, une ligne = methode x groupe x module x enseignant ---------
 
