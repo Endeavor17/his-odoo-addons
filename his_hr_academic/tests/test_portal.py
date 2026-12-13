@@ -249,3 +249,34 @@ class TestPortal(ContractMixin, InterviewMixin, HisAcadCase, HttpCase):
         response = self.url_open("/my/teaching", allow_redirects=False)
         self.assertIn(response.status_code, (302, 303))
         self.assertIn("/web/login", response.headers["Location"])
+
+    def _paid(self, *states):
+        run = self.env["his.acad.pay.run"].sudo().create({"semester_id": self.semester.id})
+        run.state = "sent_finance"
+        for state in states:
+            self.env["his.acad.pay.line"].sudo().create(
+                {
+                    "run_id": run.id,
+                    "person_id": self.mine.person_id.id,
+                    "contract_id": self.mine.id,
+                    "kind": "teaching",
+                    "amount": 12345.67,
+                    "payment_state": state,
+                }
+            )
+        return run
+
+    def test_portal_status_is_worst_of_lines(self):
+        self.assertFalse(self.mine.his_payment_state, "nothing sent to Finance: no status")
+        self._paid("paid", "ongoing")
+        self.mine.invalidate_recordset()
+        self.assertEqual(self.mine.his_payment_state, "ongoing")
+
+    def test_portal_shows_payment_status_not_amounts_of_others(self):
+        self._paid("paid")
+        self._login()
+        page = self.url_open("/my/teaching").text
+        self.assertIn("Paid", page)
+        self.assertNotIn("12345", page)
+        self.assertNotIn("12 345", page)
+        self.assertNotIn(self.other.name, page)

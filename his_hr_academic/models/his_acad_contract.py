@@ -92,6 +92,12 @@ class HisAcadContract(models.Model):
     missing_pieces_label = fields.Text(compute="_compute_missing_pieces")
     piece_ids = fields.Many2many("his.hr.document", string="Pieces", compute="_compute_piece_ids")
     badge_state = fields.Selection(related="employee_id.his_badge_state", string="Badge")
+    # R6-13: the least advanced payment status of the contract's lines once sent to Finance.
+    his_payment_state = fields.Selection(
+        [("not_started", "Not Started"), ("ongoing", "Ongoing"), ("paid", "Paid")],
+        string="Payment",
+        compute="_compute_his_payment_state",
+    )
     batch_id = fields.Many2one("his.acad.batch", string="Signing Batch", readonly=True, index=True, copy=False)
     copy_ministry = fields.Boolean(string="Copy for the Ministry")
     copy_teacher = fields.Boolean(string="Copy for the Teacher")
@@ -120,6 +126,17 @@ class HisAcadContract(models.Model):
     annex_label = fields.Char(compute="_compute_doc_labels")
 
     _his_reason_methods = ("action_cancel",)
+
+    def _compute_his_payment_state(self):
+        order = ["not_started", "ongoing", "paid"]
+        lines = (
+            self.env["his.acad.pay.line"]
+            .sudo()
+            .search([("contract_id", "in", self.ids), ("run_id.state", "=", "sent_finance")])
+        )
+        for contract in self:
+            states = lines.filtered(lambda line, c=contract: line.contract_id == c).mapped("payment_state")
+            contract.his_payment_state = min(states, key=order.index) if states else False
 
     @api.depends("line_ids.planned_amount")
     def _compute_total_amount(self):

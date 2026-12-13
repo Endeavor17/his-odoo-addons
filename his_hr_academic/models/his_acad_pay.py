@@ -48,10 +48,14 @@ def _da(amount):
     return f"{amount:,.2f}".replace(",", "\u202f")
 
 
-GAP_ATTENDANCE = "Attendance missing"
-GAP_PROGRESS = "Progress under 100 %"
-GAP_ANNEX01 = "Annex 01 not completed"
-GAP_STALE = "Attendance not in the last Registrar import"
+GAP_ATTENDANCE, GAP_PROGRESS, GAP_ANNEX01, GAP_STALE = "attendance", "progress", "annex01", "stale"
+# A key, translated on screen (a stored English sentence stayed English for every reader).
+GAP_REASONS = [
+    (GAP_ATTENDANCE, "Attendance missing"),
+    (GAP_STALE, "Attendance not in the last Registrar import"),
+    (GAP_PROGRESS, "Progress under 100 %"),
+    (GAP_ANNEX01, "Annex 01 not completed"),
+]
 
 
 class HisAcadPayRun(models.Model):
@@ -63,7 +67,8 @@ class HisAcadPayRun(models.Model):
     _description = "Teacher Pay Run"
     _order = "id desc"
 
-    name = fields.Char(compute="_compute_name", store=True)
+    # Computed when read, in the reader's language (a stored name kept its creator's language).
+    name = fields.Char(compute="_compute_name")
     company_id = fields.Many2one("res.company", required=True, readonly=True, default=lambda self: self.env.company)
     currency_id = fields.Many2one(related="company_id.currency_id")
     semester_id = fields.Many2one("his.academic.semester", string="Semester", required=True, readonly=True)
@@ -92,6 +97,7 @@ class HisAcadPayRun(models.Model):
         return super().write(vals)
 
     @api.depends("semester_id")
+    @api.depends_context("lang")
     def _compute_name(self):
         for run in self:
             run.name = _("Pay %s", run.semester_id.display_name or "")
@@ -215,7 +221,8 @@ class HisAcadPayRun(models.Model):
         """One row per line, a total per teacher and a grand total (R6-10)."""
         self.ensure_one()
         out = io.BytesIO()
-        book = xlsxwriter.Workbook(out, {"in_memory": True})
+        # Names come from outside applications: never a formula or a link in Finance's Excel.
+        book = xlsxwriter.Workbook(out, {"in_memory": True, "strings_to_formulas": False, "strings_to_urls": False})
         sheet = book.add_worksheet("Pay")
         bold = book.add_format({"bold": True})
         money = book.add_format({"num_format": "#,##0.00"})
@@ -372,7 +379,7 @@ class HisAcadPayLine(models.Model):
     hourly_rate = fields.Float(string="DA per Hour", readonly=True, aggregator=None, groups=PAY_LINE_GROUPS)
     amount = fields.Float(string="Amount (DA)", readonly=True, groups=PAY_LINE_GROUPS)
     gap = fields.Boolean(readonly=True)
-    gap_reason = fields.Char(readonly=True)
+    gap_reason = fields.Selection(GAP_REASONS, readonly=True)
     gap_state = fields.Selection(
         [("open", "To Check"), ("justified", "Justified"), ("returned", "Returned for Correction")],
         readonly=True,

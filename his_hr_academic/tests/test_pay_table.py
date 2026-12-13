@@ -195,3 +195,12 @@ class TestPayTable(PayMixin, ContractMixin, InterviewMixin, HisAcadCase):
         imp = self.env["his.acad.import"].sudo().search([("source", "=", "registrar_attendance"), ("key", "=", "t1")])
         self.assertEqual(imp.state, "review")
         self.assertEqual(line.att_progress, 1.0, "a pay table already generated is never changed silently")
+
+    def test_xlsx_never_turns_a_name_into_a_formula(self):
+        line = self._paid_line(person=self._person("=1+1"))
+        self._attend(line, 1.0)
+        run = self._computed()
+        run.with_user(self.users["hr"]).action_his_table()
+        sheet = openpyxl.load_workbook(io.BytesIO(base64.b64decode(run.table_xlsx_id.datas))).active
+        cell = next(c for row in sheet.iter_rows() for c in row if c.value == "=1+1")
+        self.assertEqual(cell.data_type, "s", "a name typed by an applicant stays text in Excel")

@@ -584,6 +584,11 @@ msgid "Annex 01 (content)"
 msgstr "Annexe 01 (contenu)"
 
 #. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_pay_line__gap_reason__annex01
+msgid "Annex 01 not completed"
+msgstr "Annexe 01 non terminée"
+
+#. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_sheet_line__flp_annex__02
 msgid "Annex 02"
 msgstr "Annexe 02"
@@ -709,6 +714,16 @@ msgstr "Présence"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet_line__att_import_id
 msgid "Attendance Row"
 msgstr "Ligne de présence"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_pay_line__gap_reason__attendance
+msgid "Attendance missing"
+msgstr "Présences manquantes"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_pay_line__gap_reason__stale
+msgid "Attendance not in the last Registrar import"
+msgstr "Présences absentes du dernier import du Registrar"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_hr_applicant__his_acad_daypart_ids
@@ -2489,6 +2504,7 @@ msgid "None"
 msgstr "Aucun"
 
 #. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_contract__his_payment_state__not_started
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_pay_line__payment_state__not_started
 msgid "Not Started"
 msgstr "Non commencé"
@@ -2575,6 +2591,7 @@ msgid "On time"
 msgstr "À l'heure"
 
 #. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_contract__his_payment_state__ongoing
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_pay_line__payment_state__ongoing
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_pay_line_list
 msgid "Ongoing"
@@ -2685,6 +2702,7 @@ msgid "Other modules or subjects (optional)"
 msgstr "Autres modules ou matières (facultatif)"
 
 #. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_contract__his_payment_state__paid
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_pay_line__payment_state__paid
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_pay_line_list
 msgid "Paid"
@@ -2699,11 +2717,6 @@ msgstr "Libellé de la date du contrat principal"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__parent_kind_label
 msgid "Parent Kind Label"
 msgstr "Libellé du contrat principal"
-
-#. module: his_hr_academic
-#: model:ir.ui.menu,name:his_hr_academic.menu_acad_pay_root
-msgid "Pay"
-msgstr "Payer"
 
 #. module: his_hr_academic
 #. odoo-python
@@ -2759,6 +2772,12 @@ msgstr "Contenu"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__payload_hash
 msgid "Payload Hash"
 msgstr "Empreinte du contenu"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__his_payment_state
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_teaching
+msgid "Payment"
+msgstr "Paiement"
 
 #. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_writeback__column__payment_a1
@@ -2894,6 +2913,7 @@ msgstr "Libellé de l'avancement"
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_settings__short_progress
 #: model:ir.model.fields,field_description:his_hr_academic.field_res_company__his_acad_short_progress
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_pay_line__gap_reason__progress
 msgid "Progress under 100 %"
 msgstr "Avancement inférieur à 100 %"
 
@@ -3625,6 +3645,7 @@ msgid "Teacher Notified"
 msgstr "Enseignant notifié"
 
 #. module: his_hr_academic
+#: model:ir.ui.menu,name:his_hr_academic.menu_acad_pay_root
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.view_company_form_acad
 msgid "Teacher Pay"
 msgstr "Paie des enseignants"

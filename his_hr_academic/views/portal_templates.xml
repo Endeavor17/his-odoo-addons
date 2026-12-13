@@ -23,13 +23,14 @@
                 <h3 class="mt-4">My contracts</h3>
                 <p t-if="not contracts" class="text-muted">No contract yet.</p>
                 <div class="table-responsive"><table t-if="contracts" class="table table-sm align-middle">
-                    <thead><tr><th>Reference</th><th>Semester</th><th>Kind</th><th>Status</th><th/></tr></thead>
+                    <thead><tr><th>Reference</th><th>Semester</th><th>Kind</th><th>Status</th><th>Payment</th><th/></tr></thead>
                     <tbody>
                         <tr t-foreach="contracts" t-as="contract">
                             <td t-out="contract.name"/>
                             <td t-out="contract.semester_id.display_name"/>
                             <td><span t-field="contract.kind"/></td>
                             <td><span t-field="contract.state"/></td>
+                            <td><span t-if="contract.his_payment_state" t-field="contract.his_payment_state"/></td>
                             <td><a t-attf-href="/my/teaching/contract/#{contract.id}/pdf">Download</a></td>
                         </tr>
                     </tbody>

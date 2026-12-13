@@ -58,9 +58,7 @@ class TestPayRun(PayMixin, ContractMixin, InterviewMixin, HisAcadCase):
         self._attend(line, 0.75)
         run = self._computed()
         pay = self._pay(run, line)
-        self.assertEqual(
-            (pay.gap, pay.gap_reason, pay.hours_due, pay.amount), (True, "Progress under 100 %", 24, 86400)
-        )
+        self.assertEqual((pay.gap, pay.gap_reason, pay.hours_due, pay.amount), (True, "progress", 24, 86400))
         self.assertEqual(run.state, "gaps")
 
     def test_short_progress_pro_rata_setting(self):
@@ -85,13 +83,13 @@ class TestPayRun(PayMixin, ContractMixin, InterviewMixin, HisAcadCase):
     def test_missing_attendance_is_a_gap(self):
         line = self._paid_line()
         pay = self._pay(self._computed(), line)
-        self.assertEqual((pay.gap, pay.gap_reason), (True, "Attendance missing"))
+        self.assertEqual((pay.gap, pay.gap_reason), (True, "attendance"))
 
     def test_annex_01_paid_when_done_else_gap(self):
         line = self._paid_line(hours=1.5, modes=("flipped",), modules=[self.mod_flp])
         run = self._computed()
         pay = self._pay(run, line)
-        self.assertEqual((pay.kind, pay.gap, pay.gap_reason), ("annex01", True, "Annex 01 not completed"))
+        self.assertEqual((pay.kind, pay.gap, pay.gap_reason), ("annex01", True, "annex01"))
         self.assertAlmostEqual(pay.amount, line.planned_amount)
         line.sudo().flp_done = True
         run.action_his_compute()
@@ -171,7 +169,7 @@ class TestPayRun(PayMixin, ContractMixin, InterviewMixin, HisAcadCase):
         line.att_import_id.last_seen = "2026-01-01 00:00:00"
         other.att_import_id.last_seen = "2026-01-05 06:00:00"
         run = self._computed()
-        self.assertEqual(self._pay(run, line).gap_reason, "Attendance not in the last Registrar import")
+        self.assertEqual(self._pay(run, line).gap_reason, "stale")
         self.assertFalse(self._pay(run, other).gap)
 
     def test_run_state_only_through_the_buttons(self):

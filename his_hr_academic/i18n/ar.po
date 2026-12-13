@@ -569,6 +569,11 @@ msgid "Annex 01 (content)"
 msgstr "الملحق 01 (المحتوى)"
 
 #. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_pay_line__gap_reason__annex01
+msgid "Annex 01 not completed"
+msgstr "الملحق 01 غير مكتمل"
+
+#. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_sheet_line__flp_annex__02
 msgid "Annex 02"
 msgstr "الملحق 02"
@@ -692,6 +697,16 @@ msgstr "الحضور"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet_line__att_import_id
 msgid "Attendance Row"
 msgstr "سطر الحضور"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_pay_line__gap_reason__attendance
+msgid "Attendance missing"
+msgstr "الحضور ناقص"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_pay_line__gap_reason__stale
+msgid "Attendance not in the last Registrar import"
+msgstr "الحضور غير موجود في آخر استيراد من مكتب التسجيل"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_hr_applicant__his_acad_daypart_ids
@@ -2460,6 +2475,7 @@ msgid "None"
 msgstr "لا شيء"
 
 #. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_contract__his_payment_state__not_started
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_pay_line__payment_state__not_started
 msgid "Not Started"
 msgstr "لم تبدأ"
@@ -2546,6 +2562,7 @@ msgid "On time"
 msgstr "في الموعد"
 
 #. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_contract__his_payment_state__ongoing
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_pay_line__payment_state__ongoing
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_pay_line_list
 msgid "Ongoing"
@@ -2653,6 +2670,7 @@ msgid "Other modules or subjects (optional)"
 msgstr "مقاييس أو مواد أخرى (اختياري)"
 
 #. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_contract__his_payment_state__paid
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_pay_line__payment_state__paid
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_pay_line_list
 msgid "Paid"
@@ -2667,11 +2685,6 @@ msgstr "نص تاريخ العقد الأصلي"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__parent_kind_label
 msgid "Parent Kind Label"
 msgstr "نص العقد الأصلي"
-
-#. module: his_hr_academic
-#: model:ir.ui.menu,name:his_hr_academic.menu_acad_pay_root
-msgid "Pay"
-msgstr "الأجور"
 
 #. module: his_hr_academic
 #. odoo-python
@@ -2727,6 +2740,12 @@ msgstr "المحتوى"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__payload_hash
 msgid "Payload Hash"
 msgstr "بصمة المحتوى"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__his_payment_state
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_teaching
+msgid "Payment"
+msgstr "الدفع"
 
 #. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_writeback__column__payment_a1
@@ -2862,6 +2881,7 @@ msgstr "تسمية التقدم"
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_settings__short_progress
 #: model:ir.model.fields,field_description:his_hr_academic.field_res_company__his_acad_short_progress
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_pay_line__gap_reason__progress
 msgid "Progress under 100 %"
 msgstr "نسبة تقدم أقل من 100 %"
 
@@ -3587,6 +3607,7 @@ msgid "Teacher Notified"
 msgstr "تم إشعار الأستاذ"
 
 #. module: his_hr_academic
+#: model:ir.ui.menu,name:his_hr_academic.menu_acad_pay_root
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.view_company_form_acad
 msgid "Teacher Pay"
 msgstr "أجور الأساتذة"

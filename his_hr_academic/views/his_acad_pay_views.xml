@@ -9,18 +9,19 @@
                 <field name="person_id"/>
                 <field name="kind"/>
                 <field name="module_id"/>
+                <field name="sheet_line_id" column_invisible="1"/>
                 <field name="mission_id" optional="hide"/>
                 <field name="flat_kind" optional="hide"/>
-                <field name="planned_hours" optional="show"/>
-                <field name="progress" widget="percentage" optional="show"/>
-                <field name="absences" optional="show"/>
-                <field name="hours_due"/>
-                <field name="hours_deducted" optional="show"/>
-                <field name="hourly_rate" optional="show"/>
+                <field name="planned_hours" optional="hide" invisible="not sheet_line_id"/>
+                <field name="progress" widget="percentage" optional="show" invisible="not sheet_line_id"/>
+                <field name="absences" optional="hide" invisible="not sheet_line_id"/>
+                <field name="hours_due" invisible="not sheet_line_id"/>
+                <field name="hours_deducted" optional="hide" invisible="not sheet_line_id"/>
+                <field name="hourly_rate" optional="hide" invisible="not sheet_line_id"/>
                 <field name="amount" sum="Total"/>
                 <field name="gap" column_invisible="1"/>
                 <field name="gap_reason" optional="show"/>
-                <field name="gap_state" optional="show"/>
+                <field name="gap_state" optional="hide"/>
                 <field name="payment_state" widget="badge" optional="show"/>
                 <button name="action_his_remove_flat" type="object" string="Remove" icon="fa-trash"
                         invisible="kind != 'flat'" groups="his_hr_academic.group_acad_hr"
@@ -106,7 +107,7 @@
         <field name="res_model">his.acad.pay.run</field>
         <field name="view_mode">list,form</field>
     </record>
-    <menuitem id="menu_acad_pay_root" name="Pay" parent="menu_acad_root" sequence="30"
+    <menuitem id="menu_acad_pay_root" name="Teacher Pay" parent="menu_acad_root" sequence="30"
               groups="his_hr_academic.group_acad_hr,his_hr_academic.group_acad_finance"/>
     <menuitem id="menu_acad_pay_runs" name="Pay Runs" parent="menu_acad_pay_root" sequence="10"
               action="action_his_acad_pay_run"/>
