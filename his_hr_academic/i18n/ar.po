@@ -292,8 +292,8 @@ msgid ""
 "            "
 msgstr ""
 "<div>\n"
-"    <p>مرحبا <t t-out=\"object.teacher_name_fr\"/>,</p>\n"
-"    <p>شهادة التدريس الخاصة بكم لسنة <b t-out=\"object.academic_year\"/> موقعة وتم تسليمها. يمكنكم أيضا تحميلها من فضائكم الخاص بالأساتذة.</p>\n"
+"    <p>مرحبا <t t-out=\"object.teacher_name_fr\"/>،</p>\n"
+"    <p>شهادة التدريس الخاصة بكم لسنة <b dir=\"ltr\" t-out=\"object.academic_year\"/> موقعة وتم تسليمها. يمكنكم أيضا تحميلها من فضائكم الخاص بالأساتذة.</p>\n"
 "    <p><a t-att-href=\"object.get_base_url() + '/my/teaching'\">فتح فضائي الخاص بالأساتذة</a></p>\n"
 "</div>\n"
 "            "
@@ -725,6 +725,7 @@ msgid "Add to the Signing Batch"
 msgstr "إضافة إلى دفعة الإمضاء"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_attestation__manual_line_ids
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_attestation_line__manual
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_attestation_view_form
 msgid "Added by Hand"

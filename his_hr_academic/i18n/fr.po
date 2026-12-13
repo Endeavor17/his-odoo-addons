@@ -742,6 +742,7 @@ msgid "Add to the Signing Batch"
 msgstr "Ajouter au lot de signature"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_attestation__manual_line_ids
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_attestation_line__manual
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_attestation_view_form
 msgid "Added by Hand"

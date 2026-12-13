@@ -24,7 +24,7 @@ SIGNED_CONTRACT_STATES = ("signed", "copies", "notified", "handed")
 EDITABLE = ("generated", "to_complete")
 CANCELLABLE = ("generated", "to_complete", "checked", "signed")
 # What a person may write outside the buttons (everything else goes through sudo).
-ATTESTATION_WRITABLE = {"line_ids", "teaching_line_ids", "mission_line_ids", "signed_scan"}
+ATTESTATION_WRITABLE = {"line_ids", "teaching_line_ids", "mission_line_ids", "manual_line_ids", "signed_scan"}
 # Keeps a Latin year range in order inside an Arabic paragraph (LibreOffice prints 2027-2026 otherwise).
 LTR_START, LTR_END = "\u2066", "\u2069"
 DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
@@ -79,6 +79,10 @@ class HisAcadAttestation(models.Model):
         "attestation_id",
         string="Supervision and Juries",
         domain=[("kind", "=", "mission")],
+    )
+    # The rows Faculty Affairs add (R8-5): the only ones the form lets them change.
+    manual_line_ids = fields.One2many(
+        "his.acad.attestation.line", "attestation_id", string="Added by Hand", domain=[("manual", "=", True)]
     )
     total_hours = fields.Float(compute="_compute_total_hours")
     batch_id = fields.Many2one("his.acad.batch", string="Signing Batch", readonly=True, index=True, copy=False)

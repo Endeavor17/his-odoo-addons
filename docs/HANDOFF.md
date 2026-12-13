@@ -5,8 +5,8 @@ modules, deployment, current state and known gaps. **Keep it current**: update
 the "State" and "Open items" sections in the same PR as the work that changes
 them.
 
-- Last updated: **2026-12-13**: academic HR PR 7 (process 04, end of semester) built; PR 6 on staging, W3 imported and
-  active daily, W1 re-imported (one batch at a time, columns AL/AR/AX).
+- Last updated: **2026-12-13**: academic HR PR 8 (process 05, attestations) built; PR 7 (#130) on staging, W2
+  run once there (Spring 2027 catalogue).
 - Facts checked against git, `gh` or the files in this repo on 2026-12-09 have no
   tag. Anything taken from older working notes and not re-checked is tagged
   **UNVERIFIED (as of <date>)**. Server state was not checked in this session:
@@ -264,6 +264,19 @@ Credentials are never kept in this repo. Ask the Director.
   need per department; an end of collaboration gives IT a to-do (vacataires only), IT mark the badge
   disabled on the public profile, Faculty Affairs mark the file collected then archive it with its
   box (after the badge). The teacher's login and employee stay (attestations, PR 8).
+  PR 7 merged (#130, `74d0ff1`) and on staging since 2026-12-13 (auto `-u`, rolled-back smoke 7/7).
+  PR 8 = process 05, attestations (in `his_hr_academic`, menu Academic HR > Attestations): Faculty Affairs
+  press **Generate Attestations** (one teacher, or empty = every teacher of the year without one);
+  `his.acad.attestation` = one per teacher x academic year x company, a snapshot of the sheet lines of the
+  contracts signed or later and the confirmed missions of that year (hours = hours paid once the pay table
+  went to Finance, else planned; Flipped content = lecture hours, as the contract). Faculty Affairs check it
+  or set "Supervisions to Complete" (reason), add the missing supervision / jury rows by hand (kept on
+  Regenerate), then add it to a signing batch of kind **attestations** (never mixed with contracts); the
+  director returns the batch signed; Faculty Affairs attach the signed scan and press **Handed Over**: a copy
+  (type "Teacher: teaching attestation", stage contract, never asked at hiring) goes to the employee file, the
+  teacher gets a mail and downloads the scan from `/my/teaching`. HR-07 (`report/acad_attestation.odt`) is a
+  bilingual **example** (French left, Arabic right): Faculty Affairs replace it from Document Templates. A whole
+  year is rendered by the cron "prepare the attestation files" (every 5 min), not in the request.
 - **Next planned work after that**: HR emails and PDFs. PDFs are to be built as LibreOffice
   templates on the engine of PR 3 (`report_py3o` + `his_report_templates`). Not started;
   it needs a spec first.
@@ -374,6 +387,14 @@ Grouped by owner. Items from the notes are UNVERIFIED unless a PR number is give
   decision for the Director; until then Faculty Affairs pay those by hand.
 
 **Academic HR PR 7 (needs the Director or Faculty Affairs)**
+- 2026-12-13 (Director's OK): staging semester "2026-2027 Spring" created (05/02/2027 to 30/06/2027, dates
+  picked by the lead engineer, **no renewal deadline yet**), Catalogue Tab `SPRING27 I Teachers Final
+  Affiliation`; W2 imported (n8n, manual trigger, inactive, W0 error workflow, timezone UTC) and run once:
+  **283 rows, 198 applied, 85 in review** (79 = a module title worded differently on another row of the same
+  code, 37 modules; 5 column G not a module code; 1 no code). 277 courses, 36 groups. Faculty Affairs to clean
+  the titles in their sheet (or fix the module by hand) and the 6 bad rows.
+- Still open (Director): may a programme head "Continue" a teacher who answered no; renewals have no company
+  field; which time zone the renewal deadline uses; the Spring 2027 dates and deadline on staging.
 - First W2 run on staging (Director's OK): import the export, set the Faculty Affairs sheet id and
   the tab in its read node, W0 as error workflow, set **Catalogue Tab** on the Spring 2027 semester
   (create it first if missing), run once by hand. Spring layout only: the Fall 2026 tab has no module
@@ -383,6 +404,14 @@ Grouped by owner. Items from the notes are UNVERIFIED unless a PR number is give
 - A line of an assigned sheet takes group, mode and hours from the next semester's course only when
   the module has exactly one course there; otherwise the programme head picks the group (a line
   without a group covers a course only when it is the module's only one).
+
+**Academic HR PR 8 (needs the Director or Faculty Affairs)**
+- The official HR-07 wording: the shipped template is an example (Director, 2026-12-13).
+- HR-04 / HR-05 / HR-06 print the year range "2026-2027" in Arabic paragraphs without direction marks, so
+  LibreOffice shows "2027-2026" (HR-07 wraps it in U+2066..U+2069). Asked: change the contracts too or keep the
+  Arabic reading order?
+- A mission added by hand on an attestation and later confirmed by QA appears twice after Regenerate (delete
+  the hand-made row).
 
 **Engineering gaps (ours)**
 - Security: any internal user without a maintenance group can read every

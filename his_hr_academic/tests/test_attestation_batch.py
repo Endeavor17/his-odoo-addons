@@ -137,3 +137,12 @@ class TestAttestationBatch(AttestationMixin, ContractMixin, InterviewMixin, HisA
         batch = self.env["his.acad.batch"].with_user(self.users["hr"]).create({"kind": "contracts"})
         with self.assertRaisesRegex(UserError, "Add the convened contracts"):
             batch.action_send()
+
+    def test_arabic_handover_mail_keeps_the_year_order(self):
+        self.env["res.lang"]._activate_lang("ar_001")
+        self.env.ref("base.module_his_hr_academic")._update_translations(["ar_001"])
+        attestation = self._signed_attestation("Arabic Teacher")
+        template = self.env.ref("his_hr_academic.mail_template_acad_attestation_handed")
+        body = template.with_context(lang="ar_001")._render_field("body_html", attestation.ids)[attestation.id]
+        self.assertIn("شهادة", body)
+        self.assertRegex(body, r'dir="ltr"[^>]*>2026-2027<', "the Latin year range is isolated in the Arabic text")

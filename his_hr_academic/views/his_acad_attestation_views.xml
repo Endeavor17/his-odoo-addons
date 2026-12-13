@@ -98,27 +98,40 @@
                     </group>
                     <notebook>
                         <page name="teaching" string="Teaching">
-                            <field name="teaching_line_ids" readonly="state not in ('generated', 'to_complete')"
-                                context="{'default_kind': 'teaching'}">
-                                <list editable="bottom">
-                                    <field name="manual" column_invisible="1"/>
-                                    <field name="semester_id" readonly="id and not manual"/>
-                                    <field name="module_id" readonly="id and not manual"/>
-                                    <field name="group_id" readonly="id and not manual"/>
-                                    <field name="mode" readonly="id and not manual"/>
-                                    <field name="hours" readonly="id and not manual" sum="Total"/>
+                            <field name="teaching_line_ids" readonly="1">
+                                <list>
+                                    <field name="semester_id"/>
+                                    <field name="module_id"/>
+                                    <field name="group_id"/>
+                                    <field name="mode"/>
+                                    <field name="hours" sum="Total"/>
+                                    <field name="manual" string="Added by Hand" widget="boolean"/>
                                 </list>
                             </field>
                         </page>
                         <page name="missions" string="Supervision and Juries">
-                            <field name="mission_line_ids" readonly="state not in ('generated', 'to_complete')"
-                                context="{'default_kind': 'mission'}">
+                            <field name="mission_line_ids" readonly="1">
+                                <list>
+                                    <field name="semester_id"/>
+                                    <field name="mission_kind"/>
+                                    <field name="role"/>
+                                    <field name="count"/>
+                                    <field name="manual" string="Added by Hand" widget="boolean"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page name="manual" string="Added by Hand" invisible="state not in ('generated', 'to_complete')">
+                            <field name="manual_line_ids" context="{'default_kind': 'mission'}">
                                 <list editable="bottom">
-                                    <field name="semester_id" readonly="id and not manual"/>
-                                    <field name="mission_kind" readonly="id and not manual" required="1"/>
-                                    <field name="role" readonly="id and not manual" required="1"/>
-                                    <field name="count" readonly="id and not manual"/>
-                                    <field name="manual" string="Added by Hand" widget="boolean" readonly="1"/>
+                                    <field name="kind"/>
+                                    <field name="semester_id" options="{'no_create': True}"/>
+                                    <field name="module_id" options="{'no_create': True}" invisible="kind != 'teaching'"/>
+                                    <field name="group_id" options="{'no_create': True}" invisible="kind != 'teaching'"/>
+                                    <field name="mode" invisible="kind != 'teaching'"/>
+                                    <field name="hours" invisible="kind != 'teaching'"/>
+                                    <field name="mission_kind" invisible="kind != 'mission'" required="kind == 'mission'"/>
+                                    <field name="role" invisible="kind != 'mission'" required="kind == 'mission'"/>
+                                    <field name="count" invisible="kind != 'mission'"/>
                                 </list>
                             </field>
                         </page>
