@@ -480,9 +480,9 @@ class HisAcadAttestationLine(models.Model):
                 raise AccessError(_("This step changes through its buttons only."))
         return super().write(vals)
 
-    def unlink(self):
+    @api.ondelete(at_uninstall=False)
+    def _unlink_his_manual_only(self):
         if not self.env.su:
             self._his_check_editable(self.attestation_id)
             if self.filtered(lambda r: not r.manual):
                 raise UserError(_("A generated row comes from the contracts and missions: regenerate instead."))
-        return super().unlink()
