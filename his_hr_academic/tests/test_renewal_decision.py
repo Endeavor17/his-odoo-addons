@@ -18,7 +18,7 @@ class TestRenewalDecision(RenewalMixin, ContractMixin, InterviewMixin, HisAcadCa
         super().setUpClass()
         cls._renewal_setup()
         cls.teacher = cls._signed_teacher("Decide Enseignant", "decide@example.dz")
-        cls.semester.sudo().action_his_open_renewal()
+        cls.semester.sudo().with_context(his_acad_today=date(2027, 6, 1)).action_his_open_renewal()
         cls.renewal = cls.env["his.acad.renewal"].sudo().search([("person_id", "=", cls.teacher.person_id.id)])
         cls.group_next = cls.env["his.academic.group"].create(
             {"name": "L1-MI-G1-FR", "semester_id": cls.next_semester.id, "faculty_id": cls.mi.id}

@@ -47,10 +47,10 @@
     </record>
     <!-- Decisions : les responsables pedagogiques lisent celles des processus ou ils agissent. -->
     <record id="rule_step_pedagogy" model="ir.rule">
-        <field name="name">Decisions: programme heads read the recruitment ones</field>
+        <field name="name">Decisions: programme heads read the recruitment and renewal ones</field>
         <field name="model_id" ref="model_his_acad_step"/>
         <field name="groups" eval="[(4, ref('group_acad_pedagogy'))]"/>
-        <field name="domain_force">[('res_model', 'in', ['hr.applicant', 'his.acad.need', 'his.acad.sheet'])]</field>
+        <field name="domain_force">[('res_model', 'in', ['hr.applicant', 'his.acad.need', 'his.acad.sheet', 'his.acad.renewal'])]</field>
     </record>
     <!-- Paie (R6-1, R6-12) : une campagne par societe ; les Finances ne la voient qu'une fois transmise. -->
     <record id="rule_pay_run_company" model="ir.rule">

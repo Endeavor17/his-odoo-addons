@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
@@ -95,12 +97,13 @@ class HisAcademicSemester(models.Model):
         """10.1 (R7-5): a renewal survey for every teacher of the semester whose contract is signed
         or later (staff who teach too), mailed with the deadline. Pressing again adds only the
         teachers who have none."""
-        from .his_acad_renewal import TAUGHT_STATES  # import circulaire au chargement
+        from .his_acad_renewal import REMINDER_DAYS, TAUGHT_STATES  # import circulaire au chargement
 
         check_group(self.env, "hr")
         self.ensure_one()
-        if not self.renewal_deadline:
-            raise UserError(_("Set the renewal deadline of the semester first."))
+        today = self.env.context.get("his_acad_today") or fields.Date.context_today(self)
+        if not self.renewal_deadline or self.renewal_deadline < today:
+            raise UserError(_("Set a renewal deadline that is not past first."))
         nxt = self._his_next_semester()
         if not nxt:
             raise UserError(_("Create the next semester first: the renewal prepares it."))
@@ -125,6 +128,8 @@ class HisAcademicSemester(models.Model):
         for renewal in new:
             renewal.with_env(self.env)._his_log("Renewal survey sent")
         new._his_mail("mail_template_acad_renewal_open")
+        if self.renewal_deadline - timedelta(days=REMINDER_DAYS) <= today:
+            new.reminded = True  # opened late: the opening mail is the reminder (review 7.3)
         return {
             "type": "ir.actions.client",
             "tag": "display_notification",

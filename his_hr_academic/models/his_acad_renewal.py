@@ -69,6 +69,7 @@ class HisAcadRenewal(models.Model):
             renewal.name = f"{renewal.person_id.sudo().name or ''} · {renewal.semester_id.display_name or ''}"
 
     @api.depends("person_id")
+    @api.depends_context("uid")
     def _compute_remark_ids(self):
         # R7-7: the teacher's remark history, read with the reader's own rights.
         Remark = self.env["his.acad.remark"]
@@ -135,7 +136,11 @@ class HisAcadRenewal(models.Model):
             {
                 "continue_wish": wish,
                 "wish_ids": [(5, 0, 0)]
-                + [(0, 0, {"sequence": rank, "module_id": m.id}) for rank, m in enumerate(modules, 1)],
+                + [
+                    (0, 0, {"sequence": rank, "module_id": m.id})
+                    for rank, m in enumerate(modules, 1)
+                    if wish == "yes"  # a "no" keeps no module (review 7.3 I2)
+                ],
                 "daypart_ids": [(6, 0, dayparts.ids)],
                 "weekly_hours": hours if wish == "yes" else 0,
                 "comment": (values.get("comment") or "")[:2000] or False,

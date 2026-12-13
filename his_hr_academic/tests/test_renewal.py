@@ -3,6 +3,8 @@ from datetime import date
 
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import HttpCase, tagged
+from odoo.tools import mute_logger
+from psycopg2 import IntegrityError
 
 from .common import HisAcadCase
 from .test_contract import ContractMixin
@@ -46,7 +48,11 @@ class RenewalMixin:
         return contract
 
     def _open(self, user_key="hr"):
-        return self.semester.with_user(self.users[user_key]).action_his_open_renewal()
+        return (
+            self.semester.with_user(self.users[user_key])
+            .with_context(his_acad_today=date(2027, 6, 1))
+            .action_his_open_renewal()
+        )
 
     def _renewal_mails(self, email):
         # The portal invitation sent with the contract is not counted.
@@ -170,11 +176,90 @@ class TestRenewal(RenewalMixin, ContractMixin, InterviewMixin, HisAcadCase):
     def test_wish_needs_exactly_one_owner(self):
         self._open()
         Wish = self.env["his.acad.wish"].sudo()
-        with self.assertRaises(Exception), self.env.cr.savepoint():
+        with self.assertRaises(IntegrityError), mute_logger("odoo.sql_db"), self.env.cr.savepoint():
             Wish.create({"module_id": self.mod_a.id})
         app = self.env["hr.applicant"].sudo().create({"partner_name": "x", "job_id": self.job.id})
-        with self.assertRaises(Exception), self.env.cr.savepoint():
+        with self.assertRaises(IntegrityError), mute_logger("odoo.sql_db"), self.env.cr.savepoint():
             Wish.create({"module_id": self.mod_a.id, "applicant_id": app.id, "renewal_id": self._renewals()[0].id})
+
+    def test_programme_head_and_faculty_affairs_open_the_form(self):
+        # review 7.3 I1: the form reads steps, remarks and wishes with the user's own rights
+        self._open()
+        renewal = self._renewals()[0]
+        renewal._his_portal_answer(
+            {"continue_wish": "yes", "module_ids": [self.mod_a.id], "weekly_hours": 4}, today=date(2027, 6, 1)
+        )
+        self.env["his.acad.remark"].with_user(self.users["quality"]).create(
+            {"person_id": renewal.person_id.id, "body": "r"}
+        )
+        spec = {
+            "name": {},
+            "his_step_ids": {"fields": {"display_name": {}}},
+            "remark_ids": {"fields": {"body": {}}},
+            "wish_ids": {"fields": {"module_id": {"fields": {"display_name": {}}}}},
+        }
+        for key in ("pedagogy", "hr"):
+            self.env.invalidate_all()
+            data = renewal.with_user(self.users[key]).web_read(spec)[0]
+            self.assertEqual(len(data["remark_ids"]), 1, key)
+            self.assertTrue(data["his_step_ids"], key)
+
+    def test_no_answer_clears_modules_and_hours(self):
+        # review 7.3 I2
+        self._open()
+        renewal = self._renewals()[0]
+        renewal._his_portal_answer(
+            {"continue_wish": "no", "module_ids": [self.mod_a.id], "weekly_hours": 5}, today=date(2027, 6, 1)
+        )
+        self.assertEqual((renewal.wish_ids, renewal.weekly_hours), (self.env["his.acad.wish"], 0))
+
+    def test_open_refused_after_deadline(self):
+        with self.assertRaises(UserError):
+            self.semester.with_user(self.users["hr"]).with_context(
+                his_acad_today=date(2027, 6, 21)
+            ).action_his_open_renewal()
+
+    def test_no_reminder_right_after_a_late_opening(self):
+        self.semester.with_user(self.users["hr"]).with_context(
+            his_acad_today=date(2027, 6, 18)
+        ).action_his_open_renewal()
+        renewal = self._renewals()[0]
+        before = len(self._renewal_mails(renewal.person_id.email))
+        self.env["his.acad.renewal"]._cron_his_acad_renewal_reminders(today=date(2027, 6, 19))
+        self.assertEqual(len(self._renewal_mails(renewal.person_id.email)), before)
+
+    def test_staff_who_teach_are_asked(self):
+        person = (
+            self.env["his.person"]
+            .sudo()
+            .create(
+                {
+                    "name": "Staff Enseignant",
+                    "type_personne": "employe",
+                    "email": "staff.t@example.dz",
+                }
+            )
+        )
+        employee = self.env["hr.employee"].sudo().create({"name": "Staff Enseignant", "person_id": person.id})
+        sheet = (
+            self.env["his.acad.sheet"]
+            .sudo()
+            .create(
+                {
+                    "person_id": person.id,
+                    "semester_id": self.semester.id,
+                    "line_ids": [
+                        (0, 0, {"module_id": self.mod_a.id, "mode": "classroom", "hours_lecture": 1.5, "weeks": 12})
+                    ],
+                }
+            )
+        )
+        sheet.state = "sent"
+        contract = self.env["his.acad.contract"].sudo()._his_from_lines(sheet.line_ids)
+        contract.state = "signed"
+        self._open()
+        renewal = self._renewals().filtered(lambda r: r.person_id == person)
+        self.assertEqual(renewal.employee_id, employee)
 
 
 @tagged("post_install", "-at_install")
