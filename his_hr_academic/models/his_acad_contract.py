@@ -250,7 +250,11 @@ class HisAcadContract(models.Model):
             if main and main.state == "created":
                 # The main contract is still being put together (FLP rows of one teacher arrive
                 # one by one): lines of its own kind join it instead of an amendment each.
-                same = group.filtered(lambda line, main=main: (line.mode in IN_PRESENCE) == (main.kind == "hr04"))
+                same = group.filtered(
+                    lambda line, main=main: (
+                        (line.mode in IN_PRESENCE) == (main.kind == "hr04") and line.flp_annex != "02"
+                    )  # every annex 02 is an amendment (spec 5, Kinds)
+                )
                 if same:
                     same.contract_id = main
                     same._his_set_rates()
@@ -264,7 +268,8 @@ class HisAcadContract(models.Model):
             elif in_presence:
                 todo = [("hr04", in_presence), ("hr06", group - in_presence)]
             else:
-                todo = [("hr05", group)]
+                in_class = group.filtered(lambda line: line.flp_annex == "02")
+                todo = [("hr05", group - in_class), ("hr06", in_class)] if group - in_class else [("hr05", group)]
             for kind, chunk in todo:
                 if not chunk:
                     continue

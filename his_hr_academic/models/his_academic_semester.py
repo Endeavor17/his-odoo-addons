@@ -9,6 +9,12 @@ class HisAcademicSemester(models.Model):
         string="Receives FLP Rows", copy=False, help="The FLP sheet's rows (Flipped courses) go to this semester."
     )
     _one_flp_semester = models.UniqueIndex("(his_flp_current) WHERE his_flp_current")
+    # R6-2: the Registrar tab whose attendance rows belong to this semester (W3).
+    his_acad_attendance_tab = fields.Char(
+        string="Registrar Attendance Tab",
+        copy=False,
+        help="Tab name of the Registrar sheet, e.g. FALL 26 I COURSES TRACKING.",
+    )
 
     @api.model_create_multi
     def create(self, vals_list):

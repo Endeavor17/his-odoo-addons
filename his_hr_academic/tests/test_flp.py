@@ -80,6 +80,42 @@ class TestFlp(ContractMixin, InterviewMixin, HisAcadCase):
         self._submit(self._row("C99-002", B="TST102", C="Module fictif 02"))
         self.assertEqual(self._line("C99-002").contract_id.kind, "hr06")
 
+    def _line02(self, key="C99-001"):
+        return self.env["his.acad.sheet.line"].sudo().search([("flp_key", "=", key), ("flp_annex", "=", "02")])
+
+    def test_flp_row_with_in_class_hours_gives_annex_02_amendment(self):
+        self.assertEqual(self._submit(self._row(AR="6"))["applied"], 1)
+        first, second = self._line().filtered(lambda l: l.flp_annex == "01"), self._line02()
+        self.assertEqual(len(first), 1)
+        self.assertEqual((second.mode, second.planned_hours, second.rate_family), ("flipped", 6, "flipped_inclass"))
+        self.assertEqual(
+            second.hourly_rate, self.env["his.acad.rate"]._his_hourly_rate("flipped_inclass", "MCA", "info")
+        )
+        self.assertAlmostEqual(second.planned_amount, second.hourly_rate * 6)
+        self.assertEqual((first.contract_id.kind, second.contract_id.kind), ("hr05", "hr06"))
+        self.assertEqual(second.contract_id.parent_id, first.contract_id)
+
+    def test_flp_row_twice_with_annex_02_one_each(self):
+        self._submit(self._row(AR="6"))
+        self._submit(self._row(AR="6", K="1.5 "))  # re-applied: nothing doubled
+        self.assertEqual(sorted(self._line().mapped("flp_annex")), ["01", "02"])
+        self.assertEqual(len(self.env["his.acad.contract"].sudo().search([("person_id", "=", self.teacher.id)])), 2)
+
+    def test_flp_done_flags_stored_without_review(self):
+        self._submit(self._row(AR="6"))
+        self._line().contract_id.sudo().state = "generated"
+        self._submit(self._row(AR="6", AL="TRUE", AX="FALSE"))
+        self.assertEqual(self._import().state, "applied")
+        first = self._line().filtered(lambda l: l.flp_annex == "01")
+        self.assertEqual((first.flp_done, self._line02().flp_done), (True, False))
+
+    def test_annex_02_hours_changed_after_generation_goes_to_review(self):
+        self._submit(self._row(AR="6"))
+        self._line02().contract_id.sudo().state = "generated"
+        self._submit(self._row(AR="8"))
+        self.assertEqual(self._import().state, "review")
+        self.assertEqual(self._line02().planned_hours, 6, "the amendment is never changed silently")
+
     def test_flp_row_of_staff_who_teaches_resolves(self):
         staff = self.env["hr.employee"].create(
             {"name": "Salarie Enseignant", "contract_type_id": self.env.ref("his_hr_base.contract_type_dz_cdi").id}

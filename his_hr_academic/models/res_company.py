@@ -9,3 +9,19 @@ class ResCompany(models.Model):
     his_address_ar = fields.Char(string="Address (Arabic)")
     his_accreditation_number = fields.Char(string="Accreditation Number")
     his_accreditation_date = fields.Date(string="Accreditation Date")
+
+    # Regles de paie que la RH n'a pas encore tranchees : des reglages, jamais du code (PR 6).
+    his_acad_absence_hours = fields.Float(
+        string="Hours Deducted per Absence",
+        default=1.5,
+        help="Each teacher absence counted by the Registrar deducts this many hours at the line's rate.",
+    )
+    his_acad_short_progress = fields.Selection(
+        [("hold", "Hold for review"), ("pro_rata", "Pay pro rata")],
+        string="Progress under 100 %",
+        default="hold",
+        required=True,
+        help="Hold: the line waits for Faculty Affairs. Pro rata: hours due = planned hours x progress.",
+    )
+    his_acad_moustachir_agreement = fields.Binary(string="Moustachir Agreement", attachment=True)
+    his_acad_moustachir_agreement_filename = fields.Char(string="Moustachir Agreement File Name")

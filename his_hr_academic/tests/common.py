@@ -1,6 +1,6 @@
 from odoo.tests import TransactionCase
 
-GROUPS = ("hr", "pedagogy", "director", "quality", "campus", "integration")
+GROUPS = ("hr", "pedagogy", "director", "quality", "campus", "integration", "finance")
 
 
 class HisAcadCase(TransactionCase):

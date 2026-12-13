@@ -1,0 +1,25 @@
+from odoo.exceptions import AccessError
+from odoo.tests import tagged
+
+from .common import HisAcadCase
+
+
+@tagged("post_install", "-at_install")
+class TestPaySettings(HisAcadCase):
+    def test_pay_settings_defaults(self):
+        company = self.env["res.company"].create({"name": "Societe fictive paie"})
+        self.assertEqual(company.his_acad_absence_hours, 1.5)
+        self.assertEqual(company.his_acad_short_progress, "hold")
+
+    def test_finance_group_sees_no_sheet_or_contract(self):
+        finance = self.users["finance"]
+        for model in ("his.acad.sheet", "his.acad.contract", "his.acad.import"):
+            with self.assertRaises(AccessError, msg=model):
+                self.env[model].with_user(finance).check_access("read")
+
+    def test_attendance_tab_on_semester(self):
+        semester = self.env["his.academic.semester"].create(
+            {"academic_year": "2026-2027", "season": "fall", "date_start": "2026-10-17", "date_end": "2027-02-04"}
+        )
+        semester.his_acad_attendance_tab = "FALL 26 I COURSES TRACKING"
+        self.assertEqual(semester.his_acad_attendance_tab, "FALL 26 I COURSES TRACKING")
