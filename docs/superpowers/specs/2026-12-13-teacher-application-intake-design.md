@@ -116,9 +116,12 @@ Rank and modules are on the Odoo form already. Degree and hours are not.
 | Close the Google Form with a message pointing to the new page | prod | form owner |
 | Archive a module the Registrar drops | each semester | Faculty Affairs |
 
+## Answered
+
+- career@ receives teacher CVs only, no staff CVs (user, 2026-12-13): forwarding it whole
+  to the teaching call's alias is safe.
+
 ## Open questions (they don't block the build)
 
 1. Where do the "HIS CAREER" answers land, and is that form or the newer one the
    current one?
-2. Does career@ also receive staff CVs? If so, forwarding it to a teaching call's
-   alias would put staff into the academic track.
