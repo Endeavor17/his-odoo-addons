@@ -347,6 +347,8 @@ class HisAcadContract(models.Model):
             # create_version returns the existing version when the date is taken, and not in sudo:
             # a programme head sending a returning teacher's sheet has no right on versions (7.4).
             new.sudo().write(vals)
+            if employee.his_badge_state == "disabled":
+                employee._his_badge_request()  # back after an end of collaboration (review 7.5 I2)
         return employee
 
     # --- 2.1 check, cancel ------------------------------------------------------------

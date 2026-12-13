@@ -94,3 +94,54 @@ class TestRenewalEnd(RenewalMixin, ContractMixin, InterviewMixin, HisAcadCase):
         self._fa().action_his_archive()
         user = self.teacher.person_id.partner_id.user_ids
         self.assertTrue(user.active and self.employee.active)
+
+    def test_staff_who_teach_keep_their_badge(self):
+        # review 7.5 I1: a staff member whose teaching ends still works at HIS
+        person = (
+            self.env["his.person"]
+            .sudo()
+            .create({"name": "Staff Fin", "type_personne": "employe", "email": "staff.fin@example.dz"})
+        )
+        employee = self.env["hr.employee"].sudo().create({"name": "Staff Fin", "person_id": person.id})
+        sheet = (
+            self.env["his.acad.sheet"]
+            .sudo()
+            .create(
+                {
+                    "person_id": person.id,
+                    "semester_id": self.semester.id,
+                    "line_ids": [
+                        (0, 0, {"module_id": self.mod_a.id, "mode": "classroom", "hours_lecture": 1.5, "weeks": 12})
+                    ],
+                }
+            )
+        )
+        sheet.state = "sent"
+        self.env["his.acad.contract"].sudo()._his_from_lines(sheet.line_ids).state = "signed"
+        self.semester.sudo().with_context(his_acad_today=date(2027, 6, 1)).action_his_open_renewal()
+        renewal = self.env["his.acad.renewal"].sudo().search([("person_id", "=", person.id)])
+        renewal._his_portal_answer({"continue_wish": "no"}, today=date(2027, 6, 1))
+        renewal.with_user(self.users["pedagogy"]).action_his_end(reason="Plus de cours")
+        self.assertFalse(employee.activity_ids.filtered(lambda a: a.user_id == self.it))
+
+    def test_returning_teacher_badge_requested_again(self):
+        # review 7.5 I2
+        self.employee.sudo().his_badge_state = "disabled"
+        self.employee._his_badge_request()
+        self.assertEqual(self.employee.sudo().his_badge_state, "requested")
+
+    def test_badge_disable_checks_the_state(self):
+        # review 7.5 M1
+        self.employee.sudo().his_badge_state = "none"
+        with self.assertRaises(UserError):
+            self.employee.with_user(self.it).action_his_badge_disable()
+
+    def test_archive_box_locked_once_archived(self):
+        # review 7.5 M2
+        self._end()
+        self._fa().action_his_collect()
+        self.env["hr.employee.public"].browse(self.employee.id).with_user(self.it).action_his_badge_disable()
+        self._fa().write({"archive_box": "Boite 7"})
+        self._fa().action_his_archive()
+        with self.assertRaises(UserError):
+            self._fa().write({"archive_box": "Boite 8"})

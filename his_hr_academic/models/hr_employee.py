@@ -42,7 +42,8 @@ class HrEmployee(models.Model):
         return res
 
     def _his_badge_request(self):
-        for employee in self.sudo().filtered(lambda e: e.his_badge_state == "none"):
+        # A teacher coming back after an end of collaboration gets a new badge (review 7.5 I2).
+        for employee in self.sudo().filtered(lambda e: e.his_badge_state in ("none", "disabled")):
             employee.his_badge_state = "requested"
             it = employee.company_id._his_hr_user("it")
             employee.activity_schedule(
@@ -77,6 +78,8 @@ class HrEmployee(models.Model):
         if not (self.env.su or self.env.user.has_group("his_hr_dossier.group_hr_it")):
             raise AccessError(_("IT disables the badges."))
         for employee in self.sudo():
+            if employee.his_badge_state not in ("requested", "ready", "handed"):
+                raise UserError(_("There is no badge to disable."))
             employee.his_badge_state = "disabled"
             employee.activity_ids.filtered(lambda a: a.user_id == self.env.user).action_feedback()
         return True

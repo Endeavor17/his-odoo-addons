@@ -86,6 +86,8 @@ class HisAcadRenewal(models.Model):
     def write(self, vals):
         if not self.env.su and set(vals) - RENEWAL_HR_FIELDS:
             raise AccessError(_("This step changes through its buttons only."))
+        if not self.env.su and self.filtered(lambda r: r.state == "archived"):
+            raise UserError(_("An archived renewal no longer changes."))
         return super().write(vals)
 
     def _his_teacher_lang(self):
@@ -194,7 +196,8 @@ class HisAcadRenewal(models.Model):
         self._his_decide(
             "ended", "Collaboration ended", "rejected", reason=reason, mail="mail_template_acad_renewal_end"
         )
-        self.employee_id._his_badge_disable_request()
+        # Staff who teach keep their badge and access: only a vacataire leaves HIS (review 7.5 I1).
+        self.employee_id.sudo().filtered("his_is_vacataire")._his_badge_disable_request()
         return True
 
     # --- 11.1 : fin de collaboration (R7-9) ------------------------------------------------
