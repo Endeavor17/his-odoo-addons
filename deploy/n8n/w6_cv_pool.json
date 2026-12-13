@@ -41,13 +41,26 @@
   },
   {
    "parameters": {
-    "jsCode": "// W6: one item per batch of 50 rows. key = personal e-mail, else professional e-mail,\n// else name|phone (Odoo keeps only its SHA-256). Odoo decides what is kept (R4-3).\n// \"-\" is the sheet's empty value: never part of a key (legacy rows would share one).\nconst cell = v => { const s = String(v ?? '').trim(); return s === '-' ? '' : s; };\nconst rows = [];\nfor (const item of $input.all()) {\n  const data = { ...item.json };\n  delete data.row_number; // the row number moves when rows are sorted: not part of the row\n  const name = cell(data['Full Name (FR)']) || cell(data['Full Name (AR)']);\n  const key = cell(data['Personal Email']) || cell(data['Professional Email'])\n    || (name && cell(data['Phone']) ? `name:${name}|${cell(data['Phone'])}` : '');\n  if (key) rows.push({ key: key.toLowerCase(), data });\n}\nconst batches = [];\nfor (let i = 0; i < rows.length; i += 50) batches.push({ json: { rows: rows.slice(i, i + 50) } });\nreturn batches;"
+    "jsCode": "// W6: one item per batch of 50 rows. key = personal e-mail, else professional e-mail,\n// else name|phone (Odoo keeps only its SHA-256). Odoo decides what is kept (R4-3).\n// \"-\" is the sheet's empty value: never part of a key (legacy rows would share one).\nconst cell = v => { const s = String(v ?? '').trim(); return s === '-' ? '' : s; };\n// One row per key, the last one in sheet order (the newest answer): a key on several rows\n// would otherwise be replayed row after row on the same Odoo record at every run.\nconst byKey = new Map();\nfor (const item of $input.all()) {\n  const data = { ...item.json };\n  delete data.row_number; // the row number moves when rows are sorted: not part of the row\n  const name = cell(data['Full Name (FR)']) || cell(data['Full Name (AR)']);\n  const key = cell(data['Personal Email']) || cell(data['Professional Email'])\n    || (name && cell(data['Phone']) ? `name:${name}|${cell(data['Phone'])}` : '');\n  if (key) { byKey.delete(key.toLowerCase()); byKey.set(key.toLowerCase(), { key: key.toLowerCase(), data }); }\n}\nconst rows = [...byKey.values()];\nconst batches = [];\nfor (let i = 0; i < rows.length; i += 50) batches.push({ json: { rows: rows.slice(i, i + 50) } });\nreturn batches;"
    },
    "name": "Key rows, batches of 50",
    "type": "n8n-nodes-base.code",
    "typeVersion": 2,
    "position": [
     480,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "batchSize": 1,
+    "options": {}
+   },
+   "name": "One batch at a time",
+   "type": "n8n-nodes-base.splitInBatches",
+   "typeVersion": 3,
+   "position": [
+    720,
     0
    ]
   },
@@ -75,8 +88,8 @@
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
    "position": [
-    720,
-    0
+    960,
+    80
    ],
    "retryOnFail": true,
    "maxTries": 3,
@@ -115,7 +128,30 @@
    "main": [
     [
      {
+      "node": "One batch at a time",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "One batch at a time": {
+   "main": [
+    [],
+    [
+     {
       "node": "Submit to Odoo",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Submit to Odoo": {
+   "main": [
+    [
+     {
+      "node": "One batch at a time",
       "type": "main",
       "index": 0
      }
