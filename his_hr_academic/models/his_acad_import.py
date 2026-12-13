@@ -41,6 +41,23 @@ NOON = 12 * 60 + 30
 FLP_LEVELS = ("L1", "L2", "L3", "M1", "M2")
 FLP_UNITS = ("uef", "uem", "ued", "uet")
 FLP_LANGS = ("ar", "fr", "en")
+# Column holding the teacher's name, per source (the "Choose the Teacher" dialog reads it).
+TEACHER_COLUMN = {"flp": "W", "registrar_attendance": "D"}
+ATTENDANCE_MODES = ("classroom", "enhanced", "live", "flipped")
+
+
+def _pct(value):
+    """A Registrar progress cell: "71%" -> 0.71, a bare number as is; blank or a formula error
+    (#DIV/0!) -> None (progress unknown)."""
+    text = str(value if value is not None else "").strip().replace("\u00a0", "").replace(" ", "")
+    if not text or text.startswith("#"):
+        return None
+    percent = text.endswith("%")
+    try:
+        number = float(text.rstrip("%").replace(",", "."))
+    except ValueError:
+        return None
+    return number / 100 if percent else number
 
 
 def _num(value):
@@ -304,7 +321,7 @@ class HisAcadImport(models.Model):
 
     # --- W1 : feuille FLP (Flipped), une ligne = un cours x un enseignant ---------------------
 
-    def _his_flp_person(self, name):
+    def _his_teacher_person(self, name):
         """R5-7: the person a human chose for this HIS_ID while the sheet still shows the same
         name, else the one active teacher of exactly that name (case and spaces aside)."""
         Person = self.env["his.person"].sudo()
@@ -366,6 +383,66 @@ class HisAcadImport(models.Model):
 
     def _his_review(self, message, needs_person=False):
         self.write({"state": "review", "message": message, "his_needs_person": needs_person})
+
+    # --- W3 : presences du Registrar, une ligne = methode x groupe x module x enseignant ---------
+
+    def _his_attendance_line(self, person, semester, mode, group, module):
+        """R6-3: the teacher's line of that semester for the row's mode (Flipped -> the annex 02
+        line), module title or code and group (when the line has one)."""
+        Line = self.env["his.acad.sheet.line"].sudo()
+        domain = [("sheet_id.person_id", "=", person.id), ("sheet_id.semester_id", "=", semester.id)]
+        domain += [("flp_annex", "=", "02")] if mode == "flipped" else [("mode", "=", mode)]
+        module_key, group_key = " ".join(module.split()).casefold(), group.strip().casefold()
+        lines = Line.search(domain).filtered(
+            lambda line: (
+                line.contract_id.state != "cancelled"
+                and module_key
+                in {" ".join((line.module_id.name or "").split()).casefold(), (line.module_id.code or "").casefold()}
+                and (not line.group_id or (line.group_id.name or "").strip().casefold() == group_key)
+            )
+        )
+        exact = lines.filtered(lambda line: line.group_id)
+        return exact if len(exact) == 1 else lines
+
+    def _his_apply_registrar_attendance(self):
+        """W3 (R6-2..R6-4): the Registrar's progress (`DW`) and teacher absences (`DY`) land on
+        the matching sheet line. Odoo never reads the day codes (Director, 2026-12-12)."""
+        data = self.payload or {}
+        self.his_needs_person = False
+        tab = " ".join(_cv(data, "tab").split())
+        semester = (
+            self.env["his.academic.semester"].sudo().search([("his_acad_attendance_tab", "=ilike", tab)], limit=1)
+            if tab
+            else None
+        )
+        if not semester:
+            raise ValueError(f"No semester has the tab {tab!r}: set Registrar Attendance Tab on the semester.")
+        mode = _cv(data, "A").lower()
+        if mode == "digital":
+            self.message = "Digital is paid from the FLP milestones: nothing changed."
+            return
+        if mode not in ATTENDANCE_MODES:
+            raise ValueError(f"Unknown teaching method {_cv(data, 'A')!r}.")
+        person, problem = self._his_teacher_person(" ".join(_cv(data, "D").split()))
+        if problem:
+            self._his_review(problem, needs_person=True)
+            return
+        line = self._his_attendance_line(person, semester, mode, _cv(data, "B"), _cv(data, "C"))
+        if len(line) != 1:
+            self._his_review(
+                "Several teaching lines match this row: enter the attendance on the pay line."
+                if line
+                else "No teaching line for this row: enter the attendance on the pay line."
+            )
+            return
+        progress = _pct(data.get("DW"))
+        if progress is None:
+            line.write({"att_import_id": False, "att_progress": 0, "att_absences": 0})
+            self.message = "Progress not readable (%s): attendance cleared." % (_cv(data, "DW") or "blank")
+        else:
+            absences = int(_num(data.get("DY")))
+            line.write({"att_import_id": self.id, "att_progress": progress, "att_absences": absences})
+        self.write({"res_model": line._name, "res_id": line.id})
 
     def _his_flp_line(self, annex):
         return (
@@ -429,7 +506,7 @@ class HisAcadImport(models.Model):
             return
         hours, weeks = _num(data.get("K")), int(_num(data.get("O")))
         in_class = _num(data.get("AR"))
-        person, problem = self._his_flp_person(name)
+        person, problem = self._his_teacher_person(name)
         if problem:
             self._his_review(problem, needs_person=True)
             return

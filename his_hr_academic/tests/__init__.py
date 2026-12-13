@@ -2,6 +2,7 @@ from . import (
     test_access,
     test_applicant,
     test_application,
+    test_attendance,
     test_contract,
     test_contract_docs,
     test_contract_file,

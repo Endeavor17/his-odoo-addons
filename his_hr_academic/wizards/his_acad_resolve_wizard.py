@@ -1,6 +1,7 @@
 from odoo import _, fields, models
 from odoo.exceptions import UserError
 
+from ..models.his_acad_import import TEACHER_COLUMN
 from ..models.his_acad_need import check_group
 
 
@@ -20,11 +21,11 @@ class HisAcadResolveWizard(models.TransientModel):
         self.ensure_one()
         check_group(self.env, "hr")
         row = self.import_id.sudo()
-        if row.source != "flp" or row.state != "review" or not row.his_needs_person:
-            raise UserError(_("Only an FLP row waiting for a person is resolved here."))
+        if row.source not in TEACHER_COLUMN or row.state != "review" or not row.his_needs_person:
+            raise UserError(_("Only a sheet row waiting for a person is resolved here."))
         if self.person_id.sudo().type_personne not in ("enseignant", "employe"):
             raise UserError(_("Choose a teacher."))
-        name = " ".join(str((row.payload or {}).get("W") or "").split())
+        name = " ".join(str((row.payload or {}).get(TEACHER_COLUMN[row.source]) or "").split())
         row.write({"resolution": {"person_id": self.person_id.id, "name": name}, "state": "received", "message": False})
         row._his_apply()
         if row.state != "applied":

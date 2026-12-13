@@ -2089,8 +2089,8 @@ msgstr "عن بُعد"
 #. module: his_hr_academic
 #. odoo-python
 #: code:addons/his_hr_academic/wizards/his_acad_resolve_wizard.py:0
-msgid "Only an FLP row waiting for a person is resolved here."
-msgstr "يعالج هنا فقط سطر FLP ينتظر تحديد الشخص."
+msgid "Only a sheet row waiting for a person is resolved here."
+msgstr "لا يُحسم هنا إلا سطر من الجدول ينتظر تحديد شخص."
 
 #. module: his_hr_academic
 #. odoo-python

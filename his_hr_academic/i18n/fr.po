@@ -2115,8 +2115,8 @@ msgstr "En ligne"
 #. module: his_hr_academic
 #. odoo-python
 #: code:addons/his_hr_academic/wizards/his_acad_resolve_wizard.py:0
-msgid "Only an FLP row waiting for a person is resolved here."
-msgstr "Seule une ligne FLP en attente d'une personne se règle ici."
+msgid "Only a sheet row waiting for a person is resolved here."
+msgstr "Seule une ligne de feuille en attente d'une personne se résout ici."
 
 #. module: his_hr_academic
 #. odoo-python
