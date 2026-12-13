@@ -3,6 +3,7 @@ from . import (
     test_applicant,
     test_application,
     test_attendance,
+    test_attestation,
     test_catalogue_import,
     test_contract,
     test_contract_docs,

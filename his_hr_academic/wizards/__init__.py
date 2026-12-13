@@ -1,4 +1,5 @@
 from . import (
+    his_acad_attestation_generate,
     his_acad_book_wizard,
     his_acad_pay_flat,
     his_acad_pay_justify,

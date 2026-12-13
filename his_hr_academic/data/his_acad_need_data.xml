@@ -25,5 +25,11 @@
             <field name="prefix">BATCH/%(year)s/</field>
             <field name="padding">4</field>
         </record>
+        <record id="seq_acad_attestation" model="ir.sequence">
+            <field name="name">Teaching Attestation</field>
+            <field name="code">his.acad.attestation</field>
+            <field name="prefix">ATT/%(year)s/</field>
+            <field name="padding">4</field>
+        </record>
     </data>
 </odoo>

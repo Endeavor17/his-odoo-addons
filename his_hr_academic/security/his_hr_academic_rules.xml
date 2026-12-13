@@ -63,6 +63,16 @@
         <field name="model_id" ref="model_his_acad_pay_line"/>
         <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
+    <record id="rule_attestation_company" model="ir.rule">
+        <field name="name">Attestations: own companies</field>
+        <field name="model_id" ref="model_his_acad_attestation"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_attestation_line_company" model="ir.rule">
+        <field name="name">Attestation rows: own companies</field>
+        <field name="model_id" ref="model_his_acad_attestation_line"/>
+        <field name="domain_force">[('attestation_id.company_id', 'in', company_ids)]</field>
+    </record>
     <record id="rule_mission_company" model="ir.rule">
         <field name="name">Missions: own companies</field>
         <field name="model_id" ref="model_his_acad_mission"/>
@@ -113,7 +123,7 @@
         <field name="name">Decisions: the director reads the contract ones</field>
         <field name="model_id" ref="model_his_acad_step"/>
         <field name="groups" eval="[(4, ref('group_acad_director'))]"/>
-        <field name="domain_force">[('res_model', 'in', ['his.acad.contract', 'his.acad.batch'])]</field>
+        <field name="domain_force">[('res_model', 'in', ['his.acad.contract', 'his.acad.batch', 'his.acad.attestation'])]</field>
     </record>
     <!-- Pieces RH : les Affaires professorales ne voient que les pieces enseignant (R5-11). -->
     <record id="rule_document_acad_hr" model="ir.rule">
