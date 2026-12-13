@@ -37,6 +37,7 @@ REFERENCE_PARTAGEE = {
     "his.academic.specialty": "Catalogue academique des specialites : ne nomme personne.",
     "his.academic.group": "Groupes d'etudiants par leur code (L1-MI-G1-FR) : aucun etudiant nomme.",
     "his.academic.module": "Modules d'enseignement : catalogue public des programmes, ne nomme personne.",
+    "his.academic.course": "Offre de cours du semestre (groupe x module x mode) : ne nomme personne.",
 }
 
 # Paires de roles qui ne se cumulent pas sur un meme compte.

@@ -227,3 +227,33 @@ class TestRenewalDecision(RenewalMixin, ContractMixin, InterviewMixin, HisAcadCa
     def test_today_hook_ignores_text(self):
         # review 7.4 minor: an RPC context cannot move the deadline
         self.assertNotEqual(self.renewal.with_context(his_acad_today="2099-01-01")._his_today(), "2099-01-01")
+
+    def test_closed_need_does_not_hide_an_uncovered_group(self):
+        # final review I3: needs carry modules, not groups; only open needs count
+        need = (
+            self.env["his.acad.need"]
+            .with_user(self.users["pedagogy"])
+            .create(
+                {"semester_id": self.next_semester.id, "faculty_id": self.mi.id, "module_ids": [(6, 0, self.mod_a.ids)]}
+            )
+        )
+        need.sudo().state = "covered"
+        self.next_semester.with_user(self.users["pedagogy"]).action_his_create_uncovered_needs()
+        new = (
+            self.env["his.acad.need"]
+            .sudo()
+            .search([("semester_id", "=", self.next_semester.id), ("state", "=", "draft")])
+        )
+        self.assertIn(self.mod_a, new.module_ids)
+
+    def test_wishes_of_a_renewal_change_only_through_the_portal(self):
+        # final review I4
+        self._answer()
+        Wish = self.env["his.acad.wish"].with_user(self.users["hr"])
+        with self.assertRaises(AccessError):
+            Wish.create({"renewal_id": self.renewal.id, "module_id": self.mod_eco.id})
+        wish = self.renewal.wish_ids[:1].with_user(self.users["hr"])
+        with self.assertRaises(AccessError):
+            wish.write({"module_id": self.mod_eco.id})
+        with self.assertRaises(AccessError):
+            wish.unlink()

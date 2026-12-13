@@ -75,11 +75,12 @@ class HisAcademicSemester(models.Model):
         check_group(self.env, "pedagogy")
         self.ensure_one()
         uncovered = self._his_courses().filtered(lambda c: not c.his_acad_covered)
-        # A module already on a need of the semester is not asked twice (review 7.4 I3).
+        # A module already on an OPEN need of the semester is not asked twice (review 7.4 I3); a
+        # covered or refused need may concern another group (final review I3).
         asked = (
             self.env["his.acad.need"]
             .sudo()
-            .search([("semester_id", "=", self.id), ("state", "!=", "cancelled")])
+            .search([("semester_id", "=", self.id), ("state", "in", ("draft", "submitted", "proposed", "validated"))])
             .module_ids
         )
         uncovered = uncovered.filtered(lambda c: c.module_id not in asked)

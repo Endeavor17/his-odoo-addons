@@ -93,7 +93,7 @@
         <field name="model">his.acad.renewal</field>
         <field name="arch" type="xml">
             <search>
-                <field name="person_id"/>
+                <field name="teacher_name" string="Teacher"/>
                 <field name="semester_id"/>
                 <filter name="to_decide" string="To Decide" domain="[('state', 'in', ('form_sent', 'answered'))]"/>
                 <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>

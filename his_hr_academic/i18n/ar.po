@@ -4216,6 +4216,7 @@ msgstr "السجل الهدف"
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_sheet_view_form
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_sheet_view_list
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_remark_search
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_renewal_search
 msgid "Teacher"
 msgstr "الأستاذ"
 
@@ -4241,6 +4242,8 @@ msgstr "مهمة الأستاذ"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__teacher_name
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_remark__teacher_name
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal__teacher_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__teacher_name
 msgid "Teacher Name"
 msgstr "اسم الأستاذ"
@@ -4600,6 +4603,12 @@ msgstr "ينتظر السطر أن تحدد مصلحة شؤون الأساتذة
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_renewal
 msgid "The survey is closed."
 msgstr "الاستبيان مغلق."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_wish.py:0
+msgid "The teacher's answer changes only in the teacher's portal."
+msgstr "لا يتغير رد الأستاذ إلا من فضائه."
 
 #. module: his_hr_academic
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_contract__home_university

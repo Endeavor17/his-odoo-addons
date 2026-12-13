@@ -1,4 +1,5 @@
-from odoo import fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import AccessError
 
 
 class HisAcadWish(models.Model):
@@ -21,3 +22,24 @@ class HisAcadWish(models.Model):
     _one_owner = models.Constraint(
         "CHECK((applicant_id IS NULL) != (renewal_id IS NULL))", "A wish belongs to an application or a renewal."
     )
+
+    def _his_check_renewal_wish(self, vals_list=()):
+        # A renewal's answer is the teacher's: it changes only through the portal (sudo) (final
+        # review I4).
+        if self.env.su:
+            return
+        if self.filtered("renewal_id") or any(vals.get("renewal_id") for vals in vals_list):
+            raise AccessError(_("The teacher's answer changes only in the teacher's portal."))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        self._his_check_renewal_wish(vals_list)
+        return super().create(vals_list)
+
+    def write(self, vals):
+        self._his_check_renewal_wish([vals])
+        return super().write(vals)
+
+    def unlink(self):
+        self._his_check_renewal_wish()
+        return super().unlink()

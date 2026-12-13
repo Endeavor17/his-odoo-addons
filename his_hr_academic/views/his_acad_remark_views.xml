@@ -39,11 +39,11 @@
         <field name="model">his.acad.remark</field>
         <field name="arch" type="xml">
             <search>
-                <field name="person_id"/>
+                <field name="teacher_name" string="Teacher"/>
                 <field name="body"/>
                 <field name="semester_id"/>
                 <group>
-                    <filter name="group_person" string="Teacher" context="{'group_by': 'person_id'}"/>
+                    <filter name="group_person" string="Teacher" context="{'group_by': 'teacher_name'}"/>
                 </group>
             </search>
         </field>

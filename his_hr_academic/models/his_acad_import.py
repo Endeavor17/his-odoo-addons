@@ -509,7 +509,8 @@ class HisAcadImport(models.Model):
             key = [("semester_id", "=", semester.id), ("group_id", "=", group.id), ("module_id", "=", module.id)]
             course = Course.search([*key, ("mode", "=", mode)], limit=1)
             if course:
-                course.write(hours)
+                # A blank cell keeps the hours (final review M1): the sheet lines take them.
+                course.write({k: v for k, v in hours.items() if v})
             else:
                 course = Course.create(
                     {"semester_id": semester.id, "group_id": group.id, "module_id": module.id, "mode": mode, **hours}

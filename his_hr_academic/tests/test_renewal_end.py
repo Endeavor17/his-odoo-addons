@@ -145,3 +145,45 @@ class TestRenewalEnd(RenewalMixin, ContractMixin, InterviewMixin, HisAcadCase):
         self._fa().action_his_archive()
         with self.assertRaises(UserError):
             self._fa().write({"archive_box": "Boite 8"})
+
+    def test_staff_who_teach_archived_with_their_badge(self):
+        # final review I2: their badge stays, archiving does not wait for it
+        person = (
+            self.env["his.person"]
+            .sudo()
+            .create({"name": "Staff Archive", "type_personne": "employe", "email": "staff.arch@example.dz"})
+        )
+        employee = self.env["hr.employee"].sudo().create({"name": "Staff Archive", "person_id": person.id})
+        employee.his_badge_state = "handed"
+        sheet = (
+            self.env["his.acad.sheet"]
+            .sudo()
+            .create(
+                {
+                    "person_id": person.id,
+                    "semester_id": self.semester.id,
+                    "line_ids": [
+                        (0, 0, {"module_id": self.mod_a.id, "mode": "classroom", "hours_lecture": 1.5, "weeks": 12})
+                    ],
+                }
+            )
+        )
+        sheet.state = "sent"
+        self.env["his.acad.contract"].sudo()._his_from_lines(sheet.line_ids).state = "signed"
+        self.semester.sudo().with_context(his_acad_today=date(2027, 6, 1)).action_his_open_renewal()
+        renewal = self.env["his.acad.renewal"].sudo().search([("person_id", "=", person.id)])
+        renewal._his_portal_answer({"continue_wish": "no"}, today=date(2027, 6, 1))
+        renewal.with_user(self.users["pedagogy"]).action_his_end(reason="Plus de cours")
+        fa = renewal.with_user(self.users["hr"])
+        fa.action_his_collect()
+        fa.write({"archive_box": "Boite S"})
+        fa.action_his_archive()
+        self.assertEqual((renewal.state, employee.his_badge_state), ("archived", "handed"))
+
+    def test_renewals_searched_by_teacher(self):
+        for key in ("hr", "pedagogy"):
+            self.env.invalidate_all()
+            found = (
+                self.env["his.acad.renewal"].with_user(self.users[key]).search([("teacher_name", "ilike", "Fin Ens")])
+            )
+            self.assertEqual(found, self.renewal, key)

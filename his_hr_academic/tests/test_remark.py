@@ -85,3 +85,12 @@ class TestRemark(HisAcadCase):
         student = self.env["his.person"].sudo().create({"name": "Etudiant", "type_personne": "etudiant"})
         with self.assertRaises(ValidationError):
             self.env["his.acad.remark"].with_user(self.users["quality"]).create({"person_id": student.id, "body": "x"})
+
+    def test_remark_reopened_and_searched_by_its_writers(self):
+        # final review I1: the form reads display_name, the search bar searches the teacher
+        remark = self._remark()
+        for key in ("quality", "hr", "pedagogy"):
+            self.env.invalidate_all()
+            Remark = self.env["his.acad.remark"].with_user(self.users[key])
+            self.assertTrue(Remark.browse(remark.id).web_read({"display_name": {}})[0]["display_name"], key)
+            self.assertIn(remark, Remark.search([("teacher_name", "ilike", "Remarque")]), key)

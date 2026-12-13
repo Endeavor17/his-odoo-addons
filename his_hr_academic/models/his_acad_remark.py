@@ -22,12 +22,20 @@ class HisAcadRemark(models.Model):
         ondelete="restrict",
         domain=[("type_personne", "in", TEACHER_TYPES)],
     )
+    # The writers have no read on persons: the search bar searches this copy (final review I1).
+    teacher_name = fields.Char(related="person_id.name", store=True, string="Teacher Name")
     semester_id = fields.Many2one("his.academic.semester", string="Semester")
     date = fields.Date(required=True, default=fields.Date.context_today)
     author_id = fields.Many2one(
         "res.users", string="Author", required=True, readonly=True, default=lambda self: self.env.user
     )
     body = fields.Text(string="Remark", required=True)
+
+    @api.depends("person_id", "date")
+    def _compute_display_name(self):
+        # Names only, in sudo: QA, Faculty Affairs and programme heads have no read on persons.
+        for remark in self:
+            remark.display_name = f"{remark.person_id.sudo().name or ''} · {remark.date or ''}"
 
     @api.model_create_multi
     def create(self, vals_list):

@@ -142,3 +142,10 @@ class TestCatalogueImport(HisAcadCase):
         self._submit(self._row("k1", G=""), self._row("k2", E=" "))
         self.assertEqual((self._import("k1").state, self._import("k2").state), ("review", "review"))
         self.assertFalse(self._courses())
+
+    def test_blank_cells_keep_course_hours(self):
+        # final review M1 (regraded Important: course hours feed the assigned sheets, then pay)
+        self._submit(self._row())
+        self._submit(self._row(I="", J="", M="", A="Changed"))
+        course = self._courses()
+        self.assertEqual((course.hours_lecture, course.hours_td, course.hours_total), (3, 2, 54))

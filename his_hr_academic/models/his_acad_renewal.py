@@ -37,6 +37,8 @@ class HisAcadRenewal(models.Model):
 
     name = fields.Char(compute="_compute_name")
     person_id = fields.Many2one("his.person", string="Teacher", required=True, readonly=True, index=True)
+    # Programme heads and Faculty Affairs have no read on persons: the search bar searches this copy.
+    teacher_name = fields.Char(related="person_id.name", store=True, string="Teacher Name")
     employee_id = fields.Many2one("hr.employee", string="Employee", readonly=True)
     semester_id = fields.Many2one("his.academic.semester", string="Semester", required=True, readonly=True, index=True)
     next_semester_id = fields.Many2one("his.academic.semester", string="Next Semester", readonly=True)
@@ -221,7 +223,9 @@ class HisAcadRenewal(models.Model):
         for renewal in self.sudo():
             if not (renewal.archive_box or "").strip():
                 raise UserError(_("Write the archive box of %s first.", renewal.person_id.name))
-            if renewal.employee_id.his_badge_state not in (False, "none", "disabled"):
+            employee = renewal.employee_id
+            # Staff who teach keep their badge (final review I2): only a vacataire's must be off.
+            if employee.his_is_vacataire and employee.his_badge_state not in (False, "none", "disabled"):
                 raise UserError(_("IT has not disabled the badge of %s yet.", renewal.person_id.name))
         for renewal in self:
             renewal._his_log("File archived", reason=renewal.sudo().archive_box)
