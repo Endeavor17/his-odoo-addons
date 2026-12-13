@@ -4,6 +4,7 @@ from . import (
     test_application,
     test_attendance,
     test_attestation,
+    test_attestation_batch,
     test_attestation_docs,
     test_catalogue_import,
     test_contract,

@@ -24,7 +24,7 @@ SIGNED_CONTRACT_STATES = ("signed", "copies", "notified", "handed")
 EDITABLE = ("generated", "to_complete")
 CANCELLABLE = ("generated", "to_complete", "checked", "signed")
 # What a person may write outside the buttons (everything else goes through sudo).
-ATTESTATION_WRITABLE = {"line_ids", "teaching_line_ids", "mission_line_ids"}
+ATTESTATION_WRITABLE = {"line_ids", "teaching_line_ids", "mission_line_ids", "signed_scan"}
 # Keeps a Latin year range in order inside an Arabic paragraph (LibreOffice prints 2027-2026 otherwise).
 LTR_START, LTR_END = "\u2066", "\u2069"
 DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
@@ -180,6 +180,9 @@ class HisAcadAttestation(models.Model):
             if set(vals) - ATTESTATION_WRITABLE:
                 raise AccessError(_("This step changes through its buttons only."))
             check_group(self.env, "hr")
+            if "signed_scan" in vals:
+                # The scan of the paper signed by the director, once and only before the handover.
+                self._his_check_state("signed")
         return super().write(vals)
 
     def _his_log(self, step, decision="done", reason=False):
@@ -318,6 +321,69 @@ class HisAcadAttestation(models.Model):
         self._his_log("Attestation cancelled", decision="rejected", reason=reason)
         self.sudo().write({"state": "cancelled", "batch_id": False})
         return True
+
+    # --- 5.1 signature and handover ----------------------------------------------------
+
+    def action_add_to_batch(self):
+        """R8-8: checked attestations go into the open draft batch of attestations (or a new one)."""
+        check_group(self.env, "hr")
+        self._his_check_state("checked")
+        Batch = self.env["his.acad.batch"]
+        batch = Batch.search([("kind", "=", "attestations"), ("state", "=", "draft")], order="id desc", limit=1)
+        batch = batch or Batch.create({"kind": "attestations"})
+        self.sudo().batch_id = batch
+        self._his_log("Added to the signing batch", reason=batch.name)
+        return {"type": "ir.actions.act_window", "res_model": "his.acad.batch", "res_id": batch.id, "view_mode": "form"}
+
+    def action_handed(self):
+        """5.1 (Δ4, R8-7): handed over; the signed scan is filed and offered in the teacher's space."""
+        check_group(self.env, "hr")
+        self._his_check_state("signed")
+        doc_type = self.env.ref("his_hr_academic.doc_type_acad_attestation")
+        template = self.env.ref("his_hr_academic.mail_template_acad_attestation_handed").sudo()
+        for attestation in self:
+            if not attestation.signed_scan:
+                raise UserError(_("Attach the scan of the signed attestation first."))
+            vals = {"state": "handed", "handed_on": fields.Date.today()}
+            if attestation.employee_id:
+                vals["document_id"] = (
+                    self.env["his.hr.document"]
+                    .sudo()
+                    .create(
+                        {
+                            "employee_id": attestation.employee_id.id,
+                            "type_id": doc_type.id,
+                            "file": attestation.signed_scan,
+                            "file_name": f"{attestation.name.replace('/', '-')}.pdf",
+                            "state": "accepted",
+                        }
+                    )
+                    .id
+                )
+            attestation.sudo().write(vals)
+            attestation._his_open_portal()
+            template.with_context(lang=attestation._his_teacher_lang()).send_mail(attestation.id)
+            attestation._his_log("Attestation handed over")
+        return True
+
+    def _his_teacher_lang(self):
+        return his_lang(self.env, self.person_id.sudo().partner_id.lang)
+
+    def _his_open_portal(self):
+        """The teacher's login (re)opened like for a contract (R5-14); a staff member whose
+        internal login is archived gets the paper only (logged, never blocking the handover)."""
+        contract = (
+            self.env["his.acad.contract"]
+            .sudo()
+            .search([("person_id", "=", self.person_id.id)], order="id desc", limit=1)
+        )
+        if not contract:
+            return
+        try:
+            with self.env.cr.savepoint():
+                contract._his_portal_user()
+        except UserError as exc:
+            self.sudo().message_post(body=str(exc))
 
     def action_open_to_complete(self):
         return self._his_open_reason("action_to_complete", _("Supervisions to Complete"))

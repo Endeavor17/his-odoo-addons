@@ -40,5 +40,11 @@
             <field name="his_academic" eval="True"/>
             <field name="contract_type_ids" eval="[(4, ref('his_hr_base.contract_type_dz_vacataire'))]"/>
         </record>
+        <!-- R8-7 : copie de l'attestation remise, classee au dossier (jamais demandee comme piece). -->
+        <record id="doc_type_acad_attestation" model="his.hr.document.type">
+            <field name="name">Teacher: teaching attestation</field>
+            <field name="sequence">120</field>
+            <field name="multiple" eval="True"/>
+        </record>
     </data>
 </odoo>

@@ -49,6 +49,7 @@ les roles par poste et les menus ; les processus arrivent un par PR.
         "data/his_acad_contract_mail.xml",
         "data/his_acad_sheet_mail.xml",
         "data/his_acad_renewal_mail.xml",
+        "data/his_acad_attestation_mail.xml",
         "views/hr_applicant_views.xml",
         "views/hr_job_views.xml",
         "views/his_acad_need_views.xml",
