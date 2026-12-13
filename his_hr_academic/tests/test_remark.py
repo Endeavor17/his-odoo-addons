@@ -1,4 +1,4 @@
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, ValidationError
 from odoo.tests import tagged
 
 from .common import HisAcadCase
@@ -43,22 +43,45 @@ class TestRemark(HisAcadCase):
             remark.with_user(self.users["quality"]).write({"body": "autre"})
         with self.assertRaises(AccessError):
             remark.with_user(self.users["hr"]).unlink()
-        with self.assertRaises(AccessError):
-            # the author is set by Odoo, never chosen
-            self.env["his.acad.remark"].with_user(self.users["hr"]).create(
-                {"person_id": self.person.id, "body": "x", "author_id": self.users["quality"].id}
-            )
+        # the author is set by Odoo, never chosen (review 7.1 I1: not even through a default)
+        Remark = self.env["his.acad.remark"].with_user(self.users["hr"])
+        forced = Remark.create({"person_id": self.person.id, "body": "x", "author_id": self.users["quality"].id})
+        defaulted = Remark.with_context(default_author_id=self.users["quality"].id).create(
+            {"person_id": self.person.id, "body": "y"}
+        )
+        self.assertEqual((forced.author_id, defaulted.author_id), (self.users["hr"], self.users["hr"]))
+
+    def test_quality_picks_a_teacher(self):
+        # review 7.1 I2: QA have no read on persons; the picker answers names only
+        found = (
+            self.env["his.person"]
+            .with_user(self.users["quality"])
+            .with_context(his_acad_pick_teacher=1)
+            .web_name_search("Remarque", {})
+        )
+        self.assertEqual([r["id"] for r in found], [self.person.id])
 
     def test_remark_read_by_role(self):
         remark = self._remark()
         self.env.invalidate_all()
         self.assertEqual(remark.with_user(self.users["pedagogy"]).body, "Retards repetes en novembre.")
-        for user in (self.users["finance"], self.users["director"], self.it, self.plain):
+        portal = (
+            self.env["res.users"]
+            .with_context(no_reset_password=True)
+            .create(
+                {
+                    "name": "Acad portal",
+                    "login": "acad.portal.remark@his.test",
+                    "group_ids": [(6, 0, self.env.ref("base.group_portal").ids)],
+                }
+            )
+        )
+        for user in (self.users["finance"], self.users["director"], self.it, self.plain, portal):
             self.env.invalidate_all()
             with self.assertRaises(AccessError, msg=user.login):
                 remark.with_user(user).read(["body"])
 
     def test_remark_only_on_a_teacher(self):
         student = self.env["his.person"].sudo().create({"name": "Etudiant", "type_personne": "etudiant"})
-        with self.assertRaises(Exception):
+        with self.assertRaises(ValidationError):
             self.env["his.acad.remark"].with_user(self.users["quality"]).create({"person_id": student.id, "body": "x"})

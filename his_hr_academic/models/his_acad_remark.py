@@ -1,5 +1,5 @@
 from odoo import _, api, fields, models
-from odoo.exceptions import AccessError, ValidationError
+from odoo.exceptions import ValidationError
 
 from .his_person import TEACHER_TYPES
 
@@ -31,8 +31,10 @@ class HisAcadRemark(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        if not self.env.su and any("author_id" in vals for vals in vals_list):
-            raise AccessError(_("The author of a remark is the person who writes it."))
+        if not self.env.su:
+            # The writer is the author: never a value or a context default (review 7.1 I1).
+            for vals in vals_list:
+                vals["author_id"] = self.env.uid
         return super().create(vals_list)
 
     @api.constrains("person_id")
