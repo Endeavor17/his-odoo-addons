@@ -15,6 +15,12 @@ class HisAcademicSemester(models.Model):
         copy=False,
         help="Tab name of the Registrar sheet, e.g. FALL 26 I COURSES TRACKING.",
     )
+    # R7-1: the Faculty Affairs tab whose courses belong to this semester (W2).
+    his_acad_catalogue_tab = fields.Char(
+        string="Catalogue Tab",
+        copy=False,
+        help="Tab name of the Faculty Affairs sheet, e.g. SPRING27 I Teachers Final Affiliation.",
+    )
 
     @api.model_create_multi
     def create(self, vals_list):

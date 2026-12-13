@@ -8,6 +8,7 @@
             <field name="date_end" position="after">
                 <field name="his_flp_current"/>
                 <field name="his_acad_attendance_tab"/>
+                <field name="his_acad_catalogue_tab"/>
             </field>
         </field>
     </record>

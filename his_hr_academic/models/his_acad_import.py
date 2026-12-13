@@ -12,7 +12,7 @@ _logger = logging.getLogger(__name__)
 
 SOURCES = [
     ("flp", "FLP sheet"),
-    ("registrar_catalogue", "Registrar catalogue"),
+    ("registrar_catalogue", "Catalogue (Faculty Affairs)"),
     ("registrar_attendance", "Registrar attendance"),
     ("cv_pool", "CV pool"),
     ("n8n_failure", "n8n failure"),
@@ -44,6 +44,7 @@ FLP_LANGS = ("ar", "fr", "en")
 # Column holding the teacher's name, per source (the "Choose the Teacher" dialog reads it).
 TEACHER_COLUMN = {"flp": "W", "registrar_attendance": "D"}
 ATTENDANCE_MODES = ("classroom", "enhanced", "live", "flipped")
+CATALOGUE_MODES = ("classroom", "enhanced", "live", "flipped", "digital")
 
 
 def _pct(value):
@@ -392,6 +393,108 @@ class HisAcadImport(models.Model):
 
     def _his_review(self, message, needs_person=False):
         self.write({"state": "review", "message": message, "his_needs_person": needs_person})
+
+    # --- W2 : catalogue des Affaires professorales, une ligne = un module x un groupe x une methode --
+
+    def _his_catalogue_semester(self, tab):
+        """R7-1: the semester whose Catalogue Tab is this tab (case and spaces aside, no wildcard)."""
+        key = " ".join(tab.split()).casefold()
+        semesters = (
+            self.env["his.academic.semester"]
+            .sudo()
+            .search([("his_acad_catalogue_tab", "!=", False)])
+            .filtered(lambda s: " ".join(s.his_acad_catalogue_tab.split()).casefold() == key)
+        )
+        if len(semesters) != 1:
+            raise ValueError(f"No single semester has the tab {tab!r}: set Catalogue Tab on the semester.")
+        return semesters
+
+    def _his_catalogue_module(self, code, data, faculty):
+        """R7-3: the module by code, created or updated from the row (the sheet is the authority);
+        an archived module is an error, never revived silently."""
+        Module = self.env["his.academic.module"].sudo().with_context(active_test=False)
+        module = Module.search([("code", "=ilike", code)]).filtered(lambda m: m.code.casefold() == code.casefold())[:1]
+        if module and not module.active:
+            raise ValueError(f"Module {module.code} is archived in the catalogue.")
+        level = _cv(data, "D").split("-")[0].upper()
+        unit = _cv(data, "H").lower()
+        weekly, total = _num(data.get("L")), _num(data.get("M"))
+        vals = {
+            "name": _cv(data, "F") or code,
+            "faculty_id": faculty.id,
+            "level": level if level in FLP_LEVELS else False,
+            "unit_type": unit if unit in FLP_UNITS else False,
+            "hours_lecture": _num(data.get("I")),
+            "hours_td": _num(data.get("J")),
+            "hours_tp": _num(data.get("K")),
+            "weeks": round(total / weekly) if weekly > 0 else 0,
+        }
+        if module:
+            module.write(vals)
+            return module
+        return Module.create({"code": code.upper(), **vals})
+
+    def _his_catalogue_group(self, name, semester, faculty):
+        Group = self.env["his.academic.group"].sudo()
+        group = Group.search([("name", "=", name), ("semester_id", "=", semester.id)], limit=1)
+        if group:
+            return group
+        parts = name.split("-")
+        level, lang = parts[0].upper(), parts[-1].lower()
+        return Group.create(
+            {
+                "name": name,
+                "semester_id": semester.id,
+                "faculty_id": faculty.id,
+                "level": level if level in FLP_LEVELS else False,
+                "language": lang if len(parts) > 1 and lang in FLP_LANGS else False,
+            }
+        )
+
+    def _his_apply_registrar_catalogue(self):
+        """W2 (R7-1..R7-3): one row of the semester's catalogue tab -> module(s), group, course(s)."""
+        data = self.payload or {}
+        semester = self._his_catalogue_semester(_cv(data, "tab"))
+        group_name = " ".join(_cv(data, "E").split())
+        codes = [c for c in re.split(r"[,/;\s]+", _cv(data, "G")) if c]
+        if not codes:
+            self._his_review("No module code in column G.")
+            return
+        if not group_name:
+            self._his_review("No group in column E.")
+            return
+        faculty = (
+            self.env["his.faculty"]
+            .sudo()
+            .with_context(active_test=False)
+            .search([("code", "=", _cv(data, "C"))], limit=1)
+        )
+        if not faculty:
+            raise ValueError(f"Unknown department {_cv(data, 'C')!r}.")
+        mode = _cv(data, "N").lower()
+        if mode not in CATALOGUE_MODES:
+            raise ValueError(f"Unknown teaching method {_cv(data, 'N')!r}.")
+        group = self._his_catalogue_group(group_name, semester, faculty)
+        Course = self.env["his.academic.course"].sudo().with_context(active_test=False)
+        hours = {
+            "hours_lecture": _num(data.get("I")),
+            "hours_td": _num(data.get("J")),
+            "hours_tp": _num(data.get("K")),
+            "hours_total": _num(data.get("M")),
+        }
+        courses = Course
+        for code in codes:
+            module = self._his_catalogue_module(code, data, faculty)
+            key = [("semester_id", "=", semester.id), ("group_id", "=", group.id), ("module_id", "=", module.id)]
+            course = Course.search([*key, ("mode", "=", mode)], limit=1)
+            if course:
+                course.write(hours)
+            else:
+                course = Course.create(
+                    {"semester_id": semester.id, "group_id": group.id, "module_id": module.id, "mode": mode, **hours}
+                )
+            courses |= course
+        self.write({"res_model": "his.academic.course", "res_id": courses[:1].id})
 
     # --- W3 : presences du Registrar, une ligne = methode x groupe x module x enseignant ---------
 

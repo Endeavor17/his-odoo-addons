@@ -1,0 +1,171 @@
+{
+  "name": "HIS academic - W2 Catalogue (Faculty Affairs)",
+  "nodes": [
+    {
+      "parameters": {},
+      "name": "Run by hand each semester",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://sheets.googleapis.com/v4/spreadsheets/SET-THE-FACULTY-AFFAIRS-SHEET-ID/values/'SET-THE-CATALOGUE-TAB'!A2:P2000",
+        "options": {},
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "valueRenderOption",
+              "value": "UNFORMATTED_VALUE"
+            }
+          ]
+        }
+      },
+      "name": "Read catalogue tab (read only)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "googleApi": {
+          "name": "Google - HIS academic (HTTP, Sheets)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// W2: one item per batch of 50 catalogue rows. key = tab|G|E|N (spaces collapsed, lower case, R7-2);\n// data = columns A to P only: never the teachers of past years nor their availability (Q onwards).\n// The tab comes from the range Google returns; Odoo maps it to the semester (Catalogue Tab).\nconst res = $input.first().json;\nconst tab = String(res.range || '').replace(/!.*$/, '').replace(/^'|'$/g, '').replace(/''/g, \"'\");\nconst LETTERS = 'ABCDEFGHIJKLMNOP'.split('');\nconst norm = v => String(v ?? '').split(/\\s+/).filter(Boolean).join(' ');\nconst rows = [], seen = new Set();\nfor (const row of res.values || []) {\n  const data = { tab };\n  LETTERS.forEach((l, i) => { data[l] = typeof row[i] === 'number' ? row[i] : norm(row[i]); });\n  if (!data.E && !data.G) continue; // blank or section row\n  const key = [tab, data.G, data.E, data.N].join('|').toLowerCase();\n  if (seen.has(key)) continue; // one row per key: the first wins\n  seen.add(key);\n  rows.push({ key, data });\n}\nconst out = [];\nfor (let i = 0; i < rows.length; i += 50) out.push({ json: { rows: rows.slice(i, i + 50) } });\nreturn out;"
+      },
+      "name": "Rows by course, batches of 50",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      },
+      "name": "One batch at a time",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        720,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://miniodoo.his.edu.dz/json/2/his.acad.import/submit",
+        "options": {},
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Odoo-Database",
+              "value": "his_dev"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ source: 'registrar_catalogue', rows: $json.rows }) }}"
+      },
+      "name": "Submit to Odoo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        80
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Odoo - svc_n8n_academic"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Run by hand each semester": {
+      "main": [
+        [
+          {
+            "node": "Read catalogue tab (read only)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read catalogue tab (read only)": {
+      "main": [
+        [
+          {
+            "node": "Rows by course, batches of 50",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rows by course, batches of 50": {
+      "main": [
+        [
+          {
+            "node": "One batch at a time",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One batch at a time": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Submit to Odoo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Submit to Odoo": {
+      "main": [
+        [
+          {
+            "node": "One batch at a time",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "executionTimeout": 600
+  }
+}

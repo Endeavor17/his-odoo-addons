@@ -137,3 +137,18 @@ class TestCatalogue(TransactionCase):
         module = self._module("MI", code="TSEARCH42")
         found = self.env["his.academic.module"].name_search("TSEARCH42")
         self.assertIn(module.id, [r[0] for r in found])
+
+    def test_course_unique_per_semester_group_module_mode(self):
+        semester = self._semester("2030-2031", "spring", "2031-02-15", "2031-06-30")
+        group = self.env["his.academic.group"].create({"name": "L1-MI-G1-FR", "semester_id": semester.id})
+        module = self._module("MI", "TCRS101")
+        Course = self.env["his.academic.course"]
+        vals = {"semester_id": semester.id, "group_id": group.id, "module_id": module.id, "mode": "classroom"}
+        course = Course.create(vals)
+        self.assertEqual(course.display_name, "L1-MI-G1-FR · TCRS101 · Classroom")
+        Course.create({**vals, "mode": "flipped"})
+        with self.assertRaises(IntegrityError), mute_logger("odoo.sql_db"), self.env.cr.savepoint():
+            Course.create(vals)
+        other = self._semester("2031-2032", "fall", "2031-10-01", "2032-02-01")
+        with self.assertRaises(ValidationError):
+            Course.create({**vals, "semester_id": other.id, "mode": "live"})

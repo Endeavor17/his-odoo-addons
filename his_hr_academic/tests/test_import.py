@@ -1,3 +1,4 @@
+from contextlib import contextmanager
 from unittest.mock import patch
 
 from odoo.exceptions import AccessError
@@ -14,12 +15,25 @@ class TestImport(HisAcadCase):
         cls.Import = cls.env["his.acad.import"].with_user(cls.users["integration"])
         cls.Model = type(cls.env["his.acad.import"])
 
+    @contextmanager
+    def _no_handler(self, source="registrar_catalogue"):
+        """Every source has a handler since PR 7: take this one away for the test (R7 ledger)."""
+        name = f"_his_apply_{source}"
+        owner = next(klass for klass in self.Model.__mro__ if name in vars(klass))
+        method = vars(owner)[name]
+        delattr(owner, name)
+        try:
+            yield
+        finally:
+            setattr(owner, name, method)
+
     def _rows(self, **data):
         return [{"key": "C02-001", "data": {"teacher": "Nom Prenom", "hours": 30, **data}}]
 
     def test_same_row_twice_is_one_record(self):
-        first = self.Import.submit("registrar_catalogue", self._rows())
-        second = self.Import.submit("registrar_catalogue", self._rows())
+        with self._no_handler():
+            first = self.Import.submit("registrar_catalogue", self._rows())
+            second = self.Import.submit("registrar_catalogue", self._rows())
         self.assertEqual(first["received"], 1)
         self.assertEqual(second["unchanged"], 1)
         self.assertEqual(
@@ -123,10 +137,13 @@ class TestImport(HisAcadCase):
             self.env["his.acad.import"].with_user(self.users["hr"]).create({"source": "flp", "key": "x"})
 
     def test_row_received_before_its_handler_is_applied_later(self):
-        self.assertEqual(self.Import.submit("registrar_catalogue", self._rows())["received"], 1)
-        self.assertEqual(
-            self.Import.submit("registrar_catalogue", self._rows())["unchanged"], 1, "still no handler: nothing to do"
-        )
+        with self._no_handler():
+            self.assertEqual(self.Import.submit("registrar_catalogue", self._rows())["received"], 1)
+            self.assertEqual(
+                self.Import.submit("registrar_catalogue", self._rows())["unchanged"],
+                1,
+                "still no handler: nothing to do",
+            )
 
         def apply(rec):
             rec.state = "applied"

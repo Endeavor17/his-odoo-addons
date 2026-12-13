@@ -178,4 +178,41 @@
         <field name="res_model">his.academic.module</field>
         <field name="view_mode">list,form</field>
     </record>
+    <record id="his_academic_course_view_list" model="ir.ui.view">
+        <field name="name">his.academic.course.list</field>
+        <field name="model">his.academic.course</field>
+        <field name="arch" type="xml">
+            <list class="o_his_ui" editable="bottom">
+                <field name="semester_id"/>
+                <field name="group_id" domain="[('semester_id', '=', semester_id)]"/>
+                <field name="module_id"/>
+                <field name="faculty_id" optional="show"/>
+                <field name="mode"/>
+                <field name="hours_lecture" optional="show"/>
+                <field name="hours_td" optional="show"/>
+                <field name="hours_tp" optional="show"/>
+                <field name="hours_total"/>
+            </list>
+        </field>
+    </record>
+    <record id="his_academic_course_view_search" model="ir.ui.view">
+        <field name="name">his.academic.course.search</field>
+        <field name="model">his.academic.course</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="module_id"/>
+                <field name="group_id"/>
+                <field name="semester_id"/>
+                <field name="faculty_id"/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <filter name="group_semester" string="Semester" context="{'group_by': 'semester_id'}"/>
+                <filter name="group_faculty" string="Department" context="{'group_by': 'faculty_id'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_his_academic_course" model="ir.actions.act_window">
+        <field name="name">Courses Offered</field>
+        <field name="res_model">his.academic.course</field>
+        <field name="view_mode">list</field>
+    </record>
 </odoo>

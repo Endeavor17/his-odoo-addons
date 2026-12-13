@@ -35,4 +35,6 @@
         action="his_academic_base.action_his_academic_group"/>
     <menuitem id="menu_acad_module" name="Teaching Modules" parent="menu_acad_catalogue" sequence="40"
         action="his_academic_base.action_his_academic_module"/>
+    <menuitem id="menu_acad_course" name="Courses Offered" parent="menu_acad_catalogue" sequence="50"
+        action="his_academic_base.action_his_academic_course"/>
 </odoo>
