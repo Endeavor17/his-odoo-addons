@@ -18,6 +18,7 @@ from . import (
     test_pay_table,
     test_portal,
     test_rate,
+    test_remark,
     test_sheet,
     test_step_log,
     test_vacataire_version,

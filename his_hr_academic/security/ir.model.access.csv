@@ -61,3 +61,6 @@ access_his_acad_mission_hr,his.acad.mission.hr,model_his_acad_mission,group_acad
 access_his_acad_mission_rate_hr,his.acad.mission.rate.hr,model_his_acad_mission_rate,group_acad_hr,1,1,1,1
 access_his_acad_pay_flat_wizard_hr,his.acad.pay.flat.wizard.hr,model_his_acad_pay_flat_wizard,group_acad_hr,1,1,1,0
 access_his_acad_pay_justify_wizard_hr,his.acad.pay.justify.wizard.hr,model_his_acad_pay_justify_wizard,group_acad_hr,1,1,1,0
+access_his_acad_remark_quality,his.acad.remark.quality,model_his_acad_remark,group_acad_quality,1,0,1,0
+access_his_acad_remark_hr,his.acad.remark.hr,model_his_acad_remark,group_acad_hr,1,0,1,0
+access_his_acad_remark_pedagogy,his.acad.remark.pedagogy,model_his_acad_remark,group_acad_pedagogy,1,0,0,0

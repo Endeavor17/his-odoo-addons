@@ -1,0 +1,41 @@
+from odoo import _, api, fields, models
+from odoo.exceptions import AccessError, ValidationError
+
+from .his_person import TEACHER_TYPES
+
+
+class HisAcadRemark(models.Model):
+    """9.1 (R7-7): a remark on a teacher by QA or Faculty Affairs. Never edited nor deleted
+    (no write / unlink right): a correction is a new remark. Programme heads read them at the
+    renewal decision."""
+
+    _name = "his.acad.remark"
+    _description = "Remark on a Teacher"
+    _order = "date desc, id desc"
+    _rec_name = "person_id"
+
+    person_id = fields.Many2one(
+        "his.person",
+        string="Teacher",
+        required=True,
+        index=True,
+        ondelete="restrict",
+        domain=[("type_personne", "in", TEACHER_TYPES)],
+    )
+    semester_id = fields.Many2one("his.academic.semester", string="Semester")
+    date = fields.Date(required=True, default=fields.Date.context_today)
+    author_id = fields.Many2one(
+        "res.users", string="Author", required=True, readonly=True, default=lambda self: self.env.user
+    )
+    body = fields.Text(string="Remark", required=True)
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        if not self.env.su and any("author_id" in vals for vals in vals_list):
+            raise AccessError(_("The author of a remark is the person who writes it."))
+        return super().create(vals_list)
+
+    @api.constrains("person_id")
+    def _check_teacher(self):
+        if self.filtered(lambda r: r.person_id.type_personne not in TEACHER_TYPES):
+            raise ValidationError(_("A remark is written on a teacher."))

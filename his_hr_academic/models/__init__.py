@@ -10,6 +10,7 @@ from . import (  # isort: skip
     his_acad_contract,
     his_acad_pay,
     his_acad_mission,
+    his_acad_remark,
     his_acad_batch,
     his_acad_wish,
     his_acad_writeback,
