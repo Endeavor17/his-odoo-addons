@@ -20,6 +20,27 @@
                 <div t-if="message == 'bad_file'" class="alert alert-danger rounded-0">This file was not accepted: send a PDF, JPEG or PNG of 5 MB at most.</div>
                 <div t-if="not person" class="alert alert-info rounded-0">No teaching file is linked to your account yet.</div>
 
+                <t t-if="renewals">
+                    <h3 class="mt-4">Next semester</h3>
+                    <div class="table-responsive"><table class="table table-sm align-middle">
+                        <thead><tr><th>Semester</th><th>Answer by</th><th>Status</th><th/></tr></thead>
+                        <tbody>
+                            <tr t-foreach="renewals" t-as="renewal">
+                                <td t-out="renewal.next_semester_id.display_name"/>
+                                <td><span t-field="renewal.deadline"/></td>
+                                <td><span t-out="'Answer received' if renewal.answered_on else 'Waiting for your answer'"/></td>
+                                <td>
+                                    <a t-attf-href="/my/teaching/renewal/#{renewal.id}" class="btn btn-sm rounded-0"
+                                       t-att-class="'btn-primary' if renewal._his_can_answer() and not renewal.answered_on else 'btn-secondary'">
+                                        <t t-if="renewal._his_can_answer()">Answer</t>
+                                        <t t-else="">View</t>
+                                    </a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table></div>
+                </t>
+
                 <h3 class="mt-4">My contracts</h3>
                 <p t-if="not contracts" class="text-muted">No contract yet.</p>
                 <div class="table-responsive"><table t-if="contracts" class="table table-sm align-middle">
@@ -77,6 +98,68 @@
                         </tbody>
                     </table></div>
                 </t>
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_renewal" name="Renewal Survey">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="False"/>
+            <div class="o_his_portal_teaching mt-3">
+                <p><a href="/my/teaching">My teaching</a></p>
+                <h3>Teaching in <t t-out="renewal.next_semester_id.display_name"/></h3>
+                <p class="text-muted">Answer by <span t-field="renewal.deadline"/>.</p>
+                <div t-if="saved" class="alert alert-success rounded-0">Thank you: your answer was received. You can change it until the deadline.</div>
+                <div t-foreach="errors" t-as="error" class="alert alert-danger rounded-0" t-out="error"/>
+                <div t-if="not can_answer" class="alert alert-info rounded-0">The survey is closed.</div>
+                <form t-attf-action="/my/teaching/renewal/#{renewal.id}" method="post">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <fieldset t-att-disabled="None if can_answer else 'disabled'">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Do you wish to keep teaching at HIS next semester?</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="continue_wish" id="cw_yes" value="yes" t-att-checked="v['continue_wish'] == 'yes'"/>
+                                <label class="form-check-label" for="cw_yes">Yes</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="continue_wish" id="cw_no" value="no" t-att-checked="v['continue_wish'] == 'no'"/>
+                                <label class="form-check-label" for="cw_no">No</label>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Modules you wish to teach, first choice first</label>
+                            <t t-foreach="ranks" t-as="rank">
+                                <select t-attf-name="module_#{rank}" class="form-select rounded-0 mb-1">
+                                    <option value="">-</option>
+                                    <t t-foreach="modules" t-as="module">
+                                        <option t-att-value="module.id"
+                                            t-att-selected="len(v['module_ids']) &gt;= rank and v['module_ids'][rank - 1] == module.id"
+                                            t-out="module.display_name"/>
+                                    </t>
+                                </select>
+                            </t>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">When are you available?</label>
+                            <div class="d-flex flex-wrap gap-3">
+                                <div t-foreach="dayparts" t-as="part" class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="daypart_ids"
+                                        t-att-id="'dp_%s' % part.id" t-att-value="part.id" t-att-checked="part.id in v['daypart_ids']"/>
+                                    <label class="form-check-label" t-att-for="'dp_%s' % part.id" t-out="part.name"/>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold" for="weekly_hours">Hours you can teach per week</label>
+                            <input type="number" min="0" max="40" name="weekly_hours" id="weekly_hours" class="form-control rounded-0" t-att-value="v['weekly_hours']"/>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold" for="comment">Comment</label>
+                            <textarea name="comment" id="comment" rows="3" class="form-control rounded-0" t-out="v['comment']"/>
+                        </div>
+                        <button t-if="can_answer" type="submit" class="btn btn-primary rounded-0">Send my answer</button>
+                    </fieldset>
+                </form>
             </div>
         </t>
     </template>

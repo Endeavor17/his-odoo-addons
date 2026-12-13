@@ -5,6 +5,7 @@ from odoo.addons.portal.controllers.portal import CustomerPortal
 from odoo.http import request
 
 from ..models.his_acad_import import _faculty_affairs_user
+from ..models.hr_applicant import MAX_WISHES
 
 MAX_PIECE = 5 * 1024 * 1024
 # The file is checked by its first bytes AND its extension; it is stored under our own name.
@@ -58,9 +59,85 @@ class TeacherPortal(CustomerPortal):
                 "pieces": pieces,
                 "upload_states": UPLOAD_STATES,
                 "message": kw.get("message"),
+                "renewals": self._his_renewals(person),
             }
         )
         return request.render("his_hr_academic.portal_teaching", values)
+
+    def _his_renewals(self, person):
+        Renewal = request.env["his.acad.renewal"].sudo()
+        return Renewal.search([("person_id", "=", person.id)]) if person else Renewal
+
+    def _his_own_renewal(self, renewal_id):
+        renewal = request.env["his.acad.renewal"].sudo().browse(renewal_id)
+        if not self._his_own(renewal):
+            raise request.not_found()
+        return renewal
+
+    @staticmethod
+    def _his_int(value):
+        try:
+            return int(value)
+        except (TypeError, ValueError):
+            return 0
+
+    def _his_renewal_page(self, renewal, values=None, errors=(), saved=False):
+        """10.1: the renewal survey; read only once closed (deadline passed or decided)."""
+        if values is None:
+            values = {
+                "continue_wish": renewal.continue_wish,
+                "module_ids": renewal.wish_ids.sorted("sequence").module_id.ids,
+                "daypart_ids": renewal.daypart_ids.ids,
+                "weekly_hours": renewal.weekly_hours or "",
+                "comment": renewal.comment or "",
+            }
+        page = self._prepare_portal_layout_values()
+        page.update(
+            {
+                "page_name": "teaching",
+                "renewal": renewal,
+                "can_answer": renewal._his_can_answer(),
+                "v": values,
+                "errors": list(errors),
+                "saved": saved,
+                "ranks": range(1, MAX_WISHES + 1),
+                "modules": request.env["his.academic.module"].sudo().search([], order="faculty_id, code"),
+                "dayparts": request.env["his.acad.daypart"].sudo().search([]),
+            }
+        )
+        return request.render("his_hr_academic.portal_renewal", page)
+
+    @http.route(
+        "/my/teaching/renewal/<int:renewal_id>",
+        type="http",
+        auth="user",
+        methods=["GET"],
+        website=True,
+        multilang=False,
+    )
+    def his_renewal(self, renewal_id, **kw):
+        return self._his_renewal_page(self._his_own_renewal(renewal_id))
+
+    @http.route(
+        "/my/teaching/renewal/<int:renewal_id>",
+        type="http",
+        auth="user",
+        methods=["POST"],
+        website=True,
+        multilang=False,
+    )
+    def his_renewal_answer(self, renewal_id, **post):
+        renewal = self._his_own_renewal(renewal_id)
+        form = request.httprequest.form
+        values = {
+            "continue_wish": post.get("continue_wish"),
+            "module_ids": [m for m in (self._his_int(post.get(f"module_{r}")) for r in range(1, MAX_WISHES + 1)) if m],
+            "daypart_ids": [d for d in (self._his_int(x) for x in form.getlist("daypart_ids")) if d],
+            "weekly_hours": self._his_int(post.get("weekly_hours")),
+            "comment": post.get("comment") or "",
+        }
+        errors = renewal._his_portal_answer(values)
+        return self._his_renewal_page(renewal, None if not errors else values, errors, saved=not errors)
 
     def _his_own(self, record):
         person = self._his_person()

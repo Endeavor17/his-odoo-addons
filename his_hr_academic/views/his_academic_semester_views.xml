@@ -5,6 +5,13 @@
         <field name="model">his.academic.semester</field>
         <field name="inherit_id" ref="his_academic_base.his_academic_semester_view_form"/>
         <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <header>
+                    <button name="action_his_open_renewal" type="object" string="Open Renewal Survey"
+                            class="btn-primary" groups="his_hr_academic.group_acad_hr"
+                            confirm="Send the renewal survey to every teacher of this semester whose contract is signed?"/>
+                </header>
+            </xpath>
             <field name="date_end" position="after">
                 <field name="his_flp_current"/>
                 <field name="his_acad_attendance_tab"/>

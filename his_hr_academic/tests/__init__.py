@@ -20,6 +20,7 @@ from . import (
     test_portal,
     test_rate,
     test_remark,
+    test_renewal,
     test_sheet,
     test_step_log,
     test_vacataire_version,
