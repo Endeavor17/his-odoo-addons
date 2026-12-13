@@ -22,6 +22,7 @@ from . import (
     test_remark,
     test_renewal,
     test_renewal_decision,
+    test_renewal_end,
     test_sheet,
     test_step_log,
     test_vacataire_version,

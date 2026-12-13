@@ -192,6 +192,35 @@ class HisAcadRenewal(models.Model):
         self._his_decide(
             "ended", "Collaboration ended", "rejected", reason=reason, mail="mail_template_acad_renewal_end"
         )
+        self.employee_id._his_badge_disable_request()
+        return True
+
+    # --- 11.1 : fin de collaboration (R7-9) ------------------------------------------------
+
+    def _his_check_state(self, *states):
+        if self.filtered(lambda r: r.state not in states):
+            raise UserError(_("This renewal is not at the right step for this action."))
+
+    def action_his_collect(self):
+        """11.1: the teacher's file and contracts are back with Faculty Affairs."""
+        check_group(self.env, "hr")
+        self._his_check_state("ended")
+        self._his_log("File collected")
+        self.sudo().state = "collected"
+        return True
+
+    def action_his_archive(self):
+        """11.1: archived once IT has disabled the badge, with the box the paper file is in."""
+        check_group(self.env, "hr")
+        self._his_check_state("collected")
+        for renewal in self.sudo():
+            if not (renewal.archive_box or "").strip():
+                raise UserError(_("Write the archive box of %s first.", renewal.person_id.name))
+            if renewal.employee_id.his_badge_state not in (False, "none", "disabled"):
+                raise UserError(_("IT has not disabled the badge of %s yet.", renewal.person_id.name))
+        for renewal in self:
+            renewal._his_log("File archived", reason=renewal.sudo().archive_box)
+        self.sudo().state = "archived"
         return True
 
     def action_open_continue_conditional(self):
