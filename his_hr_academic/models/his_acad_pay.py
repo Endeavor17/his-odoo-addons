@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
@@ -29,6 +31,7 @@ PAY_LINE_GROUPS = PAY_GROUPS + ",his_hr_academic.group_acad_finance"
 GAP_ATTENDANCE = "Attendance missing"
 GAP_PROGRESS = "Progress under 100 %"
 GAP_ANNEX01 = "Annex 01 not completed"
+GAP_STALE = "Attendance not in the last Registrar import"
 
 
 class HisAcadPayRun(models.Model):
@@ -170,6 +173,13 @@ class HisAcadPayLine(models.Model):
         return f"{bool(sl.att_import_id)}|{sl.att_progress:g}|{sl.att_absences}|{sl.flp_done}"
 
     def _his_compute(self):
+        # The newest Registrar import of each run: a row W3 no longer sends is stale (review 6.2 I2).
+        newest = {
+            run.id: max(
+                run.line_ids.sheet_line_id.att_import_id.filtered("last_seen").mapped("last_seen"), default=None
+            )
+            for run in self.sudo().run_id
+        }
         for line in self.sudo().filtered("sheet_line_id"):
             if line.gap_state in ("justified", "returned") and line.justified_inputs == line._his_inputs():
                 continue  # same data: the decision on the gap stands
@@ -180,9 +190,9 @@ class HisAcadPayLine(models.Model):
                 vals["amount"] = sl.planned_amount
                 if not sl.flp_done:
                     vals["gap_reason"] = GAP_ANNEX01
-            elif not sl.att_import_id:
+            elif not sl.att_import_id or self._his_stale(sl.att_import_id, newest[line.run_id.id]):
                 vals.update(hours_due=line.planned_hours, amount=line.planned_hours * line.hourly_rate)
-                vals["gap_reason"] = GAP_ATTENDANCE
+                vals["gap_reason"] = GAP_ATTENDANCE if not sl.att_import_id else GAP_STALE
             else:
                 progress, absences = sl.att_progress, sl.att_absences
                 hours_due = line.planned_hours  # above 100 % is never paid as extra
@@ -206,6 +216,10 @@ class HisAcadPayLine(models.Model):
                 justified_inputs=False,
             )
             line.write(vals)
+
+    @staticmethod
+    def _his_stale(row, newest):
+        return bool(row.last_seen and newest and row.last_seen < newest - timedelta(days=1))
 
     def action_his_justify(self, reason=None, amount=None):
         """A gap Faculty Affairs accept, with the reason (and, if they say so, another amount)."""

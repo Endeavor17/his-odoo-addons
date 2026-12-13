@@ -1832,6 +1832,11 @@ msgid "Last Reminder On"
 msgstr "تاريخ آخر تذكير"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__last_seen
+msgid "Last Seen"
+msgstr "آخر ظهور"
+
+#. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_batch__write_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_book_wizard__write_uid
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__write_uid

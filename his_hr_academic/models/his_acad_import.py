@@ -111,6 +111,9 @@ class HisAcadImport(models.Model):
     res_model = fields.Char(string="Target Model", readonly=True)
     res_id = fields.Integer(string="Target Record", readonly=True)
     resolution = fields.Json(readonly=True, help="A person's choice for a row that needed review, reused next time.")
+    # Registrar rows: last time W3 sent the row (unchanged ones too), so a row gone from the
+    # sheet is told apart from current data (review 6.2 I2).
+    last_seen = fields.Datetime(readonly=True)
     his_needs_person = fields.Boolean(
         string="Teacher to Name", readonly=True, help="The row waits for Faculty Affairs to name the teacher."
     )
@@ -141,14 +144,20 @@ class HisAcadImport(models.Model):
             rec = Import.search([("source", "=", source), ("key", "=", key)], limit=1)
             # Same content already handled: nothing to do. An error is retried, and so is a row
             # received before its source had a handler.
+            # A Registrar row in review is tried again: the line or the teacher may exist now
+            # and the sheet stops changing at the end of the semester (review 6.2 M5).
+            done = ("applied",) if source == "registrar_attendance" else ("applied", "review")
+            seen = {"last_seen": fields.Datetime.now()} if source == "registrar_attendance" else {}
             if (
                 rec
                 and rec.payload_hash == digest
-                and (rec.state in ("applied", "review") or (rec.state == "received" and not has_handler))
+                and (rec.state in done or (rec.state == "received" and not has_handler))
             ):
+                if seen:
+                    rec.write(seen)
                 counts["unchanged"] += 1
                 continue
-            vals = {"payload": data, "payload_hash": digest, "state": "received", "message": False}
+            vals = {"payload": data, "payload_hash": digest, "state": "received", "message": False, **seen}
             if rec:
                 rec.write(vals)
             else:
@@ -428,6 +437,11 @@ class HisAcadImport(models.Model):
             self._his_review(problem, needs_person=True)
             return
         line = self._his_attendance_line(person, semester, mode, _cv(data, "B"), _cv(data, "C"))
+        if len(line) == 1 and line.att_import_id and line.att_import_id != self:
+            # Two Registrar rows on one line (several groups, one line without a group): never
+            # the last one wins silently (review 6.2 I1).
+            self._his_review("Another Registrar row already feeds this line: enter the attendance on the pay line.")
+            return
         if len(line) != 1:
             self._his_review(
                 "Several teaching lines match this row: enter the attendance on the pay line."
@@ -440,7 +454,12 @@ class HisAcadImport(models.Model):
             line.write({"att_import_id": False, "att_progress": 0, "att_absences": 0})
             self.message = "Progress not readable (%s): attendance cleared." % (_cv(data, "DW") or "blank")
         else:
-            absences = int(_num(data.get("DY")))
+            if not 0 <= progress <= 2:
+                raise ValueError(f"Progress out of range: {_cv(data, 'DW')!r} (a percentage is expected).")
+            absences = _num(data.get("DY"))
+            if absences < 0 or absences != int(absences):
+                raise ValueError(f"Teacher absences must be a whole number: {_cv(data, 'DY')!r}.")
+            absences = int(absences)
             line.write({"att_import_id": self.id, "att_progress": progress, "att_absences": absences})
         self.write({"res_model": line._name, "res_id": line.id})
 

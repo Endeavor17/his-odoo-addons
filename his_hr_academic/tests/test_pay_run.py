@@ -162,3 +162,14 @@ class TestPayRun(PayMixin, ContractMixin, InterviewMixin, HisAcadCase):
                 pay.with_user(self.users[key]).read(["amount"])
         with self.assertRaises(AccessError):
             pay.with_user(self.plain).read(["amount"])
+
+    def test_attendance_not_seen_in_the_last_import_is_a_gap(self):
+        line = self._paid_line()
+        other = self._paid_line(person=self._person("Enseignant B"))
+        self._attend(line, 1.0)
+        self._attend(other, 1.0)
+        line.att_import_id.last_seen = "2026-01-01 00:00:00"
+        other.att_import_id.last_seen = "2026-01-05 06:00:00"
+        run = self._computed()
+        self.assertEqual(self._pay(run, line).gap_reason, "Attendance not in the last Registrar import")
+        self.assertFalse(self._pay(run, other).gap)

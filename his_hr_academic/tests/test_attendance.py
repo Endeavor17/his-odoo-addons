@@ -85,7 +85,7 @@ class TestAttendance(ContractMixin, InterviewMixin, HisAcadCase):
         annex02 = lines.filtered(lambda l: l.flp_annex == "02")
         self.assertEqual((annex02.att_progress, annex02.att_import_id), (1.0, self._import()))
         self.assertFalse(lines.filtered(lambda l: l.flp_annex == "01").att_import_id)
-        self.assertTrue(teacher)
+        self.assertEqual(annex02.sheet_id.person_id, teacher)
 
     def test_digital_row_changes_nothing(self):
         line = self._classroom_line()
@@ -131,3 +131,63 @@ class TestAttendance(ContractMixin, InterviewMixin, HisAcadCase):
             self._submit(self._row(DW=odd))
             self.assertFalse(line.att_import_id, f"{odd!r}: progress unknown, attendance cleared")
             self.assertTrue(self._import().message)
+
+    def _group(self, name):
+        return self.env["his.academic.group"].sudo().create({"name": name, "semester_id": self.semester.id})
+
+    def test_group_decides_the_line(self):
+        person = self._person()
+        sheet = self._sheet(person, modes=("classroom", "classroom"), modules=[self.mod_a, self.mod_a])
+        g1, g2 = sheet.line_ids
+        g1.sudo().group_id, g2.sudo().group_id = self._group("L1-MI-G1-FR"), self._group("L1-MI-G2-FR")
+        self._make(sheet)
+        self._submit(self._row(B="L1-MI-G2-FR", DW="90%"))
+        self.assertEqual((g2.att_progress, g1.att_import_id), (0.9, g1.att_import_id.browse()))
+
+    def test_two_rows_on_one_line_go_to_review(self):
+        line = self._classroom_line()  # no group: both rows match it
+        self._submit(self._row("r1", B="L1-MI-G1-FR", DW="71%"), self._row("r2", B="L1-MI-G2-FR", DW="100%"))
+        self.assertEqual((self._import("r1").state, self._import("r2").state), ("applied", "review"))
+        self.assertAlmostEqual(line.att_progress, 0.71, msg="never overwritten by another row")
+        self._submit(self._row("r2", B="L1-MI-G2-FR", DW=""))
+        self.assertEqual(line.att_import_id, self._import("r1"), "a blank row never clears another row's data")
+
+    def test_several_lines_go_to_review(self):
+        person = self._person()
+        sheet = self._sheet(person, modes=("classroom", "classroom"), modules=[self.mod_a, self.mod_a])
+        self._make(sheet)
+        self._submit(self._row())
+        self.assertEqual(self._import().state, "review")
+        self.assertFalse(sheet.line_ids.att_import_id)
+
+    def test_cancelled_contract_line_not_matched(self):
+        line = self._classroom_line()
+        line.contract_id.sudo().state = "cancelled"
+        self._submit(self._row())
+        self.assertEqual(self._import().state, "review")
+
+    def test_bad_values_are_errors(self):
+        line = self._classroom_line()
+        for key, changes in (
+            ("b1", {"DY": "#VALUE!"}),
+            ("b2", {"DY": "-1"}),
+            ("b3", {"DY": "1.5"}),
+            ("b4", {"DW": 71}),
+        ):
+            self._submit(self._row(key, **changes))
+            self.assertEqual(self._import(key).state, "error", changes)
+        self.assertFalse(line.att_import_id)
+
+    def test_review_row_is_retried(self):
+        self._submit(self._row())
+        self.assertEqual(self._import().state, "review")
+        line = self._classroom_line()
+        self.assertEqual(self._submit(self._row())["applied"], 1, "the same row is tried again once the line exists")
+        self.assertEqual(line.att_import_id, self._import())
+
+    def test_unchanged_row_is_seen_again(self):
+        self._classroom_line()
+        self._submit(self._row())
+        self._import().last_seen = "2026-01-01 00:00:00"
+        self._submit(self._row())
+        self.assertGreater(str(self._import().last_seen), "2026-01-02")
