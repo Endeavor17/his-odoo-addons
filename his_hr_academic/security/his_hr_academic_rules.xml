@@ -63,6 +63,16 @@
         <field name="model_id" ref="model_his_acad_pay_line"/>
         <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
+    <record id="rule_mission_company" model="ir.rule">
+        <field name="name">Missions: own companies</field>
+        <field name="model_id" ref="model_his_acad_mission"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_pay_flat_wizard_own" model="ir.rule">
+        <field name="name">Flat fee dialog: own only</field>
+        <field name="model_id" ref="model_his_acad_pay_flat_wizard"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
     <record id="rule_pay_run_hr" model="ir.rule">
         <field name="name">Pay runs: Faculty Affairs all</field>
         <field name="model_id" ref="model_his_acad_pay_run"/>

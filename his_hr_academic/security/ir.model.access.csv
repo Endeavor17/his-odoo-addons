@@ -56,3 +56,7 @@ access_his_acad_pay_run_finance,his.acad.pay.run.finance,model_his_acad_pay_run,
 access_his_acad_pay_line_hr,his.acad.pay.line.hr,model_his_acad_pay_line,group_acad_hr,1,0,0,0
 access_his_acad_pay_line_finance,his.acad.pay.line.finance,model_his_acad_pay_line,group_acad_finance,1,0,0,0
 access_his_acad_step_finance,his.acad.step.finance,model_his_acad_step,group_acad_finance,1,0,0,0
+access_his_acad_mission_quality,his.acad.mission.quality,model_his_acad_mission,group_acad_quality,1,1,1,0
+access_his_acad_mission_hr,his.acad.mission.hr,model_his_acad_mission,group_acad_hr,1,0,0,0
+access_his_acad_mission_rate_hr,his.acad.mission.rate.hr,model_his_acad_mission_rate,group_acad_hr,1,1,1,1
+access_his_acad_pay_flat_wizard_hr,his.acad.pay.flat.wizard.hr,model_his_acad_pay_flat_wizard,group_acad_hr,1,1,1,0

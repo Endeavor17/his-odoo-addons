@@ -11,6 +11,7 @@ from . import (
     test_flp,
     test_import,
     test_interview,
+    test_mission,
     test_need,
     test_pay_run,
     test_pay_settings,

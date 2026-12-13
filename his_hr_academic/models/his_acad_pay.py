@@ -125,7 +125,46 @@ class HisAcadPayRun(models.Model):
                     for sl in sheet_lines - teaching.sheet_line_id
                 ]
             )
+            # R6-8: confirmed missions of the semester, amount refreshed at each collect.
+            missions = (
+                self.env["his.acad.mission"]
+                .sudo()
+                .search(
+                    [
+                        ("semester_id", "=", run.semester_id.id),
+                        ("company_id", "=", run.company_id.id),
+                        ("state", "=", "confirmed"),
+                    ]
+                )
+            )
+            mission_lines = run.line_ids.filtered("mission_id")
+            (mission_lines - mission_lines.filtered(lambda p, m=missions: p.mission_id in m)).unlink()
+            for mission in missions:
+                line = mission_lines.filtered(lambda p, m=mission: p.mission_id == m)
+                vals = {"amount": mission.amount, "hours_due": 0}
+                if line:
+                    line.write(vals)
+                else:
+                    Line.create(
+                        {
+                            "run_id": run.id,
+                            "mission_id": mission.id,
+                            "person_id": mission.person_id.id,
+                            "kind": "mission",
+                            **vals,
+                        }
+                    )
             run._his_log("Lines collected")
+
+    def action_his_open_flat(self):
+        return {
+            "type": "ir.actions.act_window",
+            "name": _("Add a Flat Fee"),
+            "res_model": "his.acad.pay.flat.wizard",
+            "view_mode": "form",
+            "target": "new",
+            "context": {"default_run_id": self.id},
+        }
 
     def action_his_compute(self):
         """R6-6 rules on every line, then `computed` (no open gap), `justified` or `gaps`."""
@@ -158,6 +197,16 @@ class HisAcadPayLine(models.Model):
     employee_id = fields.Many2one("hr.employee", string="Employee", readonly=True)
     sheet_line_id = fields.Many2one("his.acad.sheet.line", string="Teaching Line", readonly=True, index=True)
     contract_id = fields.Many2one("his.acad.contract", string="Contract", readonly=True)
+    mission_id = fields.Many2one("his.acad.mission", string="Mission", readonly=True, index=True)
+    flat_kind = fields.Selection(
+        [
+            ("specialty_head", "Specialty Head (per year)"),
+            ("module_lead", "Module Lead (per semester)"),
+            ("other", "Other"),
+        ],
+        string="Flat Fee",
+        readonly=True,
+    )
     module_id = fields.Many2one(related="sheet_line_id.module_id")
     kind = fields.Selection(LINE_KINDS, required=True, readonly=True)
     planned_hours = fields.Float(readonly=True)
