@@ -5,8 +5,8 @@ modules, deployment, current state and known gaps. **Keep it current**: update
 the "State" and "Open items" sections in the same PR as the work that changes
 them.
 
-- Last updated: **2026-12-13**: academic HR PR 6 (process 03, pay) built; staging steps of PR 4 and PR 5 done (academic jobs
-  installed, W6 run once, W1/W1b active, FLP teachers loaded); W6 sends one batch at a time.
+- Last updated: **2026-12-13**: academic HR PR 7 (process 04, end of semester) built; PR 6 on staging, W3 imported and
+  active daily, W1 re-imported (one batch at a time, columns AL/AR/AX).
 - Facts checked against git, `gh` or the files in this repo on 2026-12-09 have no
   tag. Anything taken from older working notes and not re-checked is tagged
   **UNVERIFIED (as of <date>)**. Server state was not checked in this session:
@@ -247,6 +247,23 @@ Credentials are never kept in this repo. Ask the Director.
   line's payment status; FLP lines queue that status for W1b (columns `AO` / `BA`). The portal
   shows each contract's payment status. Settings: Academic HR > Configuration > Teacher Pay
   Settings; mission rates: Configuration > Mission Rates.
+  PR 7 = process 04, end of semester (in `his_hr_academic`, catalogue offer in `his_academic_base`):
+  remarks on teachers (`his.acad.remark`, written by QA and Faculty Affairs, never edited, read by
+  programme heads); the semester's courses offered (`his.academic.course` = group x module x mode,
+  menu Configuration > Catalogue > Courses Offered) imported by W2 (`deploy/n8n/w2_catalogue.json`,
+  by hand each semester) from the **Faculty Affairs** sheet's "Teachers Final Affiliation" tab named
+  on the semester (**Catalogue Tab**; an existing module is only filled, a row that differs goes to
+  review); the renewal (`his.acad.renewal`, menu End of Semester > Renewals): Faculty Affairs press
+  **Open Renewal Survey** on the semester (needs the renewal deadline and the next semester), every
+  teacher with a contract signed or later gets a mail and answers in `/my/teaching` until the
+  deadline (continue yes/no, up to 6 ranked modules, half-days, weekly hours, comment; one reminder
+  3 days before); a programme head decides Continue / Continue with a Condition / End the
+  Collaboration (reason required), each mailed to the teacher; **Assign Modules** makes a draft
+  teaching sheet of the next semester that follows the usual sheet -> contract flow; the semester's
+  **Assignment Table** shows unassigned courses and **Needs for Unassigned Courses** makes one draft
+  need per department; an end of collaboration gives IT a to-do (vacataires only), IT mark the badge
+  disabled on the public profile, Faculty Affairs mark the file collected then archive it with its
+  box (after the badge). The teacher's login and employee stay (attestations, PR 8).
 - **Next planned work after that**: HR emails and PDFs. PDFs are to be built as LibreOffice
   templates on the engine of PR 3 (`report_py3o` + `his_report_templates`). Not started;
   it needs a spec first.
@@ -345,15 +362,27 @@ Grouped by owner. Items from the notes are UNVERIFIED unless a PR number is give
   absence count still counts an absence made up later.
 - Mission fees are the spec's grid (Mission Rates): Faculty Affairs to confirm the formula. A
   mission-only or flat-fee-only person (outside examiner) reaches Finance without ID / bank piece.
-- Before the first W3 run (Director's OK): import the W3 export, set the Registrar sheet id and
-  the tab in its read node, W0 as error workflow, set **Registrar Attendance Tab** on the
-  semester (e.g. `FALL 26 I COURSES TRACKING`). W1 must be re-imported: new letters `AL AR AX`
-  and a "One batch at a time" loop (the first run after it re-applies every FLP row once). Upload the Moustachir agreement and give the Finance post the
-  role "Academic Pay (Finance)".
+- 2026-12-13 (Director's OK): W3 imported and **active daily at 06:00 UTC** on staging (Registrar sheet
+  read only, tab `FALL 26 I COURSES TRACKING` set on the Fall semester, W0 as error workflow). First run:
+  329 rows, 44 applied (Digital rows change nothing), 285 in review (263 unknown teacher names: staging holds
+  only the 23 FLP teachers; 22 with no teaching line). W1 re-imported in place (letters `AL AR AX`, one batch
+  at a time): all 43 FLP rows re-applied, no duplicate, 10 annex 02 lines on 10 HR-06 amendments.
+  Still to do: upload the Moustachir agreement and give the Finance post the role "Academic Pay (Finance)".
 - Every n8n `submit` call reaching Odoo three times (see PR 4/5 notes) also applies to W3.
 - One pay run per semester: a contract signed, or an annex 01 finished, after the pay table is
   not paid by that run (the table lists the contracts not signed yet). A supplementary run is a
   decision for the Director; until then Faculty Affairs pay those by hand.
+
+**Academic HR PR 7 (needs the Director or Faculty Affairs)**
+- First W2 run on staging (Director's OK): import the export, set the Faculty Affairs sheet id and
+  the tab in its read node, W0 as error workflow, set **Catalogue Tab** on the Spring 2027 semester
+  (create it first if missing), run once by hand. Spring layout only: the Fall 2026 tab has no module
+  code (Fall comes with the go-live load).
+- The renewal survey asks only continue, modules, half-days, weekly hours and a comment (approved
+  2026-12-13); the HR-02 Google form's other blocks are not asked.
+- A line of an assigned sheet takes group, mode and hours from the next semester's course only when
+  the module has exactly one course there; otherwise the programme head picks the group (a line
+  without a group covers a course only when it is the module's only one).
 
 **Engineering gaps (ours)**
 - Security: any internal user without a maintenance group can read every

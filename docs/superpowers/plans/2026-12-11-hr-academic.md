@@ -1520,3 +1520,24 @@ cron), `tests/test_renewal.py`; modify `models/his_acad_wish.py` (R7-10),
 - [ ] Push + PR + merge on green; staging auto `-u`; staging check (renewal opened in a
   rolled-back shell as FA, answered as a portal teacher, decided as a programme head);
   W2 import and its first run only with the Director's OK. HIS-MEMORY sync.
+
+### PR 7 rulings made while building (2026-12-13; reasons in the build ledger)
+
+- R7-11 (supersedes R7-3 "the sheet is the authority") W2 creates missing modules; an existing module is only
+  filled where blank (never its faculty); a row that differs gets its course and goes to review; blank cells
+  never zero a course's hours; `#…` or free text in `G` is an error / review; groups match without case.
+- R7-12 Remarks: the author is always the writer; QA and Faculty Affairs pick the teacher through the names-only
+  picker; remarks and renewals are searched and grouped by a stored teacher name (the readers have no right on
+  persons).
+- R7-13 Renewals: programme heads read the renewal decision log (step rule); a "no" keeps no module; opening
+  after the deadline is refused and a late opening counts as the reminder; Faculty Affairs write only the
+  archive box (locked once archived); the teacher's wishes change only through the portal.
+- R7-14 Decisions: "Continue with a Condition" uses the reason dialog; a line of the assigned sheet takes
+  group, mode and hours from the next semester's course only when the module has one course there; a line
+  without a group covers a course only when it is the module's only one; "Needs for Unassigned Courses" skips
+  modules already on an open need.
+- R7-15 End of collaboration: the IT to-do and the badge check concern vacataires only (staff who teach keep
+  their badge); a returning teacher's disabled badge is requested again; IT disable a badge only when one exists.
+- R7-16 Found while building (PR 5 code): a returning vacataire's sheet sent by a programme head crashed (core
+  `create_version` drops sudo): it runs as the superuser user; a renewal sheet is mailed to the teacher's own
+  address; the semester name follows the reading language (cache).
