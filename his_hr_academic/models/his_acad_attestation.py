@@ -329,6 +329,8 @@ class HisAcadAttestation(models.Model):
         self._his_check_state("generated")
         if self.filtered("files_pending"):
             raise UserError(_("The attestation file is still being prepared: check it in a few minutes."))
+        # The paper the director signs carries the rows as checked, hand rows included (final review I1).
+        self._his_render_files()
         self.sudo().state = "checked"
         self._his_log("Attestation checked")
         return True

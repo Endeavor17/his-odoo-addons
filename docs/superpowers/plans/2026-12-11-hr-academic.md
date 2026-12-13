@@ -1711,3 +1711,21 @@ regenerate.
   while building.
 - [ ] Push + PR + merge on green; staging auto `-u` (with the Director's OK); staging check in a
   rolled-back shell (generate → check → batch → signed → handed → portal). HIS-MEMORY sync.
+
+### PR 8 rulings made while building (2026-12-13; reasons in the build ledger)
+
+- R8-10 The generation wizard takes **one** teacher or none (= every teacher of the year without a live
+  attestation): Faculty Affairs have no read on persons, which a many2many write needs. No draft state and no
+  "New" button: the wizard is the only way in; it refuses a company outside the user's companies.
+- R8-11 Hours printed once the pay table went to Finance = hours due − hours deducted (what was paid); Flipped
+  content = lecture hours × weeks, as the contract prints and pays (annex 01 pay lines carry no hours).
+- R8-12 A whole year generated at once is rendered by the cron "prepare the attestation files" (every 5 min,
+  one commit per file); "Checked" is refused while the file is being prepared. One teacher is rendered at once.
+- R8-13 Regenerate replaces only its own files (`pdf_id`, `docx_id`), never a file posted in the chatter.
+- R8-14 The copy filed at the handover is the type "Teacher: teaching attestation", stage "contract": never
+  asked at a hiring, not a teacher piece (Faculty Affairs keep the scan on the attestation).
+- R8-15 Handover reopens the teacher's portal login through their latest contract; an archived internal login
+  gets a chatter note and the paper, the handover is not blocked.
+- R8-16 Screens: menu Academic HR > Attestations; generated rows are read only, the rows Faculty Affairs add
+  live in their own tab "Added by Hand"; the Arabic signature line has no city; Arabic year ranges are
+  isolated (PDF: U+2066/U+2069, mail: `dir="ltr"`).

@@ -77,6 +77,17 @@ class TestAttestationDocs(AttestationMixin, ContractMixin, InterviewMixin, HisAc
         self.assertEqual(len(files - upload), 2)
         self.assertEqual(attestation.pdf_id.name, f"attestation_Renamed Teacher_{YEAR}.pdf")
 
+    def test_checked_files_show_the_rows_added_by_hand(self):
+        attestation = self._attested(missions=False, name="Late Jury")
+        attestation.write(
+            {"line_ids": [(0, 0, {"kind": "mission", "mission_kind": "jury_master", "role": "examiner", "count": 4})]}
+        )
+        label = attestation.mission_line_ids.kind_label
+        attestation.action_check()
+        with zipfile.ZipFile(io.BytesIO(base64.b64decode(attestation.docx_id.datas))) as word:
+            text = word.read("word/document.xml").decode()
+        self.assertIn(escape(label, {"'": "&apos;"}), text, "the signed paper carries the row added by hand")
+
     def test_bulk_generation_renders_files_later(self):
         for name in ("Bulk One", "Bulk Two"):
             self._signed(self._person(name=name))
