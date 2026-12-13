@@ -52,6 +52,11 @@ msgstr ""
 "object.semester_id.display_name)"
 
 #. module: his_hr_academic
+#: model:ir.actions.report,print_report_name:his_hr_academic.report_acad_pay_table
+msgid "'pay_table_%s' % object.semester_id.display_name"
+msgstr "'pay_table_%s' % object.semester_id.display_name"
+
+#. module: his_hr_academic
 #: model:ir.actions.report,print_report_name:his_hr_academic.report_acad_sheet
 msgid ""
 "'teaching_sheet_%s_%s' % (object.teacher_name, "
@@ -229,6 +234,14 @@ msgstr "Un module n'est souhaité qu'une fois par candidat."
 #: code:addons/his_hr_academic/models/his_acad_pay.py:0
 msgid "A pay run moves only through its buttons."
 msgstr "Une campagne de paie n'avance que par ses boutons."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_pay.py:0
+msgid "A payment is recorded once the pay run is sent to Finance."
+msgstr ""
+"Un paiement s'enregistre une fois la campagne de paie transmise aux "
+"Finances."
 
 #. module: his_hr_academic
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_import__resolution
@@ -527,6 +540,7 @@ msgid "Amount (DA)"
 msgstr "Montant (DA)"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_line__amount_label
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet_line__amount_label
 msgid "Amount Label"
 msgstr "Libellé du montant"
@@ -646,6 +660,11 @@ msgid "Asked of vacataire teachers and checked by Faculty Affairs."
 msgstr ""
 "Demandée aux enseignants vacataires et vérifiée par les Affaires "
 "professorales."
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_pay_run_form
+msgid "Attach the Pieces"
+msgstr "Joindre les pièces"
 
 #. module: his_hr_academic
 #. odoo-python
@@ -1132,6 +1151,11 @@ msgid "Decisions"
 msgstr "Décisions"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_line__deducted_label
+msgid "Deducted Label"
+msgstr "Libellé des retenues"
+
+#. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__faculty_id
 #: model:ir.model.fields,field_description:his_hr_academic.field_hr_applicant__his_acad_faculty_id
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.hr_applicant_view_search_his_academic
@@ -1572,6 +1596,11 @@ msgid "Generate the Contract"
 msgstr "Générer le contrat"
 
 #. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_pay_run_form
+msgid "Generate the Pay Table"
+msgstr "Générer le tableau de paie"
+
+#. module: his_hr_academic
 #. odoo-python
 #: code:addons/his_hr_academic/models/his_acad_sheet.py:0
 msgid "Give an hourly rate above 0 DA."
@@ -1710,6 +1739,7 @@ msgid "Hours Due"
 msgstr "Heures dues"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_line__hours_label
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet_line__hours_label
 msgid "Hours Label"
 msgstr "Libellé des heures"
@@ -1982,6 +2012,11 @@ msgid "Kind"
 msgstr "Type"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_line__kind_label
+msgid "Kind Label"
+msgstr "Libellé de la nature"
+
+#. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.application_form
 msgid "Languages you teach in"
 msgstr "Langues dans lesquelles vous enseignez"
@@ -2182,6 +2217,12 @@ msgstr "Méthode"
 #: model:survey.question,title:his_hr_academic.survey_acad_interview_q_micro
 msgid "Micro-teaching"
 msgstr "Micro-enseignement"
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_pay.py:0
+msgid "Missing ID card or bank details for: %s"
+msgstr "Carte d'identité ou coordonnées bancaires manquantes pour : %s"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__missing_pieces_label
@@ -2524,6 +2565,7 @@ msgstr "À l'heure"
 
 #. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_pay_line__payment_state__ongoing
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_pay_line_list
 msgid "Ongoing"
 msgstr "En cours"
 
@@ -2627,8 +2669,9 @@ msgstr "Autres modules ou matières (facultatif)"
 
 #. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_pay_line__payment_state__paid
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_pay_line_list
 msgid "Paid"
-msgstr "Payée"
+msgstr "Payé"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__parent_date_label
@@ -2667,6 +2710,16 @@ msgstr "Campagne de paie"
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_pay_run_list
 msgid "Pay Runs"
 msgstr "Campagnes de paie"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_run__table_xlsx_id
+msgid "Pay Table (Excel)"
+msgstr "Tableau de paie (Excel)"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_run__table_pdf_id
+msgid "Pay Table (PDF)"
+msgstr "Tableau de paie (PDF)"
 
 #. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_pay_settings__short_progress__pro_rata
@@ -2752,6 +2805,12 @@ msgid "Pieces Attached"
 msgstr "Pièces jointes"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_run__piece_ids
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_pay_run_form
+msgid "Pieces for Finance"
+msgstr "Pièces pour les Finances"
+
+#. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__total_amount
 msgid "Planned Amount"
 msgstr "Montant prévu"
@@ -2811,6 +2870,11 @@ msgid "Progress"
 msgstr "Avancement"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_line__progress_label
+msgid "Progress Label"
+msgstr "Libellé de l'avancement"
+
+#. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_settings__short_progress
 #: model:ir.model.fields,field_description:his_hr_academic.field_res_company__his_acad_short_progress
 msgid "Progress under 100 %"
@@ -2863,6 +2927,7 @@ msgid "Rate Family"
 msgstr "Famille de taux"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_line__rate_label
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet_line__rate_label
 msgid "Rate Label"
 msgstr "Libellé du taux"
@@ -3177,6 +3242,11 @@ msgid "Send my application"
 msgstr "Envoyer ma candidature"
 
 #. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_pay_run_form
+msgid "Send to Finance"
+msgstr "Transmettre aux Finances"
+
+#. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_batch_view_form
 msgid "Send to the Director"
 msgstr "Envoyer au directeur"
@@ -3417,6 +3487,11 @@ msgid "Student Groups"
 msgstr "Groupes d'étudiants"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_line__subject_label
+msgid "Subject Label"
+msgstr "Libellé de l'objet"
+
+#. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_need_view_form
 msgid "Submit"
 msgstr "Soumettre"
@@ -3550,9 +3625,20 @@ msgid "Teacher Pay Settings"
 msgstr "Réglages de la paie des enseignants"
 
 #. module: his_hr_academic
+#: model:ir.actions.report,name:his_hr_academic.report_acad_pay_table
+msgid "Teacher Pay Table"
+msgstr "Tableau de paie des enseignants"
+
+#. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_hr_document_type__his_academic
 msgid "Teacher Piece"
 msgstr "Pièce enseignant"
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_pay.py:0
+msgid "Teacher pay to settle: %s"
+msgstr "Paie des enseignants à régler : %s"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__his_needs_person
@@ -3958,12 +4044,20 @@ msgid "To Complete"
 msgstr "À compléter"
 
 #. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_pay.py:0
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_contract_view_form
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_contract_view_list
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_sheet_view_form
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_pay_line_list
 msgid "Total"
 msgstr "Total"
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_pay.py:0
+msgid "Total %s"
+msgstr "Total %s"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_run__total_amount
@@ -3985,6 +4079,11 @@ msgstr "Volume total"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__total_hours_label
 msgid "Total Hours Label"
 msgstr "Libellé du volume total"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_run__total_label
+msgid "Total Label"
+msgstr "Libellé du total"
 
 #. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_daypart__weekday__tue
@@ -4012,9 +4111,25 @@ msgid "Type of the exception activity on record."
 msgstr "Type d'activité d'exception enregistrée."
 
 #. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_pay.py:0
+msgid "Unknown payment status."
+msgstr "Statut de paiement inconnu."
+
+#. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.application_form
 msgid "Up to six, your first choice first."
 msgstr "Six au plus, votre premier choix en premier."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_pay.py:0
+msgid ""
+"Upload the Moustachir agreement first (Academic HR > Configuration > Teacher"
+" Pay Settings)."
+msgstr ""
+"Déposez d'abord la convention Moustachir (RH académique > Configuration > "
+"Réglages de la paie des enseignants)."
 
 #. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.hr_applicant_view_form_his_academic

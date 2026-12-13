@@ -1,10 +1,16 @@
+import base64
+import io
 from datetime import timedelta
 
+import xlsxwriter
+
 from odoo import _, api, fields, models
+from odoo.addons.his_hr_dossier.models.lang import his_lang
 from odoo.exceptions import AccessError, UserError
 
 from .his_acad_need import check_group
 from .his_acad_sheet import PAY_GROUPS
+from .his_acad_writeback import PAYMENT_VALUES
 
 RUN_STATES = [
     ("collecting", "Collecting"),
@@ -32,6 +38,17 @@ PAY_LINE_GROUPS = PAY_GROUPS + ",his_hr_academic.group_acad_finance"
 RUN_PROTECTED = {"state", "sent_on", "company_id", "semester_id"}
 # Lines may still be collected until the table is generated (review 6.3 I3).
 COLLECTABLE = ("collecting", "computed", "gaps", "correction", "justified")
+# R6-4: once the table exists, the Registrar's numbers of its lines no longer move silently.
+TABLE_DONE = ("table", "attached", "sent_finance")
+PIECE_TYPES = ("his_hr_academic.doc_type_acad_id_card", "his_hr_academic.doc_type_acad_bank")
+FLP_PAYMENT_COLUMN = {"annex01": "payment_a1", "annex02": "payment_a2"}
+
+
+def _da(amount):
+    # Narrow no-break space between thousands (a plain space let bidi reorder digit groups, R5-19).
+    return f"{amount:,.2f}".replace(",", "\u202f")
+
+
 GAP_ATTENDANCE = "Attendance missing"
 GAP_PROGRESS = "Progress under 100 %"
 GAP_ANNEX01 = "Annex 01 not completed"
@@ -55,6 +72,10 @@ class HisAcadPayRun(models.Model):
     line_ids = fields.One2many("his.acad.pay.line", "run_id", string="Lines")
     total_amount = fields.Float(compute="_compute_total_amount", string="Total (DA)", groups=PAY_LINE_GROUPS)
     sent_on = fields.Date(string="Sent to Finance on", readonly=True)
+    table_pdf_id = fields.Many2one("ir.attachment", string="Pay Table (PDF)", readonly=True, copy=False)
+    table_xlsx_id = fields.Many2one("ir.attachment", string="Pay Table (Excel)", readonly=True, copy=False)
+    piece_ids = fields.Many2many("ir.attachment", string="Pieces for Finance", readonly=True, copy=False)
+    total_label = fields.Char(compute="_compute_total_amount", groups=PAY_LINE_GROUPS)
 
     _one_run_per_semester = models.Constraint(
         "UNIQUE(company_id, semester_id)", "This semester already has its pay run."
@@ -80,6 +101,7 @@ class HisAcadPayRun(models.Model):
     def _compute_total_amount(self):
         for run in self:
             run.total_amount = sum(run.line_ids.mapped("amount"))
+            run.total_label = _da(run.total_amount)
 
     def _his_log(self, step, decision="done", reason=False):
         return self.env["his.acad.step"]._his_log(self, step, decision=decision, reason=reason)
@@ -156,6 +178,140 @@ class HisAcadPayRun(models.Model):
                     )
             run._his_log("Lines collected")
 
+    # --- 6.2 / 7.2 / 8.1 : tableau, pieces, Finances ---------------------------------------
+
+    def action_his_table(self):
+        """R6-10: the pay table as PDF (template Faculty Affairs can replace) and Excel."""
+        check_group(self.env, "hr")
+        self._his_check_state("computed", "justified")
+        Report = self.env["ir.actions.report"].with_context(lang=his_lang(self.env, "fr_FR"))
+        report = self.env.ref("his_hr_academic.report_acad_pay_table")
+        Attachment = self.env["ir.attachment"].sudo()
+        for run in self:
+            name = "pay_table_%s" % (run.semester_id.display_name or run.id)
+            pdf, _filetype = Report._render_py3o(report, run.ids)
+            files = [
+                Attachment.create(
+                    {
+                        "name": f"{name}.{ext}",
+                        "datas": base64.b64encode(data),
+                        "res_model": run._name,
+                        "res_id": run.id,
+                        "mimetype": mimetype,
+                    }
+                )
+                for data, ext, mimetype in (
+                    (pdf, "pdf", "application/pdf"),
+                    (
+                        run.sudo()._his_xlsx(),
+                        "xlsx",
+                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    ),
+                )
+            ]
+            run.sudo().write({"state": "table", "table_pdf_id": files[0].id, "table_xlsx_id": files[1].id})
+            run._his_log("Pay table generated")
+
+    def _his_xlsx(self):
+        """One row per line, a total per teacher and a grand total (R6-10)."""
+        self.ensure_one()
+        out = io.BytesIO()
+        book = xlsxwriter.Workbook(out, {"in_memory": True})
+        sheet = book.add_worksheet("Pay")
+        bold = book.add_format({"bold": True})
+        money = book.add_format({"num_format": "#,##0.00"})
+        heads = [
+            "Teacher",
+            "Matricule",
+            "Grade",
+            "Module / Mission",
+            "Kind",
+            "Hours Due",
+            "Hours Deducted",
+            "DA per Hour",
+            "Amount (DA)",
+        ]
+        sheet.write_row(0, 0, heads, bold)
+        ranks = dict(self.env["his.person"]._fields["rang_academique"]._description_selection(self.env))
+        row = 1
+        for person in self.line_ids.person_id.sorted("name"):
+            lines = self.line_ids.filtered(lambda line, p=person: line.person_id == p)
+            for line in lines:
+                sheet.write_row(
+                    row,
+                    0,
+                    [
+                        person.name,
+                        person.matricule_institutionnel or "",
+                        ranks.get(person.rang_academique, ""),
+                        line.subject_label,
+                        line.kind_label,
+                        line.hours_due,
+                        line.hours_deducted,
+                        line.hourly_rate,
+                    ],
+                )
+                sheet.write_number(row, 8, line.amount, money)
+                row += 1
+            sheet.write(row, 0, _("Total %s", person.name), bold)
+            sheet.write_number(row, 8, sum(lines.mapped("amount")), money)
+            row += 1
+        sheet.write(row, 0, _("Total"), bold)
+        sheet.write_number(row, 8, self.total_amount, money)
+        book.close()
+        return out.getvalue()
+
+    def action_his_attach(self):
+        """R6-11: the ID card and bank details of every teacher on a Vacataire contract, and the
+        company's Moustachir agreement, copied onto the run so Finance can open them."""
+        check_group(self.env, "hr")
+        self._his_check_state("table")
+        types = self.env["his.hr.document.type"].sudo().browse([self.env.ref(x).id for x in PIECE_TYPES])
+        Attachment = self.env["ir.attachment"].sudo()
+        for run in self.sudo():
+            company = run.company_id
+            if not company.his_acad_moustachir_agreement:
+                raise UserError(
+                    _("Upload the Moustachir agreement first (Academic HR > Configuration > Teacher Pay Settings).")
+                )
+            pieces, missing = [], []
+            for contract in run.line_ids.contract_id.filtered(lambda c: c._his_vacataire_for_semester()):
+                docs = contract.employee_id.his_document_ids.filtered(
+                    lambda d: d.state == "accepted" and d.type_id in types and d.file
+                )
+                if docs.type_id != types:
+                    missing.append(contract.person_id.name)
+                    continue
+                pieces += [
+                    (f"{contract.person_id.name} - {d.type_id.name} - {d.file_name or 'piece'}", d.file) for d in docs
+                ]
+            if missing:
+                raise UserError(_("Missing ID card or bank details for: %s", ", ".join(sorted(set(missing)))))
+            pieces.append(
+                (
+                    company.his_acad_moustachir_agreement_filename or "moustachir_agreement",
+                    company.his_acad_moustachir_agreement,
+                )
+            )
+            copies = Attachment.create(
+                [{"name": name, "datas": data, "res_model": run._name, "res_id": run.id} for name, data in pieces]
+            )
+            run.write({"state": "attached", "piece_ids": [(6, 0, copies.ids)]})
+            run._his_log("Pieces attached")
+
+    def action_his_send_finance(self):
+        """R6-12: dated, a to-do for every Finance user of the company."""
+        check_group(self.env, "hr")
+        self._his_check_state("attached")
+        finance = self.env.ref("his_hr_academic.group_acad_finance").sudo().user_ids
+        for run in self.sudo():
+            run.write({"state": "sent_finance", "sent_on": fields.Date.context_today(run)})
+            run._his_log("Sent to Finance")
+            for user in finance.filtered(lambda u, run=run: run.company_id in u.company_ids):
+                run.activity_schedule(
+                    "mail.mail_activity_data_todo", user_id=user.id, summary=_("Teacher pay to settle: %s", run.name)
+                )
+
     def action_his_open_flat(self):
         return {
             "type": "ir.actions.act_window",
@@ -226,6 +382,59 @@ class HisAcadPayLine(models.Model):
     # Les donnees sur lesquelles la justification porte : un changement la remet a verifier.
     justified_inputs = fields.Char(readonly=True, groups=PAY_LINE_GROUPS)
     payment_state = fields.Selection(PAYMENT_STATES, default="not_started", required=True, readonly=True)
+    kind_label = fields.Char(compute="_compute_labels")
+    subject_label = fields.Char(compute="_compute_labels")
+    progress_label = fields.Char(compute="_compute_labels", groups=PAY_LINE_GROUPS)
+    hours_label = fields.Char(compute="_compute_labels", groups=PAY_LINE_GROUPS)
+    deducted_label = fields.Char(compute="_compute_labels", groups=PAY_LINE_GROUPS)
+    rate_label = fields.Char(compute="_compute_labels", groups=PAY_LINE_GROUPS)
+    amount_label = fields.Char(compute="_compute_labels", groups=PAY_LINE_GROUPS)
+
+    def _compute_labels(self):
+        kinds = dict(self._fields["kind"]._description_selection(self.env))
+        flats = dict(self._fields["flat_kind"]._description_selection(self.env))
+        for line in self:
+            line.kind_label = kinds.get(line.kind, "")
+            if line.mission_id:
+                missions = dict(line.mission_id._fields["kind"]._description_selection(self.env))
+                subject = "%s x%s" % (missions.get(line.mission_id.kind, ""), line.mission_id.count)
+            elif line.flat_kind:
+                subject = flats.get(line.flat_kind, "")
+            else:
+                subject = " – ".join(filter(None, [line.module_id.code, line.module_id.name]))
+            line.subject_label = subject
+            line.progress_label = "%g %%" % round(line.progress * 100) if line.sheet_line_id else ""
+            line.hours_label = "%g" % line.hours_due
+            line.deducted_label = "%g" % line.hours_deducted
+            line.rate_label = f"{line.hourly_rate:,.0f}".replace(",", "\u202f")
+            line.amount_label = _da(line.amount)
+
+    def action_his_payment(self, state):
+        """R6-12: Finance records the payment of a line of a run sent to them; a line from the FLP
+        sheet queues its payment status for the sheet (W1b: test copy, dry run on the live sheet)."""
+        check_group(self.env, "finance")
+        self.check_access("read")
+        if state not in dict(PAYMENT_STATES):
+            raise UserError(_("Unknown payment status."))
+        for line in self.sudo():
+            if line.run_id.state != "sent_finance":
+                raise UserError(_("A payment is recorded once the pay run is sent to Finance."))
+            if line.payment_state == state:
+                continue
+            line.payment_state = state
+            line.run_id._his_log("Payment status changed", reason=f"{line.person_id.name}: {state}")
+            column = FLP_PAYMENT_COLUMN.get(line.kind)
+            key = line.sheet_line_id.flp_key
+            if column and key:
+                self.env["his.acad.writeback"]._his_queue(
+                    key, column, PAYMENT_VALUES[[k for k, _l in PAYMENT_STATES].index(state)]
+                )
+
+    def action_his_mark_ongoing(self):
+        return self.action_his_payment("ongoing")
+
+    def action_his_mark_paid(self):
+        return self.action_his_payment("paid")
 
     _his_reason_methods = ("action_his_justify", "action_his_return")
 

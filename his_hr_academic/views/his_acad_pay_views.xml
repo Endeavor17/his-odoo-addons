@@ -24,6 +24,10 @@
                 <field name="payment_state" widget="badge" optional="show"/>
                 <button name="action_his_open_justify" type="object" string="Justify" icon="fa-check"
                         invisible="not gap or gap_state == 'justified'" groups="his_hr_academic.group_acad_hr"/>
+                <button name="action_his_mark_ongoing" type="object" string="Ongoing" icon="fa-hourglass-half"
+                        invisible="payment_state != 'not_started'" groups="his_hr_academic.group_acad_finance"/>
+                <button name="action_his_mark_paid" type="object" string="Paid" icon="fa-check-circle"
+                        invisible="payment_state == 'paid'" groups="his_hr_academic.group_acad_finance"/>
                 <button name="action_his_open_return" type="object" string="Return" icon="fa-undo"
                         invisible="not gap or gap_state != 'open'" groups="his_hr_academic.group_acad_hr"/>
             </list>
@@ -56,6 +60,12 @@
                     <button name="action_his_compute" type="object" string="Compute the Hours"
                             invisible="state not in ('collecting', 'computed', 'gaps', 'correction', 'justified')"
                             groups="his_hr_academic.group_acad_hr"/>
+                    <button name="action_his_table" type="object" string="Generate the Pay Table" class="btn-primary"
+                            invisible="state not in ('computed', 'justified')" groups="his_hr_academic.group_acad_hr"/>
+                    <button name="action_his_attach" type="object" string="Attach the Pieces" class="btn-primary"
+                            invisible="state != 'table'" groups="his_hr_academic.group_acad_hr"/>
+                    <button name="action_his_send_finance" type="object" string="Send to Finance" class="btn-primary"
+                            invisible="state != 'attached'" groups="his_hr_academic.group_acad_hr"/>
                     <field name="state" widget="statusbar" statusbar_visible="collecting,computed,table,attached,sent_finance"/>
                 </header>
                 <sheet>
@@ -68,11 +78,16 @@
                         <group>
                             <field name="total_amount"/>
                             <field name="sent_on" invisible="not sent_on"/>
+                            <field name="table_pdf_id" invisible="not table_pdf_id"/>
+                            <field name="table_xlsx_id" invisible="not table_xlsx_id"/>
                         </group>
                     </group>
                     <notebook>
                         <page name="lines" string="Lines">
                             <field name="line_ids" readonly="1" context="{'list_view_ref': 'his_hr_academic.view_his_acad_pay_line_list'}"/>
+                        </page>
+                        <page name="pieces" string="Pieces for Finance" invisible="not piece_ids">
+                            <field name="piece_ids" widget="many2many_binary" readonly="1"/>
                         </page>
                         <page name="decisions" string="Decisions">
                             <field name="his_step_ids" readonly="1"/>

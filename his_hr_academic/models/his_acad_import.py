@@ -437,6 +437,10 @@ class HisAcadImport(models.Model):
             self._his_review(problem, needs_person=True)
             return
         line = self._his_attendance_line(person, semester, mode, _cv(data, "B"), _cv(data, "C"))
+        if len(line) == 1 and self._his_table_done(line):
+            # R6-4: an unchanged row never gets here; a changed or new one waits for a person.
+            self._his_review("The pay table of this line is already generated: check by hand.")
+            return
         if len(line) == 1 and line.att_import_id and line.att_import_id != self:
             # Two Registrar rows on one line (several groups, one line without a group): never
             # the last one wins silently (review 6.2 I1).
@@ -462,6 +466,15 @@ class HisAcadImport(models.Model):
             absences = int(absences)
             line.write({"att_import_id": self.id, "att_progress": progress, "att_absences": absences})
         self.write({"res_model": line._name, "res_id": line.id})
+
+    def _his_table_done(self, line):
+        from .his_acad_pay import TABLE_DONE  # import circulaire au chargement
+
+        return bool(
+            self.env["his.acad.pay.line"]
+            .sudo()
+            .search_count([("sheet_line_id", "=", line.id), ("run_id.state", "in", TABLE_DONE)], limit=1)
+        )
 
     def _his_flp_line(self, annex):
         return (

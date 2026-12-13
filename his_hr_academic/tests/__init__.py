@@ -14,6 +14,7 @@ from . import (
     test_mission,
     test_need,
     test_pay_run,
+    test_pay_table,
     test_pay_settings,
     test_portal,
     test_rate,
