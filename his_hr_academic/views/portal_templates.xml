@@ -5,7 +5,7 @@
         <xpath expr="//div[@id='portal_common_category']" position="inside">
             <t t-call="portal.portal_docs_entry">
                 <t t-set="title">Teaching</t>
-                <t t-set="text">Your teaching sheets, contracts and file</t>
+                <t t-set="text">Your teaching sheets, contracts, file and attestations</t>
                 <t t-set="url" t-value="'/my/teaching'"/>
                 <t t-set="placeholder_count" t-value="'teaching_count'"/>
             </t>
@@ -56,6 +56,20 @@
                             <td><span t-field="contract.state"/></td>
                             <td><span t-if="contract.his_payment_state" t-field="contract.his_payment_state"/></td>
                             <td><a t-attf-href="/my/teaching/contract/#{contract.id}/pdf">Download</a></td>
+                        </tr>
+                    </tbody>
+                </table></div>
+
+                <h3 class="mt-4">My attestations</h3>
+                <p t-if="not attestations" class="text-muted">No attestation yet.</p>
+                <div class="table-responsive"><table t-if="attestations" class="table table-sm align-middle">
+                    <thead><tr><th>Reference</th><th>Academic year</th><th>Handed over on</th><th/></tr></thead>
+                    <tbody>
+                        <tr t-foreach="attestations" t-as="attestation">
+                            <td t-out="attestation.name"/>
+                            <td t-out="attestation.academic_year"/>
+                            <td><span t-field="attestation.handed_on"/></td>
+                            <td><a t-attf-href="/my/teaching/attestation/#{attestation.id}/pdf">Download</a></td>
                         </tr>
                     </tbody>
                 </table></div>

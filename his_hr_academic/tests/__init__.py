@@ -6,6 +6,7 @@ from . import (
     test_attestation,
     test_attestation_batch,
     test_attestation_docs,
+    test_attestation_portal,
     test_catalogue_import,
     test_contract,
     test_contract_docs,

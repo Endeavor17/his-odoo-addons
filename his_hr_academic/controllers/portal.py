@@ -60,9 +60,15 @@ class TeacherPortal(CustomerPortal):
                 "upload_states": UPLOAD_STATES,
                 "message": kw.get("message"),
                 "renewals": self._his_renewals(person),
+                "attestations": self._his_attestations(person),
             }
         )
         return request.render("his_hr_academic.portal_teaching", values)
+
+    def _his_attestations(self, person):
+        # R8-7: the teacher sees an attestation once handed over, as the signed scan.
+        Attestation = request.env["his.acad.attestation"].sudo()
+        return Attestation.search([("person_id", "=", person.id), ("state", "=", "handed")]) if person else Attestation
 
     def _his_renewals(self, person):
         Renewal = request.env["his.acad.renewal"].sudo()
@@ -154,6 +160,22 @@ class TeacherPortal(CustomerPortal):
         return request.make_response(
             base64.b64decode(pdf.datas),
             headers=[("Content-Type", "application/pdf"), ("Content-Disposition", http.content_disposition(pdf.name))],
+        )
+
+    @http.route(
+        "/my/teaching/attestation/<int:attestation_id>/pdf", type="http", auth="user", website=True, multilang=False
+    )
+    def his_teaching_attestation_pdf(self, attestation_id, **kw):
+        attestation = request.env["his.acad.attestation"].sudo().browse(attestation_id)
+        if not self._his_own(attestation) or attestation.state != "handed" or not attestation.signed_scan:
+            raise request.not_found()
+        data = base64.b64decode(attestation.signed_scan)
+        # The scan may be a PDF or a picture: served as what its first bytes say.
+        ext = next((exts[0] for sig, exts in SIGNATURES.items() if data.startswith(sig)), "pdf")
+        mimetype = {"pdf": "application/pdf", "jpg": "image/jpeg", "png": "image/png"}[ext]
+        name = f"{attestation.name.replace('/', '-')}.{ext}"
+        return request.make_response(
+            data, headers=[("Content-Type", mimetype), ("Content-Disposition", http.content_disposition(name))]
         )
 
     @http.route(
