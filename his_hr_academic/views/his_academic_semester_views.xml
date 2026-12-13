@@ -10,12 +10,18 @@
                     <button name="action_his_open_renewal" type="object" string="Open Renewal Survey"
                             class="btn-primary" groups="his_hr_academic.group_acad_hr"
                             confirm="Send the renewal survey to every teacher of this semester whose contract is signed?"/>
+                    <button name="action_his_assignment_table" type="object" string="Assignment Table"
+                            groups="his_hr_academic.group_acad_hr,his_hr_academic.group_acad_pedagogy"/>
+                    <button name="action_his_create_uncovered_needs" type="object" string="Needs for Unassigned Courses"
+                            groups="his_hr_academic.group_acad_pedagogy"
+                            confirm="Make one draft teaching need per department with the courses nobody teaches yet?"/>
                 </header>
             </xpath>
             <field name="date_end" position="after">
                 <field name="his_flp_current"/>
                 <field name="his_acad_attendance_tab"/>
                 <field name="his_acad_catalogue_tab"/>
+                <field name="his_acad_assignments_ready"/>
             </field>
         </field>
     </record>
@@ -27,6 +33,26 @@
             <field name="date_end" position="after">
                 <field name="his_flp_current" optional="show"/>
             </field>
+        </field>
+    </record>
+    <record id="his_academic_course_view_list_assigned" model="ir.ui.view">
+        <field name="name">his.academic.course.list.assigned</field>
+        <field name="model">his.academic.course</field>
+        <field name="inherit_id" ref="his_academic_base.his_academic_course_view_list"/>
+        <field name="arch" type="xml">
+            <field name="hours_total" position="after">
+                <field name="his_acad_covered" widget="boolean"/>
+            </field>
+        </field>
+    </record>
+    <record id="his_academic_course_view_search_assigned" model="ir.ui.view">
+        <field name="name">his.academic.course.search.assigned</field>
+        <field name="model">his.academic.course</field>
+        <field name="inherit_id" ref="his_academic_base.his_academic_course_view_search"/>
+        <field name="arch" type="xml">
+            <filter name="archived" position="before">
+                <filter name="unassigned" string="Unassigned" domain="[('his_acad_covered', '=', False)]"/>
+            </filter>
         </field>
     </record>
 </odoo>

@@ -25,7 +25,15 @@
         <field name="arch" type="xml">
             <form string="Renewal" create="0" class="o_his_ui">
                 <header>
-                    <field name="state" widget="statusbar"/>
+                    <button name="action_his_continue" type="object" string="Continue" class="btn-primary"
+                            invisible="state not in ('form_sent', 'answered')" groups="his_hr_academic.group_acad_pedagogy"/>
+                    <button name="action_open_continue_conditional" type="object" string="Continue with a Condition"
+                            invisible="state not in ('form_sent', 'answered')" groups="his_hr_academic.group_acad_pedagogy"/>
+                    <button name="action_open_end" type="object" string="End the Collaboration"
+                            invisible="state not in ('form_sent', 'answered')" groups="his_hr_academic.group_acad_pedagogy"/>
+                    <button name="action_open_assign" type="object" string="Assign Modules" class="btn-primary"
+                            invisible="state != 'continue'" groups="his_hr_academic.group_acad_pedagogy"/>
+                    <field name="state" widget="statusbar" statusbar_visible="form_sent,answered,continue,assigned"/>
                 </header>
                 <sheet>
                     <div class="oe_title"><h1><field name="person_id" readonly="1" options="{'no_open': True}"/></h1></div>
@@ -40,6 +48,7 @@
                             <field name="weekly_hours" invisible="continue_wish != 'yes'"/>
                             <field name="answered_on"/>
                             <field name="condition" invisible="not condition"/>
+                            <field name="sheet_id" invisible="not sheet_id"/>
                         </group>
                     </group>
                     <notebook>
@@ -91,6 +100,21 @@
         <field name="res_model">his.acad.renewal</field>
         <field name="view_mode">list,form</field>
         <field name="context">{'search_default_to_decide': 1}</field>
+    </record>
+    <record id="view_his_acad_renewal_assign_wizard_form" model="ir.ui.view">
+        <field name="name">his.acad.renewal.assign.wizard.form</field>
+        <field name="model">his.acad.renewal.assign.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Assign Modules" class="o_his_ui">
+                <p class="text-muted">The teacher's wished modules are ticked. A draft teaching sheet of the next semester is made with them; complete it, then send it.</p>
+                <field name="renewal_id" invisible="1"/>
+                <field name="module_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                <footer>
+                    <button name="action_confirm" type="object" string="Make the Teaching Sheet" class="btn-primary"/>
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+            </form>
+        </field>
     </record>
     <menuitem id="menu_acad_renewals" name="Renewals" parent="menu_acad_end_root" sequence="10"
         action="action_his_acad_renewal" groups="group_acad_hr,group_acad_pedagogy"/>

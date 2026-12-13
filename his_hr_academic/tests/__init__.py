@@ -21,6 +21,7 @@ from . import (
     test_rate,
     test_remark,
     test_renewal,
+    test_renewal_decision,
     test_sheet,
     test_step_log,
     test_vacataire_version,

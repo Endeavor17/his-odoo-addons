@@ -18,6 +18,11 @@ class HisAcademicSemester(models.Model):
         copy=False,
         help="Tab name of the Registrar sheet, e.g. FALL 26 I COURSES TRACKING.",
     )
+    his_acad_assignments_ready = fields.Boolean(
+        string="Assignments Ready",
+        compute="_compute_his_acad_assignments_ready",
+        help="Every course offered this semester is on a teaching line (R7-8).",
+    )
     # R7-1: the Faculty Affairs tab whose courses belong to this semester (W2).
     his_acad_catalogue_tab = fields.Char(
         string="Catalogue Tab",
@@ -42,6 +47,44 @@ class HisAcademicSemester(models.Model):
             others = self.sudo().search([("his_flp_current", "=", True), ("id", "!=", self.id)])
             others.his_flp_current = False
             others.flush_recordset(["his_flp_current"])  # before the new tick, or the index refuses it
+
+    def _his_courses(self):
+        return self.env["his.academic.course"].sudo().search([("semester_id", "in", self.ids)])
+
+    def _compute_his_acad_assignments_ready(self):
+        courses = self._his_courses()
+        for semester in self:
+            mine = courses.filtered(lambda c, s=semester: c.semester_id == s)
+            semester.his_acad_assignments_ready = bool(mine) and all(mine.mapped("his_acad_covered"))
+
+    def action_his_assignment_table(self):
+        """10.2: the semester's courses, the unassigned first."""
+        self.ensure_one()
+        action = self.env["ir.actions.act_window"]._for_xml_id("his_academic_base.action_his_academic_course")
+        action.update(
+            name=_("Assignments: %s", self.display_name),
+            domain=[("semester_id", "=", self.id)],
+            context={"search_default_unassigned": 1},
+        )
+        return action
+
+    def action_his_create_uncovered_needs(self):
+        """10.2 (R7-8): one draft teaching need per department with its unassigned courses' modules."""
+        check_group(self.env, "pedagogy")
+        self.ensure_one()
+        uncovered = self._his_courses().filtered(lambda c: not c.his_acad_covered)
+        if not uncovered:
+            raise UserError(_("Every course of this semester is assigned."))
+        Need = self.env["his.acad.need"]
+        needs = Need
+        for faculty in uncovered.module_id.faculty_id:
+            modules = uncovered.module_id.filtered(lambda m, f=faculty: m.faculty_id == f)
+            needs |= Need.create(
+                {"semester_id": self.id, "faculty_id": faculty.id, "module_ids": [(6, 0, modules.ids)]}
+            )
+        action = self.env["ir.actions.act_window"]._for_xml_id("his_hr_academic.action_his_acad_needs")
+        action.update(domain=[("id", "in", needs.ids)])
+        return action
 
     def _his_next_semester(self):
         """R7-5: the first active semester starting after this one ends."""

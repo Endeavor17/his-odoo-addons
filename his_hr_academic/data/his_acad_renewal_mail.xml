@@ -32,6 +32,51 @@
 </div>
             </field>
         </record>
+        <record id="mail_template_acad_renewal_continue" model="mail.template">
+            <field name="name">Academic HR: renewal confirmed</field>
+            <field name="model_id" ref="model_his_acad_renewal"/>
+            <field name="subject">Teaching at HIS in {{ object.next_semester_id.display_name }}: confirmed</field>
+            <field name="use_default_to" eval="False"/>
+            <field name="email_to">{{ object.person_id.email }}</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+<div>
+    <p>Hello <t t-out="object.person_id.name"/>,</p>
+    <p>We are glad to confirm that you will teach at HIS in <b t-out="object.next_semester_id.display_name"/>. Your teaching sheet for that semester will follow.</p>
+</div>
+            </field>
+        </record>
+        <record id="mail_template_acad_renewal_conditional" model="mail.template">
+            <field name="name">Academic HR: renewal under a condition</field>
+            <field name="model_id" ref="model_his_acad_renewal"/>
+            <field name="subject">Teaching at HIS in {{ object.next_semester_id.display_name }}: continuation under a condition</field>
+            <field name="use_default_to" eval="False"/>
+            <field name="email_to">{{ object.person_id.email }}</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+<div>
+    <p>Hello <t t-out="object.person_id.name"/>,</p>
+    <p>You will teach at HIS in <b t-out="object.next_semester_id.display_name"/>, under this condition:</p>
+    <p t-out="object.condition"/>
+    <p>Your teaching sheet for that semester will follow.</p>
+</div>
+            </field>
+        </record>
+        <record id="mail_template_acad_renewal_end" model="mail.template">
+            <field name="name">Academic HR: end of collaboration</field>
+            <field name="model_id" ref="model_his_acad_renewal"/>
+            <field name="subject">Your collaboration with HIS</field>
+            <field name="use_default_to" eval="False"/>
+            <field name="email_to">{{ object.person_id.email }}</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+<div>
+    <p>Hello <t t-out="object.person_id.name"/>,</p>
+    <p>Thank you for your teaching at HIS during <t t-out="object.semester_id.display_name"/>. Your contract ends with this semester and will not be renewed for <t t-out="object.next_semester_id.display_name"/>.</p>
+    <p>Faculty Affairs will contact you to collect your file and your badge. Your teacher space stays open for your documents.</p>
+</div>
+            </field>
+        </record>
     </data>
     <record id="cron_acad_renewal_reminders" model="ir.cron">
         <field name="name">Academic HR: renewal survey reminders</field>

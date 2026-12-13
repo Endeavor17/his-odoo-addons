@@ -68,3 +68,4 @@ access_acad_course_hr,his.academic.course.acad.hr,his_academic_base.model_his_ac
 access_acad_course_pedagogy,his.academic.course.acad.pedagogy,his_academic_base.model_his_academic_course,group_acad_pedagogy,1,1,1,1
 access_his_acad_renewal_hr,his.acad.renewal.hr,model_his_acad_renewal,group_acad_hr,1,1,0,0
 access_his_acad_renewal_pedagogy,his.acad.renewal.pedagogy,model_his_acad_renewal,group_acad_pedagogy,1,0,0,0
+access_his_acad_renewal_assign_wizard_pedagogy,his.acad.renewal.assign.wizard.pedagogy,model_his_acad_renewal_assign_wizard,group_acad_pedagogy,1,1,1,1

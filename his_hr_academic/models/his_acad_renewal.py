@@ -4,6 +4,7 @@ from odoo import _, api, fields, models
 from odoo.addons.his_hr_dossier.models.lang import his_lang
 from odoo.exceptions import AccessError, UserError
 
+from .his_acad_need import check_group
 from .hr_applicant import MAX_WISHES
 
 RENEWAL_STATES = [
@@ -55,6 +56,8 @@ class HisAcadRenewal(models.Model):
     sheet_id = fields.Many2one("his.acad.sheet", string="Next Teaching Sheet", readonly=True)
     remark_ids = fields.Many2many("his.acad.remark", compute="_compute_remark_ids", string="Remarks")
 
+    _his_reason_methods = ("action_his_end", "action_his_continue_conditional")
+
     _person_semester_unique = models.Constraint(
         "UNIQUE(person_id, semester_id)", "This teacher already has a renewal for this semester."
     )
@@ -88,6 +91,8 @@ class HisAcadRenewal(models.Model):
         return his_lang(self.env, self.person_id.sudo().partner_id.lang)
 
     def _his_mail(self, xmlid):
+        if not xmlid:
+            return
         template = self.env.ref(f"his_hr_academic.{xmlid}").sudo()
         for renewal in self:
             template.with_context(lang=renewal._his_teacher_lang()).send_mail(renewal.id)
@@ -95,9 +100,12 @@ class HisAcadRenewal(models.Model):
     def _his_log(self, step, decision="done", reason=False):
         self.env["his.acad.step"]._his_log(self, step, decision=decision, reason=reason)
 
+    def _his_today(self):
+        return self.env.context.get("his_acad_today") or fields.Date.context_today(self)
+
     def _his_can_answer(self, today=None):
         self.ensure_one()
-        today = today or fields.Date.context_today(self)
+        today = today or self._his_today()
         return self.state in OPEN_STATES and bool(self.deadline) and today <= self.deadline
 
     def _his_portal_answer(self, values, today=None):
@@ -131,12 +139,114 @@ class HisAcadRenewal(models.Model):
                 "daypart_ids": [(6, 0, dayparts.ids)],
                 "weekly_hours": hours if wish == "yes" else 0,
                 "comment": (values.get("comment") or "")[:2000] or False,
-                "answered_on": today or fields.Date.context_today(self),
+                "answered_on": today or self._his_today(),
                 "state": "answered",
             }
         )
         self.sudo()._his_log("Survey answered")
         return []
+
+    # --- 10.2 / 11.1 : decision du responsable pedagogique (R7-6) -------------------------
+
+    def _his_reason_check(self, method):
+        check_group(self.env, "pedagogy")
+
+    def _his_check_decidable(self):
+        """From an answer, or from no answer once the deadline is past (R7-6)."""
+        for renewal in self:
+            late = renewal.deadline and renewal._his_today() > renewal.deadline
+            if not (renewal.state == "answered" or (renewal.state == "form_sent" and late)):
+                raise UserError(_("Decide once the teacher has answered, or once the deadline is past."))
+
+    def _his_decide(self, state, step, decision, reason=False, mail=None, vals=None):
+        check_group(self.env, "pedagogy")
+        self._his_check_decidable()
+        self._his_log(step, decision=decision, reason=reason)
+        self.sudo().write({"state": state, **(vals or {})})
+        self._his_mail(mail)
+
+    def action_his_continue(self):
+        self._his_decide("continue", "Continuation decided", "approved", mail="mail_template_acad_renewal_continue")
+        return True
+
+    def action_his_continue_conditional(self, reason=False):
+        reason = (reason or "").strip()
+        if not reason:
+            raise UserError(_("Write the condition of the continuation."))
+        self._his_decide(
+            "continue",
+            "Continuation decided",
+            "approved",
+            reason=reason,
+            mail="mail_template_acad_renewal_conditional",
+            vals={"condition": reason},
+        )
+        return True
+
+    def action_his_end(self, reason=False):
+        self._his_decide(
+            "ended", "Collaboration ended", "rejected", reason=reason, mail="mail_template_acad_renewal_end"
+        )
+        return True
+
+    def action_open_continue_conditional(self):
+        return self._his_open_reason("action_his_continue_conditional", _("Continue with a Condition"))
+
+    def action_open_end(self):
+        return self._his_open_reason("action_his_end", _("End the Collaboration"))
+
+    def action_his_assign(self, modules):
+        """10.2 (R7-8): a draft teaching sheet of the next semester with the chosen modules; a
+        line takes group, mode and hours from the next semester's course of the module when
+        there is exactly one, else the module's hours."""
+        check_group(self.env, "pedagogy")
+        self.ensure_one()
+        if self.state != "continue":
+            raise UserError(_("Assign modules once the continuation is decided."))
+        if not modules:
+            raise UserError(_("Choose at least one module."))
+        Course = self.env["his.academic.course"].sudo()
+        lines = []
+        for module in modules:
+            course = Course.search([("semester_id", "=", self.next_semester_id.id), ("module_id", "=", module.id)])
+            vals = {"module_id": module.id, "weeks": module.weeks}
+            if len(course) == 1:
+                vals.update(
+                    group_id=course.group_id.id,
+                    mode=course.mode,
+                    hours_lecture=course.hours_lecture,
+                    hours_td=course.hours_td,
+                    hours_tp=course.hours_tp,
+                )
+            else:
+                vals.update(hours_lecture=module.hours_lecture, hours_td=module.hours_td, hours_tp=module.hours_tp)
+            lines.append((0, 0, vals))
+        sheet = (
+            self.env["his.acad.sheet"]
+            .sudo()
+            .create(
+                {
+                    "person_id": self.person_id.id,
+                    "semester_id": self.next_semester_id.id,
+                    "source": "renewal",
+                    "line_ids": lines,
+                }
+            )
+        )
+        self._his_log("Modules assigned", reason=sheet.name)
+        self.sudo().write({"state": "assigned", "sheet_id": sheet.id})
+        return {"type": "ir.actions.act_window", "res_model": "his.acad.sheet", "res_id": sheet.id, "view_mode": "form"}
+
+    def action_open_assign(self):
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "name": _("Assign Modules"),
+            "res_model": "his.acad.renewal.assign.wizard",
+            "view_mode": "form",
+            "target": "new",
+            "context": {"default_renewal_id": self.id, "default_module_ids": self.wish_ids.module_id.ids},
+        }
 
     @api.model
     def _cron_his_acad_renewal_reminders(self, today=None):

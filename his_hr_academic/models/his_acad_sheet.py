@@ -108,7 +108,7 @@ class HisAcadSheet(models.Model):
                 raise UserError(_("Add at least one module to the teaching sheet."))
             sheet.need_id.sudo()._his_check_sheet_need()
             app = sheet.applicant_id.sudo()
-            lang = his_lang(self.env, app.partner_id.lang)
+            lang = his_lang(self.env, (app.partner_id or sheet.person_id.sudo().partner_id).lang)
             if not sheet.person_id and app:
                 app._his_link_person()
                 sheet.sudo().person_id = app.his_staff_person_id
@@ -142,8 +142,11 @@ class HisAcadSheet(models.Model):
             if app:
                 app.his_acad_state = "sheet_sent"
                 app._his_acad_log("Teaching sheet sent", reason=sheet.name)
+            # A renewal sheet has no application: the mail goes to the teacher's own address (R7-8).
+            email = app.email_from or sheet.person_id.sudo().email
+            if email:
                 self.env.ref("his_hr_academic.mail_template_acad_sheet").sudo().with_context(lang=lang).send_mail(
-                    sheet.id, email_values={"attachment_ids": [(4, attachment.id)]}
+                    sheet.id, email_values={"attachment_ids": [(4, attachment.id)], "email_to": email}
                 )
             fa = _faculty_affairs_user(self.env)
             if fa:

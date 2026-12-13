@@ -2,7 +2,7 @@ import base64
 import logging
 from datetime import timedelta
 
-from odoo import _, api, fields, models
+from odoo import SUPERUSER_ID, _, api, fields, models
 from odoo.addons.his_hr_dossier.models.lang import his_lang
 from odoo.exceptions import AccessError, UserError
 
@@ -341,8 +341,12 @@ class HisAcadContract(models.Model):
             # vacataire with a version for this semester.
             if not employee.active:
                 employee.action_unarchive()
-            new = employee.create_version({**vals, "date_version": semester.date_start})
-            new.write(vals)  # create_version returns the existing version when the date is taken
+            # Core create_version drops sudo (`.sudo(False)`) before writing the new version: it runs
+            # as the superuser user, the caller (a programme head) has no right on versions (7.4).
+            new = employee.with_user(SUPERUSER_ID).create_version({**vals, "date_version": semester.date_start})
+            # create_version returns the existing version when the date is taken, and not in sudo:
+            # a programme head sending a returning teacher's sheet has no right on versions (7.4).
+            new.sudo().write(vals)
         return employee
 
     # --- 2.1 check, cancel ------------------------------------------------------------
