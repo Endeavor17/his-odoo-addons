@@ -180,7 +180,7 @@ class TestContractDocs(ContractMixin, InterviewMixin, HisAcadCase):
     def test_faculty_affairs_downloads_academic_templates(self):
         action = self.env.ref("his_hr_academic.action_his_acad_templates")
         reports = self.env["ir.actions.report"].with_user(self.users["hr"]).search(safe_eval(action.domain))
-        self.assertEqual(len(reports), 4)
+        self.assertEqual(len(reports), 5)
         self.assertTrue(reports.filtered(lambda r: r.report_name.endswith("hr05")).his_template_file)
         with self.assertRaises(AccessError):
             reports[:1].with_user(self.users["hr"]).action_his_reset_template()

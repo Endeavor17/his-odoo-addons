@@ -85,6 +85,7 @@ class HisAcadAttestationGenerate(models.TransientModel):
                 continue
             attestation = Attestation.create({"person_id": person.id, "academic_year": year, "company_id": company.id})
             attestation._his_snapshot()
+            attestation._his_render_files()
             attestation.with_env(self.env)._his_log("Attestation generated")
             created |= attestation
         if named and empty:

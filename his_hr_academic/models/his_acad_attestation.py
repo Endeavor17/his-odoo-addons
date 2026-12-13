@@ -1,6 +1,10 @@
+import base64
+
 from odoo import _, api, fields, models
+from odoo.addons.his_hr_dossier.models.lang import his_lang
 from odoo.exceptions import AccessError, UserError
 
+from .his_acad_contract import NO_DATE, SEASONS_AR, his_acad_director
 from .his_acad_mission import MISSION_KINDS, ROLES
 from .his_acad_need import check_group
 from .his_acad_sheet import MODES
@@ -21,6 +25,23 @@ EDITABLE = ("generated", "to_complete")
 CANCELLABLE = ("generated", "to_complete", "checked", "signed")
 # What a person may write outside the buttons (everything else goes through sudo).
 ATTESTATION_WRITABLE = {"line_ids", "teaching_line_ids", "mission_line_ids"}
+# Keeps a Latin year range in order inside an Arabic paragraph (LibreOffice prints 2027-2026 otherwise).
+LTR_START, LTR_END = "\u2066", "\u2069"
+DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+
+
+def his_both(record, field, value):
+    """The label of a selection value in French, then in Arabic ("Présentiel / حضوري"), read on
+    the source model's field (its translations already exist)."""
+    labels = [
+        dict(record._fields[field]._description_selection(record.with_context(lang=lang).env)).get(value, "")
+        for lang in (his_lang(record.env, "fr_FR"), his_lang(record.env, "ar_001"))
+    ]
+    return " / ".join(dict.fromkeys(filter(None, labels)))
+
+
+def his_number(value):
+    return f"{value or 0:g}".replace(".", ",")
 
 
 class HisAcadAttestation(models.Model):
@@ -67,12 +88,84 @@ class HisAcadAttestation(models.Model):
     handed_on = fields.Date(readonly=True, copy=False)
     document_id = fields.Many2one("his.hr.document", string="Copy in the File", readonly=True, copy=False)
 
+    # HR-07 template fields (bilingual: French on the left, Arabic on the right).
+    teacher_name_fr = fields.Char(compute="_compute_doc_labels")
+    teacher_name_ar = fields.Char(compute="_compute_doc_labels")
+    grade_label_fr = fields.Char(compute="_compute_doc_labels")
+    grade_label_ar = fields.Char(compute="_compute_doc_labels")
+    company_name_fr = fields.Char(compute="_compute_doc_labels")
+    company_name_ar = fields.Char(compute="_compute_doc_labels")
+    company_address_fr = fields.Char(compute="_compute_doc_labels")
+    company_address_ar = fields.Char(compute="_compute_doc_labels")
+    period_label_fr = fields.Char(compute="_compute_doc_labels")
+    period_label_ar = fields.Char(compute="_compute_doc_labels")
+    total_hours_label = fields.Char(compute="_compute_doc_labels")
+    city_fr = fields.Char(compute="_compute_doc_labels")
+    date_label = fields.Char(compute="_compute_doc_labels")
+    signatory_fr = fields.Char(compute="_compute_doc_labels")
+    signatory_ar = fields.Char(compute="_compute_doc_labels")
+
     _one_live_per_year = models.UniqueIndex("(person_id, academic_year, company_id) WHERE state != 'cancelled'")
 
     @api.depends("teaching_line_ids.hours")
     def _compute_total_hours(self):
         for attestation in self:
             attestation.total_hours = sum(attestation.teaching_line_ids.mapped("hours"))
+
+    def _compute_doc_labels(self):
+        for attestation in self:
+            person = attestation.person_id.sudo()
+            company = attestation.company_id.sudo()
+            grade_fr, _sep, grade_ar = his_both(person, "rang_academique", person.rang_academique).partition(" / ")
+            address = ", ".join(filter(None, (company.street, company.street2, company.city)))
+            director = his_acad_director(self.env, company)
+            year = attestation.academic_year or ""
+            attestation.teacher_name_fr = person.name or ""
+            attestation.teacher_name_ar = person.nom_arabe or person.name or ""
+            attestation.grade_label_fr = grade_fr
+            attestation.grade_label_ar = grade_ar or grade_fr
+            attestation.company_name_fr = company.name or ""
+            attestation.company_name_ar = company.his_name_ar or company.name or ""
+            attestation.company_address_fr = address
+            attestation.company_address_ar = company.his_address_ar or address
+            attestation.period_label_fr = "l’année universitaire %s" % year
+            attestation.period_label_ar = "الموسم الجامعي %s%s%s" % (LTR_START, year, LTR_END)
+            attestation.total_hours_label = his_number(attestation.total_hours)
+            attestation.city_fr = company.city or ""
+            day = attestation.date_signed or fields.Date.context_today(attestation)
+            attestation.date_label = day.strftime("%d/%m/%Y") if day else NO_DATE
+            attestation.signatory_fr = director.name or ""
+            attestation.signatory_ar = director.name or ""
+
+    def _his_render_files(self):
+        """R8-4 / 11: the attestation as PDF and Word, attached; the previous files go."""
+        Report = self.env["ir.actions.report"]
+        Attachment = self.env["ir.attachment"].sudo()
+        for attestation in self:
+            name = "attestation_%s_%s" % (attestation.teacher_name_fr, attestation.academic_year)
+            Attachment.search(
+                [
+                    ("res_model", "=", attestation._name),
+                    ("res_id", "=", attestation.id),
+                    ("name", "in", (f"{name}.pdf", f"{name}.docx")),
+                ]
+            ).unlink()
+            pdf, _filetype = Report._render_py3o("his_hr_academic.report_acad_attestation", attestation.ids)
+            docx = Report._his_render_py3o_as("his_hr_academic.report_acad_attestation", attestation.ids, "docx")
+            files = Attachment.create(
+                [
+                    {
+                        "name": f"{name}.{ext}",
+                        "datas": base64.b64encode(data),
+                        "res_model": attestation._name,
+                        "res_id": attestation.id,
+                        "mimetype": mimetype,
+                    }
+                    for data, ext, mimetype in ((pdf, "pdf", "application/pdf"), (docx, "docx", DOCX))
+                ]
+            )
+            attestation.sudo().pdf_id = files[:1]
+        return True
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -139,7 +232,13 @@ class HisAcadAttestation(models.Model):
             for pay in (
                 self.env["his.acad.pay.line"]
                 .sudo()
-                .search([("sheet_line_id", "in", lines.ids), ("run_id.state", "=", "sent_finance")])
+                .search(
+                    [
+                        ("sheet_line_id", "in", lines.ids),
+                        ("run_id.state", "=", "sent_finance"),
+                        ("kind", "!=", "annex01"),  # content is paid as a whole: no hours on its pay line
+                    ]
+                )
             ):
                 paid[pay.sheet_line_id.id] = paid.get(pay.sheet_line_id.id, 0) + max(
                     pay.hours_due - pay.hours_deducted, 0
@@ -156,7 +255,7 @@ class HisAcadAttestation(models.Model):
                         "module_id": line.module_id.id,
                         "group_id": line.group_id.id,
                         "mode": line.mode,
-                        "hours": paid.get(line.id, line.planned_hours),
+                        "hours": paid.get(line.id, attestation._his_planned_hours(line)),
                     }
                     for line in lines.sorted(
                         lambda li: (li.contract_id.semester_id.date_start, li.module_id.code or "")
@@ -184,11 +283,17 @@ class HisAcadAttestation(models.Model):
                 )
         return True
 
+    @api.model
+    def _his_planned_hours(self, line):
+        # Flipped content is paid on the lecture hours only (spec 10), as the contract prints.
+        return line.hours_lecture * line.weeks if line.rate_family == "flipped_content" else line.planned_hours
+
     def action_regenerate(self):
         check_group(self.env, "hr")
         self._his_check_state(*EDITABLE)
         self._his_snapshot()
         self.sudo().state = "generated"
+        self._his_render_files()
         self._his_log("Attestation regenerated")
         return True
 
@@ -242,6 +347,30 @@ class HisAcadAttestationLine(models.Model):
     count = fields.Integer(default=1)
     sheet_line_id = fields.Many2one("his.acad.sheet.line", string="Teaching Line", readonly=True)
     mission_id = fields.Many2one("his.acad.mission", string="Source Mission", readonly=True)
+    # HR-07 row fields, French / Arabic.
+    semester_label = fields.Char(compute="_compute_doc_labels")
+    module_label = fields.Char(compute="_compute_doc_labels")
+    group_label = fields.Char(compute="_compute_doc_labels")
+    mode_label = fields.Char(compute="_compute_doc_labels")
+    hours_label = fields.Char(compute="_compute_doc_labels")
+    kind_label = fields.Char(compute="_compute_doc_labels")
+    role_label = fields.Char(compute="_compute_doc_labels")
+    count_label = fields.Char(compute="_compute_doc_labels")
+
+    def _compute_doc_labels(self):
+        for row in self:
+            semester = row.semester_id.sudo()
+            season = his_both(semester, "season", semester.season).split(" / ")[0] if semester else ""
+            row.semester_label = " / ".join(filter(None, (season, SEASONS_AR.get(semester.season))))
+            module = row.module_id.sudo()
+            row.module_label = " – ".join(filter(None, (module.code, module.name)))
+            row.group_label = row.group_id.sudo().name or ""
+            line, mission = self.env["his.acad.sheet.line"], self.env["his.acad.mission"]
+            row.mode_label = his_both(line, "mode", row.mode) if row.mode else ""
+            row.hours_label = his_number(row.hours)
+            row.kind_label = his_both(mission, "kind", row.mission_kind) if row.mission_kind else ""
+            row.role_label = his_both(mission, "role", row.role) if row.role else ""
+            row.count_label = str(row.count or "")
 
     def _his_check_editable(self, attestations):
         check_group(self.env, "hr")

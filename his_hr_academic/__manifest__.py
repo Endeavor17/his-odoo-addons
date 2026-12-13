@@ -44,6 +44,7 @@ les roles par poste et les menus ; les processus arrivent un par PR.
         "report/acad_sheet.xml",
         "report/acad_pay_table.xml",
         "report/acad_contract.xml",
+        "report/acad_attestation.xml",
         "data/his_acad_document_types.xml",
         "data/his_acad_contract_mail.xml",
         "data/his_acad_sheet_mail.xml",

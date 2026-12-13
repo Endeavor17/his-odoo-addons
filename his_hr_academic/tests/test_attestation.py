@@ -1,5 +1,7 @@
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
+from odoo.tools import mute_logger
+from psycopg2 import IntegrityError
 
 from .common import HisAcadCase
 from .test_contract import ContractMixin
@@ -119,6 +121,20 @@ class TestAttestation(AttestationMixin, ContractMixin, InterviewMixin, HisAcadCa
         self.assertEqual(rows.filtered(lambda r: r.sheet_line_id == planned).hours, 12)
         self.assertEqual(attestation.total_hours, 33)
 
+    def test_hours_of_flipped_content_line(self):
+        person = self._person("Flipped Teacher")
+        line = self._signed(person, module=self.mod_flp)
+        line.sudo().write({"mode": "flipped", "hours_td": 1})
+        self.assertEqual(line.rate_family, "flipped_content")
+        attestation = self._generate(person)
+        self.assertEqual(attestation.teaching_line_ids.hours, 24, "content paid on the lecture hours: 2 h x 12")
+        attestation.action_cancel(reason="Pay table now sent")
+        line.sudo().flp_done = True
+        run = self._computed()
+        run.sudo().state = "sent_finance"
+        self.assertEqual(self._pay(run, line).kind, "annex01")
+        self.assertEqual(self._generate(person).teaching_line_ids.hours, 24, "annex 01 has no hours on its pay line")
+
     def test_regenerate_keeps_manual_rows(self):
         person = self._person("Completed Teacher")
         self._signed(person)
@@ -149,6 +165,9 @@ class TestAttestation(AttestationMixin, ContractMixin, InterviewMixin, HisAcadCa
         attestation = self._generate(person)
         with self.assertRaises(UserError):
             self._generate(person)
+        values = {"person_id": person.id, "academic_year": YEAR, "company_id": self.env.company.id}
+        with mute_logger("odoo.sql_db"), self.assertRaises(IntegrityError), self.cr.savepoint():
+            self.env["his.acad.attestation"].sudo().create(values)
         attestation.action_cancel(reason="Wrong year")
         self.assertEqual(self._generate(person).state, "generated")
 
