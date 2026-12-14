@@ -39,6 +39,19 @@ class TestSheet(InterviewMixin, HisAcadCase):
         sheet = self._prepare(app, user=self.users["pedagogy"])
         self.assertEqual(sheet.line_ids.module_id, self.mod_a | self.mod_b)
 
+    def test_academic_groups_read_a_sheet_with_a_person(self):
+        # Faculty Affairs and programme heads have no read on persons: the list and the form
+        # of a sheet (FLP, renewal or sent sheet) must still open.
+        person = self.env["his.person"].create({"name": "Sheet Reader Teacher", "type_personne": "enseignant"})
+        sheet = (
+            self.env["his.acad.sheet"]
+            .sudo()
+            .create({"person_id": person.id, "semester_id": self.semester.id, "source": "flp"})
+        )
+        for key in ("hr", "pedagogy"):
+            self.env.invalidate_all()  # the cache is shared between users: read the person again
+            self.assertEqual(sheet.with_user(self.users[key]).teacher_name, "Sheet Reader Teacher")
+
     def test_planned_hours(self):
         _need, app = self._validated(email="v3@example.dz")
         line = self._prepare(app).line_ids
