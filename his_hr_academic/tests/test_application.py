@@ -77,7 +77,9 @@ class TestApplication(AppMixin, HisAcadCase):
         self.assertTrue(app.his_pool_consent)
         self.assertEqual(app.his_acad_faculty_id, self.faculty)
         self.assertEqual(app.partner_phone, "0550000001")
-        self.assertEqual((app.his_acad_grade, app.his_acad_degree, app.his_acad_weekly_hours), ("MCA", "doctorate", "6"))
+        self.assertEqual(
+            (app.his_acad_grade, app.his_acad_degree, app.his_acad_weekly_hours), ("MCA", "doctorate", "6")
+        )
         self.assertTrue(app.his_acad_form_on)
         self.assertIn("Form received", app.his_step_ids.mapped("step"))
 

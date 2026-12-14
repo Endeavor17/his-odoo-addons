@@ -108,7 +108,7 @@ Rank and modules are on the Odoo form already. Degree and hours are not.
 
 | Step | Where | Who |
 |---|---|---|
-| Set the Fall semester's Catalogue Tab to `FALL 26 I Teachers Final Affiliation` and run W2 once | staging | Director's OK, then us |
+| Load the Fall modules (S1, S3, S5…) into the catalogue: the Fall 2026 tab has no module code, so W2 cannot read it; they come with the go-live load (`docs/HANDOFF.md`), or Faculty Affairs add codes to that tab | staging, then prod | Faculty Affairs, then us |
 | Archive TST101 to TST110 | staging | us (test data) |
 | Create a teaching call ("Teach at HIS"), publish it, set its alias to `career` | staging, then prod | Faculty Affairs creates it; an admin publishes it and sets the alias |
 | Forward career@his.edu.dz to the Odoo mailbox, keeping the `To` header | prod | mail administrator |
@@ -117,6 +117,10 @@ Rank and modules are on the Odoo form already. Degree and hours are not.
 | Archive a module the Registrar drops | each semester | Faculty Affairs |
 
 ## Answered
+
+- The Fall 2026 tab carries no module code (found in `docs/HANDOFF.md` while building,
+  2026-12-14), so a W2 run cannot load the Fall modules; until the go-live load, the form
+  offers only the Spring modules plus "Other modules or subjects".
 
 - career@ receives teacher CVs only, no staff CVs (user, 2026-12-13): forwarding it whole
   to the teaching call's alias is safe.

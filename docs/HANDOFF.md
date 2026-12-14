@@ -5,8 +5,8 @@ modules, deployment, current state and known gaps. **Keep it current**: update
 the "State" and "Open items" sections in the same PR as the work that changes
 them.
 
-- Last updated: **2026-12-13**: academic HR PR 8 (process 05, attestations) built; PR 7 (#130) on staging, W2
-  run once there (Spring 2027 catalogue).
+- Last updated: **2026-12-14**: teacher application intake built (branch `feature/hr-academic-intake`):
+  the Odoo form replaces the "HIS CAREER" Google Form. PR 8 (#131) merged.
 - Facts checked against git, `gh` or the files in this repo on 2026-12-09 have no
   tag. Anything taken from older working notes and not re-checked is tagged
   **UNVERIFIED (as of <date>)**. Server state was not checked in this session:
@@ -277,6 +277,13 @@ Credentials are never kept in this repo. Ask the Director.
   teacher gets a mail and downloads the scan from `/my/teaching`. HR-07 (`report/acad_attestation.odt`) is a
   bilingual **example** (French left, Arabic right): Faculty Affairs replace it from Document Templates. A whole
   year is rendered by the cron "prepare the attestation files" (every 5 min), not in the request.
+  Teacher application intake (in `his_hr_academic`, spec
+  `docs/superpowers/specs/2026-12-13-teacher-application-intake-design.md`): the academic form (personal
+  link and `/jobs`) now requires rank, **highest degree** (`his_acad_degree`) and **weekly hours**
+  (`his_acad_weekly_hours`, 3 to 12 or no limit), what Faculty Affairs sort on; required in the form only,
+  so the imported CV pool keeps them empty. The pool list shows them and groups by rank, degree and hours.
+  Both pages carry an HIS header (photo `static/img/teaching_hero.jpg`, Unsplash, credited in the README).
+  A mail to a teaching call's alias becomes an academic applicant with its CV and gets the form link (tested).
 - **Next planned work after that**: HR emails and PDFs. PDFs are to be built as LibreOffice
   templates on the engine of PR 3 (`report_py3o` + `his_report_templates`). Not started;
   it needs a spec first.
@@ -412,6 +419,21 @@ Grouped by owner. Items from the notes are UNVERIFIED unless a PR number is give
   Arabic reading order?
 - A mission added by hand on an attestation and later confirmed by QA appears twice after Regenerate (delete
   the hand-made row).
+
+**Teacher application intake (go-live, nothing done on a server yet)**
+- Staging: archive the test modules TST101 to TST110 ("Module fictif"), they show on the public form.
+- The Fall modules (S1, S3, S5) are missing from the catalogue: the Fall 2026 tab has no module code, so W2
+  cannot load them; they come with the go-live load, or Faculty Affairs add codes to that tab.
+- Faculty Affairs create a teaching call ("Teach at HIS"); an admin publishes it and sets its alias to
+  `career` (Faculty Affairs cannot publish a call or set its alias).
+- Prod: forward career@his.edu.dz (teacher CVs only, confirmed 2026-12-13) to the Odoo mailbox keeping the
+  `To` header; replace the Google Form link on his.edu.dz/en/our-teachers with the `/jobs` call; close the
+  Google Form with a message pointing to it.
+- Each semester: a module the Registrar drops stays on the form until Faculty Affairs archive it (the
+  catalogue import never archives).
+- Open: where the "HIS CAREER" form answers land (owner of the form to check its Responses tab); if found,
+  import them into the CV pool before closing the form. The existing pool has no degree or hours (the
+  Faculty Affairs sheet has no such column).
 
 **Engineering gaps (ours)**
 - Security: any internal user without a maintenance group can read every
