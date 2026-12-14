@@ -78,7 +78,13 @@ class TestAttestationDocs(AttestationMixin, ContractMixin, InterviewMixin, HisAc
 
     def test_checked_files_show_the_rows_added_by_hand(self):
         attestation = self._attested(name="Long Teacher")
-        attestation.write({"line_ids": [(0, 0, {"text_module": "Mécanique 1", "text_year": "2019-2020"})]})
+        attestation.write(
+            {
+                "line_ids": [
+                    (0, 0, {"text_module": "Mécanique 1", "text_level": "السنة 1 ليسانس", "text_year": "2019-2020"})
+                ]
+            }
+        )
         attestation.action_check()
         with zipfile.ZipFile(io.BytesIO(base64.b64decode(attestation.docx_id.datas))) as word:
             text = word.read("word/document.xml").decode()

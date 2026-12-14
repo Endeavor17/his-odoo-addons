@@ -25,6 +25,9 @@ class HisAcadAttestationGenerate(models.TransientModel):
         company, person = self.company_id, self.sudo().person_id
         if company not in self.env.user.company_ids:
             raise AccessError(_("You do not work for this company."))
+        # The teacher domain is a view domain only: never attest (nor read the file of) anyone else.
+        if person.type_personne not in TEACHER_TYPES:
+            raise UserError(_("%(name)s is not a teacher.", name=person.name))
         Attestation = self.env["his.acad.attestation"].sudo()
         if Attestation.search_count(
             [("person_id", "=", person.id), ("company_id", "=", company.id), ("state", "not in", CLOSED)]

@@ -82,7 +82,8 @@ class TestAttestation(AttestationMixin, ContractMixin, InterviewMixin, HisAcadCa
         other = self.env["res.company"].create({"name": "Other Institute"})
         elsewhere = self._signed(person, module=self.mod_flp)
         elsewhere.contract_id.sudo().company_id = other
-        attestation = self._generate(person)
+        with freeze_time("2026-11-15"):
+            attestation = self._generate(person)
         self.assertTrue(attestation.name.startswith("ATT/"))
         self.assertEqual(attestation.state, "generated")
         self.assertEqual(attestation.employee_id, line.contract_id.employee_id)
@@ -124,7 +125,13 @@ class TestAttestation(AttestationMixin, ContractMixin, InterviewMixin, HisAcadCa
         with freeze_time("2026-11-15"):
             attestation = self._generate(person)
             self.assertEqual(attestation.line_ids.module_id, self.mod_a)
-            attestation.write({"line_ids": [(0, 0, {"text_module": "Analyse 1", "text_year": "2019-2020"})]})
+            attestation.write(
+                {
+                    "line_ids": [
+                        (0, 0, {"text_module": "Analyse 1", "text_level": "السنة 1 ليسانس", "text_year": "2019-2020"})
+                    ]
+                }
+            )
         with freeze_time("2027-02-10"):
             attestation.action_regenerate()
         self.assertEqual(attestation.line_ids.filtered(lambda r: not r.manual).module_id, self.mod_a | self.mod_b)
@@ -171,6 +178,39 @@ class TestAttestation(AttestationMixin, ContractMixin, InterviewMixin, HisAcadCa
             auto.with_user(self.users["hr"]).write({"text_module": "X"})
         with self.assertRaises(UserError):
             auto.with_user(self.users["hr"]).unlink()
+
+    def test_wizard_refuses_a_person_who_is_not_a_teacher(self):
+        # I1: the teacher domain is only a view domain; the wizard checks it.
+        student = self.env["his.person"].sudo().create({"name": "Student Person", "type_personne": "etudiant"})
+        with self.assertRaisesRegex(UserError, "not a teacher"):
+            self._generate(student)
+        self.assertFalse(self.env["his.acad.attestation"].sudo().search([("person_id", "=", student.id)]))
+
+    def test_hand_rows_print_before_the_odoo_years(self):
+        # I2: hand rows are for the years before Odoo.
+        person = self._person("Order Teacher")
+        self._signed(person)
+        attestation = self._generate(person)
+        attestation.write(
+            {
+                "line_ids": [
+                    (0, 0, {"text_module": "Analyse 1", "text_level": "السنة 1 ليسانس", "text_year": "2019-2020"})
+                ]
+            }
+        )
+        attestation.action_regenerate()  # renders the files, which read the rows in print order
+        self.assertEqual(attestation.line_ids.mapped("manual"), [True, False])
+
+    def test_row_needs_a_year_and_check_needs_every_cell(self):
+        # I3: a picked module needs a semester or a typed year; Checked refuses a blank level.
+        person = self._person("Blank Teacher")
+        self._signed(person)
+        attestation = self._generate(person)
+        with self.assertRaises(ValidationError):
+            attestation.write({"line_ids": [(0, 0, {"module_id": self.mod_b.id})]})
+        attestation.write({"line_ids": [(0, 0, {"text_module": "Analyse 1", "text_year": "2019-2020"})]})
+        with self.assertRaisesRegex(UserError, "level"):
+            attestation.action_check()
 
     def test_check_needs_birth_date_and_arabic_name(self):
         person = self._person("Check Teacher")
