@@ -13,10 +13,25 @@ class HisHrDocumentType(models.Model):
     his_academic = fields.Boolean(
         string="Teacher Piece", help="Asked of vacataire teachers and checked by Faculty Affairs."
     )
+    his_acad_yearly = fields.Boolean(
+        string="Renewed Each Academic Year",
+        help="Counts only when accepted from 1 June of the contract's academic year (e.g. the home-university "
+        "authorisation, signed for one year).",
+    )
 
 
 class HisHrDocument(models.Model):
     _inherit = "his.hr.document"
+
+    def _his_current_pieces(self):
+        """The teacher's file as shown: per type, the pieces still to send or check, else the latest
+        accepted one (last year's authorisation is not shown next to this year's request)."""
+        current = self.browse()
+        for doc_type in self.type_id:
+            docs = self.filtered(lambda d, t=doc_type: d.type_id == t)
+            pending = docs.filtered(lambda d: d.state != "accepted")
+            current |= pending or docs.sorted(lambda d: (d.checked_on or fields.Date.to_date("1900-01-01"), d.id))[-1:]
+        return current
 
     def _his_faculty_affairs_only(self):
         user = self.env.user

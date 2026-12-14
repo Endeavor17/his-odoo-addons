@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- Pieces du dossier enseignant (R5-11), demandees aux vacataires seulement. Le RH
-         administratif peut les modifier (noupdate). -->
+    <!-- Pieces du dossier enseignant (R5-11), demandees aux vacataires seulement : la liste reelle
+         des Affaires professorales (2026-12-14, "الملف الإداري"). Le RH administratif peut les modifier
+         (noupdate) ; une base existante est alignee par la migration 19.0.1.2.0. -->
     <data noupdate="1">
         <record id="doc_type_acad_id_card" model="his.hr.document.type">
             <field name="name">Teacher: ID card</field>
@@ -16,28 +17,46 @@
             <field name="contract_type_ids" eval="[(4, ref('his_hr_base.contract_type_dz_vacataire'))]"/>
         </record>
         <record id="doc_type_acad_diplomas" model="his.hr.document.type">
-            <field name="name">Teacher: diplomas</field>
+            <field name="name">Teacher: last diploma</field>
             <field name="sequence">103</field>
             <field name="his_academic" eval="True"/>
             <field name="contract_type_ids" eval="[(4, ref('his_hr_base.contract_type_dz_vacataire'))]"/>
         </record>
+        <!-- Plus demande : le CV vient avec la candidature. -->
         <record id="doc_type_acad_cv" model="his.hr.document.type">
             <field name="name">Teacher: CV</field>
             <field name="sequence">104</field>
+            <field name="active" eval="False"/>
             <field name="his_academic" eval="True"/>
             <field name="contract_type_ids" eval="[(4, ref('his_hr_base.contract_type_dz_vacataire'))]"/>
         </record>
         <record id="doc_type_acad_bank" model="his.hr.document.type">
-            <field name="name">Teacher: bank details (RIB or cheque)</field>
+            <field name="name">Teacher: crossed cheque</field>
             <field name="sequence">105</field>
             <field name="his_academic" eval="True"/>
             <field name="confidentiality">hr_restricted</field>
             <field name="contract_type_ids" eval="[(4, ref('his_hr_base.contract_type_dz_vacataire'))]"/>
         </record>
         <record id="doc_type_acad_employer_authorisation" model="his.hr.document.type">
-            <field name="name">Teacher: employer authorisation</field>
+            <field name="name">Teacher: home-university authorisation</field>
             <field name="sequence">106</field>
             <field name="his_academic" eval="True"/>
+            <field name="his_acad_yearly" eval="True"/>
+            <field name="multiple" eval="True"/>
+            <field name="contract_type_ids" eval="[(4, ref('his_hr_base.contract_type_dz_vacataire'))]"/>
+        </record>
+        <record id="doc_type_acad_social_security" model="his.hr.document.type">
+            <field name="name">Teacher: social security card</field>
+            <field name="sequence">107</field>
+            <field name="his_academic" eval="True"/>
+            <field name="contract_type_ids" eval="[(4, ref('his_hr_base.contract_type_dz_vacataire'))]"/>
+        </record>
+        <record id="doc_type_acad_rank_decision" model="his.hr.document.type">
+            <field name="name">Teacher: latest rank decision</field>
+            <field name="sequence">108</field>
+            <field name="his_academic" eval="True"/>
+            <field name="his_acad_yearly" eval="True"/>
+            <field name="multiple" eval="True"/>
             <field name="contract_type_ids" eval="[(4, ref('his_hr_base.contract_type_dz_vacataire'))]"/>
         </record>
         <!-- R8-7 : copie de l'attestation remise, classee au dossier (jamais demandee comme piece). -->

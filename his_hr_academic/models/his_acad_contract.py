@@ -1,6 +1,6 @@
 import base64
 import logging
-from datetime import timedelta
+from datetime import date, timedelta
 
 from odoo import SUPERUSER_ID, _, api, fields, models
 from odoo.addons.his_hr_dossier.models.lang import his_lang
@@ -420,14 +420,28 @@ class HisAcadContract(models.Model):
 
     # --- 2.3-2.9 file ------------------------------------------------------------------
 
+    def _his_year_start(self):
+        """1 June of the first year of the contract's academic year ("2026-2027" -> 2026-06-01):
+        calls in July, contracts by 30 July."""
+        self.ensure_one()
+        year = (self.semester_id.academic_year or "")[:4]
+        return date(int(year), 6, 1) if year.isdigit() else date.min
+
     def _his_missing_pieces(self):
-        """Teacher pieces not accepted yet; none for staff who teach (their HR file is HR's)."""
+        """Teacher pieces not accepted yet; none for staff who teach (their HR file is HR's). A
+        yearly piece counts only when accepted from 1 June of the contract's academic year."""
         self.ensure_one()
         employee = self.employee_id.sudo()
         if not self._his_vacataire_for_semester():
             return self.env["his.hr.document.type"]
         required = self.env["his.hr.document.type"].sudo().search([("his_academic", "=", True)])
-        return required - employee.his_document_ids.filtered(lambda d: d.state == "accepted").type_id
+        start = self._his_year_start()
+        accepted = employee.his_document_ids.filtered(
+            lambda d: (
+                d.state == "accepted" and (not d.type_id.his_acad_yearly or (d.checked_on and d.checked_on >= start))
+            )
+        )
+        return required - accepted.type_id
 
     def _his_vacataire_for_semester(self):
         """The version in force at the semester start decides (a returning employee's Vacataire
@@ -452,7 +466,9 @@ class HisAcadContract(models.Model):
         for contract in self:
             employee = contract.employee_id
             contract.piece_ids = (
-                Doc.search([("employee_id", "=", employee.id), ("type_id.his_academic", "=", True)])
+                Doc.search(
+                    [("employee_id", "=", employee.id), ("type_id.his_academic", "=", True)]
+                )._his_current_pieces()
                 if employee
                 else Doc
             )
@@ -510,7 +526,9 @@ class HisAcadContract(models.Model):
             contract._his_portal_user()
             employee = contract.employee_id.sudo()
             for doc_type in contract._his_missing_pieces():
-                if doc_type not in employee.his_document_ids.type_id:
+                docs = employee.his_document_ids.filtered(lambda d, t=doc_type: d.type_id == t)
+                # A yearly piece gets a new request unless one is already waiting (two contracts of a year).
+                if not docs or (doc_type.his_acad_yearly and not docs.filtered(lambda d: d.state != "accepted")):
                     Doc.create({"employee_id": employee.id, "type_id": doc_type.id})
             attachments = contract.sudo().pdf_id  # the generated contract only, never the chatter's files
             self.env.ref("his_hr_academic.mail_template_acad_contract_sent").sudo().with_context(

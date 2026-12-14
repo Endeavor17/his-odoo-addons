@@ -9,7 +9,9 @@ from .common import HisAcadCase
 from .test_contract import ContractMixin
 from .test_interview import InterviewMixin
 
-PIECES = ("id_card", "photo", "diplomas", "cv", "bank", "employer_authorisation")
+# The real list (Faculty Affairs, 2026-12-14): the CV is no longer asked.
+PIECES = ("id_card", "photo", "diplomas", "bank", "employer_authorisation", "social_security", "rank_decision")
+YEARLY = ("employer_authorisation", "rank_decision")
 
 
 @tagged("post_install", "-at_install")
@@ -155,17 +157,58 @@ class TestContractFile(ContractMixin, InterviewMixin, HisAcadCase):
         self.assertIn("File complete", contract.sudo().his_step_ids.mapped("step"))
         self.assertTrue(contract.activity_ids.filtered(lambda a: a.user_id == self.users["hr"]))
 
-    def test_file_complete_from_earlier_semester_skips(self):
+    def _ref(self, key):
+        return self.env.ref(f"his_hr_academic.doc_type_acad_{key}")
+
+    def test_real_pieces_list(self):
+        asked = self.env["his.hr.document.type"].search([("his_academic", "=", True)])
+        self.assertEqual(set(asked.ids), {self._ref(k).id for k in PIECES})
+        self.assertFalse(self._ref("cv").active, "the CV comes with the application")
+        self.assertEqual(
+            {k for k in PIECES if self._ref(k).his_acad_yearly}, set(YEARLY), "only these two are renewed each year"
+        )
+        self.assertTrue(all(self._ref(k).multiple for k in YEARLY))
+
+    def test_yearly_piece_before_june_does_not_count(self):
+        contract = self._generated()  # spring 2026-2027: the year starts on 1 June 2026
+        self._send(contract)
+        self._accept_all(contract)
+        self.assertEqual(contract.state, "complete")
+        authorisation = self._docs(contract).filtered(lambda d: d.type_id == self._ref("employer_authorisation"))
+        for checked_on, missing in ((False, True), ("2026-05-31", True), ("2026-06-01", False)):
+            authorisation.sudo().checked_on = checked_on
+            self.assertEqual(self._ref("employer_authorisation") in contract._his_missing_pieces(), missing, checked_on)
+
+    def test_next_year_asks_the_yearly_pieces_again(self):
         first = self._generated()
         self._send(first)
         self._accept_all(first)
-        spring = self.env["his.academic.semester"].create(
+        fall = self.env["his.academic.semester"].create(
             {"academic_year": "2027-2028", "season": "fall", "date_start": "2027-10-01", "date_end": "2028-02-01"}
         )
-        second = self._make(self._sheet(first.person_id, semester=spring))
+        second = self._make(self._sheet(first.person_id, semester=fall))
         second.sudo().state = "generated"
         self._send(second)
-        self.assertEqual(second.state, "complete")
+        self.assertEqual(second.state, "documents", "last year's authorisation and rank decision do not count")
+        pending = self._docs(second).filtered(lambda d: d.state == "missing")
+        self.assertEqual(set(pending.type_id.ids), {self._ref(k).id for k in YEARLY})
+        self.assertEqual(
+            second.piece_ids.filtered(lambda d: d.type_id == self._ref("employer_authorisation")),
+            pending.filtered(lambda d: d.type_id == self._ref("employer_authorisation")),
+            "the file shows this year's request, not last year's paper",
+        )
+
+    def test_two_contracts_of_a_year_ask_a_yearly_piece_once(self):
+        first = self._generated()
+        self._send(first)
+        fall = self.env["his.academic.semester"].create(
+            {"academic_year": "2026-2027", "season": "fall", "date_start": "2026-10-17", "date_end": "2027-02-04"}
+        )
+        second = self._make(self._sheet(first.person_id, semester=fall))
+        second.sudo().state = "generated"
+        self._send(second)
+        authorisations = self._docs(second).filtered(lambda d: d.type_id == self._ref("employer_authorisation"))
+        self.assertEqual(len(authorisations), 1)
 
     def test_staff_who_teaches_needs_no_pieces(self):
         staff = self.env["hr.employee"].create(
@@ -255,7 +298,7 @@ class TestContractFile(ContractMixin, InterviewMixin, HisAcadCase):
                 piece.write(vals)
         with self.assertRaises(AccessError):
             self.env["his.hr.document"].with_user(self.users["hr"]).create(
-                {"employee_id": staff.id, "type_id": self.env.ref("his_hr_academic.doc_type_acad_cv").id}
+                {"employee_id": staff.id, "type_id": self.env.ref("his_hr_academic.doc_type_acad_id_card").id}
             )
         with self.assertRaises(UserError):
             piece.action_accept()  # no file yet
