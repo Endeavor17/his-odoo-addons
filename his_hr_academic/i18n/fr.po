@@ -589,6 +589,7 @@ msgstr "Paie académique (Finances)"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_hr_applicant__his_acad_grade
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.hr_applicant_view_search_his_academic
 msgid "Academic Rank"
 msgstr "Rang académique"
 
@@ -3605,6 +3606,7 @@ msgstr "Ouvrir la grille d'entretien"
 #. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_pay_flat_wizard__flat_kind__other
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_pay_line__flat_kind__other
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_applicant__his_acad_degree__other
 msgid "Other"
 msgstr "Autre"
 
@@ -5545,6 +5547,7 @@ msgstr "Jour"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal__weekly_hours
+#: model:ir.model.fields,field_description:his_hr_academic.field_hr_applicant__his_acad_weekly_hours
 msgid "Weekly Hours Available"
 msgstr "Heures disponibles par semaine"
 

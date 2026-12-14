@@ -425,7 +425,9 @@ Grouped by owner. Items from the notes are UNVERIFIED unless a PR number is give
 - The Fall modules (S1, S3, S5) are missing from the catalogue: the Fall 2026 tab has no module code, so W2
   cannot load them; they come with the go-live load, or Faculty Affairs add codes to that tab.
 - Faculty Affairs create a teaching call ("Teach at HIS"); an admin publishes it and sets its alias to
-  `career` (Faculty Affairs cannot publish a call or set its alias).
+  `career` (Faculty Affairs cannot publish a call or set its alias). **Only prod carries the `career` alias**:
+  staging tests with another alias (e.g. `career-test`) or its own mailbox, otherwise a server that polls the
+  same mailbox takes the CV and the other never sees it.
 - Prod: forward career@his.edu.dz (teacher CVs only, confirmed 2026-12-13) to the Odoo mailbox keeping the
   `To` header; replace the Google Form link on his.edu.dz/en/our-teachers with the `/jobs` call; close the
   Google Form with a message pointing to it.

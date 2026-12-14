@@ -110,7 +110,7 @@ Rank and modules are on the Odoo form already. Degree and hours are not.
 |---|---|---|
 | Load the Fall modules (S1, S3, S5…) into the catalogue: the Fall 2026 tab has no module code, so W2 cannot read it; they come with the go-live load (`docs/HANDOFF.md`), or Faculty Affairs add codes to that tab | staging, then prod | Faculty Affairs, then us |
 | Archive TST101 to TST110 | staging | us (test data) |
-| Create a teaching call ("Teach at HIS"), publish it, set its alias to `career` | staging, then prod | Faculty Affairs creates it; an admin publishes it and sets the alias |
+| Create a teaching call ("Teach at HIS"), publish it, set its alias to `career` (prod only; staging uses another alias, so one mailbox never feeds two servers) | staging, then prod | Faculty Affairs creates it; an admin publishes it and sets the alias |
 | Forward career@his.edu.dz to the Odoo mailbox, keeping the `To` header | prod | mail administrator |
 | Replace the Google Form link on his.edu.dz/en/our-teachers with the `/jobs` call | prod | website owner |
 | Close the Google Form with a message pointing to the new page | prod | form owner |

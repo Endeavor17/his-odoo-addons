@@ -66,6 +66,24 @@ class TestApplication(AppMixin, HisAcadCase):
         for name in ("group_grade", "group_degree", "group_hours"):
             self.assertIn(f'name="{name}"', views["search"]["arch"])
 
+    def test_new_labels_translated(self):
+        # A msgid already in the .po loads for a new field only through its "#:" reference.
+        expected = {
+            "fr_FR": ("Autre", "Heures disponibles par semaine", "Rang académique"),
+            "ar_001": ("أخرى", "الساعات المتاحة أسبوعيًا", "الرتبة الأكاديمية"),
+        }
+        search = self.env.ref("his_hr_academic.hr_applicant_view_search_his_academic").id
+        for lang, (other, hours, rank) in expected.items():
+            with self.subTest(lang=lang):
+                self.env["res.lang"]._activate_lang(lang)
+                self.env["ir.module.module"]._load_module_terms(["his_hr_academic"], [lang], overwrite=True)
+                env = self.env(context=dict(self.env.context, lang=lang))
+                fields = env["hr.applicant"]._fields
+                self.assertEqual(dict(fields["his_acad_degree"]._description_selection(env))["other"], other)
+                self.assertEqual(fields["his_acad_weekly_hours"]._description_string(env), hours)
+                arch = env["hr.applicant"].get_views([(search, "search")])["views"]["search"]["arch"]
+                self.assertRegex(arch, rf'name="group_grade"[^>]*string="{rank}"')
+
     def test_submission_puts_applicant_in_pool(self):
         app = self._app()
         self.assertEqual(app._his_acad_submit_form(self._values(module_ids=self.modules[2::-1][:3].ids)), [])
