@@ -31,6 +31,8 @@ class HisAcadApplication(http.Controller):
             "faculty_id": self._int(post.get("faculty_id")),
             "specialty_id": self._int(post.get("specialty_id")),
             "grade": post.get("grade") or False,
+            "degree": post.get("degree") or False,
+            "hours": post.get("hours") or False,
             "module_ids": [m for m in modules if m],
             "wishes_text": post.get("wishes_text") or "",
             "daypart_ids": [self._int(d) for d in request.httprequest.form.getlist("daypart_ids") if self._int(d)],
@@ -50,6 +52,8 @@ class HisAcadApplication(http.Controller):
                 "faculty_id": app.his_acad_faculty_id.id if app else 0,
                 "specialty_id": app.his_acad_specialty_id.id if app else 0,
                 "grade": app.his_acad_grade if app else False,
+                "degree": app.his_acad_degree if app else False,
+                "hours": app.his_acad_weekly_hours if app else False,
                 "module_ids": [w.module_id.id for w in wishes],
                 "wishes_text": app.his_acad_wishes_text or "" if app else "",
                 "daypart_ids": app.his_acad_daypart_ids.ids if app else [],
@@ -67,6 +71,9 @@ class HisAcadApplication(http.Controller):
             "specialties": env["his.academic.specialty"].sudo().search([]),
             "modules": env["his.academic.module"].sudo().search([], order="faculty_id, code"),
             "grades": env["hr.applicant"]._selection_his_acad_grade(),
+            # _description_selection traduit les libelles dans la langue de la page.
+            "degrees": env["hr.applicant"]._fields["his_acad_degree"]._description_selection(env),
+            "weekly_hours": env["hr.applicant"]._fields["his_acad_weekly_hours"]._description_selection(env),
             "dayparts": env["his.acad.daypart"].sudo().search([]),
         }
 

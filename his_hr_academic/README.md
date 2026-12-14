@@ -16,3 +16,15 @@ Spec : `docs/superpowers/specs/2026-12-11-hr-academic-design.md`. Plan :
   modifiable par les Affaires professorales et les responsables pédagogiques.
 
 Les cinq processus arrivent un par PR (spec section 16).
+
+## Page de candidature
+
+Le formulaire (lien personnel et `/jobs`) demande le rang, le diplôme le plus élevé et les
+heures par semaine : ce sur quoi les Affaires professorales trient. La liste des modules vient
+du catalogue, à jour à chaque import du Registrar. Design :
+`docs/superpowers/specs/2026-12-13-teacher-application-intake-design.md`.
+
+Photo de l'en-tête (`static/img/teaching_hero.jpg`) : Vitaly Gariev, sur Unsplash
+(https://unsplash.com/photos/LscaHTQsmIY), licence Unsplash (usage commercial libre, sans
+attribution obligatoire). Logo : copie de `his_theme/static/img/his_logo_white.png`, ce module
+ne dépendant pas de `his_theme`.

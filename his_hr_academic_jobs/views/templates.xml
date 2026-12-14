@@ -5,13 +5,16 @@
     <template id="apply_page" name="Academic Online Application">
         <t t-call="website.layout">
             <t t-call="his_hr_academic.application_style"/>
+            <t t-if="thanks" t-call="his_hr_academic.application_band"/>
+            <t t-else="" t-call="his_hr_academic.application_hero">
+                <h1>Teaching at HIS</h1>
+                <p t-out="job.name"/>
+            </t>
             <main class="his-acad">
                 <t t-if="thanks">
                     <div class="his-acad-done"><h1>Thank you</h1><p>Your application is recorded in our CV pool. Faculty Affairs will contact you when a teaching need matches your profile.</p></div>
                 </t>
                 <t t-else="">
-                    <h1>Teaching at HIS</h1>
-                    <p class="text-muted" t-out="job.name"/>
                     <form method="post" enctype="multipart/form-data" data-captcha="his_acad_apply" t-att-action="'/his/acad/jobs/apply/%s' % job.id">
                         <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                         <section t-att-class="'his-acad-block his-acad-error' if set(errors) &amp; {'partner_name', 'email_from', 'cv', 'captcha'} else 'his-acad-block'">

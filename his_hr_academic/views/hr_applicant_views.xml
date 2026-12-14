@@ -15,6 +15,8 @@
                 <field name="job_id" string="Teaching Call"/>
                 <field name="his_acad_faculty_id"/>
                 <field name="his_acad_grade"/>
+                <field name="his_acad_degree" optional="show"/>
+                <field name="his_acad_weekly_hours" optional="show"/>
                 <field name="his_acad_state" widget="badge"
                     decoration-info="his_acad_state in ('cv_registered', 'form_sent', 'in_pool')"
                     decoration-warning="his_acad_state in ('shortlisted', 'interview_scheduled')"
@@ -41,6 +43,9 @@
                 <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
                 <filter name="group_state" string="Step" context="{'group_by': 'his_acad_state'}"/>
                 <filter name="group_faculty" string="Department" context="{'group_by': 'his_acad_faculty_id'}"/>
+                <filter name="group_grade" string="Academic Rank" context="{'group_by': 'his_acad_grade'}"/>
+                <filter name="group_degree" string="Highest Degree" context="{'group_by': 'his_acad_degree'}"/>
+                <filter name="group_hours" string="Weekly Hours" context="{'group_by': 'his_acad_weekly_hours'}"/>
             </search>
         </field>
     </record>
@@ -92,6 +97,8 @@
                             <field name="his_acad_faculty_id"/>
                             <field name="his_acad_specialty_id"/>
                             <field name="his_acad_grade"/>
+                            <field name="his_acad_degree"/>
+                            <field name="his_acad_weekly_hours"/>
                             <field name="his_acad_teach_ar"/>
                             <field name="his_acad_teach_fr"/>
                             <field name="his_acad_teach_en"/>

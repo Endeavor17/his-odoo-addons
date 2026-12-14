@@ -572,6 +572,7 @@ msgstr "أجور الأساتذة (المالية)"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_hr_applicant__his_acad_grade
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.hr_applicant_view_search_his_academic
 msgid "Academic Rank"
 msgstr "الرتبة الأكاديمية"
 
@@ -3556,6 +3557,7 @@ msgstr "فتح شبكة المقابلة"
 #. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_pay_flat_wizard__flat_kind__other
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_pay_line__flat_kind__other
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_applicant__his_acad_degree__other
 msgid "Other"
 msgstr "أخرى"
 
@@ -5462,6 +5464,7 @@ msgstr "اليوم"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal__weekly_hours
+#: model:ir.model.fields,field_description:his_hr_academic.field_hr_applicant__his_acad_weekly_hours
 msgid "Weekly Hours Available"
 msgstr "الساعات المتاحة أسبوعيًا"
 
@@ -5674,3 +5677,130 @@ msgstr "فشل سير عمل n8n: %(workflow)s"
 #: model:ir.model,website_form_label:his_hr_academic.model_hr_applicant
 msgid "Apply for a Job"
 msgstr "التقدم لوظيفة"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_hr_applicant__his_acad_degree
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.hr_applicant_view_search_his_academic
+msgid "Highest Degree"
+msgstr "أعلى شهادة"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.application_form
+msgid "Highest degree"
+msgstr "أعلى شهادة"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_applicant__his_acad_degree__hdr
+msgid "University Habilitation (HDR)"
+msgstr "شهادة التأهيل الجامعي"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_applicant__his_acad_degree__state_doctorate
+msgid "State Doctorate"
+msgstr "دكتوراه دولة"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_applicant__his_acad_degree__doctorate
+msgid "Doctorate (PhD)"
+msgstr "الدكتوراه"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_applicant__his_acad_degree__magister
+msgid "Magister"
+msgstr "الماجيستير"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_applicant__his_acad_degree__engineer
+msgid "State Engineer"
+msgstr "مهندس دولة"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_applicant__his_acad_degree__master
+msgid "Master"
+msgstr "الماستر"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_applicant__his_acad_degree__des
+msgid "DES"
+msgstr "DES"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_applicant__his_acad_degree__deua
+msgid "DEUA"
+msgstr "DEUA"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_applicant__his_acad_degree__licence
+msgid "Licence (Bachelor)"
+msgstr "الليسانس"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_applicant__his_acad_weekly_hours__no_limit
+msgid "No Limit"
+msgstr "ليست لدي قيود"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.hr_applicant_view_search_his_academic
+msgid "Weekly Hours"
+msgstr "الساعات الأسبوعية"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.application_form
+msgid "Weekly hours you can teach at HIS"
+msgstr "عدد الساعات الأسبوعية التي يمكنكم تدريسها في المعهد"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_applicant__his_acad_weekly_hours__3
+msgid "3 h"
+msgstr "3 سا"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_applicant__his_acad_weekly_hours__4
+msgid "4 h"
+msgstr "4 سا"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_applicant__his_acad_weekly_hours__5
+msgid "5 h"
+msgstr "5 سا"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_applicant__his_acad_weekly_hours__6
+msgid "6 h"
+msgstr "6 سا"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_applicant__his_acad_weekly_hours__7
+msgid "7 h"
+msgstr "7 سا"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_applicant__his_acad_weekly_hours__8
+msgid "8 h"
+msgstr "8 سا"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_applicant__his_acad_weekly_hours__9
+msgid "9 h"
+msgstr "9 سا"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_applicant__his_acad_weekly_hours__10
+msgid "10 h"
+msgstr "10 سا"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_applicant__his_acad_weekly_hours__11
+msgid "11 h"
+msgstr "11 سا"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_applicant__his_acad_weekly_hours__12
+msgid "12 h"
+msgstr "12 سا"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.application_band
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.application_hero
+msgid "HIS University"
+msgstr "المعهد العالي للعلوم"

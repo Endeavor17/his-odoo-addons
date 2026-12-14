@@ -34,6 +34,9 @@ class TestJobs(HttpCase):
             "email_from": email,
             "phone": "0550 00 00 01",
             "faculty_id": self.mi.id,
+            "grade": "MCA",
+            "degree": "doctorate",
+            "hours": "6",
             "module_1": self.module.id,
             "daypart_ids": self.daypart.id,
             "teach_fr": "on",
@@ -45,6 +48,11 @@ class TestJobs(HttpCase):
 
     def _apps(self, email="web.teacher@example.dz"):
         return self.env["hr.applicant"].sudo().search([("email_from", "=", email)])
+
+    def test_apply_page_has_the_his_header(self):
+        page = self.url_open(self._url(self.job))
+        self.assertIn('class="his-acad-hero"', page.text)
+        self.assertIn("/his_hr_academic/static/img/his_logo_white.png", page.text)
 
     def test_academic_job_shows_academic_form(self):
         page = self.url_open(self._url(self.job))
@@ -85,6 +93,11 @@ class TestJobs(HttpCase):
     def test_missing_answers_create_nothing(self):
         page = self._post(consent="")
         self.assertIn("his-acad-error-consent", page.text)
+        self.assertFalse(self._apps())
+
+    def test_missing_degree_creates_nothing(self):
+        page = self._post(degree="")
+        self.assertIn("his-acad-error-degree", page.text)
         self.assertFalse(self._apps())
 
     def test_core_form_refused_for_unpublished_or_academic_job(self):

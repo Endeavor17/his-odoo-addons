@@ -2,7 +2,7 @@
 <odoo>
     <!-- Corps du formulaire academique : partage par le lien personnel et par /jobs
          (his_hr_academic_jobs). Attend v (valeurs), errors, ranks, faculties, specialties,
-         modules, grades, dayparts. -->
+         modules, grades, degrees, weekly_hours, dayparts. -->
     <template id="application_form" name="Academic Application Form">
         <div t-if="errors" class="alert alert-warning his-acad-errors">Please check the highlighted answers.</div>
         <section class="his-acad-block">
@@ -21,11 +21,25 @@
                     <option t-foreach="specialties" t-as="spec" t-att-value="spec.id" t-att-selected="spec.id == v['specialty_id']" t-out="spec.name"/>
                 </select>
             </div>
-            <div class="mb-3">
+            <div class="mb-3" t-att-class="'mb-3 his-acad-error his-acad-error-grade' if 'grade' in errors else 'mb-3'">
                 <label class="form-label" for="grade">Academic rank</label>
-                <select class="form-select" name="grade" id="grade">
+                <select class="form-select" name="grade" id="grade" required="required">
                     <option value="">-</option>
                     <option t-foreach="grades" t-as="grade" t-att-value="grade[0]" t-att-selected="grade[0] == v['grade']" t-out="grade[1]"/>
+                </select>
+            </div>
+            <div class="mb-3" t-att-class="'mb-3 his-acad-error his-acad-error-degree' if 'degree' in errors else 'mb-3'">
+                <label class="form-label" for="degree">Highest degree</label>
+                <select class="form-select" name="degree" id="degree" required="required">
+                    <option value="">-</option>
+                    <option t-foreach="degrees" t-as="degree" t-att-value="degree[0]" t-att-selected="degree[0] == v['degree']" t-out="degree[1]"/>
+                </select>
+            </div>
+            <div class="mb-3" t-att-class="'mb-3 his-acad-error his-acad-error-hours' if 'hours' in errors else 'mb-3'">
+                <label class="form-label" for="hours">Weekly hours you can teach at HIS</label>
+                <select class="form-select" name="hours" id="hours" required="required">
+                    <option value="">-</option>
+                    <option t-foreach="weekly_hours" t-as="hour" t-att-value="hour[0]" t-att-selected="hour[0] == v['hours']" t-out="hour[1]"/>
                 </select>
             </div>
             <div class="mb-3">
@@ -77,7 +91,13 @@
             <t t-set="no_header" t-value="True"/>
             <t t-set="no_footer" t-value="True"/>
             <t t-call="his_hr_academic.application_style"/>
-            <main class="his-acad" t-att-dir="'rtl' if (request.env.lang or '').startswith('ar') else 'ltr'">
+            <div class="his-acad-page" t-att-dir="'rtl' if (request.env.lang or '').startswith('ar') else 'ltr'">
+            <t t-if="mode == 'form'" t-call="his_hr_academic.application_hero">
+                <h1>Teaching at HIS</h1>
+                <p>Hello <t t-out="first_name"/> — <t t-out="job"/></p>
+            </t>
+            <t t-else="" t-call="his_hr_academic.application_band"/>
+            <main class="his-acad">
                 <nav class="his-acad-langs" t-translation="off"><a href="?lang=fr_FR">Français</a> · <a href="?lang=ar_001">العربية</a> · <a href="?lang=en_US">English</a></nav>
                 <t t-if="mode == 'invalid'">
                     <div class="his-acad-invalid"><h1>This link is not valid</h1><p>Ask Faculty Affairs for a new link.</p></div>
@@ -92,8 +112,6 @@
                     <div class="his-acad-done"><h1>Hello <t t-out="first_name"/></h1><p>Your application is already being processed. Faculty Affairs will contact you.</p></div>
                 </t>
                 <t t-else="">
-                    <h1>Teaching at HIS</h1>
-                    <p class="text-muted">Hello <t t-out="first_name"/> — <t t-out="job"/></p>
                     <form method="post" t-att-action="action">
                         <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                         <t t-call="his_hr_academic.application_form"/>
@@ -101,7 +119,26 @@
                     </form>
                 </t>
             </main>
+            </div>
         </t>
+    </template>
+    <!-- En-tete HIS (photo + logo) des pages de candidature ; le titre vient de l'appelant
+         (t-out="0") pour rester traduisible dans son gabarit. Photo : Vitaly Gariev,
+         Unsplash (licence Unsplash), voir README. -->
+    <template id="application_hero" name="Academic Application Header">
+        <header class="his-acad-hero">
+            <div class="his-acad-hero-in">
+                <img class="his-acad-logo" src="/his_hr_academic/static/img/his_logo_white.png" alt="HIS University" width="640" height="151"/>
+                <t t-out="0"/>
+            </div>
+        </header>
+    </template>
+    <template id="application_band" name="Academic Application Logo Band">
+        <div class="his-acad-band">
+            <div class="his-acad-hero-in">
+                <img class="his-acad-logo" src="/his_hr_academic/static/img/his_logo_white.png" alt="HIS University" width="640" height="151"/>
+            </div>
+        </div>
     </template>
 
     <template id="application_style" name="Academic Application Style">
@@ -121,6 +158,25 @@
             .his-acad .form-check-input { float: inline-start; margin-inline-start: -1.75rem; }
             .his-acad .btn-his { background: var(--his-navy); color: #fff; border: 0; padding: .75rem 1.25rem; width: 100%; }
             .his-acad .btn-his:hover { background: #002a57; color: #fff; }
+            .his-acad-hero, .his-acad-band { background-color: #003874; border-bottom: 4px solid #00acc0; color: #fff; }
+            /* Photo et degrade en pseudo-elements : la photo se retourne en arabe, pour que les
+               visages restent du cote libre du texte. */
+            .his-acad-hero { position: relative; isolation: isolate; overflow: hidden; min-height: 260px; display: flex; align-items: flex-end; }
+            .his-acad-hero::before, .his-acad-hero::after { content: ""; position: absolute; inset: 0; }
+            .his-acad-hero::before { z-index: -2; background: url("/his_hr_academic/static/img/teaching_hero.jpg") center / cover no-repeat; }
+            .his-acad-hero::after { z-index: -1; background: linear-gradient(90deg, #003874 0 45%, rgba(0, 56, 116, .55) 75%, rgba(0, 56, 116, .15)); }
+            [dir=rtl] .his-acad-hero::before { transform: scaleX(-1); }
+            [dir=rtl] .his-acad-hero::after { background: linear-gradient(270deg, #003874 0 45%, rgba(0, 56, 116, .55) 75%, rgba(0, 56, 116, .15)); }
+            .his-acad-hero-in { max-width: 44rem; width: 100%; margin: 0 auto; padding: 1.5rem 1rem; }
+            .his-acad-logo { display: block; height: 56px; width: auto; margin-bottom: 1.25rem; }
+            .his-acad-band .his-acad-logo { height: 44px; margin-bottom: 0; }
+            .his-acad-hero h1 { color: #fff; font-size: 2rem; margin: 0 0 .25rem; }
+            .his-acad-hero p { color: rgba(255, 255, 255, .88); margin: 0; }
+            @media (max-width: 575.98px) {
+                .his-acad-hero { min-height: 200px; }
+                .his-acad-hero h1 { font-size: 1.5rem; }
+                .his-acad-logo { height: 44px; }
+            }
         </style>
     </template>
 </odoo>

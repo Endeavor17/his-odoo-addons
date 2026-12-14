@@ -1,5 +1,6 @@
 import re
 from datetime import date
+from email.message import EmailMessage
 
 from odoo.exceptions import AccessError
 from odoo.tests import HttpCase, tagged
@@ -31,6 +32,8 @@ class AppMixin:
         vals = {
             "faculty_id": self.faculty.id,
             "grade": "MCA",
+            "degree": "doctorate",
+            "hours": "6",
             "module_ids": self.modules[:3].ids,
             "wishes_text": "",
             "daypart_ids": self.parts.ids,
@@ -51,6 +54,36 @@ class TestApplication(AppMixin, HisAcadCase):
         super().setUpClass()
         cls._acad_setup()
 
+    def test_pool_views_show_degree_and_hours(self):
+        views = self.env["hr.applicant"].get_views(
+            [
+                (self.env.ref("his_hr_academic.hr_applicant_view_list_his_academic").id, "list"),
+                (self.env.ref("his_hr_academic.hr_applicant_view_search_his_academic").id, "search"),
+            ]
+        )["views"]
+        for field in ("his_acad_degree", "his_acad_weekly_hours"):
+            self.assertIn(f'name="{field}"', views["list"]["arch"])
+        for name in ("group_grade", "group_degree", "group_hours"):
+            self.assertIn(f'name="{name}"', views["search"]["arch"])
+
+    def test_new_labels_translated(self):
+        # A msgid already in the .po loads for a new field only through its "#:" reference.
+        expected = {
+            "fr_FR": ("Autre", "Heures disponibles par semaine", "Rang académique"),
+            "ar_001": ("أخرى", "الساعات المتاحة أسبوعيًا", "الرتبة الأكاديمية"),
+        }
+        search = self.env.ref("his_hr_academic.hr_applicant_view_search_his_academic").id
+        for lang, (other, hours, rank) in expected.items():
+            with self.subTest(lang=lang):
+                self.env["res.lang"]._activate_lang(lang)
+                self.env["ir.module.module"]._load_module_terms(["his_hr_academic"], [lang], overwrite=True)
+                env = self.env(context=dict(self.env.context, lang=lang))
+                fields = env["hr.applicant"]._fields
+                self.assertEqual(dict(fields["his_acad_degree"]._description_selection(env))["other"], other)
+                self.assertEqual(fields["his_acad_weekly_hours"]._description_string(env), hours)
+                arch = env["hr.applicant"].get_views([(search, "search")])["views"]["search"]["arch"]
+                self.assertRegex(arch, rf'name="group_grade"[^>]*string="{rank}"')
+
     def test_submission_puts_applicant_in_pool(self):
         app = self._app()
         self.assertEqual(app._his_acad_submit_form(self._values(module_ids=self.modules[2::-1][:3].ids)), [])
@@ -62,6 +95,9 @@ class TestApplication(AppMixin, HisAcadCase):
         self.assertTrue(app.his_pool_consent)
         self.assertEqual(app.his_acad_faculty_id, self.faculty)
         self.assertEqual(app.partner_phone, "0550000001")
+        self.assertEqual(
+            (app.his_acad_grade, app.his_acad_degree, app.his_acad_weekly_hours), ("MCA", "doctorate", "6")
+        )
         self.assertTrue(app.his_acad_form_on)
         self.assertIn("Form received", app.his_step_ids.mapped("step"))
 
@@ -83,6 +119,20 @@ class TestApplication(AppMixin, HisAcadCase):
             self._values(daypart_ids=[], faculty_id=False, teach_ar=False, teach_fr=False)
         )
         self.assertEqual(set(errors), {"dayparts", "faculty", "languages"})
+
+    def test_rank_degree_hours_required(self):
+        app = self._app()
+        for key in ("grade", "degree", "hours"):
+            with self.subTest(key=key):
+                self.assertEqual(app._his_acad_submit_form(self._values(**{key: False})), [key])
+        self.assertEqual(app.his_acad_state, "form_sent")
+
+    def test_unknown_degree_or_hours_refused(self):
+        app = self._app()
+        for key, value in (("degree", "phd"), ("hours", "99"), ("grade", "XYZ")):
+            with self.subTest(key=key):
+                self.assertEqual(app._his_acad_submit_form(self._values(**{key: value})), [key])
+        self.assertFalse(app.his_acad_degree or app.his_acad_weekly_hours)
 
     def test_second_submission_replaces_wishes(self):
         app = self._app()
@@ -127,17 +177,33 @@ class TestApplicationPage(AppMixin, HttpCase):
         super().setUpClass()
         cls._acad_setup()
 
+    def test_page_has_the_his_header(self):
+        page = self.url_open(f"/his/acad/application/{self._app().his_token}")
+        self.assertIn('class="his-acad-hero"', page.text)
+        self.assertIn("/his_hr_academic/static/img/his_logo_white.png", page.text)
+        self.assertIn('alt="HIS University"', page.text)
+        # The other states keep the logo band, without the photo.
+        invalid = self.url_open("/his/acad/application/not-a-token")
+        self.assertIn("his-acad-band", invalid.text)
+        self.assertNotIn('class="his-acad-hero"', invalid.text)
+        for img in ("his_logo_white.png", "teaching_hero.jpg"):
+            self.assertEqual(self.url_open(f"/his_hr_academic/static/img/{img}").status_code, 200)
+
     def test_page_shows_form_and_accepts_post(self):
         app = self._app()
         url = f"/his/acad/application/{app.his_token}"
         page = self.url_open(url)
         self.assertEqual(page.status_code, 200)
         self.assertIn(self.modules[0].name, page.text)
+        self.assertIn('name="degree"', page.text)
+        self.assertIn('name="hours"', page.text)
         csrf = re.search(r'name="csrf_token" value="([^"]+)"', page.text).group(1)
         data = {
             "csrf_token": csrf,
             "faculty_id": self.faculty.id,
             "grade": "MCB",
+            "degree": "magister",
+            "hours": "no_limit",
             "module_1": self.modules[1].id,
             "module_2": self.modules[0].id,
             "daypart_ids": [p.id for p in self.parts],
@@ -150,6 +216,14 @@ class TestApplicationPage(AppMixin, HttpCase):
         self.assertEqual(app.his_acad_state, "in_pool")
         self.assertEqual(app.his_acad_wish_ids.sorted("sequence").module_id, self.modules[1] | self.modules[0])
         self.assertIn("his-acad-done", done.text)
+        self.assertEqual((app.his_acad_degree, app.his_acad_weekly_hours), ("magister", "no_limit"))
+
+    def test_saved_answers_shown_again(self):
+        app = self._app()
+        self.assertEqual(app._his_acad_submit_form(self._values(degree="magister", hours="no_limit")), [])
+        page = self.url_open(f"/his/acad/application/{app.his_token}")
+        self.assertRegex(page.text, r'<option[^>]*value="magister"[^>]*selected')
+        self.assertRegex(page.text, r'<option[^>]*value="no_limit"[^>]*selected')
 
     def test_missing_consent_shows_the_form_again(self):
         app = self._app()
@@ -239,3 +313,39 @@ class TestApplicationReview(AppMixin, HisAcadCase):
         staff = self.env["hr.job"].create({"name": "Staff (review)", "his_staff": True})
         with self.assertRaises(AccessError):
             staff.with_user(self.users["hr"]).write({"name": "Renamed"})
+
+
+@tagged("post_install", "-at_install")
+class TestApplicationMail(AppMixin, HisAcadCase):
+    """career@ is forwarded to a teaching call's alias: each mail must become an
+    academic applicant with its CV, and get the personal link to the form."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls._acad_setup()
+        domain = cls.env.company.alias_domain_id or cls.env["mail.alias.domain"].create({"name": "test.example.com"})
+        cls.env.company.alias_domain_id = domain
+        cls.job.sudo().write({"alias_name": "teach-test", "alias_domain_id": domain.id})
+        cls.domain = domain.name
+
+    def test_mail_to_call_alias_creates_applicant_and_sends_link(self):
+        msg = EmailMessage()
+        msg["From"] = "Karim Prof <karim.prof@example.dz>"
+        msg["To"] = f"teach-test@{self.domain}"
+        msg["Subject"] = "Candidature"
+        msg["Message-Id"] = "<intake-test-1@example.dz>"
+        msg.set_content("Veuillez trouver mon CV ci-joint.")
+        msg.add_attachment(b"%PDF-1.4 test", maintype="application", subtype="pdf", filename="cv.pdf")
+        self.env["mail.thread"].sudo().message_process(False, msg.as_string())
+
+        app = self.env["hr.applicant"].sudo().search([("email_from", "ilike", "karim.prof@example.dz")])
+        self.assertEqual(len(app), 1)
+        self.assertEqual(app.job_id, self.job)
+        self.assertTrue(app.his_is_academic)
+        self.assertEqual(app.his_acad_state, "form_sent")
+        cv = self.env["ir.attachment"].sudo().search([("res_model", "=", "hr.applicant"), ("res_id", "=", app.id)])
+        self.assertIn("cv.pdf", cv.mapped("name"))
+        link = self.env["mail.mail"].sudo().search([("body_html", "like", app.his_token)])
+        self.assertTrue(link, "the form link was not mailed")
+        self.assertIn("karim.prof@example.dz", link[0].email_to or link[0].recipient_ids.email or "")

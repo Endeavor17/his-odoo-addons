@@ -19,6 +19,20 @@ ACAD_STATES = [
 # Le formulaire se remplit (ou se corrige) tant que la candidature n'est pas retenue.
 FORM_STATES = ("cv_registered", "form_sent", "in_pool")
 MAX_WISHES = 6
+DEGREES = [
+    ("hdr", "University Habilitation (HDR)"),
+    ("state_doctorate", "State Doctorate"),
+    ("doctorate", "Doctorate (PhD)"),
+    ("magister", "Magister"),
+    ("engineer", "State Engineer"),
+    ("master", "Master"),
+    ("des", "DES"),
+    ("deua", "DEUA"),
+    ("licence", "Licence (Bachelor)"),
+    ("other", "Other"),
+]
+# shortcut: a selection, not an integer; switch to an integer if HR needs "at least N hours"
+WEEKLY_HOURS = [(str(h), f"{h} h") for h in range(3, 13)] + [("no_limit", "No Limit")]
 # Ecrits par les boutons (sudo) seulement, comme le deroule du personnel.
 ACAD_PROTECTED = {
     "his_acad_state",
@@ -47,6 +61,9 @@ class HrApplicant(models.Model):
     his_acad_faculty_id = fields.Many2one("his.faculty", string="Department")
     his_acad_specialty_id = fields.Many2one("his.academic.specialty", string="Specialty")
     his_acad_grade = fields.Selection("_selection_his_acad_grade", string="Academic Rank")
+    # Obligatoires dans le formulaire seulement : le vivier importe reste sans valeur.
+    his_acad_degree = fields.Selection(DEGREES, string="Highest Degree")
+    his_acad_weekly_hours = fields.Selection(WEEKLY_HOURS, string="Weekly Hours Available")
     his_acad_wish_ids = fields.One2many("his.acad.wish", "applicant_id", string="Wished Modules")
     his_acad_wishes_text = fields.Text(string="Other Wishes", help="Wishes that match no module of the catalogue.")
     his_acad_daypart_ids = fields.Many2many("his.acad.daypart", string="Availability")
@@ -154,6 +171,12 @@ class HrApplicant(models.Model):
             errors.append("languages")
         if not values.get("consent"):
             errors.append("consent")
+        if values.get("grade") not in dict(self._selection_his_acad_grade()):
+            errors.append("grade")
+        if values.get("degree") not in dict(DEGREES):
+            errors.append("degree")
+        if values.get("hours") not in dict(WEEKLY_HOURS):
+            errors.append("hours")
         return errors
 
     def _his_acad_active(self, model, ids):
@@ -173,14 +196,15 @@ class HrApplicant(models.Model):
         errors = self._his_acad_form_errors(values)
         if errors:
             return errors
-        grades = dict(self._selection_his_acad_grade())
         specialty = self._his_acad_active("his.academic.specialty", [values.get("specialty_id") or 0])
         dayparts = self._his_acad_active("his.acad.daypart", values["daypart_ids"])
         app.write(
             {
                 "his_acad_faculty_id": values["faculty_id"],
                 "his_acad_specialty_id": specialty[:1].id,
-                "his_acad_grade": values.get("grade") if values.get("grade") in grades else False,
+                "his_acad_grade": values["grade"],
+                "his_acad_degree": values["degree"],
+                "his_acad_weekly_hours": values["hours"],
                 "his_acad_wish_ids": [(5, 0, 0)]
                 + [(0, 0, {"sequence": rank, "module_id": mid}) for rank, mid in enumerate(values["module_ids"], 1)],
                 "his_acad_wishes_text": (values.get("wishes_text") or "").strip()[:2000] or False,
