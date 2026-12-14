@@ -43,6 +43,8 @@ class TestPayRun(PayMixin, ContractMixin, InterviewMixin, HisAcadCase):
     def setUpClass(cls):
         super().setUpClass()
         cls._contract_setup()
+        # These tests walk the gap / justify flow: the "hold" setting (the default is now pro rata).
+        cls.env.company.his_acad_short_progress = "hold"
 
     def test_full_progress_pays_planned_hours_minus_absences(self):
         line = self._paid_line()

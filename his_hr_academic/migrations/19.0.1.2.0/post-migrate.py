@@ -24,6 +24,8 @@ def _type_id(cr, name):
 
 
 def migrate(cr, version):
+    # Pay: the real HR-04 deducts unfinished work pro rata (pay lines already computed stay as they are).
+    cr.execute("UPDATE res_company SET his_acad_short_progress = 'pro_rata'")
     for xmlid, (en, fr, ar) in RENAMED.items():
         type_id = _type_id(cr, xmlid)
         if type_id:

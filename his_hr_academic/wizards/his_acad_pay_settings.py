@@ -38,7 +38,7 @@ class HisAcadPaySettings(models.TransientModel):
         self.env.company.sudo().write(
             {
                 "his_acad_absence_hours": self.absence_hours,
-                "his_acad_short_progress": self.short_progress or "hold",
+                "his_acad_short_progress": self.short_progress or "pro_rata",
                 "his_acad_moustachir_agreement": self.agreement,
                 "his_acad_moustachir_agreement_filename": self.agreement_filename,
             }
