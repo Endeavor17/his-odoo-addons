@@ -42,6 +42,46 @@ first; its "Builder's calls" 1-9 and "Past years" are binding).
 5. A teacher asks again while an attestation is live → refused with a clear message; after
    "handed" (or "cancelled") a new request works.
 
+## Amendments from the plan review (Fable 5.2, 2026-12-14) — binding, they override the tasks
+
+- **A1 (C1) Task 4:** edit `data/his_acad_document_types.xml` too (new names, CV `active=False`,
+  authorisation `his_acad_yearly` + `multiple`, the two new types with the vacataire
+  `contract_type_ids`); `post-migrate.py` only brings existing bases in line.
+- **A2 (C2) Task 1:** the handover mail is `noupdate="1"`: `pre-migrate.py` deletes its
+  `mail_template` row and `ir_model_data` entry so `-u` recreates it; its body uses
+  `object.teacher_name` (no `teacher_name_fr`, no year). Test: hand over as a fr and an ar teacher.
+- **A3 (C3) Task 1:** `report/acad_attestation.xml` `print_report_name` →
+  `'attestation_%s' % (object.name or '').replace('/', '-')`; `pre-migrate.py` resets
+  `ir_act_report_xml.print_report_name` to that en_US value. Test evaluates it as a fr user.
+- **A4 (I1) Task 1:** the attestation test mixins sign on a past semester (`cls.last_year`),
+  set the employee `birthday` and the person `nom_arabe`; tests freeze time where the "ended"
+  rule matters (they must not flip after 2027-06-30).
+- **A5 (I2) Task 4:** `action_send` creates a yearly request only when the employee has no
+  document of that type in `missing` / `uploaded` / `rejected`. Test: two contracts of the same
+  year → one pending request.
+- **A6 (I3) Task 4:** rewrite `test_contract_file.py:155-168` (2027-2028 contract no longer
+  complete from last year's yearly pieces); an accepted yearly document with empty
+  `checked_on` does not count.
+- **A7 (I4) Task 6:** the upgrade check runs from a base on **main's** module (19.0.1.1.0) after
+  all tasks: types renamed en/fr/ar, yearly + multiple set, CV archived, new types present,
+  companies on `pro_rata`, cron gone, mail and report name render in fr, a new attestation
+  generates (old NOT NULL columns dropped). Task 1 Step 5 stays as an early check.
+- **A8 (I5) Task 2:** open the rendered **Word** copy. If the letterhead is lost or wrong, the
+  Word copy ships without it (the signed paper is the PDF) and HANDOFF says so.
+- **A9 (I6) Task 6:** HANDOFF + staging deploy step: list reports with a custom
+  `py3o_template_id` on attestation/contract/sheet; an uploaded HR-07 reading removed fields
+  must be removed before the deploy (ask the user).
+- **A10 (I7) Task 4:** only the authorisation and the rank decision are yearly; the social
+  security card is not (asserted in `test_real_pieces_list`).
+- **Minors:** pre-migrate cancel also sets `batch_id = NULL`; file names replace `/`; Task 5 also
+  changes `wizards/his_acad_pay_settings.py:41` fallback, `test_pay_settings.py:12`,
+  `test_pay_run.py:56` (`hold` explicit), and HANDOFF flags the double-counted absence; drop
+  `test_reminder_cron_rechecks_completeness` unless it fails first; Task 3 assertions match
+  fixed article text as written in the template (digits not isolated there);
+  `add_letterhead.py` asserts the first `<text:p>` is outside tables and not a py3o link, and
+  keeps `parent-style-name`; HANDOFF says the generators live in the git-excluded workspace;
+  the portal pieces list shows pending documents plus the latest accepted one per type.
+
 ---
 
 ### Task 1: Attestation on request (model, wizard, screens, mail, portal, migration)
@@ -154,8 +194,9 @@ first; its "Builder's calls" 1-9 and "Past years" are binding).
   `First_20_Page` (pm_first, `style:next-style-name="Standard"`) and `Standard` (pm_next), and
   sets `style:master-page-name="First_20_Page"` on the first paragraph's style. Background via
   `draw:fill="bitmap"` + `draw:fill-image-name` + `draw:fill-image` in `office:styles`
-  (`style:repeat="stretch"`, `draw:background-size="full"`); if LibreOffice ignores it, fall
-  back to `<style:background-image>` — decide by rendering.
+  (`style:repeat="stretch"`, `draw:background-size="full"`). **Verified 2026-12-14** on a
+  generated HR-05 (LibreOffice of `his-odoo:py3o`): page 1 full header, page 2 seal, text clear
+  of the footer. The script is already written (`odt/add_letterhead.py`, idempotent).
 - Consumes: Task 1 fields.
 
 - [ ] **Step 1: Failing tests** `tests/test_attestation_docs.py`:
