@@ -4,12 +4,15 @@ from unittest.mock import patch
 from odoo import fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
+from odoo.tests.common import freeze_time
 
 from .common import HisAcadCase
 from .test_contract import ContractMixin
 from .test_interview import InterviewMixin
 
-PIECES = ("id_card", "photo", "diplomas", "cv", "bank", "employer_authorisation")
+# The real list (Faculty Affairs, 2026-12-14): the CV is no longer asked.
+PIECES = ("id_card", "photo", "diplomas", "bank", "employer_authorisation", "social_security", "rank_decision")
+YEARLY = ("employer_authorisation", "rank_decision")
 
 
 @tagged("post_install", "-at_install")
@@ -155,17 +158,117 @@ class TestContractFile(ContractMixin, InterviewMixin, HisAcadCase):
         self.assertIn("File complete", contract.sudo().his_step_ids.mapped("step"))
         self.assertTrue(contract.activity_ids.filtered(lambda a: a.user_id == self.users["hr"]))
 
-    def test_file_complete_from_earlier_semester_skips(self):
+    def _ref(self, key):
+        return self.env.ref(f"his_hr_academic.doc_type_acad_{key}")
+
+    def test_real_pieces_list(self):
+        asked = self.env["his.hr.document.type"].search([("his_academic", "=", True)])
+        self.assertEqual(set(asked.ids), {self._ref(k).id for k in PIECES})
+        self.assertFalse(self._ref("cv").active, "the CV comes with the application")
+        self.assertEqual(
+            {k for k in PIECES if self._ref(k).his_acad_yearly}, set(YEARLY), "only these two are renewed each year"
+        )
+        self.assertTrue(all(self._ref(k).multiple for k in YEARLY))
+
+    def test_yearly_piece_before_june_does_not_count(self):
+        contract = self._generated()  # spring 2026-2027: the year starts on 1 June 2026
+        self._send(contract)
+        self._accept_all(contract)
+        self.assertEqual(contract.state, "complete")
+        authorisation = self._docs(contract).filtered(lambda d: d.type_id == self._ref("employer_authorisation"))
+        for checked_on, missing in ((False, True), ("2026-05-31", True), ("2026-06-01", False)):
+            authorisation.sudo().checked_on = checked_on
+            self.assertEqual(self._ref("employer_authorisation") in contract._his_missing_pieces(), missing, checked_on)
+
+    def test_next_year_asks_the_yearly_pieces_again(self):
         first = self._generated()
-        self._send(first)
-        self._accept_all(first)
-        spring = self.env["his.academic.semester"].create(
+        with freeze_time("2026-12-01"):  # last year's pieces, accepted before 1 June 2027 whatever today is
+            self._send(first)
+            self._accept_all(first)
+        fall = self.env["his.academic.semester"].create(
             {"academic_year": "2027-2028", "season": "fall", "date_start": "2027-10-01", "date_end": "2028-02-01"}
         )
-        second = self._make(self._sheet(first.person_id, semester=spring))
+        second = self._make(self._sheet(first.person_id, semester=fall))
+        second.sudo().state = "generated"
+        with freeze_time("2027-09-01"):  # sent the next year, as in real life
+            self._send(second)
+        self.assertEqual(second.state, "documents", "last year's authorisation and rank decision do not count")
+        pending = self._docs(second).filtered(lambda d: d.state == "missing")
+        self.assertEqual(set(pending.type_id.ids), {self._ref(k).id for k in YEARLY})
+        self.assertEqual(
+            second.piece_ids.filtered(lambda d: d.type_id == self._ref("employer_authorisation")),
+            pending.filtered(lambda d: d.type_id == self._ref("employer_authorisation")),
+            "the file shows this year's request, not last year's paper",
+        )
+
+    def test_two_contracts_of_a_year_ask_a_yearly_piece_once(self):
+        first = self._generated()
+        self._send(first)
+        fall = self.env["his.academic.semester"].create(
+            {"academic_year": "2026-2027", "season": "fall", "date_start": "2026-10-17", "date_end": "2027-02-04"}
+        )
+        second = self._make(self._sheet(first.person_id, semester=fall))
         second.sudo().state = "generated"
         self._send(second)
+        authorisations = self._docs(second).filtered(lambda d: d.type_id == self._ref("employer_authorisation"))
+        self.assertEqual(len(authorisations), 1)
+
+    def test_reminder_opens_a_slot_for_a_piece_added_later(self):
+        # Review 4 I1: a type added after the send (the upgrade adds two) gets a request.
+        contract = self._generated()
+        self._send(contract)
+        new_type = self.env["his.hr.document.type"].create(
+            {
+                "name": "Teacher: new piece",
+                "his_academic": True,
+                "contract_type_ids": [(4, self.env.ref("his_hr_base.contract_type_dz_vacataire").id)],
+            }
+        )
+        self.env["his.acad.contract"]._cron_his_acad_piece_reminders()
+        self.assertIn(new_type, self._docs(contract).type_id)
+
+    def test_yearly_piece_accepted_after_the_send_counts(self):
+        # Review 4 I2: next year's contract sent and its authorisation accepted in May.
+        first = self._generated()
+        with freeze_time("2026-12-01"):  # last year's pieces, accepted before 1 June 2027 whatever today is
+            self._send(first)
+            self._accept_all(first)
+        fall = self.env["his.academic.semester"].create(
+            {"academic_year": "2027-2028", "season": "fall", "date_start": "2027-10-01", "date_end": "2028-02-01"}
+        )
+        second = self._make(self._sheet(first.person_id, semester=fall))
+        second.sudo().state = "generated"
+        with freeze_time("2027-05-10"):
+            self._send(second)
+        with freeze_time("2027-05-20"):
+            self._accept_all(second)
         self.assertEqual(second.state, "complete")
+
+    def test_new_upload_reopens_only_files_that_miss_it(self):
+        # Review 4 I3: last year's complete file stays complete when this year's request is sent back.
+        first = self._generated()
+        with freeze_time("2026-12-01"):  # last year's pieces, accepted before 1 June 2027 whatever today is
+            self._send(first)
+            self._accept_all(first)
+        fall = self.env["his.academic.semester"].create(
+            {"academic_year": "2027-2028", "season": "fall", "date_start": "2027-10-01", "date_end": "2028-02-01"}
+        )
+        second = self._make(self._sheet(first.person_id, semester=fall))
+        second.sudo().state = "generated"
+        self._send(second)
+        pending = self._docs(second).filtered(lambda d: d.state == "missing")[:1]
+        pending.sudo().write({"file": b"UEsDBA==", "file_name": "piece.pdf", "state": "uploaded"})
+        self.assertEqual(first.state, "complete")
+
+    def test_pending_piece_of_a_type_no_longer_asked_is_hidden(self):
+        # Review 4 I4: a CV request still waiting when the type was archived.
+        contract = self._generated()
+        self._send(contract)
+        cv = self.env.ref("his_hr_academic.doc_type_acad_cv")
+        pending_cv = (
+            self.env["his.hr.document"].sudo().create({"employee_id": contract.employee_id.id, "type_id": cv.id})
+        )
+        self.assertNotIn(pending_cv, contract.piece_ids)
 
     def test_staff_who_teaches_needs_no_pieces(self):
         staff = self.env["hr.employee"].create(
@@ -255,7 +358,7 @@ class TestContractFile(ContractMixin, InterviewMixin, HisAcadCase):
                 piece.write(vals)
         with self.assertRaises(AccessError):
             self.env["his.hr.document"].with_user(self.users["hr"]).create(
-                {"employee_id": staff.id, "type_id": self.env.ref("his_hr_academic.doc_type_acad_cv").id}
+                {"employee_id": staff.id, "type_id": self.env.ref("his_hr_academic.doc_type_acad_id_card").id}
             )
         with self.assertRaises(UserError):
             piece.action_accept()  # no file yet

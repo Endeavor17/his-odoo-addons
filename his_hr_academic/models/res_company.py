@@ -21,9 +21,11 @@ class ResCompany(models.Model):
     his_acad_short_progress = fields.Selection(
         [("hold", "Hold for review"), ("pro_rata", "Pay pro rata")],
         string="Progress under 100 %",
-        default="hold",
+        # The real HR-04 (2026-12-14): an unfinished contract is deducted "on a pro rata basis".
+        default="pro_rata",
         required=True,
-        help="Hold: the line waits for Faculty Affairs. Pro rata: hours due = planned hours x progress.",
+        help="Hold: the line waits for Faculty Affairs. Pro rata: hours due = planned hours x progress "
+        "(the HIS contract deducts unfinished work on a pro rata basis).",
     )
     # Piece du dossier de paie : lisible des seules Affaires professorales et Finances (res.company
     # est lisible de tous les employes, portail compris).

@@ -1,9 +1,11 @@
 import base64
 import io
+import re
 import zipfile
 
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
+from odoo.tools.misc import file_path
 from odoo.tools.safe_eval import safe_eval
 
 from .common import HisAcadCase
@@ -72,6 +74,61 @@ class TestContractDocs(ContractMixin, InterviewMixin, HisAcadCase):
             self.assertIn("Université d'Alger 1", xml)
             self.assertIn(contract.total_amount_label, xml)
             self.assertNotIn("<text:user-field-get", xml, "every field is filled")
+
+    def _hr04(self):
+        contract = self._checked(modes=("classroom", "classroom"), modules=[self.mod_a, self.mod_b])
+        first, second = contract.line_ids.sorted("id")
+        first.sudo().write({"hours_lecture": 3, "hours_td": 1.5, "hours_tp": 0, "weeks": 14})
+        second.sudo().write({"hours_lecture": 1.5, "hours_td": 0, "hours_tp": 1.5, "weeks": 14})
+        return contract
+
+    def test_hr04_labels(self):
+        contract = self._hr04()
+        self.assertEqual(contract.kind, "hr04")
+        self.assertEqual(
+            (
+                contract.weekly_total_label,
+                contract.weekly_lecture_label,
+                contract.weekly_td_label,
+                contract.weekly_tp_label,
+                contract.semester_hours_label,
+            ),
+            ("7.5", "4.5", "1.5", "1.5", "105"),
+        )
+        # Each (often French) name isolated, so two of them keep their order in the Arabic sentence.
+        self.assertEqual(contract.modules_label, f"\u2068{self.mod_a.name}\u2069، \u2068{self.mod_b.name}\u2069")
+
+    def test_hr04_odt_has_the_real_articles(self):
+        contract = self._hr04()
+        odt = self.env["ir.actions.report"]._his_render_py3o_as(
+            "his_hr_academic.report_acad_contract_hr04", contract.ids, "odt"
+        )
+        with zipfile.ZipFile(io.BytesIO(odt)) as rendered:
+            xml = rendered.read("content.xml").decode()
+        for text in (
+            "المادة 9",
+            "مستشير",
+            "03 أسابيع بعد نهاية فترة الامتحانات",
+            "الأحكام التنظيمية الخاصة",
+            "القانون الداخلي للأستاذ",
+            "بصمة الأصبع",
+            self.mod_b.name,
+            ">105<",
+            contract.line_ids[:1].rate_label,  # the fees detail the real paper leaves to HR-03
+            "سعر الساعة",
+        ):
+            self.assertIn(text, xml)
+        self.assertNotIn("<text:user-field-get", xml, "every field is filled")
+
+    def test_outgoing_templates_carry_the_letterhead(self):
+        for name in ("acad_contract_hr04", "acad_contract_hr05", "acad_contract_hr06", "acad_sheet"):
+            with zipfile.ZipFile(file_path(f"his_hr_academic/report/{name}.odt")) as odt:
+                self.assertIn("Pictures/lh_first.jpg", odt.namelist(), name)
+                # The letterhead page is A4 portrait, 17.4 cm of text: no table may run off it.
+                widths = re.findall(r'style:width="([0-9.]+)cm"', odt.read("content.xml").decode())
+                self.assertTrue(widths and max(map(float, widths)) <= 17.4, (name, widths))
+        with zipfile.ZipFile(file_path("his_hr_academic/report/acad_pay_table.odt")) as odt:
+            self.assertNotIn("Pictures/lh_first.jpg", odt.namelist(), "the pay table to Finance stays plain")
 
     def test_generate_refuses_zero_rate_line(self):
         contract = self._checked()

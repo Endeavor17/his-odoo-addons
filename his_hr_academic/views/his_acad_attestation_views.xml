@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- Processus 05 (R8-1..R8-9) : attestations d'enseignement et d'encadrement. -->
+    <!-- Processus 05 : attestation d'enseignement HR-07, delivree a la demande (2026-12-14). -->
     <record id="his_acad_attestation_view_list" model="ir.ui.view">
         <field name="name">his.acad.attestation.list</field>
         <field name="model">his.acad.attestation</field>
@@ -8,12 +8,10 @@
             <list class="o_his_ui" create="0" delete="0">
                 <field name="name"/>
                 <field name="teacher_name"/>
-                <field name="academic_year"/>
                 <field name="company_id" groups="base.group_multi_company"/>
-                <field name="total_hours" string="Hours"/>
-                <field name="files_pending" optional="hide"/>
+                <field name="create_date" string="Requested On" widget="date"/>
                 <field name="state" widget="badge" decoration-info="state in ('generated', 'checked')"
-                    decoration-warning="state in ('to_complete', 'signing')" decoration-success="state in ('signed', 'handed')"
+                    decoration-warning="state == 'signing'" decoration-success="state in ('signed', 'handed')"
                     decoration-muted="state == 'cancelled'"/>
             </list>
         </field>
@@ -27,8 +25,7 @@
                 <templates>
                     <t t-name="card">
                         <field name="teacher_name" class="fw-bold"/>
-                        <div><field name="name"/> · <field name="academic_year"/></div>
-                        <div class="text-muted"><field name="total_hours"/> h</div>
+                        <div><field name="name"/></div>
                     </t>
                 </templates>
             </kanban>
@@ -41,12 +38,9 @@
             <search>
                 <field name="teacher_name"/>
                 <field name="name"/>
-                <field name="academic_year"/>
                 <filter name="open" string="Open" domain="[('state', 'not in', ('handed', 'cancelled'))]"/>
-                <filter name="to_complete" string="Supervisions to Complete" domain="[('state', '=', 'to_complete')]"/>
                 <filter name="handed" string="Handed Over" domain="[('state', '=', 'handed')]"/>
                 <group>
-                    <filter name="by_year" string="Academic Year" context="{'group_by': 'academic_year'}"/>
                     <filter name="by_state" string="Status" context="{'group_by': 'state'}"/>
                 </group>
             </search>
@@ -60,33 +54,26 @@
                 <header>
                     <button name="action_check" type="object" string="Checked" class="btn-primary"
                         invisible="state != 'generated'" groups="his_hr_academic.group_acad_hr"/>
-                    <button name="action_open_to_complete" type="object" string="Supervisions to Complete"
-                        invisible="state != 'generated'" groups="his_hr_academic.group_acad_hr"/>
                     <button name="action_regenerate" type="object" string="Regenerate"
-                        invisible="state not in ('generated', 'to_complete')" groups="his_hr_academic.group_acad_hr"/>
+                        invisible="state != 'generated'" groups="his_hr_academic.group_acad_hr"/>
                     <button name="action_add_to_batch" type="object" string="Add to the Signing Batch" class="btn-primary"
                         invisible="state != 'checked'" groups="his_hr_academic.group_acad_hr"/>
                     <button name="action_handed" type="object" string="Handed Over" class="btn-primary"
                         invisible="state != 'signed'" groups="his_hr_academic.group_acad_hr"/>
                     <button name="action_open_cancel" type="object" string="Cancel"
-                        invisible="state not in ('generated', 'to_complete', 'checked', 'signed')"
+                        invisible="state not in ('generated', 'checked', 'signed')"
                         groups="his_hr_academic.group_acad_hr"/>
                     <field name="state" widget="statusbar" statusbar_visible="generated,checked,signing,signed,handed"/>
                 </header>
                 <sheet>
-                    <div class="alert alert-info rounded-0" role="status" invisible="not files_pending">
-                        The attestation file is being prepared: it is ready within a few minutes.
-                    </div>
                     <div class="oe_title">
                         <h1><field name="name"/></h1>
                         <h2><field name="teacher_name"/></h2>
                     </div>
                     <group>
                         <group>
-                            <field name="academic_year"/>
+                            <field name="birth_date" readonly="state != 'generated'"/>
                             <field name="company_id" groups="base.group_multi_company"/>
-                            <field name="total_hours" string="Teaching Hours"/>
-                            <field name="files_pending" invisible="1"/>
                         </group>
                         <group>
                             <field name="pdf_id" string="Attestation" invisible="not pdf_id"/>
@@ -97,41 +84,26 @@
                         </group>
                     </group>
                     <notebook>
-                        <page name="teaching" string="Teaching">
-                            <field name="teaching_line_ids" readonly="1">
+                        <page name="modules" string="Modules">
+                            <field name="line_ids" readonly="1">
                                 <list>
-                                    <field name="semester_id"/>
-                                    <field name="module_id"/>
-                                    <field name="group_id"/>
-                                    <field name="mode"/>
-                                    <field name="hours" sum="Total"/>
+                                    <field name="module_label" string="Module"/>
+                                    <field name="level_label" string="Level"/>
+                                    <field name="year_label" string="Academic Year"/>
                                     <field name="manual" string="Added by Hand" widget="boolean"/>
                                 </list>
                             </field>
                         </page>
-                        <page name="missions" string="Supervision and Juries">
-                            <field name="mission_line_ids" readonly="1">
-                                <list>
-                                    <field name="semester_id"/>
-                                    <field name="mission_kind"/>
-                                    <field name="role"/>
-                                    <field name="count"/>
-                                    <field name="manual" string="Added by Hand" widget="boolean"/>
-                                </list>
-                            </field>
-                        </page>
-                        <page name="manual" string="Added by Hand" invisible="state not in ('generated', 'to_complete')">
-                            <field name="manual_line_ids" context="{'default_kind': 'mission'}">
+                        <page name="manual" string="Added by Hand" invisible="state != 'generated'">
+                            <p class="text-muted">Pick a module Odoo knows, or type the module, level and year of a year before Odoo.</p>
+                            <field name="manual_line_ids">
                                 <list editable="bottom">
-                                    <field name="kind"/>
                                     <field name="semester_id" options="{'no_create': True}"/>
-                                    <field name="module_id" options="{'no_create': True}" invisible="kind != 'teaching'"/>
-                                    <field name="group_id" options="{'no_create': True}" invisible="kind != 'teaching'"/>
-                                    <field name="mode" invisible="kind != 'teaching'"/>
-                                    <field name="hours" invisible="kind != 'teaching'"/>
-                                    <field name="mission_kind" invisible="kind != 'mission'" required="kind == 'mission'"/>
-                                    <field name="role" invisible="kind != 'mission'" required="kind == 'mission'"/>
-                                    <field name="count" invisible="kind != 'mission'"/>
+                                    <field name="module_id" options="{'no_create': True}"/>
+                                    <field name="group_id" options="{'no_create': True}"/>
+                                    <field name="text_module"/>
+                                    <field name="text_level"/>
+                                    <field name="text_year" placeholder="2019-2020"/>
                                 </list>
                             </field>
                         </page>
@@ -159,7 +131,7 @@
         <field name="context">{'search_default_open': 1}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">No attestation yet</p>
-            <p>Use Generate Attestations: one per teacher and academic year, from the signed contracts and the confirmed missions.</p>
+            <p>When a teacher asks for an attestation, use Generate an Attestation: it lists the modules of the teacher's signed contracts; add earlier years by hand.</p>
         </field>
     </record>
 
@@ -169,10 +141,9 @@
         <field name="arch" type="xml">
             <form class="o_his_ui">
                 <group>
-                    <field name="academic_year" placeholder="2026-2027"/>
-                    <field name="company_id" groups="base.group_multi_company"/>
                     <field name="person_id" options="{'no_create': True, 'no_open': True}"
-                        context="{'his_acad_pick_teacher': 1}" placeholder="Every teacher of the year without one"/>
+                        context="{'his_acad_pick_teacher': 1}"/>
+                    <field name="company_id" groups="base.group_multi_company"/>
                 </group>
                 <footer>
                     <button name="action_generate" type="object" string="Generate" class="btn-primary"/>
@@ -182,7 +153,7 @@
         </field>
     </record>
     <record id="action_his_acad_attestation_generate" model="ir.actions.act_window">
-        <field name="name">Generate Attestations</field>
+        <field name="name">Generate an Attestation</field>
         <field name="res_model">his.acad.attestation.generate</field>
         <field name="view_mode">form</field>
         <field name="target">new</field>
@@ -192,7 +163,7 @@
         groups="group_acad_hr,group_acad_director"/>
     <menuitem id="menu_acad_attestations" name="Attestations" parent="menu_acad_attestations_root" sequence="10"
         action="action_his_acad_attestations"/>
-    <menuitem id="menu_acad_attestation_generate" name="Generate Attestations" parent="menu_acad_attestations_root"
+    <menuitem id="menu_acad_attestation_generate" name="Generate an Attestation" parent="menu_acad_attestations_root"
         sequence="20" action="action_his_acad_attestation_generate" groups="group_acad_hr"/>
     <menuitem id="menu_acad_attestation_batches" name="Signing Batches" parent="menu_acad_attestations_root"
         sequence="30" action="action_his_acad_batches"/>

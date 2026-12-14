@@ -5,8 +5,9 @@ modules, deployment, current state and known gaps. **Keep it current**: update
 the "State" and "Open items" sections in the same PR as the work that changes
 them.
 
-- Last updated: **2026-12-14**: teacher application intake built (branch `feature/hr-academic-intake`):
-  the Odoo form replaces the "HIS CAREER" Google Form. PR 8 (#131) merged.
+- Last updated: **2026-12-14**: the real HIS templates (branch `feature/hr-academic-real-templates`):
+  attestation HR-07 on request, real HR-04, HIS letterhead, real teacher pieces, pay pro rata.
+  Before that the same day: teacher application intake (PR #132) and PR 8 (#131), both merged.
 - Facts checked against git, `gh` or the files in this repo on 2026-12-09 have no
   tag. Anything taken from older working notes and not re-checked is tagged
   **UNVERIFIED (as of <date>)**. Server state was not checked in this session:
@@ -265,18 +266,33 @@ Credentials are never kept in this repo. Ask the Director.
   disabled on the public profile, Faculty Affairs mark the file collected then archive it with its
   box (after the badge). The teacher's login and employee stay (attestations, PR 8).
   PR 7 merged (#130, `74d0ff1`) and on staging since 2026-12-13 (auto `-u`, rolled-back smoke 7/7).
-  PR 8 = process 05, attestations (in `his_hr_academic`, menu Academic HR > Attestations): Faculty Affairs
-  press **Generate Attestations** (one teacher, or empty = every teacher of the year without one);
-  `his.acad.attestation` = one per teacher x academic year x company, a snapshot of the sheet lines of the
-  contracts signed or later and the confirmed missions of that year (hours = hours paid once the pay table
-  went to Finance, else planned; Flipped content = lecture hours, as the contract). Faculty Affairs check it
-  or set "Supervisions to Complete" (reason), add the missing supervision / jury rows by hand (kept on
-  Regenerate), then add it to a signing batch of kind **attestations** (never mixed with contracts); the
-  director returns the batch signed; Faculty Affairs attach the signed scan and press **Handed Over**: a copy
-  (type "Teacher: teaching attestation", stage contract, never asked at hiring) goes to the employee file, the
-  teacher gets a mail and downloads the scan from `/my/teaching`. HR-07 (`report/acad_attestation.odt`) is a
-  bilingual **example** (French left, Arabic right): Faculty Affairs replace it from Document Templates. A whole
-  year is rendered by the cron "prepare the attestation files" (every 5 min), not in the request.
+  PR 8 = process 05, attestations (in `his_hr_academic`, menu Academic HR > Attestations), **reworked
+  2026-12-14 (spec `docs/superpowers/specs/2026-12-14-hr-academic-real-templates-design.md`): on request,
+  teaching only**. When a teacher asks, Faculty Affairs press **Generate an Attestation** for that teacher
+  (teachers only); `his.acad.attestation` = one teacher x company, at most one open (not handed or cancelled)
+  at a time; rows = the modules of the signed contracts of **ended** semesters, one per module, level,
+  specialty and academic year (level and specialty from the group, else the module). Years before Odoo are
+  added by hand as plain text (module, level, year) and print first. Checked needs at least one row, a level
+  and a year on every row, the **date of birth** (filled from the employee, else typed) and the teacher's
+  **Arabic name**. No missions, no hours, no "Supervisions to Complete", no yearly bulk, no render cron (the
+  files render in the request). Signing batch, signed scan, Handed Over, file copy and portal unchanged.
+  HR-07 (`report/acad_attestation.odt`) = the **real HIS attestation** (Arabic, from the Word file Faculty
+  Affairs gave on 2026-12-14) on the HIS letterhead; its Word copy has no letterhead (the PDF is the paper).
+  **Real templates (same branch)**: HR-04 = the real HIS classroom contract (articles 1-9, retyped from the
+  PDF: **a native speaker must proofread it**) + a fees table under article 5 (module, hours, rate, amount:
+  not on the paper; the rate is on no other document) + two signed pages (regulatory provisions, teacher
+  internal rules). The HIS letterhead (page background: Republic/Ministry/HIS header on page 1, seal after;
+  footer with address and accreditation) is on HR-03 (now A4 portrait), HR-04, HR-05, HR-06 and HR-07, not
+  on the pay table. It is the **HIS** letterhead for every company. The generators (`make_*_odt.py`,
+  `add_letterhead.py`, letterhead JPEGs) live in the git-excluded workspace `.superpowers/sdd/2026-12-11-hr-academic/odt/`.
+  **Teacher pieces** = the real list: photo, ID card, crossed cheque, social security card, home-university
+  authorisation, latest rank decision, last diploma (the CV is no longer asked: type archived). The
+  authorisation and the rank decision are **renewed each academic year**: they count when accepted from 1 June
+  of the contract's academic year (or after the contract was sent); sending a contract, and the reminder cron,
+  open a new request; the file shows this year's request, not last year's paper. **Pay**: "Progress under
+  100 %" defaults to **pro rata** (the contract's wording); existing companies set to pro rata by the migration.
+  Migration 19.0.1.2.0 (pre: mission rows, "to complete", extra open drafts, mail template and print name; post:
+  piece names en/fr/ar, CV archived and its empty requests deleted, yearly flags, pro rata).
   Teacher application intake (in `his_hr_academic`, spec
   `docs/superpowers/specs/2026-12-13-teacher-application-intake-design.md`): the academic form (personal
   link and `/jobs`) now requires rank, **highest degree** (`his_acad_degree`) and **weekly hours**
@@ -412,13 +428,23 @@ Grouped by owner. Items from the notes are UNVERIFIED unless a PR number is give
   the module has exactly one course there; otherwise the programme head picks the group (a line
   without a group covers a course only when it is the module's only one).
 
-**Academic HR PR 8 (needs the Director or Faculty Affairs)**
-- The official HR-07 wording: the shipped template is an example (Director, 2026-12-13).
+**Academic HR real templates (2026-12-14, needs the Director or Faculty Affairs)**
+- HR-04 Arabic was retyped from a PDF: a native speaker proofreads it (two edits: "يكمن" written "يكون",
+  article 9 bullets joined). The fees table under article 5 is not on the real paper: keep or remove.
+- Absence cost with pro rata: an absence lowers progress **and** deducts 1.5 h (counted twice); the rules sheet
+  sanctions absences with fewer modules, not money. HR to say whether "Hours Deducted per Absence" becomes 0.
+- The letterhead is HIS's for every company (IRA and HTC need their own templates when they are real); the
+  Moustachir agreement number SR0005/2025 is written in HR-04/05/06 for every company.
+- Word copies of HR-04/05/06/07 have no letterhead (the page background is lost in Word) but keep its margins.
+- Attestations open before the update keep their old bilingual files until regenerated (only "generated" ones
+  can be); a teacher with two attestations signed or with the director makes the update log an error and the
+  unique index fail: hand over or cancel one first. Before deploying, list reports with an uploaded custom
+  template (`py3o_template_id`) on the attestation, contracts and sheet: an old HR-07 reads removed fields.
+- Still missing from Faculty Affairs: HR-03 teaching sheet, approval of HR-05/06 wording, IRA/HTC company data,
+  the stamp, the HIS-Moustachir agreement itself (the file given is the teacher's adhesion form).
 - HR-04 / HR-05 / HR-06 print the year range "2026-2027" in Arabic paragraphs without direction marks, so
   LibreOffice shows "2027-2026" (HR-07 wraps it in U+2066..U+2069). Asked: change the contracts too or keep the
   Arabic reading order?
-- A mission added by hand on an attestation and later confirmed by QA appears twice after Regenerate (delete
-  the hand-made row).
 
 **Teacher application intake (go-live, nothing done on a server yet)**
 - Staging: archive the test modules TST101 to TST110 ("Module fictif"), they show on the public form.

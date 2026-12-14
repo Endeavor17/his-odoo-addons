@@ -1,6 +1,6 @@
 import base64
 import logging
-from datetime import timedelta
+from datetime import date, timedelta
 
 from odoo import SUPERUSER_ID, _, api, fields, models
 from odoo.addons.his_hr_dossier.models.lang import his_lang
@@ -138,6 +138,13 @@ class HisAcadContract(models.Model):
     parent_kind_label = fields.Char(compute="_compute_doc_labels")
     parent_date_label = fields.Char(compute="_compute_doc_labels")
     annex_label = fields.Char(compute="_compute_doc_labels")
+    # HR-04 article 1 (the real contract): modules and weekly hours of the contract's lines.
+    modules_label = fields.Char(compute="_compute_doc_labels")
+    weekly_total_label = fields.Char(compute="_compute_doc_labels")
+    weekly_lecture_label = fields.Char(compute="_compute_doc_labels")
+    weekly_td_label = fields.Char(compute="_compute_doc_labels")
+    weekly_tp_label = fields.Char(compute="_compute_doc_labels")
+    semester_hours_label = fields.Char(compute="_compute_doc_labels")
 
     _his_reason_methods = ("action_cancel",)
 
@@ -193,6 +200,17 @@ class HisAcadContract(models.Model):
             contract.annex_label = (
                 "الملحق 01" if any(line.rate_family == "flipped_content" for line in contract.line_ids) else ""
             )
+            lines = contract.line_ids.sorted("id")
+            # Each name isolated: two French names keep their order in the Arabic sentence.
+            contract.modules_label = "، ".join(
+                f"\u2068{name}\u2069" for name in dict.fromkeys(lines.module_id.mapped("name"))
+            )
+            lecture, td, tp = (sum(lines.mapped(f)) for f in ("hours_lecture", "hours_td", "hours_tp"))
+            contract.weekly_total_label = "%g" % (lecture + td + tp)
+            contract.weekly_lecture_label = "%g" % lecture
+            contract.weekly_td_label = "%g" % td
+            contract.weekly_tp_label = "%g" % tp
+            contract.semester_hours_label = "%g" % sum(lines.mapped("planned_hours"))
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -405,14 +423,29 @@ class HisAcadContract(models.Model):
 
     # --- 2.3-2.9 file ------------------------------------------------------------------
 
+    def _his_year_start(self):
+        """1 June of the first year of the contract's academic year ("2026-2027" -> 2026-06-01):
+        calls in July, contracts by 30 July."""
+        self.ensure_one()
+        year = (self.semester_id.academic_year or "")[:4]
+        return date(int(year), 6, 1) if year.isdigit() else date.min
+
     def _his_missing_pieces(self):
-        """Teacher pieces not accepted yet; none for staff who teach (their HR file is HR's)."""
+        """Teacher pieces not accepted yet; none for staff who teach (their HR file is HR's). A
+        yearly piece counts only when accepted from 1 June of the contract's academic year."""
         self.ensure_one()
         employee = self.employee_id.sudo()
         if not self._his_vacataire_for_semester():
             return self.env["his.hr.document.type"]
         required = self.env["his.hr.document.type"].sudo().search([("his_academic", "=", True)])
-        return required - employee.his_document_ids.filtered(lambda d: d.state == "accepted").type_id
+        # A piece accepted after this contract was sent counts too (next year's contract sent in May).
+        start = min(self._his_year_start(), self.sent_on or date.max)
+        accepted = employee.his_document_ids.filtered(
+            lambda d: (
+                d.state == "accepted" and (not d.type_id.his_acad_yearly or (d.checked_on and d.checked_on >= start))
+            )
+        )
+        return required - accepted.type_id
 
     def _his_vacataire_for_semester(self):
         """The version in force at the semester start decides (a returning employee's Vacataire
@@ -437,7 +470,9 @@ class HisAcadContract(models.Model):
         for contract in self:
             employee = contract.employee_id
             contract.piece_ids = (
-                Doc.search([("employee_id", "=", employee.id), ("type_id.his_academic", "=", True)])
+                Doc.search(
+                    [("employee_id", "=", employee.id), ("type_id.his_academic", "=", True)]
+                )._his_current_pieces()
                 if employee
                 else Doc
             )
@@ -490,13 +525,9 @@ class HisAcadContract(models.Model):
         file is complete at once when nothing is missing (an earlier semester's file)."""
         check_group(self.env, "hr")
         self._his_check_state("generated")
-        Doc = self.env["his.hr.document"].sudo()
         for contract in self:
             contract._his_portal_user()
-            employee = contract.employee_id.sudo()
-            for doc_type in contract._his_missing_pieces():
-                if doc_type not in employee.his_document_ids.type_id:
-                    Doc.create({"employee_id": employee.id, "type_id": doc_type.id})
+            contract._his_request_pieces()
             attachments = contract.sudo().pdf_id  # the generated contract only, never the chatter's files
             self.env.ref("his_hr_academic.mail_template_acad_contract_sent").sudo().with_context(
                 lang=contract._his_teacher_lang()
@@ -505,6 +536,17 @@ class HisAcadContract(models.Model):
             contract._his_log("Contract sent")
             contract._his_check_complete()
         return True
+
+    def _his_request_pieces(self):
+        """An upload slot for every missing piece: a yearly piece gets a new request unless one is
+        already waiting (two contracts of a year)."""
+        Doc = self.env["his.hr.document"].sudo()
+        for contract in self.sudo():
+            employee = contract.employee_id
+            for doc_type in contract._his_missing_pieces():
+                docs = employee.his_document_ids.filtered(lambda d, t=doc_type: d.type_id == t)
+                if not docs or (doc_type.his_acad_yearly and not docs.filtered(lambda d: d.state != "accepted")):
+                    Doc.create({"employee_id": employee.id, "type_id": doc_type.id})
 
     def _his_check_complete(self):
         for contract in self.sudo().filtered(lambda c: c.state == "documents"):
@@ -525,6 +567,8 @@ class HisAcadContract(models.Model):
         today = today or fields.Date.today()
         template = self.env.ref("his_hr_academic.mail_template_acad_pieces_reminder")
         for contract in self.sudo().search([("state", "=", "documents")]):
+            # A piece type added after the send (the 2026-12 list) gets its upload slot.
+            contract._his_request_pieces()
             if (contract.last_reminder_on or contract.sent_on or today) > today - timedelta(days=REMINDER_DAYS):
                 continue
             if contract.reminder_count < MAX_REMINDERS:

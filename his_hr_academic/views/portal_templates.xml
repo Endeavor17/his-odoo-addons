@@ -63,11 +63,10 @@
                 <h3 class="mt-4">My attestations</h3>
                 <p t-if="not attestations" class="text-muted">No attestation yet.</p>
                 <div class="table-responsive"><table t-if="attestations" class="table table-sm align-middle">
-                    <thead><tr><th>Reference</th><th>Academic year</th><th>Handed over on</th><th/></tr></thead>
+                    <thead><tr><th>Reference</th><th>Handed over on</th><th/></tr></thead>
                     <tbody>
                         <tr t-foreach="attestations" t-as="attestation">
                             <td t-out="attestation.name"/>
-                            <td t-out="attestation.academic_year"/>
                             <td><span t-field="attestation.handed_on"/></td>
                             <td><a t-attf-href="/my/teaching/attestation/#{attestation.id}/pdf">Download</a></td>
                         </tr>

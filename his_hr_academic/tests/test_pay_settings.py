@@ -9,7 +9,9 @@ class TestPaySettings(HisAcadCase):
     def test_pay_settings_defaults(self):
         company = self.env["res.company"].create({"name": "Societe fictive paie"})
         self.assertEqual(company.his_acad_absence_hours, 1.5)
-        self.assertEqual(company.his_acad_short_progress, "hold")
+        # The real HR-04 (2026-12-14): an unfinished line is deducted on a pro rata basis.
+        self.assertEqual(company.his_acad_short_progress, "pro_rata")
+        self.assertEqual(self.env["his.acad.pay.settings"].create({}).short_progress, "pro_rata")
 
     def test_finance_group_sees_no_sheet_or_contract(self):
         finance = self.users["finance"]

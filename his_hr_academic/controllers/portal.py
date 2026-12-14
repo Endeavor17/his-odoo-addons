@@ -36,6 +36,7 @@ class TeacherPortal(CustomerPortal):
             request.env["his.hr.document"]
             .sudo()
             .search([("employee_id", "in", contracts.employee_id.ids), ("type_id.his_academic", "=", True)])
+            ._his_current_pieces()
         )
         return person, sheets, contracts, pieces
 

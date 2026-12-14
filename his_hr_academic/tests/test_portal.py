@@ -65,7 +65,7 @@ class TestPortal(ContractMixin, InterviewMixin, HisAcadCase, HttpCase):
         user = contract.person_id.partner_id.user_ids
         self.authenticate(user.login, f"Teach-{contract.person_id.name.split()[0]}-2026")
 
-    def _piece(self, contract, key="cv"):
+    def _piece(self, contract, key="id_card"):
         doc_type = self.env.ref(f"his_hr_academic.doc_type_acad_{key}")
         return contract.employee_id.sudo().his_document_ids.filtered(lambda d: d.type_id == doc_type)
 
