@@ -314,6 +314,34 @@ class TestContractFile(ContractMixin, InterviewMixin, HisAcadCase):
         self.assertEqual(employee.his_badge_state, "requested")
         self.assertTrue(employee.activity_ids.filtered(lambda a: a.user_id == self.it))
 
+    def test_badge_task_links_the_public_profile_and_closes_for_any_it(self):
+        # IT cannot open hr.employee: the task carries the public profile (Badge Ready lives
+        # there), and the button closes the task even when another IT member presses it.
+        contract = self._generated(email="badge.link@example.dz")
+        employee = contract.employee_id.sudo()
+        employee._his_badge_request()
+        task = employee.activity_ids.filtered(lambda a: a.user_id == self.it)
+        self.assertIn(f"/odoo/hr.employee.public/{employee.id}", str(task.note))
+        other_it = (
+            self.env["res.users"]
+            .with_context(no_reset_password=True)
+            .create(
+                {
+                    "name": "IT colleague",
+                    "login": "acad.it2@his.test",
+                    "group_ids": [(6, 0, [self.env.ref("his_hr_dossier.group_hr_it").id])],
+                }
+            )
+        )
+        self.env["hr.employee.public"].with_user(other_it).browse(employee.id).action_his_badge_ready()
+        self.assertEqual(employee.his_badge_state, "ready")
+        self.assertFalse(employee.activity_ids.filtered(lambda a: a.user_id == self.it), "task closed")
+        employee._his_badge_disable_request()
+        task = employee.activity_ids.filtered(lambda a: a.user_id == self.it)
+        self.assertIn(f"/odoo/hr.employee.public/{employee.id}", str(task.note))
+        self.env["hr.employee.public"].with_user(other_it).browse(employee.id).action_his_badge_disable()
+        self.assertFalse(employee.activity_ids.filtered(lambda a: a.user_id == self.it))
+
     def test_badge_by_role(self):
         contract = self._generated()
         employee = contract.employee_id

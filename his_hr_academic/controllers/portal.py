@@ -19,6 +19,15 @@ class TeacherPortal(CustomerPortal):
     """The teacher's space (R5-14): their sheets, contracts and pieces. Everything is read in
     sudo after checking that the record belongs to the logged-in person; no portal ACL."""
 
+    def _his_teacher_lang(self):
+        """The website takes the language from the frontend_lang cookie first (often the public
+        site's English): the teacher's pages follow the teacher's own language."""
+        code = request.env["ir.http"].get_nearest_lang(request.env.user.lang)
+        if code and code != request.lang.code:
+            request.lang = request.env["res.lang"]._get_data(code=code)
+            request.update_context(lang=code)
+            request.future_response.set_cookie("frontend_lang", code)
+
     def _his_person(self):
         user = request.env.user
         person = request.env["his.person"].sudo().search([("partner_id", "=", user.partner_id.id)], limit=1)
@@ -49,6 +58,7 @@ class TeacherPortal(CustomerPortal):
 
     @http.route("/my/teaching", type="http", auth="user", website=True, multilang=False)
     def his_teaching(self, **kw):
+        self._his_teacher_lang()
         person, sheets, contracts, pieces = self._his_records()
         values = self._prepare_portal_layout_values()
         values.update(
@@ -90,6 +100,7 @@ class TeacherPortal(CustomerPortal):
 
     def _his_renewal_page(self, renewal, values=None, errors=(), saved=False):
         """10.1: the renewal survey; read only once closed (deadline passed or decided)."""
+        self._his_teacher_lang()
         if values is None:
             values = {
                 "continue_wish": renewal.continue_wish,

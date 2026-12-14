@@ -87,6 +87,23 @@ class TestPortal(ContractMixin, InterviewMixin, HisAcadCase, HttpCase):
         self.assertIn(self._piece(self.mine).type_id.name, page.text)
         self.assertNotIn(self.other.name, page.text)
 
+    def test_portal_follows_the_teachers_language(self):
+        # The website takes the language from the frontend_lang cookie first: a teacher who
+        # opened the public site in English still gets the portal in their own language.
+        self.env["res.lang"]._activate_lang("fr_FR")
+        self.env.ref("base.module_his_hr_academic")._update_translations(["fr_FR"])
+        if "website" in self.env:
+            website = self.env["website"].get_current_website()
+            website.language_ids |= self.env.ref("base.lang_fr")
+        user = self.mine.person_id.partner_id.user_ids
+        user.sudo().lang = "fr_FR"
+        self._login(self.mine)
+        self.opener.cookies.set("frontend_lang", "en_US")
+        page = self.url_open("/my/teaching")
+        self.assertEqual(page.status_code, 200)
+        self.assertIn("Mes contrats", page.text)
+        self.assertIn("fr_FR", [c.value for c in self.opener.cookies if c.name == "frontend_lang"])
+
     def test_portal_home_counts_teaching(self):
         self._login()
         counters = self.make_jsonrpc_request("/my/counters", {"counters": ["teaching_count"]})

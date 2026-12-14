@@ -1,3 +1,4 @@
+from markupsafe import Markup
 from odoo import _, fields, models
 from odoo.exceptions import AccessError, UserError
 
@@ -41,16 +42,33 @@ class HrEmployee(models.Model):
             ).action_cancel()
         return res
 
+    def _his_badge_task(self, summary):
+        """IT has no read on hr.employee: the task links the public profile, where Badge Ready and
+        Badge Disabled are."""
+        for employee in self.sudo():
+            it = employee.company_id._his_hr_user("it")
+            lang_env = it._his_lang_env()
+            employee.activity_schedule(
+                "mail.mail_activity_data_todo",
+                user_id=it.id,
+                summary=summary(lang_env, employee.name),
+                note=Markup("<a href='/odoo/hr.employee.public/%s'>%s</a>")
+                % (employee.id, lang_env._("Open the teacher's profile")),
+            )
+
+    def _his_close_badge_tasks(self):
+        # Any IT member may press the button: the IT tasks on this teacher are done, whoever
+        # they were given to (the provisioning contact, often not the one who made the badge).
+        for employee in self.sudo():
+            employee.activity_ids.filtered(
+                lambda a: a.user_id.has_group("his_hr_dossier.group_hr_it")
+            ).action_feedback()
+
     def _his_badge_request(self):
         # A teacher coming back after an end of collaboration gets a new badge (review 7.5 I2).
         for employee in self.sudo().filtered(lambda e: e.his_badge_state in ("none", "disabled")):
             employee.his_badge_state = "requested"
-            it = employee.company_id._his_hr_user("it")
-            employee.activity_schedule(
-                "mail.mail_activity_data_todo",
-                user_id=it.id,
-                summary=it._his_lang_env()._("Make the badge of %s (photo accepted)", employee.name),
-            )
+            employee._his_badge_task(lambda env, name: env._("Make the badge of %s (photo accepted)", name))
 
     def action_his_badge_ready(self):
         if not (self.env.su or self.env.user.has_group("his_hr_dossier.group_hr_it")):
@@ -59,20 +77,12 @@ class HrEmployee(models.Model):
             if employee.his_badge_state != "requested":
                 raise UserError(_("This badge was not requested."))
             employee.his_badge_state = "ready"
-            employee.activity_ids.filtered(lambda a: a.user_id == self.env.user).action_feedback()
+            employee._his_close_badge_tasks()
         return True
 
     def _his_badge_disable_request(self):
         """11.1 (drawio 04 delta 6): end of collaboration, IT disables the badge and the access."""
-        for employee in self.sudo():
-            it = employee.company_id._his_hr_user("it")
-            employee.activity_schedule(
-                "mail.mail_activity_data_todo",
-                user_id=it.id,
-                summary=it._his_lang_env()._(
-                    "Disable the badge and access of %s (end of collaboration)", employee.name
-                ),
-            )
+        self._his_badge_task(lambda env, name: env._("Disable the badge and access of %s (end of collaboration)", name))
 
     def action_his_badge_disable(self):
         if not (self.env.su or self.env.user.has_group("his_hr_dossier.group_hr_it")):
@@ -81,7 +91,7 @@ class HrEmployee(models.Model):
             if employee.his_badge_state not in ("requested", "ready", "handed"):
                 raise UserError(_("There is no badge to disable."))
             employee.his_badge_state = "disabled"
-            employee.activity_ids.filtered(lambda a: a.user_id == self.env.user).action_feedback()
+            employee._his_close_badge_tasks()
         return True
 
     def action_his_badge_handed(self):

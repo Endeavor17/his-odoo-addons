@@ -5,7 +5,12 @@ modules, deployment, current state and known gaps. **Keep it current**: update
 the "State" and "Open items" sections in the same PR as the work that changes
 them.
 
-- Last updated: **2026-12-14 (evening)**: fix, Faculty Affairs and programme heads could not open
+- Last updated: **2026-12-15**: three academic fixes found while writing the user guide on staging:
+  IT badge tasks now link the teacher's public profile (where Badge Ready / Badge Disabled are) and the
+  button closes the task whoever holds it; contracts search on a stored teacher name (Faculty Affairs
+  have no read on persons); the teacher portal follows the teacher's language, not the website's
+  `frontend_lang` cookie (it showed English to French and Arabic teachers).
+- 2026-12-14 (evening): fix, Faculty Affairs and programme heads could not open
   Academic HR > Teaching Sheets (access error on `his.person`, seen on staging); the teacher name is now
   read in sudo, as on the contract. Earlier the same day: the real HIS templates (PR #133, `5ef159c`,
   on staging since 19:55 UTC, rolled-back smoke 11/11): attestation HR-07 on request, real HR-04, HIS

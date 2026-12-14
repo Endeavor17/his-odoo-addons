@@ -73,6 +73,22 @@ class TestContract(ContractMixin, InterviewMixin, HisAcadCase):
         )
         self.assertIn("File created", contract.his_step_ids.mapped("step"))
 
+    def test_academic_groups_search_contracts_by_teacher(self):
+        # Faculty Affairs have no read on persons: the search box looks in a stored copy of the
+        # teacher's name, never in the person record.
+        person = self._person(name="Searchable Teacher")
+        contract = self._make(self._sheet(person))
+        arch = self.env["his.acad.contract"].get_views([(False, "search")])["views"]["search"]["arch"]
+        self.assertIn('name="person_name"', arch)
+        self.assertNotIn('name="person_id"', arch)
+        self.env.invalidate_all()
+        found = (
+            self.env["his.acad.contract"]
+            .with_user(self.users["hr"])
+            .search([("person_name", "ilike", "Searchable")])
+        )
+        self.assertIn(contract.id, found.ids)
+
     def test_flipped_only_is_hr05(self):
         person = self._person()
         contract = self._make(self._sheet(person, modes=("flipped",), modules=[self.mod_flp]))
