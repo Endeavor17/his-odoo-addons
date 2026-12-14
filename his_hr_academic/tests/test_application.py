@@ -53,6 +53,18 @@ class TestApplication(AppMixin, HisAcadCase):
         super().setUpClass()
         cls._acad_setup()
 
+    def test_pool_views_show_degree_and_hours(self):
+        views = self.env["hr.applicant"].get_views(
+            [
+                (self.env.ref("his_hr_academic.hr_applicant_view_list_his_academic").id, "list"),
+                (self.env.ref("his_hr_academic.hr_applicant_view_search_his_academic").id, "search"),
+            ]
+        )["views"]
+        for field in ("his_acad_degree", "his_acad_weekly_hours"):
+            self.assertIn(f'name="{field}"', views["list"]["arch"])
+        for name in ("group_grade", "group_degree", "group_hours"):
+            self.assertIn(f'name="{name}"', views["search"]["arch"])
+
     def test_submission_puts_applicant_in_pool(self):
         app = self._app()
         self.assertEqual(app._his_acad_submit_form(self._values(module_ids=self.modules[2::-1][:3].ids)), [])

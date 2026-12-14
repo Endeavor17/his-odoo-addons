@@ -5761,3 +5761,124 @@ msgstr "Échec du flux n8n : %(workflow)s"
 #: model:ir.model,website_form_label:his_hr_academic.model_hr_applicant
 msgid "Apply for a Job"
 msgstr "Postuler à une offre"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_hr_applicant__his_acad_degree
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.hr_applicant_view_search_his_academic
+msgid "Highest Degree"
+msgstr "Diplôme le plus élevé"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.application_form
+msgid "Highest degree"
+msgstr "Diplôme le plus élevé"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_applicant__his_acad_degree__hdr
+msgid "University Habilitation (HDR)"
+msgstr "Habilitation universitaire (HDR)"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_applicant__his_acad_degree__state_doctorate
+msgid "State Doctorate"
+msgstr "Doctorat d'État"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_applicant__his_acad_degree__doctorate
+msgid "Doctorate (PhD)"
+msgstr "Doctorat"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_applicant__his_acad_degree__magister
+msgid "Magister"
+msgstr "Magister"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_applicant__his_acad_degree__engineer
+msgid "State Engineer"
+msgstr "Ingénieur d'État"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_applicant__his_acad_degree__master
+msgid "Master"
+msgstr "Master"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_applicant__his_acad_degree__des
+msgid "DES"
+msgstr "DES"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_applicant__his_acad_degree__deua
+msgid "DEUA"
+msgstr "DEUA"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_applicant__his_acad_degree__licence
+msgid "Licence (Bachelor)"
+msgstr "Licence"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_applicant__his_acad_weekly_hours__no_limit
+msgid "No Limit"
+msgstr "Sans limite"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.hr_applicant_view_search_his_academic
+msgid "Weekly Hours"
+msgstr "Heures par semaine"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.application_form
+msgid "Weekly hours you can teach at HIS"
+msgstr "Heures par semaine que vous pouvez enseigner à HIS"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_applicant__his_acad_weekly_hours__3
+msgid "3 h"
+msgstr "3 h"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_applicant__his_acad_weekly_hours__4
+msgid "4 h"
+msgstr "4 h"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_applicant__his_acad_weekly_hours__5
+msgid "5 h"
+msgstr "5 h"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_applicant__his_acad_weekly_hours__6
+msgid "6 h"
+msgstr "6 h"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_applicant__his_acad_weekly_hours__7
+msgid "7 h"
+msgstr "7 h"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_applicant__his_acad_weekly_hours__8
+msgid "8 h"
+msgstr "8 h"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_applicant__his_acad_weekly_hours__9
+msgid "9 h"
+msgstr "9 h"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_applicant__his_acad_weekly_hours__10
+msgid "10 h"
+msgstr "10 h"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_applicant__his_acad_weekly_hours__11
+msgid "11 h"
+msgstr "11 h"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_applicant__his_acad_weekly_hours__12
+msgid "12 h"
+msgstr "12 h"
