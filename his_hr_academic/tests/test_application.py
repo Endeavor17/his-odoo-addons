@@ -31,6 +31,8 @@ class AppMixin:
         vals = {
             "faculty_id": self.faculty.id,
             "grade": "MCA",
+            "degree": "doctorate",
+            "hours": "6",
             "module_ids": self.modules[:3].ids,
             "wishes_text": "",
             "daypart_ids": self.parts.ids,
@@ -62,6 +64,7 @@ class TestApplication(AppMixin, HisAcadCase):
         self.assertTrue(app.his_pool_consent)
         self.assertEqual(app.his_acad_faculty_id, self.faculty)
         self.assertEqual(app.partner_phone, "0550000001")
+        self.assertEqual((app.his_acad_grade, app.his_acad_degree, app.his_acad_weekly_hours), ("MCA", "doctorate", "6"))
         self.assertTrue(app.his_acad_form_on)
         self.assertIn("Form received", app.his_step_ids.mapped("step"))
 
@@ -83,6 +86,20 @@ class TestApplication(AppMixin, HisAcadCase):
             self._values(daypart_ids=[], faculty_id=False, teach_ar=False, teach_fr=False)
         )
         self.assertEqual(set(errors), {"dayparts", "faculty", "languages"})
+
+    def test_rank_degree_hours_required(self):
+        app = self._app()
+        for key in ("grade", "degree", "hours"):
+            with self.subTest(key=key):
+                self.assertEqual(app._his_acad_submit_form(self._values(**{key: False})), [key])
+        self.assertEqual(app.his_acad_state, "form_sent")
+
+    def test_unknown_degree_or_hours_refused(self):
+        app = self._app()
+        for key, value in (("degree", "phd"), ("hours", "99"), ("grade", "XYZ")):
+            with self.subTest(key=key):
+                self.assertEqual(app._his_acad_submit_form(self._values(**{key: value})), [key])
+        self.assertFalse(app.his_acad_degree or app.his_acad_weekly_hours)
 
     def test_second_submission_replaces_wishes(self):
         app = self._app()
@@ -133,11 +150,15 @@ class TestApplicationPage(AppMixin, HttpCase):
         page = self.url_open(url)
         self.assertEqual(page.status_code, 200)
         self.assertIn(self.modules[0].name, page.text)
+        self.assertIn('name="degree"', page.text)
+        self.assertIn('name="hours"', page.text)
         csrf = re.search(r'name="csrf_token" value="([^"]+)"', page.text).group(1)
         data = {
             "csrf_token": csrf,
             "faculty_id": self.faculty.id,
             "grade": "MCB",
+            "degree": "magister",
+            "hours": "no_limit",
             "module_1": self.modules[1].id,
             "module_2": self.modules[0].id,
             "daypart_ids": [p.id for p in self.parts],
@@ -150,6 +171,14 @@ class TestApplicationPage(AppMixin, HttpCase):
         self.assertEqual(app.his_acad_state, "in_pool")
         self.assertEqual(app.his_acad_wish_ids.sorted("sequence").module_id, self.modules[1] | self.modules[0])
         self.assertIn("his-acad-done", done.text)
+        self.assertEqual((app.his_acad_degree, app.his_acad_weekly_hours), ("magister", "no_limit"))
+
+    def test_saved_answers_shown_again(self):
+        app = self._app()
+        self.assertEqual(app._his_acad_submit_form(self._values(degree="magister", hours="no_limit")), [])
+        page = self.url_open(f"/his/acad/application/{app.his_token}")
+        self.assertRegex(page.text, r'<option[^>]*value="magister"[^>]*selected')
+        self.assertRegex(page.text, r'<option[^>]*value="no_limit"[^>]*selected')
 
     def test_missing_consent_shows_the_form_again(self):
         app = self._app()

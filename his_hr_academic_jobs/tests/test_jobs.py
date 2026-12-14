@@ -34,6 +34,9 @@ class TestJobs(HttpCase):
             "email_from": email,
             "phone": "0550 00 00 01",
             "faculty_id": self.mi.id,
+            "grade": "MCA",
+            "degree": "doctorate",
+            "hours": "6",
             "module_1": self.module.id,
             "daypart_ids": self.daypart.id,
             "teach_fr": "on",
@@ -85,6 +88,11 @@ class TestJobs(HttpCase):
     def test_missing_answers_create_nothing(self):
         page = self._post(consent="")
         self.assertIn("his-acad-error-consent", page.text)
+        self.assertFalse(self._apps())
+
+    def test_missing_degree_creates_nothing(self):
+        page = self._post(degree="")
+        self.assertIn("his-acad-error-degree", page.text)
         self.assertFalse(self._apps())
 
     def test_core_form_refused_for_unpublished_or_academic_job(self):

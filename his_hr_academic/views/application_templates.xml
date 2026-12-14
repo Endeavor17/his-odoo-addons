@@ -2,7 +2,7 @@
 <odoo>
     <!-- Corps du formulaire academique : partage par le lien personnel et par /jobs
          (his_hr_academic_jobs). Attend v (valeurs), errors, ranks, faculties, specialties,
-         modules, grades, dayparts. -->
+         modules, grades, degrees, weekly_hours, dayparts. -->
     <template id="application_form" name="Academic Application Form">
         <div t-if="errors" class="alert alert-warning his-acad-errors">Please check the highlighted answers.</div>
         <section class="his-acad-block">
@@ -21,11 +21,25 @@
                     <option t-foreach="specialties" t-as="spec" t-att-value="spec.id" t-att-selected="spec.id == v['specialty_id']" t-out="spec.name"/>
                 </select>
             </div>
-            <div class="mb-3">
+            <div class="mb-3" t-att-class="'mb-3 his-acad-error his-acad-error-grade' if 'grade' in errors else 'mb-3'">
                 <label class="form-label" for="grade">Academic rank</label>
-                <select class="form-select" name="grade" id="grade">
+                <select class="form-select" name="grade" id="grade" required="required">
                     <option value="">-</option>
                     <option t-foreach="grades" t-as="grade" t-att-value="grade[0]" t-att-selected="grade[0] == v['grade']" t-out="grade[1]"/>
+                </select>
+            </div>
+            <div class="mb-3" t-att-class="'mb-3 his-acad-error his-acad-error-degree' if 'degree' in errors else 'mb-3'">
+                <label class="form-label" for="degree">Highest degree</label>
+                <select class="form-select" name="degree" id="degree" required="required">
+                    <option value="">-</option>
+                    <option t-foreach="degrees" t-as="degree" t-att-value="degree[0]" t-att-selected="degree[0] == v['degree']" t-out="degree[1]"/>
+                </select>
+            </div>
+            <div class="mb-3" t-att-class="'mb-3 his-acad-error his-acad-error-hours' if 'hours' in errors else 'mb-3'">
+                <label class="form-label" for="hours">Weekly hours you can teach at HIS</label>
+                <select class="form-select" name="hours" id="hours" required="required">
+                    <option value="">-</option>
+                    <option t-foreach="weekly_hours" t-as="hour" t-att-value="hour[0]" t-att-selected="hour[0] == v['hours']" t-out="hour[1]"/>
                 </select>
             </div>
             <div class="mb-3">
