@@ -83,9 +83,7 @@ class TestContract(ContractMixin, InterviewMixin, HisAcadCase):
         self.assertNotIn('name="person_id"', arch)
         self.env.invalidate_all()
         found = (
-            self.env["his.acad.contract"]
-            .with_user(self.users["hr"])
-            .search([("person_name", "ilike", "Searchable")])
+            self.env["his.acad.contract"].with_user(self.users["hr"]).search([("person_name", "ilike", "Searchable")])
         )
         self.assertIn(contract.id, found.ids)
 
