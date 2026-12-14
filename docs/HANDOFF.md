@@ -5,7 +5,11 @@ modules, deployment, current state and known gaps. **Keep it current**: update
 the "State" and "Open items" sections in the same PR as the work that changes
 them.
 
-- Last updated: **2026-12-15**: three academic fixes found while writing the user guide on staging:
+- Last updated: **2026-12-15 (night)**: the pay table template now appears in Academic HR >
+  Configuration > Document Templates (it was missing from the screen's domain, so Faculty Affairs could
+  neither download nor replace it). PR #135 below is merged (`d1a1bd7`) and on staging since 23:52 UTC
+  (auto -u, 0 ERROR, rolled-back smoke 5/5).
+- 2026-12-15: three academic fixes found while writing the user guide on staging:
   IT badge tasks now link the teacher's public profile (where Badge Ready / Badge Disabled are) and the
   button closes the task whoever holds it; contracts search on a stored teacher name (Faculty Affairs
   have no read on persons); the teacher portal follows the teacher's language, not the website's
