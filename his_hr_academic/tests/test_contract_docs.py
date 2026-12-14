@@ -1,5 +1,6 @@
 import base64
 import io
+import re
 import zipfile
 
 from odoo.exceptions import AccessError, UserError
@@ -94,7 +95,8 @@ class TestContractDocs(ContractMixin, InterviewMixin, HisAcadCase):
             ),
             ("7.5", "4.5", "1.5", "1.5", "105"),
         )
-        self.assertEqual(contract.modules_label, f"{self.mod_a.name}، {self.mod_b.name}")
+        # Each (often French) name isolated, so two of them keep their order in the Arabic sentence.
+        self.assertEqual(contract.modules_label, f"\u2068{self.mod_a.name}\u2069، \u2068{self.mod_b.name}\u2069")
 
     def test_hr04_odt_has_the_real_articles(self):
         contract = self._hr04()
@@ -112,6 +114,8 @@ class TestContractDocs(ContractMixin, InterviewMixin, HisAcadCase):
             "بصمة الأصبع",
             self.mod_b.name,
             ">105<",
+            contract.line_ids[:1].rate_label,  # the fees detail the real paper leaves to HR-03
+            "سعر الساعة",
         ):
             self.assertIn(text, xml)
         self.assertNotIn("<text:user-field-get", xml, "every field is filled")
@@ -120,6 +124,9 @@ class TestContractDocs(ContractMixin, InterviewMixin, HisAcadCase):
         for name in ("acad_contract_hr04", "acad_contract_hr05", "acad_contract_hr06", "acad_sheet"):
             with zipfile.ZipFile(file_path(f"his_hr_academic/report/{name}.odt")) as odt:
                 self.assertIn("Pictures/lh_first.jpg", odt.namelist(), name)
+                # The letterhead page is A4 portrait, 17.4 cm of text: no table may run off it.
+                widths = re.findall(r'style:width="([0-9.]+)cm"', odt.read("content.xml").decode())
+                self.assertTrue(widths and max(map(float, widths)) <= 17.4, (name, widths))
         with zipfile.ZipFile(file_path("his_hr_academic/report/acad_pay_table.odt")) as odt:
             self.assertNotIn("Pictures/lh_first.jpg", odt.namelist(), "the pay table to Finance stays plain")
 

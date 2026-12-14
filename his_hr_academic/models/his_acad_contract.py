@@ -201,7 +201,10 @@ class HisAcadContract(models.Model):
                 "الملحق 01" if any(line.rate_family == "flipped_content" for line in contract.line_ids) else ""
             )
             lines = contract.line_ids.sorted("id")
-            contract.modules_label = "، ".join(dict.fromkeys(lines.module_id.mapped("name")))
+            # Each name isolated: two French names keep their order in the Arabic sentence.
+            contract.modules_label = "، ".join(
+                f"\u2068{name}\u2069" for name in dict.fromkeys(lines.module_id.mapped("name"))
+            )
             lecture, td, tp = (sum(lines.mapped(f)) for f in ("hours_lecture", "hours_td", "hours_tp"))
             contract.weekly_total_label = "%g" % (lecture + td + tp)
             contract.weekly_lecture_label = "%g" % lecture

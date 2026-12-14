@@ -236,8 +236,16 @@ class HisAcadAttestation(models.Model):
         for attestation in self:
             if not attestation.line_ids:
                 raise UserError(_("Add at least one row (module, level, year) before checking the attestation."))
-            if attestation.line_ids.filtered(lambda r: not r.level_label or not r.year_label):
+            blank = attestation.line_ids.filtered(lambda r: not r.level_label or not r.year_label)
+            if blank.filtered("manual"):
                 raise UserError(_("Every row needs a level and an academic year: complete the rows added by hand."))
+            if blank:
+                raise UserError(
+                    _(
+                        "%(modules)s has no level: set it on the module (Academic HR catalogue), then regenerate.",
+                        modules=", ".join(blank.module_id.mapped("name")),
+                    )
+                )
             if not attestation.birth_date:
                 raise UserError(_("Type the teacher's date of birth before checking the attestation."))
             if not attestation.person_id.sudo().nom_arabe:

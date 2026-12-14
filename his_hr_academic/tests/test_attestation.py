@@ -212,6 +212,15 @@ class TestAttestation(AttestationMixin, ContractMixin, InterviewMixin, HisAcadCa
         with self.assertRaisesRegex(UserError, "level"):
             attestation.action_check()
 
+    def test_generated_row_without_level_names_the_module(self):
+        # A module with no level (FLP import) and no group: the message says where to fix it.
+        person = self._person("Nolevel Teacher")
+        line = self._signed(person, module=self.mod_flp)
+        line.sudo().group_id = False
+        attestation = self._generate(person)
+        with self.assertRaisesRegex(UserError, "Flipped module.*catalogue"):
+            attestation.action_check()
+
     def test_check_needs_birth_date_and_arabic_name(self):
         person = self._person("Check Teacher")
         line = self._signed(person)
