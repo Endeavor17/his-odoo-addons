@@ -138,11 +138,16 @@ class TestAttestationBatch(AttestationMixin, ContractMixin, InterviewMixin, HisA
         with self.assertRaisesRegex(UserError, "Add the convened contracts"):
             batch.action_send()
 
-    def test_arabic_handover_mail_keeps_the_year_order(self):
-        self.env["res.lang"]._activate_lang("ar_001")
-        self.env.ref("base.module_his_hr_academic")._update_translations(["ar_001"])
+    def test_handover_mail_renders_in_french_and_arabic(self):
+        # A2: no year and no French-only name any more; both languages render.
+        for lang in ("fr_FR", "ar_001"):
+            self.env["res.lang"]._activate_lang(lang)
+        self.env.ref("base.module_his_hr_academic")._update_translations(["fr_FR", "ar_001"])
         attestation = self._signed_attestation("Arabic Teacher")
         template = self.env.ref("his_hr_academic.mail_template_acad_attestation_handed")
-        body = template.with_context(lang="ar_001")._render_field("body_html", attestation.ids)[attestation.id]
-        self.assertIn("شهادة", body)
-        self.assertRegex(body, r'dir="ltr"[^>]*>2026-2027<', "the Latin year range is isolated in the Arabic text")
+        for lang, word in (("fr_FR", "attestation"), ("ar_001", "شهادة")):
+            subject = template.with_context(lang=lang)._render_field("subject", attestation.ids)[attestation.id]
+            body = template.with_context(lang=lang)._render_field("body_html", attestation.ids)[attestation.id]
+            self.assertIn(word, body.lower() if lang == "fr_FR" else body)
+            self.assertIn("Arabic Teacher", body)
+            self.assertNotIn("2025-2026", subject + body)

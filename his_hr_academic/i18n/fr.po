@@ -69,8 +69,8 @@ msgstr ""
 
 #. module: his_hr_academic
 #: model:ir.actions.report,print_report_name:his_hr_academic.report_acad_attestation
-msgid "'attestation_%s_%s' % (object.teacher_name_fr, object.academic_year)"
-msgstr "'attestation_%s_%s' % (object.teacher_name_fr, object.academic_year)"
+msgid "'attestation_%s' % (object.name or '').replace('/', '-')"
+msgstr "'attestation_%s' % (object.name or '').replace('/', '-')"
 
 #. module: his_hr_academic
 #: model:ir.actions.report,print_report_name:his_hr_academic.report_acad_pay_table
@@ -293,15 +293,15 @@ msgstr ""
 #: model:mail.template,body_html:his_hr_academic.mail_template_acad_attestation_handed
 msgid ""
 "<div>\n"
-"    <p>Hello <t t-out=\"object.teacher_name_fr\"/>,</p>\n"
-"    <p>Your teaching attestation for <b t-out=\"object.academic_year\"/> is signed and handed over. You can also download it from your teacher space.</p>\n"
+"    <p>Hello <t t-out=\"object.teacher_name\"/>,</p>\n"
+"    <p>Your teaching attestation is signed and handed over. You can also download it from your teacher space.</p>\n"
 "    <p><a t-att-href=\"object.get_base_url() + '/my/teaching'\">Open my teacher space</a></p>\n"
 "</div>\n"
 "            "
 msgstr ""
 "<div>\n"
-"    <p>Bonjour <t t-out=\"object.teacher_name_fr\"/>,</p>\n"
-"    <p>Votre attestation d’enseignement pour <b t-out=\"object.academic_year\"/> est signée et remise. Vous pouvez aussi la télécharger depuis votre espace enseignant.</p>\n"
+"    <p>Bonjour <t t-out=\"object.teacher_name\"/>,</p>\n"
+"    <p>Votre attestation d’enseignement est signée et remise. Vous pouvez aussi la télécharger depuis votre espace enseignant.</p>\n"
 "    <p><a t-att-href=\"object.get_base_url() + '/my/teaching'\">Ouvrir mon espace enseignant</a></p>\n"
 "</div>\n"
 "            "
@@ -5670,8 +5670,8 @@ msgstr "Votre dossier enseignant HIS : pièces encore manquantes"
 
 #. module: his_hr_academic
 #: model:mail.template,subject:his_hr_academic.mail_template_acad_attestation_handed
-msgid "Your HIS teaching attestation {{ object.academic_year }}"
-msgstr "Votre attestation d’enseignement HIS {{ object.academic_year }}"
+msgid "Your HIS teaching attestation"
+msgstr "Votre attestation d’enseignement HIS"
 
 #. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.application_page

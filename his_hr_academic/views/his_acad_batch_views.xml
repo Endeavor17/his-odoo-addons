@@ -43,7 +43,6 @@
                                 <list>
                                     <field name="name"/>
                                     <field name="teacher_name"/>
-                                    <field name="academic_year"/>
                                     <field name="state" widget="badge"/>
                                 </list>
                             </field>

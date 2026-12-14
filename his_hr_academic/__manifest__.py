@@ -1,7 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 {
     "name": "Academic HR - Groupe HIS-HTC-IRA",
-    "version": "19.0.1.1.0",
+    "version": "19.0.1.2.0",
     "category": "Human Resources",
     "summary": "Teachers from CV to attestation: recruitment, contracts, service done and pay, renewal, attestations",
     "description": """
@@ -50,7 +50,6 @@ les roles par poste et les menus ; les processus arrivent un par PR.
         "data/his_acad_sheet_mail.xml",
         "data/his_acad_renewal_mail.xml",
         "data/his_acad_attestation_mail.xml",
-        "data/his_acad_attestation_cron.xml",
         "views/hr_applicant_views.xml",
         "views/hr_job_views.xml",
         "views/his_acad_need_views.xml",
