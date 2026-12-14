@@ -21,7 +21,7 @@
         <field name="model">his.acad.contract</field>
         <field name="arch" type="xml">
             <search>
-                <field name="person_id"/>
+                <field name="person_name" string="Teacher"/>
                 <field name="semester_id"/>
                 <filter name="open" string="In Progress" domain="[('state', 'not in', ('handed', 'cancelled'))]"/>
                 <group>

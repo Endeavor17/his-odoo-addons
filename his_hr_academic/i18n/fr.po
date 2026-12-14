@@ -3070,6 +3070,12 @@ msgstr "Établir la fiche technique"
 #. module: his_hr_academic
 #. odoo-python
 #: code:addons/his_hr_academic/models/hr_employee.py:0
+msgid "Open the teacher's profile"
+msgstr "Ouvrir la fiche de l'enseignant"
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/hr_employee.py:0
 msgid "Make the badge of %s (photo accepted)"
 msgstr "Fabriquer le badge de %s (photo acceptée)"
 
@@ -4802,6 +4808,7 @@ msgstr "Enregistrement cible"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal__person_id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_resolve_wizard__person_id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__person_id
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_contract_view_search
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_sheet_view_form
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_sheet_view_list
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_remark_search
@@ -4832,6 +4839,7 @@ msgstr "Mission d'enseignant"
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_attestation__teacher_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__teacher_name
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__person_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_remark__teacher_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal__teacher_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__teacher_name

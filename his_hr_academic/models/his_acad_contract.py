@@ -89,6 +89,8 @@ class HisAcadContract(models.Model):
 
     name = fields.Char(readonly=True, copy=False, default=lambda self: _("New"))
     person_id = fields.Many2one("his.person", string="Teacher", required=True, readonly=True, index=True)
+    # Faculty Affairs and programme heads have no read on persons: the search box looks here.
+    person_name = fields.Char(related="person_id.name", store=True, string="Teacher Name")
     employee_id = fields.Many2one("hr.employee", string="Employee", readonly=True, index=True)
     semester_id = fields.Many2one("his.academic.semester", string="Semester", required=True, readonly=True)
     kind = fields.Selection(KINDS, required=True, readonly=True)
