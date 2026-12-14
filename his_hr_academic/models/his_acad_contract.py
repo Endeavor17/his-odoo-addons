@@ -57,6 +57,20 @@ COPY_FIELDS = ("copy_ministry", "copy_teacher", "copy_file")
 # The FLP contract column's values (exact dropdown text), and the contract's own name in Arabic.
 KIND_VALUE = dict(zip(("hr04", "hr05", "hr06"), CONTRACT_VALUES, strict=True))
 SEASONS_AR = {"fall": "الخريفي", "spring": "الربيعي"}
+
+
+def his_acad_director(env, company):
+    """The holder of the Academic Affairs director post of the company: the signatory."""
+    role = env.ref("his_hr_academic.role_acad_director", raise_if_not_found=False)
+    if not role:
+        return env["hr.employee"]
+    return (
+        env["hr.employee"]
+        .sudo()
+        .search([("job_id.role_ids", "in", role.ids), ("company_id", "=", company.id)], order="id", limit=1)
+    )
+
+
 NO_DATE = "_ _/_ _/_ _ _ _"
 REMINDER_DAYS = 3
 MAX_REMINDERS = 5
@@ -145,17 +159,6 @@ class HisAcadContract(models.Model):
 
     @api.depends_context("lang")
     def _compute_doc_labels(self):
-        role = self.env.ref("his_hr_academic.role_acad_director", raise_if_not_found=False)
-
-        def director_of(company):
-            if not role:
-                return self.env["hr.employee"]
-            return (
-                self.env["hr.employee"]
-                .sudo()
-                .search([("job_id.role_ids", "in", role.ids), ("company_id", "=", company.id)], order="id", limit=1)
-            )
-
         def day(value):
             return value.strftime("%d/%m/%Y") if value else NO_DATE
 
@@ -180,7 +183,7 @@ class HisAcadContract(models.Model):
                 if company.his_accreditation_number
                 else ""
             )
-            director = director_of(company)
+            director = his_acad_director(self.env, company)
             contract.signatory_label = "%s، المدير البيداغوجي" % director.name if director else "المدير البيداغوجي"
             contract.sign_date_label = day(contract.date_signed)
             contract.total_amount_label = "%s دج" % f"{contract.total_amount:,.2f}".replace(",", "\u202f")

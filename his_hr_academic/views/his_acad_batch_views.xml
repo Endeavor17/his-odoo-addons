@@ -6,6 +6,7 @@
         <field name="arch" type="xml">
             <list class="o_his_ui" create="0">
                 <field name="name"/>
+                <field name="kind"/>
                 <field name="sent_on"/>
                 <field name="returned_on"/>
                 <field name="state" widget="badge" decoration-info="state == 'draft'"
@@ -37,7 +38,17 @@
                         </group>
                     </group>
                     <notebook>
-                        <page name="contracts" string="Contracts">
+                        <page name="attestations" string="Attestations" invisible="kind != 'attestations'">
+                            <field name="attestation_ids">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="teacher_name"/>
+                                    <field name="academic_year"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page name="contracts" string="Contracts" invisible="kind != 'contracts'">
                             <field name="contract_ids">
                                 <list>
                                     <field name="name"/>
