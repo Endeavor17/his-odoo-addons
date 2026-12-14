@@ -1,5 +1,6 @@
 import re
 from datetime import date
+from email.message import EmailMessage
 
 from odoo.exceptions import AccessError
 from odoo.tests import HttpCase, tagged
@@ -280,3 +281,39 @@ class TestApplicationReview(AppMixin, HisAcadCase):
         staff = self.env["hr.job"].create({"name": "Staff (review)", "his_staff": True})
         with self.assertRaises(AccessError):
             staff.with_user(self.users["hr"]).write({"name": "Renamed"})
+
+
+@tagged("post_install", "-at_install")
+class TestApplicationMail(AppMixin, HisAcadCase):
+    """career@ is forwarded to a teaching call's alias: each mail must become an
+    academic applicant with its CV, and get the personal link to the form."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls._acad_setup()
+        domain = cls.env.company.alias_domain_id or cls.env["mail.alias.domain"].create({"name": "test.example.com"})
+        cls.env.company.alias_domain_id = domain
+        cls.job.sudo().write({"alias_name": "teach-test", "alias_domain_id": domain.id})
+        cls.domain = domain.name
+
+    def test_mail_to_call_alias_creates_applicant_and_sends_link(self):
+        msg = EmailMessage()
+        msg["From"] = "Karim Prof <karim.prof@example.dz>"
+        msg["To"] = f"teach-test@{self.domain}"
+        msg["Subject"] = "Candidature"
+        msg["Message-Id"] = "<intake-test-1@example.dz>"
+        msg.set_content("Veuillez trouver mon CV ci-joint.")
+        msg.add_attachment(b"%PDF-1.4 test", maintype="application", subtype="pdf", filename="cv.pdf")
+        self.env["mail.thread"].sudo().message_process(False, msg.as_string())
+
+        app = self.env["hr.applicant"].sudo().search([("email_from", "ilike", "karim.prof@example.dz")])
+        self.assertEqual(len(app), 1)
+        self.assertEqual(app.job_id, self.job)
+        self.assertTrue(app.his_is_academic)
+        self.assertEqual(app.his_acad_state, "form_sent")
+        cv = self.env["ir.attachment"].sudo().search([("res_model", "=", "hr.applicant"), ("res_id", "=", app.id)])
+        self.assertIn("cv.pdf", cv.mapped("name"))
+        link = self.env["mail.mail"].sudo().search([("body_html", "like", app.his_token)])
+        self.assertTrue(link, "the form link was not mailed")
+        self.assertIn("karim.prof@example.dz", link[0].email_to or link[0].recipient_ids.email or "")
