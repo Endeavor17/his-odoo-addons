@@ -157,6 +157,18 @@ class TestApplicationPage(AppMixin, HttpCase):
         super().setUpClass()
         cls._acad_setup()
 
+    def test_page_has_the_his_header(self):
+        page = self.url_open(f"/his/acad/application/{self._app().his_token}")
+        self.assertIn('class="his-acad-hero"', page.text)
+        self.assertIn("/his_hr_academic/static/img/his_logo_white.png", page.text)
+        self.assertIn('alt="HIS University"', page.text)
+        # The other states keep the logo band, without the photo.
+        invalid = self.url_open("/his/acad/application/not-a-token")
+        self.assertIn("his-acad-band", invalid.text)
+        self.assertNotIn('class="his-acad-hero"', invalid.text)
+        for img in ("his_logo_white.png", "teaching_hero.jpg"):
+            self.assertEqual(self.url_open(f"/his_hr_academic/static/img/{img}").status_code, 200)
+
     def test_page_shows_form_and_accepts_post(self):
         app = self._app()
         url = f"/his/acad/application/{app.his_token}"

@@ -5795,3 +5795,9 @@ msgstr "11 سا"
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_applicant__his_acad_weekly_hours__12
 msgid "12 h"
 msgstr "12 سا"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.application_band
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.application_hero
+msgid "HIS University"
+msgstr "المعهد العالي للعلوم"

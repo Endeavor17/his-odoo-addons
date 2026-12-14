@@ -49,6 +49,11 @@ class TestJobs(HttpCase):
     def _apps(self, email="web.teacher@example.dz"):
         return self.env["hr.applicant"].sudo().search([("email_from", "=", email)])
 
+    def test_apply_page_has_the_his_header(self):
+        page = self.url_open(self._url(self.job))
+        self.assertIn('class="his-acad-hero"', page.text)
+        self.assertIn("/his_hr_academic/static/img/his_logo_white.png", page.text)
+
     def test_academic_job_shows_academic_form(self):
         page = self.url_open(self._url(self.job))
         self.assertEqual(page.status_code, 200)
