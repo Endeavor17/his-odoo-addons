@@ -182,8 +182,9 @@ class TestContractFile(ContractMixin, InterviewMixin, HisAcadCase):
 
     def test_next_year_asks_the_yearly_pieces_again(self):
         first = self._generated()
-        self._send(first)
-        self._accept_all(first)
+        with freeze_time("2026-12-01"):  # last year's pieces, accepted before 1 June 2027 whatever today is
+            self._send(first)
+            self._accept_all(first)
         fall = self.env["his.academic.semester"].create(
             {"academic_year": "2027-2028", "season": "fall", "date_start": "2027-10-01", "date_end": "2028-02-01"}
         )
@@ -229,8 +230,9 @@ class TestContractFile(ContractMixin, InterviewMixin, HisAcadCase):
     def test_yearly_piece_accepted_after_the_send_counts(self):
         # Review 4 I2: next year's contract sent and its authorisation accepted in May.
         first = self._generated()
-        self._send(first)
-        self._accept_all(first)
+        with freeze_time("2026-12-01"):  # last year's pieces, accepted before 1 June 2027 whatever today is
+            self._send(first)
+            self._accept_all(first)
         fall = self.env["his.academic.semester"].create(
             {"academic_year": "2027-2028", "season": "fall", "date_start": "2027-10-01", "date_end": "2028-02-01"}
         )
@@ -245,8 +247,9 @@ class TestContractFile(ContractMixin, InterviewMixin, HisAcadCase):
     def test_new_upload_reopens_only_files_that_miss_it(self):
         # Review 4 I3: last year's complete file stays complete when this year's request is sent back.
         first = self._generated()
-        self._send(first)
-        self._accept_all(first)
+        with freeze_time("2026-12-01"):  # last year's pieces, accepted before 1 June 2027 whatever today is
+            self._send(first)
+            self._accept_all(first)
         fall = self.env["his.academic.semester"].create(
             {"academic_year": "2027-2028", "season": "fall", "date_start": "2027-10-01", "date_end": "2028-02-01"}
         )
