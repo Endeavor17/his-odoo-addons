@@ -74,7 +74,8 @@ class HisAcadSheet(models.Model):
     @api.depends("person_id", "applicant_id", "need_id", "line_ids.planned_hours")
     def _compute_labels(self):
         for sheet in self:
-            sheet.teacher_name = sheet.person_id.name or sheet.applicant_id.partner_name or ""
+            # Faculty Affairs and programme heads have no read on persons (the contract does the same).
+            sheet.teacher_name = sheet.person_id.sudo().name or sheet.applicant_id.partner_name or ""
             sheet.faculty_label = sheet.need_id.faculty_id.display_name or ""
             sheet.total_hours = sum(sheet.line_ids.mapped("planned_hours"))
             sheet.total_hours_label = "%g h" % sheet.total_hours

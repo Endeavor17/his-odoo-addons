@@ -5,8 +5,11 @@ modules, deployment, current state and known gaps. **Keep it current**: update
 the "State" and "Open items" sections in the same PR as the work that changes
 them.
 
-- Last updated: **2026-12-14**: the real HIS templates (branch `feature/hr-academic-real-templates`):
-  attestation HR-07 on request, real HR-04, HIS letterhead, real teacher pieces, pay pro rata.
+- Last updated: **2026-12-14 (evening)**: fix, Faculty Affairs and programme heads could not open
+  Academic HR > Teaching Sheets (access error on `his.person`, seen on staging); the teacher name is now
+  read in sudo, as on the contract. Earlier the same day: the real HIS templates (PR #133, `5ef159c`,
+  on staging since 19:55 UTC, rolled-back smoke 11/11): attestation HR-07 on request, real HR-04, HIS
+  letterhead, real teacher pieces, pay pro rata.
   Before that the same day: teacher application intake (PR #132) and PR 8 (#131), both merged.
 - Facts checked against git, `gh` or the files in this repo on 2026-12-09 have no
   tag. Anything taken from older working notes and not re-checked is tagged
