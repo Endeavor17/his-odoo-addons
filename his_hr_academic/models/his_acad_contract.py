@@ -438,7 +438,8 @@ class HisAcadContract(models.Model):
         if not self._his_vacataire_for_semester():
             return self.env["his.hr.document.type"]
         required = self.env["his.hr.document.type"].sudo().search([("his_academic", "=", True)])
-        start = self._his_year_start()
+        # A piece accepted after this contract was sent counts too (next year's contract sent in May).
+        start = min(self._his_year_start(), self.sent_on or date.max)
         accepted = employee.his_document_ids.filtered(
             lambda d: (
                 d.state == "accepted" and (not d.type_id.his_acad_yearly or (d.checked_on and d.checked_on >= start))
@@ -524,15 +525,9 @@ class HisAcadContract(models.Model):
         file is complete at once when nothing is missing (an earlier semester's file)."""
         check_group(self.env, "hr")
         self._his_check_state("generated")
-        Doc = self.env["his.hr.document"].sudo()
         for contract in self:
             contract._his_portal_user()
-            employee = contract.employee_id.sudo()
-            for doc_type in contract._his_missing_pieces():
-                docs = employee.his_document_ids.filtered(lambda d, t=doc_type: d.type_id == t)
-                # A yearly piece gets a new request unless one is already waiting (two contracts of a year).
-                if not docs or (doc_type.his_acad_yearly and not docs.filtered(lambda d: d.state != "accepted")):
-                    Doc.create({"employee_id": employee.id, "type_id": doc_type.id})
+            contract._his_request_pieces()
             attachments = contract.sudo().pdf_id  # the generated contract only, never the chatter's files
             self.env.ref("his_hr_academic.mail_template_acad_contract_sent").sudo().with_context(
                 lang=contract._his_teacher_lang()
@@ -541,6 +536,17 @@ class HisAcadContract(models.Model):
             contract._his_log("Contract sent")
             contract._his_check_complete()
         return True
+
+    def _his_request_pieces(self):
+        """An upload slot for every missing piece: a yearly piece gets a new request unless one is
+        already waiting (two contracts of a year)."""
+        Doc = self.env["his.hr.document"].sudo()
+        for contract in self.sudo():
+            employee = contract.employee_id
+            for doc_type in contract._his_missing_pieces():
+                docs = employee.his_document_ids.filtered(lambda d, t=doc_type: d.type_id == t)
+                if not docs or (doc_type.his_acad_yearly and not docs.filtered(lambda d: d.state != "accepted")):
+                    Doc.create({"employee_id": employee.id, "type_id": doc_type.id})
 
     def _his_check_complete(self):
         for contract in self.sudo().filtered(lambda c: c.state == "documents"):
@@ -561,6 +567,8 @@ class HisAcadContract(models.Model):
         today = today or fields.Date.today()
         template = self.env.ref("his_hr_academic.mail_template_acad_pieces_reminder")
         for contract in self.sudo().search([("state", "=", "documents")]):
+            # A piece type added after the send (the 2026-12 list) gets its upload slot.
+            contract._his_request_pieces()
             if (contract.last_reminder_on or contract.sent_on or today) > today - timedelta(days=REMINDER_DAYS):
                 continue
             if contract.reminder_count < MAX_REMINDERS:

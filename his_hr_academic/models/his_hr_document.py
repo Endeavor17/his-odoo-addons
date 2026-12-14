@@ -29,8 +29,12 @@ class HisHrDocument(models.Model):
         current = self.browse()
         for doc_type in self.type_id:
             docs = self.filtered(lambda d, t=doc_type: d.type_id == t)
-            pending = docs.filtered(lambda d: d.state != "accepted")
-            current |= pending or docs.sorted(lambda d: (d.checked_on or fields.Date.to_date("1900-01-01"), d.id))[-1:]
+            # A type no longer asked (archived, e.g. the CV) shows its accepted paper only.
+            pending = docs.filtered(lambda d: d.state != "accepted" and d.type_id.active)
+            accepted = docs.filtered(lambda d: d.state == "accepted")
+            current |= (
+                pending or accepted.sorted(lambda d: (d.checked_on or fields.Date.to_date("1900-01-01"), d.id))[-1:]
+            )
         return current
 
     def _his_faculty_affairs_only(self):
@@ -72,9 +76,10 @@ class HisHrDocument(models.Model):
         if vals.get("state") in ("rejected", "uploaded", "missing"):
             # A piece sent back or replaced reopens a file that was complete.
             employees = self.sudo().filtered("type_id.his_academic").employee_id
+            # Only the files that miss a piece now: this year's request does not reopen last year's.
             self.env["his.acad.contract"].sudo().search(
                 [("employee_id", "in", employees.ids), ("state", "=", "complete")]
-            ).write({"state": "documents"})
+            ).filtered(lambda c: c._his_missing_pieces()).write({"state": "documents"})
         if vals.get("state") == "accepted":
             teacher = self.sudo().filtered("type_id.his_academic")
             photo = self.env.ref("his_hr_academic.doc_type_acad_photo", raise_if_not_found=False)

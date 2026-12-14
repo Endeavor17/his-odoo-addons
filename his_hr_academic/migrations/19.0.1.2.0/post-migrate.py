@@ -41,3 +41,5 @@ def migrate(cr, version):
     if cv:
         # Existing CV documents stay in the files; the type is no longer asked.
         cr.execute("UPDATE his_hr_document_type SET active = FALSE WHERE id = %s", [cv])
+        # A CV request still waiting, with no file, is no longer asked.
+        cr.execute("DELETE FROM his_hr_document WHERE type_id = %s AND state = 'missing' AND file_name IS NULL", [cv])
