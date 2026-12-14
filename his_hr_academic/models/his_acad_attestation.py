@@ -115,6 +115,8 @@ class HisAcadAttestation(models.Model):
         """R8-4 / 11: the attestation as PDF and Word, attached; the previous files go."""
         Report = self.env["ir.actions.report"]
         Attachment = self.env["ir.attachment"].sudo()
+        # Rows just added sit at the end of the cache: the paper reads them in their print order.
+        self.invalidate_recordset(["line_ids"])
         for attestation in self:
             name = "attestation_%s_%s" % (attestation.teacher_name, (attestation.name or "").replace("/", "-"))
             # Only the files generated before: never a file posted in the chatter (review 8.2 I1).
@@ -234,6 +236,8 @@ class HisAcadAttestation(models.Model):
         for attestation in self:
             if not attestation.line_ids:
                 raise UserError(_("Add at least one row (module, level, year) before checking the attestation."))
+            if attestation.line_ids.filtered(lambda r: not r.level_label or not r.year_label):
+                raise UserError(_("Every row needs a level and an academic year: complete the rows added by hand."))
             if not attestation.birth_date:
                 raise UserError(_("Type the teacher's date of birth before checking the attestation."))
             if not attestation.person_id.sudo().nom_arabe:
@@ -329,7 +333,8 @@ class HisAcadAttestationLine(models.Model):
     _order = "attestation_id, sequence, id"
 
     attestation_id = fields.Many2one("his.acad.attestation", required=True, ondelete="cascade", index=True)
-    sequence = fields.Integer(default=30)
+    # Hand rows (default 5) are for the years before Odoo: they print before the generated rows (10).
+    sequence = fields.Integer(default=5)
     manual = fields.Boolean(string="Added by Hand", readonly=True)
     semester_id = fields.Many2one("his.academic.semester", string="Semester")
     module_id = fields.Many2one("his.academic.module", string="Module")
@@ -364,10 +369,12 @@ class HisAcadAttestationLine(models.Model):
             row.level_label = row.text_level or computed
             row.year_label = his_ltr(row.text_year or row.semester_id.sudo().academic_year or "")
 
-    @api.constrains("attestation_id", "module_id", "text_module")
+    @api.constrains("attestation_id", "module_id", "text_module", "semester_id", "text_year")
     def _check_his_module(self):
         if self.filtered(lambda r: not r.module_id and not (r.text_module or "").strip()):
             raise ValidationError(_("A row needs a module: pick one or type it."))
+        if self.filtered(lambda r: not r.semester_id and not (r.text_year or "").strip()):
+            raise ValidationError(_("A row needs an academic year: pick the semester or type the year."))
 
     def _his_check_editable(self, attestations):
         check_group(self.env, "hr")

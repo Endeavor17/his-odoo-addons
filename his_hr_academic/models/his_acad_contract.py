@@ -138,6 +138,13 @@ class HisAcadContract(models.Model):
     parent_kind_label = fields.Char(compute="_compute_doc_labels")
     parent_date_label = fields.Char(compute="_compute_doc_labels")
     annex_label = fields.Char(compute="_compute_doc_labels")
+    # HR-04 article 1 (the real contract): modules and weekly hours of the contract's lines.
+    modules_label = fields.Char(compute="_compute_doc_labels")
+    weekly_total_label = fields.Char(compute="_compute_doc_labels")
+    weekly_lecture_label = fields.Char(compute="_compute_doc_labels")
+    weekly_td_label = fields.Char(compute="_compute_doc_labels")
+    weekly_tp_label = fields.Char(compute="_compute_doc_labels")
+    semester_hours_label = fields.Char(compute="_compute_doc_labels")
 
     _his_reason_methods = ("action_cancel",)
 
@@ -193,6 +200,14 @@ class HisAcadContract(models.Model):
             contract.annex_label = (
                 "الملحق 01" if any(line.rate_family == "flipped_content" for line in contract.line_ids) else ""
             )
+            lines = contract.line_ids.sorted("id")
+            contract.modules_label = "، ".join(dict.fromkeys(lines.module_id.mapped("name")))
+            lecture, td, tp = (sum(lines.mapped(f)) for f in ("hours_lecture", "hours_td", "hours_tp"))
+            contract.weekly_total_label = "%g" % (lecture + td + tp)
+            contract.weekly_lecture_label = "%g" % lecture
+            contract.weekly_td_label = "%g" % td
+            contract.weekly_tp_label = "%g" % tp
+            contract.semester_hours_label = "%g" % sum(lines.mapped("planned_hours"))
 
     @api.model_create_multi
     def create(self, vals_list):
