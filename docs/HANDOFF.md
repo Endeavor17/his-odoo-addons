@@ -5,7 +5,14 @@ modules, deployment, current state and known gaps. **Keep it current**: update
 the "State" and "Open items" sections in the same PR as the work that changes
 them.
 
-- Last updated: **2026-12-15 (night)**: the pay table template now appears in Academic HR >
+- Last updated: **2026-12-15 (late night)**: the public site on miniodoo is now the HIS careers and
+  teacher space (`his_website`, PR #137, `f3830b3`, installed on staging 01:42 UTC): HIS palette and font,
+  navy header, official address/phones/social links (from his.edu.dz), home "Teach at HIS", fr + ar; and
+  `his_theme` left the category Theme (the `website` module dropped its assets on every website page).
+  Template uploads now list the `py3o` fields/loops the new file lost and refuse unless confirmed
+  (PR #138, `72f3a66`, on staging, rolled-back smoke 5/5 on HR-07); in-browser template editing (Collabora/OnlyOffice) was studied and set aside,
+  reasons in `his_report_templates/README.md`. Academic HR PDFs refreshed (dated 2026-12-15).
+- 2026-12-15 (night): the pay table template now appears in Academic HR >
   Configuration > Document Templates (it was missing from the screen's domain, so Faculty Affairs could
   neither download nor replace it). PR #135 below is merged (`d1a1bd7`) and on staging since 23:52 UTC
   (auto -u, 0 ERROR, rolled-back smoke 5/5).
@@ -83,6 +90,7 @@ module table is **stale**: it predates purchases, finance, HR, hygiene and roles
 | Meals | `his_meal_management` (cards, prepaid plans, credits at the till) |
 | Stock / purchasing | `his_stock_mdm` (catalogue governance), `his_purchase`, `his_purchase_finance`, `his_patrimoine` (fixed assets) |
 | Facilities / support | `maintenance_university`, `his_hygiene`, `helpdesk_mgmt` + `helpdesk_mgmt_crm` (OCA), `his_helpdesk_identity_bridge` |
+| Website | `his_website` (public site = HIS careers and teacher space; needs `website_hr_recruitment`, links to `/my/teaching` from `his_hr_academic`) |
 | Platform | `his_theme`, `his_web_ui`, `web_responsive` (OCA), `his_mail_async` (invoice PDF and mail off the request), `his_metabase` |
 | Documents | `report_py3o` (OCA engine: ODT templates → PDF through LibreOffice), `his_report_templates` (template screen, trusted Template Designer group, upload checks; see its README for the security rules) |
 
@@ -339,6 +347,14 @@ Grouped by owner. Items from the notes are UNVERIFIED unless a PR number is give
   (company details in Arabic, report footer, NIF label, OdooBot in fr_FR).
 - Metabase on prod (key + dashboard numbers). Revoke the Metabase admin API key
   used for the demo. Migrate n8n (copy the encryption key, activate the workflows).
+
+**Website (`his_website`), for the Director**
+- Official vector logo (the site uses the repo's white PNG), the public e-mail address (none shown),
+  the current programme list per faculty (his.edu.dz FR and EN lists differ), and the website's
+  default language (still en_US; fr would change URLs already sent by mail).
+- The job record "[FICTIF] Enseignants vacataires" shows "Remote" and no description: fill or archive.
+- Portal tables (`/my/teaching`) overflow on phones; `/api/campus/version` answers 404 on staging since
+  2026-12-11 (odoo-upgrade reports it as a failed check).
 
 **Waiting on the business**
 - **POS VAT**: `docs/validation_tva_caisse.md` sits **untracked** in the working
