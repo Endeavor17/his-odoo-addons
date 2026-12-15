@@ -39,7 +39,7 @@ class TestPortal(ContractMixin, InterviewMixin, HisAcadCase, HttpCase):
                 }
             )
         )
-        sheet.state = "sent"
+        sheet.state = "accepted"
         contract = cls.env["his.acad.contract"].sudo()._his_from_lines(sheet.line_ids)
         contract.state = "generated"
         contract.pdf_id = (
@@ -228,7 +228,7 @@ class TestPortal(ContractMixin, InterviewMixin, HisAcadCase, HttpCase):
                 }
             )
         )
-        sheet.state = "sent"
+        sheet.state = "accepted"
         contract = self.env["his.acad.contract"].sudo()._his_from_lines(sheet.line_ids)
         contract.state = "generated"
         contract.action_send()

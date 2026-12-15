@@ -18,6 +18,7 @@ from . import (
     test_interview,
     test_mission,
     test_need,
+    test_offer,
     test_pay_run,
     test_pay_settings,
     test_pay_table,

@@ -45,8 +45,16 @@
                 <!-- Ce que l'enseignant doit faire, avant tout le reste. -->
                 <t t-set="todo_renewals" t-value="renewals.filtered(lambda r: r._his_can_answer() and not r.answered_on)"/>
                 <t t-set="todo_pieces" t-value="pieces.filtered(lambda p: p.state in upload_states)"/>
-                <section t-if="todo_renewals or todo_pieces" class="his-card o_his_todo">
+                <t t-set="todo_offers" t-value="sheets.filtered(lambda s: s.state == 'sent')"/>
+                <section t-if="todo_offers or todo_renewals or todo_pieces" class="his-card o_his_todo">
                     <h2>To do</h2>
+                    <div t-foreach="todo_offers" t-as="offer" class="his-row">
+                        <div class="his-row-main">
+                            <div class="his-row-title">Teaching offer, <t t-out="offer.semester_id.display_name"/></div>
+                            <div class="his-row-sub"><span dir="ltr" t-out="offer.offer_number"/></div>
+                        </div>
+                        <a t-attf-href="/his/acad/offer/#{offer.offer_token}" class="btn btn-sm btn-primary rounded-0">Answer</a>
+                    </div>
                     <div t-foreach="todo_renewals" t-as="renewal" class="his-row">
                         <div class="his-row-main">
                             <div class="his-row-title">Teaching in <t t-out="renewal.next_semester_id.display_name"/></div>
@@ -83,7 +91,7 @@
                     <p t-if="not attestations" class="text-muted mb-0">No attestation yet.</p>
                     <div t-foreach="attestations" t-as="attestation" class="his-row">
                         <div class="his-row-main">
-                            <div class="his-row-title" dir="ltr" style="text-align: start" t-out="attestation.name"/>
+                            <div class="his-row-title"><span dir="ltr" t-out="attestation.name"/></div>
                             <div class="his-row-sub">Handed over on <span t-field="attestation.handed_on"/></div>
                         </div>
                         <a t-attf-href="/my/teaching/attestation/#{attestation.id}/pdf" class="btn btn-sm btn-outline-primary rounded-0">Download</a>
@@ -117,9 +125,10 @@
 
                 <section class="his-card">
                     <h2>My teaching sheets</h2>
-                    <p t-if="not sheets" class="text-muted mb-0">No teaching sheet yet.</p>
-                    <t t-foreach="sheets" t-as="sheet">
-                        <h3 class="h6 fw-bold mt-3"><t t-out="sheet.semester_id.display_name"/> · <span dir="ltr" t-out="sheet.name"/></h3>
+                    <t t-set="accepted_sheets" t-value="sheets - todo_offers"/>
+                    <p t-if="not accepted_sheets" class="text-muted mb-0">No teaching sheet yet.</p>
+                    <t t-foreach="accepted_sheets" t-as="sheet">
+                        <h3 class="h6 fw-bold mt-3"><t t-out="sheet.semester_id.display_name"/> · <span dir="ltr" t-out="sheet.offer_number or sheet.name"/></h3>
                         <div t-foreach="sheet.line_ids" t-as="line" class="his-row">
                             <div class="his-row-main">
                                 <div class="his-row-title"><t t-out="line.module_id.name"/></div>

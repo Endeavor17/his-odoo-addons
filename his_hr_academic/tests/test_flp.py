@@ -53,7 +53,7 @@ class TestFlp(ContractMixin, InterviewMixin, HisAcadCase):
         )
         self.assertEqual(line.sheet_id.person_id, self.teacher)
         self.assertEqual(
-            (line.sheet_id.source, line.sheet_id.state, line.sheet_id.semester_id), ("flp", "sent", self.semester)
+            (line.sheet_id.source, line.sheet_id.state, line.sheet_id.semester_id), ("flp", "accepted", self.semester)
         )
         self.assertEqual(line.contract_id.kind, "hr05")
         self.assertEqual(line.hourly_rate, 4850)

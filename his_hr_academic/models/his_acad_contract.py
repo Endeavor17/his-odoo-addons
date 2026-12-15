@@ -8,7 +8,7 @@ from odoo.exceptions import AccessError, UserError
 
 from .his_acad_import import _faculty_affairs_user
 from .his_acad_need import check_group
-from .his_acad_sheet import IN_PRESENCE, RATE_FIELDS
+from .his_acad_sheet import IN_PRESENCE, RATE_FIELDS, SEASONS_AR
 from .his_acad_writeback import CONTRACT_VALUES
 
 _logger = logging.getLogger(__name__)
@@ -56,7 +56,6 @@ CONTRACT_PROTECTED = {
 COPY_FIELDS = ("copy_ministry", "copy_teacher", "copy_file")
 # The FLP contract column's values (exact dropdown text), and the contract's own name in Arabic.
 KIND_VALUE = dict(zip(("hr04", "hr05", "hr06"), CONTRACT_VALUES, strict=True))
-SEASONS_AR = {"fall": "الخريفي", "spring": "الربيعي"}
 
 
 def his_acad_director(env, company):

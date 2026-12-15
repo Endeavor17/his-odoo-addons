@@ -131,11 +131,11 @@ class TestRenewalDecision(RenewalMixin, ContractMixin, InterviewMixin, HisAcadCa
         self._answer()
         self._head().action_his_continue()
         self._head().action_his_assign(self.mod_a)
-        self.renewal.sheet_id.with_user(self.users["pedagogy"]).action_send()
+        self._send_offer(self.renewal.sheet_id)
         mail = (
             self.env["mail.mail"]
             .sudo()
-            .search([("email_to", "ilike", "decide@example.dz"), ("model", "=", "his.acad.sheet")])
+            .search([("email_to", "ilike", "decide@example.dz"), ("attachment_ids.name", "=like", "HR-03_%")])
         )
         self.assertEqual(len(mail), 1)
 

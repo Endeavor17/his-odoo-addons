@@ -24,3 +24,13 @@ class HisAcadCase(TransactionCase):
                 "group_ids": [(6, 0, cls.env.ref("base.group_user").ids)],
             }
         )
+
+    def _send_offer(self, sheet, accept=None):
+        """The whole way of HR-03: handed over, priced, sent, then answered (accept True or False)."""
+        sheet.with_user(self.users["pedagogy"]).action_submit()
+        for line in sheet.line_ids.with_user(self.users["hr"]).filtered(lambda line: not line.hourly_rate):
+            line.write({"hourly_rate": 3000, "rate_reason": "No grade yet"})
+        sheet.with_user(self.users["hr"]).action_send()
+        if accept is not None:
+            sheet.sudo()._his_answer(accept, "Too far" if not accept else False)
+        return sheet

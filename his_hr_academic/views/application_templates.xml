@@ -156,6 +156,8 @@
             .his-acad .form-control, .his-acad .form-select, .his-acad .btn, .his-acad .alert { border-radius: 0; }
             .his-acad .form-check { padding-inline-start: 1.75rem; }
             .his-acad .form-check-input { float: inline-start; margin-inline-start: -1.75rem; }
+            .his-acad .his-acad-offer-line { display: flex; justify-content: space-between; gap: 1rem; padding: .6rem 0; border-bottom: 1px solid #dde5e8; }
+            .his-acad .his-acad-offer-total { border-bottom: 0; color: var(--his-navy); font-size: 1.1rem; }
             .his-acad .btn-his { background: var(--his-navy); color: #fff; border: 0; padding: .75rem 1.25rem; width: 100%; }
             .his-acad .btn-his:hover { background: #002a57; color: #fff; }
             .his-acad-hero, .his-acad-band { background-color: #003874; border-bottom: 4px solid #00acc0; color: #fff; }

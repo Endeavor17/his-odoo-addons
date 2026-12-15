@@ -640,7 +640,7 @@ class HisAcadImport(models.Model):
         Sheet = self.env["his.acad.sheet"].sudo()
         sheet = Sheet.search(
             [("person_id", "=", person.id), ("semester_id", "=", semester.id), ("source", "=", "flp")], limit=1
-        ) or Sheet.create({"person_id": person.id, "semester_id": semester.id, "source": "flp", "state": "sent"})
+        ) or Sheet.create({"person_id": person.id, "semester_id": semester.id, "source": "flp", "state": "accepted"})
         line = (
             self.env["his.acad.sheet.line"]
             .sudo()

@@ -116,7 +116,7 @@ class TestRenewalEnd(RenewalMixin, ContractMixin, InterviewMixin, HisAcadCase):
                 }
             )
         )
-        sheet.state = "sent"
+        sheet.state = "accepted"
         self.env["his.acad.contract"].sudo()._his_from_lines(sheet.line_ids).state = "signed"
         self.semester.sudo().with_context(his_acad_today=date(2027, 6, 1)).action_his_open_renewal()
         renewal = self.env["his.acad.renewal"].sudo().search([("person_id", "=", person.id)])
@@ -168,7 +168,7 @@ class TestRenewalEnd(RenewalMixin, ContractMixin, InterviewMixin, HisAcadCase):
                 }
             )
         )
-        sheet.state = "sent"
+        sheet.state = "accepted"
         self.env["his.acad.contract"].sudo()._his_from_lines(sheet.line_ids).state = "signed"
         self.semester.sudo().with_context(his_acad_today=date(2027, 6, 1)).action_his_open_renewal()
         renewal = self.env["his.acad.renewal"].sudo().search([("person_id", "=", person.id)])

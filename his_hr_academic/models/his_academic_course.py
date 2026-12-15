@@ -24,6 +24,7 @@ class HisAcademicCourse(models.Model):
                 [
                     ("sheet_id.semester_id", "in", self.semester_id.ids),
                     ("module_id", "in", self.module_id.ids),
+                    ("sheet_id.state", "!=", "declined"),
                     "|",
                     ("contract_id", "=", False),
                     ("contract_id.state", "!=", "cancelled"),

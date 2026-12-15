@@ -40,7 +40,7 @@ class RenewalMixin:
                 }
             )
         )
-        sheet.state = "sent"
+        sheet.state = "accepted"
         contract = cls.env["his.acad.contract"].sudo()._his_from_lines(sheet.line_ids)
         contract._his_portal_user()
         contract.state = state
@@ -254,7 +254,7 @@ class TestRenewal(RenewalMixin, ContractMixin, InterviewMixin, HisAcadCase):
                 }
             )
         )
-        sheet.state = "sent"
+        sheet.state = "accepted"
         contract = self.env["his.acad.contract"].sudo()._his_from_lines(sheet.line_ids)
         contract.state = "signed"
         self._open()
