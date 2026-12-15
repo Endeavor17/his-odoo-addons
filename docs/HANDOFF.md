@@ -11,6 +11,11 @@ them.
   Apply runs the upload checks and a test PDF, then goes live; the previous template is one click away;
   History says who changed what. Staging only: production waits for the user to see the trial. The editor
   needs the system parameter `his_report_templates.collabora_url` (empty = no Edit button).
+  **On staging since 10:07 UTC (`62cb7d3`, his-infra `33b3b6a`), checked in Chrome as a designer**: HR-07
+  edited, tested, applied, attestation printed in Arabic, rolled back; programme head and QA get no Edit
+  button and are refused. First opening 1.5 MB: 6 s that day (~1 MB/s), 100 s at a simulated 16 KB/s;
+  next openings 2 to 4 s. Open: DNS record for the editor (temporary address today, see
+  his-infra `staging/README.md`), and the production decision.
 - 2026-12-15 (late night): the public site on miniodoo is now the HIS careers and
   teacher space (`his_website`, PR #137, `f3830b3`, installed on staging 01:42 UTC): HIS palette and font,
   navy header, official address/phones/social links (from his.edu.dz), home "Teach at HIS", fr + ar; and
