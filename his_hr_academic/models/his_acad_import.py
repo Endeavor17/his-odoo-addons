@@ -533,6 +533,7 @@ class HisAcadImport(models.Model):
         lines = Line.search(domain).filtered(
             lambda line: (
                 line.contract_id.state != "cancelled"
+                and line.sheet_id.state != "declined"
                 and module_key
                 in {" ".join((line.module_id.name or "").split()).casefold(), (line.module_id.code or "").casefold()}
                 and (not line.group_id or (line.group_id.name or "").strip().casefold() == group_key)
@@ -640,7 +641,7 @@ class HisAcadImport(models.Model):
         Sheet = self.env["his.acad.sheet"].sudo()
         sheet = Sheet.search(
             [("person_id", "=", person.id), ("semester_id", "=", semester.id), ("source", "=", "flp")], limit=1
-        ) or Sheet.create({"person_id": person.id, "semester_id": semester.id, "source": "flp", "state": "sent"})
+        ) or Sheet.create({"person_id": person.id, "semester_id": semester.id, "source": "flp", "state": "accepted"})
         line = (
             self.env["his.acad.sheet.line"]
             .sudo()

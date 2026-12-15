@@ -10,8 +10,15 @@ them.
   website and portal page the title band, light ground and white cards (`his_website.page_band`; a portal page
   names itself with `his_page_title`); the teacher space starts with "To do". **Every** survey page has the HIS
   look through `#wrapwrap.o_survey_background`: the `his_branded` switch is gone, nothing to declare for a
-  new survey. Jobs without address read "Bordj El Kiffan, Algiers" instead of "Remote". Next: PR 2, HR-03 as a priced
-  offer the teacher accepts or declines.
+  new survey. Jobs without address read "Bordj El Kiffan, Algiers" instead of "Remote". PR #142, merged.
+- 2026-12-15 (evening), PR 2: **HR-03 is a priced offer** (`his.acad.sheet`). Programme head completes -> "Price to
+  Check" -> Faculty Affairs check and send -> "Waiting for the Answer" -> "Accepted" / "Declined". The teacher
+  answers at `/his/acad/offer/<token>` (no account) or Faculty Affairs record it; **only an acceptance opens the
+  contract**, at the accepted rate, then frozen. A rate off the grid is a normal exception and needs a reason (Faculty
+  Affairs, 2026-12-15). Programme heads no longer send nor print HR-03: it shows the pay; nor do they read the
+  Hourly Rates grid any more (user, 2026-12-15). Document = Faculty
+  Affairs' Arabic Word file, numbered `S27ODT-n` (one sequence per semester, starts at 1). Sheets sent before
+  count as accepted (migration 19.0.1.3.0). Generator: `make_hr03_odt.py` in the academic workspace.
 - 2026-12-15 (morning): document templates are edited **in the browser**: Collabora CODE
   (free edition) + our own WOPI connector in `his_report_templates` (PR #140, spec
   `docs/superpowers/specs/2026-12-15-template-editor-design.md`). Edit saves a draft that nothing prints;
@@ -408,10 +415,7 @@ Grouped by owner. Items from the notes are UNVERIFIED unless a PR number is give
   **one row per key (the last in sheet order)**: in parallel, rows sharing a key raced on the
   same import record and every applicant touched the pool job's counter (serialization
   failures recorded as row errors).
-- The real HR-03 teaching sheet template: Faculty Affairs replace the shipped default from the
-  template screen when they deliver it.
-
-**Academic HR PR 5 (needs the Director or Faculty Affairs)**
+- HR-03: done on 2026-12-15 (Faculty Affairs' own document, see the top of this file).
 - W1 and W1b are **active** on staging every 15 min since 2026-12-13 (semester "2026-2027
   Automne" receives the FLP rows). The live sheet is only read; W1b writes only to the HIS test
   copy (C99-* fictional rows). 2026-12-13: the 23 teacher names of the FLP rows were loaded on
@@ -486,7 +490,7 @@ Grouped by owner. Items from the notes are UNVERIFIED unless a PR number is give
   can be); a teacher with two attestations signed or with the director makes the update log an error and the
   unique index fail: hand over or cancel one first. Before deploying, list reports with an uploaded custom
   template (`py3o_template_id`) on the attestation, contracts and sheet: an old HR-07 reads removed fields.
-- Still missing from Faculty Affairs: HR-03 teaching sheet, approval of HR-05/06 wording, IRA/HTC company data,
+- Still missing from Faculty Affairs (HR-03 received 2026-12-15): approval of HR-05/06 wording, IRA/HTC company data,
   the stamp, the HIS-Moustachir agreement itself (the file given is the teacher's adhesion form).
 - HR-04 / HR-05 / HR-06 print the year range "2026-2027" in Arabic paragraphs without direction marks, so
   LibreOffice shows "2027-2026" (HR-07 wraps it in U+2066..U+2069). Asked: change the contracts too or keep the

@@ -30,5 +30,5 @@
         <field name="context">{'search_default_group_family': 1}</field>
     </record>
     <menuitem id="menu_acad_rate" name="Hourly Rates" parent="menu_acad_config" sequence="20"
-        action="action_his_acad_rate" groups="group_acad_hr,group_acad_pedagogy,group_acad_director"/>
+        action="action_his_acad_rate" groups="group_acad_hr,-group_acad_pedagogy,group_acad_director"/>
 </odoo>

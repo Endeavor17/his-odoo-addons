@@ -39,7 +39,11 @@ class TeacherPortal(CustomerPortal):
         Contract = request.env["his.acad.contract"].sudo()
         if not person:
             return person, request.env["his.acad.sheet"].sudo(), Contract, request.env["his.hr.document"].sudo()
-        sheets = request.env["his.acad.sheet"].sudo().search([("person_id", "=", person.id), ("state", "=", "sent")])
+        sheets = (
+            request.env["his.acad.sheet"]
+            .sudo()
+            .search([("person_id", "=", person.id), ("state", "in", ("sent", "accepted"))])
+        )
         contracts = Contract.search([("person_id", "=", person.id), ("state", "in", VISIBLE_STATES)])
         pieces = (
             request.env["his.hr.document"]

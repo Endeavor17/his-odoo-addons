@@ -18,8 +18,8 @@ class TestSheet(InterviewMixin, HisAcadCase):
         app.with_user(user or self.users["hr"]).action_his_acad_prepare_sheet()
         return self.env["his.acad.sheet"].search([("applicant_id", "=", app.id)])
 
-    def _send(self, sheet, user=None):
-        sheet.with_user(user or self.users["pedagogy"]).action_send()
+    def _send(self, sheet, accept=None):
+        self._send_offer(sheet, accept=accept)
 
     def test_prepare_sheet_prefills_from_need_and_wishes(self):
         need, app = self._validated()
@@ -58,26 +58,31 @@ class TestSheet(InterviewMixin, HisAcadCase):
         line.write({"hours_lecture": 1.5, "hours_td": 1.5, "hours_tp": 0, "weeks": 14})
         self.assertEqual(line.planned_hours, 42)
 
-    def test_send_mails_pdf_and_moves_applicant(self):
+    def test_send_mails_the_offer_and_moves_applicant(self):
         need, app = self._validated(email="v4@example.dz", need_modules=self.mod_a)
         app.sudo()._his_link_person()
         sheet = self._prepare(app)
         self._send(sheet)
         self.assertEqual(sheet.state, "sent")
         self.assertEqual(app.his_acad_state, "sheet_sent")
-        pdf = self.env["ir.attachment"].search([("res_model", "=", "his.acad.sheet"), ("res_id", "=", sheet.id)])
-        self.assertEqual(len(pdf), 1)
-        self.assertTrue(base64.b64decode(pdf.datas).startswith(b"%PDF"))
-        self.assertTrue(pdf.name.startswith("teaching_sheet_"))
+        self.assertTrue(base64.b64decode(sheet.sudo().offer_pdf).startswith(b"%PDF"))
         mail = (
             self.env["mail.mail"]
             .sudo()
-            .search([("email_to", "ilike", "v4@example.dz"), ("attachment_ids", "in", pdf.ids)])
+            .search(
+                [
+                    ("email_to", "ilike", "v4@example.dz"),
+                    ("attachment_ids.name", "=", f"HR-03_{sheet.offer_number}.pdf"),
+                ]
+            )
         )
-        self.assertTrue(mail)
-        self.assertTrue(sheet.activity_ids.filtered(lambda a: a.user_id == self.users["hr"]))
-        self.assertIn("Sheet sent", sheet.sudo().his_step_ids.mapped("step"))
+        self.assertEqual(len(mail), 1)
+        self.assertIn(f"/his/acad/offer/{sheet.sudo().offer_token}", mail.body_html)
+        self.assertIn("Offer sent", sheet.sudo().his_step_ids.mapped("step"))
+        self.assertEqual(need.state, "validated", "an offer without answer covers nothing")
+        sheet.sudo()._his_answer(True)
         self.assertEqual(need.state, "covered")
+        self.assertTrue(sheet.activity_ids.filtered(lambda a: a.user_id == self.users["hr"]))
 
     def test_send_needs_a_line_and_a_person(self):
         _need, app = self._validated(email="v5@example.dz")
@@ -108,12 +113,12 @@ class TestSheet(InterviewMixin, HisAcadCase):
         self.assertTrue(app.sudo().his_staff_person_id)
         self.assertNotEqual(app.sudo().his_staff_person_id, person)
 
-    def test_need_covered_when_all_modules_sent(self):
+    def test_need_covered_when_all_modules_accepted(self):
         need, app = self._validated(email="v7@example.dz", need_modules=self.mod_a | self.mod_b)
         app.sudo()._his_link_person()
         sheet = self._prepare(app)
         sheet.line_ids.filtered(lambda line: line.module_id == self.mod_b).unlink()
-        self._send(sheet)
+        self._send(sheet, accept=True)
         self.assertEqual(need.state, "validated", "module B is still uncovered")
 
     def test_sent_sheet_is_frozen(self):
@@ -130,7 +135,7 @@ class TestSheet(InterviewMixin, HisAcadCase):
         _need, app = self._validated(email="v9@example.dz")
         sheet = self._prepare(app)
         report = self.env.ref("his_hr_academic.report_acad_sheet")
-        for user in (self.plain, self.users["director"]):
+        for user in (self.plain, self.users["director"], self.users["pedagogy"]):
             with self.subTest(user=user.login), self.assertRaises(AccessError):
                 self.env["ir.actions.report"].with_user(user).sudo()._render_py3o(report, sheet.ids)
 
@@ -200,4 +205,4 @@ class TestSheet(InterviewMixin, HisAcadCase):
         self.users["pedagogy"].sudo().lang = "en_US"
         self._send(self._prepare(app))
         mail = self.env["mail.mail"].sudo().search([("email_to", "ilike", "v15@example.dz")], order="id desc", limit=1)
-        self.assertTrue(mail.subject.startswith("Votre fiche technique"), mail.subject)
+        self.assertTrue(mail.subject.startswith("Votre offre d'enseignement"), mail.subject)

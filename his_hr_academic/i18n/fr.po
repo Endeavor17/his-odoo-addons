@@ -16,6 +16,16 @@ msgstr ""
 
 #. module: his_hr_academic
 #. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_sheet.py:0
+msgid ""
+"%(module)s: %(rate)s DA is not the grid's rate (%(grid)s DA). Give the "
+"reason of the exception."
+msgstr ""
+"%(module)s : %(rate)s DA n'est pas le taux de la grille (%(grid)s DA). "
+"Donnez le motif de l'exception."
+
+#. module: his_hr_academic
+#. odoo-python
 #: code:addons/his_hr_academic/models/his_acad_attestation.py:0
 msgid ""
 "%(modules)s has no level: set it on the module (Academic HR catalogue), then"
@@ -41,11 +51,30 @@ msgstr "%(name)s n’est pas enseignant(e)."
 
 #. module: his_hr_academic
 #. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_sheet.py:0
+msgid "%s accepted the offer: prepare the file and the contract"
+msgstr "%s a accepté l'offre : préparer le dossier et le contrat"
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_sheet.py:0
+msgid "%s declined the offer: revise it or look for another teacher"
+msgstr "%s a refusé l'offre : la revoir ou chercher un autre enseignant"
+
+#. module: his_hr_academic
+#. odoo-python
 #: code:addons/his_hr_academic/models/his_acad_contract.py:0
+#: code:addons/his_hr_academic/models/his_acad_sheet.py:0
 msgid "%s has no e-mail address: add it on the teacher's record first."
 msgstr ""
 "%s n'a pas d'adresse e-mail : ajoutez-la d'abord sur la fiche de "
 "l'enseignant."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_sheet.py:0
+msgid "%s has no hourly rate: type it before sending the offer."
+msgstr "%s n'a pas de taux horaire : saisissez-le avant d'envoyer l'offre."
 
 #. module: his_hr_academic
 #. odoo-python
@@ -83,6 +112,11 @@ msgstr ""
 "object.semester_id.display_name)"
 
 #. module: his_hr_academic
+#: model:ir.actions.report,print_report_name:his_hr_academic.report_acad_sheet
+msgid "'HR-03_%s' % (object.offer_number or object.name.replace('/', '-'))"
+msgstr "'HR-03_%s' % (object.offer_number or object.name.replace('/', '-'))"
+
+#. module: his_hr_academic
 #: model:ir.actions.report,print_report_name:his_hr_academic.report_acad_attestation
 msgid "'attestation_%s' % (object.name or '').replace('/', '-')"
 msgstr "'attestation_%s' % (object.name or '').replace('/', '-')"
@@ -91,15 +125,6 @@ msgstr "'attestation_%s' % (object.name or '').replace('/', '-')"
 #: model:ir.actions.report,print_report_name:his_hr_academic.report_acad_pay_table
 msgid "'pay_table_%s' % object.semester_id.display_name"
 msgstr "'pay_table_%s' % object.semester_id.display_name"
-
-#. module: his_hr_academic
-#: model:ir.actions.report,print_report_name:his_hr_academic.report_acad_sheet
-msgid ""
-"'teaching_sheet_%s_%s' % (object.teacher_name, "
-"object.semester_id.display_name)"
-msgstr ""
-"'teaching_sheet_%s_%s' % (object.teacher_name, "
-"object.semester_id.display_name)"
 
 #. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_applicant__his_acad_weekly_hours__10
@@ -150,6 +175,11 @@ msgstr "8 h"
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_applicant__his_acad_weekly_hours__9
 msgid "9 h"
 msgstr "9 h"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.offer_page
+msgid "<b>Total for the semester</b>"
+msgstr "<b>Total du semestre</b>"
 
 #. module: his_hr_academic
 #: model:mail.template,body_html:his_hr_academic.mail_template_acad_form
@@ -281,15 +311,17 @@ msgstr ""
 msgid ""
 "<div>\n"
 "    <p>Hello <t t-out=\"object.teacher_name\"/>,</p>\n"
-"    <p>Welcome to HIS. Your teaching sheet for <b t-out=\"object.semester_id.display_name\"/> is attached: modules, groups, hours and days.</p>\n"
-"    <p>Faculty Affairs will contact you to complete your file and sign your contract.</p>\n"
+"    <p>HIS offers you to teach in <b t-out=\"object.semester_id.display_name\"/>. The attached document gives the modules, the hours and the fees.</p>\n"
+"    <p><a t-att-href=\"object.offer_url\" style=\"display: inline-block; padding: 10px 20px; background-color: #003874; color: #ffffff; text-decoration: none;\">Read the offer and answer</a></p>\n"
+"    <p>This link is personal: do not forward it. Your contract is prepared once you accept.</p>\n"
 "</div>\n"
 "            "
 msgstr ""
 "<div>\n"
 "    <p>Bonjour <t t-out=\"object.teacher_name\"/>,</p>\n"
-"    <p>Bienvenue à HIS. Votre fiche technique d'enseignement pour <b t-out=\"object.semester_id.display_name\"/> est jointe : modules, groupes, heures et jours.</p>\n"
-"    <p>Les Affaires professorales vous contacteront pour compléter votre dossier et signer votre contrat.</p>\n"
+"    <p>HIS vous propose d'enseigner au semestre <b t-out=\"object.semester_id.display_name\"/>. Le document joint donne les modules, les volumes horaires et les honoraires.</p>\n"
+"    <p><a t-att-href=\"object.offer_url\" style=\"display: inline-block; padding: 10px 20px; background-color: #003874; color: #ffffff; text-decoration: none;\">Lire l'offre et répondre</a></p>\n"
+"    <p>Ce lien est personnel : ne le transférez pas. Votre contrat est préparé dès que vous acceptez.</p>\n"
 "</div>\n"
 "            "
 
@@ -491,16 +523,19 @@ msgstr ""
 
 #. module: his_hr_academic
 #. odoo-python
-#: code:addons/his_hr_academic/models/his_acad_sheet.py:0
-msgid "A sent teaching sheet no longer changes."
-msgstr "Une fiche transmise ne change plus."
-
-#. module: his_hr_academic
-#. odoo-python
 #: code:addons/his_hr_academic/models/his_acad_need.py:0
 msgid "A submitted need no longer changes: cancel it and enter a new one."
 msgstr ""
 "Un besoin soumis ne change plus : annulez-le et saisissez-en un nouveau."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_need.py:0
+msgid ""
+"A teacher holds an offer for this need: Faculty Affairs take it back first."
+msgstr ""
+"Un enseignant a reçu une offre pour ce besoin : les Affaires professorales "
+"la reprennent d'abord."
 
 #. module: his_hr_academic
 #: model:ir.model.fields,help:his_hr_academic.field_his_academic_course__his_acad_covered
@@ -510,6 +545,12 @@ msgid ""
 msgstr ""
 "Une ligne d'enseignement du semestre (non annulée) couvre ce module, ce mode"
 " et ce groupe."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_sheet.py:0
+msgid "A teaching sheet handed over to Faculty Affairs no longer changes."
+msgstr "Une fiche transmise aux Affaires professorales ne change plus."
 
 #. module: his_hr_academic
 #. odoo-python
@@ -640,8 +681,8 @@ msgstr "RH académique : votre attestation d’enseignement"
 
 #. module: his_hr_academic
 #: model:mail.template,name:his_hr_academic.mail_template_acad_sheet
-msgid "Academic HR: your teaching sheet"
-msgstr "RH académique : votre fiche technique"
+msgid "Academic HR: your teaching offer"
+msgstr "RH académique : votre offre d'enseignement"
 
 #. module: his_hr_academic
 #: model:ir.model,name:his_hr_academic.model_his_acad_import
@@ -683,6 +724,7 @@ msgstr "Étape académique"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__academic_year
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__academic_year
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_attestation_view_form
 msgid "Academic Year"
 msgstr "Année universitaire"
@@ -701,6 +743,11 @@ msgstr "Rang académique"
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_contract_view_form
 msgid "Accept"
 msgstr "Accepter"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_sheet__state__accepted
+msgid "Accepted"
+msgstr "Acceptée"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_res_company__his_accreditation_date
@@ -855,6 +902,11 @@ msgid "Amendment (HR-06)"
 msgstr "Avenant (HR-06)"
 
 #. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_sheet_view_form
+msgid "Amount"
+msgstr "Montant"
+
+#. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_mission__amount
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_flat_wizard__amount
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_justify_wizard__amount
@@ -956,6 +1008,7 @@ msgstr "Réponse reçue"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal__answered_on
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__answered_on
 msgid "Answered On"
 msgstr "Répondu le"
 
@@ -1284,6 +1337,11 @@ msgid "Campus+ Team"
 msgstr "Équipe Campus+"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__can_offer_again
+msgid "Can Offer Again"
+msgstr "Nouvelle offre possible"
+
+#. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_attestation_view_form
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_book_wizard_view_form
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_contract_view_form
@@ -1314,6 +1372,12 @@ msgstr "Annuler le contrat"
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_need_view_form
 msgid "Cancel the Need"
 msgstr "Annuler le besoin"
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_sheet.py:0
+msgid "Cancel the contract first."
+msgstr "Annulez d'abord le contrat."
 
 #. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_attestation__state__cancelled
@@ -1450,6 +1514,7 @@ msgstr "Sociétés"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_mission__company_id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_line__company_id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_run__company_id
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__company_id
 msgid "Company"
 msgstr "Société"
 
@@ -1734,11 +1799,26 @@ msgid "Current Value"
 msgstr "Valeur actuelle"
 
 #. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.offer_page
+msgid "DA"
+msgstr "DA"
+
+#. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_line__hourly_rate
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_rate__amount
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet_line__hourly_rate
 msgid "DA per Hour"
 msgstr "DA par heure"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.offer_page
+msgid "DA per hour"
+msgstr "DA de l'heure"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_sheet_view_form
+msgid "DA/h"
+msgstr "DA/h"
 
 #. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_applicant__his_acad_degree__des
@@ -1818,6 +1898,11 @@ msgstr "Décision"
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_renewal_form
 msgid "Decisions"
 msgstr "Décisions"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_sheet__state__declined
+msgid "Declined"
+msgstr "Déclinée"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_line__deducted_label
@@ -1962,6 +2047,11 @@ msgstr "Fait par"
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_teaching
 msgid "Download"
 msgstr "Télécharger"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.offer_page
+msgid "Download the full document (PDF)"
+msgstr "Télécharger le document complet (PDF)"
 
 #. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_batch__state__draft
@@ -2151,6 +2241,15 @@ msgid "Faculty Affairs hand the badge over."
 msgstr "Les Affaires professorales remettent le badge."
 
 #. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.offer_page
+msgid ""
+"Faculty Affairs now prepare your contract. They will write to you about the "
+"documents to send."
+msgstr ""
+"Les Affaires professorales préparent maintenant votre contrat. Elles vous "
+"écriront pour les pièces à envoyer."
+
+#. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__faculty_label
 msgid "Faculty Label"
 msgstr "Libellé du département"
@@ -2300,6 +2399,7 @@ msgstr "Formulaire envoyé"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_contract__academic_year
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_sheet__academic_year
 msgid "Format YYYY-YYYY, e.g. 2026-2027."
 msgstr "Format AAAA-AAAA, p. ex. 2026-2027."
 
@@ -2407,6 +2507,16 @@ msgid "Grade Label Ar"
 msgstr "Libellé du grade (AR)"
 
 #. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_sheet_view_form
+msgid "Grid"
+msgstr "Grille"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet_line__grid_rate
+msgid "Grid Rate"
+msgstr "Taux de la grille"
+
+#. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.application_band
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.application_hero
 msgid "HIS University"
@@ -2427,6 +2537,11 @@ msgstr "Pièce RH"
 #: model:ir.model,name:his_hr_academic.model_his_hr_document_type
 msgid "HR Document Type"
 msgstr "Type de pièce RH"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_sheet_view_form
+msgid "Hand Over to Faculty Affairs"
+msgstr "Transmettre aux Affaires professorales"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_attestation__handed_on
@@ -2561,6 +2676,11 @@ msgid "Hours you can teach per week"
 msgstr "Heures que vous pouvez enseigner par semaine"
 
 #. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.offer_page
+msgid "I accept this offer"
+msgstr "J'accepte cette offre"
+
+#. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.application_form
 msgid ""
 "I confirm that my answers are accurate and I agree that HIS keeps my "
@@ -2571,6 +2691,11 @@ msgstr ""
 "candidature dans sa base de CV pour me contacter selon ses besoins "
 "d'enseignement (loi 18-07). Je peux en demander la suppression à tout "
 "moment."
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.offer_page
+msgid "I decline this offer"
+msgstr "Je refuse cette offre"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_attestation__id
@@ -2695,6 +2820,13 @@ msgstr "Si coché de nouveaux messages requièrent votre attention."
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_writeback__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
 msgstr "Si coché, des messages n'ont pas pu être livré."
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.offer_page
+msgid "If you accept, Faculty Affairs prepare your contract on these terms."
+msgstr ""
+"Si vous acceptez, les Affaires professorales préparent votre contrat à ces "
+"conditions."
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_resolve_wizard__import_id
@@ -3595,6 +3727,21 @@ msgid "Number of messages with delivery error"
 msgstr "Nombre de messages avec erreur de livraison"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__offer_pdf
+msgid "Offer (PDF)"
+msgstr "Offre (PDF)"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__offer_number
+msgid "Offer Number"
+msgstr "N° de l'offre"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__offer_token
+msgid "Offer Token"
+msgstr "Jeton de l'offre"
+
+#. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_step__decision__on_hold
 msgid "On Hold"
 msgstr "En attente"
@@ -3720,6 +3867,11 @@ msgstr "Ouvrir la grille d'entretien"
 #: code:addons/his_hr_academic/models/hr_employee.py:0
 msgid "Open the teacher's profile"
 msgstr "Ouvrir la fiche de l'enseignant"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.offer_page
+msgid "Or tell us why you decline"
+msgstr "Ou dites-nous pourquoi vous refusez"
 
 #. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_pay_flat_wizard__flat_kind__other
@@ -3933,10 +4085,20 @@ msgid "Please check the highlighted answers."
 msgstr "Vérifiez les réponses signalées."
 
 #. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_sheet_view_form
+msgid "Prepare a New Offer"
+msgstr "Préparer une nouvelle offre"
+
+#. module: his_hr_academic
 #. odoo-python
 #: code:addons/his_hr_academic/models/hr_applicant.py:0
 msgid "Prepare the teaching sheet of a validated applicant."
 msgstr "Préparez la fiche technique d'un candidat validé."
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_sheet__state__priced
+msgid "Price to Check"
+msgstr "Prix à vérifier"
 
 #. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.hr_applicant_view_form_his_academic
@@ -4021,6 +4183,16 @@ msgid "Rate Label"
 msgstr "Libellé du taux"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet_line__rate_locked
+msgid "Rate Locked"
+msgstr "Taux accepté"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__rate_sentence
+msgid "Rate Sentence"
+msgstr "Phrase du taux"
+
+#. module: his_hr_academic
 #. odoo-python
 #: code:addons/his_hr_academic/models/his_acad_sheet.py:0
 msgid "Rates and contract links are set by Odoo and Faculty Affairs."
@@ -4038,13 +4210,24 @@ msgstr "Prêt"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_justify_wizard__reason
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_reason_wizard__reason
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_step__reason
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_sheet_view_form
 msgid "Reason"
 msgstr "Motif"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__answer_reason
+msgid "Reason Given"
+msgstr "Motif donné"
 
 #. module: his_hr_academic
 #: model:ir.model,name:his_hr_academic.model_his_acad_reason_wizard
 msgid "Reason for the Decision"
 msgstr "Motif de la décision"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet_line__rate_reason
+msgid "Reason of the Exception"
+msgstr "Motif de l'exception"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__handover_ack_id
@@ -4070,6 +4253,33 @@ msgstr "Enregistrement"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_step__res_name
 msgid "Record Name"
 msgstr "Nom de l'enregistrement"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_sheet_view_form
+msgid ""
+"Record that the teacher accepted this offer? The contract file opens at "
+"once."
+msgstr ""
+"Enregistrer que l'enseignant a accepté cette offre ? Le dossier de contrat "
+"s'ouvre aussitôt."
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_sheet_view_form
+msgid "Record the Acceptance"
+msgstr "Enregistrer l'acceptation"
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_sheet.py:0
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_sheet_view_form
+msgid "Record the Refusal"
+msgstr "Enregistrer le refus"
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_sheet.py:0
+msgid "Recorded by Faculty Affairs"
+msgstr "Enregistré par les Affaires professorales"
 
 #. module: his_hr_academic
 #: model:ir.ui.menu,name:his_hr_academic.menu_acad_recruitment
@@ -4370,6 +4580,11 @@ msgid "Schedule the Interview"
 msgstr "Planifier l'entretien"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__season_ar
+msgid "Season Ar"
+msgstr "Saison (arabe)"
+
+#. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__season_label
 msgid "Season Label"
 msgstr "Libellé de la saison"
@@ -4403,6 +4618,17 @@ msgid "Send"
 msgstr "Envoyer"
 
 #. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_sheet_view_form
+msgid "Send Back"
+msgstr "Renvoyer"
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_sheet.py:0
+msgid "Send Back to the Programme Head"
+msgstr "Renvoyer au responsable pédagogique"
+
+#. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_renewal
 msgid "Send my answer"
 msgstr "Envoyer ma réponse"
@@ -4411,6 +4637,11 @@ msgstr "Envoyer ma réponse"
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.application_page
 msgid "Send my application"
 msgstr "Envoyer ma candidature"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_sheet_view_form
+msgid "Send the Offer"
+msgstr "Envoyer l'offre"
 
 #. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_academic_semester_view_form_flp
@@ -4433,14 +4664,8 @@ msgstr "Envoyer au directeur"
 
 #. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_contract_view_form
-#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_sheet_view_form
 msgid "Send to the Teacher"
 msgstr "Envoyer à l'enseignant"
-
-#. module: his_hr_academic
-#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_sheet__state__sent
-msgid "Sent"
-msgstr "Transmise"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__sent_on
@@ -4786,6 +5011,17 @@ msgid "Table Generated"
 msgstr "Tableau généré"
 
 #. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_sheet_view_form
+msgid "Take Back and Correct"
+msgstr "Reprendre et corriger"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_sheet_view_form
+msgid "Take this offer back? The link sent to the teacher stops working."
+msgstr ""
+"Reprendre cette offre ? Le lien envoyé à l'enseignant ne marchera plus."
+
+#. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_import__res_model
 msgid "Target Model"
 msgstr "Modèle cible"
@@ -4846,6 +5082,7 @@ msgstr "Nom de l'enseignant"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_attestation__teacher_name_ar
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__teacher_name_ar
 msgid "Teacher Name Ar"
 msgstr "Nom de l’enseignant (AR)"
 
@@ -4908,6 +5145,11 @@ msgstr "Enseignant à désigner"
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_renewal_form
 msgid "Teacher's Answer"
 msgstr "Réponse de l'enseignant"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__offer_url
+msgid "Teacher's Link"
+msgstr "Lien de l'enseignant"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_sheet_line__rate_domain
@@ -5142,15 +5384,36 @@ msgid "Teaching in"
 msgstr "Enseigner en"
 
 #. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.offer_page
+msgid "Teaching offer"
+msgstr "Offre d'enseignement"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_teaching
+msgid "Teaching offer,"
+msgstr "Offre d'enseignement,"
+
+#. module: his_hr_academic
 #. odoo-python
 #: code:addons/his_hr_academic/models/his_acad_sheet.py:0
-msgid "Teaching sheet of %s sent: prepare the file and the contract"
-msgstr "Fiche de %s transmise : préparer le dossier et le contrat"
+msgid "Teaching sheet of %s: check the price and send the offer"
+msgstr "Fiche technique de %s : vérifier le prix et envoyer l'offre"
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_sheet.py:0
+msgid "Teaching sheet of %s: correct it"
+msgstr "Fiche technique de %s : à corriger"
 
 #. module: his_hr_academic
 #: model:survey.question,title:his_hr_academic.survey_acad_interview_q_style
 msgid "Teaching style"
 msgstr "Style d'enseignement"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.offer_page
+msgid "Thank you for your answer. Faculty Affairs have been told."
+msgstr "Merci de votre réponse. Les Affaires professorales sont prévenues."
 
 #. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.application_page
@@ -5210,6 +5473,20 @@ msgstr ""
 "de la feuille FLP."
 
 #. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.offer_page
+msgid "The offer"
+msgstr "L'offre"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.offer_page
+msgid ""
+"The offer was corrected or taken back. Use the link of the last e-mail, or "
+"ask Faculty Affairs."
+msgstr ""
+"L'offre a été corrigée ou reprise. Utilisez le lien du dernier e-mail, ou "
+"contactez les Affaires professorales."
+
+#. module: his_hr_academic
 #. odoo-python
 #: code:addons/his_hr_academic/models/his_acad_mission.py:0
 msgid ""
@@ -5248,6 +5525,23 @@ msgstr "Les lignes ne changent qu’avant la vérification de l’attestation."
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_renewal
 msgid "The survey is closed."
 msgstr "L'enquête est close."
+
+#. module: his_hr_academic
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_sheet_line__rate_locked
+msgid "The teacher accepted this rate."
+msgstr "L'enseignant a accepté ce taux."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_sheet.py:0
+msgid "The teacher accepted this rate: it no longer changes."
+msgstr "L'enseignant a accepté ce taux : il ne change plus."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_sheet.py:0
+msgid "The teacher has just answered this offer."
+msgstr "L'enseignant vient de répondre à cette offre."
 
 #. module: his_hr_academic
 #. odoo-python
@@ -5315,12 +5609,18 @@ msgstr ""
 "changer."
 
 #. module: his_hr_academic
+#: model:ir.model.constraint,message:his_hr_academic.constraint_his_acad_sheet_offer_token_uniq
+msgid "This link already exists."
+msgstr "Ce lien existe déjà."
+
+#. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.application_page
 msgid "This link has expired"
 msgstr "Ce lien a expiré"
 
 #. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.application_page
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.offer_page
 msgid "This link is not valid"
 msgstr "Ce lien n'est pas valable"
 
@@ -5329,6 +5629,11 @@ msgstr "Ce lien n'est pas valable"
 #: code:addons/his_hr_academic/models/his_acad_need.py:0
 msgid "This need is not at the right step for this action."
 msgstr "Ce besoin n'est pas à la bonne étape pour cette action."
+
+#. module: his_hr_academic
+#: model:ir.model.constraint,message:his_hr_academic.constraint_his_acad_sheet_offer_number_uniq
+msgid "This offer number was just used: send again."
+msgstr "Ce numéro d'offre vient d'être pris : envoyez de nouveau."
 
 #. module: his_hr_academic
 #: model:ir.model.constraint,message:his_hr_academic.constraint_his_acad_rate_family_grade_domain_unique
@@ -5399,6 +5704,12 @@ msgstr "Cette étape ne vous revient pas."
 #: model:ir.model.constraint,message:his_hr_academic.constraint_his_acad_renewal_person_semester_unique
 msgid "This teacher already has a renewal for this semester."
 msgstr "Cet enseignant a déjà un renouvellement pour ce semestre."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_sheet.py:0
+msgid "This teaching sheet is not at the right step for this action."
+msgstr "Cette fiche technique n'est pas à la bonne étape pour cette action."
 
 #. module: his_hr_academic
 #. odoo-python
@@ -5473,11 +5784,13 @@ msgstr "Total %s"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_run__total_amount
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__total_amount
 msgid "Total (DA)"
 msgstr "Total (DA)"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__total_amount_label
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__total_amount_label
 msgid "Total Amount Label"
 msgstr "Libellé du montant total"
 
@@ -5587,6 +5900,11 @@ msgstr "Valeur"
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_teaching
 msgid "View"
 msgstr "Voir"
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_sheet__state__sent
+msgid "Waiting for the Answer"
+msgstr "En attente de réponse"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_attestation__website_message_ids
@@ -5729,6 +6047,11 @@ msgid "Why this gap is accepted"
 msgstr "Pourquoi cet écart est accepté"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_sheet_line__rate_reason
+msgid "Why this rate is not the one of the grid."
+msgstr "Pourquoi ce taux n'est pas celui de la grille."
+
+#. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_reason_wizard_view_form
 msgid "Why? The person concerned and the next actor will read it."
 msgstr "Pourquoi ? La personne concernée et l'acteur suivant le liront."
@@ -5795,6 +6118,16 @@ msgid "Yes"
 msgstr "Oui"
 
 #. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.offer_page
+msgid "You accepted this offer"
+msgstr "Vous avez accepté cette offre"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.offer_page
+msgid "You declined this offer"
+msgstr "Vous avez refusé cette offre"
+
+#. module: his_hr_academic
 #. odoo-python
 #: code:addons/his_hr_academic/wizards/his_acad_attestation_generate.py:0
 msgid "You do not work for this company."
@@ -5809,6 +6142,11 @@ msgstr "Votre dossier enseignant HIS : pièces encore manquantes"
 #: model:mail.template,subject:his_hr_academic.mail_template_acad_attestation_handed
 msgid "Your HIS teaching attestation"
 msgstr "Votre attestation d’enseignement HIS"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.offer_page
+msgid "Your answer"
+msgstr "Votre réponse"
 
 #. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.application_page
@@ -5862,8 +6200,9 @@ msgstr ""
 
 #. module: his_hr_academic
 #: model:mail.template,subject:his_hr_academic.mail_template_acad_sheet
-msgid "Your teaching sheet at HIS: {{ object.semester_id.display_name }}"
-msgstr "Votre fiche technique à HIS : {{ object.semester_id.display_name }}"
+msgid "Your teaching offer at HIS: {{ object.semester_id.display_name }}"
+msgstr ""
+"Votre offre d'enseignement à HIS : {{ object.semester_id.display_name }}"
 
 #. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_my_home_teaching
@@ -5874,6 +6213,11 @@ msgstr "Vos fiches techniques, contrats, dossier et attestations"
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_attestation_line__text_year
 msgid "e.g. 2019-2020."
 msgstr "ex. 2019-2020."
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.offer_page
+msgid "h per week,"
+msgstr "h par semaine,"
 
 #. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_teaching
@@ -5895,3 +6239,8 @@ msgstr "Échec n8n"
 #: code:addons/his_hr_academic/models/his_acad_import.py:0
 msgid "n8n workflow failed: %(workflow)s"
 msgstr "Échec du flux n8n : %(workflow)s"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.offer_page
+msgid "weeks,"
+msgstr "semaines,"

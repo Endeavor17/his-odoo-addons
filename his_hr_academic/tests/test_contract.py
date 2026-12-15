@@ -36,7 +36,7 @@ class ContractMixin:
                 }
             )
         )
-        sheet.state = "sent"
+        sheet.state = "accepted"
         return sheet
 
     def _contracts(self, person):
@@ -53,13 +53,13 @@ class TestContract(ContractMixin, InterviewMixin, HisAcadCase):
         super().setUpClass()
         cls._contract_setup()
 
-    def test_sent_sheet_creates_main_contract(self):
+    def test_accepted_offer_creates_main_contract(self):
         _need, app = self._validated(email="c1@example.dz", need_modules=self.mod_a)
         app.sudo()._his_link_person()
         app.his_staff_person_id.sudo().write({"type_personne": "enseignant", "rang_academique": "MCA"})
         app.with_user(self.users["hr"]).action_his_acad_prepare_sheet()
         sheet = self.env["his.acad.sheet"].search([("applicant_id", "=", app.id)])
-        sheet.with_user(self.users["pedagogy"]).action_send()
+        self._send_offer(sheet, accept=True)
         contract = self._contracts(sheet.person_id)
         self.assertEqual((contract.kind, contract.state), ("hr04", "created"))
         self.assertEqual(contract.line_ids, sheet.line_ids)

@@ -420,7 +420,7 @@ class HrApplicant(models.Model):
             raise UserError(_("Prepare the teaching sheet of a validated applicant."))
         app.his_acad_need_id._his_check_sheet_need()
         Sheet = self.env["his.acad.sheet"].sudo()
-        sheet = Sheet.search([("applicant_id", "=", app.id), ("state", "=", "draft")], limit=1)
+        sheet = Sheet.search([("applicant_id", "=", app.id), ("state", "in", ("draft", "priced"))], limit=1)
         if not sheet:
             need = app.his_acad_need_id
             modules = (need.module_ids & app.his_acad_wish_ids.module_id) or need.module_ids

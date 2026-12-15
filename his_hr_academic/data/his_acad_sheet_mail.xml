@@ -2,17 +2,17 @@
 <odoo>
     <data noupdate="1">
         <record id="mail_template_acad_sheet" model="mail.template">
-            <field name="name">Academic HR: your teaching sheet</field>
+            <field name="name">Academic HR: your teaching offer</field>
             <field name="model_id" ref="model_his_acad_sheet"/>
-            <field name="subject">Your teaching sheet at HIS: {{ object.semester_id.display_name }}</field>
+            <field name="subject">Your teaching offer at HIS: {{ object.semester_id.display_name }}</field>
             <field name="use_default_to" eval="False"/>
-            <field name="email_to">{{ object.applicant_id.email_from }}</field>
             <field name="auto_delete" eval="True"/>
             <field name="body_html" type="html">
 <div>
     <p>Hello <t t-out="object.teacher_name"/>,</p>
-    <p>Welcome to HIS. Your teaching sheet for <b t-out="object.semester_id.display_name"/> is attached: modules, groups, hours and days.</p>
-    <p>Faculty Affairs will contact you to complete your file and sign your contract.</p>
+    <p>HIS offers you to teach in <b t-out="object.semester_id.display_name"/>. The attached document gives the modules, the hours and the fees.</p>
+    <p><a t-att-href="object.offer_url" style="display: inline-block; padding: 10px 20px; background-color: #003874; color: #ffffff; text-decoration: none;">Read the offer and answer</a></p>
+    <p>This link is personal: do not forward it. Your contract is prepared once you accept.</p>
 </div>
             </field>
         </record>

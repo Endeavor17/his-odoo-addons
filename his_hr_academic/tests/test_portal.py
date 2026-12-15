@@ -39,7 +39,7 @@ class TestPortal(ContractMixin, InterviewMixin, HisAcadCase, HttpCase):
                 }
             )
         )
-        sheet.state = "sent"
+        sheet.state = "accepted"
         contract = cls.env["his.acad.contract"].sudo()._his_from_lines(sheet.line_ids)
         contract.state = "generated"
         contract.pdf_id = (
@@ -111,6 +111,15 @@ class TestPortal(ContractMixin, InterviewMixin, HisAcadCase, HttpCase):
         pieces = self.mine.employee_id.sudo().his_document_ids.filtered("type_id.his_academic")
         pieces.write({**png, "state": "accepted"})
         self.assertFalse(self._todo(), "nothing to do: no block")
+
+    def test_portal_offer_to_answer_is_in_todo(self):
+        sheet = self._sheet(self.mine.person_id, modules=[self.mod_b])
+        sheet.write({"state": "draft", "source": "renewal"})
+        self._send_offer(sheet)
+        self._login()
+        self.assertIn(f"/his/acad/offer/{sheet.sudo().offer_token}", self._todo())
+        sheet.sudo()._his_answer(True)
+        self.assertNotIn("/his/acad/offer/", self._todo())
 
     def test_portal_follows_the_teachers_language(self):
         # The website takes the language from the frontend_lang cookie first: a teacher who
@@ -228,7 +237,7 @@ class TestPortal(ContractMixin, InterviewMixin, HisAcadCase, HttpCase):
                 }
             )
         )
-        sheet.state = "sent"
+        sheet.state = "accepted"
         contract = self.env["his.acad.contract"].sudo()._his_from_lines(sheet.line_ids)
         contract.state = "generated"
         contract.action_send()
