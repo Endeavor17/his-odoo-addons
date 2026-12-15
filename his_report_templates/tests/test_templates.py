@@ -132,8 +132,12 @@ class TestTemplates(TransactionCase):
         self.assertFalse(first.exists())
 
     def test_upload_refuses_a_lost_field_unless_confirmed(self):
-        # Le champ e-mail disparait (renomme hors py3o) : l'envoi est refuse et nomme le champ.
-        stripped = odt((b'text:name="py3o.objects.email"', b'text:name="other"'))
+        # Le seul usage du champ e-mail est supprime ; LibreOffice garde sa declaration.
+        stripped = odt(
+            (b'<text:user-field-get text:name="py3o.objects.email">contact@example.com</text:user-field-get>', b"")
+        )
+        with zipfile.ZipFile(io.BytesIO(stripped)) as z:
+            self.assertIn(b'text:name="py3o.objects.email"', z.read("content.xml"), "the declaration stays")
         with self.assertRaises(UserError) as refused:
             self._upload(stripped)
         self.assertIn("py3o.objects.email", str(refused.exception))
@@ -143,21 +147,36 @@ class TestTemplates(TransactionCase):
             .with_user(self.designer)
             .create({"report_id": self.report.id, "file": base64.b64encode(stripped), "confirm_missing": True})
         )
-        self.assertEqual(wizard.missing_markers, "py3o.objects.email")
-        wizard.action_upload()
+        # Le formulaire relit l'assistant en bin_size apres l'enregistrement.
+        wizard.invalidate_recordset()
+        self.assertEqual(wizard.with_context(bin_size=True).missing_markers, "py3o.objects.email")
+        wizard.with_context(bin_size=True).action_upload()
         self.assertEqual(self.report.his_template_source, "custom")
+
+    def test_unchanged_reupload_needs_no_confirmation(self):
+        wizard = (
+            self.env["his.template.upload"]
+            .with_user(self.designer)
+            .create({"report_id": self.report.id, "file": base64.b64encode(shipped_odt())})
+        )
+        self.assertFalse(wizard.with_context(bin_size=True).missing_markers)
 
     def test_markers_read_fields_and_loops(self):
         content = (
-            '<x><text:user-field-get text:name="py3o.objects.name"/>'
+            '<x><text:user-field-decl office:value-type="string" text:name="py3o.objects.decl_only"/>'
+            '<text:user-field-get text:name="py3o.objects.name">n</text:user-field-get>'
+            '<text:user-field-get text:name="py3o.objects.name">n</text:user-field-get>'
             '<text:a xlink:href="py3o://for=&quot;line in objects.line_ids&quot;"/>'
             '<text:a xlink:href="py3o:///for"/></x>'
         )
-        self.assertEqual(
-            py3o_markers(zip_of({"mimetype": "x", "content.xml": content})),
-            {"py3o.objects.name", 'py3o://for="line in objects.line_ids"', "py3o:///for"},
+        # LibreOffice enregistre la boucle en %22 : meme marqueur.
+        saved = content.replace(
+            "py3o://for=&quot;line in objects.line_ids&quot;", "py3o://for=%22line%20in%20objects.line_ids%22"
         )
-        self.assertEqual(py3o_markers(b"not a zip"), set())
+        expected = {"py3o.objects.name": 2, 'py3o://for="line in objects.line_ids"': 1, "py3o:///for": 1}
+        for xml in (content, saved):
+            self.assertEqual(dict(py3o_markers(zip_of({"mimetype": "x", "content.xml": xml}))), expected)
+        self.assertFalse(py3o_markers(b"not a zip"))
 
     def test_non_odt_refused(self):
         Template = self.env["py3o.template"]
