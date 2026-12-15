@@ -324,6 +324,7 @@ class HisAcadSheet(models.Model):
         """The teacher's answer, from the link or recorded by Faculty Affairs. False when the offer
         was already answered or taken back: two clicks give one answer."""
         self.ensure_one()
+        self.flush_recordset(["state"])
         self.env.cr.execute("SELECT state FROM his_acad_sheet WHERE id = %s FOR UPDATE", [self.id])
         if self.env.cr.fetchone()[0] != "sent":
             self.invalidate_recordset(["state"])
