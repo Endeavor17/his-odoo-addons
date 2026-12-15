@@ -90,6 +90,11 @@ msgid "<span class=\"o_force_ltr\">0770 547 199</span>"
 msgstr "<span class=\"o_force_ltr\">0770 547 199</span>"
 
 #. module: his_website
+#: model_terms:ir.ui.view,arch_db:his_website.job_detail
+msgid "About this position"
+msgstr "حول المنصب"
+
+#. module: his_website
 #: model_terms:ir.ui.view,arch_db:his_website.homepage
 msgid ""
 "Accredited by the Ministry of Higher Education and Scientific Research (26 "
@@ -106,9 +111,24 @@ msgstr ""
 "نوفمبر 2019."
 
 #. module: his_website
+#: model_terms:ir.ui.view,arch_db:his_website.job_detail
+msgid "All job offers"
+msgstr "كل العروض"
+
+#. module: his_website
+#: model_terms:ir.ui.view,arch_db:his_website.job_detail
+msgid "Apply now"
+msgstr "قدّم ترشحك"
+
+#. module: his_website
 #: model_terms:ir.ui.view,arch_db:his_website.homepage
 msgid "Bachelor, Master, Doctorate system"
 msgstr "نظام ليسانس، ماستر، دكتوراه"
+
+#. module: his_website
+#: model_terms:ir.ui.view,arch_db:his_website.job_place
+msgid "Bordj El Kiffan, Algiers"
+msgstr "برج الكيفان، الجزائر"
 
 #. module: his_website
 #: model_terms:ir.ui.view,arch_db:his_website.homepage
@@ -149,6 +169,7 @@ msgstr "سنة التأسيس"
 #: model_terms:ir.ui.view,arch_db:his_website.contactus
 #: model_terms:ir.ui.view,arch_db:his_website.contactus_thanks
 #: model_terms:ir.ui.view,arch_db:his_website.footer
+#: model_terms:ir.ui.view,arch_db:his_website.job_detail
 #: model_terms:ir.ui.view,arch_db:his_website.jobs_right_side_bar
 msgid "HIS University"
 msgstr "جامعة HIS"
@@ -210,9 +231,24 @@ msgid "Mathematics and Computer Science"
 msgstr "الرياضيات والإعلام الآلي"
 
 #. module: his_website
+#: model_terms:ir.ui.view,arch_db:his_website.portal_layout
+msgid "My account"
+msgstr "حسابي"
+
+#. module: his_website
+#: model_terms:ir.ui.view,arch_db:his_website.job_detail
+msgid "No description yet. You can already apply online."
+msgstr "لا يوجد وصف بعد. يمكنكم الترشح عبر الإنترنت."
+
+#. module: his_website
 #: model_terms:ir.ui.view,arch_db:his_website.homepage
 msgid "No. 1951"
 msgstr "رقم 1951"
+
+#. module: his_website
+#: model_terms:ir.ui.view,arch_db:his_website.jobs_index
+msgid "Our Job Offers"
+msgstr "عروض العمل"
 
 #. module: his_website
 #: model_terms:ir.ui.view,arch_db:his_website.homepage

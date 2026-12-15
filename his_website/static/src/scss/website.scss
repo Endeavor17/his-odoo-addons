@@ -5,6 +5,98 @@
 header#top .navbar { border-bottom: 3px solid var(--his-seal-teal, #{$his-seal-teal}); }
 footer#bottom #footer { border-top: 3px solid var(--his-seal-teal, #{$his-seal-teal}); }
 
+// --- Toutes les pages : en-tete lisible, fond clair, angles vifs ----------------------
+header#top .navbar {
+    align-items: center;
+    .nav-link { color: rgba(#fff, .88); opacity: 1; }
+    .nav-link:hover, .nav-link:focus, .nav-link.active { color: #fff; }
+    padding-block: .5rem;
+    @media (min-width: 992px) {
+        padding-block: 0;
+        // L'onglet actif : un filet turquoise sur toute la hauteur de l'en-tete.
+        .top_menu .nav-link { display: flex; align-items: center; min-height: 4.5rem; padding-block: 0; border-bottom: 3px solid transparent; border-top: 3px solid transparent; }
+        .top_menu .nav-link.active { border-bottom-color: $his-seal-teal; }
+    }
+    .navbar-nav { align-items: center; margin-bottom: 0; }
+}
+#wrapwrap > main { background: $his-navy-50; }
+.his-web { background: #fff; }
+
+.his-web-band {
+    background: $his-navy-700 linear-gradient(90deg, $his-navy-700 55%, $his-navy-500);
+    color: #fff;
+    padding: 1.75rem 0;
+    h1 { color: #fff; font-size: clamp(1.5rem, 3vw, 2.125rem); font-weight: 700; margin: 0; overflow-wrap: anywhere; }
+    p { color: rgba(#fff, .85); margin: .35rem 0 0; }
+    .his-web-band-crumb { display: inline-block; color: rgba(#fff, .85); text-decoration: none; margin-bottom: .5rem; font-size: .9rem; &:hover { color: #fff; text-decoration: underline; } }
+}
+// Les titres de page poses par l'editeur du site (Contact...) prennent le meme bandeau.
+#wrapwrap > main section.s_title {
+    background: $his-navy-700 linear-gradient(90deg, $his-navy-700 55%, $his-navy-500) !important;
+    padding: 1.75rem 0 !important;
+    .s_parallax_bg, .s_parallax_bg_wrap, .o_we_bg_filter { display: none; }
+    h1 { color: #fff; font-size: clamp(1.5rem, 3vw, 2.125rem); font-weight: 700; margin: 0; }
+}
+[dir=rtl] .his-web-band-crumb .fa { transform: scaleX(-1); }
+
+// Une carte : la meme partout (pages HIS, listes et fiches d'Odoo, formulaires du portail).
+%his-card {
+    background: #fff;
+    border: 1px solid $his-line;
+    border-radius: 0;
+    padding: 1.5rem;
+    @media (max-width: 575.98px) { padding: 1.1rem 1rem; }
+}
+.his-card { @extend %his-card; > h2 { font-size: 1.15rem; font-weight: 700; color: $his-navy-700; margin-bottom: 1rem; } }
+#wrapwrap > main {
+    .card, .alert, .badge, .rounded, .o_portal_index_card a, .o_avatar, .table-responsive { border-radius: 0 !important; }
+    .form-check-input { border-color: $his-ink-40; }
+    .s_website_form > .container { @extend %his-card; }
+    .card { border-color: $his-line; border-top: 3px solid $his-navy-700; &:hover { border-top-color: $his-seal-teal; } }
+}
+
+// --- Espace personnel (/my) -------------------------------------------------------------
+.o_portal_wrap {
+    .o_portal_index_card > a { background: #fff !important; border: 1px solid $his-line; border-inline-start: 3px solid $his-navy-700; padding: 1.25rem !important; transition: border-color .15s ease;
+        &:hover { border-inline-start-color: $his-seal-teal; }
+        .fs-5 { color: $his-navy-700; font-weight: 600 !important; }
+    }
+    .o_portal_table, .o_portal_my_doc_table, .table-responsive { background: #fff; border: 1px solid $his-line; }
+    thead th { color: $his-navy-700; background: $his-navy-50; }
+    form.address_autoformat, form.o_portal_details, .o_portal_security_body section { @extend %his-card; }
+}
+.oe_login_form, .oe_signup_form, .oe_reset_password_form { @extend %his-card; border-top: 3px solid $his-navy-700; max-width: 420px; margin: 3rem auto; }
+main.his-acad .his-acad-block { @extend %his-card; border-top: 3px solid $his-seal-teal; }
+main.his-acad .his-acad-error { border-top-color: $his-red; }
+
+// Une ligne de dossier : intitule, details, statut, action ; s'empile sur telephone.
+.his-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .35rem 1.25rem;
+    padding: .85rem 0;
+    border-top: 1px solid $his-line;
+    &:first-of-type { border-top: 0; padding-top: 0; }
+    &:last-child { padding-bottom: 0; }
+    .his-row-main { flex: 1 1 16rem; min-width: 0; overflow-wrap: anywhere; }
+    .his-row-title { font-weight: 600; color: $his-ink; }
+    .his-row-sub { color: $his-ink-60; font-size: .9rem; }
+    form { flex: 1 1 100%; @media (min-width: 992px) { flex: 0 1 26rem; } }
+}
+// Statut : un carre de couleur et le texte, jamais la couleur seule.
+.his-status {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    font-size: .875rem;
+    color: $his-ink;
+    &::before { content: ""; flex: none; width: .6rem; height: .6rem; background: $his-ink-40; }
+    &.is-done::before { background: $his-green; }
+    &.is-todo::before { background: $his-red; }
+    &.is-wait::before { background: $his-seal-teal; }
+}
+
 .his-web {
     // --- Bandeau d'accueil ---------------------------------------------------------
     .his-web-hero {

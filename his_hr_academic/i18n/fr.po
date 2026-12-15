@@ -997,6 +997,11 @@ msgid "Applied"
 msgstr "Appliquée"
 
 #. module: his_hr_academic
+#: model:ir.model,website_form_label:his_hr_academic.model_hr_applicant
+msgid "Apply for a Job"
+msgstr "Postuler à une offre"
+
+#. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_resolve_wizard_view_form
 msgid "Apply the Row"
 msgstr "Appliquer la ligne"
@@ -1331,6 +1336,11 @@ msgstr "Catalogue (Affaires professorales)"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_academic_semester__his_acad_catalogue_tab
 msgid "Catalogue Tab"
 msgstr "Onglet du catalogue"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_teaching
+msgid "Change my answer"
+msgstr "Modifier ma réponse"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_justify_wizard__change_amount
@@ -1773,7 +1783,6 @@ msgstr "Libellé des jours"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet_line__daypart_ids
-#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_teaching
 msgid "Days"
 msgstr "Jours"
 
@@ -2398,11 +2407,6 @@ msgid "Grade Label Ar"
 msgstr "Libellé du grade (AR)"
 
 #. module: his_hr_academic
-#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_teaching
-msgid "Group"
-msgstr "Groupe"
-
-#. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.application_band
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.application_hero
 msgid "HIS University"
@@ -2510,7 +2514,6 @@ msgstr "Taux horaires"
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_mission_rate__hours
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_sheet_view_list
-#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_teaching
 msgid "Hours"
 msgstr "Heures"
 
@@ -2854,7 +2857,6 @@ msgstr "Clé"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_mission_rate__kind
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_line__kind
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_contract_view_search
-#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_teaching
 msgid "Kind"
 msgstr "Type"
 
@@ -3070,12 +3072,6 @@ msgstr "Établir la fiche technique"
 #. module: his_hr_academic
 #. odoo-python
 #: code:addons/his_hr_academic/models/hr_employee.py:0
-msgid "Open the teacher's profile"
-msgstr "Ouvrir la fiche de l'enseignant"
-
-#. module: his_hr_academic
-#. odoo-python
-#: code:addons/his_hr_academic/models/hr_employee.py:0
 msgid "Make the badge of %s (photo accepted)"
 msgstr "Fabriquer le badge de %s (photo acceptée)"
 
@@ -3184,7 +3180,6 @@ msgstr "Missions"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet_line__mode
-#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_teaching
 msgid "Mode"
 msgstr "Mode"
 
@@ -3204,7 +3199,6 @@ msgstr "Modèle"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet_line__module_id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_wish__module_id
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_attestation_view_form
-#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_teaching
 msgid "Module"
 msgstr "Module"
 
@@ -3315,7 +3309,8 @@ msgid "My file"
 msgstr "Mon dossier"
 
 #. module: his_hr_academic
-#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_renewal
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_breadcrumbs
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_teaching
 msgid "My teaching"
 msgstr "Mon enseignement"
 
@@ -3721,6 +3716,12 @@ msgid "Open the interview grid"
 msgstr "Ouvrir la grille d'entretien"
 
 #. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/hr_employee.py:0
+msgid "Open the teacher's profile"
+msgstr "Ouvrir la fiche de l'enseignant"
+
+#. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_pay_flat_wizard__flat_kind__other
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_pay_line__flat_kind__other
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_applicant__his_acad_degree__other
@@ -3736,6 +3737,11 @@ msgstr "Autres souhaits"
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.application_form
 msgid "Other modules or subjects (optional)"
 msgstr "Autres modules ou matières (facultatif)"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_teaching
+msgid "PDF, JPEG or PNG, 5 MB at most"
+msgstr "PDF, JPEG ou PNG, 5 Mo au plus"
 
 #. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_contract__his_payment_state__paid
@@ -3811,7 +3817,6 @@ msgstr "Empreinte du contenu"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__his_payment_state
-#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_teaching
 msgid "Payment"
 msgstr "Paiement"
 
@@ -3829,6 +3834,11 @@ msgstr "Paiement annexe 02"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_line__payment_state
 msgid "Payment State"
 msgstr "Statut de paiement"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_teaching
+msgid "Payment:"
+msgstr "Paiement :"
 
 #. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_writeback__state__pending
@@ -3868,11 +3878,6 @@ msgid ""
 msgstr ""
 "Choisissez un module connu d’Odoo, ou saisissez le module, le niveau et "
 "l’année d’une année antérieure à Odoo."
-
-#. module: his_hr_academic
-#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_teaching
-msgid "Piece"
-msgstr "Pièce"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__piece_ids
@@ -4070,11 +4075,6 @@ msgstr "Nom de l'enregistrement"
 #: model:ir.ui.menu,name:his_hr_academic.menu_acad_recruitment
 msgid "Recruitment"
 msgstr "Recrutement"
-
-#. module: his_hr_academic
-#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_teaching
-msgid "Reference"
-msgstr "Référence"
 
 #. module: his_hr_academic
 #. odoo-python
@@ -4383,7 +4383,6 @@ msgstr "Libellé de la saison"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_remark__semester_id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal__semester_id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__semester_id
-#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_teaching
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_renewal_search
 msgid "Semester"
 msgstr "Semestre"
@@ -4399,7 +4398,7 @@ msgid "Semesters"
 msgstr "Semestres"
 
 #. module: his_hr_academic
-#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_teaching
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_piece_form
 msgid "Send"
 msgstr "Envoyer"
 
@@ -4668,7 +4667,6 @@ msgstr "Ingénieur d'État"
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_attestation_view_search
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_contract_view_search
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_import_view_search
-#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_teaching
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_renewal_search
 msgid "Status"
 msgstr "État"
@@ -4838,8 +4836,8 @@ msgstr "Mission d'enseignant"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_attestation__teacher_name
-#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__teacher_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__person_name
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__teacher_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_remark__teacher_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal__teacher_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__teacher_name
@@ -5139,6 +5137,7 @@ msgstr "Contrat d'enseignement %s remis"
 
 #. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_renewal
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_teaching
 msgid "Teaching in"
 msgstr "Enseigner en"
 
@@ -5452,6 +5451,11 @@ msgid "To Decide"
 msgstr "À décider"
 
 #. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_teaching
+msgid "To do"
+msgstr "À faire"
+
+#. module: his_hr_academic
 #. odoo-python
 #: code:addons/his_hr_academic/models/his_acad_pay.py:0
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_contract_view_form
@@ -5583,11 +5587,6 @@ msgstr "Valeur"
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_teaching
 msgid "View"
 msgstr "Voir"
-
-#. module: his_hr_academic
-#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_teaching
-msgid "Waiting for your answer"
-msgstr "En attente de votre réponse"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_attestation__website_message_ids
@@ -5877,6 +5876,11 @@ msgid "e.g. 2019-2020."
 msgstr "ex. 2019-2020."
 
 #. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_teaching
+msgid "hours"
+msgstr "heures"
+
+#. module: his_hr_academic
 #: model:his.role,name:his_hr_academic.role_n8n_academic
 msgid "n8n Academic Service"
 msgstr "Service n8n académique"
@@ -5891,8 +5895,3 @@ msgstr "Échec n8n"
 #: code:addons/his_hr_academic/models/his_acad_import.py:0
 msgid "n8n workflow failed: %(workflow)s"
 msgstr "Échec du flux n8n : %(workflow)s"
-
-#. module: his_hr_academic
-#: model:ir.model,website_form_label:his_hr_academic.model_hr_applicant
-msgid "Apply for a Job"
-msgstr "Postuler à une offre"

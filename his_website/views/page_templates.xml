@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Bandeau de titre commun aux pages du site. Attend band_title ; facultatifs : band_text,
+         band_crumb + band_crumb_url. Le corps de l'appel (t-out="0") porte les boutons. -->
+    <template id="page_band" name="HIS Page Band">
+        <section class="his-web-band d-print-none">
+            <div class="container">
+                <a t-if="band_crumb" t-att-href="band_crumb_url" class="his-web-band-crumb"><i class="fa fa-angle-left me-2"/><t t-out="band_crumb"/></a>
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <div>
+                        <h1 t-out="band_title"/>
+                        <p t-if="band_text" t-out="band_text"/>
+                    </div>
+                    <t t-out="0"/>
+                </div>
+            </div>
+        </section>
+    </template>
+
+    <!-- Toutes les pages /my : le bandeau, a la place du titre « Mon compte » d'Odoo. Une page
+         nomme la sienne avec his_page_title (et his_page_text). -->
+    <template id="portal_layout" inherit_id="portal.portal_layout" name="HIS Portal Band">
+        <xpath expr="//t[@t-set='is_portal']" position="after">
+            <t t-set="his_account_title">My account</t>
+            <t t-call="his_website.page_band">
+                <t t-set="band_title" t-value="his_page_title or his_account_title"/>
+                <t t-set="band_text" t-value="his_page_text or (my_details and user_id.partner_id.name)"/>
+            </t>
+        </xpath>
+        <xpath expr="//div[@id='wrap']//t[@t-if='my_details']/div/h3" position="replace"/>
+    </template>
+
+    <!-- Un poste sans adresse se tient au campus : Odoo ecrit « Remote » et le declare en
+         teletravail aux moteurs de recherche. -->
+    <template id="job_place" name="HIS Job Place">
+        <t t-set="job_city" t-value="job.address_id.sudo().city"/>
+        <i class="fa fa-map-marker fa-fw me-1"/>
+        <t t-if="job_city" t-out="job_city"/>
+        <t t-else="">Bordj El Kiffan, Algiers</t>
+    </template>
+
+    <template id="jobs_index" inherit_id="website_hr_recruitment.index" name="HIS Jobs List">
+        <xpath expr="//div[hasclass('oe_website_jobs')]" position="before">
+            <t t-set="his_jobs_title">Our Job Offers</t>
+            <t t-call="his_website.page_band"><t t-set="band_title" t-value="his_jobs_title"/></t>
+        </xpath>
+        <xpath expr="//section[hasclass('o_wevent_index_topbar_filters')]/h1" position="replace"/>
+        <xpath expr="//div[hasclass('o_job_infos')]/span[@t-field='job.address_id']" position="replace">
+            <span><t t-call="his_website.job_place"/></span>
+        </xpath>
+    </template>
+
+    <template id="job_detail" inherit_id="website_hr_recruitment.detail" name="HIS Job Page">
+        <!-- Un seul bandeau : le retour, le titre, le lieu, Postuler. -->
+        <xpath expr="//nav[hasclass('navbar')]" position="replace">
+            <t t-set="his_has_text" t-value="not is_html_empty(job.website_description)"/>
+            <t t-set="his_all_jobs">All job offers</t>
+            <t t-set="his_job_place"><t t-call="his_website.job_place"/></t>
+            <t t-call="his_website.page_band">
+                <t t-set="band_title" t-value="job.name"/>
+                <t t-set="band_text" t-value="his_job_place"/>
+                <t t-set="band_crumb" t-value="his_all_jobs"/>
+                <t t-set="band_crumb_url" t-value="'/jobs'"/>
+                <a role="button" t-attf-href="/jobs/apply/#{slug(job)}" class="btn btn-light btn-lg">Apply now</a>
+            </t>
+        </xpath>
+        <xpath expr="//meta[@itemprop='jobLocationType']/.." position="replace">
+            <span t-else="" itemprop="jobLocation" itemscope="itemscope" itemtype="https://schema.org/Place">
+                <meta itemprop="address" content="Route 114 Bordj El-Bahri, Bordj El Kiffan, 16031 Algiers, Algeria"/>
+            </span>
+        </xpath>
+        <xpath expr="//h1[@t-field='job.name']/ancestor::section" position="replace"/>
+        <xpath expr="//div[@t-field='job.website_description']" position="before">
+            <div t-if="not his_has_text" class="container">
+                <div class="row g-4 mt-1 mb-5">
+                    <div class="col-lg-8"><div class="his-card h-100">
+                        <h2>About this position</h2>
+                        <div t-if="not is_html_empty(job.description)" t-out="job.description"/>
+                        <p t-else="" class="mb-0">No description yet. You can already apply online.</p>
+                    </div></div>
+                    <div class="col-lg-4"><div class="his-card h-100">
+                        <h2>HIS University</h2>
+                        <t t-call="his_website.contact_lines"/>
+                    </div></div>
+                </div>
+            </div>
+        </xpath>
+        <xpath expr="//section[hasclass('o_job_bottom_bar')]" position="attributes">
+            <attribute name="t-if">his_has_text</attribute>
+        </xpath>
+    </template>
+</odoo>

@@ -112,7 +112,7 @@ class TeacherPortal(CustomerPortal):
         page = self._prepare_portal_layout_values()
         page.update(
             {
-                "page_name": "teaching",
+                "page_name": "teaching_renewal",
                 "renewal": renewal,
                 "can_answer": renewal._his_can_answer(),
                 "v": values,

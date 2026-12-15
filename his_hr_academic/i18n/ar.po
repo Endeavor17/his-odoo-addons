@@ -975,6 +975,11 @@ msgid "Applied"
 msgstr "مُطبّق"
 
 #. module: his_hr_academic
+#: model:ir.model,website_form_label:his_hr_academic.model_hr_applicant
+msgid "Apply for a Job"
+msgstr "التقدم لوظيفة"
+
+#. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_resolve_wizard_view_form
 msgid "Apply the Row"
 msgstr "تطبيق السطر"
@@ -1306,6 +1311,11 @@ msgstr "الفهرس (شؤون الأساتذة)"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_academic_semester__his_acad_catalogue_tab
 msgid "Catalogue Tab"
 msgstr "ورقة الفهرس"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_teaching
+msgid "Change my answer"
+msgstr "تعديل ردي"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_justify_wizard__change_amount
@@ -1747,7 +1757,6 @@ msgstr "تسمية الأيام"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet_line__daypart_ids
-#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_teaching
 msgid "Days"
 msgstr "الأيام"
 
@@ -2359,11 +2368,6 @@ msgid "Grade Label Ar"
 msgstr "تسمية الرتبة (عربية)"
 
 #. module: his_hr_academic
-#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_teaching
-msgid "Group"
-msgstr "الفوج"
-
-#. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.application_band
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.application_hero
 msgid "HIS University"
@@ -2471,7 +2475,6 @@ msgstr "الأجور الساعية"
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_mission_rate__hours
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_sheet_view_list
-#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_teaching
 msgid "Hours"
 msgstr "الساعات"
 
@@ -2814,7 +2817,6 @@ msgstr "المفتاح"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_mission_rate__kind
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_line__kind
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_contract_view_search
-#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_teaching
 msgid "Kind"
 msgstr "النوع"
 
@@ -3026,12 +3028,6 @@ msgstr "إعداد البطاقة التقنية"
 #. module: his_hr_academic
 #. odoo-python
 #: code:addons/his_hr_academic/models/hr_employee.py:0
-msgid "Open the teacher's profile"
-msgstr "فتح ملف الأستاذ(ة)"
-
-#. module: his_hr_academic
-#. odoo-python
-#: code:addons/his_hr_academic/models/hr_employee.py:0
 msgid "Make the badge of %s (photo accepted)"
 msgstr "إعداد شارة %s (تم قبول الصورة)"
 
@@ -3140,7 +3136,6 @@ msgstr "المهام"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet_line__mode
-#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_teaching
 msgid "Mode"
 msgstr "الطريقة"
 
@@ -3160,7 +3155,6 @@ msgstr "النموذج"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet_line__module_id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_wish__module_id
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_attestation_view_form
-#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_teaching
 msgid "Module"
 msgstr "المقياس"
 
@@ -3271,7 +3265,8 @@ msgid "My file"
 msgstr "ملفي"
 
 #. module: his_hr_academic
-#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_renewal
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_breadcrumbs
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_teaching
 msgid "My teaching"
 msgstr "تدريسي"
 
@@ -3668,6 +3663,12 @@ msgid "Open the interview grid"
 msgstr "فتح شبكة المقابلة"
 
 #. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/hr_employee.py:0
+msgid "Open the teacher's profile"
+msgstr "فتح ملف الأستاذ(ة)"
+
+#. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_pay_flat_wizard__flat_kind__other
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_pay_line__flat_kind__other
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_applicant__his_acad_degree__other
@@ -3683,6 +3684,11 @@ msgstr "رغبات أخرى"
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.application_form
 msgid "Other modules or subjects (optional)"
 msgstr "مقاييس أو مواد أخرى (اختياري)"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_teaching
+msgid "PDF, JPEG or PNG, 5 MB at most"
+msgstr "PDF أو JPEG أو PNG، ‏5 ميغابايت كحد أقصى"
 
 #. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_contract__his_payment_state__paid
@@ -3758,7 +3764,6 @@ msgstr "بصمة المحتوى"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__his_payment_state
-#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_teaching
 msgid "Payment"
 msgstr "الدفع"
 
@@ -3776,6 +3781,11 @@ msgstr "دفع الملحق 02"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_line__payment_state
 msgid "Payment State"
 msgstr "وضعية الدفع"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_teaching
+msgid "Payment:"
+msgstr "الدفع:"
 
 #. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_writeback__state__pending
@@ -3815,11 +3825,6 @@ msgid ""
 msgstr ""
 "اختر مقياسا معروفا في Odoo، أو اكتب المقياس والمستوى والسنة لسنة سابقة لـ "
 "Odoo."
-
-#. module: his_hr_academic
-#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_teaching
-msgid "Piece"
-msgstr "الوثيقة"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__piece_ids
@@ -4015,11 +4020,6 @@ msgstr "اسم السجل"
 #: model:ir.ui.menu,name:his_hr_academic.menu_acad_recruitment
 msgid "Recruitment"
 msgstr "التوظيف"
-
-#. module: his_hr_academic
-#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_teaching
-msgid "Reference"
-msgstr "المرجع"
 
 #. module: his_hr_academic
 #. odoo-python
@@ -4325,7 +4325,6 @@ msgstr "نص السداسي"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_remark__semester_id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal__semester_id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__semester_id
-#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_teaching
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_renewal_search
 msgid "Semester"
 msgstr "السداسي"
@@ -4341,7 +4340,7 @@ msgid "Semesters"
 msgstr "السداسيات"
 
 #. module: his_hr_academic
-#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_teaching
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_piece_form
 msgid "Send"
 msgstr "إرسال"
 
@@ -4606,7 +4605,6 @@ msgstr "مهندس دولة"
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_attestation_view_search
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_contract_view_search
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_import_view_search
-#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_teaching
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_renewal_search
 msgid "Status"
 msgstr "الحالة"
@@ -4773,8 +4771,8 @@ msgstr "مهمة الأستاذ"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_attestation__teacher_name
-#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__teacher_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__person_name
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__teacher_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_remark__teacher_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal__teacher_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__teacher_name
@@ -5071,6 +5069,7 @@ msgstr "تم تسليم عقد التدريس %s"
 
 #. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_renewal
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_teaching
 msgid "Teaching in"
 msgstr "التدريس خلال"
 
@@ -5369,6 +5368,11 @@ msgid "To Decide"
 msgstr "للبت"
 
 #. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_teaching
+msgid "To do"
+msgstr "المطلوب منكم"
+
+#. module: his_hr_academic
 #. odoo-python
 #: code:addons/his_hr_academic/models/his_acad_pay.py:0
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_contract_view_form
@@ -5498,11 +5502,6 @@ msgstr "القيمة"
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_teaching
 msgid "View"
 msgstr "عرض"
-
-#. module: his_hr_academic
-#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_teaching
-msgid "Waiting for your answer"
-msgstr "في انتظار ردكم"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_attestation__website_message_ids
@@ -5787,6 +5786,11 @@ msgid "e.g. 2019-2020."
 msgstr "مثلا: 2019-2020."
 
 #. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_teaching
+msgid "hours"
+msgstr "ساعة"
+
+#. module: his_hr_academic
 #: model:his.role,name:his_hr_academic.role_n8n_academic
 msgid "n8n Academic Service"
 msgstr "خدمة n8n الأكاديمية"
@@ -5801,8 +5805,3 @@ msgstr "فشل n8n"
 #: code:addons/his_hr_academic/models/his_acad_import.py:0
 msgid "n8n workflow failed: %(workflow)s"
 msgstr "فشل سير عمل n8n: %(workflow)s"
-
-#. module: his_hr_academic
-#: model:ir.model,website_form_label:his_hr_academic.model_hr_applicant
-msgid "Apply for a Job"
-msgstr "التقدم لوظيفة"

@@ -1,156 +1,182 @@
-// Page de reponse aux questionnaires RH aux couleurs HIS (classe o_his_survey posee
-// par survey_page_fill_his quand le questionnaire est his_branded). Fond marine au
-// sceau, une carte blanche, des reponses en lignes nettes, angles vifs.
+// Toutes les pages de questionnaire aux couleurs HIS : Odoo pose .o_survey_background sur
+// #wrapwrap de chacune (debut, questions, merci, ferme, refuse, impression, resultats), donc
+// aucun questionnaire a declarer. Fond marine au sceau, logo, une carte blanche, angles vifs.
 // Proprietes logiques et pas de capitales : la page s'affiche aussi en arabe.
 
-$his-navy: #003874;
-$his-navy-900: #002b5c;
-$his-teal: #00acc0;
-$his-teal-ink: #00778a;
+$his-field-bg: $his-navy-50;
+$his-field-line: mix($his-navy-700, #fff, 40%);
 
-#wrapwrap:has(.o_his_survey) {
+@mixin his-survey-card($width) {
+    box-sizing: border-box;
+    width: calc(100% - 2rem);
+    max-width: $width;
+    margin: 0 auto 2.5rem;
+    padding: 2rem 2.75rem 2.25rem;
+    background: #fff;
+    color: $his-ink;
+    border-top: 4px solid $his-seal-teal;
+    box-shadow: 0 2px 6px rgba(0, 20, 50, 0.25), 0 24px 60px rgba(0, 20, 50, 0.3);
+    @media (max-width: 767.98px) {
+        width: calc(100% - 1.5rem);
+        padding: 1.5rem 1.25rem;
+    }
+}
+
+#wrapwrap.o_survey_background {
+    // !important : Odoo pose l'image du questionnaire en style en ligne, et un voile blanc.
     background: url("/his_hr_base/static/src/img/his_survey_bg.jpg") center / cover no-repeat fixed, $his-navy-900 !important;
-    // Odoo pose un voile blanc (o_survey_background_shadow) si la RH met une image.
     box-shadow: none !important;
 
-    // L'enveloppe d'Odoo centre la carte sur toute la hauteur : elle suit le haut.
+    // Le logo, en tete de toutes les pages.
+    &::before {
+        content: "";
+        flex: none;
+        display: block;
+        width: calc(100% - 2rem);
+        max-width: 780px;
+        height: 4rem;
+        margin: 1.75rem auto 1rem;
+        background: url("/his_theme/static/img/his_logo_white.png") left center / auto 100% no-repeat;
+    }
+
+    // Le site pose un fond clair sur main : ici le fond marine reste visible.
+    > main { background: transparent; }
+
+    // --- La carte, selon la page ---------------------------------------------------------
     .o_survey_wrap {
         align-items: flex-start;
+        min-height: 0;
+    }
+    .o_survey_form { @include his-survey-card(780px); min-height: 0; }
+    .o_survey_quick_access { @include his-survey-card(560px); }
+    .o_survey_print,
+    .o_container_small.o_survey_result { @include his-survey-card(960px); }
+    // Ferme, vide, refuse, connexion demandee : un simple .container.
+    .wrap > .container:not(.o_survey_quick_access),
+    #wrap > .container {
+        @include his-survey-card(780px);
+        .btn { margin-top: 0.5rem; }
     }
 
-    // La carte : le questionnaire, et rien d'autre.
-    .o_survey_form {
-        margin-top: 7vh;
-        margin-bottom: 2rem;
-        padding: 2.25rem 2.75rem 2rem;
-        max-width: 780px;
-        background: #fff;
-        border-radius: 4px;
-        box-shadow: 0 2px 6px rgba(0, 20, 50, 0.25), 0 24px 60px rgba(0, 20, 50, 0.35);
-        // Le sceau en tete de carte.
-        &::before {
-            content: "";
-            display: block;
-            width: 56px;
-            height: 56px;
-            margin-bottom: 1.25rem;
-            background: url("/his_hr_base/static/src/img/his_seal_mark.png") center / contain no-repeat;
-        }
-    }
-    // Le titre d'en-tete masque (opacity-0) garde sa place : on le retire.
-    // Odoo centre la question dans une zone etiree : dans une carte, elle suit le sceau.
-    .o_survey-fill-form {
-        align-items: flex-start !important;
-    }
-    // Les marges d'Odoo (en-tete pt16, question mt-5) creusent un vide sous le sceau.
-    .o_survey_form > .pt16 {
-        padding-top: 0 !important;
-    }
-    .o_survey_page_per_question > .mt-5,
-    .o_survey_page_per_section > .mt-5 {
-        margin-top: 0.5rem !important;
-    }
+    h1, h2, h3, h4, h5 { color: $his-navy-900; }
+    h1, .o_survey_main_title, .o_survey_statistics_header h2 { font-size: 1.75rem; font-weight: 700; padding-top: 0 !important; }
+    .o_survey_form > .pt16 .o_survey_main_title { padding-bottom: 1rem; }
+    .jumbotron, .o_survey_finished, .o_survey_statistics_header { margin-top: 0; }
+    // Odoo centre la question dans une zone etiree et creuse des marges : la carte suit son contenu.
+    .o_survey-fill-form { align-items: flex-start !important; }
+    .o_survey_form > .pt16, .o_survey_print > .pt-5 { padding-top: 0 !important; margin-top: 0; }
+    .o_survey_page_per_question > .mt-5, .o_survey_print > .mt-5 { margin-top: 0.5rem !important; }
     .o_survey_main_title_fade.opacity-0,
-    .o_survey_timer:has(> .o_survey_timer_container:empty) {
-        display: none;
-    }
-    .o_survey_main_title {
-        font-weight: 600;
-        color: $his-navy-900;
-    }
-    .o_survey_start .oe_no_empty {
-        color: #3d4a5c;
-        line-height: 1.6;
-    }
+    .o_survey_timer:has(> .o_survey_timer_container:empty) { display: none; }
+    .mb256, .o_survey_start > .mb32, .o_survey_finished { margin-bottom: 0; }
+    .text-muted { color: $his-ink-60 !important; opacity: 1; }
+    .o_survey_start .oe_no_empty { color: $his-ink-60; line-height: 1.6; }
 
-    // Boutons : marine plein, angles vifs.
-    .btn {
+    // --- Boutons : marine plein, angles vifs ---------------------------------------------
+    .btn { border-radius: 0; }
+    // Odoo rend « Envoyer » secondaire sur la derniere page : c'est pourtant l'action de la page.
+    .btn-primary, .o_survey_form .btn-secondary[type="submit"], #next_page {
+        color: #fff;
+        background: $his-navy-700;
+        border-color: $his-navy-700;
+        &:hover, &:focus { color: #fff; background: $his-navy-900; border-color: $his-navy-900; }
+    }
+    .o_survey_form_content .text-center:has(> .btn[type="submit"]) { text-align: start !important; }
+
+    // --- Questions ------------------------------------------------------------------------
+    .js_question-wrapper {
+        margin-inline: 0 !important;
+        > .mb-4 { margin-bottom: 0.75rem !important; }
+        h3 { font-size: 1.125rem; font-weight: 600; line-height: 1.4; margin-bottom: 0; }
+        // Plusieurs questions sur la page : un filet entre deux.
+        & + .js_question-wrapper { border-top: 1px solid $his-line; padding-top: 1.5rem; }
+    }
+    .o_survey_page_per_question h3 { font-size: 1.375rem; }
+    .o_survey_title { font-size: 1.25rem; font-weight: 700; padding-bottom: 0.5rem; border-bottom: 3px solid $his-seal-teal; display: inline-block; }
+
+    // Champs : un cadre, pas le seul soulignement d'Odoo.
+    .o_survey_question_text_box,
+    .o_survey_question_char_box,
+    .o_survey_question_numerical_box,
+    .o_survey_question_date,
+    .o_survey_question_datetime,
+    .o_survey_comment,
+    .o_survey_lang_selector {
+        background: $his-field-bg !important;
+        border: 1px solid $his-field-line !important;
         border-radius: 0;
+        padding: 0.6rem 0.75rem;
+        color: $his-ink;
+        &:focus { border-color: $his-navy-700 !important; box-shadow: 0 0 0 1px $his-navy-700; }
     }
-    .btn-primary {
-        background: $his-navy;
-        border-color: $his-navy;
-        &:hover,
-        &:focus {
-            background: $his-navy-900;
-            border-color: $his-navy-900;
-        }
-    }
+    .o_survey_question_numerical_box { max-width: 12rem; }
 
     // Reponses : des lignes nettes, la selection en marine.
     .o_survey_choice_btn {
         border-radius: 0 !important;
-        border: 1px solid #d3dbe6;
-        background: #f7f9fc;
+        border: 1px solid $his-field-line;
+        background: $his-field-bg;
         color: $his-navy-900;
         box-shadow: none;
         transition: background 0.12s ease, border-color 0.12s ease;
-        &:hover {
-            border-color: $his-teal;
-            background: #eef9fa;
-        }
+        &:hover { border-color: $his-seal-teal; background: #fff; }
+        &:focus-within { outline: 2px solid $his-navy-700; outline-offset: 1px; }
         &.o_survey_selected {
             color: #fff;
-            background: $his-navy;
-            border-color: $his-navy;
-            i {
-                color: #fff;
-            }
+            background: $his-navy-700;
+            border-color: $his-navy-700;
+            i { color: #fff; }
         }
     }
     // Les touches A, B, C... d'Odoo n'ont pas de sens ici.
-    .o_survey_choice_key {
-        display: none !important;
+    .o_survey_choice_key { display: none !important; }
+
+    // Grille : en-tetes clairs, lignes separees.
+    .js_question-wrapper:has(.o_survey_question_matrix) { overflow-x: auto; }
+    .o_survey_question_matrix {
+        border-radius: 0;
+        th, td { background: #fff !important; color: $his-ink !important; border: 0 !important; border-bottom: 1px solid $his-line !important; }
+        thead th { background: $his-navy-50 !important; color: $his-navy-900 !important; font-weight: 600; border-bottom: 2px solid $his-navy-700 !important; }
+        tbody th { font-weight: 600; }
+        .o_survey_matrix_btn {
+            color: $his-navy-700;
+            &:hover { background: $his-navy-50 !important; }
+        }
     }
 
-    // Pied de page : la progression en blanc sur le fond, plus de « Genere par Odoo ».
+    // --- Resultats --------------------------------------------------------------------------
+    .o_survey_results_topbar .navbar { background: transparent !important; }
+    .o_survey_results_question_wrapper { border-top: 1px solid $his-line; padding-top: 1rem; }
+
+    // --- Pied de page : la progression en blanc, plus de « Genere par Odoo » ----------------
     .o_survey_progress_wrapper {
         color: rgba(255, 255, 255, 0.85);
         .o_survey_progress {
             background: rgba(255, 255, 255, 0.18);
             border-radius: 0;
             // .bg-primary de Bootstrap est en !important.
-            .progress-bar {
-                background-color: $his-teal !important;
-            }
+            .progress-bar { background-color: $his-seal-teal !important; }
         }
     }
     .o_survey_brand_message {
         background: transparent;
         border: 0 !important;
-        > div:first-child {
-            display: none !important;
-        }
-        .btn {
-            color: #fff;
-            background: rgba(255, 255, 255, 0.12);
-            border: 1px solid rgba(255, 255, 255, 0.3);
-        }
+        > div:first-child { display: none !important; }
+        .btn { color: #fff; background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.3); }
     }
-    // Reponses libres : le soulignement d'Odoo passe au marine.
-    .o_survey_question_text_box,
-    .o_survey_question_char_box,
-    .o_survey_question_numerical_box {
-        border-color: $his-navy !important;
-    }
-    .o_survey_breadcrumb_container .breadcrumb-item a {
-        color: $his-teal-ink;
+    .o_survey_breadcrumb_container .breadcrumb-item a { color: $his-navy-700; }
+
+    @media (max-width: 767.98px) {
+        background-attachment: scroll, scroll !important;
+        &::before { width: calc(100% - 1.5rem); height: 2.5rem; margin: 1.25rem auto 1rem; }
     }
 }
 
-@media (max-width: 767.98px) {
-    #wrapwrap:has(.o_his_survey) {
-        background-attachment: scroll, scroll !important;
-        .o_survey_form {
-            width: auto;
-            max-width: none;
-            margin: 0.75rem;
-            padding: 1.5rem 1.25rem;
-            &::before {
-                width: 44px;
-                height: 44px;
-                margin-bottom: 0.75rem;
-            }
-        }
+// Sur papier : noir sur blanc, sans fond ni ombre.
+@media print {
+    #wrapwrap.o_survey_background {
+        background: none !important;
+        &::before { display: none; }
+        .o_survey_print, .o_survey_result { width: 100%; max-width: none; margin: 0; padding: 0; border: 0; box-shadow: none; }
     }
 }
