@@ -39,3 +39,15 @@ class TestHisWebsite(HttpCase):
         self.assertIn('dir="rtl"', html)
         self.assertIn("التدريس في HIS", html)
         self.assertNotIn("Teach at HIS", html)
+        for url in ("/jobs", "/contactus"):
+            html = self._get(f"/{arabic.url_code}{url}")
+            self.assertIn("الجزائر", html, url)
+            self.assertNotIn("a private multidisciplinary university", html, url)
+
+    def test_style_bundles_compile(self):
+        # La palette entre dans web._assets_primary_variables : une erreur SCSS casserait aussi
+        # le back-office et la caisse, pas seulement le site.
+        for bundle in ("web.assets_frontend", "web.assets_backend"):
+            asset = self.env["ir.qweb"]._get_asset_bundle(bundle, js=False)
+            asset.css()
+            self.assertEqual(asset.css_errors, [], bundle)

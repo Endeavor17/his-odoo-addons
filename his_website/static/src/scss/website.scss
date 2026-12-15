@@ -37,10 +37,12 @@ footer#bottom #footer { border-top: 3px solid var(--his-seal-teal, #{$his-seal-t
         }
         .lead { color: rgba(#fff, .9); max-width: 34rem; }
     }
-    // La photo se retourne en arabe : les visages restent du cote libre du texte.
+    // La photo se retourne en arabe : les visages restent du cote libre du texte. Le degrade,
+    // lui, est deja retourne par rtlcss au build du bundle RTL : pas de regle [dir=rtl] pour lui.
     [dir=rtl] & .his-web-hero::before { transform: scaleX(-1); }
-    [dir=rtl] & .his-web-hero::after {
-        background: linear-gradient(270deg, $his-navy-700 0 42%, rgba($his-navy-700, .6) 72%, rgba($his-navy-700, .2));
+    // Sur telephone le texte couvre toute la largeur : voile plein pour garder le contraste.
+    @media (max-width: 767.98px) {
+        .his-web-hero::after { background: rgba($his-navy-700, .86); }
     }
 
     // --- Chiffres cles --------------------------------------------------------------

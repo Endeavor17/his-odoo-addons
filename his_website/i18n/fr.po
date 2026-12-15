@@ -154,6 +154,7 @@ msgstr "Fondation"
 #: model_terms:ir.ui.view,arch_db:his_website.contactus
 #: model_terms:ir.ui.view,arch_db:his_website.contactus_thanks
 #: model_terms:ir.ui.view,arch_db:his_website.footer
+#: model_terms:ir.ui.view,arch_db:his_website.jobs_right_side_bar
 msgid "HIS University"
 msgstr "Université HIS"
 
@@ -164,6 +165,7 @@ msgstr "Université HIS <i class=\"fa fa-external-link ms-1\"/>"
 
 #. module: his_website
 #: model_terms:ir.ui.view,arch_db:his_website.footer
+#: model_terms:ir.ui.view,arch_db:his_website.jobs_right_side_bar
 msgid ""
 "HIS – Higher Institute of Sciences: a private multidisciplinary university "
 "founded in 2019."

@@ -149,6 +149,7 @@ msgstr "سنة التأسيس"
 #: model_terms:ir.ui.view,arch_db:his_website.contactus
 #: model_terms:ir.ui.view,arch_db:his_website.contactus_thanks
 #: model_terms:ir.ui.view,arch_db:his_website.footer
+#: model_terms:ir.ui.view,arch_db:his_website.jobs_right_side_bar
 msgid "HIS University"
 msgstr "جامعة HIS"
 
@@ -159,6 +160,7 @@ msgstr "جامعة HIS <i class=\"fa fa-external-link ms-1\"/>"
 
 #. module: his_website
 #: model_terms:ir.ui.view,arch_db:his_website.footer
+#: model_terms:ir.ui.view,arch_db:his_website.jobs_right_side_bar
 msgid ""
 "HIS – Higher Institute of Sciences: a private multidisciplinary university "
 "founded in 2019."
@@ -231,7 +233,7 @@ msgstr "التكوينات والتسجيل والحياة الجامعية عل
 #. module: his_website
 #: model_terms:ir.ui.view,arch_db:his_website.homepage
 msgid "See the teaching offers"
-msgstr "عروض التدريس"
+msgstr "اطّلعوا على عروض التدريس"
 
 #. module: his_website
 #: model_terms:ir.ui.view,arch_db:his_website.homepage
