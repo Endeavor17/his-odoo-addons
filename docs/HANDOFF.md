@@ -10,13 +10,13 @@ them.
   website and portal page the title band, light ground and white cards (`his_website.page_band`; a portal page
   names itself with `his_page_title`); the teacher space starts with "To do". **Every** survey page has the HIS
   look through `#wrapwrap.o_survey_background`: the `his_branded` switch is gone, nothing to declare for a
-  new survey. Jobs without address read "Bordj El Kiffan, Algiers" instead of "Remote". Next: PR 2, HR-03 as a priced
-  offer the teacher accepts or declines.
+  new survey. Jobs without address read "Bordj El Kiffan, Algiers" instead of "Remote". PR #142, merged.
 - 2026-12-15 (evening), PR 2: **HR-03 is a priced offer** (`his.acad.sheet`). Programme head completes -> "Price to
   Check" -> Faculty Affairs check and send -> "Waiting for the Answer" -> "Accepted" / "Declined". The teacher
   answers at `/his/acad/offer/<token>` (no account) or Faculty Affairs record it; **only an acceptance opens the
   contract**, at the accepted rate, then frozen. A rate off the grid is a normal exception and needs a reason (Faculty
-  Affairs, 2026-12-15). Programme heads no longer send nor print HR-03: it shows the pay. Document = Faculty
+  Affairs, 2026-12-15). Programme heads no longer send nor print HR-03: it shows the pay; nor do they read the
+  Hourly Rates grid any more (user, 2026-12-15). Document = Faculty
   Affairs' Arabic Word file, numbered `S27ODT-n` (one sequence per semester, starts at 1). Sheets sent before
   count as accepted (migration 19.0.1.3.0). Generator: `make_hr03_odt.py` in the academic workspace.
 - 2026-12-15 (morning): document templates are edited **in the browser**: Collabora CODE

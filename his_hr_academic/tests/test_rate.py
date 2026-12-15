@@ -43,11 +43,15 @@ class TestRate(HisAcadCase):
         rate.with_user(self.users["hr"]).amount = 4900
         self.assertEqual(self._rate("flipped_content", "PROF", "info"), 4900)
         self.env.invalidate_all()
-        self.assertEqual(rate.with_user(self.users["pedagogy"]).amount, 4900)
+        self.assertEqual(rate.with_user(self.users["director"]).amount, 4900)
         with self.assertRaises(AccessError):
-            rate.with_user(self.users["pedagogy"]).amount = 1
-        with self.assertRaises(AccessError):
-            rate.with_user(self.plain).read(["amount"])
+            rate.with_user(self.users["director"]).amount = 1
+        # Grid x grade x hours gives a teacher's pay: programme heads do not read it.
+        menu = self.env.ref("his_hr_academic.menu_acad_rate")
+        self.assertNotIn(self.env.ref("his_hr_academic.group_acad_pedagogy"), menu.group_ids)
+        for user in (self.users["pedagogy"], self.plain):
+            with self.assertRaises(AccessError):
+                rate.with_user(user).read(["amount"])
 
     def test_exact_grade_beats_any(self):
         self.env["his.acad.rate"].create(
