@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Coordonnees officielles (his.edu.dz, lu le 2026-12-14). Pas d'adresse e-mail : la
+         vraie n'est pas connue, a demander au Directeur. -->
+    <template id="contact_lines" name="HIS Contact Lines">
+        <ul class="list-unstyled mb-0">
+            <li class="mb-2"><i class="fa fa-map-marker fa-fw me-2"/>Route 114 Bordj El-Bahri, Bordj El Kiffan, 16031 Algiers, Algeria</li>
+            <li class="mb-1"><i class="fa fa-phone fa-fw me-2"/><a href="tel:+21323877410"><span class="o_force_ltr">+213 23 87 74 10</span></a></li>
+            <li class="mb-1"><i class="fa fa-mobile fa-fw me-2"/><a href="tel:+213770547199"><span class="o_force_ltr">0770 547 199</span></a></li>
+            <li><i class="fa fa-mobile fa-fw me-2"/><a href="tel:+213770258372"><span class="o_force_ltr">0770 258 372</span></a></li>
+        </ul>
+    </template>
+
+    <template id="social_links" name="HIS Social Links">
+        <div class="d-flex flex-wrap gap-3 fs-5">
+            <a href="https://www.facebook.com/HISuniversity" target="_blank" rel="noopener" aria-label="Facebook"><i class="fa fa-facebook"/></a>
+            <a href="https://www.instagram.com/HISUniversity" target="_blank" rel="noopener" aria-label="Instagram"><i class="fa fa-instagram"/></a>
+            <a href="https://www.linkedin.com/school/hisuniversity" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fa fa-linkedin"/></a>
+            <a href="https://www.youtube.com/channel/UCb2nfUpHn3Ei3IBAhuMVKgw" target="_blank" rel="noopener" aria-label="YouTube"><i class="fa fa-youtube-play"/></a>
+            <a href="https://www.tiktok.com/@hisuniversity" target="_blank" rel="noopener" aria-label="TikTok"><i class="fa fa-tiktok"/></a>
+            <a href="https://twitter.com/HISUniversity" target="_blank" rel="noopener" aria-label="X"><i class="fa fa-twitter"/></a>
+        </div>
+    </template>
+
+    <!-- En-tete : le numero principal a la place du telephone fictif. -->
+    <template id="header_text_element" inherit_id="website.header_text_element" name="HIS Header Phone">
+        <xpath expr="//li[t[@t-if=&quot;_txt_elt_content == 'sentence'&quot;]]" position="replace">
+            <li t-attf-class="#{_item_class}">
+                <div t-attf-class="s_text_block #{_div_class}" data-name="Text">
+                    <a href="tel:+21323877410" class="nav-link o_nav-link_secondary p-2">
+                        <i class="fa fa-1x fa-fw fa-phone me-1"/>
+                        <span class="o_force_ltr"><small>+213 23 87 74 10</small></span>
+                    </a>
+                </div>
+            </li>
+        </xpath>
+    </template>
+
+    <!-- Appel a l'action : le site principal, pas « Contactez-nous ». -->
+    <template id="header_call_to_action" inherit_id="website.header_call_to_action" name="HIS Header Call to Action">
+        <xpath expr="//a[hasclass('btn_cta')]" position="replace">
+            <a href="https://www.his.edu.dz" target="_blank" rel="noopener" class="oe_unremovable btn btn-primary btn_cta">HIS University <i class="fa fa-external-link ms-1"/></a>
+        </xpath>
+    </template>
+
+    <template id="footer" inherit_id="website.footer_custom" name="HIS Footer">
+        <xpath expr="//div[@id='footer']" position="replace">
+            <div id="footer" class="oe_structure oe_structure_solo his-web-footer text-break" t-ignore="true" t-if="not no_footer">
+                <section class="pt48 pb24">
+                    <div class="container">
+                        <div class="row g-4">
+                            <div class="col-lg-4">
+                                <img class="his-web-footer-logo mb-3" src="/his_website/static/img/his_logo_white.png" alt="HIS University" width="204" height="48" loading="lazy"/>
+                                <p class="mb-2">HIS – Higher Institute of Sciences: a private multidisciplinary university founded in 2019.</p>
+                                <p class="small mb-0">Accredited by the Ministry of Higher Education and Scientific Research, accreditation no. 1951 of 26 November 2019.</p>
+                            </div>
+                            <div class="col-6 col-lg-2">
+                                <h5>Links</h5>
+                                <ul class="list-unstyled mb-0">
+                                    <li class="mb-1"><a href="/jobs">Teaching offers</a></li>
+                                    <li class="mb-1"><a href="/my/teaching">Teacher space</a></li>
+                                    <li class="mb-1"><a href="/contactus">Contact us</a></li>
+                                    <li><a href="https://www.his.edu.dz" target="_blank" rel="noopener">his.edu.dz</a></li>
+                                </ul>
+                            </div>
+                            <div class="col-6 col-lg-3">
+                                <h5>Contact</h5>
+                                <t t-call="his_website.contact_lines"/>
+                            </div>
+                            <div class="col-lg-3">
+                                <h5>Follow HIS</h5>
+                                <t t-call="his_website.social_links"/>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </xpath>
+    </template>
+
+    <template id="footer_copyright" inherit_id="website.footer_copyright_company_name" name="HIS Copyright">
+        <xpath expr="//span[hasclass('o_footer_copyright_name')]" position="replace">
+            <span class="o_footer_copyright_name me-2 small">© HIS University</span>
+        </xpath>
+    </template>
+
+    <!-- Pas de « Genere par Odoo » sur le site d'un etablissement. -->
+    <template id="layout_no_brand_promotion" inherit_id="website.layout" name="HIS No Brand Promotion">
+        <xpath expr="//t[@t-call='web.brand_promotion']" position="replace"/>
+    </template>
+
+    <!-- Page Contact et page de remerciement : le bloc « My Company » fictif. -->
+    <template id="contactus" inherit_id="website.contactus" name="HIS Contact Us">
+        <xpath expr="//div[h5][ul/li/i[hasclass('fa-map-marker')]]" position="replace">
+            <div class="col-lg-4 offset-lg-1 mt-4 mt-lg-0">
+                <h5>HIS University</h5>
+                <t t-call="his_website.contact_lines"/>
+            </div>
+        </xpath>
+    </template>
+    <template id="contactus_thanks" inherit_id="website.contactus_thanks_ir_ui_view" name="HIS Contact Us Thanks">
+        <xpath expr="//div[h5][ul/li/i[hasclass('fa-map-marker')]]" position="replace">
+            <div class="col-lg-4 offset-lg-1">
+                <h5>HIS University</h5>
+                <t t-call="his_website.contact_lines"/>
+            </div>
+        </xpath>
+    </template>
+    <!-- Page des offres : la colonne de droite fictive (« passionate people », +1 650...). -->
+    <template id="jobs_right_side_bar" inherit_id="website_hr_recruitment.job_right_side_bar" name="HIS Jobs Side Bar">
+        <xpath expr="//div[@id='jobs_grid_right']/section" position="replace">
+            <section>
+                <div class="container">
+                    <div class="row">
+                        <div class="col-lg-12 pb24">
+                            <img src="/his_website/static/img/hero-800.webp" class="img-fluid" alt="HIS University" width="800" height="450" loading="lazy"/>
+                            <p class="mt24 mb16">HIS – Higher Institute of Sciences: a private multidisciplinary university founded in 2019.</p>
+                            <t t-call="his_website.contact_lines"/>
+                            <div class="mt-3"><t t-call="his_website.social_links"/></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </xpath>
+    </template>
+    <!-- Pas de recherche dans l'en-tete : rien a chercher sur un espace carrieres, et la place
+         manque pour le menu en francais. -->
+    <template id="header_search_box" inherit_id="website.header_search_box" name="HIS No Header Search">
+        <xpath expr="//li[t[@t-if=&quot;_layout == 'modal'&quot;]]" position="replace"/>
+    </template>
+</odoo>

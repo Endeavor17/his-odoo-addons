@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- A l'installation seulement : l'administrateur du site peut ensuite changer le nom
+         ou le logo sans qu'une mise a jour ne les ecrase. -->
+    <data noupdate="1">
+        <record id="website.default_website" model="website">
+            <field name="name">HIS University</field>
+            <field name="logo" type="base64" file="his_website/static/img/his_logo_white.png"/>
+            <!-- Apercu des liens partages (og:image) : le logo blanc transparent y serait invisible. -->
+            <field name="social_default_image" type="base64" file="his_website/static/img/social.jpg"/>
+        </record>
+    </data>
+    <record id="menu_teacher_space" model="website.menu">
+        <field name="name">Teacher space</field>
+        <field name="url">/my/teaching</field>
+        <field name="parent_id" ref="website.main_menu"/>
+        <field name="sequence">55</field>
+    </record>
+</odoo>

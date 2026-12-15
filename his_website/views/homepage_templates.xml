@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Accueil : l'espace carrieres et enseignants de HIS. Faits tires de his.edu.dz
+         (lu le 2026-12-14) ; aucun chiffre invente. -->
+    <template id="homepage" inherit_id="website.homepage" name="HIS Home">
+        <xpath expr="//div[@id='wrap']" position="replace">
+            <div id="wrap" class="his-web">
+                <section class="his-web-hero">
+                    <div class="container py-5">
+                        <span class="his-web-kicker mb-3">HIS University · Careers</span>
+                        <h1 class="mt-3 mb-3">Teach at HIS</h1>
+                        <p class="lead mb-4">Join the teaching staff of the Higher Institute of Sciences, a private multidisciplinary university in Algiers. See the open teaching offers, apply online, and follow your contracts, documents and payments in your teacher space.</p>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a href="/jobs" class="btn btn-light btn-lg">See the teaching offers</a>
+                            <a href="/my/teaching" class="btn btn-outline-light btn-lg">Teacher space</a>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="his-web-facts py-5">
+                    <div class="container">
+                        <div class="row g-4">
+                            <div class="col-6 col-lg-3"><div class="his-web-fact">
+                                <div class="his-web-fact-value">2019</div>
+                                <div class="his-web-fact-label">Founded</div>
+                            </div></div>
+                            <div class="col-6 col-lg-3"><div class="his-web-fact">
+                                <div class="his-web-fact-value">No. 1951</div>
+                                <div class="his-web-fact-label">Accredited by the Ministry of Higher Education and Scientific Research (26 November 2019)</div>
+                            </div></div>
+                            <div class="col-6 col-lg-3"><div class="his-web-fact">
+                                <div class="his-web-fact-value">6,500 m²</div>
+                                <div class="his-web-fact-label">Campus in Bordj El Kiffan, Algiers</div>
+                            </div></div>
+                            <div class="col-6 col-lg-3"><div class="his-web-fact">
+                                <div class="his-web-fact-value">LMD</div>
+                                <div class="his-web-fact-label">Bachelor, Master, Doctorate system</div>
+                            </div></div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="py-5 bg-o-color-3">
+                    <div class="container">
+                        <h2 class="his-web-section-title mb-2">Our faculties</h2>
+                        <p class="text-muted mb-4">Teaching offers cover the programmes of the four faculties.</p>
+                        <div class="row g-4">
+                            <div class="col-md-6 col-lg-3"><div class="his-web-card">
+                                <i class="fa fa-calculator"/>
+                                <h3>Mathematics and Computer Science</h3>
+                            </div></div>
+                            <div class="col-md-6 col-lg-3"><div class="his-web-card">
+                                <i class="fa fa-line-chart"/>
+                                <h3>Economics and Business Sciences</h3>
+                            </div></div>
+                            <div class="col-md-6 col-lg-3"><div class="his-web-card">
+                                <i class="fa fa-users"/>
+                                <h3>Social and Human Sciences</h3>
+                            </div></div>
+                            <div class="col-md-6 col-lg-3"><div class="his-web-card">
+                                <i class="fa fa-balance-scale"/>
+                                <h3>Law and Political Sciences</h3>
+                            </div></div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="py-5">
+                    <div class="container">
+                        <div class="row g-5 align-items-start">
+                            <div class="col-lg-5">
+                                <h2 class="his-web-section-title mb-3">Our values</h2>
+                            </div>
+                            <div class="col-lg-7">
+                                <div class="row g-3">
+                                    <div class="col-sm-6 his-web-value"><i class="fa fa-check"/><span>Academic excellence</span></div>
+                                    <div class="col-sm-6 his-web-value"><i class="fa fa-check"/><span>Employment readiness</span></div>
+                                    <div class="col-sm-6 his-web-value"><i class="fa fa-check"/><span>Entrepreneurship</span></div>
+                                    <div class="col-sm-6 his-web-value"><i class="fa fa-check"/><span>Social and environmental responsibility</span></div>
+                                    <div class="col-sm-6 his-web-value"><i class="fa fa-check"/><span>Innovation and creativity</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="py-5 o_cc o_cc4">
+                    <div class="container text-center">
+                        <h2 class="mb-3">Take the first step towards academic excellence</h2>
+                        <p class="mb-4">Programmes, admissions and campus life are on the HIS University website.</p>
+                        <a href="https://www.his.edu.dz" target="_blank" rel="noopener" class="btn btn-primary btn-lg">Visit his.edu.dz <i class="fa fa-external-link ms-1"/></a>
+                    </div>
+                </section>
+            </div>
+        </xpath>
+    </template>
+</odoo>

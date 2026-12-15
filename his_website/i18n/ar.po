@@ -1,0 +1,293 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* his_website
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20260926\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: his_website
+#: model_terms:ir.ui.view,arch_db:his_website.homepage
+msgid "6,500 m²"
+msgstr "6500 م²"
+
+#. module: his_website
+#: model_terms:ir.ui.view,arch_db:his_website.header_text_element
+msgid ""
+"<i class=\"fa fa-1x fa-fw fa-phone me-1\"/>\n"
+"                        <span class=\"o_force_ltr\"><small>+213 23 87 74 10</small></span>"
+msgstr ""
+"<i class=\"fa fa-1x fa-fw fa-phone me-1\"/>\n"
+"                        <span class=\"o_force_ltr\"><small>+213 23 87 74 10</small></span>"
+
+#. module: his_website
+#: model_terms:ir.ui.view,arch_db:his_website.homepage
+msgid "<i class=\"fa fa-check\"/><span>Academic excellence</span>"
+msgstr "<i class=\"fa fa-check\"/><span>التميز الأكاديمي</span>"
+
+#. module: his_website
+#: model_terms:ir.ui.view,arch_db:his_website.homepage
+msgid "<i class=\"fa fa-check\"/><span>Employment readiness</span>"
+msgstr "<i class=\"fa fa-check\"/><span>الجاهزية للتوظيف</span>"
+
+#. module: his_website
+#: model_terms:ir.ui.view,arch_db:his_website.homepage
+msgid "<i class=\"fa fa-check\"/><span>Entrepreneurship</span>"
+msgstr "<i class=\"fa fa-check\"/><span>ريادة الأعمال</span>"
+
+#. module: his_website
+#: model_terms:ir.ui.view,arch_db:his_website.homepage
+msgid "<i class=\"fa fa-check\"/><span>Innovation and creativity</span>"
+msgstr "<i class=\"fa fa-check\"/><span>الابتكار والإبداع</span>"
+
+#. module: his_website
+#: model_terms:ir.ui.view,arch_db:his_website.homepage
+msgid ""
+"<i class=\"fa fa-check\"/><span>Social and environmental "
+"responsibility</span>"
+msgstr "<i class=\"fa fa-check\"/><span>المسؤولية الاجتماعية والبيئية</span>"
+
+#. module: his_website
+#: model_terms:ir.ui.view,arch_db:his_website.contact_lines
+msgid ""
+"<i class=\"fa fa-map-marker fa-fw me-2\"/>Route 114 Bordj El-Bahri, Bordj El"
+" Kiffan, 16031 Algiers, Algeria"
+msgstr ""
+"<i class=\"fa fa-map-marker fa-fw me-2\"/>الطريق 114 برج البحري، برج "
+"الكيفان، 16031 الجزائر"
+
+#. module: his_website
+#: model_terms:ir.ui.view,arch_db:his_website.homepage
+msgid "<span class=\"his-web-kicker mb-3\">HIS University · Careers</span>"
+msgstr "<span class=\"his-web-kicker mb-3\">جامعة HIS · التوظيف</span>"
+
+#. module: his_website
+#: model_terms:ir.ui.view,arch_db:his_website.footer_copyright
+msgid "<span class=\"o_footer_copyright_name me-2 small\">© HIS University</span>"
+msgstr "<span class=\"o_footer_copyright_name me-2 small\">© جامعة HIS</span>"
+
+#. module: his_website
+#: model_terms:ir.ui.view,arch_db:his_website.contact_lines
+msgid "<span class=\"o_force_ltr\">+213 23 87 74 10</span>"
+msgstr "<span class=\"o_force_ltr\">+213 23 87 74 10</span>"
+
+#. module: his_website
+#: model_terms:ir.ui.view,arch_db:his_website.contact_lines
+msgid "<span class=\"o_force_ltr\">0770 258 372</span>"
+msgstr "<span class=\"o_force_ltr\">0770 258 372</span>"
+
+#. module: his_website
+#: model_terms:ir.ui.view,arch_db:his_website.contact_lines
+msgid "<span class=\"o_force_ltr\">0770 547 199</span>"
+msgstr "<span class=\"o_force_ltr\">0770 547 199</span>"
+
+#. module: his_website
+#: model_terms:ir.ui.view,arch_db:his_website.homepage
+msgid ""
+"Accredited by the Ministry of Higher Education and Scientific Research (26 "
+"November 2019)"
+msgstr "معتمدة من وزارة التعليم العالي والبحث العلمي (26 نوفمبر 2019)"
+
+#. module: his_website
+#: model_terms:ir.ui.view,arch_db:his_website.footer
+msgid ""
+"Accredited by the Ministry of Higher Education and Scientific Research, "
+"accreditation no. 1951 of 26 November 2019."
+msgstr ""
+"معتمدة من وزارة التعليم العالي والبحث العلمي، الاعتماد رقم 1951 بتاريخ 26 "
+"نوفمبر 2019."
+
+#. module: his_website
+#: model_terms:ir.ui.view,arch_db:his_website.homepage
+msgid "Bachelor, Master, Doctorate system"
+msgstr "نظام ليسانس، ماستر، دكتوراه"
+
+#. module: his_website
+#: model_terms:ir.ui.view,arch_db:his_website.homepage
+msgid "Campus in Bordj El Kiffan, Algiers"
+msgstr "حرم جامعي في برج الكيفان، الجزائر العاصمة"
+
+#. module: his_website
+#: model_terms:ir.ui.view,arch_db:his_website.footer
+msgid "Contact"
+msgstr "الاتصال"
+
+#. module: his_website
+#: model_terms:ir.ui.view,arch_db:his_website.footer
+msgid "Contact us"
+msgstr "اتصل بنا"
+
+#. module: his_website
+#: model_terms:ir.ui.view,arch_db:his_website.homepage
+msgid "Economics and Business Sciences"
+msgstr "العلوم الاقتصادية والتجارية"
+
+#. module: his_website
+#: model_terms:ir.ui.view,arch_db:his_website.social_links
+msgid "Facebook"
+msgstr "Facebook"
+
+#. module: his_website
+#: model_terms:ir.ui.view,arch_db:his_website.footer
+msgid "Follow HIS"
+msgstr "تابعوا HIS"
+
+#. module: his_website
+#: model_terms:ir.ui.view,arch_db:his_website.homepage
+msgid "Founded"
+msgstr "سنة التأسيس"
+
+#. module: his_website
+#: model_terms:ir.ui.view,arch_db:his_website.contactus
+#: model_terms:ir.ui.view,arch_db:his_website.contactus_thanks
+#: model_terms:ir.ui.view,arch_db:his_website.footer
+#: model_terms:ir.ui.view,arch_db:his_website.jobs_right_side_bar
+msgid "HIS University"
+msgstr "جامعة HIS"
+
+#. module: his_website
+#: model_terms:ir.ui.view,arch_db:his_website.header_call_to_action
+msgid "HIS University <i class=\"fa fa-external-link ms-1\"/>"
+msgstr "جامعة HIS <i class=\"fa fa-external-link ms-1\"/>"
+
+#. module: his_website
+#: model_terms:ir.ui.view,arch_db:his_website.footer
+#: model_terms:ir.ui.view,arch_db:his_website.jobs_right_side_bar
+msgid ""
+"HIS – Higher Institute of Sciences: a private multidisciplinary university "
+"founded in 2019."
+msgstr ""
+"HIS – المعهد العالي للعلوم: جامعة خاصة متعددة التخصصات تأسست سنة 2019."
+
+#. module: his_website
+#: model_terms:ir.ui.view,arch_db:his_website.social_links
+msgid "Instagram"
+msgstr "Instagram"
+
+#. module: his_website
+#: model_terms:ir.ui.view,arch_db:his_website.homepage
+msgid ""
+"Join the teaching staff of the Higher Institute of Sciences, a private "
+"multidisciplinary university in Algiers. See the open teaching offers, apply"
+" online, and follow your contracts, documents and payments in your teacher "
+"space."
+msgstr ""
+"انضموا إلى هيئة التدريس في المعهد العالي للعلوم، جامعة خاصة متعددة التخصصات "
+"في الجزائر العاصمة. اطلعوا على عروض التدريس المتاحة، وقدّموا ترشحكم عبر "
+"الإنترنت، وتابعوا عقودكم ووثائقكم ومستحقاتكم في فضاء الأستاذ."
+
+#. module: his_website
+#: model_terms:ir.ui.view,arch_db:his_website.homepage
+msgid "LMD"
+msgstr "LMD"
+
+#. module: his_website
+#: model_terms:ir.ui.view,arch_db:his_website.homepage
+msgid "Law and Political Sciences"
+msgstr "الحقوق والعلوم السياسية"
+
+#. module: his_website
+#: model_terms:ir.ui.view,arch_db:his_website.social_links
+msgid "LinkedIn"
+msgstr "LinkedIn"
+
+#. module: his_website
+#: model_terms:ir.ui.view,arch_db:his_website.footer
+msgid "Links"
+msgstr "روابط"
+
+#. module: his_website
+#: model_terms:ir.ui.view,arch_db:his_website.homepage
+msgid "Mathematics and Computer Science"
+msgstr "الرياضيات والإعلام الآلي"
+
+#. module: his_website
+#: model_terms:ir.ui.view,arch_db:his_website.homepage
+msgid "No. 1951"
+msgstr "رقم 1951"
+
+#. module: his_website
+#: model_terms:ir.ui.view,arch_db:his_website.homepage
+msgid "Our faculties"
+msgstr "كلياتنا"
+
+#. module: his_website
+#: model_terms:ir.ui.view,arch_db:his_website.homepage
+msgid "Our values"
+msgstr "قيمنا"
+
+#. module: his_website
+#: model_terms:ir.ui.view,arch_db:his_website.homepage
+msgid ""
+"Programmes, admissions and campus life are on the HIS University website."
+msgstr "التكوينات والتسجيل والحياة الجامعية على موقع جامعة HIS."
+
+#. module: his_website
+#: model_terms:ir.ui.view,arch_db:his_website.homepage
+msgid "See the teaching offers"
+msgstr "اطّلعوا على عروض التدريس"
+
+#. module: his_website
+#: model_terms:ir.ui.view,arch_db:his_website.homepage
+msgid "Social and Human Sciences"
+msgstr "العلوم الإنسانية والاجتماعية"
+
+#. module: his_website
+#: model_terms:ir.ui.view,arch_db:his_website.homepage
+msgid "Take the first step towards academic excellence"
+msgstr "اتخذوا الخطوة الأولى نحو التميز الأكاديمي"
+
+#. module: his_website
+#: model_terms:ir.ui.view,arch_db:his_website.homepage
+msgid "Teach at HIS"
+msgstr "التدريس في HIS"
+
+#. module: his_website
+#: model:website.menu,name:his_website.menu_teacher_space
+#: model_terms:ir.ui.view,arch_db:his_website.footer
+#: model_terms:ir.ui.view,arch_db:his_website.homepage
+msgid "Teacher space"
+msgstr "فضاء الأستاذ"
+
+#. module: his_website
+#: model_terms:ir.ui.view,arch_db:his_website.footer
+msgid "Teaching offers"
+msgstr "عروض التدريس"
+
+#. module: his_website
+#: model_terms:ir.ui.view,arch_db:his_website.homepage
+msgid "Teaching offers cover the programmes of the four faculties."
+msgstr "تشمل عروض التدريس تكوينات الكليات الأربع."
+
+#. module: his_website
+#: model_terms:ir.ui.view,arch_db:his_website.social_links
+msgid "TikTok"
+msgstr "TikTok"
+
+#. module: his_website
+#: model_terms:ir.ui.view,arch_db:his_website.homepage
+msgid "Visit his.edu.dz <i class=\"fa fa-external-link ms-1\"/>"
+msgstr "زيارة his.edu.dz <i class=\"fa fa-external-link ms-1\"/>"
+
+#. module: his_website
+#: model_terms:ir.ui.view,arch_db:his_website.social_links
+msgid "X"
+msgstr "X"
+
+#. module: his_website
+#: model_terms:ir.ui.view,arch_db:his_website.social_links
+msgid "YouTube"
+msgstr "YouTube"
+
+#. module: his_website
+#: model_terms:ir.ui.view,arch_db:his_website.footer
+msgid "his.edu.dz"
+msgstr "his.edu.dz"
