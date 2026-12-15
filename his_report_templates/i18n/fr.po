@@ -339,6 +339,11 @@ msgid "Source"
 msgstr "Source"
 
 #. module: his_report_templates
+#: model:ir.model.fields,field_description:his_report_templates.field_his_template_draft__source_checksum
+msgid "Source Checksum"
+msgstr "Empreinte du modèle de départ"
+
+#. module: his_report_templates
 #: model:ir.model.fields,field_description:his_report_templates.field_his_template_upload__file
 msgid "Template (.odt)"
 msgstr "Modèle (.odt)"
@@ -403,10 +408,12 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:his_report_templates.his_template_apply_view_form
 msgid ""
 "The draft is not used until you apply it. Test it on a record and look at the PDF first.\n"
-"                    The template it replaces is kept, so you can go back in one click."
+"                    The template it replaces is kept, so you can go back in one click.\n"
+"                    If a colleague is editing it too, ask them to save and close first."
 msgstr ""
 "Le brouillon n'est pas utilisé tant que vous ne l'appliquez pas. Testez-le d'abord sur un enregistrement et regardez le PDF.\n"
-"                    Le modèle qu'il remplace est conservé : vous pouvez revenir en arrière en un clic."
+"                    Le modèle qu'il remplace est conservé : vous pouvez revenir en arrière en un clic.\n"
+"                    Si un collègue le modifie aussi, demandez-lui d'abord d'enregistrer et de fermer."
 
 #. module: his_report_templates
 #. odoo-python
@@ -440,6 +447,14 @@ msgid ""
 msgstr ""
 "Le modèle en service a été changé après le début de ce brouillon. Appliquer le brouillon remplace\n"
 "                    ce changement."
+
+#. module: his_report_templates
+#: model:ir.model.fields,help:his_report_templates.field_his_template_draft__source_checksum
+msgid ""
+"The template in use when the draft was started, to warn if it changed since."
+msgstr ""
+"Le modèle en service au début du brouillon, pour avertir s'il a changé "
+"depuis."
 
 #. module: his_report_templates
 #. odoo-python

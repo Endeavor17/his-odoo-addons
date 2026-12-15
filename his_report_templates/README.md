@@ -88,6 +88,10 @@ Spec : `docs/superpowers/specs/2026-12-11-hr-academic-design.md`, section 11. Pl
   vendu intact.
 - Collabora CODE est l'édition de développement, gratuite et sans support ; s'il est arrêté,
   Télécharger / Envoyer continuent de marcher.
+- Un brouillon par document, partagé : si un designer l'applique ou l'abandonne pendant qu'un collègue
+  y écrit, ce que le collègue n'a pas enregistré est perdu.
+- Le filtre du journal ne couvre pas un vidage de threads (`SIGQUIT`, délai dépassé) pris pendant un
+  appel WOPI : il imprime l'adresse complète, donc un jeton valable une heure au plus.
 - **Alignement en arabe** : le LibreOffice du serveur (24.2) lit « start / end » à l'envers des
   versions récentes dans un paragraphe de droite à gauche. Le brouillon est converti en « left /
   right », que toutes lisent pareil (`prepare_for_editor`). Un modèle **téléchargé** ne l'est pas :

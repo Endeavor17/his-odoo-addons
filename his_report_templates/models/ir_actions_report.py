@@ -1,4 +1,5 @@
 import base64
+import hashlib
 from urllib.parse import quote
 
 from odoo import SUPERUSER_ID, api, fields, models
@@ -46,6 +47,9 @@ class IrActionsReport(models.Model):
                 data = raw and base64.b64encode(raw)
             report.his_template_file = data or False
 
+    def _his_template_checksum(self):
+        return hashlib.sha256(self.with_context(bin_size=False).his_template_file or b"").hexdigest()
+
     def _his_template_draft(self):
         return self.env["his.template.draft"].search([("report_id", "in", self.ids)])
 
@@ -84,7 +88,9 @@ class IrActionsReport(models.Model):
             if not current:
                 raise UserError(self.env._("This document has no template file to edit."))
             file = base64.b64encode(prepare_for_editor(base64.b64decode(current)))
-            draft = Draft.sudo().create({"report_id": self.id, "file": file})
+            draft = Draft.sudo().create(
+                {"report_id": self.id, "file": file, "source_checksum": self._his_template_checksum()}
+            )
         return {
             "type": "ir.actions.client",
             "tag": "his_template_editor",
@@ -125,10 +131,12 @@ class IrActionsReport(models.Model):
 
     def _his_set_template(self, template, action, note=False):
         """Put `template` in use (sudo; empty = the shipped file), keep the one it replaces as
-        previous, drop the one before if orphan, and log who did it."""
+        previous, drop the one before if orphan, and log who did it. Replacing the shipped file
+        keeps the previous as it is: "Reset to default" already brings the shipped file back."""
         self.ensure_one()
         dropped = self.his_template_previous_id - template
-        self.write({"his_template_previous_id": self.py3o_template_id.id, "py3o_template_id": template.id})
+        previous = (self.py3o_template_id or self.his_template_previous_id) - template
+        self.write({"his_template_previous_id": previous.id, "py3o_template_id": template.id})
         if dropped and not self.search_count(
             ["|", ("py3o_template_id", "=", dropped.id), ("his_template_previous_id", "=", dropped.id)]
         ):

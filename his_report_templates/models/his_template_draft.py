@@ -28,8 +28,15 @@ class HisTemplateDraft(models.Model):
 
     report_id = fields.Many2one("ir.actions.report", string="Document", required=True, ondelete="cascade")
     file = fields.Binary(required=True)
+    source_checksum = fields.Char(help="The template in use when the draft was started, to warn if it changed since.")
 
     _report_unique = models.Constraint("UNIQUE(report_id)", "This document already has a draft.")
+
+    def unlink(self):
+        # La cascade SQL laisserait les pieces jointes des assistants (dont le PDF d'essai, un vrai
+        # contrat) sans proprietaire dans le filestore : l'ORM les supprime avec eux.
+        self.env["his.template.upload"].sudo().search([("draft_id", "in", self.ids)]).unlink()
+        return super().unlink()
 
     # -- Jeton WOPI : un brouillon, un utilisateur, une heure --------------------------------
 

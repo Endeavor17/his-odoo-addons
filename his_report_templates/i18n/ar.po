@@ -332,6 +332,11 @@ msgid "Source"
 msgstr "المصدر"
 
 #. module: his_report_templates
+#: model:ir.model.fields,field_description:his_report_templates.field_his_template_draft__source_checksum
+msgid "Source Checksum"
+msgstr "بصمة النموذج الأصلي"
+
+#. module: his_report_templates
 #: model:ir.model.fields,field_description:his_report_templates.field_his_template_upload__file
 msgid "Template (.odt)"
 msgstr "النموذج (ملف odt)"
@@ -394,10 +399,12 @@ msgstr "تعذر حفظ المسودة. أعد المحاولة، أو احفظ�
 #: model_terms:ir.ui.view,arch_db:his_report_templates.his_template_apply_view_form
 msgid ""
 "The draft is not used until you apply it. Test it on a record and look at the PDF first.\n"
-"                    The template it replaces is kept, so you can go back in one click."
+"                    The template it replaces is kept, so you can go back in one click.\n"
+"                    If a colleague is editing it too, ask them to save and close first."
 msgstr ""
 "لا تستعمل المسودة ما لم تطبقها. جربها أولا على سجل واطلع على ملف PDF.\n"
-"                    يحتفظ بالنموذج الذي تعوضه، ويمكنك الرجوع إليه بنقرة واحدة."
+"                    يحتفظ بالنموذج الذي تعوضه، ويمكنك الرجوع إليه بنقرة واحدة.\n"
+"                    إذا كان زميل يعدلها أيضا، فاطلب منه الحفظ والإغلاق أولا."
 
 #. module: his_report_templates
 #. odoo-python
@@ -429,6 +436,12 @@ msgid ""
 msgstr ""
 "تغير النموذج المستعمل بعد بدء هذه المسودة. تطبيق المسودة يعوض\n"
 "                    ذلك التغيير."
+
+#. module: his_report_templates
+#: model:ir.model.fields,help:his_report_templates.field_his_template_draft__source_checksum
+msgid ""
+"The template in use when the draft was started, to warn if it changed since."
+msgstr "النموذج المستعمل عند بدء المسودة، للتنبيه إذا تغير بعد ذلك."
 
 #. module: his_report_templates
 #. odoo-python

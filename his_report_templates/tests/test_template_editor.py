@@ -252,14 +252,35 @@ class TestTemplateDraft(EditorCase, TransactionCase):
         self.assertEqual(self.report.his_template_source, "default")
 
     def test_apply_warns_when_the_template_changed_since(self):
+        self.draft.source_checksum = self.report._his_template_checksum()
         self.assertFalse(self._wizard().live_changed)
-        log = self.env["his.template.log"].create({"report_id": self.report.id, "action": "upload"})
-        self.env.flush_all()
-        self.env.cr.execute(
-            "UPDATE his_template_log SET create_date = create_date + interval '1 minute' WHERE id = %s", [log.id]
-        )
-        self.env.invalidate_all()
+        self.env["his.template.upload"].with_user(self.designer).create(
+            {"report_id": self.report.id, "file": base64.b64encode(edited())}
+        ).action_upload()
         self.assertTrue(self._wizard().live_changed)
+
+    def test_no_test_pdf_survives(self):
+        """A test PDF is a real contract: gone with the draft, and never read by another designer."""
+        Attachment = self.env["ir.attachment"].sudo()
+        other = self.designer.copy({"login": "edt.other"})
+        for finish in ("action_discard_draft", "action_upload"):
+            with self.subTest(finish):
+                wizard = self._wizard()
+                wizard.action_test()
+                domain = [("res_model", "=", wizard._name), ("res_id", "=", wizard.id), ("res_field", "!=", False)]
+                files = Attachment.search(domain)
+                self.assertEqual(set(files.mapped("res_field")), {"file", "test_pdf"})
+                self.env.invalidate_all()
+                with self.assertRaises(AccessError):
+                    wizard.with_user(other).read(["test_pdf"])
+                with self.assertRaises(AccessError):
+                    files.with_user(other).read(["datas"])
+                getattr(wizard, finish)()
+                self.assertFalse(files.exists())
+                if finish == "action_discard_draft":
+                    self.draft = self.env["his.template.draft"].create(
+                        {"report_id": self.report.id, "file": base64.b64encode(edited())}
+                    )
 
     def test_discard(self):
         self.draft._his_save(edited())
@@ -311,7 +332,8 @@ class TestWopi(EditorCase, HttpCase):
 
     def test_refusals(self):
         with self.assertLogs("werkzeug", level="INFO") as logs:
-            for token in ("", "wrong", self._token(user=self.plain)):
+            refused = self._token(user=self.plain)
+            for token in ("", "wrong", refused):
                 with self.subTest(token=token):
                     query = f"?access_token={token}"
                     self.assertEqual(self.url_open(self.url + query).status_code, 401)
@@ -319,7 +341,7 @@ class TestWopi(EditorCase, HttpCase):
                     self.assertEqual(self._put(edited(), token or "wrong").status_code, 401)
         text = "\n".join(logs.output)
         self.assertIn("access_token=***", text)
-        self.assertNotIn(self._token(user=self.plain)[:20], text, "no token in the access log")
+        self.assertNotIn(refused, text, "no token in the access log")
         self.assertEqual(self.url_open(self.url).status_code, 401)
         self.env.invalidate_all()
         self.assertEqual(base64.b64decode(self.draft.file), shipped_odt())
@@ -334,6 +356,8 @@ class TestWopi(EditorCase, HttpCase):
             ("empty", b"", 400),
             ("docx", docx, 400),
             ("not a zip", b"%PDF-1.7", 400),
+            ("corrupt", shipped_odt().replace(b"application/vnd.oasis", b"application/vnd.OASIS", 1), 400),
+            ("huge mimetype", zip_of({"mimetype": b"x" * 10**6, "content.xml": "<x/>"}), 400),
             ("too big", shipped_odt() + b"\0" * (11 * 1024 * 1024), 413),
         ):
             with self.subTest(name):

@@ -12,6 +12,8 @@ from odoo.exceptions import UserError
 
 MAX_SIZE = 10 * 1024 * 1024
 ODT_MIMETYPE = b"application/vnd.oasis.opendocument.text"
+# Zip chiffre, tronque, corrompu ou compresse autrement.
+ZIP_ERRORS = (zipfile.BadZipFile, RuntimeError, NotImplementedError, EOFError, ValueError, OSError, zlib.error)
 # Ce qui fait un modele py3o : les champs utilisateur py3o.* UTILISES (pas leur declaration,
 # que LibreOffice garde apres la suppression du dernier usage) et les boucles py3o://.
 FIELD_RE = re.compile(rb'<text:user-field-get\b[^>]*?\btext:name="(py3o\.[^"]+)"')
@@ -35,8 +37,7 @@ def py3o_markers(data):
                     xml = odt.read(info)
                     for raw in FIELD_RE.findall(xml) + LOOP_RE.findall(xml):
                         found[unquote(html.unescape(raw.decode(errors="replace")))] += 1
-    except (zipfile.BadZipFile, RuntimeError, NotImplementedError, EOFError, ValueError, OSError, zlib.error):
-        # Zip chiffre, tronque ou corrompu : pas de marqueur.
+    except ZIP_ERRORS:
         return Counter()
     return found
 
@@ -100,14 +101,12 @@ class HisTemplateUpload(models.TransientModel):
         # Une confirmation vaut pour un fichier, pas pour le suivant.
         self.confirm_missing = False
 
-    @api.depends("draft_id")
+    @api.depends("draft_id", "report_id")
     def _compute_live_changed(self):
-        Log = self.env["his.template.log"]
+        # Le fichier lui-meme, pas le journal : une mise a jour du module peut changer le modele livre.
         for wizard in self:
-            draft = wizard.draft_id
-            wizard.live_changed = bool(draft) and bool(
-                Log.search_count([("report_id", "=", draft.report_id.id), ("create_date", ">", draft.create_date)])
-            )
+            source = wizard.draft_id.source_checksum
+            wizard.live_changed = bool(source) and source != wizard.report_id._his_template_checksum()
 
     @api.onchange("test_res_id")
     def _onchange_test_res_id(self):
@@ -120,8 +119,12 @@ class HisTemplateUpload(models.TransientModel):
             raise UserError(self.env._("The file is larger than 10 MB."))
         try:
             with zipfile.ZipFile(io.BytesIO(data)) as odt:
-                valid = odt.read("mimetype").strip() == ODT_MIMETYPE and "content.xml" in odt.namelist()
-        except (zipfile.BadZipFile, KeyError):
+                valid = (
+                    odt.getinfo("mimetype").file_size < 100
+                    and odt.read("mimetype").strip() == ODT_MIMETYPE
+                    and "content.xml" in odt.namelist()
+                )
+        except (KeyError, *ZIP_ERRORS):
             valid = False
         if not valid:
             raise UserError(

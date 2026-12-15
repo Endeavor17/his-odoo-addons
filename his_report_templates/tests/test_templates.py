@@ -154,6 +154,23 @@ class TestTemplates(TransactionCase):
         self.assertEqual(log.mapped("action"), ["upload", "upload", "restore", "restore", "upload", "reset", "restore"])
         self.assertEqual(log[2].create_uid, other)
 
+    def test_starting_again_from_the_shipped_file_keeps_the_custom_one(self):
+        self._upload(odt((b"Document template check", b"Custom")))
+        custom = self.report.py3o_template_id
+        self.report.with_user(self.designer).action_his_reset_template()
+        self._upload(odt((b"Document template check", b"Again")))
+        self.assertEqual(self.report.his_template_previous_id, custom, "Reset promised to keep it")
+        self.report.with_user(self.designer).action_his_restore_template()
+        self.assertIn(b"Custom", self._content_xml())
+
+    def test_a_template_used_by_another_report_is_never_dropped(self):
+        self._upload(odt())
+        shared = self.report.py3o_template_id
+        self.report.copy({"py3o_template_id": shared.id})
+        self._upload(odt())
+        self._upload(odt())
+        self.assertTrue(shared.exists())
+
     def test_upload_refuses_a_lost_field_unless_confirmed(self):
         # Le seul usage du champ e-mail est supprime ; LibreOffice garde sa declaration.
         stripped = odt(

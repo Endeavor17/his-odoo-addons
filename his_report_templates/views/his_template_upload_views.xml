@@ -40,6 +40,7 @@
                 <div class="o_his_next">
                     The draft is not used until you apply it. Test it on a record and look at the PDF first.
                     The template it replaces is kept, so you can go back in one click.
+                    If a colleague is editing it too, ask them to save and close first.
                 </div>
                 <div class="alert alert-warning rounded-0" role="alert" invisible="not live_changed">
                     The template in use was changed after this draft was started. Applying the draft replaces

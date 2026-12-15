@@ -5,13 +5,19 @@ modules, deployment, current state and known gaps. **Keep it current**: update
 the "State" and "Open items" sections in the same PR as the work that changes
 them.
 
-- Last updated: **2026-12-15 (late night)**: the public site on miniodoo is now the HIS careers and
+- Last updated: **2026-12-15 (morning)**: document templates are edited **in the browser**: Collabora CODE
+  (free edition) + our own WOPI connector in `his_report_templates` (PR #140, spec
+  `docs/superpowers/specs/2026-12-15-template-editor-design.md`). Edit saves a draft that nothing prints;
+  Apply runs the upload checks and a test PDF, then goes live; the previous template is one click away;
+  History says who changed what. Staging only: production waits for the user to see the trial. The editor
+  needs the system parameter `his_report_templates.collabora_url` (empty = no Edit button).
+- 2026-12-15 (late night): the public site on miniodoo is now the HIS careers and
   teacher space (`his_website`, PR #137, `f3830b3`, installed on staging 01:42 UTC): HIS palette and font,
   navy header, official address/phones/social links (from his.edu.dz), home "Teach at HIS", fr + ar; and
   `his_theme` left the category Theme (the `website` module dropped its assets on every website page).
   Template uploads now list the `py3o` fields/loops the new file lost and refuse unless confirmed
-  (PR #138, `72f3a66`, on staging, rolled-back smoke 5/5 on HR-07); in-browser template editing (Collabora/OnlyOffice) was studied and set aside,
-  reasons in `his_report_templates/README.md`. Academic HR PDFs refreshed (dated 2026-12-15).
+  (PR #138, `72f3a66`, on staging, rolled-back smoke 5/5 on HR-07); in-browser editing, set aside that night, was decided and built
+  the next morning (above). Academic HR PDFs refreshed (dated 2026-12-15).
 - 2026-12-15 (night): the pay table template now appears in Academic HR >
   Configuration > Document Templates (it was missing from the screen's domain, so Faculty Affairs could
   neither download nor replace it). PR #135 below is merged (`d1a1bd7`) and on staging since 23:52 UTC

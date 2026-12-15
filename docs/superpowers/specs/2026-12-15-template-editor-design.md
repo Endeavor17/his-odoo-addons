@@ -37,12 +37,15 @@ Unchanged: a designer can run code on the server (that is what the group means).
 
 ## Data
 
-- `his.template.draft`: `report_id` (unique), `file`. Who and when = `write_uid` / `write_date`.
+- `his.template.draft`: `report_id` (unique), `file`, `source_checksum` (to warn when the template in
+  use changed since). Who and when = `write_uid` / `write_date`.
   Designers read; nobody writes (sudo after the checks). One shared draft per document: two
   designers in it edit together.
 - `his.template.log`: `report_id`, `action` (upload / apply / restore / reset), `note` (fields
   removed on purpose). Who and when = `create_uid` / `create_date`. Designers read; nobody writes.
-- `ir.actions.report.his_template_previous_id`: the template replaced last.
+- `ir.actions.report.his_template_previous_id`: the template replaced last. Replacing the shipped
+  file leaves it alone, so "Reset, then start again" never loses the custom template.
+- The upload wizard holds the test PDF (a real contract): its owner only, deleted with the draft.
   The draft is not a field of the report: writing a report clears Odoo's caches on every autosave.
 
 ## Flow
