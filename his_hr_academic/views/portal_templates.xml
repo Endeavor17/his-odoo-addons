@@ -141,10 +141,10 @@
     <template id="portal_renewal" name="Renewal Survey">
         <t t-call="portal.portal_layout">
             <t t-set="his_renewal_title">Teaching in <t t-out="renewal.next_semester_id.display_name"/></t>
-            <t t-set="his_renewal_text">Answer by <span t-field="renewal.deadline"/></t>
             <t t-set="his_page_title" t-value="his_renewal_title"/>
-            <t t-set="his_page_text" t-value="his_renewal_text"/>
+            <t t-set="his_page_text" t-value="renewal.person_id.name"/>
             <div class="o_his_portal_teaching his-card mt-3">
+                <p>Answer by <b t-field="renewal.deadline"/></p>
                 <div t-if="saved" class="alert alert-success rounded-0">Thank you: your answer was received. You can change it until the deadline.</div>
                 <div t-foreach="errors" t-as="error" class="alert alert-danger rounded-0" t-out="error"/>
                 <div t-if="not can_answer" class="alert alert-info rounded-0">The survey is closed.</div>

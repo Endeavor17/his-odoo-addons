@@ -40,6 +40,9 @@ class TestHisWebsite(HttpCase):
         self.assertNotIn("Remote", html)
         self.assertNotIn("TELECOMMUTE", html)
         self.assertIn("Bordj El Kiffan, Algiers", html)
+        apply_page = self._get(f"/jobs/apply/{job.id}")
+        self.assertNotIn("Remote", apply_page)
+        self.assertIn("Bordj El Kiffan, Algiers", apply_page)
         return html
 
     def test_job_without_text_shows_its_summary_and_one_apply(self):
@@ -57,8 +60,22 @@ class TestHisWebsite(HttpCase):
         self.authenticate("admin", "admin")
         for url in ("/my", "/my/account", "/my/security"):
             html = self._get(url)
-            self.assertEqual(html.count("his-web-band d-print-none"), 1, url)
+            self.assertEqual(html.count('class="his-web-band"'), 1, url)
             self.assertEqual(html.count("<h1"), 1, url)
+
+    def test_public_page_on_the_portal_layout_has_no_account_band(self):
+        view = self.env["ir.ui.view"].create(
+            {
+                "name": "Public portal page",
+                "type": "qweb",
+                "key": "his_website.test_public_portal",
+                "arch": '<t t-name="his_website.test_public_portal"><t t-call="portal.portal_layout"><p>Public</p></t></t>',
+            }
+        )
+        self.env["website.page"].create({"url": "/his-test-public", "view_id": view.id, "is_published": True})
+        html = self._get("/his-test-public")
+        self.assertIn("<p>Public</p>", html)
+        self.assertNotIn('class="his-web-band"', html)
 
     def test_arabic_home_is_right_to_left_and_translated(self):
         arabic = self.env["res.lang"]._activate_lang("ar_001")

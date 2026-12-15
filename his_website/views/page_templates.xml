@@ -3,7 +3,7 @@
     <!-- Bandeau de titre commun aux pages du site. Attend band_title ; facultatifs : band_text,
          band_crumb + band_crumb_url. Le corps de l'appel (t-out="0") porte les boutons. -->
     <template id="page_band" name="HIS Page Band">
-        <section class="his-web-band d-print-none">
+        <section class="his-web-band">
             <div class="container">
                 <a t-if="band_crumb" t-att-href="band_crumb_url" class="his-web-band-crumb"><i class="fa fa-angle-left me-2"/><t t-out="band_crumb"/></a>
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
@@ -22,7 +22,8 @@
     <template id="portal_layout" inherit_id="portal.portal_layout" name="HIS Portal Band">
         <xpath expr="//t[@t-set='is_portal']" position="after">
             <t t-set="his_account_title">My account</t>
-            <t t-call="his_website.page_band">
+            <!-- Les pages publiques du meme gabarit (ticket de caisse, desinscription) n'ont pas de compte. -->
+            <t t-if="his_page_title or not user_id._is_public()" t-call="his_website.page_band">
                 <t t-set="band_title" t-value="his_page_title or his_account_title"/>
                 <t t-set="band_text" t-value="his_page_text or (my_details and user_id.partner_id.name)"/>
             </t>
@@ -75,7 +76,7 @@
                 <div class="row g-4 mt-1 mb-5">
                     <div class="col-lg-8"><div class="his-card h-100">
                         <h2>About this position</h2>
-                        <div t-if="not is_html_empty(job.description)" t-out="job.description"/>
+                        <div t-if="not is_html_empty(job.description)" itemprop="description" t-out="job.description"/>
                         <p t-else="" class="mb-0">No description yet. You can already apply online.</p>
                     </div></div>
                     <div class="col-lg-4"><div class="his-card h-100">
@@ -87,6 +88,12 @@
         </xpath>
         <xpath expr="//section[hasclass('o_job_bottom_bar')]" position="attributes">
             <attribute name="t-if">his_has_text</attribute>
+        </xpath>
+    </template>
+
+    <template id="job_apply" inherit_id="website_hr_recruitment.apply" name="HIS Job Application">
+        <xpath expr="//h6[@t-else]" position="replace">
+            <h6 t-else="">Bordj El Kiffan, Algiers</h6>
         </xpath>
     </template>
 </odoo>

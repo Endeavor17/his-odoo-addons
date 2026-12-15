@@ -8,8 +8,8 @@ footer#bottom #footer { border-top: 3px solid var(--his-seal-teal, #{$his-seal-t
 // --- Toutes les pages : en-tete lisible, fond clair, angles vifs ----------------------
 header#top .navbar {
     align-items: center;
-    .nav-link { color: rgba(#fff, .88); opacity: 1; }
-    .nav-link:hover, .nav-link:focus, .nav-link.active { color: #fff; }
+    // La couleur pleine qu'Odoo calcule pour le fond choisi, au lieu de la version delavee.
+    .nav-link { color: var(--navbar-active-color, #fff); opacity: 1; }
     padding-block: .5rem;
     @media (min-width: 992px) {
         padding-block: 0;
@@ -31,11 +31,14 @@ header#top .navbar {
     .his-web-band-crumb { display: inline-block; color: rgba(#fff, .85); text-decoration: none; margin-bottom: .5rem; font-size: .9rem; &:hover { color: #fff; text-decoration: underline; } }
 }
 // Les titres de page poses par l'editeur du site (Contact...) prennent le meme bandeau.
-#wrapwrap > main section.s_title {
+#wrapwrap > main section.s_title.parallax:has(h1) {
     background: $his-navy-700 linear-gradient(90deg, $his-navy-700 55%, $his-navy-500) !important;
     padding: 1.75rem 0 !important;
     .s_parallax_bg, .s_parallax_bg_wrap, .o_we_bg_filter { display: none; }
     h1 { color: #fff; font-size: clamp(1.5rem, 3vw, 2.125rem); font-weight: 700; margin: 0; }
+}
+@media print {
+    .his-web-band { background: none; padding: 0; h1, p { color: #000; } .btn, .his-web-band-crumb { display: none; } }
 }
 [dir=rtl] .his-web-band-crumb .fa { transform: scaleX(-1); }
 

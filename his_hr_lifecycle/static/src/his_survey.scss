@@ -1,6 +1,6 @@
 // Toutes les pages de questionnaire aux couleurs HIS : Odoo pose .o_survey_background sur
 // #wrapwrap de chacune (debut, questions, merci, ferme, refuse, impression, resultats), donc
-// aucun questionnaire a declarer. Fond marine au sceau, logo, une carte blanche, angles vifs.
+// aucun questionnaire a declarer. Seuls les ecrans de l'animateur d'une session gardent Odoo. Fond marine au sceau, logo, une carte blanche, angles vifs.
 // Proprietes logiques et pas de capitales : la page s'affiche aussi en arabe.
 
 $his-field-bg: $his-navy-50;
@@ -22,7 +22,7 @@ $his-field-line: mix($his-navy-700, #fff, 40%);
     }
 }
 
-#wrapwrap.o_survey_background {
+#wrapwrap.o_survey_background:not(:has(.o_survey_session_open, .o_survey_session_manage)) {
     // !important : Odoo pose l'image du questionnaire en style en ligne, et un voile blanc.
     background: url("/his_hr_base/static/src/img/his_survey_bg.jpg") center / cover no-repeat fixed, $his-navy-900 !important;
     box-shadow: none !important;
@@ -110,6 +110,14 @@ $his-field-line: mix($his-navy-700, #fff, 40%);
         &:focus { border-color: $his-navy-700 !important; box-shadow: 0 0 0 1px $his-navy-700; }
     }
     .o_survey_question_numerical_box { max-width: 12rem; }
+    // Relecture d'une reponse : Odoo ecrit en blanc sur vert, rouge ou gris.
+    .bg-success, .bg-danger, .o_survey_question_skipped {
+        .o_survey_question_text_box,
+        .o_survey_question_char_box,
+        .o_survey_question_numerical_box,
+        .o_survey_question_date,
+        .o_survey_question_datetime { background: transparent !important; border: 0 !important; max-width: none; }
+    }
 
     // Reponses : des lignes nettes, la selection en marine.
     .o_survey_choice_btn {
@@ -174,7 +182,7 @@ $his-field-line: mix($his-navy-700, #fff, 40%);
 
 // Sur papier : noir sur blanc, sans fond ni ombre.
 @media print {
-    #wrapwrap.o_survey_background {
+    #wrapwrap.o_survey_background:not(:has(.o_survey_session_open, .o_survey_session_manage)) {
         background: none !important;
         &::before { display: none; }
         .o_survey_print, .o_survey_result { width: 100%; max-width: none; margin: 0; padding: 0; border: 0; box-shadow: none; }

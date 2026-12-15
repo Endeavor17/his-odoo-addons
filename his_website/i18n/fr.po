@@ -131,6 +131,7 @@ msgid "Bachelor, Master, Doctorate system"
 msgstr "Système Licence, Master, Doctorat"
 
 #. module: his_website
+#: model_terms:ir.ui.view,arch_db:his_website.job_apply
 #: model_terms:ir.ui.view,arch_db:his_website.job_place
 msgid "Bordj El Kiffan, Algiers"
 msgstr "Bordj El Kiffan, Alger"
