@@ -2,9 +2,10 @@ import base64
 from urllib.parse import quote
 
 from odoo import SUPERUSER_ID, api, fields, models
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, UserError
 
-DESIGNER = "his_report_templates.group_template_designer"
+from ..wizards.his_template_upload import prepare_for_editor
+from .his_template_draft import DESIGNER, URL_PARAM
 
 
 class IrActionsReport(models.Model):
@@ -18,6 +19,14 @@ class IrActionsReport(models.Model):
     his_template_changed_by = fields.Many2one(related="py3o_template_id.write_uid", string="Changed by")
     his_template_changed_on = fields.Datetime(related="py3o_template_id.write_date", string="Changed on")
     his_template_file = fields.Binary(string="Template file", compute="_compute_his_template_file")
+    his_template_previous_id = fields.Many2one("py3o.template", string="Previous template", readonly=True, copy=False)
+    his_template_draft_by = fields.Many2one(
+        "res.users", string="Draft by", compute="_compute_his_template_draft", compute_sudo=True
+    )
+    his_template_draft_on = fields.Datetime(
+        string="Draft saved on", compute="_compute_his_template_draft", compute_sudo=True
+    )
+    his_template_editor = fields.Boolean(compute="_compute_his_template_editor")
 
     @api.depends("py3o_template_id")
     def _compute_his_template_source(self):
@@ -37,6 +46,19 @@ class IrActionsReport(models.Model):
                 data = raw and base64.b64encode(raw)
             report.his_template_file = data or False
 
+    def _his_template_draft(self):
+        return self.env["his.template.draft"].search([("report_id", "in", self.ids)])
+
+    def _compute_his_template_draft(self):
+        drafts = {draft.report_id.id: draft for draft in self._his_template_draft()}
+        for report in self:
+            draft = drafts.get(report.id)
+            report.his_template_draft_by = draft and draft.write_uid
+            report.his_template_draft_on = draft and draft.write_date
+
+    def _compute_his_template_editor(self):
+        self.his_template_editor = bool(self.env["ir.config_parameter"].sudo().get_param(URL_PARAM))
+
     def _his_check_designer(self):
         if not self.env.user.has_group(DESIGNER):
             raise AccessError(self.env._("Only a Template Designer can change a document template."))
@@ -50,17 +72,68 @@ class IrActionsReport(models.Model):
             "url": f"/web/content/ir.actions.report/{self.id}/his_template_file?download=true&filename={filename}",
         }
 
+    def action_his_edit_template(self):
+        """Open the draft in the online editor; the first time, a copy of the template in use."""
+        self.ensure_one()
+        self._his_check_designer()
+        Draft = self.env["his.template.draft"]
+        Draft._his_editor_url()  # l'editeur ne repond pas : le dire ici, avant de quitter la liste
+        draft = self._his_template_draft()
+        if not draft:
+            current = self.with_context(bin_size=False).his_template_file
+            if not current:
+                raise UserError(self.env._("This document has no template file to edit."))
+            file = base64.b64encode(prepare_for_editor(base64.b64decode(current)))
+            draft = Draft.sudo().create({"report_id": self.id, "file": file})
+        return {
+            "type": "ir.actions.client",
+            "tag": "his_template_editor",
+            "name": self.name,
+            "params": {"draft_id": draft.id},
+        }
+
+    def action_his_apply_template(self):
+        self.ensure_one()
+        draft = self._his_template_draft()
+        if not draft:
+            raise UserError(self.env._("This document has no draft any more. Refresh the page."))
+        return draft.action_apply()
+
     def action_his_reset_template(self):
         self._his_check_designer()
-        for report in self.sudo():
-            report._his_set_template(False)
+        for report in self.sudo().filtered("py3o_template_id"):
+            report._his_set_template(self.env["py3o.template"], "reset")
 
-    def _his_set_template(self, template):
-        """Point the report at `template` (sudo) and drop the previous one if orphan."""
-        old = self.py3o_template_id
-        self.py3o_template_id = template
-        if old and not self.search_count([("py3o_template_id", "=", old.id)]):
-            old.unlink()
+    def action_his_restore_template(self):
+        """Swap the template in use and the previous one: pressed twice, nothing changed."""
+        self._his_check_designer()
+        for report in self.sudo().filtered("his_template_previous_id"):
+            previous = report.his_template_previous_id
+            report._his_set_template(previous, "restore")
+            previous.name = report.name  # « Changed by / on » nomme celui qui restaure
+
+    def action_his_template_history(self):
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "name": self.env._("Template changes: %s", self.name),
+            "res_model": "his.template.log",
+            "view_mode": "list",
+            "domain": [("report_id", "=", self.id)],
+            "target": "new",
+        }
+
+    def _his_set_template(self, template, action, note=False):
+        """Put `template` in use (sudo; empty = the shipped file), keep the one it replaces as
+        previous, drop the one before if orphan, and log who did it."""
+        self.ensure_one()
+        dropped = self.his_template_previous_id - template
+        self.write({"his_template_previous_id": self.py3o_template_id.id, "py3o_template_id": template.id})
+        if dropped and not self.search_count(
+            ["|", ("py3o_template_id", "=", dropped.id), ("his_template_previous_id", "=", dropped.id)]
+        ):
+            dropped.unlink()
+        self.env["his.template.log"].create({"report_id": self.id, "action": action, "note": note})
 
     @api.model
     def _render_py3o(self, report_ref, res_ids, data=None):
@@ -81,12 +154,16 @@ class IrActionsReport(models.Model):
                 self.env(su=False)[report.model].browse(res_ids).check_access("read")
 
     @api.model
-    def _his_render_py3o_as(self, report_ref, res_ids, filetype):
-        """The same report and template in another format (a Word copy of a PDF document):
-        an in-memory variant of the report, so OCA and the stored report stay untouched."""
+    def _his_render_py3o_as(self, report_ref, res_ids, filetype, template_data=None):
+        """The same report in another format (a Word copy of a PDF document) or from another
+        template file (base64, the test of a draft): an in-memory variant of the report, so OCA
+        and the stored report stay untouched."""
         self._his_check_print(report_ref, res_ids)
         report = self._get_report(report_ref)
         # No attachment reuse: the stored file of the main format must never be read or replaced.
-        variant = report.new({"py3o_filetype": filetype, "attachment": False, "attachment_use": False}, origin=report)
+        vals = {"py3o_filetype": filetype, "attachment": False, "attachment_use": False}
+        if template_data:
+            vals["py3o_template_id"] = self.env["py3o.template"].new({"py3o_template_data": template_data})
+        variant = report.new(vals, origin=report)
         content, _filetype = self.env["py3o.report"].new({"ir_actions_report_id": variant}).create_report(res_ids, None)
         return content

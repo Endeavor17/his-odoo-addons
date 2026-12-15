@@ -17,6 +17,9 @@ ODT_MIMETYPE = b"application/vnd.oasis.opendocument.text"
 FIELD_RE = re.compile(rb'<text:user-field-get\b[^>]*?\btext:name="(py3o\.[^"]+)"')
 LOOP_RE = re.compile(rb'xlink:href="(py3o://[^"]+)"')
 MAX_XML = 50 * 1024 * 1024
+EMPTY_FIELD_RE = re.compile(
+    rb'(<text:user-field-decl\b[^>]*?\boffice:string-value=")("[^>]*?\btext:name="py3o\.([^"]+)")'
+)
 
 
 def py3o_markers(data):
@@ -38,6 +41,30 @@ def py3o_markers(data):
     return found
 
 
+def prepare_for_editor(data):
+    """The .odt ready for the online editor, printing exactly the same.
+
+    - Each empty py3o field shows its name, like [teacher_name]: the editor displays the declared
+      value, so an empty one is invisible and easily deleted. py3o reads only the name and type.
+    - Alignments "start" / "end" become "left" / "right". The server's LibreOffice (24.2) reads
+      them that way even in a right-to-left paragraph, newer ones (the editor) the other way round:
+      Arabic titles would jump to the left on screen, and "correcting" them would break the print.
+    """
+    out = io.BytesIO()
+    with zipfile.ZipFile(io.BytesIO(data)) as src, zipfile.ZipFile(out, "w") as dst:
+        for info in src.infolist():
+            part = src.read(info)
+            if info.filename in ("content.xml", "styles.xml"):
+                part = EMPTY_FIELD_RE.sub(
+                    lambda m: m[1] + b"[" + m[3].removeprefix(b"objects.") + b"]" + m[2],
+                    part,
+                )
+                part = part.replace(b'fo:text-align="start"', b'fo:text-align="left"')
+                part = part.replace(b'fo:text-align="end"', b'fo:text-align="right"')
+            dst.writestr(info, part)
+    return out.getvalue()
+
+
 class HisTemplateUpload(models.TransientModel):
     _name = "his.template.upload"
     _description = "Upload a document template"
@@ -49,6 +76,12 @@ class HisTemplateUpload(models.TransientModel):
     filename = fields.Char()
     missing_markers = fields.Text(compute="_compute_missing_markers")
     confirm_missing = fields.Boolean(string="Remove these fields on purpose")
+    # Application d'un brouillon de l'editeur : memes controles, plus un PDF d'essai.
+    draft_id = fields.Many2one("his.template.draft", ondelete="cascade")
+    report_model = fields.Char(related="report_id.model")
+    test_res_id = fields.Many2oneReference(string="Test on", model_field="report_model")
+    test_pdf = fields.Binary(string="Test PDF", readonly=True)
+    live_changed = fields.Boolean(compute="_compute_live_changed")
 
     @api.depends("file", "report_id")
     def _compute_missing_markers(self):
@@ -66,6 +99,19 @@ class HisTemplateUpload(models.TransientModel):
     def _onchange_file_reset_confirm(self):
         # Une confirmation vaut pour un fichier, pas pour le suivant.
         self.confirm_missing = False
+
+    @api.depends("draft_id")
+    def _compute_live_changed(self):
+        Log = self.env["his.template.log"]
+        for wizard in self:
+            draft = wizard.draft_id
+            wizard.live_changed = bool(draft) and bool(
+                Log.search_count([("report_id", "=", draft.report_id.id), ("create_date", ">", draft.create_date)])
+            )
+
+    @api.onchange("test_res_id")
+    def _onchange_test_res_id(self):
+        self.test_pdf = False
 
     def _his_check_odt(self, data):
         if not data:
@@ -85,11 +131,44 @@ class HisTemplateUpload(models.TransientModel):
                 )
             )
 
+    def _his_open_draft_form(self):
+        return {
+            "type": "ir.actions.act_window",
+            "name": self.env._("Apply the draft"),
+            "res_model": self._name,
+            "res_id": self.id,
+            "view_mode": "form",
+            "views": [(self.env.ref("his_report_templates.his_template_apply_view_form").id, "form")],
+            "target": "new",
+        }
+
+    def _his_test_render(self):
+        """The PDF of the chosen record with this file, with the designer's own rights."""
+        if not self.test_res_id:
+            raise UserError(self.env._("Choose a record to test the template on."))
+        return self.env["ir.actions.report"]._his_render_py3o_as(
+            self.report_id, [self.test_res_id], "pdf", template_data=self.file
+        )
+
+    def action_test(self):
+        self.ensure_one()
+        wizard = self.with_context(bin_size=False)
+        wizard.report_id._his_check_designer()
+        wizard.test_pdf = base64.b64encode(wizard._his_test_render())
+        return self._his_open_draft_form()
+
+    def action_discard_draft(self):
+        self.ensure_one()
+        self.report_id._his_check_designer()
+        self.draft_id.sudo().unlink()
+        return {"type": "ir.actions.act_window_close", "infos": {"draftClosed": True}}
+
     def action_upload(self):
         self.ensure_one()
         # Le contenu du fichier, pas sa taille (le formulaire peut passer bin_size).
         wizard = self.with_context(bin_size=False)
         report = wizard.report_id
+        draft = wizard.draft_id
         report._his_check_designer()
         wizard._his_check_odt(base64.b64decode(wizard.file or b""))
         if wizard.missing_markers and not wizard.confirm_missing:
@@ -101,11 +180,16 @@ class HisTemplateUpload(models.TransientModel):
                     wizard.missing_markers,
                 )
             )
+        if draft:
+            if draft.report_id != report or draft.file != wizard.file:
+                raise UserError(self.env._("The draft was saved again since you opened this window. Open it again."))
+            wizard._his_test_render()
         # sudo apres le controle du groupe : la regle globale bloque toute ecriture directe.
         template = (
             self.env["py3o.template"]
             .sudo()
             .create({"name": report.name, "filetype": "odt", "py3o_template_data": wizard.file})
         )
-        report.sudo()._his_set_template(template)
-        return {"type": "ir.actions.act_window_close"}
+        report.sudo()._his_set_template(template, "apply" if draft else "upload", wizard.missing_markers)
+        draft.sudo().unlink()
+        return {"type": "ir.actions.act_window_close", "infos": {"draftClosed": True}}

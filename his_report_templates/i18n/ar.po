@@ -20,16 +20,46 @@ msgid "'template_check_%s' % (object.name or '')"
 msgstr "'template_check_%s' % (object.name or '')"
 
 #. module: his_report_templates
+#: model:ir.model.fields,field_description:his_report_templates.field_his_template_log__action
+msgid "Action"
+msgstr "الإجراء"
+
+#. module: his_report_templates
+#: model_terms:ir.ui.view,arch_db:his_report_templates.his_template_apply_view_form
+msgid "Apply"
+msgstr "تطبيق"
+
+#. module: his_report_templates
+#: model_terms:ir.ui.view,arch_db:his_report_templates.his_template_view_list
+msgid "Apply Draft"
+msgstr "تطبيق المسودة"
+
+#. module: his_report_templates
+#. odoo-python
+#: code:addons/his_report_templates/wizards/his_template_upload.py:0
+#: model_terms:ir.ui.view,arch_db:his_report_templates.his_template_apply_view_form
+msgid "Apply the draft"
+msgstr "تطبيق المسودة"
+
+#. module: his_report_templates
+#. odoo-javascript
+#: code:addons/his_report_templates/static/src/editor/template_editor.xml:0
+msgid "Apply..."
+msgstr "تطبيق..."
+
+#. module: his_report_templates
 #: model_terms:ir.ui.view,arch_db:his_report_templates.his_template_upload_view_form
 msgid "Cancel"
 msgstr "إلغاء"
 
 #. module: his_report_templates
+#: model:ir.model.fields,field_description:his_report_templates.field_his_template_log__create_uid
 #: model:ir.model.fields,field_description:his_report_templates.field_ir_actions_report__his_template_changed_by
 msgid "Changed by"
 msgstr "عُدِّل بواسطة"
 
 #. module: his_report_templates
+#: model:ir.model.fields,field_description:his_report_templates.field_his_template_log__create_date
 #: model:ir.model.fields,field_description:his_report_templates.field_ir_actions_report__his_template_changed_on
 msgid "Changed on"
 msgstr "عُدِّل في"
@@ -41,11 +71,24 @@ msgid "Choose a file to upload."
 msgstr "اختر ملفًا لرفعه."
 
 #. module: his_report_templates
+#. odoo-python
+#: code:addons/his_report_templates/wizards/his_template_upload.py:0
+msgid "Choose a record to test the template on."
+msgstr "اختر سجلا لتجربة النموذج عليه."
+
+#. module: his_report_templates
+#: model_terms:ir.ui.view,arch_db:his_report_templates.his_template_apply_view_form
+msgid "Close"
+msgstr "إغلاق"
+
+#. module: his_report_templates
+#: model:ir.model.fields,field_description:his_report_templates.field_his_template_draft__create_uid
 #: model:ir.model.fields,field_description:his_report_templates.field_his_template_upload__create_uid
 msgid "Created by"
 msgstr "أنشئ بواسطة"
 
 #. module: his_report_templates
+#: model:ir.model.fields,field_description:his_report_templates.field_his_template_draft__create_date
 #: model:ir.model.fields,field_description:his_report_templates.field_his_template_upload__create_date
 msgid "Created on"
 msgstr "أنشئ في"
@@ -56,6 +99,22 @@ msgid "Default file"
 msgstr "الملف الأصلي"
 
 #. module: his_report_templates
+#: model_terms:ir.ui.view,arch_db:his_report_templates.his_template_apply_view_form
+msgid ""
+"Delete this draft? The changes made in the editor are lost. The template in "
+"use does not change."
+msgstr ""
+"حذف هذه المسودة؟ ستضيع التعديلات التي أجريت في المحرر. النموذج المستعمل لا "
+"يتغير."
+
+#. module: his_report_templates
+#: model_terms:ir.ui.view,arch_db:his_report_templates.his_template_apply_view_form
+msgid "Discard Draft"
+msgstr "التخلي عن المسودة"
+
+#. module: his_report_templates
+#: model:ir.model.fields,field_description:his_report_templates.field_his_template_draft__display_name
+#: model:ir.model.fields,field_description:his_report_templates.field_his_template_log__display_name
 #: model:ir.model.fields,field_description:his_report_templates.field_his_template_upload__display_name
 #: model:ir.model.fields,field_description:his_report_templates.field_hr_job__display_name
 #: model:ir.model.fields,field_description:his_report_templates.field_ir_actions_report__display_name
@@ -64,10 +123,22 @@ msgid "Display Name"
 msgstr "الاسم المعروض"
 
 #. module: his_report_templates
+#: model:ir.model.fields,field_description:his_report_templates.field_his_template_draft__report_id
+#: model:ir.model.fields,field_description:his_report_templates.field_his_template_log__report_id
 #: model:ir.model.fields,field_description:his_report_templates.field_his_template_upload__report_id
 #: model_terms:ir.ui.view,arch_db:his_report_templates.his_template_view_list
 msgid "Document"
 msgstr "الوثيقة"
+
+#. module: his_report_templates
+#: model:ir.model,name:his_report_templates.model_his_template_log
+msgid "Document Template Change"
+msgstr "تغيير نموذج وثيقة"
+
+#. module: his_report_templates
+#: model:ir.model,name:his_report_templates.model_his_template_draft
+msgid "Document Template Draft"
+msgstr "مسودة نموذج وثيقة"
 
 #. module: his_report_templates
 #: model:ir.actions.act_window,name:his_report_templates.action_his_templates
@@ -88,6 +159,54 @@ msgid "Download"
 msgstr "تنزيل"
 
 #. module: his_report_templates
+#: model:ir.model.fields,field_description:his_report_templates.field_his_template_upload__draft_id
+#: model_terms:ir.ui.view,arch_db:his_report_templates.his_template_view_list
+msgid "Draft"
+msgstr "مسودة"
+
+#. module: his_report_templates
+#: model:ir.model.fields.selection,name:his_report_templates.selection__his_template_log__action__apply
+msgid "Draft applied"
+msgstr "تم تطبيق المسودة"
+
+#. module: his_report_templates
+#: model:ir.model.fields,field_description:his_report_templates.field_ir_actions_report__his_template_draft_by
+msgid "Draft by"
+msgstr "المسودة من طرف"
+
+#. module: his_report_templates
+#: model:ir.model.fields,field_description:his_report_templates.field_ir_actions_report__his_template_draft_on
+msgid "Draft saved on"
+msgstr "تاريخ حفظ المسودة"
+
+#. module: his_report_templates
+#. odoo-javascript
+#: code:addons/his_report_templates/static/src/editor/template_editor.xml:0
+msgid "Draft: nothing prints it until you apply it."
+msgstr "مسودة: لا تستعملها أي وثيقة ما لم تطبقها."
+
+#. module: his_report_templates
+#: model_terms:ir.ui.view,arch_db:his_report_templates.his_template_view_list
+msgid "Edit"
+msgstr "تعديل"
+
+#. module: his_report_templates
+#. odoo-python
+#: code:addons/his_report_templates/models/his_template_draft.py:0
+msgid "Editing in the browser is not set up. Use Download and Upload."
+msgstr "التعديل داخل المتصفح غير مهيأ. استعمل التنزيل والرفع."
+
+#. module: his_report_templates
+#: model:ir.model.fields,field_description:his_report_templates.field_his_template_log__note
+msgid "Fields removed on purpose"
+msgstr "الحقول المحذوفة عمدا"
+
+#. module: his_report_templates
+#: model:ir.model.fields,field_description:his_report_templates.field_his_template_draft__file
+msgid "File"
+msgstr "الملف"
+
+#. module: his_report_templates
 #: model:ir.model.fields,field_description:his_report_templates.field_his_template_upload__filename
 msgid "Filename"
 msgstr "اسم الملف"
@@ -95,10 +214,23 @@ msgstr "اسم الملف"
 #. module: his_report_templates
 #: model_terms:ir.ui.view,arch_db:his_report_templates.his_template_view_list
 msgid ""
-"Go back to the template shipped with Odoo? The uploaded template is deleted."
-msgstr "الرجوع إلى النموذج الأصلي المرفق مع أودو؟ سيُحذف النموذج المرفوع."
+"Go back to the template shipped with Odoo? The current template is kept as "
+"the previous one."
+msgstr "الرجوع إلى النموذج المرفق مع Odoo؟ يحتفظ بالنموذج الحالي كنموذج سابق."
 
 #. module: his_report_templates
+#: model:ir.model.fields,field_description:his_report_templates.field_ir_actions_report__his_template_editor
+msgid "His Template Editor"
+msgstr "محرر النماذج"
+
+#. module: his_report_templates
+#: model_terms:ir.ui.view,arch_db:his_report_templates.his_template_view_list
+msgid "History"
+msgstr "السجل"
+
+#. module: his_report_templates
+#: model:ir.model.fields,field_description:his_report_templates.field_his_template_draft__id
+#: model:ir.model.fields,field_description:his_report_templates.field_his_template_log__id
 #: model:ir.model.fields,field_description:his_report_templates.field_his_template_upload__id
 #: model:ir.model.fields,field_description:his_report_templates.field_hr_job__id
 #: model:ir.model.fields,field_description:his_report_templates.field_ir_actions_report__id
@@ -112,19 +244,33 @@ msgid "Job Position"
 msgstr "المنصب"
 
 #. module: his_report_templates
+#: model:ir.model.fields,field_description:his_report_templates.field_his_template_draft__write_uid
+#: model:ir.model.fields,field_description:his_report_templates.field_his_template_log__write_uid
 #: model:ir.model.fields,field_description:his_report_templates.field_his_template_upload__write_uid
 msgid "Last Updated by"
 msgstr "آخر تحديث بواسطة"
 
 #. module: his_report_templates
+#: model:ir.model.fields,field_description:his_report_templates.field_his_template_draft__write_date
+#: model:ir.model.fields,field_description:his_report_templates.field_his_template_log__write_date
 #: model:ir.model.fields,field_description:his_report_templates.field_his_template_upload__write_date
 msgid "Last Updated on"
 msgstr "آخر تحديث في"
 
 #. module: his_report_templates
+#: model:ir.model.fields,field_description:his_report_templates.field_his_template_upload__live_changed
+msgid "Live Changed"
+msgstr "تغير النموذج المستعمل"
+
+#. module: his_report_templates
 #: model:ir.model.fields,field_description:his_report_templates.field_his_template_upload__missing_markers
 msgid "Missing Markers"
 msgstr "الحقول الناقصة"
+
+#. module: his_report_templates
+#: model:ir.model.fields,field_description:his_report_templates.field_his_template_upload__report_model
+msgid "Model Name"
+msgstr "اسم نموذج البيانات"
 
 #. module: his_report_templates
 #. odoo-python
@@ -133,9 +279,26 @@ msgid "Only a Template Designer can change a document template."
 msgstr "لا يغيّر نموذج الوثيقة إلا مصمّم النماذج."
 
 #. module: his_report_templates
+#: model:ir.model.fields.selection,name:his_report_templates.selection__his_template_log__action__restore
+msgid "Previous restored"
+msgstr "تمت استعادة السابق"
+
+#. module: his_report_templates
+#: model:ir.model.fields,field_description:his_report_templates.field_ir_actions_report__his_template_previous_id
+msgid "Previous template"
+msgstr "النموذج السابق"
+
+#. module: his_report_templates
 #: model_terms:ir.ui.view,arch_db:his_report_templates.his_template_view_list
 msgid "Printed from"
 msgstr "يُطبع من"
+
+#. module: his_report_templates
+#: model_terms:ir.ui.view,arch_db:his_report_templates.his_template_view_list
+msgid ""
+"Put the previous template back in use? The current one is kept, so you can "
+"undo this."
+msgstr "إعادة استعمال النموذج السابق؟ يحتفظ بالنموذج الحالي، ويمكنك التراجع."
 
 #. module: his_report_templates
 #: model:ir.model.fields,field_description:his_report_templates.field_his_template_upload__confirm_missing
@@ -153,9 +316,15 @@ msgid "Report Py30"
 msgstr "تقرير Py3o"
 
 #. module: his_report_templates
+#: model:ir.model.fields.selection,name:his_report_templates.selection__his_template_log__action__reset
 #: model_terms:ir.ui.view,arch_db:his_report_templates.his_template_view_list
 msgid "Reset to default"
 msgstr "الرجوع إلى النموذج الأصلي"
+
+#. module: his_report_templates
+#: model_terms:ir.ui.view,arch_db:his_report_templates.his_template_view_list
+msgid "Restore Previous"
+msgstr "استعادة السابق"
 
 #. module: his_report_templates
 #: model:ir.model.fields,field_description:his_report_templates.field_ir_actions_report__his_template_source
@@ -173,9 +342,68 @@ msgid "Template Designer"
 msgstr "مصمّم النماذج"
 
 #. module: his_report_templates
+#: model_terms:ir.ui.view,arch_db:his_report_templates.his_template_log_view_list
+msgid "Template changes"
+msgstr "تغييرات النموذج"
+
+#. module: his_report_templates
+#. odoo-python
+#: code:addons/his_report_templates/models/ir_actions_report.py:0
+msgid "Template changes: %s"
+msgstr "تغييرات النموذج: %s"
+
+#. module: his_report_templates
+#. odoo-javascript
+#: code:addons/his_report_templates/static/src/editor/template_editor.xml:0
+msgid "Template editor"
+msgstr "محرر النموذج"
+
+#. module: his_report_templates
 #: model:ir.model.fields,field_description:his_report_templates.field_ir_actions_report__his_template_file
 msgid "Template file"
 msgstr "ملف النموذج"
+
+#. module: his_report_templates
+#: model_terms:ir.ui.view,arch_db:his_report_templates.his_template_apply_view_form
+msgid "Test"
+msgstr "تجربة"
+
+#. module: his_report_templates
+#: model:ir.model.fields,field_description:his_report_templates.field_his_template_upload__test_pdf
+msgid "Test PDF"
+msgstr "ملف PDF تجريبي"
+
+#. module: his_report_templates
+#: model_terms:ir.ui.view,arch_db:his_report_templates.his_template_apply_view_form
+msgid "Test again"
+msgstr "إعادة التجربة"
+
+#. module: his_report_templates
+#: model:ir.model.fields,field_description:his_report_templates.field_his_template_upload__test_res_id
+msgid "Test on"
+msgstr "التجربة على"
+
+#. module: his_report_templates
+#. odoo-javascript
+#: code:addons/his_report_templates/static/src/editor/template_editor.js:0
+msgid ""
+"The draft could not be saved. Try again, or save it in the editor first."
+msgstr "تعذر حفظ المسودة. أعد المحاولة، أو احفظها أولا في المحرر."
+
+#. module: his_report_templates
+#: model_terms:ir.ui.view,arch_db:his_report_templates.his_template_apply_view_form
+msgid ""
+"The draft is not used until you apply it. Test it on a record and look at the PDF first.\n"
+"                    The template it replaces is kept, so you can go back in one click."
+msgstr ""
+"لا تستعمل المسودة ما لم تطبقها. جربها أولا على سجل واطلع على ملف PDF.\n"
+"                    يحتفظ بالنموذج الذي تعوضه، ويمكنك الرجوع إليه بنقرة واحدة."
+
+#. module: his_report_templates
+#. odoo-python
+#: code:addons/his_report_templates/wizards/his_template_upload.py:0
+msgid "The draft was saved again since you opened this window. Open it again."
+msgstr "حفظت المسودة من جديد بعد فتح هذه النافذة. أعد فتحها."
 
 #. module: his_report_templates
 #. odoo-python
@@ -185,9 +413,37 @@ msgstr "حجم الملف يتجاوز 10 ميغابايت."
 
 #. module: his_report_templates
 #. odoo-python
+#: code:addons/his_report_templates/models/his_template_draft.py:0
+msgid ""
+"The online editor does not answer. Use Download and Upload in the meantime; "
+"a draft already saved is kept."
+msgstr ""
+"المحرر لا يستجيب. استعمل التنزيل والرفع في انتظار ذلك؛ المسودة المحفوظة تبقى"
+" محفوظة."
+
+#. module: his_report_templates
+#: model_terms:ir.ui.view,arch_db:his_report_templates.his_template_apply_view_form
+msgid ""
+"The template in use was changed after this draft was started. Applying the draft replaces\n"
+"                    that change."
+msgstr ""
+"تغير النموذج المستعمل بعد بدء هذه المسودة. تطبيق المسودة يعوض\n"
+"                    ذلك التغيير."
+
+#. module: his_report_templates
+#. odoo-python
 #: code:addons/his_report_templates/models/py3o_report.py:0
 msgid "The template of the document \"%(report)s\" could not be filled: %(error)s"
 msgstr "تعذّر ملء نموذج الوثيقة «%(report)s»: %(error)s"
+
+#. module: his_report_templates
+#: model_terms:ir.ui.view,arch_db:his_report_templates.his_template_apply_view_form
+msgid ""
+"These fields or loops of the current template are missing from the draft. The documents\n"
+"                    would print without them."
+msgstr ""
+"هذه الحقول أو الحلقات من النموذج الحالي غير موجودة في المسودة. ستطبع الوثائق\n"
+"                    بدونها."
 
 #. module: his_report_templates
 #: model_terms:ir.ui.view,arch_db:his_report_templates.his_template_upload_view_form
@@ -211,6 +467,24 @@ msgstr ""
 "%s\n"
 "\n"
 "ستُطبع الوثائق بدونها. أعيدوها، أو اختاروا «حذف هذه الحقول عمدًا»."
+
+#. module: his_report_templates
+#: model:ir.model.constraint,message:his_report_templates.constraint_his_template_draft_report_unique
+msgid "This document already has a draft."
+msgstr "لهذه الوثيقة مسودة بالفعل."
+
+#. module: his_report_templates
+#. odoo-python
+#: code:addons/his_report_templates/models/his_template_draft.py:0
+#: code:addons/his_report_templates/models/ir_actions_report.py:0
+msgid "This document has no draft any more. Refresh the page."
+msgstr "لم تعد لهذه الوثيقة مسودة. حدث الصفحة."
+
+#. module: his_report_templates
+#. odoo-python
+#: code:addons/his_report_templates/models/ir_actions_report.py:0
+msgid "This document has no template file to edit."
+msgstr "لا يوجد لهذه الوثيقة ملف نموذج للتعديل."
 
 #. module: his_report_templates
 #. odoo-python
@@ -253,6 +527,7 @@ msgid "Upload a template"
 msgstr "رفع نموذج"
 
 #. module: his_report_templates
+#: model:ir.model.fields.selection,name:his_report_templates.selection__his_template_log__action__upload
 #: model:ir.model.fields.selection,name:his_report_templates.selection__ir_actions_report__his_template_source__custom
 msgid "Uploaded"
 msgstr "مرفوع"

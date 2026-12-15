@@ -120,16 +120,39 @@ class TestTemplates(TransactionCase):
         template = self.report.py3o_template_id
         self.report.with_user(self.designer).action_his_reset_template()
         self.assertEqual(self.report.his_template_source, "default")
-        self.assertFalse(template.exists(), "the orphan template is removed")
+        self.assertEqual(self.report.his_template_previous_id, template, "kept, one click away")
         xml = self._content_xml()
         self.assertIn(b"Document template check", xml, "the shipped file is used again")
 
-    def test_second_upload_replaces_the_first(self):
-        self._upload(odt())
+    def test_previous_template_is_kept_and_restored(self):
+        self._upload(odt((b"Document template check", b"First")))
         first = self.report.py3o_template_id
+        self.assertFalse(self.report.his_template_previous_id, "before: the shipped file (Reset to default)")
         self._upload(odt((b"Document template check", b"Second")))
-        self.assertNotEqual(self.report.py3o_template_id, first)
-        self.assertFalse(first.exists())
+        second = self.report.py3o_template_id
+        self.assertEqual(self.report.his_template_previous_id, first)
+
+        other = self.designer.copy({"login": "tpl.other@his.test"})
+        self.report.with_user(other).action_his_restore_template()
+        self.assertEqual((self.report.py3o_template_id, self.report.his_template_previous_id), (first, second))
+        self.assertIn(b"First", self._content_xml())
+        self.env.invalidate_all()
+        self.assertEqual(self.report.his_template_changed_by, other, "who restored, not who uploaded")
+        self.report.with_user(self.designer).action_his_restore_template()
+        self.assertEqual(self.report.py3o_template_id, second, "a restore can be undone")
+
+        self._upload(odt((b"Document template check", b"Third")))
+        self.assertFalse(first.exists(), "only one previous file is kept")
+        self.report.with_user(self.designer).action_his_reset_template()
+        self.assertIn(b"Document template check", self._content_xml())
+        self.report.with_user(self.designer).action_his_reset_template()
+        self.assertTrue(self.report.his_template_previous_id, "a second reset loses nothing")
+        self.report.with_user(self.designer).action_his_restore_template()
+        self.assertIn(b"Third", self._content_xml())
+
+        log = self.env["his.template.log"].search([("report_id", "=", self.report.id)], order="id")
+        self.assertEqual(log.mapped("action"), ["upload", "upload", "restore", "restore", "upload", "reset", "restore"])
+        self.assertEqual(log[2].create_uid, other)
 
     def test_upload_refuses_a_lost_field_unless_confirmed(self):
         # Le seul usage du champ e-mail est supprime ; LibreOffice garde sa declaration.
@@ -152,6 +175,8 @@ class TestTemplates(TransactionCase):
         self.assertEqual(wizard.with_context(bin_size=True).missing_markers, "py3o.objects.email")
         wizard.with_context(bin_size=True).action_upload()
         self.assertEqual(self.report.his_template_source, "custom")
+        log = self.env["his.template.log"].search([("report_id", "=", self.report.id)])
+        self.assertEqual(log.note, "py3o.objects.email", "what was removed on purpose is on record")
 
     def test_unchanged_reupload_needs_no_confirmation(self):
         wizard = (
@@ -211,6 +236,8 @@ class TestTemplates(TransactionCase):
                     self._upload(odt(), user=user)
                 with self.assertRaises(AccessError):
                     self.report.with_user(user).action_his_reset_template()
+                with self.assertRaises(AccessError):
+                    self.report.with_user(user).action_his_restore_template()
         # Le droit OCA (base.group_no_one, implique par base.group_user) ne suffit
         # plus : personne, designer compris, n'ecrit py3o.template hors de l'assistant.
         for user in [*self.others, self.designer]:

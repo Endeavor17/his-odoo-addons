@@ -25,5 +25,5 @@ Branch `feature/template-editor`. Module `his_report_templates` 19.0.1.0.0 → 1
    *Tests:* no URL = no button and a clear message; CODE down = clear message; session URL built on
    the configured host only. Browser check with a local CODE container.
 6. **Translations, README, HANDOFF**, version. One independent review, PR, green CI, merge.
-7. **Staging.** `his-infra`: Dockerfile, compose service, Traefik labels; deploy; system parameter;
+7. **Staging.** `his-infra`: compose service, Traefik labels; deploy; system parameter;
    check by role and by rendering HR-07; measure the bytes of a first and a second opening.

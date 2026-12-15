@@ -26,7 +26,7 @@ behind the trusted group `group_template_designer`. The editor must not open a s
 | A save changes what is printed | PutFile writes `his.template.draft.file` only. `py3o.template` keeps its global rule: no direct write by anybody |
 | Somebody outside the group calls the endpoints | Every call needs a token; the token's user is re-checked (active, still designer) **on every call**, so removing the group cuts an open editor |
 | A token is reused elsewhere | Signed by Odoo (`hash_sign`, HMAC-SHA256 with the database secret), scope `his_template_editor`, carries one draft and one user, dies after 1 h. The draft is deleted by Apply or Discard, so its tokens die with it |
-| A token leaks through logs | WOPI sends the token in the query string. A logging filter masks it in Odoo's access log; Traefik does not log the editor and WOPI routes; CODE logs at `warning` |
+| A token leaks through logs | WOPI sends the token in the query string. A logging filter masks it in Odoo's access log; Traefik does not log the editor and WOPI routes; CODE logs at `error` with anonymised user data (at `warning` a failed save prints the token) |
 | The WOPI routes are probed from the internet | On the server, Traefik lets only private addresses (the CODE container) reach `/his/wopi/` |
 | Another site uses our CODE | `aliasgroup1` = our Odoo only (mode `groups`); only that origin may frame the editor |
 | A poisoned or broken file | PutFile accepts a real ODT of 10 MB at most, nothing else. Macros stay off (CODE default) |
@@ -51,7 +51,7 @@ Unchanged: a designer can run code on the server (that is what the group means).
    use if there is none, then opens the client action `his_template_editor`.
 2. The client action asks `get_editor_session` for `{url, token, ttl}`. Odoo reads CODE's
    `/hosting/discovery` (5 s timeout) for the editor path. The page posts the token to CODE in an
-   iframe. It renews the token every 45 minutes and when CODE says it expired.
+   iframe. It renews the token every 30 minutes and when CODE says it expires.
 3. CODE calls Odoo:
    - `GET /his/wopi/files/<draft>`: CheckFileInfo
    - `GET /his/wopi/files/<draft>/contents`: GetFile
@@ -72,6 +72,20 @@ Unchanged: a designer can run code on the server (that is what the group means).
 A designer who may not print a document (not in its groups) cannot test it, so cannot Apply it.
 Upload stays available to them, as today.
 
+## What the draft changes in the file (and why it prints the same)
+
+`prepare_for_editor`, once, when the draft is created:
+
+- Empty `py3o` fields show their name (`[teacher_name]`). The editor shows a field's declared value;
+  all of ours are empty, so every field was invisible and easily deleted. py3o reads the name only.
+- `start` / `end` alignments become `left` / `right`. LibreOffice 24.2 (server) and 26.04 (editor)
+  read `start` / `end` the opposite way in right-to-left paragraphs: Arabic titles jumped to the left
+  on screen, and "fixing" them there would have broken the print. Both versions agree on `left` /
+  `right` and keep them when saving.
+
+Checked: the PDF printed from the original and from the file saved by the editor are identical, pixel
+for pixel, on all 18 pages of the six templates.
+
 ## When CODE is down or not configured
 
 `his_report_templates.collabora_url` (system parameter) is empty: no Edit button, nothing else
@@ -80,10 +94,11 @@ CODE. A draft already saved can still be applied.
 
 ## Staging
 
-- `his-infra/staging`: service `collabora` in the compose, built from `collabora/code` **pinned by
-  digest** plus the font files of our own Odoo image. CODE ships the same families but other versions:
-  measured 2026-12-15, Carlito has another line height, Caladea other widths, Noto Naskh 116 different
-  glyphs. The render container's files replace them.
+- `his-infra/staging`: service `collabora` in the compose, the stock `collabora/code` image **pinned
+  by digest**. No font overlay (tried 2026-12-15): CODE ships Amiri, Noto Naskh Arabic, Carlito,
+  Caladea and Liberation, and refuses the Carlito 1.104 and Caladea 1.001 of our render container
+  ("known-bad font version"), falling back to Noto Sans. Amiri and Liberation have the same metrics;
+  with its own Carlito the six academic templates lay out the same (18 pages compared).
 - Own subdomain through Traefik, TLS at Traefik, no volume, memory limit, admin console off,
   `home_mode` on (no welcome or feedback pop-up, 20 connections: we have 2 or 3 designers).
 - Updates: change the digest in `his-infra`, deploy, open HR-07 once. CODE's rolling releases carry
