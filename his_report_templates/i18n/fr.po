@@ -20,16 +20,46 @@ msgid "'template_check_%s' % (object.name or '')"
 msgstr "'template_check_%s' % (object.name or '')"
 
 #. module: his_report_templates
+#: model:ir.model.fields,field_description:his_report_templates.field_his_template_log__action
+msgid "Action"
+msgstr "Action"
+
+#. module: his_report_templates
+#: model_terms:ir.ui.view,arch_db:his_report_templates.his_template_apply_view_form
+msgid "Apply"
+msgstr "Appliquer"
+
+#. module: his_report_templates
+#: model_terms:ir.ui.view,arch_db:his_report_templates.his_template_view_list
+msgid "Apply Draft"
+msgstr "Appliquer le brouillon"
+
+#. module: his_report_templates
+#. odoo-python
+#: code:addons/his_report_templates/wizards/his_template_upload.py:0
+#: model_terms:ir.ui.view,arch_db:his_report_templates.his_template_apply_view_form
+msgid "Apply the draft"
+msgstr "Appliquer le brouillon"
+
+#. module: his_report_templates
+#. odoo-javascript
+#: code:addons/his_report_templates/static/src/editor/template_editor.xml:0
+msgid "Apply..."
+msgstr "Appliquer..."
+
+#. module: his_report_templates
 #: model_terms:ir.ui.view,arch_db:his_report_templates.his_template_upload_view_form
 msgid "Cancel"
 msgstr "Annuler"
 
 #. module: his_report_templates
+#: model:ir.model.fields,field_description:his_report_templates.field_his_template_log__create_uid
 #: model:ir.model.fields,field_description:his_report_templates.field_ir_actions_report__his_template_changed_by
 msgid "Changed by"
 msgstr "Modifié par"
 
 #. module: his_report_templates
+#: model:ir.model.fields,field_description:his_report_templates.field_his_template_log__create_date
 #: model:ir.model.fields,field_description:his_report_templates.field_ir_actions_report__his_template_changed_on
 msgid "Changed on"
 msgstr "Modifié le"
@@ -41,11 +71,24 @@ msgid "Choose a file to upload."
 msgstr "Choisissez un fichier à envoyer."
 
 #. module: his_report_templates
+#. odoo-python
+#: code:addons/his_report_templates/wizards/his_template_upload.py:0
+msgid "Choose a record to test the template on."
+msgstr "Choisissez un enregistrement sur lequel tester le modèle."
+
+#. module: his_report_templates
+#: model_terms:ir.ui.view,arch_db:his_report_templates.his_template_apply_view_form
+msgid "Close"
+msgstr "Fermer"
+
+#. module: his_report_templates
+#: model:ir.model.fields,field_description:his_report_templates.field_his_template_draft__create_uid
 #: model:ir.model.fields,field_description:his_report_templates.field_his_template_upload__create_uid
 msgid "Created by"
 msgstr "Créé par"
 
 #. module: his_report_templates
+#: model:ir.model.fields,field_description:his_report_templates.field_his_template_draft__create_date
 #: model:ir.model.fields,field_description:his_report_templates.field_his_template_upload__create_date
 msgid "Created on"
 msgstr "Créé le"
@@ -56,6 +99,22 @@ msgid "Default file"
 msgstr "Fichier livré"
 
 #. module: his_report_templates
+#: model_terms:ir.ui.view,arch_db:his_report_templates.his_template_apply_view_form
+msgid ""
+"Delete this draft? The changes made in the editor are lost. The template in "
+"use does not change."
+msgstr ""
+"Supprimer ce brouillon ? Les modifications faites dans l'éditeur sont "
+"perdues. Le modèle en service ne change pas."
+
+#. module: his_report_templates
+#: model_terms:ir.ui.view,arch_db:his_report_templates.his_template_apply_view_form
+msgid "Discard Draft"
+msgstr "Abandonner le brouillon"
+
+#. module: his_report_templates
+#: model:ir.model.fields,field_description:his_report_templates.field_his_template_draft__display_name
+#: model:ir.model.fields,field_description:his_report_templates.field_his_template_log__display_name
 #: model:ir.model.fields,field_description:his_report_templates.field_his_template_upload__display_name
 #: model:ir.model.fields,field_description:his_report_templates.field_hr_job__display_name
 #: model:ir.model.fields,field_description:his_report_templates.field_ir_actions_report__display_name
@@ -64,10 +123,22 @@ msgid "Display Name"
 msgstr "Intitulé"
 
 #. module: his_report_templates
+#: model:ir.model.fields,field_description:his_report_templates.field_his_template_draft__report_id
+#: model:ir.model.fields,field_description:his_report_templates.field_his_template_log__report_id
 #: model:ir.model.fields,field_description:his_report_templates.field_his_template_upload__report_id
 #: model_terms:ir.ui.view,arch_db:his_report_templates.his_template_view_list
 msgid "Document"
 msgstr "Document"
+
+#. module: his_report_templates
+#: model:ir.model,name:his_report_templates.model_his_template_log
+msgid "Document Template Change"
+msgstr "Changement de modèle de document"
+
+#. module: his_report_templates
+#: model:ir.model,name:his_report_templates.model_his_template_draft
+msgid "Document Template Draft"
+msgstr "Brouillon de modèle de document"
 
 #. module: his_report_templates
 #: model:ir.actions.act_window,name:his_report_templates.action_his_templates
@@ -88,6 +159,57 @@ msgid "Download"
 msgstr "Télécharger"
 
 #. module: his_report_templates
+#: model:ir.model.fields,field_description:his_report_templates.field_his_template_upload__draft_id
+#: model_terms:ir.ui.view,arch_db:his_report_templates.his_template_view_list
+msgid "Draft"
+msgstr "Brouillon"
+
+#. module: his_report_templates
+#: model:ir.model.fields.selection,name:his_report_templates.selection__his_template_log__action__apply
+msgid "Draft applied"
+msgstr "Brouillon appliqué"
+
+#. module: his_report_templates
+#: model:ir.model.fields,field_description:his_report_templates.field_ir_actions_report__his_template_draft_by
+msgid "Draft by"
+msgstr "Brouillon par"
+
+#. module: his_report_templates
+#: model:ir.model.fields,field_description:his_report_templates.field_ir_actions_report__his_template_draft_on
+msgid "Draft saved on"
+msgstr "Brouillon enregistré le"
+
+#. module: his_report_templates
+#. odoo-javascript
+#: code:addons/his_report_templates/static/src/editor/template_editor.xml:0
+msgid "Draft: nothing prints it until you apply it."
+msgstr ""
+"Brouillon : aucun document ne l'utilise tant que vous ne l'appliquez pas."
+
+#. module: his_report_templates
+#: model_terms:ir.ui.view,arch_db:his_report_templates.his_template_view_list
+msgid "Edit"
+msgstr "Modifier"
+
+#. module: his_report_templates
+#. odoo-python
+#: code:addons/his_report_templates/models/his_template_draft.py:0
+msgid "Editing in the browser is not set up. Use Download and Upload."
+msgstr ""
+"L'édition dans le navigateur n'est pas configurée. Utilisez Télécharger et "
+"Envoyer."
+
+#. module: his_report_templates
+#: model:ir.model.fields,field_description:his_report_templates.field_his_template_log__note
+msgid "Fields removed on purpose"
+msgstr "Champs retirés volontairement"
+
+#. module: his_report_templates
+#: model:ir.model.fields,field_description:his_report_templates.field_his_template_draft__file
+msgid "File"
+msgstr "Dossier"
+
+#. module: his_report_templates
 #: model:ir.model.fields,field_description:his_report_templates.field_his_template_upload__filename
 msgid "Filename"
 msgstr "Nom du fichier"
@@ -95,10 +217,25 @@ msgstr "Nom du fichier"
 #. module: his_report_templates
 #: model_terms:ir.ui.view,arch_db:his_report_templates.his_template_view_list
 msgid ""
-"Go back to the template shipped with Odoo? The uploaded template is deleted."
-msgstr "Revenir au modèle livré avec Odoo ? Le modèle envoyé est supprimé."
+"Go back to the template shipped with Odoo? The current template is kept as "
+"the previous one."
+msgstr ""
+"Revenir au modèle livré avec Odoo ? Le modèle actuel est conservé comme "
+"modèle précédent."
 
 #. module: his_report_templates
+#: model:ir.model.fields,field_description:his_report_templates.field_ir_actions_report__his_template_editor
+msgid "His Template Editor"
+msgstr "Éditeur de modèles"
+
+#. module: his_report_templates
+#: model_terms:ir.ui.view,arch_db:his_report_templates.his_template_view_list
+msgid "History"
+msgstr "Historique"
+
+#. module: his_report_templates
+#: model:ir.model.fields,field_description:his_report_templates.field_his_template_draft__id
+#: model:ir.model.fields,field_description:his_report_templates.field_his_template_log__id
 #: model:ir.model.fields,field_description:his_report_templates.field_his_template_upload__id
 #: model:ir.model.fields,field_description:his_report_templates.field_hr_job__id
 #: model:ir.model.fields,field_description:his_report_templates.field_ir_actions_report__id
@@ -112,19 +249,33 @@ msgid "Job Position"
 msgstr "Poste"
 
 #. module: his_report_templates
+#: model:ir.model.fields,field_description:his_report_templates.field_his_template_draft__write_uid
+#: model:ir.model.fields,field_description:his_report_templates.field_his_template_log__write_uid
 #: model:ir.model.fields,field_description:his_report_templates.field_his_template_upload__write_uid
 msgid "Last Updated by"
 msgstr "Mis à jour par"
 
 #. module: his_report_templates
+#: model:ir.model.fields,field_description:his_report_templates.field_his_template_draft__write_date
+#: model:ir.model.fields,field_description:his_report_templates.field_his_template_log__write_date
 #: model:ir.model.fields,field_description:his_report_templates.field_his_template_upload__write_date
 msgid "Last Updated on"
 msgstr "Mis à jour le"
 
 #. module: his_report_templates
+#: model:ir.model.fields,field_description:his_report_templates.field_his_template_upload__live_changed
+msgid "Live Changed"
+msgstr "Modèle en service changé"
+
+#. module: his_report_templates
 #: model:ir.model.fields,field_description:his_report_templates.field_his_template_upload__missing_markers
 msgid "Missing Markers"
 msgstr "Champs manquants"
+
+#. module: his_report_templates
+#: model:ir.model.fields,field_description:his_report_templates.field_his_template_upload__report_model
+msgid "Model Name"
+msgstr "Nom du modèle de données"
 
 #. module: his_report_templates
 #. odoo-python
@@ -133,9 +284,28 @@ msgid "Only a Template Designer can change a document template."
 msgstr "Seul un concepteur de modèles peut modifier un modèle de document."
 
 #. module: his_report_templates
+#: model:ir.model.fields.selection,name:his_report_templates.selection__his_template_log__action__restore
+msgid "Previous restored"
+msgstr "Précédent rétabli"
+
+#. module: his_report_templates
+#: model:ir.model.fields,field_description:his_report_templates.field_ir_actions_report__his_template_previous_id
+msgid "Previous template"
+msgstr "Modèle précédent"
+
+#. module: his_report_templates
 #: model_terms:ir.ui.view,arch_db:his_report_templates.his_template_view_list
 msgid "Printed from"
 msgstr "Imprimé depuis"
+
+#. module: his_report_templates
+#: model_terms:ir.ui.view,arch_db:his_report_templates.his_template_view_list
+msgid ""
+"Put the previous template back in use? The current one is kept, so you can "
+"undo this."
+msgstr ""
+"Remettre le modèle précédent en service ? L'actuel est conservé : vous "
+"pourrez revenir en arrière."
 
 #. module: his_report_templates
 #: model:ir.model.fields,field_description:his_report_templates.field_his_template_upload__confirm_missing
@@ -153,14 +323,25 @@ msgid "Report Py30"
 msgstr "Rapport Py3O"
 
 #. module: his_report_templates
+#: model:ir.model.fields.selection,name:his_report_templates.selection__his_template_log__action__reset
 #: model_terms:ir.ui.view,arch_db:his_report_templates.his_template_view_list
 msgid "Reset to default"
 msgstr "Revenir au modèle livré"
 
 #. module: his_report_templates
+#: model_terms:ir.ui.view,arch_db:his_report_templates.his_template_view_list
+msgid "Restore Previous"
+msgstr "Rétablir le précédent"
+
+#. module: his_report_templates
 #: model:ir.model.fields,field_description:his_report_templates.field_ir_actions_report__his_template_source
 msgid "Source"
 msgstr "Source"
+
+#. module: his_report_templates
+#: model:ir.model.fields,field_description:his_report_templates.field_his_template_draft__source_checksum
+msgid "Source Checksum"
+msgstr "Empreinte du modèle de départ"
 
 #. module: his_report_templates
 #: model:ir.model.fields,field_description:his_report_templates.field_his_template_upload__file
@@ -173,9 +354,74 @@ msgid "Template Designer"
 msgstr "Concepteur de modèles"
 
 #. module: his_report_templates
+#: model_terms:ir.ui.view,arch_db:his_report_templates.his_template_log_view_list
+msgid "Template changes"
+msgstr "Changements du modèle"
+
+#. module: his_report_templates
+#. odoo-python
+#: code:addons/his_report_templates/models/ir_actions_report.py:0
+msgid "Template changes: %s"
+msgstr "Changements du modèle : %s"
+
+#. module: his_report_templates
+#. odoo-javascript
+#: code:addons/his_report_templates/static/src/editor/template_editor.xml:0
+msgid "Template editor"
+msgstr "Éditeur de modèle"
+
+#. module: his_report_templates
 #: model:ir.model.fields,field_description:his_report_templates.field_ir_actions_report__his_template_file
 msgid "Template file"
 msgstr "Fichier du modèle"
+
+#. module: his_report_templates
+#: model_terms:ir.ui.view,arch_db:his_report_templates.his_template_apply_view_form
+msgid "Test"
+msgstr "Tester"
+
+#. module: his_report_templates
+#: model:ir.model.fields,field_description:his_report_templates.field_his_template_upload__test_pdf
+msgid "Test PDF"
+msgstr "PDF d'essai"
+
+#. module: his_report_templates
+#: model_terms:ir.ui.view,arch_db:his_report_templates.his_template_apply_view_form
+msgid "Test again"
+msgstr "Tester à nouveau"
+
+#. module: his_report_templates
+#: model:ir.model.fields,field_description:his_report_templates.field_his_template_upload__test_res_id
+msgid "Test on"
+msgstr "Tester sur"
+
+#. module: his_report_templates
+#. odoo-javascript
+#: code:addons/his_report_templates/static/src/editor/template_editor.js:0
+msgid ""
+"The draft could not be saved. Try again, or save it in the editor first."
+msgstr ""
+"Le brouillon n'a pas pu être enregistré. Réessayez, ou enregistrez-le "
+"d'abord dans l'éditeur."
+
+#. module: his_report_templates
+#: model_terms:ir.ui.view,arch_db:his_report_templates.his_template_apply_view_form
+msgid ""
+"The draft is not used until you apply it. Test it on a record and look at the PDF first.\n"
+"                    The template it replaces is kept, so you can go back in one click.\n"
+"                    If a colleague is editing it too, ask them to save and close first."
+msgstr ""
+"Le brouillon n'est pas utilisé tant que vous ne l'appliquez pas. Testez-le d'abord sur un enregistrement et regardez le PDF.\n"
+"                    Le modèle qu'il remplace est conservé : vous pouvez revenir en arrière en un clic.\n"
+"                    Si un collègue le modifie aussi, demandez-lui d'abord d'enregistrer et de fermer."
+
+#. module: his_report_templates
+#. odoo-python
+#: code:addons/his_report_templates/wizards/his_template_upload.py:0
+msgid "The draft was saved again since you opened this window. Open it again."
+msgstr ""
+"Le brouillon a été enregistré de nouveau depuis l'ouverture de cette "
+"fenêtre. Rouvrez-la."
 
 #. module: his_report_templates
 #. odoo-python
@@ -185,10 +431,46 @@ msgstr "Le fichier dépasse 10 Mo."
 
 #. module: his_report_templates
 #. odoo-python
+#: code:addons/his_report_templates/models/his_template_draft.py:0
+msgid ""
+"The online editor does not answer. Use Download and Upload in the meantime; "
+"a draft already saved is kept."
+msgstr ""
+"L'éditeur en ligne ne répond pas. Utilisez Télécharger et Envoyer en "
+"attendant ; un brouillon déjà enregistré est conservé."
+
+#. module: his_report_templates
+#: model_terms:ir.ui.view,arch_db:his_report_templates.his_template_apply_view_form
+msgid ""
+"The template in use was changed after this draft was started. Applying the draft replaces\n"
+"                    that change."
+msgstr ""
+"Le modèle en service a été changé après le début de ce brouillon. Appliquer le brouillon remplace\n"
+"                    ce changement."
+
+#. module: his_report_templates
+#: model:ir.model.fields,help:his_report_templates.field_his_template_draft__source_checksum
+msgid ""
+"The template in use when the draft was started, to warn if it changed since."
+msgstr ""
+"Le modèle en service au début du brouillon, pour avertir s'il a changé "
+"depuis."
+
+#. module: his_report_templates
+#. odoo-python
 #: code:addons/his_report_templates/models/py3o_report.py:0
 msgid "The template of the document \"%(report)s\" could not be filled: %(error)s"
 msgstr ""
 "Le modèle du document « %(report)s » n'a pas pu être rempli : %(error)s"
+
+#. module: his_report_templates
+#: model_terms:ir.ui.view,arch_db:his_report_templates.his_template_apply_view_form
+msgid ""
+"These fields or loops of the current template are missing from the draft. The documents\n"
+"                    would print without them."
+msgstr ""
+"Ces champs ou boucles du modèle actuel manquent dans le brouillon. Les documents\n"
+"                    s'imprimeraient sans eux."
 
 #. module: his_report_templates
 #: model_terms:ir.ui.view,arch_db:his_report_templates.his_template_upload_view_form
@@ -212,6 +494,24 @@ msgstr ""
 "%s\n"
 "\n"
 "Les documents s'imprimeraient sans eux. Remettez-les, ou cochez « Retirer ces champs volontairement »."
+
+#. module: his_report_templates
+#: model:ir.model.constraint,message:his_report_templates.constraint_his_template_draft_report_unique
+msgid "This document already has a draft."
+msgstr "Ce document a déjà un brouillon."
+
+#. module: his_report_templates
+#. odoo-python
+#: code:addons/his_report_templates/models/his_template_draft.py:0
+#: code:addons/his_report_templates/models/ir_actions_report.py:0
+msgid "This document has no draft any more. Refresh the page."
+msgstr "Ce document n'a plus de brouillon. Rafraîchissez la page."
+
+#. module: his_report_templates
+#. odoo-python
+#: code:addons/his_report_templates/models/ir_actions_report.py:0
+msgid "This document has no template file to edit."
+msgstr "Ce document n'a pas de fichier modèle à modifier."
 
 #. module: his_report_templates
 #. odoo-python
@@ -255,6 +555,7 @@ msgid "Upload a template"
 msgstr "Envoyer un modèle"
 
 #. module: his_report_templates
+#: model:ir.model.fields.selection,name:his_report_templates.selection__his_template_log__action__upload
 #: model:ir.model.fields.selection,name:his_report_templates.selection__ir_actions_report__his_template_source__custom
 msgid "Uploaded"
 msgstr "Envoyé"

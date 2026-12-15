@@ -28,6 +28,48 @@
             </form>
         </field>
     </record>
+    <!-- Le brouillon de l'editeur : memes controles que l'envoi, plus un PDF d'essai. -->
+    <record id="his_template_apply_view_form" model="ir.ui.view">
+        <field name="name">his.template.upload.apply.form</field>
+        <field name="model">his.template.upload</field>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <form string="Apply the draft" class="o_his_ui">
+                <field name="report_model" invisible="1"/>
+                <field name="live_changed" invisible="1"/>
+                <div class="o_his_next">
+                    The draft is not used until you apply it. Test it on a record and look at the PDF first.
+                    The template it replaces is kept, so you can go back in one click.
+                    If a colleague is editing it too, ask them to save and close first.
+                </div>
+                <div class="alert alert-warning rounded-0" role="alert" invisible="not live_changed">
+                    The template in use was changed after this draft was started. Applying the draft replaces
+                    that change.
+                </div>
+                <div class="alert alert-warning rounded-0" role="alert" invisible="not missing_markers">
+                    These fields or loops of the current template are missing from the draft. The documents
+                    would print without them.
+                    <field name="missing_markers" nolabel="1" class="d-block font-monospace mt-2"/>
+                </div>
+                <group>
+                    <field name="report_id" readonly="1" options="{'no_open': True}"/>
+                    <field name="test_res_id" options="{'no_create': True, 'no_open': True}"/>
+                    <field name="confirm_missing" invisible="not missing_markers"/>
+                </group>
+                <field name="test_pdf" widget="pdf_viewer" nolabel="1" invisible="not test_pdf"/>
+                <footer>
+                    <button name="action_test" type="object" string="Test" class="btn-primary" invisible="test_pdf"/>
+                    <button name="action_test" type="object" string="Test again" class="btn-secondary"
+                        invisible="not test_pdf"/>
+                    <button name="action_upload" type="object" string="Apply" class="btn-primary"
+                        invisible="not test_pdf"/>
+                    <button special="cancel" string="Close"/>
+                    <button name="action_discard_draft" type="object" string="Discard Draft" class="btn-link text-danger"
+                        confirm="Delete this draft? The changes made in the editor are lost. The template in use does not change."/>
+                </footer>
+            </form>
+        </field>
+    </record>
     <record id="action_his_template_upload" model="ir.actions.act_window">
         <field name="name">Upload a template</field>
         <field name="res_model">his.template.upload</field>

@@ -20,6 +20,15 @@ Spec : `docs/superpowers/specs/2026-12-11-hr-academic-design.md`, section 11. Pl
   refusé avec un message qui explique quoi faire. Un champ `py3o.*` ou une boucle `py3o://` du
   modèle en cours (corps, en-têtes, pieds de page) absent du nouveau fichier est listé dans
   l'assistant, et l'envoi est refusé tant que « Retirer ces champs volontairement » n'est pas coché.
+- **Édition dans le navigateur** (Collabora CODE, spec
+  `docs/superpowers/specs/2026-12-15-template-editor-design.md`) : **Modifier** ouvre un
+  **brouillon** (`his.template.draft`), que rien n'imprime. **Appliquer** repasse par l'assistant
+  d'envoi : mêmes contrôles, plus un PDF d'essai sur un enregistrement, refait par le serveur au
+  moment d'appliquer. **Abandonner le brouillon** le supprime.
+- **Retour arrière** : le modèle remplacé est gardé (`his_template_previous_id`) ; « Rétablir le
+  précédent » échange les deux. « Revenir au modèle livré » garde aussi le modèle envoyé.
+- **Historique** (`his.template.log`) : envois, applications, retours ; qui, quand, et les champs
+  retirés volontairement.
 - **Page de contrôle** `report_template_check` (sur un contact, réservée aux designers) : champs
   remplis, arabe lié de droite à gauche, polices installées.
 
@@ -37,6 +46,24 @@ Spec : `docs/superpowers/specs/2026-12-11-hr-academic-design.md`, section 11. Pl
   les enregistrements imprimés. Tout rapport qui montre des données sensibles (paie, contrats)
   DOIT porter ses groupes. Un traitement qui imprime pour le compte d'un utilisateur sans ces
   droits (cron, robot) passe par `SUPERUSER_ID`.
+
+- **L'éditeur n'ouvre pas de seconde porte** (`controllers/wopi.py`, trois appels : CheckFileInfo,
+  GetFile, PutFile) : jeton signé par Odoo pour un brouillon et un utilisateur, une heure, groupe et
+  compte revérifiés à chaque appel ; PutFile n'écrit que le brouillon, jamais `py3o.template`. Le
+  jeton voyage dans l'adresse (norme WOPI) : un filtre le masque dans le journal d'Odoo, et le
+  proxy ne doit pas journaliser `/his/wopi/` ni l'adresse de Collabora.
+- L'essai d'un brouillon passe par `_his_check_print`, avec les droits du designer : qui ne peut pas
+  imprimer un document ne peut pas appliquer son brouillon (l'envoi reste possible).
+
+## Mettre en service l'éditeur (par serveur)
+
+1. Un conteneur `collabora/code` **épinglé par digest**, sur son propre sous-domaine, avec
+   `aliasgroup1` = l'adresse d'Odoo (le seul hôte accepté). Exemple : dépôt d'infrastructure, `staging/`.
+2. Paramètre système `his_report_templates.collabora_url` = l'adresse publique de ce conteneur.
+   Vide : pas de bouton Modifier, tout le reste marche. Odoo doit la joindre, et Collabora doit
+   joindre `web.base.url`.
+3. Mise à jour : changer le digest, redéployer, ouvrir HR-07, comparer l'écran au PDF d'essai. Les
+   correctifs de sécurité de CODE n'arrivent que par là : à regarder chaque mois.
 
 ## Écrire un modèle
 
@@ -59,9 +86,16 @@ Spec : `docs/superpowers/specs/2026-12-11-hr-academic-design.md`, section 11. Pl
   passe par le menu de son processus.
 - Le rapport de démonstration OCA « Py3o Demo Report » (utilisateurs) reste, pour garder le code
   vendu intact.
-- Pas d'édition dans le navigateur (étudiée le 2026-12-15) : Collabora CODE se déclare « non
-  recommandé en production », le seul connecteur Odoo 19 (`CollaboraOnline/collabora_odoo`) n'a
-  pas eu de revue de sécurité et écrit les pièces jointes sans les contrôles ci-dessus, OnlyOffice
-  convertit l'ODT en OOXML (risque pour les champs py3o), et le staging sert ~16-70 Ko/s vers
-  l'extérieur. À revoir si les designers se multiplient : CODE épinglé par digest et un contrôleur
-  WOPI à trois points d'entrée dont l'écriture repasse par l'assistant.
+- Collabora CODE est l'édition de développement, gratuite et sans support ; s'il est arrêté,
+  Télécharger / Envoyer continuent de marcher.
+- Un brouillon par document, partagé : si un designer l'applique ou l'abandonne pendant qu'un collègue
+  y écrit, ce que le collègue n'a pas enregistré est perdu.
+- Le filtre du journal ne couvre pas un vidage de threads (`SIGQUIT`, délai dépassé) pris pendant un
+  appel WOPI : il imprime l'adresse complète, donc un jeton valable une heure au plus.
+- **Alignement en arabe** : le LibreOffice du serveur (24.2) lit « start / end » à l'envers des
+  versions récentes dans un paragraphe de droite à gauche. Le brouillon est converti en « left /
+  right », que toutes lisent pareil (`prepare_for_editor`). Un modèle **téléchargé** ne l'est pas :
+  dans un LibreOffice récent, ses titres arabes paraissent à gauche alors qu'ils s'impriment à droite.
+- Polices : Collabora a sa propre Carlito (même mise en page, mesuré le 2026-12-15 sur les six
+  modèles académiques) et refuse les Carlito et Caladea d'Ubuntu. Un texte en Caladea ou en Noto
+  Naskh peut se couper autrement à l'écran que sur le papier : le PDF d'essai fait foi.

@@ -29,4 +29,11 @@
         <field name="perm_create" eval="True"/>
         <field name="perm_unlink" eval="True"/>
     </record>
+
+    <!-- L'assistant porte un PDF d'essai (contrat, paie) : chacun ne voit que les siens. -->
+    <record id="rule_his_template_upload_own" model="ir.rule">
+        <field name="name">Template upload: own windows only</field>
+        <field name="model_id" ref="model_his_template_upload"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
 </odoo>

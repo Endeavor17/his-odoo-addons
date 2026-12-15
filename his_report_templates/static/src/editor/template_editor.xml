@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="his_report_templates.TemplateEditor">
+        <div class="o_action h-100 d-flex flex-column">
+        <Layout display="{ controlPanel: {} }" className="'d-flex flex-column overflow-hidden'">
+            <t t-set-slot="control-panel-always-buttons">
+                <button class="btn btn-primary" t-att-disabled="!state.loaded or state.busy" t-on-click="apply">Apply...</button>
+            </t>
+            <t t-set-slot="control-panel-navigation-additional">
+                <span class="text-muted">Draft: nothing prints it until you apply it.</span>
+            </t>
+            <form t-ref="form" method="post" target="his_template_editor" t-att-action="session.url" class="d-none">
+                <input type="hidden" name="access_token" t-att-value="session.token"/>
+                <input type="hidden" name="access_token_ttl" t-att-value="session.ttl"/>
+            </form>
+            <iframe t-ref="frame" name="his_template_editor" class="flex-grow-1 w-100 border-0" title="Template editor"
+                allow="clipboard-read *; clipboard-write *; fullscreen"/>
+        </Layout>
+        </div>
+    </t>
+</templates>
