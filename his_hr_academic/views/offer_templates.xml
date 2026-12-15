@@ -10,7 +10,7 @@
             <div class="his-acad-page" t-att-dir="'rtl' if (lang or '').startswith('ar') else 'ltr'">
                 <t t-if="sheet" t-call="his_hr_academic.application_hero">
                     <h1>Teaching offer</h1>
-                    <p><t t-out="sheet.teacher_name"/> · <t t-out="sheet.semester_id.display_name"/></p>
+                    <p><bdi t-out="sheet.teacher_name"/> · <t t-out="sheet.semester_id.display_name"/></p>
                 </t>
                 <t t-else="" t-call="his_hr_academic.application_band"/>
                 <main class="his-acad o_his_offer">

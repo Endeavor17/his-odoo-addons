@@ -64,12 +64,12 @@
                                     <field name="module_id" readonly="parent.state != 'draft'"/>
                                     <field name="group_id" readonly="parent.state != 'draft'"/>
                                     <field name="mode" readonly="parent.state != 'draft'"/>
-                                    <field name="grid_rate" column_invisible="parent.state == 'draft'" groups="his_hr_academic.group_acad_hr,his_hr_academic.group_acad_director"/>
-                                    <field name="hourly_rate" readonly="parent.state != 'priced'" column_invisible="parent.state == 'draft'"
+                                    <field name="grid_rate" string="Grid" column_invisible="parent.state == 'draft'" groups="his_hr_academic.group_acad_hr,his_hr_academic.group_acad_director"/>
+                                    <field name="hourly_rate" string="DA/h" readonly="parent.state != 'priced'" column_invisible="parent.state == 'draft'"
                                         decoration-warning="hourly_rate != grid_rate" groups="his_hr_academic.group_acad_hr,his_hr_academic.group_acad_director"/>
-                                    <field name="rate_reason" readonly="parent.state != 'priced'" required="parent.state == 'priced' and hourly_rate != grid_rate"
+                                    <field name="rate_reason" string="Reason" readonly="parent.state != 'priced'" required="parent.state == 'priced' and hourly_rate != grid_rate"
                                         column_invisible="parent.state == 'draft'" groups="his_hr_academic.group_acad_hr,his_hr_academic.group_acad_director"/>
-                                    <field name="planned_amount" sum="Total" column_invisible="parent.state == 'draft'" groups="his_hr_academic.group_acad_hr,his_hr_academic.group_acad_director"/>
+                                    <field name="planned_amount" string="Amount" sum="Total" column_invisible="parent.state == 'draft'" groups="his_hr_academic.group_acad_hr,his_hr_academic.group_acad_director"/>
                                     <field name="hours_lecture" string="Lecture/wk" readonly="parent.state != 'draft'"/>
                                     <field name="hours_td" string="TD/wk" readonly="parent.state != 'draft'"/>
                                     <field name="hours_tp" string="TP/wk" readonly="parent.state != 'draft'"/>
