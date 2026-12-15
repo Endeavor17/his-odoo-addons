@@ -10,10 +10,16 @@
                     named like <code>py3o.objects.name</code>: start from the current template
                     (Download) and keep its fields. The new template is used at the next print.
                 </div>
+                <div class="alert alert-warning" role="alert" invisible="not missing_markers">
+                    These fields or loops of the current template are missing from the new file. The documents
+                    would print without them.
+                    <field name="missing_markers" nolabel="1" class="d-block font-monospace mt-2"/>
+                </div>
                 <group>
                     <field name="report_id" readonly="1"/>
                     <field name="file" filename="filename" required="1"/>
                     <field name="filename" invisible="1"/>
+                    <field name="confirm_missing" invisible="not missing_markers"/>
                 </group>
                 <footer>
                     <button name="action_upload" type="object" string="Upload" class="btn-primary"/>

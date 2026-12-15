@@ -7,6 +7,8 @@ from odoo.exceptions import AccessError, ConcurrencyError, UserError, Validation
 from odoo.tests import HttpCase, TransactionCase, tagged
 from odoo.tools.misc import file_open
 
+from ..wizards.his_template_upload import py3o_markers
+
 ARABIC_NAME = "عبد القادر بن علي"
 
 
@@ -66,11 +68,18 @@ class TestTemplates(TransactionCase):
         with zipfile.ZipFile(io.BytesIO(self._render("odt"))) as rendered:
             return rendered.read("content.xml")
 
-    def _upload(self, data, user=None, filename="template.odt"):
+    def _upload(self, data, user=None, filename="template.odt", confirm=False):
         wizard = (
             self.env["his.template.upload"]
             .with_user(user or self.designer)
-            .create({"report_id": self.report.id, "file": base64.b64encode(data), "filename": filename})
+            .create(
+                {
+                    "report_id": self.report.id,
+                    "file": base64.b64encode(data),
+                    "filename": filename,
+                    "confirm_missing": confirm,
+                }
+            )
         )
         return wizard.action_upload()
 
@@ -121,6 +130,34 @@ class TestTemplates(TransactionCase):
         self._upload(odt((b"Document template check", b"Second")))
         self.assertNotEqual(self.report.py3o_template_id, first)
         self.assertFalse(first.exists())
+
+    def test_upload_refuses_a_lost_field_unless_confirmed(self):
+        # Le champ e-mail disparait (renomme hors py3o) : l'envoi est refuse et nomme le champ.
+        stripped = odt((b'text:name="py3o.objects.email"', b'text:name="other"'))
+        with self.assertRaises(UserError) as refused:
+            self._upload(stripped)
+        self.assertIn("py3o.objects.email", str(refused.exception))
+        self.assertEqual(self.report.his_template_source, "default", "nothing stored")
+        wizard = (
+            self.env["his.template.upload"]
+            .with_user(self.designer)
+            .create({"report_id": self.report.id, "file": base64.b64encode(stripped), "confirm_missing": True})
+        )
+        self.assertEqual(wizard.missing_markers, "py3o.objects.email")
+        wizard.action_upload()
+        self.assertEqual(self.report.his_template_source, "custom")
+
+    def test_markers_read_fields_and_loops(self):
+        content = (
+            '<x><text:user-field-get text:name="py3o.objects.name"/>'
+            '<text:a xlink:href="py3o://for=&quot;line in objects.line_ids&quot;"/>'
+            '<text:a xlink:href="py3o:///for"/></x>'
+        )
+        self.assertEqual(
+            py3o_markers(zip_of({"mimetype": "x", "content.xml": content})),
+            {"py3o.objects.name", 'py3o://for="line in objects.line_ids"', "py3o:///for"},
+        )
+        self.assertEqual(py3o_markers(b"not a zip"), set())
 
     def test_non_odt_refused(self):
         Template = self.env["py3o.template"]
@@ -182,7 +219,7 @@ class TestTemplates(TransactionCase):
                     attachment.with_user(user).write({"raw": b"evil"})
 
     def test_broken_expression_fails_readably(self):
-        self._upload(odt((b"py3o.objects.email", b"py3o.objects.no_such_field")))
+        self._upload(odt((b"py3o.objects.email", b"py3o.objects.no_such_field")), confirm=True)
         self.report.attachment = "'check.pdf'"
         Attachment = self.env["ir.attachment"]
         domain = [("res_model", "=", "res.partner"), ("res_id", "=", self.partner.id)]
