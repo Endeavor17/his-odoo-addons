@@ -101,6 +101,7 @@ class TeacherPortal(CustomerPortal):
     def _his_renewal_page(self, renewal, values=None, errors=(), saved=False):
         """10.1: the renewal survey; read only once closed (deadline passed or decided)."""
         self._his_teacher_lang()
+        renewal = renewal.with_context(lang=request.env.lang)  # read before the language was known
         if values is None:
             values = {
                 "continue_wish": renewal.continue_wish,
@@ -112,7 +113,7 @@ class TeacherPortal(CustomerPortal):
         page = self._prepare_portal_layout_values()
         page.update(
             {
-                "page_name": "teaching",
+                "page_name": "teaching_renewal",
                 "renewal": renewal,
                 "can_answer": renewal._his_can_answer(),
                 "v": values,

@@ -8,6 +8,7 @@
     "depends": ["website", "website_hr_recruitment", "portal", "his_theme"],
     "data": [
         "views/layout_templates.xml",
+        "views/page_templates.xml",
         "views/homepage_templates.xml",
         "data/website_data.xml",
     ],

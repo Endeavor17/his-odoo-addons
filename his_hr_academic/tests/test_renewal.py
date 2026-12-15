@@ -293,7 +293,8 @@ class TestRenewalPortal(RenewalMixin, ContractMixin, InterviewMixin, HisAcadCase
 
     def test_portal_answer_stores_wishes_ranked(self):
         self._login()
-        self.assertIn(f"/my/teaching/renewal/{self.my_renewal.id}", self.url_open("/my/teaching").text)
+        todo = r'o_his_todo">(?:(?!</section>).)*/my/teaching/renewal/%d"' % self.my_renewal.id
+        self.assertRegex(self.url_open("/my/teaching").text, re.compile(todo, re.S))
         url = f"/my/teaching/renewal/{self.my_renewal.id}"
         response = self.url_open(
             url,
@@ -308,7 +309,22 @@ class TestRenewalPortal(RenewalMixin, ContractMixin, InterviewMixin, HisAcadCase
         )
         self.assertEqual(response.status_code, 200)
         self.assertEqual(self.my_renewal.state, "answered")
+        self.assertNotRegex(self.url_open("/my/teaching").text, re.compile(todo, re.S), "answered: nothing left to do")
         self.assertEqual(self.my_renewal.wish_ids.sorted("sequence").module_id, self.mod_b | self.mod_a)
+
+    def test_renewal_opened_first_is_whole_in_the_teachers_language(self):
+        # The link of the mail opens this page first: no language cookie yet.
+        self.env["res.lang"]._activate_lang("fr_FR")
+        modules = self.env["ir.module.module"].search([("name", "in", ["his_academic_base", "his_hr_academic"])])
+        modules._update_translations(["fr_FR"])
+        if "website" in self.env:
+            self.env["website"].get_current_website().language_ids |= self.env.ref("base.lang_fr")
+        self.mine.person_id.partner_id.user_ids.sudo().lang = "fr_FR"
+        self._login()
+        page = self.url_open(f"/my/teaching/renewal/{self.my_renewal.id}").text
+        semester = self.my_renewal.next_semester_id
+        self.assertIn(semester.with_context(lang="fr_FR").display_name, page)
+        self.assertNotIn(semester.with_context(lang="en_US").display_name, page)
 
     def test_portal_renewal_of_another_teacher_is_404(self):
         self._login()

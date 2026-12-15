@@ -87,6 +87,31 @@ class TestPortal(ContractMixin, InterviewMixin, HisAcadCase, HttpCase):
         self.assertIn(self._piece(self.mine).type_id.name, page.text)
         self.assertNotIn(self.other.name, page.text)
 
+    def _todo(self):
+        """The text of the "To do" block (empty when there is none)."""
+        page = self.url_open("/my/teaching").text
+        block = re.search(r'<section class="his-card o_his_todo">.*?</section>', page, re.S)
+        return block.group(0) if block else ""
+
+    def test_portal_todo_holds_only_what_the_teacher_must_do(self):
+        self._login()
+        missing, rejected, accepted = (
+            self._piece(self.mine),
+            self._piece(self.mine, "photo"),
+            self._piece(self.mine, "bank"),
+        )
+        png = {"file": base64.b64encode(b"\x89PNG\r\n\x1a\nold"), "file_name": "p.png"}
+        rejected.sudo().write({**png, "state": "rejected", "reject_reason": "Too dark"})
+        accepted.sudo().write({**png, "state": "accepted"})
+        todo = self._todo()
+        self.assertIn(f'action="/my/teaching/piece/{missing.id}"', todo)
+        self.assertIn(f'action="/my/teaching/piece/{rejected.id}"', todo)
+        self.assertIn("Too dark", todo)
+        self.assertNotIn(accepted.type_id.name, todo)
+        pieces = self.mine.employee_id.sudo().his_document_ids.filtered("type_id.his_academic")
+        pieces.write({**png, "state": "accepted"})
+        self.assertFalse(self._todo(), "nothing to do: no block")
+
     def test_portal_follows_the_teachers_language(self):
         # The website takes the language from the frontend_lang cookie first: a teacher who
         # opened the public site in English still gets the portal in their own language.

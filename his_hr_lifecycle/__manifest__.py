@@ -23,6 +23,8 @@ enseignants alike ; ne lit ni n'ecrit jamais de donnee Campus+ ou InSite.
         "calendar",
         "his_patrimoine",
         "his_hr_dossier",
+        # les variables $his-* de his_survey.scss
+        "his_theme",
     ],
     "data": [
         "security/his_hr_lifecycle_security.xml",
@@ -33,7 +35,6 @@ enseignants alike ; ne lit ni n'ecrit jamais de donnee Campus+ ou InSite.
         "data/hiring_mail_templates.xml",
         "data/induction_data.xml",
         "data/survey_followup.xml",
-        "data/survey_branding.xml",
         "report/contract_review_reports.xml",
         "report/departure_reports.xml",
         "report/hiring_reports.xml",
@@ -44,7 +45,6 @@ enseignants alike ; ne lit ni n'ecrit jamais de donnee Campus+ ou InSite.
         "views/hiring_upload_templates.xml",
         "views/event_views.xml",
         "views/his_hr_followup_views.xml",
-        "views/survey_templates.xml",
     ],
     "assets": {
         "survey.survey_assets": ["his_hr_lifecycle/static/src/his_survey.scss"],

@@ -15,3 +15,12 @@ pied de page aux coordonnées officielles, page d'accueil « Teach at HIS ».
 Photo d'accueil (`static/img/hero*.webp`, recadrage de
 `his_hr_academic/static/img/teaching_hero.jpg`) : Vitaly Gariev, sur Unsplash
 (https://unsplash.com/photos/LscaHTQsmIY), licence Unsplash.
+
+## Style commun des pages
+
+`static/src/scss/website.scss` s'applique à toutes les pages du site et du portail, sans liste à tenir :
+bandeau de titre (`his_website.page_band`), fond clair, cartes blanches, angles vifs.
+Une page du portail donne son titre avec `his_page_title` (et `his_page_text`) ; sinon « Mon compte ».
+Classes pour les nouvelles pages : `his-card`, `his-row` (`his-row-main`, `his-row-title`, `his-row-sub`),
+`his-status` avec `is-done`, `is-todo` ou `is-wait`. Les questionnaires ont leur propre feuille :
+`his_hr_lifecycle/static/src/his_survey.scss`.

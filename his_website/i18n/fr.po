@@ -93,6 +93,11 @@ msgid "<span class=\"o_force_ltr\">0770 547 199</span>"
 msgstr "<span class=\"o_force_ltr\">0770 547 199</span>"
 
 #. module: his_website
+#: model_terms:ir.ui.view,arch_db:his_website.job_detail
+msgid "About this position"
+msgstr "À propos du poste"
+
+#. module: his_website
 #: model_terms:ir.ui.view,arch_db:his_website.homepage
 msgid ""
 "Accredited by the Ministry of Higher Education and Scientific Research (26 "
@@ -111,9 +116,25 @@ msgstr ""
 "scientifique, agrément n° 1951 du 26 novembre 2019."
 
 #. module: his_website
+#: model_terms:ir.ui.view,arch_db:his_website.job_detail
+msgid "All job offers"
+msgstr "Toutes les offres"
+
+#. module: his_website
+#: model_terms:ir.ui.view,arch_db:his_website.job_detail
+msgid "Apply now"
+msgstr "Postuler"
+
+#. module: his_website
 #: model_terms:ir.ui.view,arch_db:his_website.homepage
 msgid "Bachelor, Master, Doctorate system"
 msgstr "Système Licence, Master, Doctorat"
+
+#. module: his_website
+#: model_terms:ir.ui.view,arch_db:his_website.job_apply
+#: model_terms:ir.ui.view,arch_db:his_website.job_place
+msgid "Bordj El Kiffan, Algiers"
+msgstr "Bordj El Kiffan, Alger"
 
 #. module: his_website
 #: model_terms:ir.ui.view,arch_db:his_website.homepage
@@ -154,6 +175,7 @@ msgstr "Fondation"
 #: model_terms:ir.ui.view,arch_db:his_website.contactus
 #: model_terms:ir.ui.view,arch_db:his_website.contactus_thanks
 #: model_terms:ir.ui.view,arch_db:his_website.footer
+#: model_terms:ir.ui.view,arch_db:his_website.job_detail
 #: model_terms:ir.ui.view,arch_db:his_website.jobs_right_side_bar
 msgid "HIS University"
 msgstr "Université HIS"
@@ -217,9 +239,24 @@ msgid "Mathematics and Computer Science"
 msgstr "Mathématiques et informatique"
 
 #. module: his_website
+#: model_terms:ir.ui.view,arch_db:his_website.portal_layout
+msgid "My account"
+msgstr "Mon compte"
+
+#. module: his_website
+#: model_terms:ir.ui.view,arch_db:his_website.job_detail
+msgid "No description yet. You can already apply online."
+msgstr "Pas encore de description. Vous pouvez déjà postuler en ligne."
+
+#. module: his_website
 #: model_terms:ir.ui.view,arch_db:his_website.homepage
 msgid "No. 1951"
 msgstr "N° 1951"
+
+#. module: his_website
+#: model_terms:ir.ui.view,arch_db:his_website.jobs_index
+msgid "Our Job Offers"
+msgstr "Nos offres d'emploi"
 
 #. module: his_website
 #: model_terms:ir.ui.view,arch_db:his_website.homepage

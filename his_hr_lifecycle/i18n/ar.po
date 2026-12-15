@@ -2685,21 +2685,6 @@ msgid "your photo is already on file. Ask HR if it must change."
 msgstr "صورتك موجودة مسبقًا في الملف. اطلب من الموارد البشرية إن كان يجب تغييرها."
 
 #. module: his_hr_lifecycle
-#: model:ir.model.fields,help:his_hr_lifecycle.field_survey_survey__his_branded
-msgid "Answer page in the HIS colours."
-msgstr "صفحة الإجابة بألوان HIS."
-
-#. module: his_hr_lifecycle
-#: model:ir.model.fields,field_description:his_hr_lifecycle.field_survey_survey__his_branded
-msgid "HIS Look"
-msgstr "مظهر HIS"
-
-#. module: his_hr_lifecycle
-#: model:ir.model,name:his_hr_lifecycle.model_survey_survey
-msgid "Survey"
-msgstr "الاستبيان"
-
-#. module: his_hr_lifecycle
 #: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_hiring_view_kanban
 msgid "<i class=\"fa fa-calendar me-1\" title=\"Start Date\"/>"
 msgstr "<i class=\"fa fa-calendar me-1\" title=\"تاريخ البدء\"/>"

@@ -5,7 +5,14 @@ modules, deployment, current state and known gaps. **Keep it current**: update
 the "State" and "Open items" sections in the same PR as the work that changes
 them.
 
-- Last updated: **2026-12-15 (morning)**: document templates are edited **in the browser**: Collabora CODE
+- Last updated: **2026-12-15 (evening)**: one HIS look for every public page (spec
+  `docs/superpowers/specs/2026-12-15-pages-and-hr03-offer-design.md`, PR 1 of 2). `his_website` gives every
+  website and portal page the title band, light ground and white cards (`his_website.page_band`; a portal page
+  names itself with `his_page_title`); the teacher space starts with "To do". **Every** survey page has the HIS
+  look through `#wrapwrap.o_survey_background`: the `his_branded` switch is gone, nothing to declare for a
+  new survey. Jobs without address read "Bordj El Kiffan, Algiers" instead of "Remote". Next: PR 2, HR-03 as a priced
+  offer the teacher accepts or declines.
+- 2026-12-15 (morning): document templates are edited **in the browser**: Collabora CODE
   (free edition) + our own WOPI connector in `his_report_templates` (PR #140, spec
   `docs/superpowers/specs/2026-12-15-template-editor-design.md`). Edit saves a draft that nothing prints;
   Apply runs the upload checks and a test PDF, then goes live; the previous template is one click away;
