@@ -1,0 +1,87 @@
+// Mise en page du site HIS. Les couleurs viennent de la palette (primary_variables.scss)
+// et des jetons --his-* de his_theme ; ici seulement la forme des blocs.
+
+// Filet turquoise sous l'en-tete et au-dessus du pied de page : le seul usage du turquoise.
+header#top .navbar { border-bottom: 3px solid var(--his-seal-teal, #{$his-seal-teal}); }
+footer#bottom #footer { border-top: 3px solid var(--his-seal-teal, #{$his-seal-teal}); }
+
+.his-web {
+    // --- Bandeau d'accueil ---------------------------------------------------------
+    .his-web-hero {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        min-height: 460px;
+        display: flex;
+        align-items: center;
+        color: #fff;
+        background-color: $his-navy-700;
+        &::before, &::after { content: ""; position: absolute; inset: 0; }
+        &::before {
+            z-index: -2;
+            background: url("/his_website/static/img/hero.webp") center / cover no-repeat;
+            @media (max-width: 767.98px) { background-image: url("/his_website/static/img/hero-800.webp"); }
+        }
+        &::after {
+            z-index: -1;
+            background: linear-gradient(90deg, $his-navy-700 0 42%, rgba($his-navy-700, .6) 72%, rgba($his-navy-700, .2));
+        }
+        h1 { color: #fff; font-weight: 700; font-size: clamp(2rem, 4.5vw, 3.25rem); }
+        .his-web-kicker {
+            display: inline-block;
+            text-transform: uppercase;
+            letter-spacing: .12em;
+            font-size: .8rem;
+            padding-bottom: .35rem;
+            border-bottom: 3px solid $his-seal-teal;
+        }
+        .lead { color: rgba(#fff, .9); max-width: 34rem; }
+    }
+    // La photo se retourne en arabe : les visages restent du cote libre du texte.
+    [dir=rtl] & .his-web-hero::before { transform: scaleX(-1); }
+    [dir=rtl] & .his-web-hero::after {
+        background: linear-gradient(270deg, $his-navy-700 0 42%, rgba($his-navy-700, .6) 72%, rgba($his-navy-700, .2));
+    }
+
+    // --- Chiffres cles --------------------------------------------------------------
+    .his-web-facts {
+        .his-web-fact { border-inline-start: 3px solid $his-seal-teal; padding-inline-start: 1rem; }
+        .his-web-fact-value { font-size: 1.75rem; font-weight: 700; color: $his-navy-700; line-height: 1.1; }
+        .his-web-fact-label { color: $his-ink-60; font-size: .9rem; }
+    }
+
+    // --- Facultes et valeurs ----------------------------------------------------------
+    .his-web-card {
+        height: 100%;
+        background: #fff;
+        border: 1px solid $his-line;
+        border-top: 3px solid $his-navy-700;
+        border-radius: 0;
+        padding: 1.5rem;
+        transition: border-color .15s ease, transform .15s ease;
+        &:hover { border-top-color: $his-seal-teal; transform: translateY(-2px); }
+        .fa { color: $his-navy-700; font-size: 1.5rem; margin-bottom: .75rem; }
+        h3 { font-size: 1.1rem; color: $his-navy-700; margin-bottom: .35rem; }
+        p { color: $his-ink-60; margin-bottom: 0; font-size: .95rem; }
+    }
+    .his-web-section-title {
+        color: $his-navy-700;
+        font-weight: 700;
+        &::after { content: ""; display: block; width: 3rem; height: 3px; margin-top: .6rem; background: $his-seal-teal; }
+    }
+    .text-center .his-web-section-title::after { margin-inline: auto; }
+    .his-web-value {
+        display: flex;
+        gap: .75rem;
+        align-items: flex-start;
+        .fa { color: $his-seal-teal; margin-top: .2rem; }
+    }
+}
+
+// --- Pied de page ------------------------------------------------------------------
+#footer.his-web-footer {
+    h5 { font-size: .95rem; text-transform: uppercase; letter-spacing: .08em; }
+    .his-web-footer-logo { height: 3rem; width: auto; }
+    a { text-decoration: none; }
+    a:hover { text-decoration: underline; }
+}

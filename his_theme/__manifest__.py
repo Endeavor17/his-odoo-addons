@@ -1,6 +1,6 @@
 {
     "name": "HIS Theme",
-    "version": "19.0.1.2.0",
+    "version": "19.0.1.3.0",
     "summary": "The university identity - seal navy, till teal, Figtree - as one set of tokens for the client, the till and the login page",
     "description": """
 HIS Theme
@@ -25,7 +25,10 @@ Depends on nothing but web, and the POS rules are ignored when point_of_sale is
 not installed - so this can be dropped into any database of the group's.
 """,
     "author": "Abdo Chabouti",
-    "category": "Theme",
+    # Pas "Theme" : le module website ecarte des pages du site les assets de tout module de
+    # categorie Theme qui n'est pas le theme du site, et la police et les jetons HIS n'y
+    # arrivaient jamais.
+    "category": "Hidden",
     "license": "LGPL-3",
     "depends": ["web"],
     "data": [],
