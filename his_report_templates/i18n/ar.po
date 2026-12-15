@@ -122,6 +122,11 @@ msgid "Last Updated on"
 msgstr "آخر تحديث في"
 
 #. module: his_report_templates
+#: model:ir.model.fields,field_description:his_report_templates.field_his_template_upload__missing_markers
+msgid "Missing Markers"
+msgstr "الحقول الناقصة"
+
+#. module: his_report_templates
 #. odoo-python
 #: code:addons/his_report_templates/models/ir_actions_report.py:0
 msgid "Only a Template Designer can change a document template."
@@ -131,6 +136,11 @@ msgstr "لا يغيّر نموذج الوثيقة إلا مصمّم النماذ
 #: model_terms:ir.ui.view,arch_db:his_report_templates.his_template_view_list
 msgid "Printed from"
 msgstr "يُطبع من"
+
+#. module: his_report_templates
+#: model:ir.model.fields,field_description:his_report_templates.field_his_template_upload__confirm_missing
+msgid "Remove these fields on purpose"
+msgstr "حذف هذه الحقول عمدًا"
 
 #. module: his_report_templates
 #: model:ir.model,name:his_report_templates.model_ir_actions_report
@@ -178,6 +188,29 @@ msgstr "حجم الملف يتجاوز 10 ميغابايت."
 #: code:addons/his_report_templates/models/py3o_report.py:0
 msgid "The template of the document \"%(report)s\" could not be filled: %(error)s"
 msgstr "تعذّر ملء نموذج الوثيقة «%(report)s»: %(error)s"
+
+#. module: his_report_templates
+#: model_terms:ir.ui.view,arch_db:his_report_templates.his_template_upload_view_form
+msgid ""
+"These fields or loops of the current template are missing from the new file. The documents\n"
+"                    would print without them."
+msgstr ""
+"هذه الحقول أو الحلقات الموجودة في النموذج الحالي غير موجودة في الملف الجديد. ستُطبع الوثائق\n"
+"                    بدونها."
+
+#. module: his_report_templates
+#. odoo-python
+#: code:addons/his_report_templates/wizards/his_template_upload.py:0
+msgid ""
+"These fields or loops of the current template are missing from the new file:\n"
+"%s\n"
+"\n"
+"The documents would print without them. Put them back, or tick \"Remove these fields on purpose\"."
+msgstr ""
+"هذه الحقول أو الحلقات الموجودة في النموذج الحالي غير موجودة في الملف الجديد:\n"
+"%s\n"
+"\n"
+"ستُطبع الوثائق بدونها. أعيدوها، أو اختاروا «حذف هذه الحقول عمدًا»."
 
 #. module: his_report_templates
 #. odoo-python

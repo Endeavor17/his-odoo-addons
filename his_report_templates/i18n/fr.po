@@ -122,6 +122,11 @@ msgid "Last Updated on"
 msgstr "Mis à jour le"
 
 #. module: his_report_templates
+#: model:ir.model.fields,field_description:his_report_templates.field_his_template_upload__missing_markers
+msgid "Missing Markers"
+msgstr "Champs manquants"
+
+#. module: his_report_templates
 #. odoo-python
 #: code:addons/his_report_templates/models/ir_actions_report.py:0
 msgid "Only a Template Designer can change a document template."
@@ -131,6 +136,11 @@ msgstr "Seul un concepteur de modèles peut modifier un modèle de document."
 #: model_terms:ir.ui.view,arch_db:his_report_templates.his_template_view_list
 msgid "Printed from"
 msgstr "Imprimé depuis"
+
+#. module: his_report_templates
+#: model:ir.model.fields,field_description:his_report_templates.field_his_template_upload__confirm_missing
+msgid "Remove these fields on purpose"
+msgstr "Retirer ces champs volontairement"
 
 #. module: his_report_templates
 #: model:ir.model,name:his_report_templates.model_ir_actions_report
@@ -179,6 +189,29 @@ msgstr "Le fichier dépasse 10 Mo."
 msgid "The template of the document \"%(report)s\" could not be filled: %(error)s"
 msgstr ""
 "Le modèle du document « %(report)s » n'a pas pu être rempli : %(error)s"
+
+#. module: his_report_templates
+#: model_terms:ir.ui.view,arch_db:his_report_templates.his_template_upload_view_form
+msgid ""
+"These fields or loops of the current template are missing from the new file. The documents\n"
+"                    would print without them."
+msgstr ""
+"Ces champs ou boucles du modèle actuel manquent dans le nouveau fichier. Les documents\n"
+"                    s'imprimeraient sans eux."
+
+#. module: his_report_templates
+#. odoo-python
+#: code:addons/his_report_templates/wizards/his_template_upload.py:0
+msgid ""
+"These fields or loops of the current template are missing from the new file:\n"
+"%s\n"
+"\n"
+"The documents would print without them. Put them back, or tick \"Remove these fields on purpose\"."
+msgstr ""
+"Ces champs ou boucles du modèle actuel manquent dans le nouveau fichier :\n"
+"%s\n"
+"\n"
+"Les documents s'imprimeraient sans eux. Remettez-les, ou cochez « Retirer ces champs volontairement »."
 
 #. module: his_report_templates
 #. odoo-python

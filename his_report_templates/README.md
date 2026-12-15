@@ -17,7 +17,9 @@ Spec : `docs/superpowers/specs/2026-12-11-hr-academic-design.md`, section 11. Pl
   dérogation (`hr.job._his_groupes_sensibles`).
 - **Contrôles d'envoi** : ODT seulement (zip dont l'entrée `mimetype` vaut
   `application/vnd.oasis.opendocument.text`, avec `content.xml`), 10 Mo au plus ; un .docx est
-  refusé avec un message qui explique quoi faire.
+  refusé avec un message qui explique quoi faire. Un champ `py3o.*` ou une boucle `py3o://` du
+  modèle en cours (corps, en-têtes, pieds de page) absent du nouveau fichier est listé dans
+  l'assistant, et l'envoi est refusé tant que « Retirer ces champs volontairement » n'est pas coché.
 - **Page de contrôle** `report_template_check` (sur un contact, réservée aux designers) : champs
   remplis, arabe lié de droite à gauche, polices installées.
 
@@ -57,3 +59,9 @@ Spec : `docs/superpowers/specs/2026-12-11-hr-academic-design.md`, section 11. Pl
   passe par le menu de son processus.
 - Le rapport de démonstration OCA « Py3o Demo Report » (utilisateurs) reste, pour garder le code
   vendu intact.
+- Pas d'édition dans le navigateur (étudiée le 2026-12-15) : Collabora CODE se déclare « non
+  recommandé en production », le seul connecteur Odoo 19 (`CollaboraOnline/collabora_odoo`) n'a
+  pas eu de revue de sécurité et écrit les pièces jointes sans les contrôles ci-dessus, OnlyOffice
+  convertit l'ODT en OOXML (risque pour les champs py3o), et le staging sert ~16-70 Ko/s vers
+  l'extérieur. À revoir si les designers se multiplient : CODE épinglé par digest et un contrôleur
+  WOPI à trois points d'entrée dont l'écriture repasse par l'assistant.
