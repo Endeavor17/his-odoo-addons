@@ -510,6 +510,13 @@ msgid "A submitted need no longer changes: cancel it and enter a new one."
 msgstr "الحاجة المُقدَّمة لا تتغير: ألغها وأدخل حاجة جديدة."
 
 #. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_need.py:0
+msgid ""
+"A teacher holds an offer for this need: Faculty Affairs take it back first."
+msgstr "تلقى أستاذ عرضًا لهذا الاحتياج: تسحبه مصلحة شؤون الأساتذة أولًا."
+
+#. module: his_hr_academic
 #: model:ir.model.fields,help:his_hr_academic.field_his_academic_course__his_acad_covered
 msgid ""
 "A teaching line of the semester (not cancelled) covers this module, mode and"
@@ -1302,6 +1309,11 @@ msgid "Campus+ Team"
 msgstr "فريق Campus+"
 
 #. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__can_offer_again
+msgid "Can Offer Again"
+msgstr "يمكن تقديم عرض جديد"
+
+#. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_attestation_view_form
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_book_wizard_view_form
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_contract_view_form
@@ -1332,6 +1344,12 @@ msgstr "إلغاء العقد"
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_need_view_form
 msgid "Cancel the Need"
 msgstr "إلغاء الحاجة"
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_sheet.py:0
+msgid "Cancel the contract first."
+msgstr "ألغوا العقد أولًا."
 
 #. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_attestation__state__cancelled
@@ -4008,6 +4026,11 @@ msgid "Please check the highlighted answers."
 msgstr "يُرجى مراجعة الإجابات المُشار إليها."
 
 #. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_sheet_view_form
+msgid "Prepare a New Offer"
+msgstr "تحضير عرض جديد"
+
+#. module: his_hr_academic
 #. odoo-python
 #: code:addons/his_hr_academic/models/hr_applicant.py:0
 msgid "Prepare the teaching sheet of a validated applicant."
@@ -4099,6 +4122,11 @@ msgstr "صنف التسعيرة"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet_line__rate_label
 msgid "Rate Label"
 msgstr "نص التسعيرة"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet_line__rate_locked
+msgid "Rate Locked"
+msgstr "السعر مقبول"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__rate_sentence
@@ -5295,6 +5323,12 @@ msgid "Teaching sheet of %s: check the price and send the offer"
 msgstr "البطاقة التقنية للأستاذ(ة) %s: راجعوا السعر وأرسلوا العرض"
 
 #. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_sheet.py:0
+msgid "Teaching sheet of %s: correct it"
+msgstr "البطاقة التقنية للأستاذ(ة) %s: للتصحيح"
+
+#. module: his_hr_academic
 #: model:survey.question,title:his_hr_academic.survey_acad_interview_q_style
 msgid "Teaching style"
 msgstr "أسلوب التدريس"
@@ -5408,6 +5442,11 @@ msgid "The survey is closed."
 msgstr "الاستبيان مغلق."
 
 #. module: his_hr_academic
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_sheet_line__rate_locked
+msgid "The teacher accepted this rate."
+msgstr "قبِل الأستاذ هذا السعر."
+
+#. module: his_hr_academic
 #. odoo-python
 #: code:addons/his_hr_academic/models/his_acad_sheet.py:0
 msgid "The teacher accepted this rate: it no longer changes."
@@ -5500,6 +5539,11 @@ msgstr "هذا الرابط غير صالح"
 #: code:addons/his_hr_academic/models/his_acad_need.py:0
 msgid "This need is not at the right step for this action."
 msgstr "هذه الحاجة ليست في المرحلة المناسبة لهذا الإجراء."
+
+#. module: his_hr_academic
+#: model:ir.model.constraint,message:his_hr_academic.constraint_his_acad_sheet_offer_number_uniq
+msgid "This offer number was just used: send again."
+msgstr "استُعمل رقم العرض هذا للتو: أعيدوا الإرسال."
 
 #. module: his_hr_academic
 #: model:ir.model.constraint,message:his_hr_academic.constraint_his_acad_rate_family_grade_domain_unique

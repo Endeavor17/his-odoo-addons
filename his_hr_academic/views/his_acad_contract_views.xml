@@ -93,8 +93,9 @@
                                     <field name="mode" readonly="1"/>
                                     <field name="flp_key" readonly="1" optional="hide"/>
                                     <field name="planned_hours" readonly="1" sum="Total"/>
-                                    <field name="rate_domain" readonly="parent.state not in ('created', 'checked')"/>
-                                    <field name="hourly_rate" readonly="parent.state not in ('created', 'checked')"/>
+                                    <field name="rate_locked" column_invisible="1"/>
+                                    <field name="rate_domain" readonly="rate_locked or parent.state not in ('created', 'checked')"/>
+                                    <field name="hourly_rate" readonly="rate_locked or parent.state not in ('created', 'checked')"/>
                                     <field name="planned_amount" sum="Total"/>
                                 </list>
                             </field>

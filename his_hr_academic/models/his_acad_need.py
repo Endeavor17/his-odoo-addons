@@ -127,6 +127,12 @@ class HisAcadNeed(models.Model):
         ):
             raise AccessError(_("This step is not yours to take."))
         self._his_check_state("draft", "submitted", "proposed", "refused", "validated")
+        if (
+            self.env["his.acad.sheet"]
+            .sudo()
+            .search_count([("need_id", "in", self.ids), ("state", "=", "sent")], limit=1)
+        ):
+            raise UserError(_("A teacher holds an offer for this need: Faculty Affairs take it back first."))
         self._his_move("cancelled", "Need cancelled", decision="rejected", reason=reason)
         # Ses candidats retenus sans entretien retournent dans la base des CV (pas ceux
         # d'un autre besoin : le lien du candidat dit sur quel besoin il est retenu).

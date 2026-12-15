@@ -1,7 +1,7 @@
 import re
 
 from odoo.exceptions import AccessError, UserError
-from odoo.tests import HttpCase, tagged
+from odoo.tests import Form, HttpCase, tagged
 
 from .common import HisAcadCase
 from .test_contract import ContractMixin
@@ -54,9 +54,10 @@ class TestOffer(OfferMixin, HisAcadCase):
         sheet = self._priced()
         self._hr(sheet.line_ids).write({"hourly_rate": 5000, "rate_reason": "Rare specialist"})
         self._hr(sheet).action_send()
+        sheet.sudo()._his_answer(False, "5000 DA is too low for me")
         self.env.invalidate_all()
         head = sheet.with_user(self.users["pedagogy"])
-        for name in ("total_amount", "offer_pdf", "offer_url", "offer_token"):
+        for name in ("total_amount", "offer_pdf", "offer_url", "offer_token", "answer_reason"):
             with self.subTest(field=name), self.assertRaises(AccessError):
                 head.read([name])
         for name in ("hourly_rate", "grid_rate", "rate_reason", "planned_amount"):
@@ -143,11 +144,89 @@ class TestOffer(OfferMixin, HisAcadCase):
         sheet.with_user(self.users["pedagogy"]).action_submit()
         self.assertEqual(sheet.line_ids.sudo().hourly_rate, 4000)
 
+    def test_module_change_drops_the_agreed_exception(self):
+        sheet = self._priced()
+        self._hr(sheet.line_ids).write({"hourly_rate": 4000, "rate_reason": "Exception"})
+        self._hr(sheet).action_send()
+        self._hr(sheet).action_revise()
+        self.assertEqual(sheet.activity_ids.user_id, self.users["pedagogy"], "the head who handed it over corrects it")
+        sheet.line_ids.with_user(self.users["pedagogy"]).module_id = self.mod_b
+        sheet.with_user(self.users["pedagogy"]).action_submit()
+        line = sheet.line_ids.sudo()
+        self.assertEqual((line.hourly_rate, line.rate_reason), (3600, False))
+
+    def test_reason_without_exception_follows_the_grid(self):
+        sheet = self._priced()
+        self._hr(sheet.line_ids).rate_reason = "Typed by mistake"
+        self._hr(sheet).action_send_back(reason="Wrong grade")
+        sheet.person_id.sudo().rang_academique = "PROF"
+        sheet.with_user(self.users["pedagogy"]).action_submit()
+        self.assertEqual(sheet.line_ids.sudo().hourly_rate, 4200)
+
+    def test_handed_over_sheet_is_opened_not_doubled(self):
+        _need, app = self._validated(email="dbl@example.dz", need_modules=self.mod_a)
+        app.sudo()._his_link_person()
+        head = app.with_user(self.users["pedagogy"])
+        first = head.action_his_acad_prepare_sheet()["res_id"]
+        self.env["his.acad.sheet"].browse(first).with_user(self.users["pedagogy"]).action_submit()
+        self.assertEqual(head.action_his_acad_prepare_sheet()["res_id"], first)
+
+    def test_need_with_an_open_offer_is_not_cancelled(self):
+        need, app = self._validated(email="ndo@example.dz", need_modules=self.mod_a)
+        app.sudo()._his_link_person()
+        app.with_user(self.users["hr"]).action_his_acad_prepare_sheet()
+        sheet = self._send_offer(self.env["his.acad.sheet"].search([("applicant_id", "=", app.id)]))
+        with self.assertRaises(UserError):
+            need.with_user(self.users["pedagogy"]).action_cancel(reason="Closed")
+        self._hr(sheet).action_revise()
+        need.with_user(self.users["pedagogy"]).action_cancel(reason="Closed")
+        self.assertEqual(need.state, "cancelled")
+
+    def test_faculty_affairs_record_an_answer_given_by_phone(self):
+        yes, no = self._send_offer(self._draft()), self._send_offer(self._draft(email="o3@example.dz"))
+        self._hr(yes).action_record_accept()
+        self.assertEqual((yes.state, self._contracts(yes.person_id).state), ("accepted", "created"))
+        action = self._hr(no).action_open_record_decline()
+        wizard = self.env[action["res_model"]].with_user(self.users["hr"]).with_context(**action["context"])
+        wizard.create({"reason": "Moved abroad"}).action_confirm()
+        self.assertEqual((no.state, no.sudo().answer_reason), ("declined", "Moved abroad"))
+
+    def test_cancelled_contract_allows_a_new_offer(self):
+        sheet = self._send_offer(self._draft(), accept=True)
+        with self.assertRaises(UserError):
+            self._hr(sheet).action_offer_again()
+        contract = self._contracts(sheet.person_id)
+        contract.with_user(self.users["hr"]).action_cancel(reason="Wrong rate")
+        new = self.env["his.acad.sheet"].browse(self._hr(sheet).action_offer_again()["res_id"])
+        self.assertEqual((new.state, new.person_id, new.line_ids.module_id), ("draft", sheet.person_id, self.mod_a))
+        self.assertEqual(sheet.line_ids.contract_id, contract, "the old sheet keeps its history")
+
+    def test_form_prices_a_line(self):
+        sheet = self._priced()
+        with Form(self._hr(sheet)) as form, form.line_ids.edit(0) as line:
+            line.hourly_rate = 4100
+            line.rate_reason = "Agreed"
+        self.assertEqual(sheet.line_ids.sudo().hourly_rate, 4100)
+
+    def test_replies_reach_the_sender(self):
+        self.users["hr"].sudo().email = "fa@example.dz"
+        sheet = self._send_offer(self._draft())
+        mail = self.env["mail.mail"].sudo().search([("attachment_ids.name", "=", f"HR-03_{sheet.offer_number}.pdf")])
+        self.assertIn("fa@example.dz", mail.reply_to)
+        self.assertFalse(mail.model)
+
     def test_numbers_follow_the_semester(self):
         first, second = self._send_offer(self._draft()), self._send_offer(self._draft(email="o2@example.dz"))
         letter = "F" if self.semester.season == "fall" else "S"
         prefix = f"{letter}{self.semester.date_start.year % 100:02d}ODT-"
         self.assertEqual([first.offer_number, second.offer_number], [f"{prefix}1", f"{prefix}2"])
+        season = "spring" if self.semester.season == "fall" else "fall"
+        other = self.semester.copy({"season": season, "academic_year": "2041-2042"})
+        self._hr(second).action_revise()
+        self._hr(second).semester_id = other
+        self._send_offer(second)
+        self.assertEqual(second.offer_number[0], "S" if season == "spring" else "F")
+        self.assertTrue(second.offer_number.endswith("ODT-1"), second.offer_number)
 
     def test_document_labels(self):
         sheet = self._priced().sudo()
@@ -188,12 +267,31 @@ class TestOfferPage(OfferMixin, HisAcadCase, HttpCase):
         self.assertEqual(self.sheet.state, "accepted")
         self.assertEqual(self._contracts(self.sheet.person_id).state, "created")
 
+    def test_returning_teacher_accepts_in_the_senders_company(self):
+        """The public request has its own company and no rights: the contract, the employee's new
+        version and the badge follow the sheet."""
+        past = self.semester.copy(
+            {"academic_year": "2011-2012", "date_start": "2012-02-01", "date_end": "2012-06-30", "season": "spring"}
+        )
+        person = self._person(name="Returning Teacher")
+        person.email = "back@example.dz"
+        self._make(self._sheet(person, semester=past))
+        sheet = self._sheet(person)
+        sheet.write({"state": "draft", "source": "renewal"})
+        self._send_offer(sheet)
+        company = self.env["res.company"].create({"name": "Other HIS company"})
+        sheet.sudo().company_id = company
+        self.url = f"/his/acad/offer/{sheet.sudo().offer_token}"
+        self.assertIn("o_his_offer_accepted", self._answer(answer="accept").text)
+        contract = self._contracts(person).filtered(lambda c: c.semester_id == self.semester)
+        self.assertEqual((len(contract), contract.company_id), (1, company))
+
     def test_decline_needs_a_reason(self):
         self._answer(answer="decline", reason="  ")
         self.assertEqual(self.sheet.state, "sent")
         page = self._answer(answer="decline", reason="Not available")
         self.assertIn("o_his_offer_declined", page.text)
-        self.assertEqual((self.sheet.state, self.sheet.answer_reason), ("declined", "Not available"))
+        self.assertEqual((self.sheet.state, self.sheet.sudo().answer_reason), ("declined", "Not available"))
 
     def test_old_or_unknown_link(self):
         self.sheet.with_user(self.users["hr"]).action_revise()

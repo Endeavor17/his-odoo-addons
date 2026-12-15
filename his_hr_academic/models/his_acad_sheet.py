@@ -15,6 +15,7 @@ STATES = [
     ("accepted", "Accepted"),
     ("declined", "Declined"),
 ]
+HANDED_OVER = "Sheet handed over for the price"
 SEASONS_AR = {"fall": "الخريفي", "spring": "الربيعي"}
 
 SOURCES = [
@@ -92,9 +93,11 @@ class HisAcadSheet(models.Model):
     offer_number = fields.Char(string="Offer Number", readonly=True, copy=False)
     offer_token = fields.Char(readonly=True, copy=False, index=True, groups="base.group_system")
     offer_pdf = fields.Binary(string="Offer (PDF)", attachment=True, readonly=True, copy=False, groups=PAY_GROUPS)
-    offer_url = fields.Char(string="Teacher's Link", compute="_compute_offer_url", groups=PAY_GROUPS)
+    offer_url = fields.Char(string="Teacher's Link", compute="_compute_offer_url", groups="base.group_system")
     answered_on = fields.Datetime(string="Answered On", readonly=True, copy=False)
-    answer_reason = fields.Text(string="Reason Given", readonly=True, copy=False)
+    # "3,600 DA is too low": a refusal often names the pay.
+    answer_reason = fields.Text(string="Reason Given", readonly=True, copy=False, groups=PAY_GROUPS)
+    can_offer_again = fields.Boolean(compute="_compute_can_offer_again")
     line_ids = fields.One2many("his.acad.sheet.line", "sheet_id", string="Lines")
     teacher_name = fields.Char(compute="_compute_labels")
     faculty_label = fields.Char(compute="_compute_labels")
@@ -109,6 +112,7 @@ class HisAcadSheet(models.Model):
     total_amount_label = fields.Char(compute="_compute_offer_labels", groups=PAY_GROUPS)
 
     _offer_token_uniq = models.Constraint("unique(offer_token)", "This link already exists.")
+    _offer_number_uniq = models.Constraint("unique(offer_number)", "This offer number was just used: send again.")
     _his_reason_methods = ("action_send_back", "action_record_decline")
 
     @api.depends("person_id", "semester_id", "line_ids.hourly_rate", "line_ids.planned_amount")
@@ -152,6 +156,9 @@ class HisAcadSheet(models.Model):
             rates_only = set(vals) == {"line_ids"} and all(command[0] == 1 for command in vals["line_ids"])
             if not (rates_only and set(self.mapped("state")) == {"priced"}):
                 self._his_check_draft()
+        if "semester_id" in vals:
+            # The number says the semester (S27ODT-3): another semester, another number.
+            self.sudo().filtered(lambda s: s.semester_id.id != vals["semester_id"]).offer_number = False
         return super().write(vals)
 
     def _his_check_draft(self):
@@ -169,12 +176,24 @@ class HisAcadSheet(models.Model):
 
     def _his_tell_faculty_affairs(self, summary):
         """One open task at a time: the step before is done. `summary(sheet, lang_env)` -> text."""
-        fa = _faculty_affairs_user(self.env)
+        self._his_tell(lambda sheet: _faculty_affairs_user(self.env), summary)
+
+    def _his_tell_programme_head(self):
+        """Back to the person who handed the sheet over."""
+
+        def head(sheet):
+            steps = sheet.his_step_ids.sorted("id").filtered(lambda step: step.step == HANDED_OVER)
+            return steps[-1:].user_id.filtered("active")
+
+        self._his_tell(head, lambda sheet, env: env._("Teaching sheet of %s: correct it", sheet.teacher_name))
+
+    def _his_tell(self, user_of, summary=None):
         for sheet in self.sudo():
             sheet.activity_unlink(["mail.mail_activity_data_todo"])
-            if fa and summary:
+            user = summary and user_of(sheet)
+            if user:
                 sheet.activity_schedule(
-                    "mail.mail_activity_data_todo", summary=summary(sheet, fa._his_lang_env()), user_id=fa.id
+                    "mail.mail_activity_data_todo", summary=summary(sheet, user._his_lang_env()), user_id=user.id
                 )
 
     def _his_link_teacher(self):
@@ -200,10 +219,9 @@ class HisAcadSheet(models.Model):
                 raise UserError(_("Add at least one module to the teaching sheet."))
             sheet.need_id.sudo()._his_check_sheet_need()
         self._his_link_teacher()
-        # An exception already agreed (rate with its reason) survives a correction of the hours.
-        self.sudo().line_ids.filtered(lambda line: not line.rate_reason)._his_set_rates()
+        self.line_ids._his_set_rates(keep_exceptions=True)
         self.sudo().state = "priced"
-        self._his_log("Sheet handed over for the price")
+        self._his_log(HANDED_OVER)
         self._his_tell_faculty_affairs(
             lambda sheet, env: env._("Teaching sheet of %s: check the price and send the offer", sheet.teacher_name)
         )
@@ -216,8 +234,9 @@ class HisAcadSheet(models.Model):
         check_group(self.env, "hr")
         self._his_check_state("priced")
         self._his_log("Sheet sent back", decision="rejected", reason=reason)
-        self._his_tell_faculty_affairs(None)
+        self.line_ids._his_drop_idle_reasons()
         self.sudo().state = "draft"
+        self._his_tell_programme_head()
         return True
 
     def _his_offer_number(self):
@@ -229,7 +248,13 @@ class HisAcadSheet(models.Model):
         if not Sequence.search_count([("code", "=", code)], limit=1):
             prefix = "%s%02dODT-" % ("F" if semester.season == "fall" else "S", semester.date_start.year % 100)
             Sequence.create(
-                {"name": f"Teaching offers {semester.name}", "code": code, "prefix": prefix, "company_id": False}
+                {
+                    "name": f"Teaching offers {semester.name}",
+                    "code": code,
+                    "prefix": prefix,
+                    "implementation": "no_gap",
+                    "company_id": False,
+                }
             )
         return Sequence.next_by_code(code)
 
@@ -241,6 +266,7 @@ class HisAcadSheet(models.Model):
         for sheet in self:
             sheet.need_id.sudo()._his_check_sheet_need()
             sheet.line_ids._his_check_offer_rates()
+            sheet.line_ids._his_drop_idle_reasons()
             person = sheet.person_id.sudo()
             # A renewal sheet has no application: the mail goes to the teacher's own address (R7-8).
             email = sheet.applicant_id.sudo().email_from or person.email
@@ -274,6 +300,8 @@ class HisAcadSheet(models.Model):
                     "email_to": email,
                     "model": False,
                     "res_id": False,
+                    # Without a record, a reply to the catch-all bounces: it goes to the sender.
+                    "reply_to": self.env.user.email_formatted or self.env.company.email_formatted,
                 },
             )
             if sheet.applicant_id:
@@ -317,7 +345,8 @@ class HisAcadSheet(models.Model):
             sheet.need_id._his_check_covered()
             sheet.env["his.acad.contract"]._his_from_lines(sheet.line_ids)
         else:
-            sheet._his_log("Offer declined", decision="rejected", reason=reason or "No reason given")
+            # Programme heads read the decisions: the reason itself stays on the offer.
+            sheet._his_log("Offer declined", decision="rejected", reason="Reason on the offer (Faculty Affairs)")
             sheet._his_tell_faculty_affairs(
                 lambda s, env: env._("%s declined the offer: revise it or look for another teacher", s.teacher_name)
             )
@@ -347,8 +376,60 @@ class HisAcadSheet(models.Model):
         self._his_check_state("sent", "declined")
         self.sudo().write({"state": "draft", "offer_token": False, "offer_pdf": False, "answered_on": False})
         self._his_log("Offer taken back")
-        self._his_tell_faculty_affairs(None)
+        self._his_tell_programme_head()
         return True
+
+    @api.depends("state", "source", "line_ids.contract_id.state")
+    def _compute_can_offer_again(self):
+        for sheet in self:
+            contracts = sheet.sudo().line_ids.contract_id
+            sheet.can_offer_again = (
+                sheet.state == "accepted"
+                and sheet.source != "flp"
+                and bool(contracts)
+                and set(contracts.mapped("state")) == {"cancelled"}
+            )
+
+    def action_offer_again(self):
+        """An accepted offer whose contract was cancelled: a new sheet with the same modules; the
+        old one stays with the cancelled contract as its history."""
+        check_group(self.env, "hr")
+        self.ensure_one()
+        if not self.can_offer_again:
+            raise UserError(_("Cancel the contract first."))
+        kept = (
+            "module_id",
+            "group_id",
+            "mode",
+            "hours_lecture",
+            "hours_td",
+            "hours_tp",
+            "weeks",
+            "hourly_rate",
+            "rate_reason",
+        )
+        new = self.sudo().create(
+            {
+                "person_id": self.person_id.id,
+                "applicant_id": self.applicant_id.id,
+                "need_id": self.need_id.id,
+                "semester_id": self.semester_id.id,
+                "source": self.source,
+                "line_ids": [
+                    (
+                        0,
+                        0,
+                        {
+                            **line._convert_to_write({k: line[k] for k in kept}),
+                            "daypart_ids": [(6, 0, line.daypart_ids.ids)],
+                        },
+                    )
+                    for line in self.sudo().line_ids
+                ],
+            }
+        )
+        self._his_log("New offer prepared", reason=new.name)
+        return {"type": "ir.actions.act_window", "res_model": self._name, "res_id": new.id, "view_mode": "form"}
 
 
 class HisAcadSheetLine(models.Model):
@@ -404,6 +485,7 @@ class HisAcadSheetLine(models.Model):
         help="Teacher's department for in-presence teaching, the module's rate domain for Flipped/Digital.",
     )
     hourly_rate = fields.Float(string="DA per Hour", readonly=True, aggregator=None, groups=PAY_GROUPS)
+    rate_locked = fields.Boolean(compute="_compute_rate_locked", help="The teacher accepted this rate.")
     grid_rate = fields.Float(string="Grid Rate", compute="_compute_grid_rate", groups=PAY_GROUPS)
     rate_reason = fields.Char(
         string="Reason of the Exception", groups=PAY_GROUPS, help="Why this rate is not the one of the grid."
@@ -479,13 +561,21 @@ class HisAcadSheetLine(models.Model):
                 reason=f"{line.hourly_rate:g} DA / {line.grid_rate:g} DA: {line.rate_reason}",
             )
 
-    def _his_set_rates(self):
+    @api.depends("sheet_id.state", "sheet_id.answered_on")
+    def _compute_rate_locked(self):
+        for line in self:
+            line.rate_locked = line.sheet_id.state == "accepted" and bool(line.sheet_id.answered_on)
+
+    def _his_drop_idle_reasons(self):
+        """A reason typed on a line that kept the grid's rate is no exception."""
+        self.sudo().filtered(lambda line: line.rate_reason and line.hourly_rate == line.grid_rate).rate_reason = False
+
+    def _his_set_rates(self, keep_exceptions=False):
         # The rate of an accepted offer is the contract's rate.
-        for line in self.sudo().filtered(
-            lambda line: line.sheet_id.state != "accepted" or not line.sheet_id.answered_on
-        ):
+        for line in self.sudo().filtered(lambda line: not line.rate_locked):
             line.rate_domain = line._his_default_rate_domain()
-            line.hourly_rate = line._his_grid_rate()
+            if not (keep_exceptions and line.rate_reason and line.hourly_rate):
+                line.hourly_rate = line._his_grid_rate()
 
     @api.depends("hourly_rate", "planned_hours", "rate_family", "hours_lecture", "weeks")
     def _compute_planned_amount(self):
@@ -529,7 +619,7 @@ class HisAcadSheetLine(models.Model):
         if not self.env.su and set(vals) & RATE_FIELDS:
             if not self.env.user.has_group("his_hr_academic.group_acad_hr"):
                 raise AccessError(_("Rates and contract links are set by Odoo and Faculty Affairs."))
-            if self.filtered(lambda line: line.sheet_id.state == "accepted" and line.sheet_id.answered_on):
+            if self.filtered("rate_locked"):
                 raise UserError(_("The teacher accepted this rate: it no longer changes."))
             if set(vals) - RATE_FIELDS or self.filtered(
                 lambda line: line.sheet_id.state != "priced" and line.contract_id.state not in ("created", "checked")
@@ -547,6 +637,16 @@ class HisAcadSheetLine(models.Model):
             check_sheet_actor(self.env)
             # La feuille d'arrivee aussi : une ligne n'entre pas dans une fiche transmise.
             (self.sheet_id | self.sheet_id.browse(vals.get("sheet_id") or []))._his_check_draft()
+            # An exception was agreed for this module in this mode, not for another one.
+            self.sudo().filtered(
+                lambda line: (
+                    line.rate_reason
+                    and (
+                        vals.get("module_id", line.module_id.id) != line.module_id.id
+                        or vals.get("mode", line.mode) != line.mode
+                    )
+                )
+            ).rate_reason = False
         return super().write(vals)
 
     def unlink(self):
