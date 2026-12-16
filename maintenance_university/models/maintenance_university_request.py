@@ -4,23 +4,11 @@ from odoo.tools.mail import plaintext2html
 
 CLOSED_STATES = ("done", "cancelled")
 
-# Fields a non-manager may still write directly: everything the state-machine
-# buttons and the inspection report touch. Everything else defines the job
+# Fields a non-manager may still write directly: their report. The stage and the
+# dates move through the buttons, which check who acts and in which order, then
+# write in sudo (the user stays the author). Everything else defines the job
 # itself (what/where/who/when) and is manager-only, even via direct API calls.
-# close_date isn't something a worker sets themselves — it's core Maintenance's
-# own side effect of stage_id reaching a done=True stage (see write() in
-# odoo/addons/maintenance/models/maintenance.py), triggered as a nested write()
-# from inside action_done/action_cancel.
-WORKER_WRITABLE_FIELDS = {
-    "stage_id",
-    "kanban_state",
-    "date_start",
-    "date_end",
-    "date_assigned",
-    "inspection_report",
-    "finding_ids",
-    "close_date",
-}
+WORKER_WRITABLE_FIELDS = {"inspection_report", "finding_ids"}
 
 _STAGE_XMLIDS = {
     "new": "maintenance_university.maintenance_stage_new",
@@ -202,7 +190,8 @@ class MaintenanceRequest(models.Model):
         # ACL — our tighter Manager-only rule has to be enforced here, not
         # left to ir.model.access (which only ever grants, never restricts,
         # across a user's groups).
-        if not self.env.user.has_group("maintenance_university.group_maintenance_manager"):
+        # En sudo : la suivante d'une serie preventive, creee quand l'ouvrier termine.
+        if not self.env.su and not self.env.user.has_group("maintenance_university.group_maintenance_manager"):
             raise UserError(_("Only a manager can create a maintenance request."))
         return super().create(vals_list)
 
@@ -219,6 +208,7 @@ class MaintenanceRequest(models.Model):
         # recordset is empty. Nothing to restrict if there's nothing to write.
         if (
             self
+            and not self.env.su
             and not self.env.user.has_group("maintenance_university.group_maintenance_manager")
             and set(vals) - WORKER_WRITABLE_FIELDS
         ):
@@ -259,7 +249,7 @@ class MaintenanceRequest(models.Model):
             vals = {"stage_id": stage_in_progress.id, "kanban_state": "normal"}
             if not rec.date_start:
                 vals["date_start"] = fields.Datetime.now()
-            rec.write(vals)
+            rec.sudo().write(vals)
 
     def action_resume(self):
         self._check_is_assigned_worker()
@@ -267,7 +257,7 @@ class MaintenanceRequest(models.Model):
             if rec.state != "paused":
                 raise UserError(_("Only a paused request can be resumed."))
             rec._open_time_segment()
-            rec.kanban_state = "normal"
+            rec.sudo().kanban_state = "normal"
 
     def action_pause(self):
         self._check_is_assigned_worker()
@@ -275,7 +265,7 @@ class MaintenanceRequest(models.Model):
             if rec.state != "in_progress":
                 raise UserError(_("Only a request in progress can be paused."))
             rec._close_open_time_segments()
-            rec.kanban_state = "blocked"
+            rec.sudo().kanban_state = "blocked"
 
     def action_done(self):
         self._check_is_assigned_worker()
@@ -284,7 +274,7 @@ class MaintenanceRequest(models.Model):
             if rec.state not in ("in_progress", "paused"):
                 raise UserError(_("Only a request in progress or paused can be completed."))
             rec._close_open_time_segments()
-            rec.write(
+            rec.sudo().write(
                 {
                     "stage_id": stage_done.id,
                     "kanban_state": "normal",
@@ -299,7 +289,7 @@ class MaintenanceRequest(models.Model):
             if rec.state in CLOSED_STATES:
                 raise UserError(_("This request is already closed."))
             rec._close_open_time_segments()
-            rec.write({"stage_id": stage_cancelled.id, "kanban_state": "normal"})
+            rec.sudo().write({"stage_id": stage_cancelled.id, "kanban_state": "normal"})
 
     def action_view_findings(self):
         self.ensure_one()

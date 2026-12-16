@@ -676,3 +676,47 @@ class TestRoles(TransactionCase):
         # chiffre d'affaires que ce pipeline ne porte pas. Voir
         # test_le_responsable_garde_l_analyse.
         self.assertNotIn(self.env.ref("crm.crm_menu_report"), visibles)
+
+    def test_le_demandeur_ne_publie_pas_sa_propre_demande(self):
+        publication = self.env.ref("his_crm_pipeline.stage_contenu_publication")
+        demandeur = self._user("r_dem_pub", "his_crm_pipeline.group_contenu_demandeur")
+        # Sans droit CRM, le coeur refuse deja l'etape gagnante : on eprouve notre regle, pas la sienne.
+        demandeur.group_ids += self.env.ref("sales_team.group_sale_salesman")
+        Lead = self.env["crm.lead"].with_user(demandeur)
+        with self.assertRaisesRegex(AccessError, "starts in"):
+            Lead.create({"name": "Auto", "team_id": self.team_contenu.id, "stage_id": publication.id})
+        with self.assertRaisesRegex(AccessError, "starts in"):
+            Lead.with_context(default_team_id=self.team_contenu.id, default_stage_id=publication.id).create(
+                {"name": "Auto"}
+            )
+        demande = Lead.create({"name": "Normale", "team_id": self.team_contenu.id})
+        with self.assertRaisesRegex(AccessError, "Approval"):
+            demande.team_id = False
+        stratege = self._user("r_prio_pub", "his_crm_pipeline.group_contenu_priorisation", self.team_contenu)
+        with self.assertRaisesRegex(AccessError, "Approval"):
+            demande.with_user(stratege).stage_id = publication
+        production = self.env.ref("his_crm_pipeline.stage_contenu_production")
+        demande.with_user(stratege).stage_id = production
+        self.assertEqual(demande.stage_id, production)
+
+    def test_une_demande_de_contenu_ne_contourne_pas_l_approbation(self):
+        publication = self.env.ref("his_crm_pipeline.stage_contenu_publication")
+        demandeur = self._user("r_dem_detour", "his_crm_pipeline.group_contenu_demandeur")
+        demandeur.group_ids += self.env.ref("sales_team.group_sale_salesman")
+        stratege = self._user("r_prio_detour", "his_crm_pipeline.group_contenu_priorisation", self.team_contenu)
+        Lead = self.env["crm.lead"].with_user(demandeur)
+        demande = Lead.create({"name": "Normale", "team_id": self.team_contenu.id})
+        # confier la demande a quelqu'un hors de l'equipe ne la sort pas de l'equipe
+        demande.with_user(stratege).user_id = demandeur
+        self.assertEqual(demande.team_id, self.team_contenu)
+        ailleurs = Lead.create(
+            {
+                "name": "Par detour",
+                "team_id": self.env.ref("sales_team.team_sales_department").id,
+                "demandeur_id": demandeur.id,
+            }
+        )
+        with self.assertRaisesRegex(AccessError, "starts in"), self.cr.savepoint():
+            ailleurs.write({"team_id": self.team_contenu.id, "stage_id": publication.id})
+        ailleurs.team_id = self.team_contenu
+        self.assertEqual(ailleurs.stage_id, self.env.ref("his_crm_pipeline.stage_contenu_demande"))

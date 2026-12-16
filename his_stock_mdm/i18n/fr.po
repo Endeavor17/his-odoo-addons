@@ -14,6 +14,12 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: his_stock_mdm
+#. odoo-python
+#: code:addons/his_stock_mdm/models/stock_quant.py:0
+msgid "Only an Inventory Manager moves stock to or from a loss location."
+msgstr "Seul un responsable de stock déplace des articles vers ou depuis un emplacement de perte."
+
+#. module: his_stock_mdm
 #: model:product.attribute.value,name:his_stock_mdm.format_05kg
 msgid "0.5KG"
 msgstr "0.5KG"

@@ -1,5 +1,5 @@
 from odoo.addons.point_of_sale.tests.common import TestPoSCommon
-from odoo.tests import tagged
+from odoo.tests import new_test_user, tagged
 
 
 @tagged("post_install", "-at_install")
@@ -174,3 +174,18 @@ class TestPaperConsumption(TestPoSCommon):
         order = self._sell([(bare, 7)])
         self.assertFalse(order.picking_ids)
         self.assertEqual(self._on_hand(), 1000)
+
+    def test_un_caissier_sans_droit_de_stock_sort_le_papier(self):
+        self._stock(100)
+        caissier = new_test_user(
+            self.env,
+            login="zz_copy_cashier",
+            groups="base.group_user,point_of_sale.group_pos_user",
+            company_id=self.config.company_id.id,
+            company_ids=[(6, 0, self.config.company_id.ids)],
+        )
+        self.open_new_session()
+        data = self.create_ui_order_data([(self.print_recto, 5)])
+        self.env["pos.order"].with_user(caissier).sync_from_ui([data])
+        self.env.invalidate_all()
+        self.assertEqual((self._on_hand(), self._consumed()), (95, 5))

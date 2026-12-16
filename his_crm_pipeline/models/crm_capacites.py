@@ -36,7 +36,23 @@ class CrmLead(models.Model):
 
     def write(self, vals):
         self._his_verifier_capacites(vals)
-        return super().write(vals)
+        dehors = self.filtered(lambda lead: not lead._his_est_contenu())
+        res = super().write(vals)
+        dehors._his_verifier_entree_contenu()
+        return res
+
+    def _compute_team_id(self):
+        # Confier une demande de contenu a quelqu'un d'une autre equipe ne l'envoie pas dans cette equipe.
+        return super(CrmLead, self.filtered(lambda lead: not lead._his_est_contenu()))._compute_team_id()
+
+    def _his_verifier_entree_contenu(self):
+        """Une demande entre dans l'equipe Contenu par sa premiere etape, creee ou deplacee."""
+        depart = self.env.ref("his_crm_pipeline.stage_contenu_demande", raise_if_not_found=False)
+        if not depart or self.env.su or self.env.user.has_group("his_crm_pipeline.group_contenu_approbation"):
+            return
+        for lead in self.sudo().filtered(lambda r: r._his_est_contenu()):
+            if not lead.active or lead.stage_id != depart:
+                self._his_refus(_('A content request starts in "Request / Idea".'))
 
     # --- Le controle ---------------------------------------------------------
 
@@ -84,8 +100,13 @@ class CrmLead(models.Model):
         # 1. Sortir de « Production » — approuver, publier, renvoyer — est le
         #    geste du directeur. C'est precisement ce qu'un producteur pouvait
         #    faire jusqu'ici en cliquant « Gagne » ou « Perdu ».
+        #    Publier d'ou que ce soit, ou quitter l'equipe Contenu (et ses
+        #    regles), revient au meme.
+        cible = self.env["crm.stage"].browse(vals.get("stage_id") or [])
         sortie = (
-            (
+            cible.is_won
+            or ("team_id" in vals and (vals["team_id"] or False) != self.team_id.id)
+            or (
                 "stage_id" in vals
                 and etape_production
                 and self.stage_id == etape_production
@@ -196,4 +217,7 @@ class CrmLead(models.Model):
                 equipe = vals.get("team_id", defaut)
                 if equipe == equipe_contenu.id and not vals.get("demandeur_id"):
                     vals["demandeur_id"] = self.env.uid
-        return super().create(vals_list)
+        leads = super().create(vals_list)
+        # Sur le resultat : un defaut personnel ne passe ni par les valeurs ni par le contexte.
+        leads._his_verifier_entree_contenu()
+        return leads

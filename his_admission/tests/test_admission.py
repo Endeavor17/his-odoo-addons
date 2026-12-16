@@ -1,8 +1,8 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 """Un test par regle du dossier d'admission. Il echoue si une regle saute."""
 
-from odoo.exceptions import AccessError, ValidationError
-from odoo.tests import TransactionCase, tagged
+from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.tests import TransactionCase, new_test_user, tagged
 from odoo.tools.safe_eval import safe_eval
 
 
@@ -972,3 +972,66 @@ class TestAdmission(TransactionCase):
         self.assertIn("Specialties Without a Fee", libelles)
         sans = next(f for f in files if f["label"] == "Specialties Without a Fee")
         self.assertGreater(sans["count"], 0)
+
+    def test_un_dossier_encaisse_ne_se_supprime_pas(self):
+        dossier = self._dossier_pret()
+        agent = new_test_user(self.env, login="zz_adm", groups="base.group_user,his_admission.group_his_admission")
+        with self.assertRaisesRegex(UserError, "recorded payment"):
+            dossier.with_user(agent).unlink()
+        # une piece obligatoire retiree reste une piece manquante
+        dossier.with_user(agent).document_ids.filtered("obligatoire")[:1].unlink()
+        with self.assertRaisesRegex(ValidationError, "missing documents"):
+            dossier.with_user(agent).etat = "inscrit"
+
+    def test_les_paiements_passent_par_les_boutons(self):
+        agent = new_test_user(self.env, login="zz_adm2", groups="base.group_user,his_admission.group_his_admission")
+        dossier = self._dossier_pret().with_user(agent)
+        with self.assertRaisesRegex(AccessError, "payment button"):
+            dossier.write({"frais_inscription_payes": False})
+        neuf = self._dossier().with_user(agent)
+        with self.assertRaisesRegex(AccessError, "payment button"):
+            neuf.write({"frais_scolarite_payes": True})
+        neuf.action_encaisser_frais_inscription()
+        self.assertTrue(neuf.frais_inscription_payes)
+        self.env["ir.default"].with_user(agent).set("his.engagement", "frais_inscription_payes", True, user_id=True)
+        with self.assertRaisesRegex(AccessError, "payment button"), self.cr.savepoint():
+            self.env["his.engagement"].with_user(agent).create(
+                {"person_id": neuf.person_id.id, "type_inscription": "nouveau"}
+            )
+
+    def test_un_inscrit_garde_ses_pieces(self):
+        agent = new_test_user(self.env, login="zz_adm3", groups="base.group_user,his_admission.group_his_admission")
+        dossier = self._dossier_pret().with_user(agent)
+        dossier.etat = "inscrit"
+        piece = dossier.document_ids.filtered("obligatoire")[:1]
+        with self.assertRaisesRegex(ValidationError, "required document"), self.cr.savepoint():
+            piece.fourni = False
+        with self.assertRaisesRegex(ValidationError, "required document"), self.cr.savepoint():
+            piece.engagement_id = self._dossier()
+        with self.assertRaisesRegex(ValidationError, "required document"), self.cr.savepoint():
+            piece.unlink()
+        # une nouvelle piece exigee en cours d'annee ne bloque pas les dossiers deja inscrits
+        self.env["his.document.type"].create({"name": "Nouvelle", "code": "ZZNEW", "obligatoire": True})
+        dossier.document_ids.filtered(lambda d: not d.obligatoire)[:1].fourni = True
+        self.assertEqual(dossier.etat, "inscrit")
+
+    def test_un_dossier_sans_cycle_ne_s_inscrit_pas(self):
+        dossier = self._dossier_pret()
+        dossier.cycle = False
+        with self.assertRaisesRegex(ValidationError, "cycle"):
+            dossier.etat = "inscrit"
+
+    def test_les_pieces_se_lisent_sur_les_lignes(self):
+        """Les resumes stockes (pieces manquantes, obligatoire) ne decident de rien."""
+        agent = new_test_user(self.env, login="zz_adm4", groups="base.group_user,his_admission.group_his_admission")
+        dossier = self._dossier()
+        dossier.action_encaisser_frais_inscription()
+        dossier.action_encaisser_frais_scolarite()
+        with self.assertRaisesRegex(ValidationError, "missing documents"), self.cr.savepoint():
+            dossier.with_user(agent).write({"documents_manquants": False, "etat": "inscrit"})
+        dossier = self._dossier_pret().with_user(agent)
+        dossier.etat = "inscrit"
+        piece = dossier.document_ids.filtered("obligatoire")[:1]
+        piece.obligatoire = False
+        with self.assertRaisesRegex(ValidationError, "required document"), self.cr.savepoint():
+            piece.fourni = False

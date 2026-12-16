@@ -7,7 +7,7 @@ Comme dans his_crm_pipeline/tests/test_roles.py : tout est joue en
 qu'un role peut ou ne peut pas faire."""
 
 from odoo.exceptions import AccessError, ValidationError
-from odoo.tests import TransactionCase, tagged
+from odoo.tests import TransactionCase, new_test_user, tagged
 
 
 @tagged("post_install", "-at_install")
@@ -155,3 +155,147 @@ class TestStockRbac(TransactionCase):
             inventaire.with_user(self.manager).write({"note": "Tentative de modification"})
         with self.assertRaises(AccessError):
             inventaire.with_user(self.manager).unlink()
+
+    def test_collaborateur_ne_vide_pas_un_stock(self):
+        quant = self._quant_a_appliquer()
+        quant.with_user(self.manager).action_apply_inventory()
+        self.assertEqual(quant.quantity, 10)
+        with self.assertRaises(AccessError):
+            quant.with_user(self.collaborateur).with_context(
+                inventory_mode=True, inventory_report_mode=True
+            ).action_set_inventory_quantity_zero()
+        perte = self.env["stock.location"].search(
+            [("usage", "=", "inventory"), ("company_id", "in", (False, self.env.company.id))], limit=1
+        )
+
+        def sortie(user, destination):
+            picking = (
+                self.env["stock.picking"]
+                .with_user(user)
+                .create(
+                    {
+                        "picking_type_id": self.env.ref("stock.picking_type_internal").id,
+                        "location_id": quant.location_id.id,
+                        "location_dest_id": destination.id,
+                        "move_ids": [
+                            (
+                                0,
+                                0,
+                                {
+                                    "product_id": quant.product_id.id,
+                                    "product_uom_qty": 1,
+                                    "location_id": quant.location_id.id,
+                                    "location_dest_id": destination.id,
+                                },
+                            )
+                        ],
+                    }
+                )
+            )
+            picking.action_confirm()
+            picking.move_ids.quantity = 1
+            picking.move_ids.picked = True
+            picking.button_validate()
+            return picking
+
+        with self.assertRaisesRegex(AccessError, "loss location"), self.cr.savepoint():
+            sortie(self.collaborateur, perte)
+        self.assertEqual(quant.quantity, 10)
+        sortie(self.manager, perte)
+        ailleurs = self.env["stock.location"].create({"name": "Reserve", "location_id": self.stock_location.id})
+        self.assertEqual(sortie(self.collaborateur, ailleurs).state, "done")
+
+    def test_collaborateur_n_ecrit_pas_le_stock_directement(self):
+        produit = self._product().product_variant_id
+        self.env["stock.quant"]._update_available_quantity(produit, self.stock_location, 10)
+        quant = self.env["stock.quant"].search(
+            [("product_id", "=", produit.id), ("location_id.usage", "=", "internal")]
+        )
+        Quant = self.env["stock.quant"].with_user(self.collaborateur)
+        reserve = self.env["stock.location"].create({"name": "Reserve 2", "location_id": self.stock_location.id})
+        cle = {"product_id": produit.id, "location_id": quant.location_id.id}
+        with self.assertRaisesRegex(AccessError, "apply a count"), self.cr.savepoint():
+            Quant.with_context(inventory_mode=True).create({**cle, "inventory_quantity_auto_apply": 3})
+        with self.assertRaisesRegex(AccessError, "apply a count"), self.cr.savepoint():
+            quant.with_user(self.collaborateur).write({"quantity": 0})
+        with self.assertRaisesRegex(AccessError, "apply a count"), self.cr.savepoint():
+            Quant.create({**cle, "location_id": reserve.id, "quantity": 50})
+        self.env["ir.default"].with_user(self.collaborateur).set("stock.quant", "quantity", 70, user_id=True)
+        for valeurs in ({}, {"inventory_quantity": 1}):
+            ligne = Quant.create({**cle, "location_id": reserve.id, **valeurs})
+            self.assertEqual(ligne.quantity, 0)
+        compte = Quant.with_context(inventory_mode=True).create(
+            {**cle, "inventory_quantity": 8}
+        )  # compter reste permis
+        self.assertEqual((compte.quantity, compte.inventory_quantity), (10, 8))
+
+    def test_la_ligne_d_un_transfert_ne_part_pas_en_perte(self):
+        produit = self._product().product_variant_id
+        self.env["stock.quant"]._update_available_quantity(produit, self.stock_location, 10)
+        source = self.env["stock.quant"].search([("product_id", "=", produit.id)]).location_id
+        perte = self.env["stock.location"].search(
+            [("usage", "=", "inventory"), ("company_id", "in", (False, self.env.company.id))], limit=1
+        )
+        reserve = self.env["stock.location"].create({"name": "Reserve 3", "location_id": self.stock_location.id})
+
+        def transfert():
+            trajet = {"location_id": source.id, "location_dest_id": reserve.id}
+            picking = (
+                self.env["stock.picking"]
+                .with_user(self.collaborateur)
+                .create(
+                    {
+                        "picking_type_id": self.env.ref("stock.picking_type_internal").id,
+                        "move_ids": [(0, 0, {"product_id": produit.id, "product_uom_qty": 2, **trajet})],
+                        **trajet,
+                    }
+                )
+            )
+            picking.action_confirm()
+            picking.move_ids.quantity = 2
+            picking.move_ids.picked = True
+            return picking
+
+        ouvert = transfert()
+        with self.assertRaisesRegex(AccessError, "loss location"), self.cr.savepoint():
+            ouvert.move_line_ids.location_dest_id = perte
+            ouvert.button_validate()
+        fait = transfert()
+        fait.button_validate()
+        with self.assertRaisesRegex(AccessError, "loss location"), self.cr.savepoint():
+            fait.move_line_ids.location_dest_id = perte
+        with self.assertRaisesRegex(AccessError, "loss location"), self.cr.savepoint():
+            self.env["stock.move.line"].with_user(self.collaborateur).create(
+                {
+                    "move_id": fait.move_ids.id,
+                    "product_id": produit.id,
+                    "product_uom_id": produit.uom_id.id,
+                    "quantity": 5,
+                    "location_id": source.id,
+                    "location_dest_id": perte.id,
+                }
+            )
+        fait.move_line_ids.quantity = 1  # corriger une quantite reste permis
+        self.assertEqual(fait.move_line_ids.quantity, 1)
+
+    def test_recocher_le_suivi_de_stock_reste_possible(self):
+        modele = self._product()
+        produit = modele.product_variant_id
+        fournisseurs = self.env.ref("stock.stock_location_suppliers")
+        move = self.env["stock.move"].create(
+            {
+                "product_id": produit.id,
+                "product_uom_qty": 4,
+                "location_id": fournisseurs.id,
+                "location_dest_id": self.stock_location.id,
+            }
+        )
+        move._action_confirm()
+        move.quantity = 4
+        move.picked = True
+        move._action_done()
+        modele.is_storable = False
+        self.env["stock.quant"].search([("product_id", "=", produit.id)]).sudo().unlink()
+        gerant = new_test_user(self.env, login="zz_cat", groups="base.group_user,product.group_product_manager")
+        modele.with_user(gerant).is_storable = True
+        self.assertTrue(modele.is_storable)

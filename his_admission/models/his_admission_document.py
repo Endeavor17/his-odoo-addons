@@ -1,5 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
-from odoo import api, fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import ValidationError
 
 
 class HisAdmissionDocument(models.Model):
@@ -47,3 +48,24 @@ class HisAdmissionDocument(models.Model):
         # recue la veille.
         for line in self:
             line.date_fourniture = fields.Date.context_today(line) if line.fourni else False
+
+    # Un dossier « Inscrit » garde ses pieces obligatoires : le verrou du dossier
+    # ne voit pas une piece decochee, deplacee ou retiree ici.
+    def _his_check_inscrit(self):
+        if any(line.type_id.obligatoire and line.engagement_id.etat == "inscrit" for line in self):
+            raise ValidationError(_("An enrolled file keeps its required documents: change its status first."))
+
+    @api.constrains("fourni")
+    def _check_fourni_inscrit(self):
+        self.filtered(lambda line: not line.fourni)._his_check_inscrit()
+
+    @api.ondelete(at_uninstall=False)
+    def _unlink_except_inscrit(self):
+        self._his_check_inscrit()
+
+    def write(self, vals):
+        if any(
+            champ in vals and line[champ].id != vals[champ] for line in self for champ in ("engagement_id", "type_id")
+        ):
+            self._his_check_inscrit()
+        return super().write(vals)

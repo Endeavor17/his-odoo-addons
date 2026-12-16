@@ -172,3 +172,7 @@ class ProductTemplate(models.Model):
     def _load_pos_data_fields(self, config_id):
         # Lu par static/src/app/product_scan.js.
         return [*super()._load_pos_data_fields(config_id), "sale_ok"]
+
+    def _reset_inventory(self):
+        # Recocher « Suivi de stock » : les quantites viennent des mouvements passes, pas de l'utilisateur.
+        return super(ProductTemplate, self.sudo())._reset_inventory()

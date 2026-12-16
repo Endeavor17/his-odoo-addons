@@ -72,7 +72,8 @@ class StockPicking(models.Model):
             # Comme le coeur : un echec de validation ne bloque jamais la vente.
             try:
                 with self.env.cr.savepoint():
-                    picking._action_done()
+                    # sudo : le caissier n'a aucun droit de stock, sa vente consomme le papier.
+                    picking.sudo()._action_done()
             except (UserError, ValidationError) as error:
                 _logger.warning(
                     "Paper picking %s left in draft for %s: %s",

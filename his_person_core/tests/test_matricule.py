@@ -5,8 +5,8 @@ from odoo.addons.his_person_core.models.his_person import (
     MATRICULE_RE,
     _compute_matricule_checksum,
 )
-from odoo.exceptions import ValidationError
-from odoo.tests import TransactionCase, tagged
+from odoo.exceptions import AccessError, ValidationError
+from odoo.tests import TransactionCase, new_test_user, tagged
 from odoo.tools import mute_logger
 from psycopg2 import IntegrityError
 
@@ -239,3 +239,21 @@ class TestMatricule(TransactionCase):
             matricule_institutionnel="HIS-2023-000015",
         )
         self.assertEqual(candidat.matricule_institutionnel, "HIS-2023-000015")
+
+    def test_un_gestionnaire_ne_saisit_pas_de_matricule(self):
+        manager = new_test_user(
+            self.env, login="zz_pm", groups="base.group_user,his_person_core.group_his_person_manager"
+        )
+        Person = self.env["his.person"].with_user(manager)
+        faux = {"matricule_institutionnel": "HIS-2020-000001-0"}
+        with self.assertRaisesRegex(AccessError, "issued by the system"):
+            Person.create({"name": "Faux", "type_personne": "etudiant", **faux})
+        self.env["ir.default"].with_user(manager).set(
+            "his.person", "matricule_institutionnel", "HIS-2020-000002-0", user_id=True
+        )
+        candidat = Person.create({"name": "Cand", "type_personne": "candidat"})
+        self.assertFalse(candidat.matricule_institutionnel)
+        with self.assertRaisesRegex(AccessError, "issued by the system"):
+            candidat.matricule_institutionnel = "HIS-2020-000003-0"
+        etudiant = Person.create({"name": "Vrai", "type_personne": "etudiant"})
+        etudiant.write({"matricule_institutionnel": etudiant.matricule_institutionnel})  # inchange : accepte
