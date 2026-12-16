@@ -218,3 +218,20 @@ class TestTransfer(HisPosFinanceCase):
         )
         with self.assertRaises(UserError):
             transfer.action_send()
+
+    def test_counter_receives_only_into_its_own_till(self):
+        self._open_session(self.restaurant)
+        transfer = (
+            self.env["his.cash.transfer"]
+            .with_user(self.finance)
+            .create(
+                {
+                    "from_journal_id": self._journal("CFIN").id,
+                    "to_journal_id": self._journal("CRES").id,
+                    "amount_sent": 5000,
+                }
+            )
+        )
+        transfer.action_send()
+        with self.assertRaisesRegex(AccessError, "cannot receive"):
+            transfer.with_user(self.counter).action_receive(1)

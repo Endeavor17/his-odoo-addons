@@ -1204,3 +1204,71 @@ msgstr "Compté par (caissier)"
 #: code:addons/his_pos_finance/models/his_cash_transfer.py:0
 msgid "This cashier cannot work on %(till)s."
 msgstr "Ce caissier ne peut pas travailler sur %(till)s."
+
+#. module: his_pos_finance
+#. odoo-python
+#: code:addons/his_pos_finance/models/pos_session.py:0
+msgid "Till balances change only by opening, counting and closing the till."
+msgstr "Les soldes d'une caisse ne changent que par son ouverture, son comptage et sa fermeture."
+
+#. module: his_pos_finance
+#. odoo-python
+#: code:addons/his_pos_finance/models/pos_session.py:0
+msgid "A till cash movement is never deleted or changed: Finance settles it on the hand over or the discrepancy form."
+msgstr "Un mouvement d'espèces de caisse ne se supprime ni ne se modifie jamais : la Finance le règle sur le versement ou la fiche d'écart."
+
+#. module: his_pos_finance
+#. odoo-python
+#: code:addons/his_pos_finance/models/pos_order.py:0
+msgid "A refund needs its original ticket and the authorisation of a POS manager."
+msgstr "Un remboursement exige son ticket d'origine et l'autorisation d'un responsable POS."
+
+#. module: his_pos_finance
+#. odoo-python
+#: code:addons/his_pos_finance/models/pos_order.py:0
+msgid "Back-office refund by %s"
+msgstr "Remboursement au back-office par %s"
+
+#. module: his_pos_finance
+#: model:ir.model,name:his_pos_finance.model_pos_order
+msgid "Point of Sale Orders"
+msgstr "Commandes du point de vente"
+
+#. module: his_pos_finance
+#. odoo-python
+#: code:addons/his_pos_finance/models/pos_order.py:0
+msgid "A paid order does not change: refund it with a POS manager."
+msgstr "Une vente payée ne change plus : remboursez-la avec un responsable POS."
+
+#. module: his_pos_finance
+#. odoo-python
+#: code:addons/his_pos_finance/models/pos_order.py:0
+msgid "A paid order is paid at the till or with the Payment button."
+msgstr "Une vente se paie à la caisse ou avec le bouton Paiement."
+
+#. module: his_pos_finance
+#. odoo-python
+#: code:addons/his_pos_finance/models/pos_order.py:0
+msgid "The session of %s is closed."
+msgstr "La session de %s est fermée."
+
+#. module: his_pos_finance
+#. odoo-python
+#: code:addons/his_pos_finance/models/pos_order.py:0
+msgid "%s: a refund gives back no more than its ticket."
+msgstr "%s : un remboursement ne rend pas plus que son ticket."
+
+#. module: his_pos_finance
+#: model:ir.model,name:his_pos_finance.model_pos_payment
+msgid "Point of Sale Payments"
+msgstr "Paiements du point de vente"
+
+#. module: his_pos_finance
+#: model:ir.model,name:his_pos_finance.model_account_bank_statement_line
+msgid "Bank Statement Line"
+msgstr "Ligne de relevé bancaire"
+
+#. module: his_pos_finance
+#: model:ir.model,name:his_pos_finance.model_account_move
+msgid "Journal Entry"
+msgstr "Pièce comptable"

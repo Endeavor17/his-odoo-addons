@@ -738,3 +738,9 @@ msgstr "Sans PIN, donc pas proposés : %(names)s"
 #: model:ir.model,name:his_stock_mdm.model_res_users
 msgid "User"
 msgstr "Utilisateur"
+
+#. module: his_stock_mdm
+#. odoo-python
+#: code:addons/his_stock_mdm/models/pos_config.py:0
+msgid "Only a POS manager changes the settings of a till."
+msgstr "Seul un responsable POS change les réglages d'une caisse."

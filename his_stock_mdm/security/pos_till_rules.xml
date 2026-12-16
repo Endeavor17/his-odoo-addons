@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Chacun ses caisses, comme l'ouverture (his_is_my_till) : un compte comptoir lit et ecrit
+         les ventes de ses caisses seulement ; le responsable POS, toutes. -->
+    <record id="rule_pos_session_own_tills" model="ir.rule">
+        <field name="name">Till sessions: own tills</field>
+        <field name="model_id" ref="point_of_sale.model_pos_session"/>
+        <field name="groups" eval="[Command.link(ref('point_of_sale.group_pos_user'))]"/>
+        <field name="domain_force">['|', ('config_id.his_group_ids', '=', False), ('config_id.his_group_ids', 'in', user.all_group_ids.ids)]</field>
+    </record>
+    <record id="rule_pos_session_manager" model="ir.rule">
+        <field name="name">Till sessions: every till (POS manager)</field>
+        <field name="model_id" ref="point_of_sale.model_pos_session"/>
+        <field name="groups" eval="[Command.link(ref('point_of_sale.group_pos_manager'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+
+    <record id="rule_pos_order_own_tills" model="ir.rule">
+        <field name="name">Till orders: own tills</field>
+        <field name="model_id" ref="point_of_sale.model_pos_order"/>
+        <field name="groups" eval="[Command.link(ref('point_of_sale.group_pos_user'))]"/>
+        <field name="domain_force">['|', ('config_id.his_group_ids', '=', False), ('config_id.his_group_ids', 'in', user.all_group_ids.ids)]</field>
+    </record>
+    <record id="rule_pos_order_manager" model="ir.rule">
+        <field name="name">Till orders: every till (POS manager)</field>
+        <field name="model_id" ref="point_of_sale.model_pos_order"/>
+        <field name="groups" eval="[Command.link(ref('point_of_sale.group_pos_manager'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+
+    <record id="rule_pos_order_line_own_tills" model="ir.rule">
+        <field name="name">Till order lines: own tills</field>
+        <field name="model_id" ref="point_of_sale.model_pos_order_line"/>
+        <field name="groups" eval="[Command.link(ref('point_of_sale.group_pos_user'))]"/>
+        <field name="domain_force">['|', ('order_id.config_id.his_group_ids', '=', False), ('order_id.config_id.his_group_ids', 'in', user.all_group_ids.ids)]</field>
+    </record>
+    <record id="rule_pos_order_line_manager" model="ir.rule">
+        <field name="name">Till order lines: every till (POS manager)</field>
+        <field name="model_id" ref="point_of_sale.model_pos_order_line"/>
+        <field name="groups" eval="[Command.link(ref('point_of_sale.group_pos_manager'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+
+    <record id="rule_pos_payment_own_tills" model="ir.rule">
+        <field name="name">Till payments: own tills</field>
+        <field name="model_id" ref="point_of_sale.model_pos_payment"/>
+        <field name="groups" eval="[Command.link(ref('point_of_sale.group_pos_user'))]"/>
+        <field name="domain_force">['|', ('session_id.config_id.his_group_ids', '=', False), ('session_id.config_id.his_group_ids', 'in', user.all_group_ids.ids)]</field>
+    </record>
+    <record id="rule_pos_payment_manager" model="ir.rule">
+        <field name="name">Till payments: every till (POS manager)</field>
+        <field name="model_id" ref="point_of_sale.model_pos_payment"/>
+        <field name="groups" eval="[Command.link(ref('point_of_sale.group_pos_manager'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+
+    <record id="rule_report_pos_order_own_tills" model="ir.rule">
+        <field name="name">Till sales report: own tills</field>
+        <field name="model_id" ref="point_of_sale.model_report_pos_order"/>
+        <field name="groups" eval="[Command.link(ref('point_of_sale.group_pos_user'))]"/>
+        <field name="domain_force">['|', ('config_id.his_group_ids', '=', False), ('config_id.his_group_ids', 'in', user.all_group_ids.ids)]</field>
+    </record>
+    <record id="rule_report_pos_order_manager" model="ir.rule">
+        <field name="name">Till sales report: every till (POS manager)</field>
+        <field name="model_id" ref="point_of_sale.model_report_pos_order"/>
+        <field name="groups" eval="[Command.link(ref('point_of_sale.group_pos_manager'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+</odoo>

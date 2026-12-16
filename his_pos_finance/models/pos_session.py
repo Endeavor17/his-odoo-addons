@@ -1,12 +1,88 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
-from odoo import _, fields, models
-from odoo.exceptions import UserError
+from odoo import _, api, fields, models
+from odoo.exceptions import AccessError, UserError
+
+# Pose dans le contexte par l'ouverture et la fermeture : un objet, qu'un appel RPC ne peut pas fournir.
+TILL_STEP = object()
+# Ce que la caisse ecrit hors de ces etapes (comptage, notes, caissier) ; tout le reste y est refuse.
+TILL_FREE = {
+    "state",  # vers « closing_control » seulement
+    "stop_at",
+    "opening_notes",
+    "closing_notes",
+    "employee_id",
+    "name",
+    "login_number",
+    "access_token",
+    "cash_register_balance_end_real",
+}
+CLOSED_FREE = {"employee_id", "access_token"}
 
 
 class PosSession(models.Model):
     _inherit = "pos.session"
 
     his_discrepancy_ids = fields.One2many("his.cash.discrepancy", "session_id", string="Cash Discrepancies")
+
+    # ------------------------------------------------------------------
+    # Les soldes et la cloture ne changent que par les etapes de la caisse :
+    # sinon un manquant disparaitrait sans fiche d'ecart.
+    # ------------------------------------------------------------------
+
+    def _his_till_step(self):
+        return self.with_context(his_till_step=TILL_STEP)
+
+    def _his_raise_balances(self):
+        raise AccessError(_("Till balances change only by opening, counting and closing the till."))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        if not self.env.su:
+            # Le coeur cree la session en sudo : rien d'autre que la caisse ne vient de l'appelant, et chaque
+            # depart est dit ici, sinon un default_* du contexte ou une valeur par defaut personnelle le fixerait.
+            if any(vals.keys() - {"config_id", "user_id"} for vals in vals_list):
+                self._his_raise_balances()
+            start = {
+                "user_id": self.env.uid,
+                "state": "opening_control",
+                "rescue": False,
+                "cash_register_balance_start": 0,
+                "cash_register_balance_end_real": 0,
+                "cash_real_transaction": 0,
+                **{
+                    name: []
+                    for name, field in self._fields.items()
+                    if field.type in ("one2many", "many2many") and field.store is not False and not field.compute
+                },
+            }
+            start = {k: v for k, v in start.items() if not self._fields[k].related}
+            default_config = self.env.context.get("default_config_id")
+            vals_list = [{"config_id": vals.get("config_id") or default_config, **start} for vals in vals_list]
+            self.env["pos.config"].browse([vals["config_id"] for vals in vals_list])._his_check_cashier()
+        return super().create(vals_list)
+
+    def write(self, vals):
+        if not self.env.su and self.env.context.get("his_till_step") is not TILL_STEP:
+            closed = any(session.state == "closed" for session in self)
+            free = CLOSED_FREE if closed else TILL_FREE
+            if any(f not in free and not f.startswith(("message_", "activity_")) for f in vals) or (
+                vals.get("state", "closing_control") != "closing_control"
+            ):
+                self._his_raise_balances()
+        return super().write(vals)
+
+    def action_pos_session_open(self):
+        return super(PosSession, self._his_till_step()).action_pos_session_open()
+
+    def _validate_session(self, balancing_account=False, amount_to_balance=0, bank_payment_method_diffs=None):
+        return super(PosSession, self._his_till_step())._validate_session(
+            balancing_account, amount_to_balance, bank_payment_method_diffs
+        )
+
+    def delete_cash_in_out(self, absl_id, partner_id):
+        # Le coeur supprime en sudo : la regle de la ligne est donc verifiee ici, pour tout le monde.
+        self.env["account.bank.statement.line"].browse(absl_id).sudo(False)._his_check_till_line()
+        raise UserError(_("Cash enters a till only from Finance, and leaves it only by a hand over to Finance."))
 
     def try_cash_in_out(self, _type, amount, reason, partner_id, extras):
         # Procedure §4.1 : une caisse ne paie ni achat ni fournisseur ; les
@@ -46,6 +122,7 @@ class PosSession(models.Model):
 
     def _set_opening_control_data(self, cashbox_value, notes):
         attendu = self.cash_register_balance_start
+        self = self._his_till_step()
         res = super()._set_opening_control_data(cashbox_value, notes)
         ecart = cashbox_value - attendu
         if self.cash_journal_id and not self.currency_id.is_zero(ecart):

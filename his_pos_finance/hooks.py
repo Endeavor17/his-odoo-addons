@@ -137,19 +137,18 @@ def _setup_journals(env, company, account):
                 journal.write(vals)
 
 
+def _account_finder(env, company):
+    Account = env["account.account"].with_company(company)
+    return lambda code: Account.search([("code", "=", code), ("company_ids", "in", company.id)], limit=1)
+
+
 def setup_pos_finance(env, company):
     """Cree comptes et journaux manquants, puis regle les trois caisses de `company`."""
     if not company.chart_template:
         _logger.warning("his_pos_finance: %s has no chart of accounts, nothing set up.", company.name)
         return
 
-    def account(code):
-        return (
-            env["account.account"]
-            .with_company(company)
-            .search([("code", "=", code), ("company_ids", "in", company.id)], limit=1)
-        )
-
+    account = _account_finder(env, company)
     _setup_accounts(env, company, account)
     _setup_journals(env, company, account)
 
@@ -279,12 +278,8 @@ def carry_legacy_cash(env, company):
         legacy_journals.active = False
 
 
-def _setup_tills(env, company, account):
-    Journal = env["account.journal"]
-
-    def journal(code):
-        return Journal.search([("code", "=", code), ("company_id", "=", company.id)], limit=1)
-
+def _till_positions(env, company, account):
+    """[(caisse, position de reventilation)] des caisses de la societe ; cree ou complete la position."""
     # Le plan dz rattache ses taxes nationales (dont la 9 % de his_pos_tva) a la
     # position domestique (« Regime national ») ; une position sans taxes les retirerait de
     # la vente. Nos positions portent donc les memes taxes : seuls les comptes
@@ -295,8 +290,8 @@ def _setup_tills(env, company, account):
     company._compute_domestic_fiscal_position_id()
     domestic_taxes = company.domestic_fiscal_position_id.tax_ids
 
-    todo = []
-    for xmlid, (sale_code, cash_code, mapping) in TILLS.items():
+    tills = []
+    for xmlid, (_sale_code, _cash_code, mapping) in TILLS.items():
         config = env.ref(xmlid, raise_if_not_found=False)
         # sudo : la caisse d'une autre societe n'est pas lisible depuis celle-ci
         if not config or config.sudo().company_id != company:
@@ -305,7 +300,11 @@ def _setup_tills(env, company, account):
         position = env["account.fiscal.position"].search(
             [("name", "=", name), ("company_id", "=", company.id)], limit=1
         ) or env["account.fiscal.position"].create({"name": name, "company_id": company.id})
-        wanted = {(account(src), account(dest)) for src, dest in mapping.items()}
+        pairs = {(account(src), account(dest)) for src, dest in mapping.items()}
+        wanted = {(src, dest) for src, dest in pairs if src and dest}
+        if pairs - wanted:
+            # Un compte renumerote : la migration ne doit pas arreter le serveur pour autant.
+            _logger.warning("his_pos_finance: %s, accounts of the revenue mapping not found.", name)
         have = {(line.account_src_id, line.account_dest_id) for line in position.account_ids}
         if domestic_taxes - position.tax_ids:
             position.tax_ids |= domestic_taxes
@@ -313,6 +312,31 @@ def _setup_tills(env, company, account):
             position.write(
                 {"account_ids": [(0, 0, {"account_src_id": s.id, "account_dest_id": d.id}) for s, d in wanted - have]}
             )
+        tills.append((xmlid, config, position))
+    return tills
+
+
+def _position_vals(position):
+    # Sans tax_regime_selection, le coeur vide fiscal_position_ids a chaque ecriture de la caisse,
+    # et les ventes partent sur le compte general.
+    return {"tax_regime_selection": True, "default_fiscal_position_id": position}
+
+
+def link_till_positions(env, company):
+    """Remet la position de chaque caisse ; sans risque sur une caisse ouverte (migration au redemarrage)."""
+    for _xmlid, config, position in _till_positions(env, company, _account_finder(env, company)):
+        config.write(_changes(config, _position_vals(position)))
+
+
+def _setup_tills(env, company, account):
+    Journal = env["account.journal"]
+
+    def journal(code):
+        return Journal.search([("code", "=", code), ("company_id", "=", company.id)], limit=1)
+
+    todo = []
+    for xmlid, config, position in _till_positions(env, company, account):
+        sale_code, cash_code, _mapping = TILLS[xmlid]
         vals = _changes(
             config,
             {
@@ -321,11 +345,9 @@ def _setup_tills(env, company, account):
                 "cash_control": True,
                 "set_maximum_difference": False,
                 "restrict_price_control": True,
-                "default_fiscal_position_id": position,
+                **_position_vals(position),
             },
         )
-        if position not in config.fiscal_position_ids:
-            vals["fiscal_position_ids"] = [(4, position.id)]
         cash = config.payment_method_ids.filtered("is_cash_count")[:1]
         cash_vals = {}
         if not cash:

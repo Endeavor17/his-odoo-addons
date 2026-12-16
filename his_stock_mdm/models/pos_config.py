@@ -135,6 +135,12 @@ class PosConfig(models.Model):
     def _his_sees_every_till(self):
         return self.env.su or self.env.user.has_group("point_of_sale.group_pos_manager")
 
+    def write(self, vals):
+        # Le coeur ouvre l'ecriture a tout utilisateur POS : le comptoir couperait ses propres controles.
+        if not self._his_sees_every_till():
+            raise AccessError(_("Only a POS manager changes the settings of a till."))
+        return super().write(vals)
+
     @api.depends_context("uid")
     def _compute_his_is_my_till(self):
         everything = self._his_sees_every_till()

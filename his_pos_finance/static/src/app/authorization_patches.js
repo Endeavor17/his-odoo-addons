@@ -73,12 +73,13 @@ patch(PosStore.prototype, {
     },
 });
 
-// Une quantite negative est un remboursement : sans la touche +/- , le
-// caissier passe par l'ecran des tickets, ou le PIN du responsable est demande.
+// Une quantite negative est un remboursement : sans la touche +/- , tout le monde
+// (le responsable aussi) passe par l'ecran des tickets, qui garde le ticket
+// d'origine et l'autorisation. Le serveur refuse un remboursement sans les deux.
 patch(ProductScreen.prototype, {
     getNumpadButtons() {
         const buttons = super.getNumpadButtons(...arguments);
-        if (!this.pos.hisNeedsApproval() || this.pos.getCashier()?._role === "manager") {
+        if (!this.pos.hisNeedsApproval()) {
             return buttons;
         }
         return buttons.map((b) => (b.value === "-" ? { ...b, disabled: true } : b));
@@ -88,7 +89,7 @@ patch(ProductScreen.prototype, {
 patch(OrderSummary.prototype, {
     async updateSelectedOrderline({ key }) {
         // le clavier physique aussi
-        if (key === "-" && this.pos.hisNeedsApproval() && this.pos.getCashier()?._role !== "manager") {
+        if (key === "-" && this.pos.hisNeedsApproval()) {
             this.numberBuffer.reset();
             return;
         }
