@@ -3,7 +3,7 @@ import re
 import unicodedata
 
 from odoo import _, api, fields, models
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.osv import expression
 
 MATRICULE_SEQUENCE_CODE = "his.person.matricule.institutionnel"
@@ -331,6 +331,7 @@ class HisPerson(models.Model):
         # createur reste l'utilisateur). Verifie AVANT la sequence, sinon chaque
         # refus brule un matricule (recette 2026-10-17, P-04 et P-23).
         self.check_access("create")
+        self._his_check_matricule_issued(vals_list)
         self._his_check_duplicates(vals_list)
         sequence = self.env["ir.sequence"].sudo()
         for vals in vals_list:
@@ -351,6 +352,7 @@ class HisPerson(models.Model):
             # _his_attribuer_matricule. Voir hypothese A1.
             if vals.get("type_personne") == "candidat" and not vals.get("matricule_institutionnel"):
                 vals.pop("matricule_sequence_date", None)
+                vals["matricule_institutionnel"] = False  # dit ici : un defaut personnel n'en pose pas un
                 continue
             # Cle de service, jamais un champ : elle ne sert qu'a choisir la
             # plage annuelle de la sequence (embauche antidatee ou future).
@@ -386,6 +388,11 @@ class HisPerson(models.Model):
         if category:
             people.partner_id.sudo().write({"category_id": [(4, category.id)]})
         return people
+
+    def _his_check_matricule_issued(self, vals_list):
+        """Un matricule s'emet ; seuls les imports et les ponts (en sudo) reprennent une valeur existante."""
+        if not self.env.su and any(vals.get("matricule_institutionnel") for vals in vals_list):
+            raise AccessError(_("A registration number is issued by the system, not typed."))
 
     def _his_check_duplicates(self, vals_list):
         """Une saisie manuelle qui ressemble a une fiche existante est arretee.
@@ -428,6 +435,8 @@ class HisPerson(models.Model):
                     raise ValidationError(
                         _("The institutional registration number of %s cannot be changed.", person.display_name)
                     )
+                if not person.matricule_institutionnel:
+                    self._his_check_matricule_issued([vals])
         partner_vals = self._his_pop_partner_vals(vals)
         if partner_vals:
             # Meme raison qu'a la creation : qui peut modifier la fiche peut

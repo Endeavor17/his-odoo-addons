@@ -1,6 +1,7 @@
 """Recette du 2026-10-28 : l'ouvrier ne touche pas la date de la demande, et son
 demarrage n'envoie pas de courriel au responsable."""
 
+from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, new_test_user, tagged
 
 
@@ -54,3 +55,25 @@ class TestRecette20261028(TransactionCase):
     def test_la_date_de_la_demande_est_au_responsable(self):
         arch = self.env.ref("maintenance_university.view_maintenance_university_request_form").arch
         self.assertIn('name="request_date" readonly="not is_manager"', arch)
+
+    def test_l_ouvrier_ne_change_pas_l_etape_a_la_main(self):
+        mine = self.request.with_user(self.worker)
+        stage = {
+            key: self.env.ref("maintenance_university.maintenance_stage_%s" % key) for key in ("done", "in_progress")
+        }
+        for vals in ({"stage_id": stage["done"].id}, {"kanban_state": "blocked"}, {"date_end": "2026-10-01 08:00:00"}):
+            with self.subTest(vals), self.assertRaises(UserError):
+                mine.write(vals)
+        mine.action_start()
+        mine.action_pause()
+        mine.action_resume()
+        mine.write({"inspection_report": "Prise remplacee"})
+        mine.action_done()
+        self.assertEqual((mine.state, mine.stage_id.done), ("done", True))
+        self.assertTrue(mine.date_start and mine.date_end)
+        with self.assertRaises(UserError):
+            mine.write({"stage_id": stage["in_progress"].id})
+
+    def test_un_ouvrier_affecte_annule_par_le_bouton(self):
+        self.request.with_user(self.worker).action_cancel()
+        self.assertEqual(self.request.state, "cancelled")

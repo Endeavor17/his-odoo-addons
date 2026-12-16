@@ -1,6 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 from odoo import _, api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tools import LazyTranslate
 
 from .his_document_type import BAC_FILIERE, TYPE_INSCRIPTION
@@ -169,8 +169,8 @@ class HisEngagement(models.Model):
     # enregistre. Le jour ou les montants comptent, c'est un chantier account,
     # pas trois champs de plus ici.
     #
-    # readonly=True n'est pas cosmetique : depuis Odoo 16 le serveur REFUSE une
-    # ecriture cliente sur un champ readonly. Un encaissement ne se coche donc
+    # readonly=True ne vaut que pour l'ecran : c'est _his_check_paiements() qui
+    # refuse l'ecriture cote serveur. Un encaissement ne se coche donc
     # pas, il s'enregistre par _encaisser() — le seul chemin, pour le guichet
     # comme pour l'Admission, et demain pour le module Finance qui appellera la
     # meme methode. Un chemin unique est ce qui rend la trace fiable.
@@ -339,11 +339,24 @@ class HisEngagement(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         engagements = super().create(vals_list)
+        # Sur le resultat : une valeur par defaut ne passe pas par les valeurs recues.
+        engagements._his_check_paiements({champ for eng in engagements for champ in LIBELLES_PAIEMENT if eng[champ]})
         engagements._sync_documents()
         return engagements
 
+    def _his_check_paiements(self, champs):
+        if not self.env.su and LIBELLES_PAIEMENT.keys() & champs:
+            raise AccessError(_("A payment is recorded with its payment button."))
+
     def write(self, vals):
+        self._his_check_paiements(vals.keys())
+        entrants = self.filtered(lambda eng: eng.etat != "inscrit") if vals.get("etat") == "inscrit" else self.browse()
+        if entrants:
+            # Les types exiges, pas les lignes encore presentes : une ligne retiree revient, non fournie.
+            entrants._sync_documents()
         res = super().write(vals)
+        if any(not eng.cycle for eng in entrants):
+            raise ValidationError(_("Set the cycle first: it decides the required documents."))
         # Seuls ces trois champs decident des pieces applicables : inutile de
         # rejouer la synchronisation a chaque edition.
         if {"cycle", "type_inscription", "bac_filiere"} & vals.keys():
@@ -437,6 +450,12 @@ class HisEngagement(models.Model):
                 # sur le CRM. Le fait est acquis, l'ecriture doit aboutir.
                 eng.lead_id.sudo().stage_id = etape
 
+    @api.ondelete(at_uninstall=False)
+    def _unlink_except_paid(self):
+        # Un encaissement n'existe que sur le dossier : l'effacer effacerait sa seule trace.
+        if any(eng[champ] for eng in self for champ in LIBELLES_PAIEMENT):
+            raise UserError(_("A file with a recorded payment cannot be deleted."))
+
     # --- Le verrou -----------------------------------------------------------
 
     @api.constrains(
@@ -460,8 +479,10 @@ class HisEngagement(models.Model):
             if eng.etat != "inscrit":
                 continue
             griefs = []
-            if eng.documents_manquants:
-                griefs.append(_("missing documents: %s", eng.documents_manquants))
+            # Relu sur les lignes : documents_manquants est stocke, donc ecrivable.
+            manquantes = eng.document_ids.type_id.filtered("obligatoire") - eng.document_ids.filtered("fourni").type_id
+            if manquantes:
+                griefs.append(_("missing documents: %s", ", ".join(manquantes.mapped("name"))))
             impayes = [str(LIBELLES_PAIEMENT[champ]) for champ in PAIEMENTS_REQUIS_POUR_INSCRIPTION if not eng[champ]]
             if impayes:
                 griefs.append(_("fees not collected: %s", ", ".join(impayes)))

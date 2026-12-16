@@ -1466,3 +1466,9 @@ msgstr "aucun"
 #: model:ir.model,website_form_label:his_crm_pipeline.model_crm_lead
 msgid "Create an Opportunity"
 msgstr "Créer une opportunité"
+
+#. module: his_crm_pipeline
+#. odoo-python
+#: code:addons/his_crm_pipeline/models/crm_capacites.py:0
+msgid "A content request starts in \"Request / Idea\"."
+msgstr "Une demande de contenu commence à « Demande / Idée »."
