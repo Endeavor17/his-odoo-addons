@@ -2749,3 +2749,8 @@ msgstr "Confirmez le paiement %s avant de le rapprocher d'une facture."
 #: code:addons/his_purchase_finance/models/account_move.py:0
 msgid "The totals of a vendor bill come from its lines."
 msgstr "Les totaux d'une facture fournisseur viennent de ses lignes."
+
+#. module: his_purchase_finance
+#: model:ir.model,name:his_purchase_finance.model_account_partial_reconcile
+msgid "Partial Reconcile"
+msgstr "Lettrage partiel"
