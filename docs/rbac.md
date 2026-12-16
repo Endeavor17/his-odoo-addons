@@ -92,6 +92,12 @@ cumul se ferait alors sans que personne l'ait coché.
 
 ---
 
+Une paire inscrite dans `his_access_base/models/separation.py` est refusée dès qu'un
+compte la formerait, quelle que soit la façon de donner le groupe : fiche utilisateur,
+groupe, groupe impliqué, rôle, poste, intérim. Un compte qui la tenait avant la règle
+reste modifiable, pour pouvoir la corriger. L'administrateur est hors règle, et rien
+n'est refusé pendant une mise à jour des modules.
+
 ## Attribution des rôles
 
 `hr.job` pointe des **rôles métier** (`his.role`), jamais des groupes Odoo

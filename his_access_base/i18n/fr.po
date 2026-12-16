@@ -563,7 +563,7 @@ msgstr "Désignation écrite"
 
 #. module: his_access_base
 #. odoo-python
-#: code:addons/his_access_base/models/his_standin.py:0
+#: code:addons/his_access_base/models/separation.py:0
 msgid "%(user)s would hold two incompatible roles: %(reason)s"
 msgstr "%(user)s cumulerait deux rôles incompatibles : %(reason)s"
 
@@ -606,3 +606,14 @@ msgstr "Intérim %(state)s : %(standin)s pour %(holder)s, du %(start)s au %(end)
 #: code:addons/his_access_base/models/his_standin.py:0
 msgid "The status of a stand-in changes only through its buttons."
 msgstr "Le statut d'un intérim ne change que par ses boutons."
+
+#. module: his_access_base
+#. odoo-python
+#: code:addons/his_access_base/models/separation.py:0
+msgid "Whoever cashes a fee is not whoever sold the admission: the payment marks the lead as won."
+msgstr "Qui encaisse les frais n'est pas qui a vendu l'admission : l'encaissement fait basculer la piste en gagnée."
+
+#. module: his_access_base
+#: model:ir.model,name:his_access_base.model_res_groups
+msgid "Access Groups"
+msgstr "Groupes d'accès"
