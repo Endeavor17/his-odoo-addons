@@ -1365,3 +1365,15 @@ msgstr "Aucune heure supplémentaire à décider"
 #: code:addons/his_hr_time/model_terms:ir.actions.act_window,help:his_hr_time.action_his_hr_overtime_line_director:0
 msgid "The overtime worked by the attendance officer and the HR Manager appears here for your decision."
 msgstr "Les heures supplémentaires de l'agent de pointage et de la Responsable RH apparaissent ici pour votre décision."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_punch.py:0
+msgid "You cannot change your own punches: another officer does it."
+msgstr "Vous ne pouvez pas modifier vos propres pointages : un autre agent s'en charge."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/wizards/his_hr_punch_import.py:0
+msgid "%(own)s line(s) of your own left out: ask a colleague to import the same file."
+msgstr "%(own)s ligne(s) vous concernant laissée(s) de côté : demandez à un collègue d'importer le même fichier."
