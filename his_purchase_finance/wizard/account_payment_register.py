@@ -38,10 +38,13 @@ class AccountPaymentRegister(models.TransientModel):
                 else False
             )
 
-    @api.depends("payment_type", "partner_type", "journal_id")
+    @api.depends("payment_type", "partner_type", "partner_id", "journal_id")
     def _compute_his_proof_required(self):
         for wizard in self:
-            wizard.his_proof_required = wizard.payment_type == "outbound" and wizard.partner_type == "supplier"
+            # Meme regle que account.payment._his_is_supplier_payment.
+            wizard.his_proof_required = wizard.payment_type == "outbound" and (
+                wizard.partner_type == "supplier" or wizard.partner_id._his_is_supplier()
+            )
             wizard.his_reference_required = wizard.his_proof_required and wizard.journal_id.type == "bank"
 
     def _create_payments(self):

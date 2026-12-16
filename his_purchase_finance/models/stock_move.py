@@ -43,7 +43,7 @@ class StockPicking(models.Model):
     def button_validate(self):
         Step = self.env["his.purchase.step"]
         receipts = self.filtered(lambda p: p._his_is_purchase_receipt())
-        if receipts and Step._his_active() and is_finance(self.env):
+        if receipts and Step._his_active(receipts) and is_finance(self.env):
             # separation des taches : la Finance controle la facture, pas la reception
             raise UserError(_("Finance does not validate receipts: the storekeeper or the department does."))
         for picking in receipts:

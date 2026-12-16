@@ -293,10 +293,10 @@ class AccountMoveLine(models.Model):
         # Lettrer a la main un paiement poste sans facture ne contourne ni la cosignature
         # ni la separation des taches : on juge la personne qui a poste le paiement.
         Step = self.env["his.purchase.step"]
-        if Step._his_active():
-            lines = self.browse()
-            for item in self._his_flatten(reconciliation_plan):
-                lines |= item
+        lines = self.browse()
+        for item in self._his_flatten(reconciliation_plan):
+            lines |= item
+        if Step._his_active(lines):
             self._his_check_settlement(lines)
         return super()._reconcile_plan(reconciliation_plan)
 

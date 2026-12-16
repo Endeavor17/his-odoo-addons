@@ -1,6 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 from odoo.exceptions import AccessError, UserError
-from odoo.tests import tagged
+from odoo.tests import new_test_user, tagged
 
 from .common import PROOF, HisFinanceCase
 
@@ -239,3 +239,306 @@ class TestPaymentCosign(HisFinanceCase):
         payment.his_bank_reference = False
         payment.with_user(self.finance).action_post()
         self.assertNotEqual(payment.state, "draft")
+
+    # ------------------------------------------------------------------
+    # La grille s'applique au changement d'etat, quel que soit le bouton
+    # ------------------------------------------------------------------
+
+    def _assert_not_posted(self, payment):
+        self.env.invalidate_all()
+        self.assertNotEqual(payment.move_id.state, "posted")
+        self.assertFalse(self.env["his.purchase.step"].sudo().search([("payment_id", "=", payment.id)]))
+
+    def test_payment_only_leaves_draft_through_the_grid(self):
+        payment = self._direct(1000, user=self.finance2)  # accountant, not Finance Head
+        with self.assertRaisesRegex(UserError, "Finance Head"):
+            payment.with_user(self.finance2).action_validate()
+        with self.assertRaisesRegex(UserError, "Finance Head"):
+            payment.with_user(self.finance2).write({"state": "paid"})
+        self.assertEqual(payment.state, "draft")
+        self._assert_not_posted(payment)
+
+    def test_payment_is_created_as_a_draft(self):
+        vals = {
+            "payment_type": "outbound",
+            "partner_type": "supplier",
+            "partner_id": self.supplier_a.id,
+            "amount": 1000,
+            "journal_id": self._bank().id,
+        }
+        Payment = self.env["account.payment"].with_user(self.finance2)
+        with self.assertRaisesRegex(UserError, "as a draft|posted payment"):
+            Payment.create({**vals, "state": "paid"})
+        with self.assertRaisesRegex(UserError, "as a draft|posted payment"):
+            Payment.with_context(default_state="paid").create(vals)
+
+    def test_terms_do_not_change_while_posting(self):
+        payment = self._direct(1000)
+        with self.assertRaisesRegex(UserError, "before posting"):
+            payment.with_user(self.finance_head).write({"state": "paid", "amount": 5_000_000})
+        self._assert_not_posted(payment)
+
+    def test_payment_entry_is_posted_through_the_grid(self):
+        payment = self._direct(1000)
+        payment.with_user(self.finance_head).action_post()
+        payment.with_user(self.finance_head).action_draft()  # the entry is kept, in draft
+        entry = payment.move_id
+        self.assertEqual(entry.state, "draft")
+        with self.assertRaisesRegex(UserError, "Finance Head"):
+            entry.with_user(self.finance2).action_post()
+        with self.assertRaisesRegex(UserError, "Finance Head"):
+            entry.with_user(self.finance2).write({"state": "posted"})
+        entry.with_user(self.finance_head).action_post()
+        self.assertEqual(entry.state, "posted")
+        logged = self.env["his.purchase.step"].sudo().search([("payment_id", "=", payment.id)])
+        self.assertEqual(len(logged), 2, "one line each time the payment is posted")
+
+    def test_payment_entry_is_never_posted_by_the_cron(self):
+        payment = self._direct(1000)
+        payment.with_user(self.finance_head).action_post()
+        payment.with_user(self.finance_head).action_draft()
+        payment.move_id.with_user(self.finance2).write({"auto_post": "at_date"})
+        with self.assertRaisesRegex(UserError, "Confirm"):
+            payment.move_id.sudo()._post()
+
+    def test_accountant_does_not_undo_a_bank_payment(self):
+        payment = self._direct(1000)
+        payment.with_user(self.finance_head).action_post()
+        for undo in (payment.with_user(self.finance2).action_draft, payment.with_user(self.finance2).action_cancel):
+            with self.assertRaisesRegex(UserError, "Finance Head"):
+                undo()
+        with self.assertRaisesRegex(UserError, "Finance Head"):
+            payment.move_id.with_user(self.finance2).button_draft()
+        self.assertEqual(payment.move_id.state, "posted")
+
+    def test_wizard_posts_a_payment_with_a_write_off(self):
+        _order, bill = self._bill_for()
+        account = self.env["account.account"].search(
+            [("account_type", "=", "expense"), ("company_ids", "in", self.company.ids)], limit=1
+        )
+        vals = {
+            "amount": bill.amount_total - 10,
+            "payment_difference_handling": "reconcile",
+            "writeoff_account_id": account.id,
+        }
+        with self.assertRaisesRegex(UserError, "Finance Head"):
+            self._pay(bill, user=self.finance2, **vals)
+        self._pay(bill, **vals)
+        self.assertEqual(bill.payment_state, "paid")
+        self.assertEqual(len(self._posted(bill)), 1)
+
+    def test_billing_clerk_does_not_pay_a_supplier_in_cash(self):
+        clerk = new_test_user(self.env, login="his_clerk_cash", groups="base.group_user,account.group_account_invoice")
+        cash = self.env["account.journal"].search(
+            [("type", "=", "cash"), ("company_id", "=", self.company.id)], limit=1
+        )
+        payment = self._direct(1000, user=clerk, journal=cash)
+        with self.assertRaisesRegex(UserError, "Only Finance"):
+            payment.with_user(clerk).action_post()
+
+    def test_supplier_payment_typed_customer_follows_the_grid(self):
+        payment = self._direct(1000, user=self.finance2)
+        payable = payment.destination_account_id
+        self.assertEqual(payable.account_type, "liability_payable")
+        payment.with_user(self.finance2).partner_type = "customer"
+        payment.with_user(self.finance2).destination_account_id = payable
+        with self.assertRaisesRegex(UserError, "Finance Head"):
+            payment.with_user(self.finance2).action_post()
+        self.supplier_a.sudo().supplier_rank = 1
+        payment.with_user(self.finance2).destination_account_id = self.supplier_a.property_account_receivable_id
+        with self.assertRaisesRegex(UserError, "Finance Head"):
+            payment.with_user(self.finance2).action_post()
+
+    def test_customer_refund_is_not_a_supplier_payment(self):
+        customer = self.env["res.partner"].create({"name": "Student"})
+        payment = (
+            self.env["account.payment"]
+            .with_user(self.finance2)
+            .create(
+                {
+                    "payment_type": "outbound",
+                    "partner_type": "customer",
+                    "partner_id": customer.id,
+                    "amount": 1000,
+                    "journal_id": self._bank().id,
+                }
+            )
+        )
+        payment.action_post()
+        self.assertEqual(payment.move_id.state, "posted")
+
+    def test_bank_account_of_another_partner_refused(self):
+        Bank = self.env["res.partner.bank"].with_user(self.finance)
+        other = Bank.create({"acc_number": "00799999000123456789", "partner_id": self.supplier_b.id})
+        other.with_user(self.finance2).allow_out_payment = True
+        payment = self._direct(1000)
+        payment.with_user(self.finance_head).partner_bank_id = other
+        with self.assertRaisesRegex(UserError, "does not belong"):
+            payment.with_user(self.finance_head).action_post()
+        own = Bank.create({"acc_number": "00799999000123450000", "partner_id": self.supplier_a.id})
+        own.with_user(self.finance2).allow_out_payment = True
+        payment.with_user(self.finance_head).partner_bank_id = own
+        payment.with_user(self.finance_head).action_post()
+        self.assertEqual(payment.move_id.state, "posted")
+
+    def test_grid_follows_the_company_of_the_payment(self):
+        payment = self._direct(1000, user=self.finance2)
+        other = self.env["res.company"].create({"name": "Other company", "his_finance_confirms": False})
+        self.finance2.company_ids |= other
+        elsewhere = payment.with_user(self.finance2).with_context(allowed_company_ids=[other.id, self.company.id])
+        with self.assertRaisesRegex(UserError, "Finance Head"):
+            elsewhere.action_post()
+
+    # ------------------------------------------------------------------
+    # Le paiement et son ecriture restent lies, et disent la meme chose
+    # ------------------------------------------------------------------
+
+    def _journal(self, kind):
+        return self.env["account.journal"].search([("type", "=", kind), ("company_id", "=", self.company.id)], limit=1)
+
+    def _vals(self, **vals):
+        return {
+            "payment_type": "outbound",
+            "partner_type": "supplier",
+            "partner_id": self.supplier_a.id,
+            "amount": 1000,
+            "journal_id": self._bank().id,
+            **vals,
+        }
+
+    def _with_draft_entry(self, **vals):
+        """Un paiement dont l'ecriture existe deja, en brouillon."""
+        payment = (
+            self.env["account.payment"].with_user(self.finance2).create(self._vals(write_off_line_vals=[], **vals))
+        )
+        self._attach(payment, "proof.pdf")
+        self.assertEqual(payment.move_id.state, "draft")
+        return payment
+
+    def test_payment_and_entry_are_not_separated(self):
+        payment = self._with_draft_entry()
+        with self.assertRaisesRegex(UserError, "journal entry of a payment"):
+            payment.move_id.with_user(self.finance2).write({"origin_payment_id": False})
+        with self.assertRaisesRegex(UserError, "created as a draft"):
+            payment.with_user(self.finance2).write({"move_id": False})
+        entry = (
+            self.env["account.move"]
+            .with_user(self.finance2)
+            .create({"move_type": "entry", "journal_id": self._bank().id})
+        )
+        with self.assertRaisesRegex(UserError, "created as a draft"):
+            self.env["account.payment"].with_user(self.finance2).create(self._vals(move_id=entry.id))
+        with self.assertRaisesRegex(UserError, "journal entry of a payment"):
+            self.env["account.move"].with_user(self.finance2).create(
+                {"move_type": "entry", "journal_id": self._bank().id, "origin_payment_id": payment.id}
+            )
+
+    def test_posted_payment_keeps_its_terms(self):
+        payment = self._direct(1000)
+        payment.with_user(self.finance_head).action_post()
+        for vals in ({"amount": 99_999}, {"partner_id": self.supplier_b.id}, {"partner_type": "customer"}):
+            with self.subTest(vals), self.assertRaisesRegex(UserError, "posted payment"):
+                payment.with_user(self.finance2).write(vals)
+
+    def test_inbound_payment_is_not_turned_around_while_posting(self):
+        payment = self.env["account.payment"].with_user(self.finance2).create(self._vals(payment_type="inbound"))
+        with self.assertRaisesRegex(UserError, "before posting"):
+            payment.with_user(self.finance2).write({"state": "in_process", "payment_type": "outbound"})
+
+    def test_cosign_is_not_a_context_default(self):
+        forged = {"default_his_cosigned_by_id": self.director.id, "default_his_cosigned_on": "2026-12-16 10:00:00"}
+        with self.assertRaises(AccessError):
+            self.env["account.payment"].with_user(self.finance_head).with_context(**forged).create(self._vals())
+        with self.assertRaises(AccessError):
+            self.env["account.move"].with_user(self.finance2).with_context(**forged).create(
+                {"move_type": "in_invoice", "partner_id": self.supplier_a.id}
+            )
+
+    def test_known_supplier_typed_customer_follows_the_grid(self):
+        self.supplier_a.sudo().supplier_rank = 0  # validated, never billed yet
+        payment = self.env["account.payment"].with_user(self.finance2).create(self._vals(partner_type="customer"))
+        self._attach(payment, "proof.pdf")
+        with self.assertRaisesRegex(UserError, "Finance Head"):
+            payment.with_user(self.finance2).action_post()
+
+    def test_payment_to_a_supplier_account_without_partner(self):
+        bank = self.env["res.partner.bank"].create(
+            {"acc_number": "00799999000777777777", "partner_id": self.supplier_a.id}
+        )
+        payment = (
+            self.env["account.payment"]
+            .with_user(self.finance2)
+            .create(self._vals(partner_type="customer", partner_id=False))
+        )
+        payment.with_user(self.finance2).partner_bank_id = bank
+        self._attach(payment, "proof.pdf")
+        with self.assertRaises(UserError):
+            payment.with_user(self.finance2).action_post()
+        nobody = self.env["account.payment"].with_user(self.finance_head).create(self._vals(partner_id=False))
+        self._attach(nobody, "proof.pdf")
+        with self.assertRaisesRegex(UserError, "Choose the supplier"):
+            nobody.with_user(self.finance_head).action_post()
+
+    def test_forced_balance_does_not_lower_the_amount(self):
+        euro = self.env.ref("base.EUR")
+        euro.active = True
+        self.env["res.currency.rate"].create(
+            {"currency_id": euro.id, "company_id": self.company.id, "name": "2020-01-01", "rate": 0.01}
+        )
+        terms = {"amount": 50_000, "currency_id": euro.id, "force_balance": 1}  # 5,000,000 DA
+        payment = self._with_draft_entry(journal_id=self._journal("cash").id, **terms)
+        with self.assertRaisesRegex(UserError, "15-153"):
+            payment.with_user(self.finance2).action_post()
+        payment = self._with_draft_entry(**terms)
+        with self.assertRaisesRegex(UserError, "co-signature threshold"):
+            payment.with_user(self.finance_head).action_post()
+
+    def test_cash_payment_entry_stays_on_the_cash_box(self):
+        cash, bank = self._journal("cash"), self._bank()
+        payment = self._with_draft_entry(journal_id=cash.id)
+        payable = payment.move_id.line_ids.filtered(lambda line: line.account_id.account_type == "liability_payable")
+        payable.with_user(self.finance2).partner_id = self.supplier_b
+        with self.assertRaisesRegex(UserError, "does not match"):
+            payment.with_user(self.finance2).action_post()
+        other = self._direct(1000, user=self.finance2, journal=cash)
+        other.with_user(self.finance2).outstanding_account_id = bank.default_account_id
+        with self.assertRaisesRegex(UserError, "does not match"):
+            other.with_user(self.finance2).action_post()
+
+    def test_write_off_does_not_take_the_money_from_the_bank(self):
+        bill = self._bill_without_order()
+        bill.with_user(self.finance)._his_decide("release", "Rent")
+        cash, bank = self._journal("cash"), self._bank()
+        vals = {"amount": 1, "payment_difference_handling": "reconcile", "his_bank_reference": False}
+        with self.assertRaisesRegex(UserError, "does not match"):
+            self._pay(
+                bill, user=self.finance2, journal_id=cash.id, writeoff_account_id=bank.default_account_id.id, **vals
+            )
+
+    def test_draft_entry_keeps_the_cash_account(self):
+        payment = self._with_draft_entry(journal_id=self._journal("cash").id)
+        liquidity = payment._seek_for_lines()[0]
+        liquidity.with_user(self.finance2).account_id = self._bank().default_account_id
+        with self.assertRaisesRegex(UserError, "does not match"):
+            payment.move_id.with_user(self.finance2).action_post()
+        self._assert_not_posted(payment)
+
+    def test_cash_payment_when_the_bank_uses_the_standard_outstanding_account(self):
+        cash, bank = self._journal("cash"), self._bank()
+        payment = self._direct(1000, user=self.finance2, journal=cash)
+        bank.outbound_payment_method_line_ids.payment_account_id = payment.outstanding_account_id
+        payment.with_user(self.finance2).action_post()
+        self.assertEqual(payment.move_id.state, "posted")
+
+    def test_customer_refund_entry_does_not_pay_a_supplier(self):
+        student = self.env["res.partner"].create({"name": "Student"})
+        refund = self._with_draft_entry(partner_type="customer", partner_id=student.id)
+        line = refund._seek_for_lines()[1]
+        line.with_user(self.finance2).write(
+            {
+                "partner_id": self.supplier_b.id,
+                "account_id": self.supplier_b.property_account_payable_id.id,
+            }
+        )
+        with self.assertRaisesRegex(UserError, "does not match"):
+            refund.move_id.with_user(self.finance2).action_post()

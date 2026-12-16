@@ -11,6 +11,7 @@
                 <field name="his_finance_confirms" invisible="1"/>
                 <field name="his_can_confirm" invisible="1"/>
                 <field name="his_locked_for_me" invisible="1"/>
+                <field name="his_can_send" invisible="1"/>
             </field>
             <!-- Envoyee a la Finance : ce que write() refuse ne doit pas sembler modifiable. -->
             <xpath expr="//sheet//field[@name='partner_id']" position="attributes">
@@ -33,7 +34,8 @@
             </xpath>
             <xpath expr="//button[@id='draft_confirm']" position="after">
                 <button name="action_his_send_to_finance" type="object" string="Send to Finance" class="oe_highlight"
-                    invisible="not his_finance_confirms or state not in ('draft', 'sent') or his_sent_to_finance_on" groups="purchase.group_purchase_user"/>
+                    invisible="not his_finance_confirms or not his_can_send or state not in ('draft', 'sent') or his_sent_to_finance_on"
+                    groups="purchase.group_purchase_user"/>
                 <button name="action_his_close_file" type="object" string="Close File"
                     invisible="state != 'purchase' or his_closed_on" groups="his_purchase_finance.group_finance"/>
                 <button name="action_open_his_return" type="object" string="Return to Buyer"
@@ -128,6 +130,30 @@
                     <button special="cancel" string="Discard"/>
                 </footer>
             </form>
+        </field>
+    </record>
+
+    <!-- La Finance implique Utilisateur Achats sans decider a sa place : pas de bouton que le serveur refuse. -->
+    <record id="his_purchase_request_form_not_finance" model="ir.ui.view">
+        <field name="name">his.purchase.request.form.not.finance</field>
+        <field name="model">his.purchase.request</field>
+        <field name="inherit_id" ref="his_purchase.his_purchase_request_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <field name="his_is_purchasing" invisible="1"/>
+            </xpath>
+            <xpath expr="//button[@name='action_approve']" position="attributes">
+                <attribute name="invisible">state not in ('submitted', 'on_hold') or not his_is_purchasing</attribute>
+            </xpath>
+            <xpath expr="//button[@name='action_open_hold']" position="attributes">
+                <attribute name="invisible">state != 'submitted' or not his_is_purchasing</attribute>
+            </xpath>
+            <xpath expr="//button[@name='action_open_reject']" position="attributes">
+                <attribute name="invisible">state not in ('submitted', 'on_hold') or not his_is_purchasing</attribute>
+            </xpath>
+            <xpath expr="//button[@name='action_open_source']" position="attributes">
+                <attribute name="invisible">state not in ('approved', 'sourcing') or not his_is_purchasing</attribute>
+            </xpath>
         </field>
     </record>
 

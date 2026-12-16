@@ -62,6 +62,8 @@ PROTECTED_FIELDS = {
     "his_last_nudge",
     "his_urgent_alert_sent",
 }
+# Ecrits par les boutons seulement (en sudo), pour tout le monde, equipe achats comprise.
+BUTTON_FIELDS = {"state", "approved_by_id", "approved_on", "his_approved_amount"}
 # Article absent du catalogue : seuls les gestionnaires de stock le creent
 # (regle MDM, recette P-17). Ils posent l'article sur la ligne, rien d'autre.
 CATALOGUE_ACTIVITY_XMLID = "his_purchase.mail_act_catalogue"
@@ -238,7 +240,13 @@ class HisPurchaseRequest(models.Model):
                 vals["name"] = self.env["ir.sequence"].with_company(company).next_by_code("his.purchase.request") or _(
                     "New"
                 )
-        return super().create(vals_list)
+        requests = super().create(vals_list)
+        # Sur le resultat : un default_state du contexte ne passe pas par les valeurs.
+        if not self.env.su and any(
+            r.state != "draft" or r.approved_by_id or r.approved_on or r.his_approved_amount for r in requests
+        ):
+            self._his_raise_button_fields()
+        return requests
 
     def write(self, vals):
         self._his_check_protected(vals)
@@ -291,10 +299,10 @@ class HisPurchaseRequest(models.Model):
         """Le formulaire envoie, sur une demande neuve, l'etat par defaut et les
         champs calcules depuis le departement : hors equipe achats, on les
         ignore et le serveur les recalcule (staging 2026-10-19)."""
-        if self._his_is_purchasing():
-            return
         if vals.get("state") == "draft":
             del vals["state"]
+        if self._his_is_purchasing():
+            return
         for field in ("approver_id", "his_purchase_type"):
             vals.pop(field, None)
         for field in PROTECTED_FIELDS & set(vals):
@@ -342,7 +350,12 @@ class HisPurchaseRequest(models.Model):
                 )
             )
 
+    def _his_raise_button_fields(self):
+        raise AccessError(_("The status and the approval of a request change through its buttons only."))
+
     def _his_check_protected(self, vals):
+        if BUTTON_FIELDS & set(vals) and not self.env.su:
+            self._his_raise_button_fields()
         protected = PROTECTED_FIELDS & set(vals)
         if protected and not self._his_is_purchasing():
             raise AccessError(_("Only the purchasing team can set: %s.", ", ".join(sorted(protected))))
@@ -778,7 +791,7 @@ class HisPurchaseRequestLine(models.Model):
             raise ValidationError(_("The estimated price cannot be negative."))
 
     def _his_check_editable(self, vals=None):
-        if self.env.su or self.env.user.has_group("purchase.group_purchase_user"):
+        if self.env["his.purchase.request"]._his_is_purchasing():
             return
         if vals is not None and self._his_catalogue_may_write(vals):
             return
