@@ -9,6 +9,7 @@ from . import (
     hr_job,
     hr_leave,
     hr_leave_type,
+    hr_version,
     ir_attachment,
     report_leave_register,
     res_config_settings,

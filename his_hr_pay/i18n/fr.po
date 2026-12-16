@@ -1095,3 +1095,15 @@ msgstr "Lignes de paie"
 #: model_terms:ir.ui.view,arch_db:his_hr_pay.his_hr_pay_line_view_list
 msgid "Total"
 msgstr "Total"
+
+#. module: his_hr_pay
+#. odoo-python
+#: code:addons/his_hr_pay/models/his_hr_pay_sheet.py:0
+msgid "A pay sheet changes through its buttons only."
+msgstr "Une feuille de paie ne change que par ses boutons."
+
+#. module: his_hr_pay
+#. odoo-python
+#: code:addons/his_hr_pay/models/his_hr_pay_sheet.py:0
+msgid "A month is locked once it has ended."
+msgstr "Un mois se verrouille une fois terminé."

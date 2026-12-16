@@ -1,6 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 from odoo import _, api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import AccessError, ValidationError
 
 
 class HrEmployee(models.Model):
@@ -105,7 +105,39 @@ class HrEmployee(models.Model):
                 employee.person_id = employee._create_his_person()
         return employees
 
+    def _his_check_not_own_record(self, vals=None):
+        """Nul ne tient sa propre fiche : approbateur, horaire, suivi du pointage et contrat s'y decident.
+
+        « Mon profil » ecrit en sudo par res.users : il reste ouvert a chacun.
+        """
+        if self.env.su or (vals and all(f.startswith(("message_", "activity_")) for f in vals)):
+            return
+        if self.env.user in self.sudo().user_id:
+            raise AccessError(_("You cannot change your own employee record: another HR officer does it."))
+
+    def _his_check_user_link(self, vals):
+        """Detacher un compte de sa fiche ferait decider pour soi sous un autre nom : geste d'administrateur."""
+        if self.env.su or self.env.user.has_group("base.group_erp_manager"):
+            return
+        links = {"user_id", "resource_id"} & vals.keys()  # le compte, ou la ressource qui le porte
+        if any(rec.user_id and any(f in rec and rec[f].id != vals[f] for f in links) for rec in self.sudo()):
+            raise AccessError(_("Only an administrator changes the user account of an employee who has one."))
+
+    def unlink(self):
+        self._his_check_not_own_record()
+        return super().unlink()
+
+    def create_version(self, values):
+        # Le coeur copie la version en sudo : la regle se verifie avant, y compris pour un autre titulaire.
+        (self | self.browse(values.get("employee_id")))._his_check_not_own_record()
+        return super().create_version(values)
+
     def write(self, vals):
+        self._his_check_not_own_record(vals)
+        self._his_check_user_link(vals)
+        if "matricule_institutionnel" in vals and not self.env.su:
+            # Copie de la fiche personne : l'ecrire ici la ferait mentir a la paie.
+            raise AccessError(_("The registration number is issued by the system: it is read from the person record."))
         # Le badge saisi sur la fiche employe atterrit sur la fiche personne
         # (champ related). Un RH n'a qu'un droit de lecture sur his.person : on
         # verifie son droit sur l'employe, puis on ecrit la personne en sudo

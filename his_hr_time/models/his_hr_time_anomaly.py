@@ -8,6 +8,9 @@ from odoo.tools.intervals import Intervals
 
 from .his_hr_punch import his_tz
 
+# La direction decide pour l'agent de pointage : elle lit alors son explication (regle d'acces).
+DETAIL_READERS = "his_hr_dossier.group_hr_attendance,his_hr_dossier.group_hr_admin,his_hr_dossier.group_hr_director"
+
 KINDS = [
     ("absence", "Absence"),
     ("late", "Late Arrival"),
@@ -53,20 +56,21 @@ class HisHrTimeAnomaly(models.Model):
     reason_id = fields.Many2one("his.hr.absence.reason", string="Reason", readonly=True, tracking=True)
     paid = fields.Boolean(related="reason_id.paid")
     # Le detail peut etre medical : jamais pour la responsable (spec 6.2).
-    note = fields.Text(
-        string="Explanation", readonly=True, groups="his_hr_dossier.group_hr_attendance,his_hr_dossier.group_hr_admin"
-    )
+    note = fields.Text(string="Explanation", readonly=True, groups=DETAIL_READERS)
     justification_file = fields.Binary(
         string="Supporting Document",
         attachment=True,
         readonly=True,
-        groups="his_hr_dossier.group_hr_attendance,his_hr_dossier.group_hr_admin",
+        groups=DETAIL_READERS,
     )
-    justification_filename = fields.Char(
-        readonly=True, groups="his_hr_dossier.group_hr_attendance,his_hr_dossier.group_hr_admin"
-    )
+    justification_filename = fields.Char(readonly=True, groups=DETAIL_READERS)
     justified_by_id = fields.Many2one("res.users", readonly=True)
     decision_note = fields.Text(string="Refusal Reason", tracking=True)
+
+    def write(self, vals):
+        if not self.env.su and any(f != "decision_note" and not f.startswith(("message_", "activity_")) for f in vals):
+            raise AccessError(_("An attendance anomaly changes through its buttons only."))
+        return super().write(vals)
 
     @api.depends("employee_id", "kind", "work_date")
     def _compute_display_name(self):
@@ -266,7 +270,8 @@ class HisHrTimeAnomaly(models.Model):
         for anomaly in self:
             if not officer and anomaly.sudo().employee_id.user_id != self.env.user:
                 raise AccessError(_("You can only justify your own attendance anomalies."))
-            allowed = ("open", "unjustified") if officer else ("open",)
+            own = anomaly.sudo().employee_id.user_id == self.env.user
+            allowed = ("open", "unjustified") if officer and not own else ("open",)
             if anomaly.state not in allowed:
                 raise UserError(_("This anomaly can no longer be justified."))
         self.sudo().write(
@@ -282,7 +287,8 @@ class HisHrTimeAnomaly(models.Model):
         self.sudo().activity_ids.unlink()
         if self._his_notify_on():
             for anomaly in self.sudo():
-                officer = anomaly.employee_id.company_id._his_hr_user("attendance")
+                role = "director" if anomaly.employee_id._his_is_attendance_officer() else "attendance"
+                officer = anomaly.employee_id.company_id._his_hr_user(role)
                 anomaly.activity_schedule(
                     "mail.mail_activity_data_todo",
                     date_deadline=fields.Date.context_today(self) + timedelta(days=2),
@@ -304,15 +310,20 @@ class HisHrTimeAnomaly(models.Model):
         }
 
     def _his_check_officer(self):
-        if not self._his_is_officer():
+        # La direction passe par la regle suivante : elle ne decide que pour l'agent de pointage.
+        director = self.env.user.has_group("his_hr_dossier.group_hr_director") and all(
+            emp._his_is_attendance_officer() for emp in self.sudo().employee_id
+        )
+        if not (self._his_is_officer() or director):
             raise AccessError(_("Only the attendance officer or HR administration decides on a justification."))
+        self.employee_id._his_check_time_decision()
 
     def action_his_accept(self):
         self._his_check_officer()
         if self.filtered(lambda a: a.state not in ("justified", "unjustified")):
             raise UserError(_("Only justified or unjustified anomalies can be accepted."))
-        self.write({"state": "accepted"})
-        self.activity_ids.unlink()
+        self.sudo().write({"state": "accepted"})
+        self.sudo().activity_ids.unlink()
 
     def action_his_refuse(self):
         self._his_check_officer()
@@ -320,5 +331,5 @@ class HisHrTimeAnomaly(models.Model):
             raise UserError(_("Write the refusal reason first."))
         if self.filtered(lambda a: a.state != "justified"):
             raise UserError(_("Only justified anomalies can be refused."))
-        self.write({"state": "refused"})
-        self.activity_ids.unlink()
+        self.sudo().write({"state": "refused"})
+        self.sudo().activity_ids.unlink()

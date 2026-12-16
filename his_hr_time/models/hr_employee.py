@@ -2,7 +2,8 @@ from datetime import date, timedelta
 
 import pytz
 from dateutil.relativedelta import relativedelta
-from odoo import api, fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import AccessError
 
 HIS_DOUBLE_BADGE_MINUTES = 5
 
@@ -24,6 +25,22 @@ class HrEmployee(models.Model):
         "(his_zk_personnel_id, company_id) WHERE his_zk_personnel_id IS NOT NULL",
         "This ZK personnel ID is already used by another employee of the company.",
     )
+
+    def _his_is_attendance_officer(self):
+        """L'agent de pointage, ou la Responsable RH qui en a les droits : la direction decide pour eux."""
+        self.ensure_one()
+        user = self.sudo().user_id
+        return bool(user) and user.has_group("his_hr_dossier.group_hr_attendance")
+
+    def _his_check_time_decision(self):
+        """Nul ne decide de son pointage ni de ses heures (2026-12-16)."""
+        if self.env.su:
+            return
+        for emp in self:
+            if emp.sudo().user_id == self.env.user:
+                raise AccessError(_("You cannot decide on your own attendance or overtime: another person does it."))
+            if emp._his_is_attendance_officer() and not self.env.user.has_group("his_hr_dossier.group_hr_director"):
+                raise AccessError(_("The executive director decides on the attendance and overtime of this officer."))
 
     def write(self, vals):
         res = super().write(vals)

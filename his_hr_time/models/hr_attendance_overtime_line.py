@@ -15,8 +15,22 @@ class HrAttendanceOvertimeLine(models.Model):
         # Le natif efface et recree les lignes a chaque presence modifiee :
         # la pre-approbation se rejoue donc a chaque creation.
         lines = super().create(vals_list)
+        lines.employee_id._his_check_time_decision()
         lines._his_apply_preapproval()
         return lines
+
+    def write(self, vals):
+        self.employee_id._his_check_time_decision()
+        self.check_access("write")
+        # En sudo : la presence du meme jour se recalcule, meme pour la direction qui ne la lit pas.
+        res = super(HrAttendanceOvertimeLine, self.sudo()).write(vals)
+        if "employee_id" in vals:
+            self.employee_id._his_check_time_decision()
+        return res
+
+    def unlink(self):
+        self.employee_id._his_check_time_decision()
+        return super().unlink()
 
     def _his_apply_preapproval(self):
         """Approuve les heures supplementaires d'une semaine (lundi-dimanche,

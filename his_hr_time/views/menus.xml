@@ -5,11 +5,13 @@
         action="action_his_hr_time_anomaly_mine" sequence="5" groups="his_hr_leave.group_hr_employee"/>
 
     <menuitem id="menu_his_hr_time" name="Attendance" parent="his_hr_dossier.menu_hr_files_time" sequence="10"
-        groups="his_hr_dossier.group_hr_attendance,his_hr_dossier.group_hr_admin,his_hr_dossier.group_hr_team_manager"/>
+        groups="his_hr_dossier.group_hr_attendance,his_hr_dossier.group_hr_admin,his_hr_dossier.group_hr_team_manager,his_hr_dossier.group_hr_director"/>
     <menuitem id="menu_his_hr_time_anomaly" name="Anomalies" parent="menu_his_hr_time"
         action="action_his_hr_time_anomaly" sequence="10"/>
     <menuitem id="menu_his_hr_overtime_request" name="Overtime Requests" parent="menu_his_hr_time"
         action="action_his_hr_overtime_request" sequence="20"/>
+    <menuitem id="menu_his_hr_overtime_line_director" name="Overtime Worked" parent="menu_his_hr_time"
+        action="action_his_hr_overtime_line_director" sequence="25" groups="his_hr_dossier.group_hr_director"/>
     <menuitem id="menu_his_hr_shift_change" name="Shift Changes" parent="menu_his_hr_time"
         action="action_his_hr_shift_change" sequence="30"/>
     <menuitem id="menu_his_hr_time_alert" name="Alerts" parent="menu_his_hr_time"

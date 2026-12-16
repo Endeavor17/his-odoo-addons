@@ -1092,3 +1092,15 @@ msgstr "أسطر الأجور"
 #: model_terms:ir.ui.view,arch_db:his_hr_pay.his_hr_pay_line_view_list
 msgid "Total"
 msgstr "المجموع"
+
+#. module: his_hr_pay
+#. odoo-python
+#: code:addons/his_hr_pay/models/his_hr_pay_sheet.py:0
+msgid "A pay sheet changes through its buttons only."
+msgstr "لا يتغير كشف الأجور إلا عبر أزراره."
+
+#. module: his_hr_pay
+#. odoo-python
+#: code:addons/his_hr_pay/models/his_hr_pay_sheet.py:0
+msgid "A month is locked once it has ended."
+msgstr "يُقفل الشهر بعد انتهائه."

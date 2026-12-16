@@ -1,6 +1,7 @@
 from datetime import date, datetime, timedelta
 
 from odoo import fields
+from odoo.exceptions import AccessError, UserError
 
 from .common import HisLeaveCase
 
@@ -181,3 +182,239 @@ class TestLeave(HisLeaveCase):
         self.assertIn(inside, values["leaves"])
         self.assertNotIn(waiting, values["leaves"])
         self.assertNotIn(outside, values["leaves"])
+
+    # ------------------------------------------------------------------
+    # Personne ne decide de son propre conge ; la direction decide pour la RH
+    # ------------------------------------------------------------------
+
+    def _hr_leave(self, user, leave_type=None):
+        return self._leave(
+            leave_type or self.sick, date(2027, 4, 5), date(2027, 4, 6), user=user, employee_id=user.employee_id.id
+        )
+
+    def test_hr_leave_is_decided_by_the_director(self):
+        for user, colleague in ((self.admin_user, self.head_user), (self.head_user, self.admin_user)):
+            with self.subTest(user.name):
+                leave = self._hr_leave(user)
+                for someone in (user, colleague):
+                    self.assertFalse(leave.with_user(someone).can_validate)
+                    with self.assertRaises(UserError):
+                        leave.with_user(someone).action_approve()
+                    with self.assertRaises(UserError):
+                        leave.with_user(someone).write({"state": "validate"})
+                self.assertEqual(leave.state, "confirm")
+                self.assertEqual(leave._get_responsible_for_approval(), self.env.company._his_hr_user("director"))
+                self.assertTrue(leave.with_user(self.director_user).can_validate)
+                leave.with_user(self.director_user).action_approve()
+                self.assertEqual(leave.state, "validate")
+                for someone in (user, colleague):
+                    leave.with_user(someone).action_back_to_approval()  # the core skips what it refuses
+                    self.assertEqual(leave.state, "validate")
+                    with self.assertRaises(UserError):
+                        leave.with_user(someone).write({"state": "confirm"})
+                    with self.assertRaises(UserError):
+                        leave.with_user(someone).write({"request_date_to": date(2027, 4, 20)})
+
+    def test_director_decides_a_sick_leave_already_started(self):
+        today = fields.Date.today()
+        leave = self._leave(
+            self.sick,
+            today - timedelta(days=3),
+            today,
+            user=self.admin_user,
+            employee_id=self.admin_user.employee_id.id,
+        )
+        leave.with_user(self.director_user).with_context(his_refuse_reason="No certificate").action_refuse()
+        self.assertEqual(leave.state, "refuse")
+        self.assertEqual(leave.his_refuse_reason, "No certificate")
+
+    def test_director_does_not_reach_other_leaves(self):
+        leave = self._leave(self.sick, date(2027, 4, 5), date(2027, 4, 6))
+        self.assertFalse(self.env["hr.leave"].with_user(self.director_user).search([("id", "=", leave.id)]))
+        with self.assertRaises(UserError):
+            leave.with_user(self.director_user).action_approve()
+        leave.with_user(self.admin_user).action_approve()
+        self.assertEqual(leave.state, "validate")
+
+    def test_leave_is_not_created_already_approved(self):
+        with self.assertRaises(UserError):
+            self._leave(
+                self.sick,
+                date(2027, 4, 5),
+                date(2027, 4, 6),
+                user=self.admin_user,
+                employee_id=self.admin_user.employee_id.id,
+                state="validate",
+            )
+        approved = self._leave(self.sick, date(2027, 4, 7), date(2027, 4, 8), user=self.admin_user)
+        approved.with_user(self.admin_user).action_approve()
+        with self.assertRaises(UserError):
+            approved.with_user(self.admin_user).write({"employee_id": self.admin_user.employee_id.id})
+
+    def test_hr_user_does_not_edit_own_employee_record(self):
+        own = self.payroll_user.employee_id.with_user(self.payroll_user)
+        for vals in (
+            {"leave_manager_id": self.payroll_user.id},
+            {"parent_id": self.employee.id},
+            {"resource_calendar_id": False},
+        ):
+            with self.subTest(vals), self.assertRaisesRegex(AccessError, "your own employee record"):
+                own.write(vals)
+        with self.assertRaisesRegex(AccessError, "your own employee record"):
+            own.sudo().version_id.with_user(self.payroll_user).write({"resource_calendar_id": False})
+        self.employee.with_user(self.payroll_user).write({"leave_manager_id": self.manager_user.id})
+        # « Mon profil » reste ouvert a chacun
+        self.payroll_user.with_user(self.payroll_user).write({"private_phone": "0550 11 22 33"})
+        self.assertEqual(self.payroll_user.employee_id.private_phone, "0550 11 22 33")
+
+    # ------------------------------------------------------------------
+    # Relecture : les autres portes, et les gestes normaux qui restent
+    # ------------------------------------------------------------------
+
+    def test_context_keys_do_not_approve(self):
+        own = self._leave(self.sick, date(2027, 4, 5), date(2027, 4, 6))
+        keys = {"leave_fast_create": True, "leave_skip_state_check": True}
+        with self.assertRaises(UserError):
+            own.with_user(self.employee_user).with_context(**keys).write({"state": "validate"})
+        hr_leave = self._hr_leave(self.admin_user)
+        with self.assertRaises(UserError):
+            hr_leave.with_user(self.admin_user).with_context(**keys).action_approve(False)
+        visit = self.env["hr.leave.type"].search([("leave_validation_type", "=", "no_validation")], limit=1)
+        with self.assertRaises(UserError), self.cr.savepoint():
+            mine = hr_leave.with_user(self.admin_user).with_context(**keys)
+            mine.write({"holiday_status_id": visit.id})
+            mine.write({"holiday_status_id": self.sick.id, "state": "validate"})
+        self.env.invalidate_all()
+        self.assertEqual((own.state, hr_leave.state), ("confirm", "confirm"))
+
+    def test_company_closure_leaves_hr_to_the_director(self):
+        everyone = self.employee | self.teacher | self.admin_user.employee_id | self.head_user.employee_id
+        wizard = (
+            self.env["hr.leave.generate.multi.wizard"]
+            .with_user(self.admin_user)
+            .create(
+                {
+                    "name": "Closure",
+                    "holiday_status_id": self.unpaid.id,
+                    "allocation_mode": "employee",
+                    "employee_ids": [(6, 0, everyone.ids)],
+                    "date_from": date(2027, 8, 2),
+                    "date_to": date(2027, 8, 3),
+                }
+            )
+        )
+        action = wizard.action_generate_time_off()
+        leaves = self.env["hr.leave"].search(action["domain"])
+        state = {leave.employee_id: leave.state for leave in leaves}
+        self.assertEqual(len(leaves), 4)
+        self.assertEqual((state[self.employee], state[self.teacher]), ("validate", "validate"))
+        waiting = leaves.filtered(lambda lv: lv.state == "confirm")
+        self.assertEqual(waiting.employee_id, (self.admin_user | self.head_user).employee_id)
+        self.assertFalse(self.env["resource.calendar.leaves"].search([("holiday_id", "in", waiting.ids)]))
+
+    def test_schedule_of_a_colleague_with_approved_leave(self):
+        leave = self._hr_leave(self.head_user)
+        leave.with_user(self.director_user).action_approve()
+        other = self.env.company.resource_calendar_id.copy({"name": "Afternoon"})
+        self.head_user.employee_id.with_user(self.admin_user).write({"resource_calendar_id": other.id})
+        self.assertEqual(self.head_user.employee_id.resource_calendar_id, other)
+        self.assertEqual(leave.state, "validate")
+
+    def test_own_record_has_no_other_door(self):
+        me, mine = self.payroll_user, self.payroll_user.employee_id
+        calendar = self.env.company.resource_calendar_id
+        colleague = self.employee.version_id
+        day = fields.Date.today() + timedelta(days=40)
+        doors = {
+            "account on the resource": lambda: mine.resource_id.with_user(me).write({"user_id": False}),
+            "new version": lambda: mine.with_user(me).create_version(
+                {"date_version": day, "resource_calendar_id": calendar.id}
+            ),
+            "version by default": lambda: (
+                self.env["hr.version"]
+                .with_user(me)
+                .with_context(default_employee_id=mine.id, default_date_version=day)
+                .create([{}])
+            ),
+            "version of a colleague": lambda: colleague.with_user(me).write({"employee_id": mine.id}),
+            "absence on the calendar": lambda: (
+                self.env["resource.calendar.leaves"]
+                .with_user(me)
+                .create(
+                    {
+                        "name": "x",
+                        "resource_id": mine.resource_id.id,
+                        "calendar_id": calendar.id,
+                        "date_from": datetime(2027, 4, 5, 8),
+                        "date_to": datetime(2027, 4, 5, 17),
+                    }
+                )
+            ),
+            "archive by deletion": lambda: mine.with_user(me).unlink(),
+        }
+        for name, door in doors.items():
+            with self.subTest(name), self.assertRaises(UserError), self.cr.savepoint():
+                door()
+
+    def test_account_of_an_employee_is_changed_by_an_administrator(self):
+        emp = self.head_user.employee_id
+        for record in (emp, emp.resource_id):
+            with self.subTest(record._name), self.assertRaisesRegex(AccessError, "administrator changes"):
+                record.with_user(self.admin_user).write({"user_id": False})
+        spare = self.env["resource.resource"].create({"name": "Spare"})
+        with self.assertRaisesRegex(AccessError, "administrator changes"):
+            emp.with_user(self.admin_user).write({"resource_id": spare.id})
+        self.teacher.with_user(self.admin_user).write({"user_id": self.director_user.id})  # une premiere liaison
+        self.assertEqual(self.teacher.user_id, self.director_user)
+
+    def test_closure_goes_on_when_hr_already_has_leave(self):
+        held = self._leave(
+            self.sick,
+            date(2027, 8, 3),
+            date(2027, 8, 3),
+            user=self.head_user,
+            employee_id=self.head_user.employee_id.id,
+        )
+        people = self.employee | self.head_user.employee_id | self.admin_user.employee_id
+        wizard = (
+            self.env["hr.leave.generate.multi.wizard"]
+            .with_user(self.admin_user)
+            .create(
+                {
+                    "name": "Closure",
+                    "holiday_status_id": self.unpaid.id,
+                    "allocation_mode": "employee",
+                    "employee_ids": [(6, 0, people.ids)],
+                    "date_from": date(2027, 8, 2),
+                    "date_to": date(2027, 8, 4),
+                }
+            )
+        )
+        leaves = self.env["hr.leave"].search(wizard.action_generate_time_off()["domain"])
+        self.assertEqual(leaves.employee_id, self.employee | self.admin_user.employee_id)
+        self.assertEqual(held.state, "confirm")
+        waiting = leaves.filtered(lambda lv: lv.state == "confirm")
+        self.assertEqual(waiting.sudo().activity_ids.user_id, self.env.company._his_hr_user("director"))
+
+    def test_administrator_creates_own_employee_record(self):
+        admin = self.env["res.users"].create(
+            {
+                "name": "Access Admin",
+                "login": "access.admin@his.test",
+                "group_ids": [(6, 0, [self.env.ref("base.group_system").id, self.env.ref("hr.group_hr_manager").id])],
+            }
+        )
+        admin.with_user(admin).action_create_employee()
+        self.assertTrue(admin.employee_id)
+        with self.assertRaises(AccessError):
+            admin.employee_id.with_user(admin).job_title = "Director"
+
+    def test_director_decides_a_leave_of_two_approvals(self):
+        double = self.env.ref("his_hr_leave.leave_type_unpaid")
+        self.assertEqual(double.leave_validation_type, "both")
+        leave = self._hr_leave(self.admin_user, double)
+        leave.with_user(self.admin_user).name = "Family matter"
+        as_director = leave.with_user(self.director_user)
+        self.assertEqual(as_director.name, "Family matter")  # who decides reads the reason
+        as_director.action_approve()
+        self.assertEqual((leave.state, leave.second_approver_id), ("validate", self.director_user.employee_id))

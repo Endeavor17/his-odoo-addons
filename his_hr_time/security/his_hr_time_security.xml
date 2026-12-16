@@ -38,6 +38,27 @@
         <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_attendance')), (4, ref('his_hr_dossier.group_hr_admin'))]"/>
     </record>
 
+    <!-- La direction decide pour l'agent de pointage (2026-12-16), et ne voit que ce qui le concerne. -->
+    <record id="rule_anomaly_director" model="ir.rule">
+        <field name="name">Attendance anomaly: the attendance officer's, for the executive director</field>
+        <field name="model_id" ref="model_his_hr_time_anomaly"/>
+        <field name="domain_force" eval="&quot;[('employee_id.user_id.all_group_ids', 'in', [%s])]&quot; % ref('his_hr_dossier.group_hr_attendance')"/>
+        <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_director'))]"/>
+    </record>
+    <record id="rule_overtime_director" model="ir.rule">
+        <field name="name">Overtime request: the attendance officer's, for the executive director</field>
+        <field name="model_id" ref="model_his_hr_overtime_request"/>
+        <field name="domain_force" eval="&quot;[('employee_id.user_id.all_group_ids', 'in', [%s])]&quot; % ref('his_hr_dossier.group_hr_attendance')"/>
+        <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_director'))]"/>
+    </record>
+
+    <record id="rule_overtime_line_director" model="ir.rule">
+        <field name="name">Overtime worked: the attendance officer's, for the executive director</field>
+        <field name="model_id" ref="hr_attendance.model_hr_attendance_overtime_line"/>
+        <field name="domain_force" eval="&quot;[('employee_id.user_id.all_group_ids', 'in', [%s])]&quot; % ref('his_hr_dossier.group_hr_attendance')"/>
+        <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_director'))]"/>
+    </record>
+
     <!-- Demandes d'heures supplementaires et changements d'horaire : la
          responsable pour son equipe, jamais pour elle-meme. -->
     <record id="rule_overtime_team" model="ir.rule">

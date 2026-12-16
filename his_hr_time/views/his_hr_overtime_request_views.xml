@@ -21,9 +21,9 @@
             <form class="o_his_ui">
                 <header>
                     <button name="action_his_approve" type="object" string="Approve" class="btn-primary"
-                        invisible="state != 'waiting'" groups="his_hr_dossier.group_hr_head"/>
+                        invisible="state != 'waiting'" groups="his_hr_dossier.group_hr_head,his_hr_dossier.group_hr_director"/>
                     <button name="action_his_refuse" type="object" string="Refuse"
-                        invisible="state != 'waiting'" groups="his_hr_dossier.group_hr_head"/>
+                        invisible="state != 'waiting'" groups="his_hr_dossier.group_hr_head,his_hr_dossier.group_hr_director"/>
                     <field name="state" widget="statusbar" invisible="not state"/>
                 </header>
                 <sheet>
@@ -51,11 +51,38 @@
         <field name="arch" type="xml">
             <search>
                 <field name="employee_id"/>
-                <filter name="waiting" string="Waiting for HR Manager" domain="[('state', '=', 'waiting')]"/>
+                <filter name="waiting" string="Waiting for a Decision" domain="[('state', '=', 'waiting')]"/>
                 <filter name="emergency" string="Emergencies" domain="[('kind', '=', 'emergency')]"/>
                 <separator/>
                 <filter name="date" date="date"/>
             </search>
+        </field>
+    </record>
+    <!-- Les heures faites par l'agent de pointage : la direction les approuve (elle n'a pas l'application Presences). -->
+    <record id="hr_attendance_overtime_line_view_list_director" model="ir.ui.view">
+        <field name="name">hr.attendance.overtime.line.list.director</field>
+        <field name="model">hr.attendance.overtime.line</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0" class="o_his_ui">
+                <field name="date"/>
+                <field name="employee_id"/>
+                <field name="duration" string="Hours"/>
+                <field name="status" widget="badge"/>
+                <button name="action_approve" type="object" string="Approve" invisible="status == 'approved'"/>
+                <button name="action_refuse" type="object" string="Refuse" invisible="status == 'refused'"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_his_hr_overtime_line_director" model="ir.actions.act_window">
+        <field name="name">Overtime Worked</field>
+        <field name="res_model">hr.attendance.overtime.line</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="hr_attendance_overtime_line_view_list_director"/>
+        <field name="domain">[('status', '=', 'to_approve')]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_empty_folder">No overtime to decide</p>
+            <p>The overtime worked by the attendance officer and the HR Manager appears here for your decision.</p>
         </field>
     </record>
     <record id="action_his_hr_overtime_request" model="ir.actions.act_window">

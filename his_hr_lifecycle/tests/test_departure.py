@@ -289,3 +289,26 @@ class TestDeparture(HisHrCase):
         self.assertEqual(
             acts.filtered(lambda a: a.user_id == self.payroll_user).summary, "Prepare the final settlement"
         )
+
+    def test_departure_moves_by_its_buttons_only(self):
+        Departure = self.Departure.with_user(self.admin_user)
+        vals = {"employee_id": self.employee.id, "reason": "other", "effective_date": self.today}
+        for extra in ({"state": "effective"}, {"clearance_validated_on": self.today}):
+            with self.subTest(extra), self.assertRaisesRegex(AccessError, "through its buttons"), self.cr.savepoint():
+                Departure.create({**vals, **extra})
+        dep = Departure.create(vals)
+        for extra in ({"state": "closed"}, {"clearance_validated_by_id": self.admin_user.id}):
+            with self.subTest(extra), self.assertRaisesRegex(AccessError, "through its buttons"):
+                dep.write(extra)
+        self.assertTrue(self.employee.active)
+        with self.assertRaises(AccessError):
+            dep.with_user(self.payroll_user).action_cancel()
+        dep.action_cancel()
+        self.assertEqual(dep.state, "cancelled")
+
+    def test_registered_departure_stays(self):
+        dep = self._registered().with_user(self.admin_user)
+        with self.assertRaisesRegex(AccessError, "through its buttons"):
+            dep.write({"employee_id": self.teacher.id})
+        with self.assertRaisesRegex(UserError, "Cancel a departure"):
+            dep.unlink()

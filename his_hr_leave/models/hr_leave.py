@@ -6,10 +6,37 @@ from datetime import datetime, time, timedelta
 import pytz
 from odoo import Command, _, api, fields, models
 from odoo.addons.his_hr_dossier.models.lang import his_lang
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, UserError
 from odoo.tools import format_date, formatLang
 
 _logger = logging.getLogger(__name__)
+
+# Ce qui vaut decision sur un conge ; annuler le sien reste permis.
+DECISIONS = ("confirm", "validate1", "validate", "refuse")
+# Ce que la direction peut decider, par etat (elle valide en une fois).
+DIRECTOR_STEPS = {
+    "confirm": ("validate", "refuse"),
+    "validate1": ("validate", "refuse"),
+    "validate": ("refuse",),
+    "refuse": ("validate",),
+}
+# Ce qui change un conge deja approuve.
+TERMS = {
+    "employee_id",
+    "holiday_status_id",
+    "date_from",
+    "date_to",
+    "request_date_from",
+    "request_date_to",
+    "request_date_from_period",
+    "request_date_to_period",
+    "request_hour_from",
+    "request_hour_to",
+    "request_unit_half",
+    "request_unit_hours",
+    "number_of_days",
+    "number_of_hours",
+}
 
 
 class HrLeave(models.Model):
@@ -90,12 +117,27 @@ class HrLeave(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         leaves = super().create(vals_list)
+        if not self.env.su:
+            # Sur le resultat : l'etat peut aussi venir d'un default_state du contexte.
+            leaves.filtered(
+                lambda lv: lv.state != "confirm" and lv.validation_type != "no_validation"
+            )._his_check_decider()
         leaves.filtered(lambda lv: lv.holiday_status_id.his_certificate and lv.employee_id)._his_on_declared()
         return leaves
 
     def write(self, vals):
         was_certificate = {lv.id: lv.holiday_status_id.his_certificate for lv in self}
+        # Allonger un conge approuve, ou le passer a son nom, c'est l'approuver : verifie avant et apres.
+        decided = not self.env.su and bool({"state", *TERMS} & vals.keys())
+        if decided:
+            if TERMS & vals.keys():
+                self._his_approved()._his_check_decider()
+            if vals.get("state") and self.env.context.get("leave_fast_create"):
+                # Le coeur saute alors son controle, et un appel RPC peut poser cette cle.
+                self._check_approval_update(vals["state"])
         res = super().write(vals)
+        if decided:
+            self._his_approved()._his_check_decider()
         if vals.get("state") in ("refuse", "cancel"):
             self._his_cancel_deadlines()
         if "holiday_status_id" in vals:
@@ -274,7 +316,7 @@ class HrLeave(models.Model):
         if self.env.user in approvers:
             return _("You decide on this request.")
         names = ", ".join(approvers.mapped("name")) or _("HR")
-        if self.validation_type == "both" and self.state == "confirm":
+        if self.validation_type == "both" and self.state == "confirm" and not self._his_is_hr_leave():
             text = _("Approval by %s, then validation by HR.", names)
         else:
             text = _("Decision by %s.", names)
@@ -286,7 +328,81 @@ class HrLeave(models.Model):
 
     # --- Approbation ----------------------------------------------------------
 
+    def _his_is_hr_leave(self):
+        """Conge de l'Administration RH ou de la Responsable RH : la direction en decide (2026-12-16)."""
+        self.ensure_one()
+        user = self.sudo().employee_id.user_id
+        return bool(user) and user.has_group("his_hr_dossier.group_hr_admin")
+
+    def _his_decider_refusal(self):
+        """Pourquoi l'utilisateur ne decide pas de ce conge ; vide s'il le peut."""
+        self.ensure_one()
+        if self.sudo().employee_id.user_id == self.env.user:
+            return _("You cannot decide on your own time off: another approver does it.")
+        if self._his_is_hr_leave() and not self.env.user.has_group("his_hr_dossier.group_hr_director"):
+            return _("The executive director decides on the time off of HR Administration and the HR Manager.")
+        return False
+
+    def _his_approved(self):
+        return self.filtered(lambda lv: lv.state in ("validate1", "validate") and lv.validation_type != "no_validation")
+
+    def _validate_leave_request(self):
+        # L'assistant « Demandes multiples » l'appelle sur tout : une demande en attente n'est pas une absence.
+        return super(HrLeave, self.filtered(lambda lv: lv.state == "validate"))._validate_leave_request()
+
+    def _his_check_decider(self):
+        for leave in self:
+            refusal = leave._his_decider_refusal()
+            if refusal:
+                raise UserError(refusal)
+
+    def _check_approval_update(self, state, raise_if_not_possible=True):
+        if self.env.su or state not in DECISIONS:
+            return super()._check_approval_update(state, raise_if_not_possible)
+        others = self
+        for leave in self.filtered(lambda lv: lv.validation_type != "no_validation"):
+            refusal = leave._his_decider_refusal()
+            if not refusal and leave._his_is_hr_leave():
+                # Le coeur ne connait pas la direction : ses etapes sont celles d'ici.
+                others -= leave
+                if state not in DIRECTOR_STEPS.get(leave.state, ()):
+                    refusal = _("This step is not possible for this time off.")
+            if refusal:
+                if raise_if_not_possible:
+                    raise UserError(refusal)
+                return False
+        return super(HrLeave, others)._check_approval_update(state, raise_if_not_possible) if others else True
+
+    def _his_as_director(self, state):
+        """Les conges de la RH, decides par la direction : en sudo (elle n'a aucun droit RH), a son nom."""
+        if not self.env.su and self and all(lv._his_is_hr_leave() and not lv._his_decider_refusal() for lv in self):
+            self._check_approval_update(state)
+            return self.sudo()
+        return self
+
+    def _check_double_validation_rules(self, employees, state):
+        # En sudo, _his_as_director a deja verifie qui decide ; le coeur ne regarde que les groupes RH.
+        return None if self.env.su else super()._check_double_validation_rules(employees, state)
+
+    @api.depends_context("uid")
+    def _compute_description(self):
+        res = super()._compute_description()
+        if self.env.user.has_group("his_hr_dossier.group_hr_director"):
+            # Qui decide lit le motif.
+            for leave in self.filtered(lambda lv: lv._his_is_hr_leave()):
+                leave.name = leave.sudo().private_name
+        return res
+
+    def action_approve(self, check_state=True):
+        return super(HrLeave, self._his_as_director("validate")).action_approve(check_state=check_state)
+
     def _get_responsible_for_approval(self):
+        if (
+            self.state in ("confirm", "validate1")
+            and self.validation_type != "no_validation"
+            and self._his_is_hr_leave()
+        ):
+            return (self.employee_id.company_id or self.env.company)._his_hr_user("director")
         responsible = super()._get_responsible_for_approval()
         hr_step = self.validation_type == "hr" or (self.validation_type == "both" and self.state == "validate1")
         if not responsible and hr_step:
@@ -308,7 +424,7 @@ class HrLeave(models.Model):
 
     def action_refuse(self):
         reason = self.env.context.get("his_refuse_reason")
-        res = super().action_refuse()
+        res = super(HrLeave, self._his_as_director("refuse")).action_refuse()
         # Un refus sans motif (appel interne) efface celui d'un refus precedent.
         self.sudo().his_refuse_reason = reason or False
         if reason:
@@ -345,7 +461,8 @@ class HrLeave(models.Model):
                     )
                 leave.his_reminded = True
             elif leave.create_date <= now - timedelta(hours=hours + escalation):
-                admin = (leave.employee_id.company_id or self.env.company)._his_hr_user("admin")
+                role = "director" if leave._his_is_hr_leave() else "admin"
+                admin = (leave.employee_id.company_id or self.env.company)._his_hr_user(role)
                 leave.activity_schedule(
                     "mail.mail_activity_data_todo",
                     summary=admin._his_lang_env()._("Escalation: time off of %s waiting for approval", name),

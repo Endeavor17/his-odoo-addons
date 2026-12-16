@@ -2693,3 +2693,21 @@ msgstr "<i class=\"fa fa-calendar me-1\" title=\"تاريخ البدء\"/>"
 #: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.his_hr_hiring_view_kanban
 msgid "<span>documents to send</span>"
 msgstr "<span>وثائق يجب إرسالها</span>"
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_departure.py:0
+msgid "A departure moves through its buttons only."
+msgstr "لا تتقدم المغادرة إلا عبر أزرارها."
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_departure.py:0
+msgid "Only HR Administration cancels a departure."
+msgstr "إدارة الموارد البشرية وحدها تلغي المغادرة."
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_departure.py:0
+msgid "Cancel a departure instead of deleting it."
+msgstr "ألغِ المغادرة بدلًا من حذفها."

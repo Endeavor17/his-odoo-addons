@@ -21,6 +21,19 @@ MANAGER_FIELDS = {"handover_note", "line_ids"}
 IT_FIELDS = {"line_ids"}
 
 
+# Poses par les boutons (sudo) : l'etat rend le depart effectif, le quitus et les pieces permettent de clore.
+WORKFLOW_FIELDS = {
+    "state",
+    "clearance_validated_by_id",
+    "clearance_validated_on",
+    "notice_ack_id",
+    "certificate_ack_id",
+    "settlement_ack_id",
+    "review_id",
+    "exit_input_id",
+}
+
+
 class HisHrDeparture(models.Model):
     """Le depart (p.4) : tous les motifs convergent ici. Se termine par
     l'assistant de depart d'Odoo, pour que ses champs et l'archivage du compte
@@ -98,8 +111,21 @@ class HisHrDeparture(models.Model):
             ):
                 raise ValidationError(_("%s already has a departure under way.", dep.employee_id.name))
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        departures = super().create(vals_list)
+        if not self.env.su and any(
+            dep.state != "draft" or any(dep[f] for f in WORKFLOW_FIELDS - {"state"}) for dep in departures.sudo()
+        ):
+            raise AccessError(_("A departure moves through its buttons only."))
+        return departures
+
     def write(self, vals):
         user = self.env.user
+        if not self.env.su and (
+            WORKFLOW_FIELDS & vals.keys() or ("employee_id" in vals and self.filtered(lambda d: d.state != "draft"))
+        ):
+            raise AccessError(_("A departure moves through its buttons only."))
         if not self.env.su and not user.has_group("hr.group_hr_user"):
             allowed = MANAGER_FIELDS if user.has_group("his_hr_dossier.group_hr_team_manager") else IT_FIELDS
             if set(vals) - allowed:
@@ -110,6 +136,11 @@ class HisHrDeparture(models.Model):
             for dep in self.filtered(lambda d: d.state == "in_progress"):
                 dep.sudo().activity_ids.write({"date_deadline": dep.effective_date})
         return res
+
+    @api.ondelete(at_uninstall=False)
+    def _unlink_only_draft_or_cancelled(self):
+        if self.filtered(lambda d: d.state not in ("draft", "cancelled")):
+            raise UserError(_("Cancel a departure instead of deleting it."))
 
     # --- Outils -----------------------------------------------------------------
 
@@ -336,8 +367,10 @@ class HisHrDeparture(models.Model):
             dep.activity_ids.action_feedback()
 
     def action_cancel(self):
+        if not (self.env.su or self.env.user.has_group("his_hr_dossier.group_hr_admin")):
+            raise AccessError(_("Only HR Administration cancels a departure."))
         cancelled = self.filtered(lambda d: d.state in ("draft", "in_progress"))
-        cancelled.write({"state": "cancelled"})
+        cancelled.sudo().write({"state": "cancelled"})
         cancelled.sudo().activity_ids.unlink()
         # Les lettres du depart lui-meme ; une lettre de fin venue d'une revue reste a la revue.
         self.env["his.hr.acknowledgement"].sudo().search(

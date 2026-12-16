@@ -4,7 +4,7 @@
 from odoo import Command
 from odoo.addons.his_hr_base import BACKUP_TABLE, post_init_hook
 from odoo.exceptions import AccessError, ValidationError
-from odoo.tests import TransactionCase, tagged
+from odoo.tests import TransactionCase, new_test_user, tagged
 from odoo.tools import mute_logger
 from psycopg2 import IntegrityError
 
@@ -317,6 +317,15 @@ class TestPersonLink(TransactionCase):
         employee = self._employee()
         with self.assertRaises(ValidationError):
             employee.person_id.numero_carte = "04:A2:B3:C4"
+
+    def test_le_matricule_ne_se_tape_pas_sur_la_fiche_employe(self):
+        rh = new_test_user(self.env, login="zz_rh_mat", groups="base.group_user,hr.group_hr_user")
+        employe = self.env["hr.employee"].with_user(rh).create({"name": "Zz Matricule"})
+        vrai = employe.matricule_institutionnel
+        self.assertTrue(vrai)
+        with self.assertRaisesRegex(AccessError, "issued by the system"):
+            employe.matricule_institutionnel = "HIS-2020-777777-0"
+        self.assertEqual(employe.matricule_institutionnel, vrai)
 
 
 @tagged("post_install", "-at_install")

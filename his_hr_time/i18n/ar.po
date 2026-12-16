@@ -1199,8 +1199,8 @@ msgstr "القيمة"
 #. module: his_hr_time
 #: model:ir.model.fields.selection,name:his_hr_time.selection__his_hr_overtime_request__state__waiting
 #: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_overtime_request_view_search
-msgid "Waiting for HR Manager"
-msgstr "في انتظار مسؤولة الموارد البشرية"
+msgid "Waiting for a Decision"
+msgstr "في انتظار القرار"
 
 #. module: his_hr_time
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__website_message_ids
@@ -1315,3 +1315,56 @@ msgstr "الساعات"
 #: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_overtime_request_view_form
 msgid "Hours to Work"
 msgstr "الساعات المطلوب عملها"
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/hr_employee.py:0
+msgid "You cannot decide on your own attendance or overtime: another person does it."
+msgstr "لا يمكنك البت في حضورك أو ساعاتك الإضافية بنفسك: يقوم بذلك شخص آخر."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/hr_employee.py:0
+msgid "The executive director decides on the attendance and overtime of this officer."
+msgstr "المدير التنفيذي هو من يبت في حضور هذا الموظف وساعاته الإضافية."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/hr_attendance.py:0
+msgid "You cannot change your own attendance: another officer does it."
+msgstr "لا يمكنك تعديل حضورك بنفسك: يقوم بذلك موظف آخر."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_time_anomaly.py:0
+msgid "An attendance anomaly changes through its buttons only."
+msgstr "لا يتغير خلل الحضور إلا عبر أزراره."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_overtime_request.py:0
+msgid "You cannot request overtime for yourself: your manager does it."
+msgstr "لا يمكنك طلب ساعات إضافية لنفسك: يقوم بذلك مسؤولك."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_overtime_request.py:0
+msgid "Overtime of %s: approve or refuse"
+msgstr "ساعات إضافية لـ %s: قبول أو رفض"
+
+#. module: his_hr_time
+#: model:ir.actions.act_window,name:his_hr_time.action_his_hr_overtime_line_director
+msgid "Overtime Worked"
+msgstr "الساعات الإضافية المنجزة"
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/model_terms:ir.actions.act_window,help:his_hr_time.action_his_hr_overtime_line_director:0
+msgid "No overtime to decide"
+msgstr "لا توجد ساعات إضافية للبت فيها"
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/model_terms:ir.actions.act_window,help:his_hr_time.action_his_hr_overtime_line_director:0
+msgid "The overtime worked by the attendance officer and the HR Manager appears here for your decision."
+msgstr "تظهر هنا الساعات الإضافية لموظف الحضور ومسؤولة الموارد البشرية لاتخاذ قرارك."
