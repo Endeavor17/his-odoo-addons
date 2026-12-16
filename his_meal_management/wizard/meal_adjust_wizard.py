@@ -47,8 +47,19 @@ class MealAdjustWizard(models.TransientModel):
             if not wizard.credits:
                 raise UserError(_("Enter a number of credits to grant or take back."))
 
+    def _his_own_partners(self):
+        """The contact of the login, and the one of the person record: HR may have made it before the login."""
+        employees = self.env["hr.employee"].sudo().with_context(active_test=False)
+        employees = employees.search([("user_id", "=", self.env.uid)])
+        own = self.env.user.partner_id | employees.work_contact_id
+        if "person_id" in employees:  # his_hr_base, not a dependency
+            own |= employees.person_id.partner_id
+        return own
+
     def action_apply(self):
         self.ensure_one()
+        if self.partner_id in self._his_own_partners():
+            raise UserError(_("You cannot correct your own meal credits: another Meal Officer does it."))
         # sudo because the officer holds no create right on subscriptions - on
         # purpose, so this wizard stays the only door. It keeps the user, so
         # the ledger still names the officer.

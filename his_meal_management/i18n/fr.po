@@ -1770,3 +1770,9 @@ msgstr "Abonnement annulé"
 #: code:addons/his_meal_management/models/meal_transaction.py:0
 msgid "Meal transactions are written by the operation they record, never by hand."
 msgstr "Un mouvement repas est écrit par l'opération qu'il enregistre, jamais à la main."
+
+#. module: his_meal_management
+#. odoo-python
+#: code:addons/his_meal_management/wizard/meal_adjust_wizard.py:0
+msgid "You cannot correct your own meal credits: another Meal Officer does it."
+msgstr "Vous ne pouvez pas corriger vos propres crédits repas : un autre responsable des repas s'en charge."

@@ -274,6 +274,29 @@ class TestMealCredits(TransactionCase):
         self.assertEqual(sorted(adjusts.mapped("credits")), [-1, 3])
         self.assertEqual(adjusts.user_id, officer, "the ledger names the officer, not the superuser")
 
+    def test_an_officer_does_not_correct_their_own_wallet(self):
+        groups = "base.group_user,his_meal_management.group_meal_officer"
+        mine = make_person(self.env, "Officier Repas", type_personne="employe").partner_id
+        officer = new_test_user(self.env, login="officier.soi", groups=groups, partner_id=mine.id)
+        wallets = [(officer, mine)]
+        late = new_test_user(self.env, login="officier.tard", groups=groups)
+        employee = self.env["hr.employee"].create({"name": "Officier Contact"})
+        if "person_id" in employee:  # his_hr_base: the wallet hangs off the employee's person record
+            # The login came after the employee record: its contact is not the one holding the wallet.
+            employee.user_id = late
+            self.assertNotEqual(employee.person_id.partner_id, late.partner_id)
+            wallets.append((late, employee.person_id.partner_id))
+        for user, wallet in wallets:
+            Wizard = self.env["his.meal.adjust.wizard"].with_user(user)
+            for amount in (5, -1):
+                with self.subTest(user.login, amount=amount), self.assertRaisesRegex(UserError, "your own meal"):
+                    Wizard.create({"partner_id": wallet.id, "credits": amount, "reason": "x"}).action_apply()
+            self.assertFalse(wallet.meal_transaction_ids)
+        self.env["his.meal.adjust.wizard"].with_user(late).create(
+            {"partner_id": mine.id, "credits": 5, "reason": "colleague"}
+        ).action_apply()
+        self.assertEqual(mine.meal_credits_remaining, 5)
+
     def test_half_a_credit_can_be_spent_and_the_constraint_still_holds(self):
         """A 300 DA meal costs 0.5, so the balance has to carry halves."""
         self.student._grant_meal_credits(self.weekly)
