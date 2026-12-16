@@ -177,6 +177,17 @@ class TestAnomalies(HisTimeCase):
         self.assertEqual(late.state, "unjustified")
         self.assertFalse(late.activity_ids)
 
+    def test_late_import_clears_an_absence_past_its_deadline(self):
+        self.env["ir.config_parameter"].sudo().set_param("his_hr.anomaly_notify", "True")
+        self._punch("2027-03-08 08:00:00", "2027-03-08 17:00:00", pid="1002")
+        self.Anomaly._his_match_day(MONDAY)
+        absence = self._anomalies(self.employee)
+        absence.deadline = datetime.now() - timedelta(hours=1)
+        self.Anomaly._cron_his_deadline()
+        self.assertEqual((absence.kind, absence.state), ("absence", "unjustified"))
+        self._punch("2027-03-08 08:00:00", "2027-03-08 17:00:00")
+        self.assertFalse(self._anomalies(self.employee))
+
     def test_employee_sees_only_own_anomalies(self):
         self._day_with_data()
         own = self._anomalies(self.employee)

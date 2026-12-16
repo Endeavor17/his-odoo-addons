@@ -2,7 +2,7 @@ from datetime import timedelta
 
 from odoo import _, api, fields, models
 from odoo.addons.his_hr_dossier.models.titles import his_title
-from odoo.exceptions import ValidationError
+from odoo.exceptions import AccessError, ValidationError
 
 
 class HisHrShiftChange(models.Model):
@@ -105,19 +105,29 @@ class HisHrShiftChange(models.Model):
                     Anomaly._his_match_day(day, employees)
                 day += timedelta(days=1)
 
+    def _his_check_not_own(self):
+        """Changer son propre poste effacerait son retard : un autre le fait (2026-12-16)."""
+        people = self.sudo().employee_id | self.sudo().other_employee_id
+        if not self.env.su and self.env.user in people.user_id:
+            raise AccessError(_("You cannot change your own shift: another officer or your manager does it."))
+
     @api.model_create_multi
     def create(self, vals_list):
         changes = super().create(vals_list)
+        changes._his_check_not_own()
         changes._his_rematch()
         return changes
 
     def write(self, vals):
+        self._his_check_not_own()
         before = [(c.employee_id | c.other_employee_id, c.date_from, c.date_to) for c in self.sudo()]
         res = super().write(vals)
+        self._his_check_not_own()
         self._his_rematch(before)
         return res
 
     def unlink(self):
+        self._his_check_not_own()
         before = [(c.employee_id | c.other_employee_id, c.date_from, c.date_to) for c in self.sudo()]
         res = super().unlink()
         self.browse()._his_rematch(before)

@@ -1377,3 +1377,9 @@ msgstr "Vous ne pouvez pas modifier vos propres pointages : un autre agent s'en 
 #: code:addons/his_hr_time/wizards/his_hr_punch_import.py:0
 msgid "%(own)s line(s) of your own left out: ask a colleague to import the same file."
 msgstr "%(own)s ligne(s) vous concernant laissée(s) de côté : demandez à un collègue d'importer le même fichier."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_shift_change.py:0
+msgid "You cannot change your own shift: another officer or your manager does it."
+msgstr "Vous ne pouvez pas modifier votre propre poste : un autre agent ou votre responsable s'en charge."

@@ -1380,3 +1380,9 @@ msgstr "لا يمكنك تعديل تسجيلات حضورك الخاصة: يت�
 #: code:addons/his_hr_time/wizards/his_hr_punch_import.py:0
 msgid "%(own)s line(s) of your own left out: ask a colleague to import the same file."
 msgstr "تُرك %(own)s سطر (أسطر) تخصك: اطلب من زميل استيراد الملف نفسه."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_shift_change.py:0
+msgid "You cannot change your own shift: another officer or your manager does it."
+msgstr "لا يمكنك تغيير مناوبتك الخاصة: يتولى ذلك موظف آخر أو مسؤولك."

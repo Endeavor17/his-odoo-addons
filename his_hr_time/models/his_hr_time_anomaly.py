@@ -153,7 +153,8 @@ class HisHrTimeAnomaly(models.Model):
                     continue
                 found = {vals["kind"]: vals for vals in found}
                 mine = existing.get(emp, Anomaly)
-                decided = mine.filtered(lambda a: a.state != "open")
+                # "unjustified" vient du delai, pas d'une decision : un import tardif l'efface aussi.
+                decided = mine.filtered(lambda a: a.state not in ("open", "unjustified"))
                 for anomaly in mine - decided:
                     vals = found.pop(anomaly.kind, None)
                     if vals is None:
