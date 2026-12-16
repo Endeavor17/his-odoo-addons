@@ -1,9 +1,10 @@
+from odoo.addons.his_access_base.tests.common import EveryRoleAtOnce
 from odoo.addons.point_of_sale.tests.common import TestPoSCommon
 from odoo.tests import new_test_user, tagged
 
 
 @tagged("post_install", "-at_install")
-class TestPaperConsumption(TestPoSCommon):
+class TestPaperConsumption(EveryRoleAtOnce, TestPoSCommon):
     """Une copie vendue sort son papier du stock du comptoir.
 
     Le papier part vers « Consommation Copy Center », pas vers Customers : il
