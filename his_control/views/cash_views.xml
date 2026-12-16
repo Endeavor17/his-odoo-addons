@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_gap_list" model="ir.ui.view">
+        <field name="name">his.cash.discrepancy.control.list</field>
+        <field name="model">his.cash.discrepancy</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="date"/>
+                <field name="name"/>
+                <field name="kind"/>
+                <field name="journal_id" options="{'no_open': True}"/>
+                <field name="holder_id" options="{'no_open': True}"/>
+                <field name="holder_employee_id" options="{'no_open': True}"/>
+                <field name="expected"/>
+                <field name="counted"/>
+                <field name="amount"/>
+                <field name="tier"/>
+                <field name="manager_note"/>
+                <field name="finance_decision"/>
+                <field name="finance_note"/>
+                <field name="state" widget="badge"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_gap_search" model="ir.ui.view">
+        <field name="name">his.cash.discrepancy.control.search</field>
+        <field name="model">his.cash.discrepancy</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="holder_id"/>
+                <field name="holder_employee_id"/>
+                <group>
+                    <filter name="by_journal_id" string="Cash Box" context="{'group_by': 'journal_id'}"/>
+                    <filter name="by_holder_id" string="Holder" context="{'group_by': 'holder_id'}"/>
+                    <filter name="by_tier" string="Size" context="{'group_by': 'tier'}"/>
+                    <filter name="by_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_gap" model="ir.actions.act_window">
+        <field name="name">Cash Gaps</field>
+        <field name="res_model">his.cash.discrepancy</field>
+        <field name="view_mode">list</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('view_gap_list')})]"/>
+        <field name="search_view_id" ref="view_gap_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing to review here yet</p>
+        </field>
+    </record>
+
+    <record id="view_transfer_list" model="ir.ui.view">
+        <field name="name">his.cash.transfer.control.list</field>
+        <field name="model">his.cash.transfer</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="name"/>
+                <field name="from_journal_id" options="{'no_open': True}"/>
+                <field name="to_journal_id" options="{'no_open': True}"/>
+                <field name="amount_sent"/>
+                <field name="amount_received"/>
+                <field name="sent_by" options="{'no_open': True}"/>
+                <field name="sent_employee_id" options="{'no_open': True}"/>
+                <field name="sent_at"/>
+                <field name="received_by" options="{'no_open': True}"/>
+                <field name="received_employee_id" options="{'no_open': True}"/>
+                <field name="received_at"/>
+                <field name="state" widget="badge"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_transfer_search" model="ir.ui.view">
+        <field name="name">his.cash.transfer.control.search</field>
+        <field name="model">his.cash.transfer</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="sent_by"/>
+                <field name="received_by"/>
+                <group>
+                    <filter name="by_from_journal_id" string="From" context="{'group_by': 'from_journal_id'}"/>
+                    <filter name="by_to_journal_id" string="To" context="{'group_by': 'to_journal_id'}"/>
+                    <filter name="by_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_transfer" model="ir.actions.act_window">
+        <field name="name">Cash Transfers</field>
+        <field name="res_model">his.cash.transfer</field>
+        <field name="view_mode">list</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('view_transfer_list')})]"/>
+        <field name="search_view_id" ref="view_transfer_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing to review here yet</p>
+        </field>
+    </record>
+
+    <record id="view_count_list" model="ir.ui.view">
+        <field name="name">his.cash.count.control.list</field>
+        <field name="model">his.cash.count</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="date"/>
+                <field name="journal_id" options="{'no_open': True}"/>
+                <field name="kind"/>
+                <field name="user_id" options="{'no_open': True}"/>
+                <field name="expected"/>
+                <field name="counted"/>
+                <field name="difference"/>
+                <field name="note"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_count_search" model="ir.ui.view">
+        <field name="name">his.cash.count.control.search</field>
+        <field name="model">his.cash.count</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="user_id"/>
+                <group>
+                    <filter name="by_journal_id" string="Cash Box" context="{'group_by': 'journal_id'}"/>
+                    <filter name="by_user_id" string="Person" context="{'group_by': 'user_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_count" model="ir.actions.act_window">
+        <field name="name">Cash Counts</field>
+        <field name="res_model">his.cash.count</field>
+        <field name="view_mode">list</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('view_count_list')})]"/>
+        <field name="search_view_id" ref="view_count_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing to review here yet</p>
+        </field>
+    </record>
+
+    <record id="view_meal_list" model="ir.ui.view">
+        <field name="name">his.meal.transaction.control.list</field>
+        <field name="model">his.meal.transaction</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="date"/>
+                <field name="partner_id" options="{'no_open': True}"/>
+                <field name="credits"/>
+                <field name="balance_after"/>
+                <field name="note"/>
+                <field name="user_id" options="{'no_open': True}"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_meal_search" model="ir.ui.view">
+        <field name="name">his.meal.transaction.control.search</field>
+        <field name="model">his.meal.transaction</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="partner_id"/>
+                <field name="user_id"/>
+                <field name="note"/>
+                <group>
+                    <filter name="by_user_id" string="Officer" context="{'group_by': 'user_id'}"/>
+                    <filter name="by_partner_id" string="Person" context="{'group_by': 'partner_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_meal" model="ir.actions.act_window">
+        <field name="name">Meal Credit Corrections</field>
+        <field name="res_model">his.meal.transaction</field>
+        <field name="view_mode">list</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('view_meal_list')})]"/>
+        <field name="search_view_id" ref="view_meal_search"/>
+        <field name="domain">[('type', '=', 'adjust')]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing to review here yet</p>
+        </field>
+    </record>
+</odoo>

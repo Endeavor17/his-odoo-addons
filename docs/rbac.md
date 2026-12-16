@@ -87,6 +87,12 @@ Certaines paires de rôles ne se cumulent pas. Première inscrite :
 **Finance (encaissement)** et **Conseiller Admissions** — qui encaisse ne doit
 pas être celui qui a vendu, l'encaissement faisant basculer le lead en gagné.
 
+Depuis le 2026-12-16 s'y ajoutent : acheter, recevoir la marchandise ou tenir les caisses,
+d'un côté, et la **Finance**, de l'autre ; corriger les crédits repas et vendre en caisse ;
+préparer la paie des enseignants et la payer, ou signer leurs contrats ; saisir les missions
+et les payer. Un **intérim** de la Finance par les Achats reste permis (grille du
+2026-12-09) : c'est alors chaque dossier qui refuse deux étapes à la même personne.
+
 Le test vérifie aussi qu'aucun des deux n'implique l'autre par une chaîne : le
 cumul se ferait alors sans que personne l'ait coché.
 

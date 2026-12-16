@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="role_controller" model="his.role">
+            <field name="name">Internal Controller</field>
+            <field name="description">Reads purchases, payments, till cash, meal corrections, teacher pay, hours and stand-ins. Changes nothing. Held with no operating role.</field>
+            <field name="group_ids" eval="[Command.set([ref('group_controller')])]"/>
+        </record>
+    </data>
+</odoo>

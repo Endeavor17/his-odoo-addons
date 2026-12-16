@@ -3,6 +3,7 @@ import base64
 from datetime import timedelta
 
 from odoo import fields
+from odoo.addons.his_access_base.tests.common import before_the_pairs
 from odoo.exceptions import UserError, ValidationError
 from odoo.tests import tagged
 
@@ -125,7 +126,8 @@ class TestStandinRules(HisFinanceCase):
     def test_finance_check_at_activation(self):
         self._job(self.manager, "Buyer (test)", "purchase.group_purchase_user")
         record = self._standin(self.manager, self.storekeeper)
-        self.storekeeper.group_ids = [(4, self.env.ref("his_purchase_finance.group_finance").id)]
+        with before_the_pairs():
+            self.storekeeper.group_ids = [(4, self.env.ref("his_purchase_finance.group_finance").id)]
         with self.assertRaisesRegex(UserError, "Finance never stands in for Purchasing"):
             record.action_activate()
 
@@ -166,3 +168,41 @@ class TestStandinRules(HisFinanceCase):
         self._standin(self.finance_head, self.officer).action_activate()
         with self.assertRaisesRegex(UserError, "Can act: .*Head of Finance"):
             self._register(bill, user=self.officer).action_create_payments()
+
+    # Un interim ne devient pas un cumul permanent (2026-12-16) : le compte tient deja les groupes.
+
+    def _buyer_standing_in(self):
+        job = self._job(self.manager, "Buyer (test)", "purchase.group_purchase_manager")
+        with before_the_pairs():  # his permanent right comes from the post only
+            self.manager.group_ids = [(6, 0, (self.env.ref("base.group_user") | job.role_ids.group_ids).ids)]
+        self._standin(self.finance_head, self.manager).action_activate()
+        self.assertTrue(self.manager.has_group("his_purchase_finance.group_finance_head"))
+        return job
+
+    def test_standin_does_not_make_finance_permanent(self):
+        job = self._buyer_standing_in()
+        finance = self.env.ref("his_purchase_finance.group_finance")
+        role = self.env["his.role"].create({"name": "Finance (test)", "group_ids": [(6, 0, finance.ids)]})
+        both = self.env["hr.job"].create({"name": "Both", "role_ids": [(6, 0, (role | job.role_ids).ids)]})
+        for name, change in {
+            "post gets the role": lambda: job.write({"role_ids": [(4, role.id)]}),
+            "role gets the group": lambda: job.role_ids.write({"group_ids": [(4, finance.id)]}),
+            "moves to another post": lambda: self.manager.employee_ids.write({"job_id": both.id}),
+        }.items():
+            refused = self.assertRaisesRegex(ValidationError, "two incompatible roles")
+            with self.subTest(name), refused, self.cr.savepoint():
+                change()
+        self.env["his.standin"].search([("standin_id", "=", self.manager.id)]).action_end()
+        self.assertFalse(self.manager.has_group("his_purchase_finance.group_finance"))
+        self.assertTrue(self.manager.has_group("purchase.group_purchase_manager"))
+
+    def test_only_purchasing_stands_in_for_finance_across_a_pair(self):
+        self._job(self.storekeeper, "Storekeeper (test)", "stock.group_stock_user")
+        with self.assertRaisesRegex(ValidationError, "two incompatible roles"):
+            self._standin(self.finance_head, self.storekeeper).action_activate()
+
+    def test_two_standins_do_not_add_up_to_a_pair(self):
+        self._job(self.manager, "Buyer (test)", "purchase.group_purchase_manager")
+        self._standin(self.manager, self.outsider).action_activate()
+        with self.assertRaisesRegex(ValidationError, "incompatible|never stands in"):
+            self._standin(self.finance_head, self.outsider).action_activate()

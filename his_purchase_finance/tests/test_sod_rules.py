@@ -1,4 +1,5 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
+from odoo.addons.his_access_base.tests.common import before_the_pairs
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
 
@@ -51,7 +52,8 @@ class TestSodRules(HisFinanceCase):
 
     def test_finance_cannot_validate_receipt(self):
         order = self._confirmed()
-        self.finance2.group_ids |= self.env.ref("stock.group_stock_user")
+        with before_the_pairs():
+            self.finance2.group_ids |= self.env.ref("stock.group_stock_user")
         with self.assertRaisesRegex(UserError, "Finance does not validate receipts"):
             self._receive_as(order, self.finance2)
 
@@ -59,7 +61,8 @@ class TestSodRules(HisFinanceCase):
         order = self._confirmed()
         self._receive_as(order, self.storekeeper)
         # the storekeeper later joins Finance: still not on the file they received
-        self.storekeeper.group_ids |= self.env.ref("his_purchase_finance.group_finance")
+        with before_the_pairs():
+            self.storekeeper.group_ids |= self.env.ref("his_purchase_finance.group_finance")
         bill = self._bill(order, post=False)
         with self.assertRaisesRegex(UserError, BLOCKED):
             bill.with_user(self.storekeeper).action_post()
@@ -263,7 +266,8 @@ class TestSodRules(HisFinanceCase):
     def test_director_in_finance_still_sees_the_approval(self):
         request = self._request()
         self.assertFalse(request.with_user(self.finance).his_is_purchasing)
-        self.director.group_ids |= self.env.ref("his_purchase_finance.group_finance")
+        with before_the_pairs():
+            self.director.group_ids |= self.env.ref("his_purchase_finance.group_finance")
         self.assertTrue(request.with_user(self.director).his_is_purchasing)
 
     def test_creator_does_not_validate_by_a_context_default(self):

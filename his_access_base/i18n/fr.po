@@ -617,3 +617,51 @@ msgstr "Qui encaisse les frais n'est pas qui a vendu l'admission : l'encaissemen
 #: model:ir.model,name:his_access_base.model_res_groups
 msgid "Access Groups"
 msgstr "Groupes d'accès"
+
+#. module: his_access_base
+#. odoo-python
+#: code:addons/his_access_base/models/separation.py:0
+msgid "Whoever buys is not whoever confirms, checks or pays."
+msgstr "Celui qui achète n'est pas celui qui confirme, contrôle ou paie."
+
+#. module: his_access_base
+#. odoo-python
+#: code:addons/his_access_base/models/separation.py:0
+msgid "Whoever receives the goods is not whoever pays for them."
+msgstr "Celui qui reçoit la marchandise n'est pas celui qui la paie."
+
+#. module: his_access_base
+#. odoo-python
+#: code:addons/his_access_base/models/separation.py:0
+msgid "Whoever runs the tills is not whoever counts them and decides on their cash gaps."
+msgstr "Celui qui tient les caisses n'est pas celui qui les compte et tranche leurs écarts."
+
+#. module: his_access_base
+#. odoo-python
+#: code:addons/his_access_base/models/separation.py:0
+msgid "Whoever corrects meal credits is not whoever sells at a till."
+msgstr "Celui qui corrige les crédits repas n'est pas celui qui vend en caisse."
+
+#. module: his_access_base
+#. odoo-python
+#: code:addons/his_access_base/models/separation.py:0
+msgid "Whoever prepares teacher pay is not whoever pays it."
+msgstr "Celui qui prépare la paie des enseignants n'est pas celui qui la paie."
+
+#. module: his_access_base
+#. odoo-python
+#: code:addons/his_access_base/models/separation.py:0
+msgid "Whoever prepares teacher contracts is not whoever signs them."
+msgstr "Celui qui prépare les contrats des enseignants n'est pas celui qui les signe."
+
+#. module: his_access_base
+#. odoo-python
+#: code:addons/his_access_base/models/separation.py:0
+msgid "Whoever enters teacher missions is not whoever pays them."
+msgstr "Celui qui saisit les missions des enseignants n'est pas celui qui les paie."
+
+#. module: his_access_base
+#. odoo-python
+#: code:addons/his_access_base/models/separation.py:0
+msgid "The controller checks the work of others: this role is held with no operating role."
+msgstr "Le contrôleur relit le travail des autres : ce rôle ne se cumule avec aucun métier."

@@ -11,6 +11,8 @@ l'application.
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 
+from .separation import separation_kept
+
 
 class HisRole(models.Model):
     _name = "his.role"
@@ -90,8 +92,10 @@ class HisRole(models.Model):
         # ses groupes.
         tous = self.with_context(active_test=False)
         postes, comptes = tous.job_ids, tous.user_ids
-        res = super().write(vals)
-        if {"group_ids", "job_ids", "user_ids", "active"} & vals.keys():
+        if not {"group_ids", "job_ids", "user_ids", "active"} & vals.keys():
+            return super().write(vals)
+        with separation_kept(self.env):
+            res = super().write(vals)
             self._his_reapply(postes, comptes)
         return res
 

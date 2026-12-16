@@ -225,10 +225,12 @@ class HrEmployee(models.Model):
         return employes
 
     def write(self, vals):
-        res = super().write(vals)
+        if not {"job_id", "user_id"} & vals.keys():
+            return super().write(vals)
         # Un changement de poste doit se traduire dans les droits. Le faire ici
         # et non par un cron : entre les deux, la personne aurait les acces de
         # son ancien poste.
-        if "job_id" in vals or "user_id" in vals:
+        with separation_kept(self.env):
+            res = super().write(vals)
             self._his_appliquer_roles_du_poste()
         return res

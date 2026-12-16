@@ -1,0 +1,422 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_step_list" model="ir.ui.view">
+        <field name="name">his.purchase.step.control.list</field>
+        <field name="model">his.purchase.step</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="date"/>
+                <field name="step"/>
+                <field name="user_id" options="{'no_open': True}"/>
+                <field name="decision"/>
+                <field name="reason"/>
+                <field name="request_id" options="{'no_open': True}"/>
+                <field name="order_id" options="{'no_open': True}"/>
+                <field name="move_id" options="{'no_open': True}"/>
+                <field name="payment_id" options="{'no_open': True}"/>
+                <field name="partner_id" options="{'no_open': True}" optional="show"/>
+                <field name="standin_for_id" options="{'no_open': True}"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_step_search" model="ir.ui.view">
+        <field name="name">his.purchase.step.control.search</field>
+        <field name="model">his.purchase.step</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="user_id"/>
+                <field name="order_id"/>
+                <field name="move_id"/>
+                <field name="partner_id"/>
+                <field name="reason"/>
+                <filter name="by_standin" string="Done by a stand-in" domain="[('standin_id', '!=', False)]"/>
+                <group>
+                    <filter name="by_user_id" string="Person" context="{'group_by': 'user_id'}"/>
+                    <filter name="by_step" string="Step" context="{'group_by': 'step'}"/>
+                    <filter name="by_order_id" string="Purchase Order" context="{'group_by': 'order_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_step" model="ir.actions.act_window">
+        <field name="name">Purchase Steps</field>
+        <field name="res_model">his.purchase.step</field>
+        <field name="view_mode">list</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('view_step_list')})]"/>
+        <field name="search_view_id" ref="view_step_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing to review here yet</p>
+        </field>
+    </record>
+
+    <record id="view_request_list" model="ir.ui.view">
+        <field name="name">his.purchase.request.control.list</field>
+        <field name="model">his.purchase.request</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="name"/>
+                <field name="requester_id" options="{'no_open': True}"/>
+                <field name="department_id" options="{'no_open': True}"/>
+                <field name="his_purchase_type"/>
+                <field name="date_required"/>
+                <field name="estimated_amount_total"/>
+                <field name="approved_by_id" options="{'no_open': True}"/>
+                <field name="approved_on"/>
+                <field name="state" widget="badge"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_request_form" model="ir.ui.view">
+        <field name="name">his.purchase.request.control.form</field>
+        <field name="model">his.purchase.request</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0" delete="0">
+                <sheet>
+                    <h1><field name="display_name"/></h1>
+                    <group>
+                        <group>
+                            <field name="state"/>
+                            <field name="requester_id" options="{'no_open': True}"/>
+                            <field name="department_id" options="{'no_open': True}"/>
+                            <field name="his_purchase_type"/>
+                            <field name="his_purchase_category"/>
+                            <field name="date_required"/>
+                        </group>
+                        <group>
+                            <field name="justification"/>
+                            <field name="estimated_amount_total"/>
+                            <field name="approved_by_id" options="{'no_open': True}"/>
+                            <field name="approved_on"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <field name="line_ids" readonly="1">
+                        <list create="0" edit="0" delete="0">
+                            <field name="product_id" options="{'no_open': True}"/>
+                            <field name="description"/>
+                            <field name="product_qty"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_request_search" model="ir.ui.view">
+        <field name="name">his.purchase.request.control.search</field>
+        <field name="model">his.purchase.request</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="requester_id"/>
+                <field name="department_id"/>
+                <field name="approved_by_id"/>
+                <group>
+                    <filter name="by_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="by_department_id" string="Department" context="{'group_by': 'department_id'}"/>
+                    <filter name="by_approved_by_id" string="Approved By" context="{'group_by': 'approved_by_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_request" model="ir.actions.act_window">
+        <field name="name">Purchase Requests</field>
+        <field name="res_model">his.purchase.request</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('view_request_list')}), (0, 0, {'view_mode': 'form', 'view_id': ref('view_request_form')})]"/>
+        <field name="search_view_id" ref="view_request_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing to review here yet</p>
+        </field>
+    </record>
+
+    <record id="view_order_list" model="ir.ui.view">
+        <field name="name">purchase.order.control.list</field>
+        <field name="model">purchase.order</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="name"/>
+                <field name="partner_id" options="{'no_open': True}"/>
+                <field name="date_order"/>
+                <field name="user_id" options="{'no_open': True}"/>
+                <field name="his_sent_to_finance_by_id" options="{'no_open': True}"/>
+                <field name="amount_total"/>
+                <field name="state" widget="badge"/>
+                <field name="invoice_status"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_order_form" model="ir.ui.view">
+        <field name="name">purchase.order.control.form</field>
+        <field name="model">purchase.order</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0" delete="0">
+                <sheet>
+                    <h1><field name="display_name"/></h1>
+                    <group>
+                        <group>
+                            <field name="state"/>
+                            <field name="partner_id" options="{'no_open': True}"/>
+                            <field name="date_order"/>
+                            <field name="user_id" options="{'no_open': True}"/>
+                            <field name="his_sent_to_finance_by_id" options="{'no_open': True}"/>
+                        </group>
+                        <group>
+                            <field name="his_sent_to_finance_on"/>
+                            <field name="amount_untaxed"/>
+                            <field name="amount_total"/>
+                            <field name="invoice_status"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <field name="order_line" readonly="1">
+                        <list create="0" edit="0" delete="0">
+                            <field name="product_id" options="{'no_open': True}"/>
+                            <field name="name"/>
+                            <field name="product_qty"/>
+                            <field name="qty_received"/>
+                            <field name="qty_invoiced"/>
+                            <field name="price_unit"/>
+                            <field name="price_subtotal"/>
+                            <field name="currency_id" column_invisible="1"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_order_search" model="ir.ui.view">
+        <field name="name">purchase.order.control.search</field>
+        <field name="model">purchase.order</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="user_id"/>
+                <group>
+                    <filter name="by_partner_id" string="Supplier" context="{'group_by': 'partner_id'}"/>
+                    <filter name="by_user_id" string="Buyer" context="{'group_by': 'user_id'}"/>
+                    <filter name="by_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_order" model="ir.actions.act_window">
+        <field name="name">Purchase Orders</field>
+        <field name="res_model">purchase.order</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('view_order_list')}), (0, 0, {'view_mode': 'form', 'view_id': ref('view_order_form')})]"/>
+        <field name="search_view_id" ref="view_order_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing to review here yet</p>
+        </field>
+    </record>
+
+    <record id="view_anomaly_list" model="ir.ui.view">
+        <field name="name">his.purchase.anomaly.control.list</field>
+        <field name="model">his.purchase.anomaly</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="name"/>
+                <field name="order_id" options="{'no_open': True}"/>
+                <field name="partner_id" options="{'no_open': True}"/>
+                <field name="kind"/>
+                <field name="description"/>
+                <field name="declared_by_id" options="{'no_open': True}"/>
+                <field name="declared_on"/>
+                <field name="solution"/>
+                <field name="solution_note"/>
+                <field name="finance_note"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_anomaly_search" model="ir.ui.view">
+        <field name="name">his.purchase.anomaly.control.search</field>
+        <field name="model">his.purchase.anomaly</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="order_id"/>
+                <field name="partner_id"/>
+                <field name="declared_by_id"/>
+                <group>
+                    <filter name="by_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_anomaly" model="ir.actions.act_window">
+        <field name="name">Purchase Anomalies</field>
+        <field name="res_model">his.purchase.anomaly</field>
+        <field name="view_mode">list</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('view_anomaly_list')})]"/>
+        <field name="search_view_id" ref="view_anomaly_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing to review here yet</p>
+        </field>
+    </record>
+
+    <record id="view_bill_list" model="ir.ui.view">
+        <field name="name">account.move.control.list</field>
+        <field name="model">account.move</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="name"/>
+                <field name="partner_id" string="Supplier" options="{'no_open': True}"/>
+                <field name="invoice_date"/>
+                <field name="ref"/>
+                <field name="amount_total"/>
+                <field name="his_check_state" widget="badge"/>
+                <field name="his_check_reason" optional="hide"/>
+                <field name="payment_state"/>
+                <field name="state" widget="badge"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_bill_form" model="ir.ui.view">
+        <field name="name">account.move.control.form</field>
+        <field name="model">account.move</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0" delete="0">
+                <sheet>
+                    <h1><field name="display_name"/></h1>
+                    <group>
+                        <group>
+                            <field name="state"/>
+                            <field name="partner_id" string="Supplier" options="{'no_open': True}"/>
+                            <field name="invoice_date"/>
+                            <field name="invoice_date_due"/>
+                            <field name="ref"/>
+                            <field name="amount_untaxed"/>
+                            <field name="amount_total"/>
+                        </group>
+                        <group>
+                            <field name="his_check_state"/>
+                            <field name="his_check_reason"/>
+                            <field name="payment_state"/>
+                            <field name="his_original_state"/>
+                            <field name="his_cosigned_by_id" options="{'no_open': True}"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <field name="invoice_line_ids" readonly="1">
+                        <list create="0" edit="0" delete="0">
+                            <field name="name"/>
+                            <field name="quantity"/>
+                            <field name="price_unit"/>
+                            <field name="price_subtotal"/>
+                            <field name="purchase_line_id" options="{'no_open': True}"/>
+                            <field name="currency_id" column_invisible="1"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_bill_search" model="ir.ui.view">
+        <field name="name">account.move.control.search</field>
+        <field name="model">account.move</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="ref"/>
+                <group>
+                    <filter name="by_partner_id" string="Supplier" context="{'group_by': 'partner_id'}"/>
+                    <filter name="by_his_check_state" string="Finance Check" context="{'group_by': 'his_check_state'}"/>
+                    <filter name="by_payment_state" string="Payment" context="{'group_by': 'payment_state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_bill" model="ir.actions.act_window">
+        <field name="name">Supplier Invoices</field>
+        <field name="res_model">account.move</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('view_bill_list')}), (0, 0, {'view_mode': 'form', 'view_id': ref('view_bill_form')})]"/>
+        <field name="search_view_id" ref="view_bill_search"/>
+        <field name="domain">[('move_type', 'in', ('in_invoice', 'in_refund', 'in_receipt'))]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing to review here yet</p>
+        </field>
+    </record>
+
+    <record id="view_payment_list" model="ir.ui.view">
+        <field name="name">account.payment.control.list</field>
+        <field name="model">account.payment</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="date"/>
+                <field name="name"/>
+                <field name="partner_id" string="Supplier" options="{'no_open': True}"/>
+                <field name="journal_id" options="{'no_open': True}"/>
+                <field name="his_bank_reference"/>
+                <field name="amount"/>
+                <field name="partner_bank_id" options="{'no_open': True}"/>
+                <field name="his_cosigned_by_id" options="{'no_open': True}"/>
+                <field name="state" widget="badge"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_payment_search" model="ir.ui.view">
+        <field name="name">account.payment.control.search</field>
+        <field name="model">account.payment</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="his_bank_reference"/>
+                <group>
+                    <filter name="by_partner_id" string="Supplier" context="{'group_by': 'partner_id'}"/>
+                    <filter name="by_journal_id" string="Journal" context="{'group_by': 'journal_id'}"/>
+                    <filter name="by_date_month" string="Month" context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_payment" model="ir.actions.act_window">
+        <field name="name">Supplier Payments</field>
+        <field name="res_model">account.payment</field>
+        <field name="view_mode">list</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('view_payment_list')})]"/>
+        <field name="search_view_id" ref="view_payment_search"/>
+        <field name="domain">[('payment_type', '=', 'outbound'), ('partner_type', '=', 'supplier')]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing to review here yet</p>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_groups_privilege_control" model="res.groups.privilege">
+        <field name="name">Internal Control</field>
+        <field name="category_id" ref="his_access_base.module_category_his_access"/>
+    </record>
+
+    <!-- Pas d'administrateur ici : il tient deja tous les metiers relus. -->
+    <record id="group_controller" model="res.groups">
+        <field name="name">Internal Controller</field>
+        <field name="privilege_id" ref="res_groups_privilege_control"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="comment">Reads, never writes. Held with no operating role (his_access_base/models/separation.py).</field>
+    </record>
+
+    <!-- Lecture etroite : les regles disent ce que le menu montre, meme par l'API. -->
+    <record id="rule_request" model="ir.rule">
+        <field name="name">Internal controller: purchase requests</field>
+        <field name="model_id" ref="his_purchase.model_his_purchase_request"/>
+        <field name="groups" eval="[(4, ref('group_controller'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="rule_request_line" model="ir.rule">
+        <field name="name">Internal controller: purchase request lines</field>
+        <field name="model_id" ref="his_purchase.model_his_purchase_request_line"/>
+        <field name="groups" eval="[(4, ref('group_controller'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="rule_anomaly" model="ir.rule">
+        <field name="name">Internal controller: purchase anomalies</field>
+        <field name="model_id" ref="his_purchase_finance.model_his_purchase_anomaly"/>
+        <field name="groups" eval="[(4, ref('group_controller'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="rule_move" model="ir.rule">
+        <field name="name">Internal controller: supplier invoices</field>
+        <field name="model_id" ref="account.model_account_move"/>
+        <field name="groups" eval="[(4, ref('group_controller'))]"/>
+        <field name="domain_force">[('move_type', 'in', ('in_invoice', 'in_refund', 'in_receipt'))]</field>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="rule_move_line" model="ir.rule">
+        <field name="name">Internal controller: supplier invoice lines</field>
+        <field name="model_id" ref="account.model_account_move_line"/>
+        <field name="groups" eval="[(4, ref('group_controller'))]"/>
+        <field name="domain_force">[('move_id.move_type', 'in', ('in_invoice', 'in_refund', 'in_receipt'))]</field>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="rule_payment" model="ir.rule">
+        <field name="name">Internal controller: supplier payments</field>
+        <field name="model_id" ref="account.model_account_payment"/>
+        <field name="groups" eval="[(4, ref('group_controller'))]"/>
+        <field name="domain_force">[('payment_type', '=', 'outbound'), ('partner_type', '=', 'supplier')]</field>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="rule_meal" model="ir.rule">
+        <field name="name">Internal controller: meal credit corrections</field>
+        <field name="model_id" ref="his_meal_management.model_his_meal_transaction"/>
+        <field name="groups" eval="[(4, ref('group_controller'))]"/>
+        <field name="domain_force">[('type', '=', 'adjust')]</field>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="rule_acad_step" model="ir.rule">
+        <field name="name">Internal controller: teacher pay decisions</field>
+        <field name="model_id" ref="his_hr_academic.model_his_acad_step"/>
+        <field name="groups" eval="[(4, ref('group_controller'))]"/>
+        <field name="domain_force">[('res_model', 'in', ['his.acad.pay.run', 'his.acad.rate', 'his.acad.mission', 'his.acad.mission.rate', 'res.company'])]</field>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <!-- Sans les jours de maladie, d'accident, de maternite ni les conges : ils disent la sante. -->
+    <record id="rule_hours" model="ir.rule">
+        <field name="name">Internal controller: monthly hours</field>
+        <field name="model_id" ref="his_hr_pay.model_his_hr_pay_line"/>
+        <field name="groups" eval="[(4, ref('group_controller'))]"/>
+        <field name="domain_force">['|', ('item_id.overtime_rate', '&gt;', 0), ('item_id.code', 'in', ['WORKED', 'LATE', 'ABS_UNJUST'])]</field>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+</odoo>

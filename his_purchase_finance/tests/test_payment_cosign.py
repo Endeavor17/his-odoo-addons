@@ -2,6 +2,7 @@
 from datetime import timedelta
 
 from odoo import fields
+from odoo.addons.his_access_base.tests.common import before_the_pairs
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import new_test_user, tagged
 
@@ -228,7 +229,8 @@ class TestPaymentCosign(HisFinanceCase):
             payment.with_user(self.finance_head).with_context(his_paid_bills=bill.ids).action_post()
 
     def test_cosigner_cannot_post(self):
-        self.director.group_ids |= self.env.ref("his_purchase_finance.group_finance_head")
+        with before_the_pairs():
+            self.director.group_ids |= self.env.ref("his_purchase_finance.group_finance_head")
         payment = self._direct(1_200_000, user=self.director)
         payment.with_user(self.director).action_his_cosign()
         with self.assertRaisesRegex(UserError, "another person posts"):

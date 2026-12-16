@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_teacher_pay_list" model="ir.ui.view">
+        <field name="name">his.acad.pay.line.control.list</field>
+        <field name="model">his.acad.pay.line</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="run_id" options="{'no_open': True}"/>
+                <field name="person_id" options="{'no_open': True}"/>
+                <field name="kind"/>
+                <field name="flat_kind"/>
+                <field name="module_id" options="{'no_open': True}"/>
+                <field name="planned_hours"/>
+                <field name="progress"/>
+                <field name="absences"/>
+                <field name="hours_due"/>
+                <field name="hourly_rate"/>
+                <field name="amount"/>
+                <field name="gap_state"/>
+                <field name="justification"/>
+                <field name="payment_state"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_teacher_pay_search" model="ir.ui.view">
+        <field name="name">his.acad.pay.line.control.search</field>
+        <field name="model">his.acad.pay.line</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="justification"/>
+                <filter name="with_gap" string="With a gap" domain="[('gap', '=', True)]"/>
+                <group>
+                    <filter name="by_run_id" string="Pay Run" context="{'group_by': 'run_id'}"/>
+                    <filter name="by_person_id" string="Teacher" context="{'group_by': 'person_id'}"/>
+                    <filter name="by_kind" string="Kind" context="{'group_by': 'kind'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_teacher_pay" model="ir.actions.act_window">
+        <field name="name">Teacher Pay</field>
+        <field name="res_model">his.acad.pay.line</field>
+        <field name="view_mode">list</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('view_teacher_pay_list')})]"/>
+        <field name="search_view_id" ref="view_teacher_pay_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing to review here yet</p>
+        </field>
+    </record>
+
+    <record id="view_teacher_step_list" model="ir.ui.view">
+        <field name="name">his.acad.step.control.list</field>
+        <field name="model">his.acad.step</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="date"/>
+                <field name="res_name"/>
+                <field name="step"/>
+                <field name="user_id" options="{'no_open': True}"/>
+                <field name="decision"/>
+                <field name="reason"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_teacher_step_search" model="ir.ui.view">
+        <field name="name">his.acad.step.control.search</field>
+        <field name="model">his.acad.step</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="res_name"/>
+                <field name="step"/>
+                <field name="user_id"/>
+                <field name="reason"/>
+                <group>
+                    <filter name="by_user_id" string="Person" context="{'group_by': 'user_id'}"/>
+                    <filter name="by_step" string="Step" context="{'group_by': 'step'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_teacher_step" model="ir.actions.act_window">
+        <field name="name">Teacher Pay Decisions</field>
+        <field name="res_model">his.acad.step</field>
+        <field name="view_mode">list</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('view_teacher_step_list')})]"/>
+        <field name="search_view_id" ref="view_teacher_step_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing to review here yet</p>
+        </field>
+    </record>
+
+    <record id="view_sheet_list" model="ir.ui.view">
+        <field name="name">his.hr.pay.sheet.control.list</field>
+        <field name="model">his.hr.pay.sheet</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="month"/>
+                <field name="state" widget="badge"/>
+                <field name="exported"/>
+                <field name="force_reason"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_sheet_search" model="ir.ui.view">
+        <field name="name">his.hr.pay.sheet.control.search</field>
+        <field name="model">his.hr.pay.sheet</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="month"/>
+                <field name="state"/>
+                <group>
+                    <filter name="by_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_sheet" model="ir.actions.act_window">
+        <field name="name">Monthly Sheets</field>
+        <field name="res_model">his.hr.pay.sheet</field>
+        <field name="view_mode">list</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('view_sheet_list')})]"/>
+        <field name="search_view_id" ref="view_sheet_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing to review here yet</p>
+        </field>
+    </record>
+
+    <record id="view_hours_list" model="ir.ui.view">
+        <field name="name">his.hr.pay.line.control.list</field>
+        <field name="model">his.hr.pay.line</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="sheet_id" options="{'no_open': True}"/>
+                <field name="employee_id" options="{'no_open': True}"/>
+                <field name="item_id" options="{'no_open': True}"/>
+                <field name="unit"/>
+                <field name="quantity"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_hours_search" model="ir.ui.view">
+        <field name="name">his.hr.pay.line.control.search</field>
+        <field name="model">his.hr.pay.line</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="employee_id"/>
+                <field name="sheet_id"/>
+                <group>
+                    <filter name="by_sheet_id" string="Month" context="{'group_by': 'sheet_id'}"/>
+                    <filter name="by_employee_id" string="Employee" context="{'group_by': 'employee_id'}"/>
+                    <filter name="by_item_id" string="Item" context="{'group_by': 'item_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_hours" model="ir.actions.act_window">
+        <field name="name">Monthly Hours</field>
+        <field name="res_model">his.hr.pay.line</field>
+        <field name="view_mode">list</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('view_hours_list')})]"/>
+        <field name="search_view_id" ref="view_hours_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing to review here yet</p>
+        </field>
+    </record>
+
+    <record id="view_standin_list" model="ir.ui.view">
+        <field name="name">his.standin.control.list</field>
+        <field name="model">his.standin</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="holder_id" options="{'no_open': True}"/>
+                <field name="standin_id" options="{'no_open': True}"/>
+                <field name="role_ids" widget="many2many_tags"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="designation" widget="binary" filename="designation_name"/>
+                <field name="designation_name" column_invisible="1"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_standin_search" model="ir.ui.view">
+        <field name="name">his.standin.control.search</field>
+        <field name="model">his.standin</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="holder_id"/>
+                <field name="standin_id"/>
+                <group>
+                    <filter name="by_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="by_standin_id" string="Stand-In" context="{'group_by': 'standin_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_standin" model="ir.actions.act_window">
+        <field name="name">Stand-Ins</field>
+        <field name="res_model">his.standin</field>
+        <field name="view_mode">list</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('view_standin_list')})]"/>
+        <field name="search_view_id" ref="view_standin_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing to review here yet</p>
+        </field>
+    </record>
+
+    <record id="view_overlap_list" model="ir.ui.view">
+        <field name="name">his.control.overlap.list</field>
+        <field name="model">his.control.overlap</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="user_id" options="{'no_open': True}"/>
+                <field name="first_group_id" options="{'no_open': True}"/>
+                <field name="second_group_id" options="{'no_open': True}"/>
+                <field name="reason"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_overlap" model="ir.actions.server">
+        <field name="name">Incompatible Roles</field>
+        <field name="model_id" ref="model_his_control_overlap"/>
+        <field name="group_ids" eval="[(4, ref('group_controller'))]"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_his_open()</field>
+    </record>
+</odoo>

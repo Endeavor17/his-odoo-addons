@@ -1,0 +1,434 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* his_control
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: his_control
+#: model:ir.model.fields,field_description:his_control.field_his_acad_pay_line__absences
+msgid "Absences"
+msgstr "Absences"
+
+#. module: his_control
+#: model:ir.model.fields,field_description:his_control.field_his_acad_pay_line__amount
+msgid "Amount (DA)"
+msgstr "Montant (DA)"
+
+#. module: his_control
+#: model:ir.ui.menu,name:his_control.menu_purchases_anomaly
+msgid "Anomalies"
+msgstr "Anomalies"
+
+#. module: his_control
+#: model_terms:ir.ui.view,arch_db:his_control.view_request_search
+msgid "Approved By"
+msgstr "Approuvé par"
+
+#. module: his_control
+#: model_terms:ir.ui.view,arch_db:his_control.view_order_search
+msgid "Buyer"
+msgstr "Acheteur"
+
+#. module: his_control
+#: model_terms:ir.ui.view,arch_db:his_control.view_count_search
+#: model_terms:ir.ui.view,arch_db:his_control.view_gap_search
+msgid "Cash Box"
+msgstr "Caisse"
+
+#. module: his_control
+#: model:ir.actions.act_window,name:his_control.action_count
+#: model:ir.ui.menu,name:his_control.menu_cash_count
+msgid "Cash Counts"
+msgstr "Comptages de caisse"
+
+#. module: his_control
+#: model:ir.actions.act_window,name:his_control.action_gap
+#: model:ir.ui.menu,name:his_control.menu_cash_gap
+msgid "Cash Gaps"
+msgstr "Écarts de caisse"
+
+#. module: his_control
+#: model:ir.actions.act_window,name:his_control.action_transfer
+#: model:ir.ui.menu,name:his_control.menu_cash_transfer
+msgid "Cash Transfers"
+msgstr "Transferts d'espèces"
+
+#. module: his_control
+#: model:ir.ui.menu,name:his_control.menu_control
+msgid "Control"
+msgstr "Contrôle"
+
+#. module: his_control
+#: model:ir.model.fields,field_description:his_control.field_his_control_overlap__create_uid
+msgid "Created by"
+msgstr "Créé par"
+
+#. module: his_control
+#: model:ir.model.fields,field_description:his_control.field_his_control_overlap__create_date
+msgid "Created on"
+msgstr "Créé le"
+
+#. module: his_control
+#: model:ir.model.fields,field_description:his_control.field_his_acad_pay_line__hourly_rate
+msgid "DA per Hour"
+msgstr "DA par heure"
+
+#. module: his_control
+#: model_terms:ir.ui.view,arch_db:his_control.view_request_search
+msgid "Department"
+msgstr "Département"
+
+#. module: his_control
+#: model:ir.model.fields,field_description:his_control.field_his_acad_pay_line__display_name
+#: model:ir.model.fields,field_description:his_control.field_his_control_overlap__display_name
+msgid "Display Name"
+msgstr "Nom affiché"
+
+#. module: his_control
+#: model_terms:ir.ui.view,arch_db:his_control.view_step_search
+msgid "Done by a stand-in"
+msgstr "Fait par un intérimaire"
+
+#. module: his_control
+#: model_terms:ir.ui.view,arch_db:his_control.view_hours_search
+msgid "Employee"
+msgstr "Employé"
+
+#. module: his_control
+#: model_terms:ir.ui.view,arch_db:his_control.view_bill_search
+msgid "Finance Check"
+msgstr "Contrôle Finance"
+
+#. module: his_control
+#: model:ir.model.fields,field_description:his_control.field_his_control_overlap__first_group_id
+msgid "First Role"
+msgstr "Premier rôle"
+
+#. module: his_control
+#: model_terms:ir.ui.view,arch_db:his_control.view_transfer_search
+msgid "From"
+msgstr "De"
+
+#. module: his_control
+#: model_terms:ir.ui.view,arch_db:his_control.view_gap_search
+msgid "Holder"
+msgstr "Détenteur"
+
+#. module: his_control
+#: model:ir.model.fields,field_description:his_control.field_his_acad_pay_line__hours_deducted
+msgid "Hours Deducted"
+msgstr "Heures déduites"
+
+#. module: his_control
+#: model:ir.model.fields,field_description:his_control.field_his_acad_pay_line__hours_due
+msgid "Hours Due"
+msgstr "Heures dues"
+
+#. module: his_control
+#: model:ir.model.fields,field_description:his_control.field_his_acad_pay_line__id
+#: model:ir.model.fields,field_description:his_control.field_his_control_overlap__id
+msgid "ID"
+msgstr "ID"
+
+#. module: his_control
+#. odoo-python
+#: code:addons/his_control/models/his_control_overlap.py:0
+#: model:ir.actions.server,name:his_control.action_overlap
+#: model:ir.model,name:his_control.model_his_control_overlap
+#: model:ir.ui.menu,name:his_control.menu_rights_overlap
+msgid "Incompatible Roles"
+msgstr "Rôles incompatibles"
+
+#. module: his_control
+#: model:res.groups.privilege,name:his_control.res_groups_privilege_control
+msgid "Internal Control"
+msgstr "Contrôle interne"
+
+#. module: his_control
+#: model:his.role,name:his_control.role_controller
+#: model:res.groups,name:his_control.group_controller
+msgid "Internal Controller"
+msgstr "Contrôleur interne"
+
+#. module: his_control
+#: model_terms:ir.ui.view,arch_db:his_control.view_hours_search
+msgid "Item"
+msgstr "Rubrique"
+
+#. module: his_control
+#: model_terms:ir.ui.view,arch_db:his_control.view_payment_search
+msgid "Journal"
+msgstr "Journal"
+
+#. module: his_control
+#: model_terms:ir.ui.view,arch_db:his_control.view_teacher_pay_search
+msgid "Kind"
+msgstr "Nature"
+
+#. module: his_control
+#: model:ir.model.fields,field_description:his_control.field_his_control_overlap__write_uid
+msgid "Last Updated by"
+msgstr "Mis à jour par"
+
+#. module: his_control
+#: model:ir.model.fields,field_description:his_control.field_his_control_overlap__write_date
+msgid "Last Updated on"
+msgstr "Mis à jour le"
+
+#. module: his_control
+#: model:ir.actions.act_window,name:his_control.action_meal
+#: model:ir.ui.menu,name:his_control.menu_cash_meal
+msgid "Meal Credit Corrections"
+msgstr "Corrections de crédits repas"
+
+#. module: his_control
+#: model_terms:ir.ui.view,arch_db:his_control.view_hours_search
+#: model_terms:ir.ui.view,arch_db:his_control.view_payment_search
+msgid "Month"
+msgstr "Mois"
+
+#. module: his_control
+#: model:ir.actions.act_window,name:his_control.action_hours
+#: model:ir.ui.menu,name:his_control.menu_people_hours
+msgid "Monthly Hours"
+msgstr "Heures du mois"
+
+#. module: his_control
+#: model:ir.actions.act_window,name:his_control.action_sheet
+#: model:ir.ui.menu,name:his_control.menu_people_sheet
+msgid "Monthly Sheets"
+msgstr "Fiches mensuelles"
+
+#. module: his_control
+#: model_terms:ir.actions.act_window,help:his_control.action_anomaly
+#: model_terms:ir.actions.act_window,help:his_control.action_bill
+#: model_terms:ir.actions.act_window,help:his_control.action_count
+#: model_terms:ir.actions.act_window,help:his_control.action_gap
+#: model_terms:ir.actions.act_window,help:his_control.action_hours
+#: model_terms:ir.actions.act_window,help:his_control.action_meal
+#: model_terms:ir.actions.act_window,help:his_control.action_order
+#: model_terms:ir.actions.act_window,help:his_control.action_payment
+#: model_terms:ir.actions.act_window,help:his_control.action_request
+#: model_terms:ir.actions.act_window,help:his_control.action_sheet
+#: model_terms:ir.actions.act_window,help:his_control.action_standin
+#: model_terms:ir.actions.act_window,help:his_control.action_step
+#: model_terms:ir.actions.act_window,help:his_control.action_teacher_pay
+#: model_terms:ir.actions.act_window,help:his_control.action_teacher_step
+#: model_terms:ir.actions.act_window,help:his_control.action_transfer
+msgid "Nothing to review here yet"
+msgstr "Rien à relire pour l'instant"
+
+#. module: his_control
+#: model_terms:ir.ui.view,arch_db:his_control.view_meal_search
+msgid "Officer"
+msgstr "Agent"
+
+#. module: his_control
+#: model:ir.ui.menu,name:his_control.menu_purchases_order
+msgid "Orders"
+msgstr "Commandes"
+
+#. module: his_control
+#: model_terms:ir.ui.view,arch_db:his_control.view_teacher_pay_search
+msgid "Pay Run"
+msgstr "Campagne de paie"
+
+#. module: his_control
+#: model:ir.ui.menu,name:his_control.menu_people
+msgid "Pay and Hours"
+msgstr "Paie et heures"
+
+#. module: his_control
+#: model_terms:ir.ui.view,arch_db:his_control.view_bill_search
+msgid "Payment"
+msgstr "Paiement"
+
+#. module: his_control
+#: model:ir.model.fields,field_description:his_control.field_his_control_overlap__user_id
+#: model_terms:ir.ui.view,arch_db:his_control.view_count_search
+#: model_terms:ir.ui.view,arch_db:his_control.view_meal_search
+#: model_terms:ir.ui.view,arch_db:his_control.view_step_search
+#: model_terms:ir.ui.view,arch_db:his_control.view_teacher_step_search
+msgid "Person"
+msgstr "Personne"
+
+#. module: his_control
+#: model:ir.model.fields,field_description:his_control.field_his_acad_pay_line__progress
+msgid "Progress"
+msgstr "Avancement"
+
+#. module: his_control
+#: model:ir.actions.act_window,name:his_control.action_anomaly
+msgid "Purchase Anomalies"
+msgstr "Anomalies d'achat"
+
+#. module: his_control
+#: model_terms:ir.ui.view,arch_db:his_control.view_step_search
+msgid "Purchase Order"
+msgstr "Commande d'achat"
+
+#. module: his_control
+#: model:ir.actions.act_window,name:his_control.action_order
+msgid "Purchase Orders"
+msgstr "Commandes d'achat"
+
+#. module: his_control
+#: model:ir.actions.act_window,name:his_control.action_request
+msgid "Purchase Requests"
+msgstr "Demandes d'achat"
+
+#. module: his_control
+#: model:ir.actions.act_window,name:his_control.action_step
+msgid "Purchase Steps"
+msgstr "Étapes des achats"
+
+#. module: his_control
+#: model:ir.ui.menu,name:his_control.menu_purchases
+msgid "Purchases"
+msgstr "Achats"
+
+#. module: his_control
+#: model:his.role,description:his_control.role_controller
+msgid "Reads purchases, payments, till cash, meal corrections, teacher pay, hours and stand-ins. Changes nothing. Held with no operating role."
+msgstr "Lit les achats, les paiements, les espèces des caisses, les corrections de repas, la paie des enseignants, les heures et les intérims. Ne change rien. Ne se cumule avec aucun métier."
+
+#. module: his_control
+#: model:res.groups,comment:his_control.group_controller
+msgid "Reads, never writes. Held with no operating role (his_access_base/models/separation.py)."
+msgstr "Lit, n'écrit jamais. Ne se cumule avec aucun métier (his_access_base/models/separation.py)."
+
+#. module: his_control
+#: model:ir.ui.menu,name:his_control.menu_purchases_request
+msgid "Requests"
+msgstr "Demandes"
+
+#. module: his_control
+#: model:ir.ui.menu,name:his_control.menu_rights
+msgid "Rights"
+msgstr "Droits"
+
+#. module: his_control
+#: model:ir.model.fields,field_description:his_control.field_his_control_overlap__second_group_id
+msgid "Second Role"
+msgstr "Second rôle"
+
+#. module: his_control
+#: model_terms:ir.ui.view,arch_db:his_control.view_gap_search
+msgid "Size"
+msgstr "Importance"
+
+#. module: his_control
+#: model_terms:ir.ui.view,arch_db:his_control.view_standin_search
+msgid "Stand-In"
+msgstr "Intérimaire"
+
+#. module: his_control
+#: model:ir.actions.act_window,name:his_control.action_standin
+#: model:ir.ui.menu,name:his_control.menu_rights_standin
+msgid "Stand-Ins"
+msgstr "Intérims"
+
+#. module: his_control
+#: model_terms:ir.ui.view,arch_db:his_control.view_anomaly_search
+#: model_terms:ir.ui.view,arch_db:his_control.view_gap_search
+#: model_terms:ir.ui.view,arch_db:his_control.view_order_search
+#: model_terms:ir.ui.view,arch_db:his_control.view_request_search
+#: model_terms:ir.ui.view,arch_db:his_control.view_sheet_search
+#: model_terms:ir.ui.view,arch_db:his_control.view_standin_search
+#: model_terms:ir.ui.view,arch_db:his_control.view_transfer_search
+msgid "Status"
+msgstr "Statut"
+
+#. module: his_control
+#: model_terms:ir.ui.view,arch_db:his_control.view_step_search
+#: model_terms:ir.ui.view,arch_db:his_control.view_teacher_step_search
+msgid "Step"
+msgstr "Étape"
+
+#. module: his_control
+#: model:ir.ui.menu,name:his_control.menu_purchases_step
+msgid "Steps"
+msgstr "Étapes"
+
+#. module: his_control
+#: model_terms:ir.ui.view,arch_db:his_control.view_bill_form
+#: model_terms:ir.ui.view,arch_db:his_control.view_bill_list
+#: model_terms:ir.ui.view,arch_db:his_control.view_bill_search
+#: model_terms:ir.ui.view,arch_db:his_control.view_order_search
+#: model_terms:ir.ui.view,arch_db:his_control.view_payment_list
+#: model_terms:ir.ui.view,arch_db:his_control.view_payment_search
+msgid "Supplier"
+msgstr "Fournisseur"
+
+#. module: his_control
+#: model:ir.actions.act_window,name:his_control.action_bill
+#: model:ir.ui.menu,name:his_control.menu_purchases_bill
+msgid "Supplier Invoices"
+msgstr "Factures fournisseurs"
+
+#. module: his_control
+#: model:ir.actions.act_window,name:his_control.action_payment
+#: model:ir.ui.menu,name:his_control.menu_purchases_payment
+msgid "Supplier Payments"
+msgstr "Paiements fournisseurs"
+
+#. module: his_control
+#: model_terms:ir.ui.view,arch_db:his_control.view_teacher_pay_search
+msgid "Teacher"
+msgstr "Enseignant"
+
+#. module: his_control
+#: model:ir.actions.act_window,name:his_control.action_teacher_pay
+#: model:ir.ui.menu,name:his_control.menu_people_teacher_pay
+msgid "Teacher Pay"
+msgstr "Paie des enseignants"
+
+#. module: his_control
+#: model:ir.actions.act_window,name:his_control.action_teacher_step
+#: model:ir.ui.menu,name:his_control.menu_people_teacher_step
+msgid "Teacher Pay Decisions"
+msgstr "Décisions sur la paie des enseignants"
+
+#. module: his_control
+#: model:ir.model,name:his_control.model_his_acad_pay_line
+msgid "Teacher Pay Line"
+msgstr "Ligne de paie enseignant"
+
+#. module: his_control
+#. odoo-python
+#: code:addons/his_control/models/his_control_overlap.py:0
+msgid "This list is for the internal controller."
+msgstr "Cette liste est réservée au contrôleur interne."
+
+#. module: his_control
+#: model:ir.ui.menu,name:his_control.menu_cash
+msgid "Tills and Meals"
+msgstr "Caisses et repas"
+
+#. module: his_control
+#: model_terms:ir.ui.view,arch_db:his_control.view_transfer_search
+msgid "To"
+msgstr "Vers"
+
+#. module: his_control
+#: model:ir.model.fields,field_description:his_control.field_his_control_overlap__reason
+msgid "Why They Are Separate"
+msgstr "Pourquoi ils sont séparés"
+
+#. module: his_control
+#: model_terms:ir.ui.view,arch_db:his_control.view_teacher_pay_search
+msgid "With a gap"
+msgstr "Avec un écart"
+
+#. module: his_control
+#: model:ir.model,name:his_control.model_account_move
+msgid "Journal Entry"
+msgstr "Pièce comptable"
