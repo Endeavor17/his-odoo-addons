@@ -1,3 +1,4 @@
+from odoo.addons.his_access_base.tests.common import EveryRoleAtOnce
 from odoo.addons.point_of_sale.tests.test_frontend import TestPointOfSaleHttpCommon
 from odoo.tests import tagged
 
@@ -5,7 +6,7 @@ from .copy_grid import COPY_GRID, copy_product_vals
 
 
 @tagged("post_install", "-at_install")
-class TestCopyJobTour(TestPointOfSaleHttpCommon):
+class TestCopyJobTour(EveryRoleAtOnce, TestPointOfSaleHttpCommon):
     """Copies & Prints, driven the way a cashier drives it, on the real grid."""
 
     @classmethod

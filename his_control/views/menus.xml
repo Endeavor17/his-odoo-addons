@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_control" name="Control" sequence="95" groups="his_control.group_controller" web_icon="his_control,static/description/icon.svg"/>
+    <menuitem id="menu_purchases" name="Purchases" parent="menu_control" sequence="10"/>
+    <menuitem id="menu_purchases_step" name="Steps" parent="menu_purchases" action="action_step" sequence="10"/>
+    <menuitem id="menu_purchases_request" name="Requests" parent="menu_purchases" action="action_request" sequence="20"/>
+    <menuitem id="menu_purchases_order" name="Orders" parent="menu_purchases" action="action_order" sequence="30"/>
+    <menuitem id="menu_purchases_anomaly" name="Anomalies" parent="menu_purchases" action="action_anomaly" sequence="40"/>
+    <menuitem id="menu_purchases_bill" name="Supplier Invoices" parent="menu_purchases" action="action_bill" sequence="50"/>
+    <menuitem id="menu_purchases_payment" name="Supplier Payments" parent="menu_purchases" action="action_payment" sequence="60"/>
+    <menuitem id="menu_cash" name="Tills and Meals" parent="menu_control" sequence="20"/>
+    <menuitem id="menu_cash_gap" name="Cash Gaps" parent="menu_cash" action="action_gap" sequence="10"/>
+    <menuitem id="menu_cash_transfer" name="Cash Transfers" parent="menu_cash" action="action_transfer" sequence="20"/>
+    <menuitem id="menu_cash_count" name="Cash Counts" parent="menu_cash" action="action_count" sequence="30"/>
+    <menuitem id="menu_cash_meal" name="Meal Credit Corrections" parent="menu_cash" action="action_meal" sequence="40"/>
+    <menuitem id="menu_people" name="Pay and Hours" parent="menu_control" sequence="30"/>
+    <menuitem id="menu_people_teacher_pay" name="Teacher Pay" parent="menu_people" action="action_teacher_pay" sequence="10"/>
+    <menuitem id="menu_people_teacher_step" name="Teacher Pay Decisions" parent="menu_people" action="action_teacher_step" sequence="20"/>
+    <menuitem id="menu_people_sheet" name="Monthly Sheets" parent="menu_people" action="action_sheet" sequence="30"/>
+    <menuitem id="menu_people_hours" name="Monthly Hours" parent="menu_people" action="action_hours" sequence="40"/>
+    <menuitem id="menu_rights" name="Rights" parent="menu_control" sequence="40"/>
+    <menuitem id="menu_rights_standin" name="Stand-Ins" parent="menu_rights" action="action_standin" sequence="10"/>
+    <menuitem id="menu_rights_overlap" name="Incompatible Roles" parent="menu_rights" action="action_overlap" sequence="20"/>
+</odoo>

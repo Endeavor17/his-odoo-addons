@@ -1,0 +1,21 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_control_step,internal controller step,his_purchase_finance.model_his_purchase_step,group_controller,1,0,0,0
+access_control_request,internal controller request,his_purchase.model_his_purchase_request,group_controller,1,0,0,0
+access_control_request_line,internal controller request_line,his_purchase.model_his_purchase_request_line,group_controller,1,0,0,0
+access_control_anomaly,internal controller anomaly,his_purchase_finance.model_his_purchase_anomaly,group_controller,1,0,0,0
+access_control_order,internal controller order,purchase.model_purchase_order,group_controller,1,0,0,0
+access_control_order_line,internal controller order_line,purchase.model_purchase_order_line,group_controller,1,0,0,0
+access_control_move,internal controller move,account.model_account_move,group_controller,1,0,0,0
+access_control_move_line,internal controller move_line,account.model_account_move_line,group_controller,1,0,0,0
+access_control_payment,internal controller payment,account.model_account_payment,group_controller,1,0,0,0
+access_control_discrepancy,internal controller discrepancy,his_pos_finance.model_his_cash_discrepancy,group_controller,1,0,0,0
+access_control_transfer,internal controller transfer,his_pos_finance.model_his_cash_transfer,group_controller,1,0,0,0
+access_control_count,internal controller count,his_pos_finance.model_his_cash_count,group_controller,1,0,0,0
+access_control_meal,internal controller meal,his_meal_management.model_his_meal_transaction,group_controller,1,0,0,0
+access_control_acad_line,internal controller acad_line,his_hr_academic.model_his_acad_pay_line,group_controller,1,0,0,0
+access_control_acad_step,internal controller acad_step,his_hr_academic.model_his_acad_step,group_controller,1,0,0,0
+access_control_sheet,internal controller sheet,his_hr_pay.model_his_hr_pay_sheet,group_controller,1,0,0,0
+access_control_hours,internal controller hours,his_hr_pay.model_his_hr_pay_line,group_controller,1,0,0,0
+access_control_standin,internal controller standin,his_access_base.model_his_standin,group_controller,1,0,0,0
+access_control_role,internal controller role names,his_access_base.model_his_role,group_controller,1,0,0,0
+access_control_overlap,internal controller overlap,model_his_control_overlap,group_controller,1,0,0,0

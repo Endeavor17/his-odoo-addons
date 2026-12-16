@@ -6,11 +6,12 @@ La surcharge le laisse en file pour le cron.
 from unittest.mock import patch
 
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
+from odoo.addons.his_access_base.tests.common import EveryRoleAtOnce
 from odoo.tests import tagged
 
 
 @tagged("post_install", "-at_install")
-class TestSendMailAsync(AccountTestInvoicingCommon):
+class TestSendMailAsync(EveryRoleAtOnce, AccountTestInvoicingCommon):
     def test_invoice_mail_is_queued_not_force_sent(self):
         self.partner_a.email = "partner_a@example.com"
         move = self.init_invoice("out_invoice", partner=self.partner_a, amounts=[100], post=True)
@@ -40,7 +41,7 @@ class TestSendMailAsync(AccountTestInvoicingCommon):
 
 
 @tagged("post_install", "-at_install")
-class TestPosInvoiceInBackground(AccountTestInvoicingCommon):
+class TestPosInvoiceInBackground(EveryRoleAtOnce, AccountTestInvoicingCommon):
     """Une facture POS ne genere plus son PDF dans la requete de la caisse."""
 
     @classmethod

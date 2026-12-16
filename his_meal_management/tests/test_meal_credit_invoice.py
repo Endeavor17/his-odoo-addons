@@ -18,6 +18,7 @@ Two halves, because the feature has two:
 
 from odoo import Command, fields
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
+from odoo.addons.his_access_base.tests.common import EveryRoleAtOnce
 from odoo.addons.point_of_sale.tests.test_frontend import TestPointOfSaleHttpCommon
 from odoo.exceptions import UserError
 from odoo.tests import tagged
@@ -69,7 +70,7 @@ def sync_order(env, session, cash, partner, lines, uuid, to_invoice=True):
 
 
 @tagged("post_install", "-at_install")
-class TestTheCreditMealInvoice(AccountTestInvoicingCommon):
+class TestTheCreditMealInvoice(EveryRoleAtOnce, AccountTestInvoicingCommon):
     """What the invoice of a meal served on credits says, and who receives it."""
 
     @classmethod
@@ -243,7 +244,7 @@ class TestTheCreditMealInvoice(AccountTestInvoicingCommon):
 
 
 @tagged("post_install", "-at_install")
-class TestTheCreditMealTill(TestPointOfSaleHttpCommon):
+class TestTheCreditMealTill(EveryRoleAtOnce, TestPointOfSaleHttpCommon):
     """Payment on a meal eaten on credits, clicked through the way a cashier does."""
 
     @classmethod

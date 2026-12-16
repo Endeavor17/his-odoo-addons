@@ -3,6 +3,7 @@ import base64
 from datetime import timedelta
 
 from odoo import fields
+from odoo.addons.his_access_base.tests.common import before_the_pairs
 from odoo.exceptions import UserError, ValidationError
 from odoo.tests import tagged
 
@@ -125,7 +126,8 @@ class TestStandinRules(HisFinanceCase):
     def test_finance_check_at_activation(self):
         self._job(self.manager, "Buyer (test)", "purchase.group_purchase_user")
         record = self._standin(self.manager, self.storekeeper)
-        self.storekeeper.group_ids = [(4, self.env.ref("his_purchase_finance.group_finance").id)]
+        with before_the_pairs():
+            self.storekeeper.group_ids = [(4, self.env.ref("his_purchase_finance.group_finance").id)]
         with self.assertRaisesRegex(UserError, "Finance never stands in for Purchasing"):
             record.action_activate()
 

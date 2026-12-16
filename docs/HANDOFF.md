@@ -5,7 +5,18 @@ modules, deployment, current state and known gaps. **Keep it current**: update
 the "State" and "Open items" sections in the same PR as the work that changes
 them.
 
-- Last updated: **2026-12-15 (evening)**: one HIS look for every public page (spec
+- Last updated: **2026-12-16**: access-control hardening, one PR per area (#144 to #151): supplier payments and
+  orders, supplier invoices, tills, meal credits, HR, teacher pay, role engine, stock / admissions / content /
+  maintenance. The rule of each area is in its PR and its tests. What changes in daily work: only Finance records
+  supplier invoices; nobody decides for themselves (own leave, clock-ins, shift, meal wallet, teacher fee or pay gap);
+  statuses move with their buttons. **A server needs, before this version:** one active "Executive Director (HR)", at
+  least two Faculty Affairs accounts, and the tills closed.
+- 2026-12-16 (evening): seven more role pairs that one account may not hold (`his_access_base/models/separation.py`,
+  `docs/rbac.md` section 4). Only a *new* combination is refused: an older account stays until it is corrected. A
+  stand-in for Finance by a buyer or the Director stays allowed. New module **`his_control`**: the read-only role
+  "Internal Controller" and its menu "Control" (see its README). **To install by hand** on a server
+  (`odoo-upgrade --install his_control`), then to give to a job position: nobody holds it yet.
+- 2026-12-15 (evening): one HIS look for every public page (spec
   `docs/superpowers/specs/2026-12-15-pages-and-hr03-offer-design.md`, PR 1 of 2). `his_website` gives every
   website and portal page the title band, light ground and white cards (`his_website.page_band`; a portal page
   names itself with `his_page_title`); the teacher space starts with "To do". **Every** survey page has the HIS
@@ -100,14 +111,14 @@ them.
 
 ## 2. Modules (2026-12-11)
 
-46 modules. Every module except `web_responsive` is installed and tested in CI.
+47 modules. Every module except `web_responsive` is installed and tested in CI.
 Each module's `README.md` holds its own rules and assumed gaps. The root `README.md`
 module table is **stale**: it predates purchases, finance, HR, hygiene and roles.
 
 | Area | Modules |
 |---|---|
 | Identity | `his_person_core`, `his_hr_base`, `his_academic_base`, `his_person_sync_sheets`, `his_partner_dz` (Algerian RC/NIF/NIS/AI/NIN) |
-| Access | `his_access_base`, `his_role_catalogue` |
+| Access | `his_access_base`, `his_role_catalogue`, `his_control` (read-only Internal Controller) |
 | CRM / admission | `his_crm_pipeline` (replaces GoHighLevel), `his_crm_identity_bridge`, `his_admission` |
 | Academic HR (Wave 3) | `his_academic_base` (catalogue: semesters, specialties, groups, modules), `his_hr_academic` (being built, see §5), `his_hr_academic_jobs` (teaching calls on the website `/jobs`; the only academic module that pulls in `website`). Campus+ and InSite were removed on 2026-12-11 (`docs/decisions/2026-12-11-academic-hr-scope.md`) |
 | HR (Waves 1–2 + redesign) | `his_hr_dossier`, `his_hr_lifecycle`, `his_hr_recruitment`, `his_hr_leave`, `his_hr_time`, `his_hr_pay`, `his_hr_training`, `his_hr_mobility`, `his_hr_qvp`, `his_hr_space` |

@@ -3,6 +3,7 @@ from datetime import timedelta
 import psycopg2
 from odoo import Command, fields
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
+from odoo.addons.his_access_base.tests.common import EveryRoleAtOnce
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import TransactionCase, new_test_user, tagged
 from odoo.tools import mute_logger
@@ -549,7 +550,7 @@ class TestMealCredits(TransactionCase):
 
 
 @tagged("post_install", "-at_install")
-class TestMealCreditsAtThePos(AccountTestInvoicingCommon):
+class TestMealCreditsAtThePos(EveryRoleAtOnce, AccountTestInvoicingCommon):
     """The POS hook is where credits really move, so it gets its own checks.
 
     Built on the accounting test base because creating a pos.config needs a

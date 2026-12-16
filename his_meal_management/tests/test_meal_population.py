@@ -33,6 +33,7 @@ from datetime import timedelta
 
 from odoo import Command, fields
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
+from odoo.addons.his_access_base.tests.common import EveryRoleAtOnce
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import TransactionCase, tagged
 from odoo.tools import float_compare
@@ -134,7 +135,7 @@ class MealShadow:
 
 
 @tagged("post_install", "-at_install")
-class TestFiftyStudentsOverATerm(AccountTestInvoicingCommon):
+class TestFiftyStudentsOverATerm(EveryRoleAtOnce, AccountTestInvoicingCommon):
     """A population, a term of orders, and books that have to balance."""
 
     @classmethod
@@ -423,7 +424,7 @@ class TestFiftyStudentsOverATerm(AccountTestInvoicingCommon):
 
 
 @tagged("post_install", "-at_install")
-class TestWaysToEatForFree(AccountTestInvoicingCommon):
+class TestWaysToEatForFree(EveryRoleAtOnce, AccountTestInvoicingCommon):
     """Somebody at the till, trying it on. What does the server do?
 
     Every test here is written from the attempt, not from the rule, because
@@ -813,7 +814,7 @@ class TestWaysToEatForFree(AccountTestInvoicingCommon):
 
 
 @tagged("post_install", "-at_install")
-class TestWhatTheTillReallySends(AccountTestInvoicingCommon):
+class TestWhatTheTillReallySends(EveryRoleAtOnce, AccountTestInvoicingCommon):
     """Through `sync_from_ui`, the way the browser actually gets there.
 
     Everything else in both files calls `_apply_meal_credits` directly, which

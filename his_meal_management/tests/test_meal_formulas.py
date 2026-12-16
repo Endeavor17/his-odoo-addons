@@ -7,6 +7,7 @@ restaurant formula is a single product. See the plan of 2026-10-15
 
 from odoo import Command
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
+from odoo.addons.his_access_base.tests.common import EveryRoleAtOnce
 from odoo.addons.point_of_sale.tests.test_frontend import TestPointOfSaleHttpCommon
 from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
@@ -70,7 +71,7 @@ class TestMealFormulasData(TransactionCase):
 
 
 @tagged("post_install", "-at_install")
-class TestMealFormulasServer(AccountTestInvoicingCommon):
+class TestMealFormulasServer(EveryRoleAtOnce, AccountTestInvoicingCommon):
     """A formula is a combo: the parent costs the credits, the children cost nothing."""
 
     @classmethod
@@ -184,7 +185,7 @@ class TestMealFormulasServer(AccountTestInvoicingCommon):
 
 
 @tagged("post_install", "-at_install")
-class TestMealFormulasTill(TestPointOfSaleHttpCommon):
+class TestMealFormulasTill(EveryRoleAtOnce, TestPointOfSaleHttpCommon):
     """A formula clicked through on a real till."""
 
     @classmethod
