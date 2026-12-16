@@ -6,11 +6,18 @@ les dates de la designation ecrite. La synchronisation des droits les compte
 comme legitimes (pas d'ecart d'acces) ; a la fin, ils repartent seuls.
 """
 
+import logging
+
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
+from odoo.tools import html2plaintext
 
-from .separation import SEPARATION_DES_TACHES
+from .separation import check_new_pairs, pairs_held
 
+_logger = logging.getLogger(__name__)
+
+# Pose dans le contexte par les boutons et le cron : un objet, qu'un appel RPC ne peut pas fournir.
+BY_BUTTON = object()
 # Fixes une fois l'interim active : les changer laisserait des droits a l'ancien interimaire.
 LOCKED_FIELDS = {"holder_id", "standin_id", "role_ids", "designation", "designation_name"}
 
@@ -71,8 +78,13 @@ class HisStandin(models.Model):
             if record.role_ids - post_roles:
                 raise ValidationError(_("A stand-in only receives roles of the holder's job position."))
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        # Toujours un brouillon, dit ici : ni les valeurs, ni le contexte, ni un defaut personnel n'y changent rien.
+        return super().create([{**vals, "state": "draft"} for vals in vals_list])
+
     def write(self, vals):
-        if "state" in vals and not self.env.context.get("his_standin_state"):
+        if "state" in vals and self.env.context.get("his_standin_state") is not BY_BUTTON:
             raise UserError(_("The status of a stand-in changes only through its buttons."))
         if LOCKED_FIELDS & set(vals) and self.filtered(lambda r: r.state != "draft"):
             raise UserError(
@@ -86,7 +98,7 @@ class HisStandin(models.Model):
             raise UserError(_("End or cancel the stand-in instead of deleting it."))
 
     def _his_set_state(self, state):
-        self.with_context(his_standin_state=True).write({"state": state})
+        self.with_context(his_standin_state=BY_BUTTON).write({"state": state})
 
     def _his_notify(self):
         """Message au titulaire et a l'interimaire (abonnes) : ils ne lisent pas la fiche."""
@@ -109,18 +121,17 @@ class HisStandin(models.Model):
         """Le remplacement ne cree pas un cumul que la politique d'acces interdit."""
         for record in self:
             user = record.standin_id.sudo()
-            held = user._his_groupes_attendus() | record.role_ids.group_ids
-            held |= held.all_implied_ids
-            for xmlid_a, xmlid_b, motif in SEPARATION_DES_TACHES:
-                group_a = self.env.ref(xmlid_a, raise_if_not_found=False)
-                group_b = self.env.ref(xmlid_b, raise_if_not_found=False)
-                if group_a and group_b and group_a in held and group_b in held:
-                    raise UserError(
-                        _("%(user)s would hold two incompatible roles: %(reason)s", user=user.name, reason=motif)
-                    )
+            held = user.group_ids | user._his_groupes_attendus()
+            check_new_pairs(self.env, user, pairs_held(self.env, held), held | record.role_ids.group_ids)
 
     def _his_resync(self):
         (self.holder_id | self.standin_id).sudo()._his_reconcilier_compte()
+
+    def _his_give_back(self):
+        """La fin ne fait que reprendre, a l'interimaire : elle n'ajoute rien, donc rien ne peut la refuser."""
+        for user in self.standin_id.sudo():
+            user._his_reconcilier_roles(user._his_groupes_attendus() & user.group_ids)
+            user._his_controler_acces()
 
     def action_activate(self):
         today = fields.Date.context_today(self)
@@ -141,14 +152,14 @@ class HisStandin(models.Model):
     def action_end(self):
         ending = self.filtered(lambda r: r.state in ("scheduled", "active"))
         ending._his_set_state("ended")
-        ending._his_resync()
+        ending._his_give_back()
         ending._his_notify()
         return True
 
     def action_cancel(self):
         cancelled = self.filtered(lambda r: r.state in ("draft", "scheduled"))
         cancelled._his_set_state("cancelled")
-        cancelled._his_resync()
+        cancelled._his_give_back()
         return True
 
     @api.model
@@ -157,10 +168,24 @@ class HisStandin(models.Model):
         today = fields.Date.context_today(self)
         starting = self.search([("state", "=", "scheduled"), ("date_from", "<=", today), ("date_to", ">=", today)])
         ending = self.search([("state", "in", ("scheduled", "active")), ("date_to", "<", today)])
-        starting._his_set_state("active")
-        ending._his_set_state("ended")
-        (starting | ending)._his_resync()
-        (starting | ending)._his_notify()
+        # Les fins d'abord : elles rendent des droits. Puis un par un : un interim refuse n'arrete pas les autres.
+        for records, state in [(ending, "ended"), (starting, "active")]:
+            for record in records:
+                try:
+                    with self.env.cr.savepoint():
+                        if state == "active":
+                            record._his_check_separation()
+                        record._his_set_state(state)
+                        if state == "active":
+                            record._his_resync()
+                        else:
+                            record._his_give_back()
+                        record._his_notify()
+                except UserError as error:
+                    self.env.registry.clear_all_caches()  # le savepoint ne rend pas les groupes en memoire
+                    _logger.warning("Stand-in %s not %s: %s", record.id, state, error)
+                    if str(error) not in html2plaintext(record.message_ids[:1].body or ""):  # une fois, pas chaque jour
+                        record.message_post(body=str(error), subtype_xmlid="mail.mt_comment")
 
     @api.model
     def _his_groups_for(self, user):

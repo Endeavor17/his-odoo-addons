@@ -198,9 +198,11 @@ class TestPolitiqueAcces(TransactionCase):
 
             cumulards = self.env["res.users"].search(
                 [
-                    ("group_ids", "in", groupe_a.id),
-                    ("group_ids", "in", groupe_b.id),
+                    # les groupes impliques comptent : un responsable implique son conseiller
+                    ("all_group_ids", "in", groupe_a.ids),
+                    ("all_group_ids", "in", groupe_b.ids),
                     ("active", "=", True),
+                    ("id", "not in", [self.env.ref("base.user_admin").id, self.env.ref("base.user_root").id]),
                 ]
             )
             self.assertFalse(

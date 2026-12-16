@@ -17,6 +17,8 @@ import logging
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 
+from .separation import separation_kept
+
 _logger = logging.getLogger(__name__)
 
 
@@ -76,12 +78,17 @@ class ResUsers(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        users = super().create(vals_list)
+        with separation_kept(self.env):
+            users = super().create(vals_list)
         users.sudo().filtered("his_role_ids")._his_reconcilier_compte()
         return users
 
     def write(self, vals):
-        res = super().write(vals)
+        if {"group_ids", "active"} & vals.keys():
+            with separation_kept(self.env):
+                res = super().write(vals)
+        else:
+            res = super().write(vals)
         if {"his_account_type", "his_role_ids"} & vals.keys():
             self.sudo()._his_reconcilier_compte()
         return res
@@ -166,6 +173,22 @@ class ResUsers(models.Model):
             }
         )
         return True
+
+
+class ResGroups(models.Model):
+    _inherit = "res.groups"
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        with separation_kept(self.env):
+            return super().create(vals_list)
+
+    def write(self, vals):
+        # Le meme geste depuis l'autre ecran : des membres, ou un groupe implique de plus.
+        if not {"user_ids", "all_user_ids", "implied_ids", "implied_by_ids"} & vals.keys():
+            return super().write(vals)
+        with separation_kept(self.env):
+            return super().write(vals)
 
 
 class HrEmployee(models.Model):
