@@ -893,11 +893,11 @@ msgstr "Mouvement repas"
 #. odoo-python
 #: code:addons/his_meal_management/models/meal_subscription.py:0
 msgid ""
-"Meal credits change only through a sale, a meal or the Correct Credits "
-"wizard, which log them."
+"Meal credits change only through a sale, a meal, the Cancel button or the "
+"Correct Credits wizard, which log them."
 msgstr ""
-"Les crédits repas ne changent que par une vente, un repas ou l'assistant "
-"Corriger les crédits, qui les journalisent."
+"Les crédits repas ne changent que par une vente, un repas, le bouton Annuler "
+"ou l'assistant Corriger les crédits, qui les journalisent."
 
 #. module: his_meal_management
 #. odoo-javascript
@@ -1752,3 +1752,21 @@ msgid ""
 msgstr ""
 "Un repas pris sur crédits n'est pas facturé : le forfait l'a été à sa vente. "
 "Le ticket fait office de reçu pour l'étudiant."
+
+#. module: his_meal_management
+#. odoo-python
+#: code:addons/his_meal_management/models/meal_subscription.py:0
+msgid "A subscription stays on the person it was sold to: move credits with two corrections."
+msgstr "Un abonnement reste à la personne à qui il a été vendu : déplacez des crédits avec deux corrections."
+
+#. module: his_meal_management
+#. odoo-python
+#: code:addons/his_meal_management/models/meal_subscription.py:0
+msgid "Subscription cancelled"
+msgstr "Abonnement annulé"
+
+#. module: his_meal_management
+#. odoo-python
+#: code:addons/his_meal_management/models/meal_transaction.py:0
+msgid "Meal transactions are written by the operation they record, never by hand."
+msgstr "Un mouvement repas est écrit par l'opération qu'il enregistre, jamais à la main."

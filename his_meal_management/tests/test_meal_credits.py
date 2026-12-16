@@ -4,10 +4,10 @@ import psycopg2
 from odoo import Command, fields
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 from odoo.exceptions import AccessError, UserError, ValidationError
-from odoo.tests import TransactionCase, tagged
+from odoo.tests import TransactionCase, new_test_user, tagged
 from odoo.tools import mute_logger
 
-from ..models.meal_subscription import ALLOWANCE_PARAM
+from ..models.meal_subscription import ALLOWANCE_PARAM, LEDGER
 
 
 def make_person(env, name, **vals):
@@ -112,7 +112,7 @@ class TestMealCredits(TransactionCase):
         self.assertEqual(self.student.meal_credits_remaining, 0)
 
     def test_expired_subscription_is_not_edible(self):
-        sub = self.student._grant_meal_credits(self.weekly)
+        sub = self.student._grant_meal_credits(self.weekly).with_context(his_meal_ledger=LEDGER)
         sub.write(
             {
                 "date_start": fields.Date.context_today(self.student) - timedelta(days=30),
@@ -143,7 +143,7 @@ class TestMealCredits(TransactionCase):
         with self.assertRaises(psycopg2.errors.CheckViolation), mute_logger("odoo.sql_db"), self.cr.savepoint():
             # The ledger's own context, so the Python guard lets it through and
             # it is the CHECK constraint that has to say no.
-            sub.with_context(his_meal_ledger=True).credits_used = sub.credits_total + 1
+            sub.with_context(his_meal_ledger=LEDGER).credits_used = sub.credits_total + 1
             sub.flush_recordset()
 
     def test_a_counter_cannot_be_rewritten_outside_the_ledger(self):
@@ -169,6 +169,85 @@ class TestMealCredits(TransactionCase):
         # Everything else an officer does to a subscription still works.
         sub.with_user(officer).action_cancel()
         self.assertEqual(sub.state, "cancelled")
+
+    def test_an_officer_cannot_bypass_the_ledger_or_move_a_plan(self):
+        sub = self.student._grant_meal_credits(self.weekly)
+        officer = new_test_user(
+            self.env, login="officier.ledger", groups="base.group_user,his_meal_management.group_meal_officer"
+        )
+        other = make_person(self.env, "Autre Porteur").partner_id
+        officer_sub = sub.with_user(officer)
+        for vals in (
+            {"credits_total": 500},
+            {"credits_remaining": 500},
+            {"partner_id": other.id},
+            {"product_id": self.monthly.id},
+            {"state": "cancelled"},
+            {"date_end": "2099-12-31"},
+        ):
+            with self.subTest(vals), self.assertRaises(UserError), self.cr.savepoint():
+                officer_sub.with_context(his_meal_ledger=True).write(vals)
+        self.assertEqual((sub.partner_id, sub.credits_total, sub.state), (self.student, 6, "active"))
+
+    def test_the_nightly_cron_still_expires_a_plan(self):
+        sub = self.student._grant_meal_credits(self.weekly)
+        self.env.flush_all()
+        self.env.cr.execute(
+            "UPDATE his_meal_subscription SET date_start = date_start - 100, date_end = date_end - 100 WHERE id = %s",
+            [sub.id],
+        )
+        self.env.invalidate_all()
+        self.assertEqual(sub.state, "active")
+        self.env["his.meal.subscription"]._cron_expire_subscriptions()
+        self.assertEqual(sub.state, "expired")
+
+    def test_the_people_register_does_not_reach_the_wallet(self):
+        """his.person forwards what it is given to the partner, in sudo."""
+        sub = self.student._grant_meal_credits(self.weekly)
+        hr = new_test_user(
+            self.env, login="rh.repas", groups="base.group_user,his_person_core.group_his_person_manager"
+        )
+        person = self.student.his_person_ids[:1].with_user(hr)
+        ledger = self.env["his.meal.transaction"].search_count([])
+        for vals in (
+            {"meal_subscription_ids": [Command.create({"credits_total": 500})]},
+            {"meal_subscription_ids": [Command.update(sub.id, {"date_end": "2099-12-31"})]},
+            {"meal_subscription_ids": [Command.delete(sub.id)]},
+            {"meal_transaction_ids": [Command.create({"type": "adjust", "credits": 9, "balance_after": 9})]},
+        ):
+            with self.subTest(vals), self.assertRaises(UserError), self.cr.savepoint():
+                person.write(vals)
+        self.assertEqual(self.student.meal_credits_remaining, 6)
+        self.assertEqual(self.env["his.meal.transaction"].search_count([]), ledger)
+
+    def test_personal_defaults_do_not_enter_the_ledger(self):
+        officer = new_test_user(
+            self.env, login="officier.defaut", groups="base.group_user,his_meal_management.group_meal_officer"
+        )
+        Default = self.env["ir.default"].with_user(officer)
+        Default.set("his.meal.subscription", "credits_used", 5, user_id=True)
+        Default.set("his.meal.subscription", "state", "cancelled", user_id=True)
+        Default.set("his.meal.transaction", "date", "2020-01-01 08:00:00", user_id=True)
+        self.env["his.meal.card"].create({"partner_id": self.student.id, "code": card_uid(78)})
+        self.env["his.meal.adjust.wizard"].with_user(officer).create(
+            {"partner_id": self.student.id, "credits": 10, "reason": "x"}
+        ).action_apply()
+        line = self.student.meal_transaction_ids
+        self.assertEqual((line.credits, line.date.date()), (10, fields.Date.today()))
+        self.assertEqual(self.student.meal_credits_remaining, 10)
+
+    def test_cancelling_a_plan_leaves_a_ledger_line(self):
+        kept = self.student._grant_meal_credits(self.monthly)
+        sub = self.student._grant_meal_credits(self.weekly)
+        officer = new_test_user(
+            self.env, login="officier.cancel", groups="base.group_user,his_meal_management.group_meal_officer"
+        )
+        sub.with_user(officer).action_cancel()
+        line = sub.transaction_ids.filtered(lambda t: t.type == "adjust")
+        self.assertEqual((line.credits, line.user_id), (-6, officer))
+        self.assertEqual(line.balance_after, kept.credits_remaining)
+        sub.with_user(officer).action_cancel()  # already cancelled: nothing more to log
+        self.assertEqual(len(sub.transaction_ids.filtered(lambda t: t.type == "adjust")), 1)
 
     def test_a_real_officer_can_grant_and_take_back_through_the_wizard(self):
         """The wizard is the sanctioned door, so it must open for a real officer.
@@ -257,7 +336,9 @@ class TestMealCredits(TransactionCase):
         self.assertFalse(sub.date_end, "zero validity means no end date at all")
         self.assertEqual(sub.state, "active")
         # Far enough back that any date-based expiry would have fired.
-        sub.date_start = fields.Date.context_today(self.student) - timedelta(days=900)
+        sub.with_context(his_meal_ledger=LEDGER).date_start = fields.Date.context_today(self.student) - timedelta(
+            days=900
+        )
         sub._compute_state()
         self.assertEqual(sub.state, "active")
         self.assertEqual(self.student.meal_credits_remaining, 12.5)
