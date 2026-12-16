@@ -16,6 +16,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
 
 from .common import is_finance
+from .his_purchase_step import COUNTED
 
 CHECK_FIELDS = {"his_check_state", "his_check_reason", "his_first_check_done", "his_first_check_clean"}
 HELD = ("waiting", "reserve", "refused")
@@ -38,6 +39,21 @@ AMOUNT_FIELDS = {
     "balance",
     "amount_currency",
     "move_id",
+    "reconciled",
+    "amount_residual",
+    "amount_residual_currency",
+}
+# Calcules et enregistres : les ecrire a la main ferait passer une facture pour payee.
+STORED_TOTALS = {
+    "amount_untaxed",
+    "amount_tax",
+    "amount_total",
+    "amount_residual",
+    "amount_untaxed_signed",
+    "amount_tax_signed",
+    "amount_total_signed",
+    "amount_total_in_currency_signed",
+    "amount_residual_signed",
 }
 PARTIAL_TERMS = {"debit_move_id", "credit_move_id", "amount", "debit_amount_currency", "credit_amount_currency"}
 CHECK_STATES = [
@@ -90,6 +106,8 @@ class AccountMove(models.Model):
         """Une facture fournisseur le reste : sous un autre type, elle se reglerait sans controle."""
         for move in self.filtered(lambda m: m.move_type != move_type and m.company_id.his_finance_confirms):
             was, becomes = move.move_type in VENDOR_TYPES, move_type in VENDOR_TYPES
+            if becomes and is_finance(self.env) and move.state == "draft" and not move.line_ids:
+                continue  # une facture importee commence par une ecriture vide
             if was != becomes or (was and move.state != "draft"):
                 if not is_finance(self.env):
                     raise UserError(_("Only Finance records, changes, posts, cancels or deletes a vendor bill."))
@@ -209,10 +227,19 @@ class AccountMove(models.Model):
             issues.extend(self._his_order_mismatches(order))
         return issues
 
+    def _his_was_checked(self):
+        """Une personne de la Finance a deja controle cette facture."""
+        domain = [("move_id", "=", self.id), ("step", "=", "bill_checked"), ("decision", "in", COUNTED)]
+        return bool(self.env["his.purchase.step"].sudo().search_count(domain, limit=1))
+
     def _his_run_check(self, by_finance=False):
         for move in self.filtered(lambda m: m.state == "posted" and m._his_is_checked_bill()):
             issues = move._his_mismatches()
-            if move.auto_post != "no" and not by_finance:
+            if (
+                move.auto_post != "no"
+                and not by_finance
+                and (move.his_check_state in (False, "waiting") or not move._his_was_checked())
+            ):
                 issues.append(_("Posted automatically: Finance must check it."))
             vals = {
                 "his_check_state": "reserve" if issues else "validated",
@@ -285,6 +312,8 @@ class AccountMove(models.Model):
             if vendor and self.env.context.get("skip_readonly_check"):
                 # Cette cle du coeur, reservee aux releves bancaires, rouvrirait une facture validee.
                 self = self.with_context(skip_readonly_check=False)
+            if STORED_TOTALS & set(vals) and vendor:
+                raise UserError(_("The totals of a vendor bill come from its lines."))
             if "move_type" in vals:
                 self._his_check_kind(vals["move_type"])
             if (
@@ -308,6 +337,16 @@ class AccountMove(models.Model):
     # ------------------------------------------------------------------
     # Decisions de la Finance
     # ------------------------------------------------------------------
+
+    def _his_is_loosely_linked(self):
+        """Une ligne sans commande, ou liee a l'achat d'un autre article : celle d'une commande ouverte, peut-etre."""
+        # shortcut: le meme article lie a la mauvaise commande passe ; comparer aussi les dates si le cas se presente.
+        lines = self.invoice_line_ids.filtered(lambda line: line.display_type == "product")
+        return any(
+            not line.purchase_line_id
+            or (not line.purchase_line_id.is_downpayment and line.product_id != line.purchase_line_id.product_id)
+            for line in lines
+        )
 
     def _his_open_orders(self):
         self.ensure_one()
@@ -365,9 +404,9 @@ class AccountMove(models.Model):
                 raise UserError(_("%s is not a checked vendor bill.", move.name))
             if decision == "release":  # refuser protege : jamais bloque
                 Step._his_check("bill_checked", move)
-                # Mal liee ou sans lien, elle peut etre celle d'une commande ouverte du fournisseur.
-                for order in move._his_open_orders():
-                    Step._his_check("bill_checked", order)
+                if move._his_is_loosely_linked():
+                    for order in move._his_open_orders():
+                        Step._his_check("bill_checked", order)
             if decision == "release":
                 body = _("Released by %(user)s despite the check: %(reason)s", user=self.env.user.name, reason=reason)
                 move.sudo().write({"his_check_state": "validated", "his_check_reason": body})
@@ -412,7 +451,10 @@ class AccountMoveLine(models.Model):
         held = lines.move_id.filtered(lambda m: m._his_is_held())
         if held and lines.move_id.filtered(lambda m: m.move_type not in VENDOR_TYPES):
             raise UserError(
-                _("%s is held by the purchase order check: Finance must validate or release it first.", held[0].name)
+                _(
+                    "%s is held by the purchase order check: Finance must validate or release it first.",
+                    held[0].display_name,
+                )
             )
         # Lettrer a la main un paiement poste sans facture ne contourne ni la cosignature
         # ni la separation des taches : on juge la personne qui a poste le paiement.
@@ -436,6 +478,8 @@ class AccountMoveLine(models.Model):
             bills.filtered(lambda m: m.move_type != "in_refund"), lines.move_id - bills - payments.move_id
         )
         for payment in payments:
+            if bills and not payment._his_is_posted():
+                raise UserError(_("Confirm the payment %s before matching it to a bill.", payment.display_name))
             posted = Step.sudo().search([("payment_id", "=", payment.id), ("step", "=", "payment_posted")], limit=1)
             if not posted:
                 continue  # poste avant la grille, ou par le systeme

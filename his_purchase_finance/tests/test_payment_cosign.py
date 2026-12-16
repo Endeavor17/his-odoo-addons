@@ -674,3 +674,15 @@ class TestPaymentCosign(HisFinanceCase):
         with self.assertRaisesRegex(UserError, "validate or release"), self.cr.savepoint():
             (entry | payable).sudo().write({"matching_number": "I42"})
             bill.with_user(self.finance2).action_post()
+
+    def test_draft_payment_is_not_matched(self):
+        _order, bill = self._bill_for(price=500_000)  # 1,190,000 incl. tax
+        payable = bill.line_ids.filtered(lambda line: line.account_id.account_type == "liability_payable")
+        payment = self._with_draft_entry(amount=600_000, force_balance=600_000)
+        self.assertEqual(payment.move_id.state, "draft")
+        with self.assertRaisesRegex(UserError, "Confirm the payment"), self.cr.savepoint():
+            (payable | self._outstanding(payment, bill)).with_user(self.finance_head).reconcile()
+        with self.assertRaises(UserError) as caught, self.cr.savepoint():
+            draft = self._bill_without_order(post=False)
+            self._manual_entry(draft).with_user(self.finance_head).reconcile()
+        self.assertNotIn("False", str(caught.exception))

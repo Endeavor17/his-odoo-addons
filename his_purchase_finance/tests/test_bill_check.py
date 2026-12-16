@@ -430,6 +430,7 @@ class TestBillCheck(HisFinanceCase):
     def test_a_posted_bill_keeps_its_amount(self):
         bill = self._bill(self._received_order())
         line, total = bill.invoice_line_ids, bill.amount_total
+        payable = bill.line_ids.filtered(lambda line: line.account_id.account_type == "liability_payable")
         forced = bill.with_user(self.finance2).with_context(skip_readonly_check=True)
         for name, change in {
             "context": lambda: forced.write({"invoice_line_ids": [(1, line.id, {"price_unit": 30000})]}),
@@ -440,6 +441,9 @@ class TestBillCheck(HisFinanceCase):
                 line.with_user(self.finance2).with_context(force_delete=True, dynamic_unlink=True).unlink()
             ),
             "type": lambda: bill.with_user(self.finance2).write({"move_type": "entry"}),
+            "total": lambda: bill.with_user(self.finance2).write({"amount_total_signed": -1}),
+            "due": lambda: bill.with_user(self.finance2).write({"amount_residual": 0}),
+            "line due": lambda: payable.with_user(self.finance2).write({"amount_residual": 0, "reconciled": True}),
         }.items():
             with self.subTest(name), self.assertRaises(UserError), self.cr.savepoint():
                 change()
@@ -453,6 +457,12 @@ class TestBillCheck(HisFinanceCase):
                 draft.write({"move_type": kind})
         draft.action_switch_move_type()
         self.assertEqual(draft.move_type, "in_refund")
+        # An imported file starts as an empty entry.
+        empty = self.env["account.move"].with_user(self.finance2).create({"move_type": "entry"})
+        with self.assertRaisesRegex(UserError, "Only Finance"), self.cr.savepoint():
+            empty.with_user(self._clerk()).write({"move_type": "in_invoice"})
+        empty.write({"move_type": "in_invoice"})
+        self.assertEqual(empty.move_type, "in_invoice")
 
     def test_recheck_does_not_clear_a_bill_posted_by_the_cron(self):
         order = self._received_order()
@@ -461,6 +471,13 @@ class TestBillCheck(HisFinanceCase):
         self.env["account.move"].sudo().browse(bill.id)._post()
         order.with_user(self.finance)._his_recheck_bills()  # the order's validator
         self.assertEqual(bill.his_check_state, "reserve")
+        bill.with_user(self.finance2).action_his_check_again()
+        bill.sudo().his_check_state = "reserve"  # an anomaly declared, then cancelled
+        order.with_user(self.finance)._his_recheck_bills()
+        self.assertEqual(bill.his_check_state, "validated", "a person of Finance already checked it")
+        bill.with_user(self.finance2).button_draft()
+        self.env["account.move"].sudo().browse(bill.id)._post()
+        self.assertEqual(bill.his_check_state, "reserve", "posted again by the cron: checked again")
 
     def test_accrual_clearing_is_not_a_payment(self):
         accrued = self.env["account.account"].create(

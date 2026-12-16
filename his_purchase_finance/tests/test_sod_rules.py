@@ -80,13 +80,19 @@ class TestSodRules(HisFinanceCase):
         with self.assertRaisesRegex(UserError, BLOCKED):
             bill.with_user(self.finance)._his_decide("release", "Toner delivery")
         bill.with_user(self.finance2)._his_decide("release", "Rent")
-        other_order = self._received_order()  # a line of another order does not hide the open one
+        # A line linked to another purchase does not hide the open order.
+        other_order = self._received_order()
         other_order.sudo().his_step_ids.filtered(lambda step: step.user_id == self.finance).unlink()
-        disguised = self._bill(other_order, price=9500)
+        disguised = self._bill(other_order, price=9500, post=False)
+        disguised.invoice_line_ids.product_id = self.tomatoes
+        disguised.action_post()
         with self.assertRaisesRegex(UserError, BLOCKED):
             disguised.with_user(self.finance)._his_decide("release", "Agreed")
         disguised.with_user(self.finance2).button_cancel()
-        other_order.sudo().button_cancel()
+        # A bill on its own order is judged on that order alone.
+        own = self._bill(other_order, price=9500)
+        own.with_user(self.finance)._his_decide("release", "Agreed")
+        self.assertEqual(own.his_check_state, "validated")
         self._bill(order)  # the order is invoiced: nothing left to hide
         other = self._bill_without_order()
         other.with_user(self.finance)._his_decide("release", "Rent")

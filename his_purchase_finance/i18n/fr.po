@@ -2737,3 +2737,15 @@ msgstr "%s est validée : remettez-la en brouillon pour changer ses lignes."
 #: code:addons/his_purchase_finance/models/account_move.py:0
 msgid "A settled vendor bill is unreconciled, then reconciled again."
 msgstr "Une facture fournisseur réglée se délettre, puis se lettre à nouveau."
+
+#. module: his_purchase_finance
+#. odoo-python
+#: code:addons/his_purchase_finance/models/account_move.py:0
+msgid "Confirm the payment %s before matching it to a bill."
+msgstr "Confirmez le paiement %s avant de le rapprocher d'une facture."
+
+#. module: his_purchase_finance
+#. odoo-python
+#: code:addons/his_purchase_finance/models/account_move.py:0
+msgid "The totals of a vendor bill come from its lines."
+msgstr "Les totaux d'une facture fournisseur viennent de ses lignes."
