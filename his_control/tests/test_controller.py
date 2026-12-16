@@ -3,6 +3,7 @@ from lxml import etree
 from odoo import fields
 from odoo.addons.his_access_base.models.separation import SEPARATION_DES_TACHES
 from odoo.addons.his_access_base.tests.common import before_the_pairs
+from odoo.addons.his_meal_management.models.meal_subscription import LEDGER
 from odoo.exceptions import AccessError, ValidationError
 from odoo.tests import TransactionCase, new_test_user, tagged
 
@@ -45,6 +46,11 @@ class TestController(TransactionCase):
                 names = {node.get("name") for node in arch.iter("field")} & set(Model._fields)
                 with self.subTest(f"{action.name} {mode}"):
                     Model.search([], limit=20).read(sorted(names))
+            search = etree.fromstring(found["search"]["arch"])
+            for node in search.iter("field"):  # what typing in the search box does
+                with self.subTest(f"{action.name} search {node.get('name')}"):
+                    if Model._fields[node.get("name")].type != "date":
+                        Model.search([(node.get("name"), "ilike", "a")], limit=1)
 
     def test_standin_screen_names_the_roles(self):
         role = self.env["his.role"].create({"name": "Lent role"})
@@ -128,9 +134,22 @@ class TestController(TransactionCase):
             employee.with_user(self.controller).read(["wage"])
 
     def test_only_corrections_of_meal_credits(self):
-        kinds = self.env["ir.rule"].search([("groups", "in", self.env.ref(ROLE).ids)]).mapped("domain_force")
-        self.assertIn("[('type', '=', 'adjust')]", kinds)
-        self.assertFalse(self._as("his.meal.transaction").search([("type", "!=", "adjust")]))
+        vals = {"partner_id": self.partner.id, "credits": 1, "balance_after": 1}
+        Transaction = self.env["his.meal.transaction"].with_context(his_meal_ledger=LEDGER)
+        meal, fix = Transaction.create([{**vals, "type": "consume"}, {**vals, "type": "adjust"}])
+        self.assertEqual(self._as("his.meal.transaction").search([("id", "in", (meal | fix).ids)]), fix)
+
+    def test_nothing_is_said_to_the_supplier(self):
+        bill = self.env["account.move"].create({"move_type": "in_invoice", "partner_id": self.partner.id})
+        mine = bill.with_user(self.controller)
+        with self.assertRaises(AccessError):
+            mine.message_post(body="Hello", partner_ids=self.partner.ids)
+        with self.assertRaises(AccessError):
+            mine.activity_schedule("mail.mail_activity_data_todo", user_id=self.controller.id)
+
+    def test_the_reason_of_an_absence_stays_private(self):
+        field = self.env["his.standin"]._fields["note"]
+        self.assertFalse(self._as("his.standin")._has_field_access(field, "read"))
 
     def test_incompatible_roles_are_listed(self):
         groups = "his_meal_management.group_meal_officer,point_of_sale.group_pos_user"
@@ -148,8 +167,12 @@ class TestController(TransactionCase):
         role = self.env.ref("his_control.role_controller")
         self.assertEqual(role.group_ids, self.env.ref(ROLE))
         others = [second for first, second, _why in SEPARATION_DES_TACHES if first == ROLE]
-        self.assertGreater(len(others), 8)
+        self.assertGreater(len(others), 20)
         for xmlid in others:
-            group = self.env.ref(xmlid)
+            group = self.env.ref(xmlid, raise_if_not_found=False)
+            if not group:  # only a module that is not installed explains it: a typo would switch the pair off
+                module = self.env["ir.module.module"].search([("name", "=", xmlid.split(".")[0])])
+                self.assertNotEqual(module.state, "installed", xmlid)
+                continue
             with self.subTest(xmlid), self.assertRaisesRegex(ValidationError, "incompatible"), self.cr.savepoint():
                 self.controller.group_ids |= group

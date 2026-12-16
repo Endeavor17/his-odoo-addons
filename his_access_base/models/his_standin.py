@@ -43,7 +43,8 @@ class HisStandin(models.Model):
     date_to = fields.Date(string="To", required=True, tracking=True)
     designation = fields.Binary(string="Written Designation", attachment=True)
     designation_name = fields.Char(string="Designation File Name")
-    note = fields.Text()
+    # Le motif de l'absence peut s'y ecrire : pour qui donne les droits, pas pour qui relit les interims.
+    note = fields.Text(groups="base.group_erp_manager")
     state = fields.Selection(
         [
             ("draft", "Draft"),

@@ -16,6 +16,8 @@ de Mohamed, 2026-10-27). Les RH affectent les gens aux postes.
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 
+from .separation import separation_kept
+
 # Roles sensibles : jamais par un poste ni par un role metier. L'administration
 # d'abord — qui la detient controle tout Odoo (utilisateurs, regles, actions
 # serveur qui executent du Python) ; sinon quiconque edite un poste s'octroie
@@ -81,8 +83,11 @@ class HrJob(models.Model):
         return self.sudo().role_ids.group_ids
 
     def write(self, vals):
-        res = super().write(vals)
-        if "role_ids" in vals:
+        if "role_ids" not in vals:
+            return super().write(vals)
+        # Autour du poste lui-meme : pendant un interim, le compte tient deja les groupes et ne serait pas reecrit.
+        with separation_kept(self.env):
+            res = super().write(vals)
             self.env["hr.employee"].sudo().search([("job_id", "in", self.ids)])._his_appliquer_roles_du_poste()
         return res
 

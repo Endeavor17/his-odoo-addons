@@ -32,7 +32,6 @@
         <field name="arch" type="xml">
             <search>
                 <field name="name"/>
-                <field name="journal_id"/>
                 <field name="holder_id"/>
                 <field name="holder_employee_id"/>
                 <group>
@@ -86,8 +85,6 @@
         <field name="arch" type="xml">
             <search>
                 <field name="name"/>
-                <field name="from_journal_id"/>
-                <field name="to_journal_id"/>
                 <field name="sent_by"/>
                 <field name="received_by"/>
                 <group>
@@ -135,7 +132,6 @@
         <field name="priority">90</field>
         <field name="arch" type="xml">
             <search>
-                <field name="journal_id"/>
                 <field name="user_id"/>
                 <group>
                     <filter name="by_journal_id" string="Cash Box" context="{'group_by': 'journal_id'}"/>

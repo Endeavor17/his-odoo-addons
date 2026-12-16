@@ -30,8 +30,6 @@
         <field name="priority">90</field>
         <field name="arch" type="xml">
             <search>
-                <field name="person_id"/>
-                <field name="run_id"/>
                 <field name="justification"/>
                 <filter name="with_gap" string="With a gap" domain="[('gap', '=', True)]"/>
                 <group>
@@ -161,7 +159,6 @@
         <field name="arch" type="xml">
             <search>
                 <field name="employee_id"/>
-                <field name="item_id"/>
                 <field name="sheet_id"/>
                 <group>
                     <filter name="by_sheet_id" string="Month" context="{'group_by': 'sheet_id'}"/>

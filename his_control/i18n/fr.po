@@ -427,3 +427,8 @@ msgstr "Pourquoi ils sont séparés"
 #: model_terms:ir.ui.view,arch_db:his_control.view_teacher_pay_search
 msgid "With a gap"
 msgstr "Avec un écart"
+
+#. module: his_control
+#: model:ir.model,name:his_control.model_account_move
+msgid "Journal Entry"
+msgstr "Pièce comptable"

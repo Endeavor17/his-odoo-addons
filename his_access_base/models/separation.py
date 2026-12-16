@@ -14,6 +14,7 @@ from odoo.tools.translate import LazyTranslate
 
 _lt = LazyTranslate(__name__)
 
+EN_COURS = "his_separation_en_cours"
 FINANCE = "his_purchase_finance.group_finance"
 
 # A part : l'extraction des traductions d'Odoo prendrait les noms de groupes qui suivent un _lt pour des textes.
@@ -52,14 +53,27 @@ SEPARATION_DES_TACHES += [
         "his_hr_academic.group_acad_hr",
         "his_hr_academic.group_acad_finance",
         "his_hr_academic.group_acad_quality",
+        "his_hr_academic.group_acad_pedagogy",
+        "his_hr_academic.group_acad_director",
+        "his_hr_academic.group_acad_campus",
+        "his_hr_dossier.group_hr_director",
+        "hr_recruitment.group_hr_recruitment_user",
+        "hr_attendance.group_hr_attendance_user",
+        "account.group_account_readonly",
+        "his_admission.group_his_admission",
+        "his_admission.group_his_finance",
+        "his_crm_pipeline.group_admissions_conseiller",
+        "his_person_core.group_his_person_manager",
         "base.group_erp_manager",
     )
 ]
 
 # Un interim de la Finance par les Achats reste permis (grille du 2026-12-09) : chaque dossier y
-# refuse deja deux etapes a la meme personne. Les roles permanents, eux, ne se cumulent pas.
+# refuse deja deux etapes a la meme personne. Les roles permanents, eux, ne se cumulent pas, et
+# qui n'est pas des Achats ne recoit pas les deux par interim.
+ACHATS = "purchase.group_purchase_manager"
 PERMIS_EN_INTERIM = {
-    ("purchase.group_purchase_manager", FINANCE),
+    (ACHATS, FINANCE),
     ("stock.group_stock_user", FINANCE),
 }
 
@@ -83,15 +97,26 @@ def _refuse(env, user, motif):
 def check_new_pairs(env, user, held_before, groups):
     """Pour un interim : les groupes que le compte tiendrait, remplacement compris."""
     for pair, motif in pairs_held(env, groups).items():
-        if pair not in held_before and pair not in PERMIS_EN_INTERIM:
+        if pair not in held_before and not (pair in PERMIS_EN_INTERIM and _est_des_achats(user)):
             _refuse(env, user, motif)
 
 
 def _permanents(user):
-    """Les groupes du compte sans ceux qu'un interim en cours lui prete."""
+    """Les groupes du compte sans ceux qu'un interim en cours lui prete (poste actuel compris)."""
     if not user.env["his.standin"]._his_groups_for(user):
         return user.group_ids
     return (user.group_ids - user.role_ids_du_poste) | user.employee_ids[:1].job_id._his_groupes_du_poste()
+
+
+def _est_des_achats(user):
+    permanents = _permanents(user)
+    achats = user.env.ref(ACHATS, raise_if_not_found=False)
+    return bool(achats) and achats in permanents | permanents.all_implied_ids
+
+
+def _toleree(user, pair):
+    """Vrai si seul un interim permis forme la paire."""
+    return pair in PERMIS_EN_INTERIM and _est_des_achats(user) and pair not in pairs_held(user.env, _permanents(user))
 
 
 def holders(env):
@@ -116,9 +141,8 @@ def holders(env):
                     ]
                 )
             )
-            if (xmlid_a, xmlid_b) in PERMIS_EN_INTERIM:
-                users = users.filtered(lambda u, pair=(xmlid_a, xmlid_b): pair in pairs_held(env, _permanents(u)))
-            found.update({(user, xmlid_a, xmlid_b): motif for user in users})
+            pair = (xmlid_a, xmlid_b)
+            found.update({(user, *pair): motif for user in users if not _toleree(user, pair)})
     return found
 
 
@@ -129,11 +153,16 @@ def separation_kept(env):
     Pas pendant le chargement des modules : leurs donnees cochent des groupes, et un cumul
     ancien ne doit pas arreter une mise a jour.
     """
-    if not env.registry.ready:
+    # Un poste ou un role modifie reecrit chaque compte : une seule verification, autour de l'ensemble.
+    if not env.registry.ready or env.cr.cache.get(EN_COURS):
         yield
         return
     before = holders(env)
-    yield
+    env.cr.cache[EN_COURS] = True
+    try:
+        yield
+    finally:
+        env.cr.cache.pop(EN_COURS, None)
     for key, motif in holders(env).items():
         if key not in before:
             _refuse(env, key[0], motif)

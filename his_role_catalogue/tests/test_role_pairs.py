@@ -23,6 +23,11 @@ class TestRolePairs(TransactionCase):
         for first, second in PAIRS:
             groups = [self.env.ref(x, raise_if_not_found=False) for x in (first, second)]
             if not all(groups):
+                modules = {first.split(".")[0], second.split(".")[0]}
+                installed = self.env["ir.module.module"].search_count(
+                    [("name", "in", list(modules)), ("state", "=", "installed")]
+                )
+                self.assertLess(installed, len(modules), f"{first}, {second}: a typo switches the pair off")
                 continue
             tried += 1
             for one, other in (groups, reversed(groups)):
