@@ -12,12 +12,27 @@ from odoo.exceptions import AccessError, UserError
 DIRECTOR = "his_purchase.group_purchase_director"
 COSIGN_FIELDS = {"his_cosigned_by_id", "his_cosigned_on"}
 # Changer ces champs d'un paiement brouillon annule sa cosignature.
-PAYMENT_TERMS = {"amount", "currency_id", "partner_id", "journal_id", "partner_bank_id", "payment_type"}
+PAYMENT_TERMS = {
+    "amount",
+    "currency_id",
+    "partner_id",
+    "partner_type",
+    "destination_account_id",
+    "journal_id",
+    "partner_bank_id",
+    "payment_type",
+}
 
 
 def _check_cosign_fields(env, vals_list):
     """readonly ne protege pas d'un appel RPC : seule l'action de cosignature (sudo) ecrit ces champs."""
     if not env.su and any(COSIGN_FIELDS & set(vals) for vals in vals_list):
+        raise AccessError(_("Only the co-sign action records a co-signature."))
+
+
+def _check_created_cosign(records):
+    """Sur le resultat : un default_his_cosigned_by_id du contexte ne passe pas par les valeurs."""
+    if not records.env.su and any(r.his_cosigned_by_id or r.his_cosigned_on for r in records):
         raise AccessError(_("Only the co-sign action records a co-signature."))
 
 
@@ -53,7 +68,9 @@ class AccountMove(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         _check_cosign_fields(self.env, vals_list)
-        return super().create(vals_list)
+        records = super().create(vals_list)
+        _check_created_cosign(records)
+        return records
 
     def write(self, vals):
         _check_cosign_fields(self.env, [vals])
@@ -73,15 +90,13 @@ class AccountPayment(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         _check_cosign_fields(self.env, vals_list)
-        return super().create(vals_list)
+        records = super().create(vals_list)
+        _check_created_cosign(records)
+        return records
 
     def write(self, vals):
         _check_cosign_fields(self.env, [vals])
-        changed = (
-            self.filtered(lambda p: p.his_cosigned_by_id and p.state == "draft")
-            if PAYMENT_TERMS & set(vals)
-            else self.browse()
-        )
+        changed = self.filtered("his_cosigned_by_id")._his_unposted() if PAYMENT_TERMS & set(vals) else self.browse()
         res = super().write(vals)
         # Le Directeur a cosigne un montant, un fournisseur, un compte : en changer annule la cosignature.
         if changed:

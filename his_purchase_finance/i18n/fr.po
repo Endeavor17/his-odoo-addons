@@ -2601,3 +2601,73 @@ msgstr "Réserve émise par %(user)s : %(description)s"
 msgid ""
 "Who raised or lifted a reservation, and when, is recorded by the system."
 msgstr "Qui a émis ou levé une réserve, et quand, est enregistré par le système."
+
+#. module: his_purchase_finance
+#. odoo-python
+#: code:addons/his_purchase_finance/models/account_payment.py:0
+msgid "A supplier payment is created as a draft and posted with Confirm."
+msgstr "Un paiement fournisseur se crée en brouillon et se valide avec « Confirmer »."
+
+#. module: his_purchase_finance
+#. odoo-python
+#: code:addons/his_purchase_finance/models/account_payment.py:0
+msgid "A supplier payment is posted with Confirm, never automatically."
+msgstr "Un paiement fournisseur se valide avec « Confirmer », jamais automatiquement."
+
+#. module: his_purchase_finance
+#. odoo-python
+#: code:addons/his_purchase_finance/models/account_payment.py:0
+msgid "Change the payment before posting it, not at the same time."
+msgstr "Modifiez le paiement avant de le valider, pas en même temps."
+
+#. module: his_purchase_finance
+#. odoo-python
+#: code:addons/his_purchase_finance/models/account_payment.py:0
+msgid "Only Finance pays a supplier."
+msgstr "Seule la Finance paie un fournisseur."
+
+#. module: his_purchase_finance
+#. odoo-python
+#: code:addons/his_purchase_finance/models/account_payment.py:0
+msgid "The bank account %(account)s does not belong to %(supplier)s."
+msgstr "Le compte bancaire %(account)s n'appartient pas à %(supplier)s."
+
+#. module: his_purchase_finance
+#. odoo-python
+#: code:addons/his_purchase_finance/models/account_payment.py:0
+msgid "The journal entry of %s does not match the payment."
+msgstr "L'écriture comptable de %s ne correspond pas au paiement."
+
+#. module: his_purchase_finance
+#. odoo-python
+#: code:addons/his_purchase_finance/models/purchase_order.py:0
+msgid "Finance does not prepare purchase orders: a buyer sends them."
+msgstr "La Finance ne prépare pas les commandes : c'est un acheteur qui les envoie."
+
+#. module: his_purchase_finance
+#: model:ir.model.fields,field_description:his_purchase_finance.field_purchase_order__his_can_send
+msgid "Can Send to Finance"
+msgstr "Peut envoyer à la Finance"
+
+#. module: his_purchase_finance
+#: model:ir.model.fields,field_description:his_purchase_finance.field_his_purchase_request__his_is_purchasing
+msgid "Purchasing Team"
+msgstr "Équipe achats"
+
+#. module: his_purchase_finance
+#. odoo-python
+#: code:addons/his_purchase_finance/models/account_payment.py:0
+msgid "Choose the supplier of %s before posting it."
+msgstr "Choisissez le fournisseur de %s avant de le valider."
+
+#. module: his_purchase_finance
+#. odoo-python
+#: code:addons/his_purchase_finance/models/account_payment.py:0
+msgid "%s is a posted payment: reset it to draft to change it."
+msgstr "%s est un paiement validé : remettez-le en brouillon pour le modifier."
+
+#. module: his_purchase_finance
+#. odoo-python
+#: code:addons/his_purchase_finance/models/account_payment.py:0
+msgid "The journal entry of a payment is made by the payment itself."
+msgstr "L'écriture comptable d'un paiement est créée par le paiement lui-même."

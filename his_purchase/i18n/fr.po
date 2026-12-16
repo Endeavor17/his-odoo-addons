@@ -2289,3 +2289,21 @@ msgid ""
 "A fixed-assets request is an investment: only the executive director can "
 "make it usual."
 msgstr "Une demande d'immobilisation est un investissement : seul le directeur exécutif peut en faire un achat courant."
+
+#. module: his_purchase
+#. odoo-python
+#: code:addons/his_purchase/models/purchase_order.py:0
+msgid "The status of an order changes through its buttons only."
+msgstr "L'état d'une commande ne change que par ses boutons."
+
+#. module: his_purchase
+#. odoo-python
+#: code:addons/his_purchase/models/purchase_order.py:0
+msgid "Only a cancelled order is reset to draft."
+msgstr "Seule une commande annulée se remet en brouillon."
+
+#. module: his_purchase
+#. odoo-python
+#: code:addons/his_purchase/models/his_purchase_request.py:0
+msgid "The status and the approval of a request change through its buttons only."
+msgstr "L'état et l'approbation d'une demande ne changent que par ses boutons."

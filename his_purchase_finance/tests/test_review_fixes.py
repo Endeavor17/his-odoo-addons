@@ -5,7 +5,7 @@ import base64
 from datetime import date
 
 from odoo import fields
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
 
 from .common import HisFinanceCase
@@ -103,6 +103,59 @@ class TestReviewFixes(HisFinanceCase):
         action = order.with_user(self.officer).action_his_send_to_finance()
         self.assertIsInstance(action, dict, "le contrat d'un autre fournisseur ne dispense pas du motif")
         self.assertFalse(order.his_sent_to_finance_on)
+
+    # L'etat d'une commande ou d'une demande ne change que par ses boutons
+    def test_status_is_not_writable(self):
+        order = self._offer(price=90_000)  # 180,000: the director approves the quote
+        self._send(order)
+        with self.assertRaisesRegex(UserError, "through its buttons"):
+            order.with_user(self.finance).write({"state": "purchase"})
+        with self.assertRaises(UserError):
+            order.with_user(self.finance).button_approve(force=True)
+        order.with_user(self.finance).button_confirm()
+        self.assertEqual(order.state, "to approve")
+        with self.assertRaisesRegex(UserError, "through its buttons"):
+            order.with_user(self.manager).write({"state": "purchase"})
+        with self.assertRaisesRegex(UserError, "cancelled order"):
+            order.with_user(self.manager).button_draft()
+        self.assertEqual(order.state, "to approve")
+        order.with_user(self.director).button_approve()
+        self.assertEqual(order.state, "purchase")
+
+    def test_order_is_created_as_a_quotation(self):
+        vals = {"partner_id": self.supplier_a.id}
+        Order = self.env["purchase.order"].with_user(self.officer)
+        with self.assertRaisesRegex(UserError, "through its buttons"):
+            Order.create({**vals, "state": "purchase"})
+        with self.assertRaisesRegex(UserError, "through its buttons"):
+            Order.with_context(default_state="purchase").create(vals)
+
+    def test_buttons_still_move_an_order(self):
+        order = self._offer()
+        order.with_user(self.officer).print_quotation()
+        self.assertEqual(order.state, "sent")
+        order.with_user(self.officer).button_cancel()
+        self.assertEqual(order.state, "cancel")
+        order.with_user(self.officer).button_draft()
+        self.assertEqual(order.state, "draft")
+
+    def test_request_status_and_approval_are_not_writable(self):
+        request = self._request()
+        for vals in (
+            {"state": "approved"},
+            {"approved_by_id": self.director.id},
+            {"approved_on": fields.Datetime.now()},
+            {"his_approved_amount": 5_000_000},
+        ):
+            for user in (self.requester, self.officer, self.manager):
+                with self.assertRaisesRegex(AccessError, "through its buttons"):
+                    request.with_user(user).write(vals)
+        with self.assertRaisesRegex(AccessError, "through its buttons"):
+            self._request(user=self.officer, state="approved")
+        with self.assertRaisesRegex(AccessError, "through its buttons"):
+            self.env["his.purchase.request"].with_user(self.requester).with_context(default_state="approved").create(
+                {"requester_id": self.req_emp.id}
+            )
 
 
 @tagged("post_install", "-at_install")

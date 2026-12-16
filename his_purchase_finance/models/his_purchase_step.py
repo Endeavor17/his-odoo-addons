@@ -9,6 +9,8 @@ sont listees ici, en un seul endroit.
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
+from .common import is_finance_staff
+
 STEPS = [
     ("request_approved", "Request Approved"),
     ("supplier_created", "Supplier Created"),
@@ -112,7 +114,7 @@ class HisPurchaseStep(models.Model):
     @api.model
     def _his_log(self, step, records, decision="done", reason=False):
         """Une ligne pour `step` sur `records` ; rien en superutilisateur ni interrupteur coupe."""
-        if not self._his_active():
+        if not self._his_active(*records):
             return self.browse()
         vals = {"step": step, "user_id": self.env.user.id, "decision": decision, "reason": reason}
         cash = any(r._name == "account.payment" and r.journal_id.type == "cash" for r in records)
@@ -124,13 +126,26 @@ class HisPurchaseStep(models.Model):
         return self.sudo().create(vals).with_env(self.env)
 
     @api.model
-    def _his_active(self):
-        return not self.env.su and self.env.company.his_finance_confirms
+    def _his_confirming(self, *records):
+        """L'interrupteur de la societe des pieces, jamais celui de la societe affichee.
+
+        Un tiers ou un compte bancaire sans societe est partage : une seule societe de
+        l'utilisateur sous controle suffit.
+        """
+        companies = self.env["res.company"].sudo()
+        for record in records:
+            if "company_id" in record._fields:
+                companies |= record.sudo().company_id
+        return any((companies or self.env.user.sudo().company_ids).mapped("his_finance_confirms"))
+
+    @api.model
+    def _his_active(self, *records):
+        return not self.env.su and self._his_confirming(*records)
 
     @api.model
     def _his_check(self, step, record, user=None, cash=False):
         """Refuse `step` si `user` (l'utilisateur courant par defaut) a deja fait une etape incompatible du dossier."""
-        if not self._his_active():
+        if not self._his_active(record):
             return
         user = user or self.env.user
         conflicts = self.browse()
@@ -200,7 +215,7 @@ class HisPurchaseStep(models.Model):
     def _his_check_waived(self, record, cosigner, user=None):
         """Paiement : les paires levees par cosignature ne le sont que si une autre personne a cosigne."""
         user = user or self.env.user
-        if not self._his_active() or (cosigner and cosigner != user):
+        if not self._his_active(record) or (cosigner and cosigner != user):
             return
         for line in self._his_file_steps(record).sudo():
             if line.user_id == user and line.step in COSIGN_WAIVED and line.decision in COUNTED:
@@ -250,6 +265,9 @@ class HisPurchaseStep(models.Model):
         users = group.sudo().all_user_ids.filtered(lambda u: u.active and not u.share) - self.env.user
         if step == "receipt_validated":
             users = users.filtered(lambda u: not u.has_group("his_purchase_finance.group_finance"))
+        elif step in ("request_approved", "order_created"):
+            # La Finance implique Utilisateur Achats, mais n'achete pas.
+            users = users.filtered(lambda u: not is_finance_staff(u))
         return users
 
     @api.model

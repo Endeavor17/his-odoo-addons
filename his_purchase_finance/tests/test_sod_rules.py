@@ -1,5 +1,5 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
 
 from .common import HisFinanceCase
@@ -31,8 +31,8 @@ class TestSodRules(HisFinanceCase):
 
     def test_sender_cannot_confirm(self):
         order = self._offer()
-        self.officer.group_ids |= self.env.ref("his_purchase_finance.group_finance")
         self._send(order)
+        self.officer.group_ids |= self.env.ref("his_purchase_finance.group_finance")
         with self.assertRaisesRegex(UserError, BLOCKED):
             order.with_user(self.officer).button_confirm()
 
@@ -136,8 +136,8 @@ class TestSodRules(HisFinanceCase):
 
     def test_blocked_people_are_not_named(self):
         order = self._offer()
-        self.officer.group_ids |= self.env.ref("his_purchase_finance.group_finance")
         self._send(order)
+        self.officer.group_ids |= self.env.ref("his_purchase_finance.group_finance")
         order.with_user(self.finance).button_confirm()
         self._receive(order)
         bill = self._bill(order, post=False)
@@ -178,6 +178,75 @@ class TestSodRules(HisFinanceCase):
 
     def _bank_steps(self, bank):
         return self.env["his.purchase.step"].sudo().search([("bank_id", "=", bank.id)])
+
+    def test_finance_is_not_purchasing(self):
+        request = self._request()
+        request.with_user(self.requester).action_submit()
+        with self.assertRaises(AccessError):
+            request.with_user(self.finance).action_approve()
+        with self.assertRaises(UserError):
+            request.line_ids.with_user(self.finance).product_qty = 50
+        self.assertNotIn(self.finance, self.env["his.purchase.step"]._his_users_for("request_approved"))
+        order = self._offer()
+        self._attach(order, "devis.pdf")
+        with self.assertRaisesRegex(UserError, "Finance does not prepare"):
+            order.with_user(self.finance).action_his_send_to_finance()
+
+    def test_number_and_trust_in_one_write(self):
+        bank = (
+            self.env["res.partner.bank"]
+            .with_user(self.finance)
+            .create({"acc_number": "00799999000123456789", "partner_id": self.supplier_a.id})
+        )
+        with self.assertRaisesRegex(UserError, BLOCKED):
+            bank.with_user(self.finance2).write({"acc_number": "00799999000999999999", "allow_out_payment": True})
+        bank.with_user(self.finance2).write({"acc_number": bank.acc_number, "allow_out_payment": True})
+        self.assertTrue(bank.allow_out_payment)
+
+    def test_rules_follow_the_company_of_the_file(self):
+        """Changer de societe active n'ouvre pas les regles du dossier."""
+        other = self.env["res.company"].create({"name": "Other company", "his_finance_confirms": False})
+        (self.finance | self.officer).company_ids |= other
+        order = self._confirmed()
+        self._receive(order)
+        bill = self._bill(order, post=False)
+        switched = {"allowed_company_ids": [other.id, self.company.id]}
+        with self.assertRaisesRegex(UserError, BLOCKED):
+            bill.with_user(self.finance).with_context(**switched).action_post()
+        # a supplier and its bank account belong to no company: any of the user's companies counts
+        partner = self.env["res.partner"].with_user(self.finance).create({"name": "New Supplier", "supplier_rank": 1})
+        partner.with_user(self.finance).his_documents_exempt = True
+        with self.assertRaisesRegex(UserError, BLOCKED):
+            partner.with_user(self.finance).with_context(**switched).his_supplier_status = "validated"
+
+    def test_account_moved_to_a_supplier_is_not_trusted_at_once(self):
+        contact = self.env["hr.employee"].create({"name": "Omar", "user_id": self.storekeeper.id}).work_contact_id
+        bank = (
+            self.env["res.partner.bank"]
+            .with_user(self.finance)
+            .create({"acc_number": "00799999000555555555", "partner_id": contact.id})
+        )
+        with self.assertRaisesRegex(UserError, BLOCKED):
+            bank.with_user(self.finance).write({"partner_id": self.supplier_a.id, "allow_out_payment": True})
+
+    def test_supplier_is_not_created_validated_by_a_context_default(self):
+        Partner = self.env["res.partner"].with_user(self.manager)
+        for key in ("his_supplier_status", "his_documents_exempt"):
+            value = "validated" if key == "his_supplier_status" else True
+            with self.subTest(key), self.assertRaises(UserError), self.cr.savepoint():
+                Partner.with_context(**{f"default_{key}": value}).create({"name": "Ghost", "is_company": True})
+
+    def test_director_in_finance_still_sees_the_approval(self):
+        request = self._request()
+        self.assertFalse(request.with_user(self.finance).his_is_purchasing)
+        self.director.group_ids |= self.env.ref("his_purchase_finance.group_finance")
+        self.assertTrue(request.with_user(self.director).his_is_purchasing)
+
+    def test_creator_does_not_validate_by_a_context_default(self):
+        Partner = self.env["res.partner"].with_user(self.finance)
+        defaults = {"default_his_supplier_status": "validated", "default_his_documents_exempt": True}
+        with self.assertRaisesRegex(UserError, BLOCKED):
+            Partner.with_context(**defaults).create({"name": "Ghost", "is_company": True})
 
 
 @tagged("post_install", "-at_install")

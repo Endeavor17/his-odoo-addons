@@ -43,7 +43,7 @@ class HisSupplierReserve(models.Model):
                 )
             )
             # Une reserve sur un dossier deja valide le remet en reserve : plus de commande ni de paiement.
-            if partner.his_supplier_status == "validated" and self.env.company.his_finance_confirms:
+            if partner.his_supplier_status == "validated" and self.env["his.purchase.step"]._his_confirming(partner):
                 partner.write({"his_supplier_status": "reserve", "his_supplier_status_reason": reserve.description})
         return reserves
 

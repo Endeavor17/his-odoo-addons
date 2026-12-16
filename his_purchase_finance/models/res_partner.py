@@ -88,8 +88,9 @@ class ResPartner(models.Model):
     # La nature decide des pieces exigees : la changer re-verifie un dossier valide.
     @api.constrains("his_supplier_status", "his_documents_exempt", "his_supplier_kind", "is_company")
     def _check_his_required_documents(self):
+        Step = self.env["his.purchase.step"]
         for partner in self:
-            if partner.his_supplier_status != "validated" or not self.env.company.his_finance_confirms:
+            if partner.his_supplier_status != "validated" or not Step._his_confirming(partner):
                 continue
             open_reserves = partner.commercial_partner_id.sudo().his_supplier_reserve_ids.filtered(
                 lambda r: r.state == "open"
@@ -114,10 +115,9 @@ class ResPartner(models.Model):
 
     @api.constrains("vat", "parent_id", "is_company")
     def _check_his_unique_nif(self):
-        if not self.env.company.his_finance_confirms:
-            return
+        Step = self.env["his.purchase.step"]
         for partner in self:
-            if not partner.vat or partner.parent_id:
+            if not partner.vat or partner.parent_id or not Step._his_confirming(partner):
                 continue
             nif = partner.vat.replace(" ", "")
             # Le NIF tel quel ou sans espaces : une recherche indexee, pas tous les tiers.
@@ -159,6 +159,13 @@ class ResPartner(models.Model):
             # separation des taches : qui cree le fournisseur ne valide pas son dossier
             Step._his_raise("supplier_created", fields.Datetime.now(), "supplier_validated")
         partners = super().create(vals_list)
+        # Sur le resultat aussi : un default_his_supplier_status du contexte ne passe pas par les valeurs.
+        if not is_finance(self.env) and any(
+            p.his_supplier_status != "waiting" or p.his_documents_exempt for p in partners
+        ):
+            raise AccessError(_("Only Finance can validate a supplier file."))
+        if Step._his_active(*partners) and any(p.his_supplier_status == "validated" for p in partners):
+            Step._his_raise("supplier_created", fields.Datetime.now(), "supplier_validated")
         for partner in partners.filtered(lambda p: p.supplier_rank > 0):
             Step._his_log("supplier_created", partner)
         return partners
@@ -178,7 +185,7 @@ class ResPartner(models.Model):
             raise AccessError(_("Only Finance can exempt a supplier from documents."))
         Step = self.env["his.purchase.step"]
         validated = self.browse()
-        if vals.get("his_supplier_status") == "validated" and Step._his_active():
+        if vals.get("his_supplier_status") == "validated" and Step._his_active(self):
             validated = self.filtered(lambda p: p.his_supplier_status != "validated")
             for partner in validated:
                 if partner.create_uid == self.env.user:
@@ -187,6 +194,28 @@ class ResPartner(models.Model):
         for partner in validated:
             Step._his_log("supplier_validated", partner)
         return res
+
+    def _his_is_supplier(self):
+        """Un fournisseur se reconnait a ses pieces, pas au seul compteur supplier_rank, que chacun peut ecrire."""
+        partner = self.commercial_partner_id.sudo()
+        if not partner:
+            return False
+        return (
+            partner.supplier_rank > 0
+            or partner.his_supplier_status != "waiting"
+            or bool(self.env["purchase.order"].sudo().search_count([("partner_id", "child_of", partner.id)], limit=1))
+            or bool(
+                self.env["account.move"]
+                .sudo()
+                .search_count(
+                    [
+                        ("commercial_partner_id", "=", partner.id),
+                        ("move_type", "in", ("in_invoice", "in_refund", "in_receipt")),
+                    ],
+                    limit=1,
+                )
+            )
+        )
 
     def _his_supplier_blockers(self):
         """Ce qui empeche de confirmer une commande chez ce fournisseur ; vide si rien."""

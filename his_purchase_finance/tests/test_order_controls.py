@@ -232,14 +232,47 @@ class TestOrderControls(TestBillCheck):
 
     def test_sender_does_not_confirm_own_order(self):
         order = self._offer()
-        self._attach(order, "devis-fournisseur.pdf")
-        # un agent Finance qui a monte et envoye la commande
-        action = order.with_user(self.finance).action_his_send_to_finance()
-        self.env["his.purchase.choice"].with_user(self.finance).with_context(action["context"]).create(
-            {"order_id": order.id, "criterion": "quality", "note": "x"}
-        ).action_confirm()
+        self._send(order)
+        # l'acheteur passe ensuite a la Finance : toujours pas sur la commande qu'il a envoyee
+        self.officer.group_ids |= self.env.ref("his_purchase_finance.group_finance")
         with self.assertRaisesRegex(UserError, "another person must do"):
-            order.with_user(self.finance).button_confirm()
+            order.with_user(self.officer).button_confirm()
         other = new_test_user(self.env, login="his_finance_2", groups="his_purchase_finance.group_finance")
         order.with_user(other).button_confirm()
         self.assertIn(order.state, ("purchase", "to approve"))
+
+    def test_downpayment_flag_does_not_unlock(self):
+        order = self._confirmed()
+        Line = self.env["purchase.order.line"].with_user(self.officer)
+        with self.assertRaisesRegex(UserError, "only Finance"):
+            Line.create(
+                {
+                    "order_id": order.id,
+                    "product_id": self.toner.id,
+                    "product_qty": 5,
+                    "price_unit": 9000,
+                    "is_downpayment": True,
+                }
+            )
+        with self.assertRaisesRegex(UserError, "only Finance"):
+            order.order_line.with_user(self.officer).write({"is_downpayment": True, "product_qty": 5})
+
+    def test_downpayment_line_does_not_become_a_purchase(self):
+        order = self._order_with_down_payment()
+        advance = order.order_line.filtered(lambda line: line.is_downpayment and not line.display_type)
+        with self.assertRaisesRegex(UserError, "only Finance"):
+            advance.with_user(self.officer).write(
+                {"product_id": self.toner.id, "product_uom_id": self.toner.uom_id.id, "product_qty": 5}
+            )
+
+    def test_buyer_cannot_change_confirmed_by_unit_or_by_moving_a_line(self):
+        order = self._confirmed()
+        line = self._offer().order_line
+        with self.assertRaisesRegex(UserError, "only Finance"):
+            order.order_line.with_user(self.officer).product_uom_id = self.env.ref("uom.product_uom_dozen")
+        with self.assertRaisesRegex(UserError, "only Finance"):
+            line.with_user(self.officer).order_id = order
+        sent = self._offer()
+        self._send(sent)
+        with self.assertRaisesRegex(UserError, "with Finance"):
+            line.with_user(self.officer).order_id = sent

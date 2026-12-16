@@ -12,11 +12,12 @@ ENTRY_FIELDS = {"acc_number", "partner_id"}
 class ResPartnerBank(models.Model):
     _inherit = "res.partner.bank"
 
-    def _his_is_ruled(self):
-        """Compte d'un tiers (fournisseur) : ni un salarie, ni une de nos societes."""
+    def _his_is_ruled(self, holder=None):
+        """Compte d'un tiers (fournisseur) : ni un salarie, ni une de nos societes. `holder` : son futur titulaire."""
         self.ensure_one()
-        partner = self.partner_id.commercial_partner_id.sudo()
-        if partner.employee_ids or self.partner_id.sudo().employee_ids:
+        holder = holder or self.partner_id
+        partner = holder.commercial_partner_id.sudo()
+        if partner.employee_ids or holder.sudo().employee_ids:
             return False
         return not self.env["res.company"].sudo().search_count([("partner_id", "=", partner.id)])
 
@@ -35,7 +36,7 @@ class ResPartnerBank(models.Model):
         Step = self.env["his.purchase.step"]
         banks = super().create(vals_list)
         for bank in banks.filtered(lambda b: b._his_is_ruled()):
-            if bank.allow_out_payment and Step._his_active():
+            if bank.allow_out_payment and Step._his_active(bank):
                 # saisir et approuver d'un meme geste : deux etapes pour une personne
                 Step._his_raise("bank_entered", fields.Datetime.now(), "bank_trusted")
             Step._his_log("bank_entered", (bank, bank.partner_id))
@@ -44,10 +45,18 @@ class ResPartnerBank(models.Model):
     def write(self, vals):
         Step = self.env["his.purchase.step"]
         trusted = self.browse()
-        if vals.get("allow_out_payment") and Step._his_active():
-            trusted = self.filtered(lambda b: not b.allow_out_payment and b._his_is_ruled())
+        if vals.get("allow_out_payment") and Step._his_active(self):
+            holder = self.env["res.partner"].browse(vals.get("partner_id"))
+            trusted = self.filtered(
+                lambda b: not b.allow_out_payment and (b._his_is_ruled() or b._his_is_ruled(holder))
+            )
             for bank in trusted:
-                if bank._his_entered_by() == self.env.user:
+                # Changer le numero et l'approuver d'un meme geste : deux etapes pour une personne.
+                changed = (
+                    vals.get("acc_number", bank.acc_number) != bank.acc_number
+                    or vals.get("partner_id", bank.partner_id.id) != bank.partner_id.id
+                )
+                if changed or bank._his_entered_by() == self.env.user:
                     Step._his_raise("bank_entered", bank.create_date, "bank_trusted")
         res = super().write(vals)
         if ENTRY_FIELDS & set(vals):

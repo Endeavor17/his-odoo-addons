@@ -13,11 +13,12 @@
 from markupsafe import Markup
 from odoo import _, api, fields, models
 from odoo.addons.his_purchase.models.his_purchase_followup import add_working_days
+from odoo.addons.his_purchase.models.purchase_order import BY_BUTTON
 from odoo.exceptions import UserError
 from odoo.tools import format_amount
 from odoo.tools.safe_eval import safe_eval, time
 
-from .common import is_finance
+from .common import is_finance, is_finance_staff
 
 QUOTE_THRESHOLD = 100_000
 QUOTES_REQUIRED = 3
@@ -35,12 +36,11 @@ SUDO_ONLY_FIELDS = {
     "his_closed_by_id",
 }
 CHOICE_FIELDS = {"his_choice_criterion", "his_choice_note", "his_chosen_by_id", "his_chosen_on"}
-CONFIRMED_STATES = ("to approve", "purchase", "done")
 # Commande confirmee : seule la Finance la change (delegation absente, decision 5
 # du courrier a la Finance du 2026-11-24). Les lignes d'acompte restent libres :
 # la facture d'acompte est mise en reserve, sa liberation vaut autorisation.
 LOCKED_WHEN_CONFIRMED = {"partner_id", "currency_id", "payment_term_id"}
-LOCKED_LINE_FIELDS = {"product_id", "product_qty", "price_unit", "discount", "tax_ids"}
+LOCKED_LINE_FIELDS = {"product_id", "product_qty", "product_uom_id", "price_unit", "discount", "tax_ids", "order_id"}
 
 
 class PurchaseOrder(models.Model):
@@ -51,6 +51,11 @@ class PurchaseOrder(models.Model):
     his_finance_confirms = fields.Boolean(related="company_id.his_finance_confirms")
     his_can_confirm = fields.Boolean(compute="_compute_his_can_confirm")
     his_locked_for_me = fields.Boolean(compute="_compute_his_locked_for_me")
+    his_can_send = fields.Boolean(string="Can Send to Finance", compute="_compute_his_can_send")
+
+    @api.depends_context("uid")
+    def _compute_his_can_send(self):
+        self.his_can_send = self.env["his.purchase.request"]._his_is_purchasing()
 
     @api.depends("company_id.his_finance_confirms", "his_sent_to_finance_on")
     @api.depends_context("uid")
@@ -142,6 +147,8 @@ class PurchaseOrder(models.Model):
     # ------------------------------------------------------------------
 
     def _his_check_sendable(self):
+        if not self.env.su and is_finance_staff(self.env.user):
+            raise UserError(_("Finance does not prepare purchase orders: a buyer sends them."))
         for order in self:
             if order.state not in ("draft", "sent"):
                 raise UserError(_("%s is not a request for quotation any more.", order.name))
@@ -317,8 +324,8 @@ class PurchaseOrder(models.Model):
         return super().button_cancel()
 
     def _his_check_no_bypass(self):
-        """Un devis ne passe en commande que par la confirmation de la Finance."""
-        if is_finance(self.env):
+        """Un devis ne passe en commande que par la confirmation de la Finance (button_confirm)."""
+        if self.env.su or (is_finance(self.env) and self.env.context.get("his_confirming") is BY_BUTTON):
             return
         rfqs = self.filtered(lambda o: o.company_id.his_finance_confirms and o.state in ("draft", "sent"))
         if rfqs:
@@ -331,8 +338,6 @@ class PurchaseOrder(models.Model):
             self._his_check_not_with_finance()
         if LOCKED_WHEN_CONFIRMED & set(vals):
             self._his_check_confirmed_unchanged()
-        if vals.get("state") in CONFIRMED_STATES:
-            self._his_check_no_bypass()
         if CHOICE_FIELDS & set(vals) and not self.env.su:
             # La cle his_choice_write de his_purchase se met dans un contexte RPC :
             # le choix ne s'ecrit que sur un devis encore chez l'acheteur.
@@ -364,7 +369,7 @@ class PurchaseOrder(models.Model):
         # Jamais confirmer et approuver d'un clic quand le Directeur doit approuver : la commande passe
         # « a approuver » et l'approbation reste une etape a part (cas du Directeur interimaire de la Finance).
         if (
-            self.env.context.get("his_confirming")
+            self.env.context.get("his_confirming") is BY_BUTTON
             and self.company_id.his_finance_confirms
             and self._his_director_reason()
         ):
@@ -464,7 +469,8 @@ class PurchaseOrderLine(models.Model):
     _inherit = "purchase.order.line"
 
     def _his_locked_lines(self):
-        return self.filtered(lambda line: not line.is_downpayment)
+        """Toutes, sauf un vrai acompte du coeur : sans article ni quantite. Le drapeau seul ne suffit pas."""
+        return self.filtered(lambda line: not line.is_downpayment or line.product_id or line.product_qty)
 
     @staticmethod
     def _his_amounts(orders):
@@ -481,12 +487,16 @@ class PurchaseOrderLine(models.Model):
         return lines
 
     def write(self, vals):
-        self.order_id._his_check_not_with_finance()
+        # La commande de depart, et celle ou la ligne arrive.
+        target = self.env["purchase.order"].browse(vals.get("order_id"))
+        (self.order_id | target)._his_check_not_with_finance()
         if LOCKED_LINE_FIELDS & set(vals):
             self._his_locked_lines().order_id._his_check_confirmed_unchanged()
-        before = self._his_amounts(self.order_id)
+        before = self._his_amounts(self.order_id | target)
         res = super().write(vals)
         if LOCKED_LINE_FIELDS & set(vals):
+            # Une ligne d'acompte ne devient pas un achat.
+            self._his_locked_lines().order_id._his_check_confirmed_unchanged()
             self.order_id._his_check_thresholds_kept(before)
         return res
 

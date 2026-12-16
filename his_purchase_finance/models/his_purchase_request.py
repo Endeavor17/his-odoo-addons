@@ -1,11 +1,26 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 """Decisions sur la demande d'achat, inscrites au journal des etapes."""
 
-from odoo import models
+from odoo import api, fields, models
+
+from .common import is_finance_staff
 
 
 class HisPurchaseRequest(models.Model):
     _inherit = "his.purchase.request"
+
+    his_is_purchasing = fields.Boolean(string="Purchasing Team", compute="_compute_his_is_purchasing")
+
+    @api.depends_context("uid")
+    def _compute_his_is_purchasing(self):
+        # Le directeur decide des investissements, quel que soit son autre groupe.
+        self.his_is_purchasing = self._his_is_purchasing() or self.env.user.has_group(
+            "his_purchase.group_purchase_director"
+        )
+
+    def _his_is_purchasing(self):
+        # Le groupe Finance implique Utilisateur Achats (droits de lecture) sans etre l'equipe achats.
+        return self.env.su or (super()._his_is_purchasing() and not is_finance_staff(self.env.user))
 
     def action_approve(self):
         Step = self.env["his.purchase.step"]

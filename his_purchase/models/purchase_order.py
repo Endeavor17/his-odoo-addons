@@ -51,6 +51,8 @@ SUPPLIER_REMINDER_MAX = 2
 INVESTMENT_MARGIN = 0.20
 # Seules les commandes engagees comptent : pas les devis en concurrence.
 COMMITTED_STATES = ("to approve", "purchase", "done")
+# Pose dans le contexte par les boutons : un objet, pas une valeur JSON, donc qu'un appel RPC ne peut pas fournir.
+BY_BUTTON = object()
 
 
 class PurchaseOrder(models.Model):
@@ -149,7 +151,21 @@ class PurchaseOrder(models.Model):
     # ORM
     # ------------------------------------------------------------------
 
+    def _his_button(self):
+        """Les memes commandes, autorisees a changer d'etat le temps d'un bouton."""
+        return self.with_context(his_state_button=BY_BUTTON)
+
+    def _his_check_state_by_button(self, state):
+        """L'etat decide de qui approuve et confirme : il ne s'ecrit pas directement."""
+        if self.env.su or self.env.context.get("his_state_button") is BY_BUTTON:
+            return
+        # « Envoye » reste libre : impression et courriel de la demande de prix.
+        if any(o.state != state and (o.state, state) != ("draft", "sent") for o in self):
+            raise UserError(_("The status of an order changes through its buttons only."))
+
     def write(self, vals):
+        if "state" in vals:
+            self._his_check_state_by_button(vals["state"])
         if (
             vals.get("his_purchase_type", "investment") != "investment"
             and not self.env.su
@@ -190,6 +206,9 @@ class PurchaseOrder(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         orders = super().create(vals_list)
+        # Sur le resultat : l'etat peut aussi venir d'un default_state du contexte.
+        if not self.env.su and any(o.state not in ("draft", "sent") for o in orders):
+            raise UserError(_("The status of an order changes through its buttons only."))
         # Le type passe explicitement (contrat courant) ne declasse pas un investissement approuve.
         orders.filtered(
             lambda o: o.his_purchase_type != "investment" and o._his_type_locked()
@@ -307,7 +326,15 @@ class PurchaseOrder(models.Model):
                 order.with_context(his_choice_write=True).write(vals)
             if order.partner_id.his_is_vat_free():
                 order.order_line.write({"tax_ids": [(5, 0, 0)]})
-        return super(PurchaseOrder, self.with_context(his_confirming=True)).button_confirm()
+        return super(PurchaseOrder, self._his_button().with_context(his_confirming=BY_BUTTON)).button_confirm()
+
+    def button_draft(self):
+        if any(o.state != "cancel" for o in self):
+            raise UserError(_("Only a cancelled order is reset to draft."))
+        return super(PurchaseOrder, self._his_button()).button_draft()
+
+    def button_cancel(self):
+        return super(PurchaseOrder, self._his_button()).button_cancel()
 
     def _his_action_choice(self):
         self.ensure_one()
@@ -385,7 +412,7 @@ class PurchaseOrder(models.Model):
     def button_approve(self, force=False):
         # Le coeur passe un brouillon en commande sans aucun controle (recette
         # P-01) : hors confirmation, seule une commande a approuver s'approuve.
-        if not force and not self.env.context.get("his_confirming"):
+        if not force and self.env.context.get("his_confirming") is not BY_BUTTON:
             not_waiting = self.filtered(lambda o: o.state != "to approve")
             if not_waiting:
                 raise UserError(_("%s is not waiting for approval: confirm it first.", not_waiting[0].name))
@@ -403,7 +430,7 @@ class PurchaseOrder(models.Model):
                         refused[0].name,
                     )
                 )
-        res = super().button_approve(force=force)
+        res = super(PurchaseOrder, self._his_button()).button_approve(force=force)
         self.filtered(lambda o: o.state == "purchase" and not o.his_approved_by_id).with_context(
             his_choice_write=True
         ).write({"his_approved_by_id": self.env.user.id})

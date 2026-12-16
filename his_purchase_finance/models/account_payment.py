@@ -1,8 +1,21 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
-from odoo import _, fields, models
+"""Paiement fournisseur : les controles suivent le changement d'etat, pas un bouton.
+
+Le coeur valide un paiement par plusieurs chemins (Confirmer, Valider, son ecriture
+comptable) : tous passent par l'ecriture de l'etat du paiement ou de son ecriture.
+"""
+
+from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
-from .common import CASH_VAT_LIMIT
+from .common import CASH_VAT_LIMIT, is_finance
+from .payment_cosign import PAYMENT_TERMS
+
+POSTED = ("in_process", "paid")
+# Ce qui ne change plus une fois le paiement valide.
+FROZEN_TERMS = PAYMENT_TERMS | {"payment_method_line_id", "outstanding_account_id"}
+# Pose dans le contexte une fois le paiement controle : un objet, qu'un appel RPC ne peut pas fournir.
+CHECKED = object()
 
 
 class AccountPayment(models.Model):
@@ -11,8 +24,33 @@ class AccountPayment(models.Model):
     his_bank_reference = fields.Char(string="Cheque or Bank Reference", copy=False)
 
     def _his_is_supplier_payment(self):
+        """De l'argent qui sort vers un fournisseur, meme saisi comme un remboursement client."""
         self.ensure_one()
-        return self.payment_type == "outbound" and self.partner_type == "supplier"
+        if self.payment_type != "outbound" or self.partner_type == "supplier":
+            return self.payment_type == "outbound"
+        # En superutilisateur (cloture de caisse), le type enregistre fait foi.
+        return not self.env.su and (
+            self.destination_account_id.account_type == "liability_payable"
+            or self.partner_id._his_is_supplier()
+            or self.partner_bank_id.partner_id._his_is_supplier()
+        )
+
+    def _his_is_posted(self):
+        """L'argent est parti : son ecriture est validee, ou il n'en a pas et n'est plus un brouillon."""
+        self.ensure_one()
+        return self.move_id.state == "posted" if self.move_id else self.state in POSTED
+
+    def _his_unposted(self):
+        """Les paiements fournisseurs dont l'argent n'est pas encore parti."""
+        return self.filtered(lambda p: p._his_is_supplier_payment() and not p._his_is_posted())
+
+    def _his_company_amount(self):
+        """Le montant en dinars : le taux du jour ou celui de son ecriture, le plus eleve des deux."""
+        self.ensure_one()
+        converted = self.currency_id._convert(
+            self.amount, self.company_currency_id, self.company_id, self.date or fields.Date.today()
+        )
+        return max(converted, abs(self.amount_company_currency_signed))
 
     def _his_paid_bills(self):
         """Les factures que ce paiement regle.
@@ -28,8 +66,10 @@ class AccountPayment(models.Model):
     def _his_check_payment_grid(self):
         """Grille du 2026-12-09 : seul le Responsable Finance paie par banque ; cosignature du Directeur ; paires."""
         Step = self.env["his.purchase.step"]
-        if not Step._his_active():
+        if not Step._his_active(self):
             return
+        if not is_finance(self.env):
+            raise UserError(_("Only Finance pays a supplier."))
         # Les caisses Finance et Direction paient les petits fournisseurs en especes (procedure des
         # points de vente) ; au-dela de 1 000 000 DA les especes sont interdites (decret 15-153).
         if self.journal_id.type != "cash" and not self.env.user.has_group("his_purchase_finance.group_finance_head"):
@@ -38,7 +78,7 @@ class AccountPayment(models.Model):
         trusted = trusted if isinstance(trusted, models.BaseModel) else self.env["account.move"]
         bills = self._his_paid_bills()
         # La facture entiere compte, et le paiement lui-meme : ni les acomptes ni un virement groupe n'y echappent.
-        needs = self._his_needs_cosign(self.amount_company_currency_signed) or any(
+        needs = self._his_needs_cosign(self._his_company_amount()) or any(
             bill._his_needs_cosign(bill.amount_total_signed) for bill in bills
         )
         cosigned = bool(self.his_cosigned_by_id) or (bool(trusted) and all(bill.his_cosigned_by_id for bill in trusted))
@@ -56,20 +96,17 @@ class AccountPayment(models.Model):
             Step._his_check("payment_posted", bill, cash=self.journal_id.type == "cash")
             Step._his_check_waived(bill, bill.his_cosigned_by_id or self.his_cosigned_by_id)
 
-    def action_post(self):
-        proof = self.env.context.get("his_payment_proof")
-        supplier_payments = self.filtered(lambda p: p._his_is_supplier_payment())
+    def _his_check_post(self):
         Attachment = self.env["ir.attachment"]
-        for payment in self.filtered(lambda p: p._his_is_supplier_payment()):
+        for payment in self:
             # Procedure 8.1 : on ne paie qu'un fournisseur au dossier valide.
             supplier = payment.partner_id.commercial_partner_id
+            if not supplier and payment.company_id.his_finance_confirms:
+                raise UserError(_("Choose the supplier of %s before posting it.", payment.display_name))
             # decret 15-153 : un paiement saisi hors de la facture n'y echappe pas
-            company_amount = payment.currency_id._convert(
-                payment.amount, payment.company_currency_id, payment.company_id, payment.date or fields.Date.today()
-            )
             if (
                 payment.journal_id.type == "cash"
-                and payment.company_currency_id.compare_amounts(company_amount, CASH_VAT_LIMIT) >= 0
+                and payment.company_currency_id.compare_amounts(payment._his_company_amount(), CASH_VAT_LIMIT) >= 0
             ):
                 raise UserError(
                     _(
@@ -77,7 +114,7 @@ class AccountPayment(models.Model):
                         "not in cash (executive decree 15-153)."
                     )
                 )
-            if payment.company_id.his_finance_confirms and supplier and supplier.his_supplier_status != "validated":
+            if payment.company_id.his_finance_confirms and supplier.his_supplier_status != "validated":
                 raise UserError(
                     _(
                         "The supplier file of %(supplier)s is not validated by Finance: it cannot be paid.",
@@ -96,20 +133,163 @@ class AccountPayment(models.Model):
                         supplier=payment.partner_id.display_name,
                     )
                 )
+            if payment.partner_bank_id and payment.partner_bank_id.partner_id.commercial_partner_id != supplier:
+                raise UserError(
+                    _(
+                        "The bank account %(account)s does not belong to %(supplier)s.",
+                        account=payment.partner_bank_id.display_name,
+                        supplier=supplier.name,
+                    )
+                )
             # La loi et le dossier d'abord, la grille de delegation ensuite.
             payment._his_check_payment_grid()
             # « Paye » seulement avec la preuve jointe (procedure Finance, 8.3).
-            if proof:
-                Attachment.create(
-                    {"name": proof[0], "datas": proof[1], "res_model": "account.payment", "res_id": payment.id}
-                )
             if not Attachment.search_count([("res_model", "=", "account.payment"), ("res_id", "=", payment.id)]):
                 raise UserError(_("Attach the payment proof to %s before posting it.", payment.display_name))
-        res = super().action_post()
+
+    def _his_check_entry(self):
+        """L'ecriture d'un paiement, gardee en brouillon, se modifie a part : elle doit dire la meme chose que lui."""
+        Journal = self.env["account.journal"].sudo().with_context(active_test=False)
+        for payment in self:
+            # Une caisse paie depuis son compte, pas depuis celui d'une banque.
+            ok = (
+                payment.payment_type != "outbound"
+                or payment.journal_id.type != "cash"
+                or payment.outstanding_account_id
+                == (payment.payment_method_line_id.payment_account_id or payment._get_outstanding_account("outbound"))
+            )
+            if ok and payment.move_id:
+                liquidity, counterpart, writeoff = payment._seek_for_lines()
+                boxes = Journal.search([("type", "in", ("bank", "cash")), ("company_id", "=", payment.company_id.id)])
+                money = boxes.default_account_id | boxes.outbound_payment_method_line_ids.payment_account_id
+                ok = (
+                    payment.move_id.journal_id == payment.journal_id
+                    and liquidity.account_id == payment.outstanding_account_id
+                    and not payment.currency_id.compare_amounts(
+                        sum(liquidity.mapped("amount_currency")), payment.amount_signed
+                    )
+                    and counterpart.account_id == payment.destination_account_id
+                    and counterpart.partner_id.commercial_partner_id == payment.partner_id.commercial_partner_id
+                    # Un ecart se passe en charge ou en produit, jamais sur un compte de tresorerie.
+                    and not any(a.account_type == "asset_cash" or a in money for a in writeoff.account_id)
+                )
+            if not ok:
+                raise UserError(_("The journal entry of %s does not match the payment.", payment.display_name))
+
+    def _his_log_posted(self):
         Step = self.env["his.purchase.step"]
-        for payment in supplier_payments:
+        for payment in self:
             for bill in payment._his_paid_bills():
                 Step._his_log("payment_posted", (payment, bill))
             if not payment._his_paid_bills():
                 Step._his_log("payment_posted", payment)
+
+    def _his_check_undo(self):
+        """Qui peut valider un paiement peut l'annuler : sinon une facture payee redevient a payer."""
+        Step = self.env["his.purchase.step"]
+        for payment in self.filtered(lambda p: p._his_is_supplier_payment()) - self._his_unposted():
+            if not Step._his_active(payment):
+                continue
+            if not is_finance(self.env):
+                raise UserError(_("Only Finance pays a supplier."))
+            if payment.journal_id.type != "cash" and not self.env.user.has_group(
+                "his_purchase_finance.group_finance_head"
+            ):
+                Step._his_raise_finance_head()
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        payments = super().create(vals_list)
+        # Sur le resultat : l'etat peut aussi venir d'un default_state du contexte. Un ecart a passer en
+        # perte donne deja un paiement « en cours », mais son ecriture reste en brouillon : controlee ensuite.
+        # Une ecriture choisie par l'appelant, au lieu de la sienne, ferait passer le paiement pour valide.
+        if not self.env.su and payments.filtered(
+            lambda p: (
+                (p._his_is_supplier_payment() and p._his_is_posted())
+                or (p.move_id and p.move_id.origin_payment_id != p)
+            )
+        ):
+            raise UserError(_("A supplier payment is created as a draft and posted with Confirm."))
+        return payments
+
+    def _generate_journal_entry(self, write_off_line_vals=None, force_balance=None, line_ids=None):
+        # Cree une ecriture en brouillon : le controle a lieu quand elle est validee.
+        return super(AccountPayment, self.with_context(his_payment_checked=CHECKED))._generate_journal_entry(
+            write_off_line_vals=write_off_line_vals, force_balance=force_balance, line_ids=line_ids
+        )
+
+    def write(self, vals):
+        if self.env.context.get("his_payment_checked") is CHECKED:
+            return super().write(vals)
+        if not self.env.su:
+            if "move_id" in vals:
+                # Rattacher une ecriture existante ferait passer le paiement pour valide.
+                raise UserError(_("A supplier payment is created as a draft and posted with Confirm."))
+            if FROZEN_TERMS & set(vals):
+                if vals.get("state") in POSTED:
+                    raise UserError(_("Change the payment before posting it, not at the same time."))
+                posted = self.filtered(lambda p: p._his_is_posted())
+                if posted:
+                    raise UserError(
+                        _("%s is a posted payment: reset it to draft to change it.", posted[0].display_name)
+                    )
+        if "state" not in vals:
+            return super().write(vals)
+        if vals["state"] not in POSTED:
+            self._his_check_undo()
+            return super().write(vals)
+        if not self.env.su:
+            self.filtered(lambda p: not p._his_is_posted())._his_check_entry()
+        posting = self._his_unposted()
+        posting._his_check_post()
+        res = super(AccountPayment, self.with_context(his_payment_checked=CHECKED)).write(vals)
+        posting._his_log_posted()
+        return res
+
+    def action_post(self):
+        proof = self.env.context.get("his_payment_proof")
+        if proof:
+            self.env["ir.attachment"].create(
+                [
+                    {"name": proof[0], "datas": proof[1], "res_model": "account.payment", "res_id": payment.id}
+                    for payment in self._his_unposted()
+                ]
+            )
+        return super().action_post()
+
+
+class AccountMove(models.Model):
+    _inherit = "account.move"
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        moves = super().create(vals_list)
+        checked = self.env.su or self.env.context.get("his_payment_checked") is CHECKED
+        if not checked and moves.origin_payment_id:
+            raise UserError(_("The journal entry of a payment is made by the payment itself."))
+        return moves
+
+    def write(self, vals):
+        """L'ecriture d'un paiement fournisseur se valide et s'annule avec les memes controles que lui."""
+        if self.env.context.get("his_payment_checked") is CHECKED:
+            return super().write(vals)
+        if "origin_payment_id" in vals and not self.env.su:
+            raise UserError(_("The journal entry of a payment is made by the payment itself."))
+        if "state" not in vals:
+            return super().write(vals)
+        payments = self.filtered(lambda m: m.state != vals["state"]).origin_payment_id
+        if vals["state"] != "posted":
+            payments._his_check_undo()
+            return super().write(vals)
+        if self.env.su and payments.filtered(lambda p: p.payment_type == "outbound").move_id.filtered(
+            lambda m: m.auto_post != "no"
+        ):
+            # Le cron de validation automatique agit en superutilisateur, hors de la grille.
+            raise UserError(_("A supplier payment is posted with Confirm, never automatically."))
+        if not self.env.su:
+            payments.filtered(lambda p: not p._his_is_posted())._his_check_entry()
+        posting = payments._his_unposted()
+        posting._his_check_post()
+        res = super().write(vals)
+        posting._his_log_posted()
         return res
