@@ -2671,3 +2671,86 @@ msgstr "%s est un paiement validé : remettez-le en brouillon pour le modifier."
 #: code:addons/his_purchase_finance/models/account_payment.py:0
 msgid "The journal entry of a payment is made by the payment itself."
 msgstr "L'écriture comptable d'un paiement est créée par le paiement lui-même."
+
+#. module: his_purchase_finance
+#. odoo-python
+#: code:addons/his_purchase_finance/models/account_move.py:0
+msgid "Only Finance records, changes, posts, cancels or deletes a vendor bill."
+msgstr "Seule la Finance saisit, modifie, valide, annule ou supprime une facture fournisseur."
+
+#. module: his_purchase_finance
+#. odoo-python
+#: code:addons/his_purchase_finance/models/account_move.py:0
+msgid "A vendor bill is posted with Confirm, which checks it."
+msgstr "Une facture fournisseur se valide avec « Confirmer », qui la contrôle."
+
+#. module: his_purchase_finance
+#. odoo-python
+#: code:addons/his_purchase_finance/models/account_move.py:0
+msgid "Purchase receipt: Finance must release it with a reason."
+msgstr "Reçu d'achat : la Finance doit le libérer avec un motif."
+
+#. module: his_purchase_finance
+#. odoo-python
+#: code:addons/his_purchase_finance/models/account_move.py:0
+msgid "Posted automatically: Finance must check it."
+msgstr "Validée automatiquement : la Finance doit la contrôler."
+
+#. module: his_purchase_finance
+#. odoo-python
+#: code:addons/his_purchase_finance/models/account_move.py:0
+msgid "Settled by the journal entry %s"
+msgstr "Réglée par l'écriture comptable %s"
+
+#. module: his_purchase_finance
+#. odoo-python
+#: code:addons/his_purchase_finance/models/purchase_order.py:0
+msgid "Changed after confirmation: %s"
+msgstr "Modifiée après confirmation : %s"
+
+#. module: his_purchase_finance
+#. odoo-python
+#: code:addons/his_purchase_finance/models/purchase_order.py:0
+msgid "%(line)s added"
+msgstr "%(line)s ajouté"
+
+#. module: his_purchase_finance
+#. odoo-python
+#: code:addons/his_purchase_finance/models/purchase_order.py:0
+msgid "%(line)s removed"
+msgstr "%(line)s retiré"
+
+#. module: his_purchase_finance
+#. odoo-python
+#: code:addons/his_purchase_finance/models/account_move.py:0
+msgid "%s keeps its type: cancel it and enter another document."
+msgstr "%s garde son type : annulez-la et saisissez un autre document."
+
+#. module: his_purchase_finance
+#. odoo-python
+#: code:addons/his_purchase_finance/models/account_move.py:0
+msgid "%s is posted: reset it to draft to change its lines."
+msgstr "%s est validée : remettez-la en brouillon pour changer ses lignes."
+
+#. module: his_purchase_finance
+#. odoo-python
+#: code:addons/his_purchase_finance/models/account_move.py:0
+msgid "A settled vendor bill is unreconciled, then reconciled again."
+msgstr "Une facture fournisseur réglée se délettre, puis se lettre à nouveau."
+
+#. module: his_purchase_finance
+#. odoo-python
+#: code:addons/his_purchase_finance/models/account_move.py:0
+msgid "Confirm the payment %s before matching it to a bill."
+msgstr "Confirmez le paiement %s avant de le rapprocher d'une facture."
+
+#. module: his_purchase_finance
+#. odoo-python
+#: code:addons/his_purchase_finance/models/account_move.py:0
+msgid "The totals of a vendor bill come from its lines."
+msgstr "Les totaux d'une facture fournisseur viennent de ses lignes."
+
+#. module: his_purchase_finance
+#: model:ir.model,name:his_purchase_finance.model_account_partial_reconcile
+msgid "Partial Reconcile"
+msgstr "Lettrage partiel"

@@ -61,7 +61,7 @@ class AccountPayment(models.Model):
         self.ensure_one()
         trusted = self.env.context.get("his_paid_bills")
         bills = trusted if isinstance(trusted, models.BaseModel) else self.env["account.move"]
-        return (bills | self.invoice_ids).filtered(lambda m: m.is_purchase_document())
+        return (bills | self.invoice_ids).filtered(lambda m: m.is_purchase_document(include_receipts=True))
 
     def _his_check_payment_grid(self):
         """Grille du 2026-12-09 : seul le Responsable Finance paie par banque ; cosignature du Directeur ; paires."""

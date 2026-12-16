@@ -1,4 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
+from datetime import timedelta
+
+from odoo import fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import new_test_user, tagged
 
@@ -542,3 +545,144 @@ class TestPaymentCosign(HisFinanceCase):
         )
         with self.assertRaisesRegex(UserError, "does not match"):
             refund.move_id.with_user(self.finance2).action_post()
+
+    # ------------------------------------------------------------------
+    # Regler une facture sans paiement
+    # ------------------------------------------------------------------
+
+    def _manual_entry(self, bill, user=None):
+        payable = bill.line_ids.filtered(lambda line: line.account_id.account_type == "liability_payable")
+        bank = self._bank()
+        amount = abs(sum(payable.mapped("balance")))
+        line = {"account_id": payable.account_id.id, "partner_id": bill.partner_id.id, "debit": amount}
+        entry = (
+            self.env["account.move"]
+            .with_user(user or self.finance2)
+            .create(
+                {
+                    "move_type": "entry",
+                    "journal_id": bank.id,
+                    "line_ids": [(0, 0, line), (0, 0, {"account_id": bank.default_account_id.id, "credit": amount})],
+                }
+            )
+        )
+        entry.action_post()
+        return payable | entry.line_ids.filtered("debit")
+
+    def test_manual_entry_settles_a_bill_like_a_payment(self):
+        _order, bill = self._bill_for()
+        lines = self._manual_entry(bill)
+        for user in (self.finance, self.finance2):
+            with self.subTest(user.login), self.assertRaisesRegex(UserError, "Finance Head"), self.cr.savepoint():
+                lines.with_user(user).reconcile()
+        lines.with_user(self.finance_head).reconcile()
+        self.assertIn(bill.payment_state, ("paid", "in_payment"))
+        self.assertEqual(self._posted(bill).user_id, self.finance_head)
+
+    def test_manual_entry_keeps_the_pairs_and_the_cosign(self):
+        bill = self._bill_without_order()
+        bill.with_user(self.finance_head)._his_decide("release", "Monthly rent")
+        with self.assertRaisesRegex(UserError, BLOCKED), self.cr.savepoint():
+            self._manual_entry(bill).with_user(self.finance_head).reconcile()
+        _order, large = self._bill_for(price=500_000)
+        lines = self._manual_entry(large)
+        with self.assertRaisesRegex(UserError, "co-signature threshold"), self.cr.savepoint():
+            lines.with_user(self.finance_head).reconcile()
+        large.with_user(self.director).action_his_cosign()
+        lines.with_user(self.finance_head).reconcile()
+        self.assertTrue(self._posted(large))
+
+    def test_foreign_bill_is_paid_with_its_exchange_difference(self):
+        euro = self.env.ref("base.EUR")
+        euro.active = True
+        today = fields.Date.today()
+        rates = {today - timedelta(days=30): 150, today: 160}
+        self.env["res.currency.rate"].create(
+            [
+                {"name": day, "inverse_company_rate": rate, "currency_id": euro.id, "company_id": self.company.id}
+                for day, rate in rates.items()
+            ]
+        )
+        bill = self._bill_without_order(post=False)
+        bill.write({"currency_id": euro.id, "invoice_date": min(rates), "date": min(rates)})
+        bill.action_post()
+        bill.with_user(self.finance2)._his_decide("release", "Licence")
+        self._register(bill, currency_id=euro.id, payment_date=today).action_create_payments()
+        self.assertIn(bill.payment_state, ("paid", "in_payment"))
+        self.assertTrue(bill.line_ids.matched_debit_ids.exchange_move_id)
+        self.assertEqual(len(self._posted(bill)), 1)
+
+    def test_refund_settles_a_bill_without_the_finance_head(self):
+        _order, bill = self._bill_for()
+        refund = self._bill(_order, move_type="in_refund")
+        payable = (bill | refund).line_ids.filtered(lambda line: line.account_id.account_type == "liability_payable")
+        payable.with_user(self.finance2).reconcile()
+        self.assertFalse(self._posted(bill))
+
+    def test_draft_bill_is_not_settled(self):
+        bill = self._bill_without_order(post=False)
+        with self.assertRaisesRegex(UserError, "validate or release"), self.cr.savepoint():
+            self._manual_entry(bill, self.finance2).with_user(self.finance2).reconcile()
+        with self.assertRaisesRegex(UserError, "validate or release"), self.cr.savepoint():
+            self._manual_entry(bill, self.finance2).with_user(self.finance_head).reconcile()
+
+    def _partial(self, lines, user):
+        debit, credit = lines.filtered("debit"), lines.filtered("credit")
+        amount = debit.debit
+        return (
+            self.env["account.partial.reconcile"]
+            .with_user(user)
+            .create(
+                {
+                    "debit_move_id": debit.id,
+                    "credit_move_id": credit.id,
+                    "amount": amount,
+                    "debit_amount_currency": amount,
+                    "credit_amount_currency": amount,
+                }
+            )
+        )
+
+    def test_partials_follow_the_same_rules(self):
+        clerk = new_test_user(self.env, login="his_clerk2", groups="base.group_user,account.group_account_invoice")
+        held = self._bill_without_order()
+        with self.assertRaisesRegex(UserError, "validate or release"), self.cr.savepoint():
+            self._partial(self._manual_entry(held), self.finance_head)
+        _order, bill = self._bill_for()
+        lines = self._manual_entry(bill)
+        for user in (clerk, self.finance2):
+            with self.subTest(user.login), self.assertRaisesRegex(UserError, "Finance Head"), self.cr.savepoint():
+                self._partial(lines, user)
+        partial = self._partial(lines, self.finance_head)
+        self.assertEqual(self._posted(bill).user_id, self.finance_head)
+        with self.assertRaises(UserError), self.cr.savepoint():
+            partial.with_user(self.finance2).write({"amount": 1})
+        with self.assertRaisesRegex(UserError, "Only Finance"), self.cr.savepoint():
+            bill.with_user(clerk).js_remove_outstanding_partial(partial.id)
+        bill.with_user(self.finance2).js_remove_outstanding_partial(partial.id)
+        self.assertFalse(partial.exists())
+
+    def test_held_bill_is_not_settled_by_other_doors(self):
+        held = self._bill_without_order()
+        lines = self._manual_entry(held).with_user(self.finance_head)
+        payable = lines.filtered("credit")
+        with self.assertRaisesRegex(UserError, "validate or release"), self.cr.savepoint():
+            payable.write({"reconciled_lines_ids": [(6, 0, lines.filtered("debit").ids)]})
+        bill = self._bill_without_order(post=False)
+        entry = self._manual_entry(bill).filtered("debit")
+        payable = bill.line_ids.filtered(lambda line: line.account_id.account_type == "liability_payable")
+        with self.assertRaisesRegex(UserError, "validate or release"), self.cr.savepoint():
+            (entry | payable).sudo().write({"matching_number": "I42"})
+            bill.with_user(self.finance2).action_post()
+
+    def test_draft_payment_is_not_matched(self):
+        _order, bill = self._bill_for(price=500_000)  # 1,190,000 incl. tax
+        payable = bill.line_ids.filtered(lambda line: line.account_id.account_type == "liability_payable")
+        payment = self._with_draft_entry(amount=600_000, force_balance=600_000)
+        self.assertEqual(payment.move_id.state, "draft")
+        with self.assertRaisesRegex(UserError, "Confirm the payment"), self.cr.savepoint():
+            (payable | self._outstanding(payment, bill)).with_user(self.finance_head).reconcile()
+        with self.assertRaises(UserError) as caught, self.cr.savepoint():
+            draft = self._bill_without_order(post=False)
+            self._manual_entry(draft).with_user(self.finance_head).reconcile()
+        self.assertNotIn("False", str(caught.exception))

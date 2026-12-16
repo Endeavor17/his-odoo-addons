@@ -292,7 +292,9 @@ class HisPurchaseStep(models.Model):
             bills = record
         elif record._name == "account.payment":
             # invoice_ids : le lien existe avant tout lettrage (Odoo 18+)
-            bills = (record.invoice_ids | record.reconciled_bill_ids).filtered(lambda m: m.is_purchase_document())
+            bills = (record.invoice_ids | record.reconciled_bill_ids).filtered(
+                lambda m: m.is_purchase_document(include_receipts=True)
+            )
         orders |= bills.invoice_line_ids.purchase_line_id.order_id
         requests = record if record._name == "his.purchase.request" else self.env["his.purchase.request"].sudo()
         for order in orders:

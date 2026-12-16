@@ -43,6 +43,22 @@ LOCKED_WHEN_CONFIRMED = {"partner_id", "currency_id", "payment_term_id"}
 LOCKED_LINE_FIELDS = {"product_id", "product_qty", "product_uom_id", "price_unit", "discount", "tax_ids", "order_id"}
 
 
+def shown_changes(records, names, before=None):
+    """Sans `before` : les valeurs lisibles. Avec : « champ : avant -> apres » de ce qui a change."""
+
+    def shown(value):
+        return ", ".join(value.mapped("display_name")) if isinstance(value, models.BaseModel) else f"{value:.15g}"
+
+    values = {(record, name): shown(record[name]) or "-" for record in records for name in names}
+    if before is None:
+        return values
+    return ", ".join(
+        f"{record.display_name} / {record._fields[name]._description_string(record.env)}: {before[record, name]} -> {value}"
+        for (record, name), value in values.items()
+        if before[record, name] != value
+    )
+
+
 class PurchaseOrder(models.Model):
     _inherit = "purchase.order"
 
@@ -316,6 +332,13 @@ class PurchaseOrder(models.Model):
         if confirmed:
             raise UserError(_("%s is confirmed: only Finance can change it.", confirmed[0].name))
 
+    def _his_log_edit(self, changes):
+        """Changer une commande confirmee la valide a nouveau : l'etape est notee et garde ses paires."""
+        Step = self.env["his.purchase.step"]
+        for order in self.filtered(lambda o: o.state in ("to approve", "purchase") and Step._his_active(o)):
+            Step._his_check("order_validated", order)
+            Step._his_log("order_validated", order, reason=_("Changed after confirmation: %s", changes))
+
     def button_cancel(self):
         # Ni une commande confirmee, ni une commande qui attend la Finance :
         # sinon l'acheteur la retire de la file de la Finance sans trace de decision.
@@ -350,7 +373,14 @@ class PurchaseOrder(models.Model):
             )
             if frozen:
                 raise UserError(_("The supplier choice of %s is recorded and cannot be changed.", frozen[0].name))
-        return super().write(vals)
+        names = LOCKED_WHEN_CONFIRMED & set(vals)
+        confirmed = self.filtered(lambda o: o.state in ("to approve", "purchase")) if names else self.browse()
+        before = shown_changes(confirmed, names)
+        res = super().write(vals)
+        for order in confirmed:
+            if changes := shown_changes(order, names, before):
+                order._his_log_edit(changes)
+        return res
 
     def _his_director_reason(self):
         reason = super()._his_director_reason()
@@ -484,6 +514,8 @@ class PurchaseOrderLine(models.Model):
         lines.order_id._his_check_not_with_finance()
         lines._his_locked_lines().order_id._his_check_confirmed_unchanged()
         lines.order_id._his_check_thresholds_kept(before)
+        for line in lines._his_locked_lines().filtered(lambda line: not line.display_type):
+            line.order_id._his_log_edit(_("%(line)s added", line=line.display_name))
         return lines
 
     def write(self, vals):
@@ -493,14 +525,23 @@ class PurchaseOrderLine(models.Model):
         if LOCKED_LINE_FIELDS & set(vals):
             self._his_locked_lines().order_id._his_check_confirmed_unchanged()
         before = self._his_amounts(self.order_id | target)
+        names = LOCKED_LINE_FIELDS & set(vals)
+        bought = self._his_locked_lines().filtered(lambda line: not line.display_type) if names else self.browse()
+        orders = {line: line.order_id for line in bought}
+        shown = shown_changes(bought, names)
         res = super().write(vals)
         if LOCKED_LINE_FIELDS & set(vals):
             # Une ligne d'acompte ne devient pas un achat.
             self._his_locked_lines().order_id._his_check_confirmed_unchanged()
             self.order_id._his_check_thresholds_kept(before)
+        for line in bought:
+            if changes := shown_changes(line, names, shown):
+                (orders[line] | line.order_id)._his_log_edit(changes)
         return res
 
     def unlink(self):
         self.order_id._his_check_not_with_finance()
         self._his_locked_lines().order_id._his_check_confirmed_unchanged()
+        for line in self._his_locked_lines().filtered(lambda line: not line.display_type):
+            line.order_id._his_log_edit(_("%(line)s removed", line=line.display_name))
         return super().unlink()
