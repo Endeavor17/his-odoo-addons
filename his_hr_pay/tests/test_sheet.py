@@ -217,3 +217,23 @@ class TestSheet(HisPayCase):
         title = sheet.with_context(lang="fr_FR").display_name
         self.assertTrue(title.startswith("Feuille de paie "), title)
         self.assertNotIn("-", title)
+
+    def test_own_leave_cancel_respects_the_lock(self):
+        emp = self.admin_user.employee_id
+        leave = self._leave(
+            self.env.ref("his_hr_leave.leave_type_unpaid"), date(2027, 2, 8), date(2027, 2, 9), employee=emp
+        )
+        self._locked()
+        wizard = (
+            self.env["hr.holidays.cancel.leave"]
+            .with_user(self.admin_user)
+            .create({"leave_id": leave.id, "reason": "x"})
+        )
+        with self.assertRaisesRegex(UserError, "is locked"):
+            wizard.action_cancel_leave()
+
+    def test_recompute_key_does_not_open_a_locked_month(self):
+        line = self._overtime(date(2027, 2, 5), 4)
+        self._locked()
+        with self.assertRaisesRegex(UserError, "is locked"):
+            line.with_user(self.attendance_user).with_context(his_overtime_recompute=True).write({"duration": 40})

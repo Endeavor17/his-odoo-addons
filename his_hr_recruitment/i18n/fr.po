@@ -2318,3 +2318,21 @@ msgstr "Ouvrir dans Recrutement du personnel"
 #: model:ir.model,website_form_label:his_hr_recruitment.model_hr_applicant
 msgid "Apply for a Job"
 msgstr "Postuler à une offre"
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/hr_applicant.py:0
+msgid "The candidate and the job are fixed once the salary is submitted."
+msgstr "Le candidat et le poste sont figés dès que le salaire est soumis."
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/hr_job.py:0
+msgid "The job request and the publication are set by their buttons only."
+msgstr "La demande de poste et la publication ne se posent que par leurs boutons."
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/hr_job.py:0
+msgid "Only a job with an approved job request is published."
+msgstr "Seul un poste dont la demande est approuvée se publie."

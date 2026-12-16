@@ -2,6 +2,7 @@ import base64
 from datetime import date
 
 from odoo.exceptions import AccessError, UserError
+from odoo.tests.common import freeze_time
 
 from .common import FEB, MAR, HisPayCase
 
@@ -40,7 +41,8 @@ class TestExport(HisPayCase):
         february.with_user(self.head_user).action_reopen("Late justification")
         unjustified = self.Anomaly.sudo().search([("work_date", "=", date(2027, 2, 2))])
         unjustified.write({"state": "accepted", "reason_id": self.env.ref("his_hr_time.reason_transport").id})
-        march = self._locked(MAR)
+        with freeze_time("2027-04-05 10:00:00"):  # mars est fini
+            march = self._locked(MAR)
         # Fevrier rouvert : ses rappels ne partent pas tant qu'il n'est pas reverrouille.
         with self.assertRaises(UserError):
             march.with_user(self.payroll_user).action_export()
@@ -57,7 +59,8 @@ class TestExport(HisPayCase):
 
     def test_months_exported_in_order(self):
         self._locked(FEB)
-        march = self._locked(MAR)
+        with freeze_time("2027-04-05 10:00:00"):
+            march = self._locked(MAR)
         with self.assertRaises(UserError):
             march.with_user(self.payroll_user).action_export()
 
@@ -66,3 +69,20 @@ class TestExport(HisPayCase):
         with self.assertRaises(UserError):
             sheet.with_user(self.payroll_user).action_export()
         self.assertEqual(len(sheet.export_ids), 1)
+
+    def test_sheet_changes_by_its_buttons_only(self):
+        sheet, _export = self._exported()
+        for vals in ({"exported": False}, {"company_id": self.env.company.id}, {"line_ids": [(5, 0, 0)]}):
+            with self.subTest(vals), self.assertRaisesRegex(AccessError, "through its buttons"):
+                sheet.with_user(self.attendance_user).write(vals)
+        with self.assertRaisesRegex(AccessError, "through its buttons"), self.cr.savepoint():
+            self.Sheet.with_user(self.attendance_user).create({"month": date(2026, 12, 1), "force_reason": "x"})
+        with self.assertRaisesRegex(AccessError, "through its buttons"), self.cr.savepoint():
+            self.Sheet.with_user(self.attendance_user).with_context(default_state="locked").create(
+                {"month": date(2026, 12, 1)}
+            )
+
+    def test_running_month_is_not_locked(self):
+        sheet = self._sheet(MAR)  # le mois en cours du jeu d'essai
+        with self.assertRaisesRegex(UserError, "once it has ended"):
+            sheet.with_user(self.attendance_user).action_lock(force_reason="x")

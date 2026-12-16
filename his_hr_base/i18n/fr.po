@@ -125,3 +125,41 @@ msgstr ""
 #: model:hr.contract.type,name:his_hr_base.contract_type_dz_vacataire
 msgid "Vacataire"
 msgstr "Vacataire"
+
+#. module: his_hr_base
+#: model:ir.model,name:his_hr_base.model_hr_version
+msgid "Employee Contract"
+msgstr "Contrat du salarié"
+
+#. module: his_hr_base
+#. odoo-python
+#: code:addons/his_hr_base/models/hr_employee.py:0
+msgid "You cannot change your own employee record: another HR officer does it."
+msgstr "Vous ne pouvez pas modifier votre propre fiche salarié : une autre personne des RH le fait."
+
+#. module: his_hr_base
+#. odoo-python
+#: code:addons/his_hr_base/models/hr_employee.py:0
+msgid "Only an administrator changes the user account of an employee who has one."
+msgstr "Seul un administrateur change le compte utilisateur d'un salarié qui en a déjà un."
+
+#. module: his_hr_base
+#: model:ir.model,name:his_hr_base.model_resource_resource
+msgid "Resources"
+msgstr "Ressources"
+
+#. module: his_hr_base
+#: model:ir.model,name:his_hr_base.model_resource_calendar_leaves
+msgid "Resource Time Off Detail"
+msgstr "Détail des absences de la ressource"
+
+#. module: his_hr_base
+#. odoo-python
+#: code:addons/his_hr_base/models/hr_employee.py:0
+msgid "The registration number is issued by the system: it is read from the person record."
+msgstr "Le matricule est attribué par le système : il se lit sur la fiche personne."
+
+#. module: his_hr_base
+#: model:ir.model,name:his_hr_base.model_res_users
+msgid "User"
+msgstr "Utilisateur"

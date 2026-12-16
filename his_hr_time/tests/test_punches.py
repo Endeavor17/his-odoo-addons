@@ -12,7 +12,7 @@ class TestPunches(HisTimeCase):
         result = self.Punch.his_import_rows(
             [*self._rows("2027-03-08 07:55:00", "2027-03-08 07:55:00", "2027-03-08 17:05:00"), {"personnel_id": "1001"}]
         )
-        self.assertEqual(result, {"created": 2, "duplicates": 1, "unmatched": 0, "invalid": 1})
+        self.assertEqual(result, {"created": 2, "duplicates": 1, "unmatched": 0, "invalid": 1, "own": 0})
         punches = self.Punch.search([("personnel_id", "=", "1001")])
         self.assertEqual(punches.employee_id, self.employee)
         self.assertEqual(min(punches.mapped("timestamp")), utc(2027, 3, 8, 7, 55))
@@ -53,6 +53,46 @@ class TestPunches(HisTimeCase):
             self.env["his.hr.time.anomaly"].with_user(feeder).search([])
         with self.assertRaises(AccessError):
             self.Punch.with_user(self.employee_user).his_import_rows(self._rows("2027-03-08 09:00:00"))
+
+    def test_nobody_types_or_changes_own_punches(self):
+        for user, pid in ((self.attendance_user, "7001"), (self.head_user, "7002")):
+            user.employee_id.sudo().his_zk_personnel_id = pid
+            Punch = self.Punch.with_user(user)
+            vals = {"timestamp": utc(2027, 3, 8, 8), "device": pid}
+            for own in ({"personnel_id": pid}, {"personnel_id": "x", "employee_id": user.employee_id.id}):
+                refused = self.assertRaisesRegex(AccessError, "own punches")
+                with self.subTest(user.name, own=own), refused, self.cr.savepoint():
+                    Punch.create({**vals, **own})
+            Punch.create({**vals, "personnel_id": "1001", "employee_id": self.employee.id})
+        self._punch("2027-03-08 09:30:00", pid="7002")
+        mine = self.Punch.search([("personnel_id", "=", "7002")]).with_user(self.head_user)
+        with self.assertRaisesRegex(AccessError, "own punches"), self.cr.savepoint():
+            mine.write({"timestamp": utc(2027, 3, 8, 8)})
+        with self.assertRaisesRegex(AccessError, "own punches"), self.cr.savepoint():
+            mine.unlink()
+        other = self.Punch.search([("personnel_id", "=", "1001")], limit=1).with_user(self.head_user)
+        other.write({"device": "T2"})
+        with self.assertRaisesRegex(AccessError, "own punches"), self.cr.savepoint():
+            other.write({"employee_id": self.head_user.employee_id.id})
+
+    def test_own_lines_of_an_import_wait_for_a_colleague(self):
+        me = self.attendance_user
+        me.employee_id.sudo().his_zk_personnel_id = "7001"
+        file = base64.b64encode(
+            b"personnel_id,timestamp,device,direction\n"
+            b"7001,2027-03-08 08:00:00,T1,in\n7001,2027-03-08 17:00:00,T1,out\n"
+            b"1001,2027-03-08 08:00:00,T1,in\n1001,2027-03-08 17:00:00,T1,out\n"
+        )
+        Import = self.env["his.hr.punch.import"]
+        wizard = Import.with_user(me).create({"file": file, "filename": "punches.csv"})
+        wizard.action_import()
+        self.assertFalse(self.Punch.search([("personnel_id", "=", "7001")]))
+        self.assertTrue(self._attendances(self.employee))
+        self.assertIn("2 line(s) of your own left out", wizard.result)
+        wizard = Import.with_user(self.admin_user).create({"file": file, "filename": "punches.csv"})
+        wizard.action_import()
+        self.assertTrue(self._attendances(me.employee_id))
+        self.assertNotIn("left out", wizard.result)
 
     def test_work_date_uses_day_start_hour(self):
         self.calendar.his_day_start_hour = 12

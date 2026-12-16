@@ -2,8 +2,8 @@ import logging
 from datetime import datetime, timedelta
 
 import pytz
-from odoo import api, fields, models
-from odoo.exceptions import ValidationError
+from odoo import _, api, fields, models
+from odoo.exceptions import AccessError, ValidationError
 
 from .hr_employee import HIS_DOUBLE_BADGE_MINUTES
 
@@ -65,6 +65,35 @@ class HisHrPunch(models.Model):
             punch.work_date = previous if local.hour + local.minute / 60 < start else day
 
     @api.model
+    def _his_own_employees(self):
+        return self.env["hr.employee"].sudo().with_context(active_test=False).search([("user_id", "=", self.env.uid)])
+
+    def _his_check_not_own(self):
+        """Nul ne saisit ni ne corrige ses propres pointages (2026-12-16)."""
+        if self.env.su:
+            return
+        own = self._his_own_employees()
+        ids = set(own.filtered("his_zk_personnel_id").mapped("his_zk_personnel_id"))
+        if any(p.employee_id in own or p.personnel_id in ids for p in self.sudo()):
+            raise AccessError(_("You cannot change your own punches: another officer does it."))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        punches = super().create(vals_list)
+        punches._his_check_not_own()
+        return punches
+
+    def write(self, vals):
+        self._his_check_not_own()
+        res = super().write(vals)
+        self._his_check_not_own()  # un pointage passe a son nom
+        return res
+
+    def unlink(self):
+        self._his_check_not_own()
+        return super().unlink()
+
+    @api.model
     def _his_parse_timestamp(self, value, tz):
         """Heure locale du campus (fichier ou lecteur) -> UTC naif."""
         if isinstance(value, datetime):
@@ -86,11 +115,13 @@ class HisHrPunch(models.Model):
     def his_import_rows(self, rows):
         """Point d'entree unique des pointages : fichier importe ou lecteur des
         tourniquets par l'API externe. Chaque ligne : personnel_id, timestamp
-        (heure locale), device, direction (in/out, facultatif). Idempotent."""
+        (heure locale), device, direction (in/out, facultatif). Idempotent.
+        Les lignes de qui importe sont laissees : un collegue importe le meme fichier."""
         self.check_access("create")
         Punch = self.sudo()
         tz = his_tz(self.env.company.sudo().resource_calendar_id)
-        parsed, duplicates, invalid = {}, 0, 0
+        own_ids = set(self._his_own_employees().mapped("his_zk_personnel_id"))
+        parsed, duplicates, invalid, own = {}, 0, 0, 0
         for row in rows:
             pid = str(row.get("personnel_id") or "").strip()
             if pid.endswith(".0"):  # identifiant lu comme nombre dans un XLSX
@@ -98,6 +129,9 @@ class HisHrPunch(models.Model):
             stamp = self._his_parse_timestamp(row.get("timestamp"), tz)
             if not pid or not stamp:
                 invalid += 1
+                continue
+            if pid in own_ids:
+                own += 1
                 continue
             key = (pid, stamp, str(row.get("device") or "").strip())
             if key in parsed:
@@ -142,6 +176,7 @@ class HisHrPunch(models.Model):
             "duplicates": duplicates,
             "unmatched": len(punches.filtered(lambda p: not p.employee_id)),
             "invalid": invalid,
+            "own": own,
         }
 
     def _his_after_import(self):

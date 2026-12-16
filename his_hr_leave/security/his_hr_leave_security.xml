@@ -16,6 +16,19 @@
     <record id="his_hr_dossier.group_hr_admin" model="res.groups">
         <field name="implied_ids" eval="[(4, ref('hr_holidays.group_hr_holidays_user'))]"/>
     </record>
+    <!-- La direction decide des conges de la RH, et ne lit que ceux-la. -->
+    <record id="his_hr_dossier.group_hr_director" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('hr_holidays.group_hr_holidays_responsible'))]"/>
+    </record>
+    <record id="rule_leave_director" model="ir.rule">
+        <field name="name">Time off: HR's own, for the executive director</field>
+        <field name="model_id" ref="hr_holidays.model_hr_leave"/>
+        <field name="domain_force" eval="&quot;[('employee_id.user_id.all_group_ids', 'in', [%s])]&quot; % ref('his_hr_dossier.group_hr_admin')"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+        <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_director'))]"/>
+    </record>
 
     <record id="rule_doc_employee_own" model="ir.rule">
         <field name="name">HR Document: the employee's own visible documents</field>

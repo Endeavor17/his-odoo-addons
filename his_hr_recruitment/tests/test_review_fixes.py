@@ -174,3 +174,49 @@ class TestReviewFixes(HisRecruitmentCase):
             form.reason = "replacement"
         self.assertEqual(form.record.state, "draft")
         self.assertEqual(form.record.requester_id, self.manager_user)
+
+    def test_validated_offer_is_frozen(self):
+        app = self._validated()
+        other = self.env["hr.job"].create({"name": "Other job"})
+        for vals in (
+            {"job_id": other.id},
+            {"partner_name": "Someone Else"},
+            {"email_from": "other@example.com"},
+            {"partner_phone": "0550000000"},
+        ):
+            with self.subTest(vals), self.assertRaisesRegex(AccessError, "candidate and the job are fixed"):
+                app.with_user(self.talent_user).write(vals)
+
+    def test_candidate_is_editable_before_the_salary_is_submitted(self):
+        app = self._evaluated()
+        app.with_user(self.talent_user).write({"partner_phone": "0550000000", "email_from": "val2@cand.test"})
+        self.assertEqual(app.email_from, "val2@cand.test")
+
+    def test_namesake_is_confirmed_during_the_validation(self):
+        app = self._evaluated()
+        app.sudo().his_state = "validation"
+        app.with_user(self.head_user).write({"his_confirmed_new": True})
+        self.assertTrue(app.his_confirmed_new)
+
+    def test_talent_still_writes_to_a_validated_candidate(self):
+        app = self._validated()
+        stranger = self.env["res.partner"].create({"name": "Stranger", "email": "stranger@cand.test"})
+        with self.assertRaisesRegex(AccessError, "fixed"):
+            app.with_user(self.talent_user).write({"partner_id": stranger.id})
+        contact = self.env["res.partner"].create({"name": app.partner_name, "email": app.email_from})
+        app.with_user(self.talent_user).message_post(body="Hello", partner_ids=contact.ids)
+        self.assertEqual(app.partner_id, contact)
+
+    def test_applicant_is_not_created_already_validated(self):
+        Applicant = self.env["hr.applicant"].with_user(self.talent_user)
+        vals = {"partner_name": "Ghost", "job_id": self.env["hr.job"].create({"name": "Plain job"}).id}
+        with self.assertRaises(AccessError), self.cr.savepoint():
+            Applicant.create({**vals, "his_state": "validated"})
+        with self.assertRaises(AccessError), self.cr.savepoint():
+            Applicant.with_context(default_his_state="validated").create(vals)
+
+    def test_approved_job_is_duplicated(self):
+        job = self._approved_job()
+        job.sudo().write({"his_salary_min": 50000, "his_salary_max": 90000})
+        copy = job.with_user(self.talent_user).copy()
+        self.assertFalse(copy.his_request_id or copy.sudo().his_salary_min)

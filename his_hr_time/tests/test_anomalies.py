@@ -177,6 +177,17 @@ class TestAnomalies(HisTimeCase):
         self.assertEqual(late.state, "unjustified")
         self.assertFalse(late.activity_ids)
 
+    def test_late_import_clears_an_absence_past_its_deadline(self):
+        self.env["ir.config_parameter"].sudo().set_param("his_hr.anomaly_notify", "True")
+        self._punch("2027-03-08 08:00:00", "2027-03-08 17:00:00", pid="1002")
+        self.Anomaly._his_match_day(MONDAY)
+        absence = self._anomalies(self.employee)
+        absence.deadline = datetime.now() - timedelta(hours=1)
+        self.Anomaly._cron_his_deadline()
+        self.assertEqual((absence.kind, absence.state), ("absence", "unjustified"))
+        self._punch("2027-03-08 08:00:00", "2027-03-08 17:00:00")
+        self.assertFalse(self._anomalies(self.employee))
+
     def test_employee_sees_only_own_anomalies(self):
         self._day_with_data()
         own = self._anomalies(self.employee)
@@ -253,3 +264,129 @@ class TestAnomalies(HisTimeCase):
         title = anomaly.with_context(lang="fr_FR").display_name
         self.assertTrue(title.startswith("Retard - "), title)
         self.assertIn("02/12/2026", title)
+
+    # ------------------------------------------------------------------
+    # Personne ne decide de ses propres pointages (2026-12-16)
+    # ------------------------------------------------------------------
+
+    def _justified(self, employee):
+        return self.Anomaly.sudo().create(
+            {"employee_id": employee.id, "work_date": MONDAY, "kind": "absence", "minutes": 480, "state": "justified"}
+        )
+
+    def test_officer_does_not_decide_own_anomaly(self):
+        anomaly = self._justified(self.attendance_user.employee_id)
+        for user in (self.attendance_user, self.admin_user, self.head_user):
+            with self.subTest(user.name), self.assertRaises(AccessError):
+                anomaly.with_user(user).action_his_accept()
+        self.assertEqual(anomaly.state, "justified")
+        anomaly.with_user(self.director_user).action_his_accept()
+        self.assertEqual(anomaly.state, "accepted")
+
+    def test_director_decides_only_for_the_attendance_officer(self):
+        anomaly = self._justified(self.employee)
+        self.assertFalse(self.Anomaly.with_user(self.director_user).search([("id", "=", anomaly.id)]))
+        with self.assertRaises(AccessError):
+            anomaly.with_user(self.director_user).action_his_accept()
+        mine = self._justified(self.attendance_user.employee_id)
+        mine.with_user(self.director_user).decision_note = "No document"
+        mine.with_user(self.director_user).action_his_refuse()
+        self.assertEqual(mine.state, "refused")
+
+    def test_anomaly_changes_by_its_buttons_only(self):
+        anomaly = self._justified(self.employee)
+        for vals in ({"state": "accepted"}, {"minutes": 0}, {"employee_id": self.teacher.id}):
+            with self.subTest(vals), self.assertRaisesRegex(AccessError, "through its buttons"):
+                anomaly.with_user(self.attendance_user).write(vals)
+        own = self._justified(self.admin_user.employee_id)
+        with self.assertRaisesRegex(AccessError, "your own"):
+            own.with_user(self.admin_user).action_his_accept()
+        own.with_user(self.attendance_user).action_his_accept()
+        self.assertEqual(own.state, "accepted")
+
+    def test_officer_does_not_justify_own_anomaly_after_the_delay(self):
+        anomaly = self._justified(self.attendance_user.employee_id)
+        anomaly.state = "unjustified"
+        reason = self.env.ref("his_hr_time.reason_transport")
+        with self.assertRaises(UserError):
+            anomaly.with_user(self.attendance_user).action_his_justify(reason)
+
+    def test_nobody_edits_own_attendance(self):
+        me = self.head_user
+        Attendance = self.env["hr.attendance"].with_user(me)
+        vals = {"check_in": utc(2027, 3, 8, 8), "check_out": utc(2027, 3, 8, 17)}
+        with self.assertRaisesRegex(AccessError, "own attendance"), self.cr.savepoint():
+            Attendance.create({"employee_id": me.employee_id.id, **vals})
+        other = Attendance.create({"employee_id": self.employee.id, **vals})
+        other.write({"check_out": utc(2027, 3, 8, 16)})
+        with self.assertRaisesRegex(AccessError, "own attendance"), self.cr.savepoint():
+            other.write({"employee_id": me.employee_id.id})
+        own = self.env["hr.attendance"].create({"employee_id": me.employee_id.id, **vals}).with_user(me)
+        with self.assertRaisesRegex(AccessError, "own attendance"):
+            own.with_context(his_rebuild=True).write({"check_in": utc(2027, 3, 8, 7)})
+        with self.assertRaisesRegex(AccessError, "own attendance"):
+            own.unlink()
+
+    def test_overtime_of_officers_goes_to_the_director(self):
+        Request = self.env["his.hr.overtime.request"]
+        vals = {"date": MONDAY + timedelta(days=5), "hours": 2, "reason": "Inventory"}
+        for user in (self.attendance_user, self.admin_user):
+            with self.subTest(user.name), self.assertRaisesRegex(AccessError, "for yourself"):
+                Request.with_user(user).create({"employee_id": user.employee_id.id, **vals})
+        request = Request.with_user(self.admin_user).create(
+            {"employee_id": self.attendance_user.employee_id.id, **vals}
+        )
+        self.assertEqual(request.state, "waiting")
+        self.assertEqual(request.sudo().activity_ids.user_id, self.env.company._his_hr_user("director"))
+        with self.assertRaises(AccessError):
+            request.with_user(self.head_user).action_his_approve()
+        request.with_user(self.director_user).action_his_approve()
+        self.assertEqual(request.state, "approved")
+        usual = Request.with_user(self.attendance_user).create({"employee_id": self.employee.id, **vals})
+        self.assertEqual(usual.state, "approved")
+        with self.assertRaisesRegex(AccessError, "cannot be changed"):
+            usual.with_user(self.attendance_user).hours = 8
+
+    def _line(self, employee, **vals):
+        return (
+            self.env["hr.attendance.overtime.line"]
+            .sudo()
+            .create({"employee_id": employee.id, "date": MONDAY, "duration": 2, "status": "to_approve", **vals})
+        )
+
+    def test_own_overtime_line_is_out_of_reach(self):
+        me = self.attendance_user
+        mine, other = self._line(me.employee_id), self._line(self.employee)
+        Line = self.env["hr.attendance.overtime.line"].with_user(me)
+        ways = {
+            "approve": lambda: mine.with_user(me).action_approve(),
+            "duration": lambda: mine.with_user(me).write({"duration": 50}),
+            "create": lambda: Line.create({"employee_id": me.employee_id.id, "date": MONDAY, "duration": 9}),
+            "take": lambda: other.with_user(me).write({"employee_id": me.employee_id.id}),
+            "delete": lambda: mine.with_user(me).unlink(),
+            "manager": lambda: mine.with_user(self.head_user).action_approve(),
+        }
+        for name, way in ways.items():
+            with self.subTest(name), self.assertRaises(AccessError), self.cr.savepoint():
+                way()
+        other.with_user(me).action_approve()
+        self.assertEqual(other.status, "approved")
+
+    def test_director_approves_the_officers_overtime(self):
+        mine, other = self._line(self.attendance_user.employee_id), self._line(self.employee)
+        Line = self.env["hr.attendance.overtime.line"].with_user(self.director_user)
+        self.assertEqual(Line.search([("id", "in", (mine | other).ids)]), mine)
+        mine.with_user(self.director_user).action_approve()
+        self.assertEqual(mine.status, "approved")
+
+    def test_correcting_an_attendance_still_recomputes_overtime(self):
+        Attendance = self.env["hr.attendance"].with_user(self.head_user)
+        day = Attendance.create(
+            {
+                "employee_id": self.attendance_user.employee_id.id,
+                "check_in": utc(2027, 3, 8, 8),
+                "check_out": utc(2027, 3, 8, 21),
+            }
+        )
+        day.write({"check_out": utc(2027, 3, 8, 20)})
+        self.assertEqual(day.check_out, utc(2027, 3, 8, 20))

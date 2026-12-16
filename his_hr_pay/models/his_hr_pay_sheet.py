@@ -61,18 +61,22 @@ class HisHrPaySheet(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
-            # Etat et motif ne passent que par les boutons (verrou, reouverture).
-            if not self.env.su and (vals.get("state", "draft") != "draft" or vals.get("force_reason")):
-                raise AccessError(_("Use the Lock and Reopen buttons."))
             if vals.get("month"):
                 vals["month"] = fields.Date.to_date(vals["month"]).replace(day=1)
-        return super().create(vals_list)
+        sheets = super().create(vals_list)
+        # Sur le resultat : un default_state du contexte ne passe pas par les valeurs.
+        if not self.env.su and any(
+            s.state != "draft" or s.force_reason or s.exported or s.line_ids or s.issue_ids or s.export_ids
+            for s in sheets.sudo()
+        ):
+            raise AccessError(_("A pay sheet changes through its buttons only."))
+        return sheets
 
     def write(self, vals):
         if "month" in vals:
             raise UserError(_("The month of a pay sheet cannot change."))
-        if {"state", "force_reason"} & vals.keys() and not self.env.su:
-            raise AccessError(_("Use the Lock and Reopen buttons."))
+        if not self.env.su and any(not f.startswith(("message_", "activity_")) for f in vals):
+            raise AccessError(_("A pay sheet changes through its buttons only."))
         return super().write(vals)
 
     def _his_bounds(self):
@@ -223,6 +227,8 @@ class HisHrPaySheet(models.Model):
         for sheet in self:
             if sheet.state != "draft":
                 raise UserError(_("This pay sheet is already locked."))
+            if sheet._his_bounds()[1] >= fields.Date.context_today(self):
+                raise UserError(_("A month is locked once it has ended."))
             # Ce qui est verrouille est toujours l'etat du jour.
             sheet._his_compute()
             if sheet.issue_ids and not force_reason:

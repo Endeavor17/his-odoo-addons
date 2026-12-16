@@ -57,6 +57,9 @@ TERMS = {
     "his_trial_end_date",
     "his_calendar_id",
 }
+# Qui est candidat, et a quoi : fixe des que le salaire est soumis, ce que la RH valide est ce qui est offert.
+FROZEN = {"job_id", "partner_name", "email_from", "partner_phone", "partner_id", "his_employee_id"}
+FROZEN_STATES = ("validation", "exception", "validated", "mobility", "offer", "accepted")
 # Etats ou une candidature est encore « dans la course » pour son poste.
 RUNNING = ("kept", "interview", "evaluation", "salary", "validation", "exception", "validated", "offer")
 
@@ -408,6 +411,19 @@ class HrApplicant(models.Model):
                 raise AccessError(_("This step changes through its buttons only."))
             if set(vals) & TERMS and self.filtered(lambda a: a.his_is_staff and a.his_state != "salary"):
                 raise AccessError(_("The terms of the offer change at the salary step only."))
+            frozen = self.filtered(lambda a: a.his_state in FROZEN_STATES)
+            if set(vals) == {"partner_id"}:
+                # Ecrire au candidat, ou prendre rendez-vous, lui donne un contact : le sien (meme courriel).
+                contact = self.env["res.partner"].browse(vals["partner_id"]).sudo()
+                frozen = frozen.filtered(
+                    lambda a: (
+                        a.partner_id
+                        or not contact.email_normalized
+                        or contact.email_normalized != tools.email_normalize(a.email_from or "")
+                    )
+                )
+            if set(vals) & FROZEN and frozen:
+                raise AccessError(_("The candidate and the job are fixed once the salary is submitted."))
         return super().write(vals)
 
     # --- Protection de l'identite (regle 8) -------------------------------------------
@@ -424,6 +440,9 @@ class HrApplicant(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         applicants = super().create(vals_list)
+        if not self.env.su and any(app[f] for app in applicants.sudo() for f in PROTECTED):
+            # Sur le resultat : ni les valeurs, ni un default_* du contexte ne sautent le deroule.
+            raise AccessError(_("This step changes through its buttons only."))
         for app in applicants.filtered("his_is_staff"):
             app.sudo()._his_start()
         return applicants
@@ -693,7 +712,7 @@ class HrApplicant(models.Model):
             raise AccessError(_("Only Talent Acquisition sends an offer."))
         report = self.env.ref("his_hr_recruitment.report_offer_letter")
         for app in self.sudo():
-            if app.his_state != "validated":
+            if app.his_state != "validated" or not app.his_is_staff:
                 raise UserError(_("An offer is sent once the candidate and the salary are validated."))
             lang = his_lang(self.env, app.partner_id.lang)
             pdf, _fmt = self.env["ir.actions.report"].sudo().with_context(lang=lang)._render_qweb_pdf(report, app.ids)

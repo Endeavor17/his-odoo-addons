@@ -1,6 +1,7 @@
 import re
 
-from odoo.tests import HttpCase, tagged
+from odoo.exceptions import AccessError
+from odoo.tests import HttpCase, new_test_user, tagged
 
 PDF = b"%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n"
 
@@ -138,3 +139,13 @@ class TestJobs(HttpCase):
         data = {"contact_name": "Spam", "email_from": "lead.spam@example.dz", "name": "Hello", "description": "x"}
         self.url_open("/website/form/crm.lead", data=data)
         self.assertFalse(self.env["crm.lead"].sudo().search([("email_from", "=", "lead.spam@example.dz")]))
+
+    def test_staff_job_is_published_with_its_request(self):
+        talent = new_test_user(self.env, login="jobs.talent", groups="base.group_user,his_hr_dossier.group_hr_talent")
+        Job = self.env["hr.job"].with_user(talent)
+        with self.assertRaises(AccessError), self.cr.savepoint():
+            Job.create({"name": "Side door", "his_staff": True, "is_published": True})
+        job = Job.create({"name": "Side door", "his_staff": True})
+        with self.assertRaises(AccessError):
+            job.write({"is_published": True})
+        self.staff_job.with_user(talent).write({"is_published": False})

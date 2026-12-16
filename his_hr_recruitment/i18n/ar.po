@@ -2345,3 +2345,21 @@ msgstr "لا رقم تسجيل بعد"
 #: model:ir.model,website_form_label:his_hr_recruitment.model_hr_applicant
 msgid "Apply for a Job"
 msgstr "التقدم لوظيفة"
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/hr_applicant.py:0
+msgid "The candidate and the job are fixed once the salary is submitted."
+msgstr "يُثبَّت المترشح والمنصب بمجرد تقديم الراتب."
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/hr_job.py:0
+msgid "The job request and the publication are set by their buttons only."
+msgstr "لا يُضبط طلب المنصب والنشر إلا عبر أزرارهما."
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/hr_job.py:0
+msgid "Only a job with an approved job request is published."
+msgstr "لا يُنشر إلا منصب تمت الموافقة على طلبه."

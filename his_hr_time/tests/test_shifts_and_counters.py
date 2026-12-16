@@ -44,6 +44,28 @@ class TestShiftsAndCounters(HisTimeCase):
         with self.assertRaises(AccessError):
             self._shift(kind="swap", employee_id=self.employee.id, other_employee_id=self.manager_emp.id)
 
+    def _own_shift_refused(self):
+        return self.assertRaisesRegex(AccessError, "own shift")
+
+    def test_officer_cannot_change_own_shift(self):
+        Shift = self.env["his.hr.shift.change"]
+        dates = {"date_from": MONDAY, "date_to": MONDAY}
+        for user in (self.attendance_user, self.admin_user):
+            me = user.employee_id
+            mine = {"kind": "schedule", "employee_id": me.id, "calendar_id": self.afternoon.id}
+            swap = {"kind": "swap", "employee_id": self.employee.id, "other_employee_id": me.id}
+            for vals in (mine, swap):
+                with self.subTest(user.name, kind=vals["kind"]), self._own_shift_refused(), self.cr.savepoint():
+                    Shift.with_user(user).create({**dates, **vals})
+            other = Shift.with_user(user).create({**dates, **mine, "employee_id": self.employee.id})
+            with self.subTest(user.name, step="write"), self._own_shift_refused(), self.cr.savepoint():
+                other.write({"employee_id": me.id})
+            own = Shift.create({**dates, **mine}).with_user(user)
+            with self.subTest(user.name, step="extend"), self._own_shift_refused(), self.cr.savepoint():
+                own.write({"date_to": MONDAY + timedelta(days=1)})
+            with self.subTest(user.name, step="unlink"), self._own_shift_refused(), self.cr.savepoint():
+                own.unlink()
+
     def test_shift_change_into_night_redates_punches(self):
         night = self._calendar("Night", *[(d, 20, 24) for d in range(7)], *[(d, 0, 6) for d in range(7)], day_start=12)
         with freeze_time("2027-03-09 13:00:00"):

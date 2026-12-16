@@ -26,6 +26,11 @@ _LEAVE_DATES = {"request_date_from", "request_date_to", "date_from", "date_to"}
 _RECOMPUTE = "his_overtime_recompute"
 
 
+def _recomputing(env):
+    """Le recalcul du coeur (en sudo) ; la cle seule, posee par un appel RPC, n'ouvre rien."""
+    return env.su and env.context.get(_RECOMPUTE)
+
+
 def _locked(company, day):
     return bool(day) and bool(company.env["his.hr.pay.sheet"]._his_locked_months(company, day, day))
 
@@ -86,6 +91,11 @@ class HrLeave(models.Model):
         self._his_pay_lock()
         return super().action_refuse()
 
+    def _force_cancel(self, *args, **kwargs):
+        # Le coeur annule en sudo : le mois verrouille se controle avant.
+        self._his_pay_lock()
+        return super()._force_cancel(*args, **kwargs)
+
 
 class HrAttendance(models.Model):
     _inherit = "hr.attendance"
@@ -143,12 +153,12 @@ class HrAttendanceOvertimeLine(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         lines = super().create(vals_list)
-        if not self.env.context.get(_RECOMPUTE):
+        if not _recomputing(self.env):
             lines._his_pay_lock()
         return lines
 
     def write(self, vals):
-        if self.env.context.get(_RECOMPUTE):
+        if _recomputing(self.env):
             return super().write(vals)
         if self.env.su and set(vals) <= {"status"}:
             # Pre-approbation (systeme) : jamais sur un mois verrouille.
@@ -157,7 +167,7 @@ class HrAttendanceOvertimeLine(models.Model):
         return super().write(vals)
 
     def unlink(self):
-        if not self.env.context.get(_RECOMPUTE):
+        if not _recomputing(self.env):
             self._his_pay_lock()
         return super().unlink()
 

@@ -24,7 +24,7 @@ class HisHrOvertimeRequest(models.Model):
     )
     reason = fields.Text(required=True)
     state = fields.Selection(
-        [("waiting", "Waiting for HR Manager"), ("approved", "Approved"), ("refused", "Refused")],
+        [("waiting", "Waiting for a Decision"), ("approved", "Approved"), ("refused", "Refused")],
         readonly=True,
         tracking=True,
         index=True,
@@ -62,9 +62,21 @@ class HisHrOvertimeRequest(models.Model):
             vals.pop("state", None)
             vals["requested_by_id"] = self.env.uid
         requests = super().create(vals_list)
+        if not self.env.su and self.env.user in requests.sudo().employee_id.user_id:
+            raise AccessError(_("You cannot request overtime for yourself: your manager does it."))
+        is_director = self.env.su or self.env.user.has_group("his_hr_dossier.group_hr_director")
         threshold = self.env["hr.leave"]._his_param("overtime_hr_threshold_hours", 0)
         for request in requests.sudo():
-            if threshold and request._his_month_hours() > threshold:
+            if request.employee_id._his_is_attendance_officer() and not is_director:
+                request.state = "waiting"
+                director = request.employee_id.company_id._his_hr_user("director")
+                request.activity_schedule(
+                    "mail.mail_activity_data_todo",
+                    user_id=director.id,
+                    date_deadline=fields.Date.context_today(self) + timedelta(days=2),
+                    summary=director._his_lang_env()._("Overtime of %s: approve or refuse", request.employee_id.name),
+                )
+            elif threshold and request._his_month_hours() > threshold:
                 request.state = "waiting"
                 head = request.employee_id.company_id._his_hr_user("head")
                 request.activity_schedule(
@@ -86,22 +98,14 @@ class HisHrOvertimeRequest(models.Model):
         if not self.env.su:
             if {"state", "requested_by_id"} & vals.keys():
                 raise AccessError(_("Use the Approve and Refuse buttons."))
-            # Une demande decidee ne se modifie plus par la responsable : elle
-            # approuverait apres coup des heures (ou les siennes) sans controle.
-            if (
-                {"employee_id", "date", "hours", "kind"} & vals.keys()
-                and self.filtered("state")
-                and not self._his_is_officer()
-            ):
+            # Une demande decidee ne se modifie plus : ce serait approuver apres
+            # coup des heures (ou les siennes) sans controle.
+            if {"employee_id", "date", "hours", "kind"} & vals.keys() and self.filtered("state"):
                 raise AccessError(_("A decided request cannot be changed: make a new one."))
         res = super().write(vals)
         if {"date", "hours", "employee_id"} & vals.keys():
             self.filtered(lambda r: r.state == "approved")._his_apply()
         return res
-
-    def _his_is_officer(self):
-        user = self.env.user
-        return user.has_group("his_hr_dossier.group_hr_attendance") or user.has_group("his_hr_dossier.group_hr_admin")
 
     def _his_month_hours(self):
         self.ensure_one()
@@ -125,7 +129,8 @@ class HisHrOvertimeRequest(models.Model):
         )
 
     def _his_apply(self):
-        Line = self.env["hr.attendance.overtime.line"].sudo()
+        # Sans la cle du recalcul, que l'appelant aurait pu poser : elle ouvrirait un mois verrouille.
+        Line = self.env["hr.attendance.overtime.line"].sudo().with_context(his_overtime_recompute=False)
         for request in self:
             monday = request.date - timedelta(days=request.date.weekday())
             Line.search(
@@ -137,8 +142,11 @@ class HisHrOvertimeRequest(models.Model):
             )._his_apply_preapproval()
 
     def _his_check_head(self):
-        if not self.env.user.has_group("his_hr_dossier.group_hr_head"):
+        employees = self.sudo().employee_id
+        officers = employees.filtered(lambda e: e._his_is_attendance_officer())
+        if employees - officers and not self.env.user.has_group("his_hr_dossier.group_hr_head"):
             raise AccessError(_("Only the HR Manager decides on overtime above the monthly threshold."))
+        self.employee_id._his_check_time_decision()
         if self.filtered(lambda r: r.state != "waiting"):
             raise UserError(_("Only requests waiting for the HR Manager can be decided."))
 

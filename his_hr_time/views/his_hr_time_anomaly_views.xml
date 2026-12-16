@@ -27,10 +27,10 @@
                         invisible="state != 'open'"/>
                     <button name="action_his_accept" type="object" string="Accept" class="btn-primary"
                         invisible="state not in ('justified', 'unjustified')"
-                        groups="his_hr_dossier.group_hr_attendance,his_hr_dossier.group_hr_admin"/>
+                        groups="his_hr_dossier.group_hr_attendance,his_hr_dossier.group_hr_admin,his_hr_dossier.group_hr_director"/>
                     <button name="action_his_refuse" type="object" string="Refuse"
                         invisible="state != 'justified'"
-                        groups="his_hr_dossier.group_hr_attendance,his_hr_dossier.group_hr_admin"/>
+                        groups="his_hr_dossier.group_hr_attendance,his_hr_dossier.group_hr_admin,his_hr_dossier.group_hr_director"/>
                     <field name="state" widget="statusbar" statusbar_visible="open,justified,accepted"/>
                 </header>
                 <sheet>
@@ -52,11 +52,11 @@
                     <group string="Justification" invisible="state == 'open'">
                         <field name="reason_id"/>
                         <field name="paid"/>
-                        <field name="note" groups="his_hr_dossier.group_hr_attendance,his_hr_dossier.group_hr_admin"/>
+                        <field name="note" groups="his_hr_dossier.group_hr_attendance,his_hr_dossier.group_hr_admin,his_hr_dossier.group_hr_director"/>
                         <field name="justification_file" filename="justification_filename"
-                            groups="his_hr_dossier.group_hr_attendance,his_hr_dossier.group_hr_admin"/>
+                            groups="his_hr_dossier.group_hr_attendance,his_hr_dossier.group_hr_admin,his_hr_dossier.group_hr_director"/>
                         <field name="justification_filename" invisible="1"
-                            groups="his_hr_dossier.group_hr_attendance,his_hr_dossier.group_hr_admin"/>
+                            groups="his_hr_dossier.group_hr_attendance,his_hr_dossier.group_hr_admin,his_hr_dossier.group_hr_director"/>
                         <field name="justified_by_id"/>
                         <field name="decision_note" readonly="state != 'justified'"/>
                     </group>

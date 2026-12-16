@@ -156,3 +156,15 @@ class TestJobRequest(HisRecruitmentCase):
         )
         # + la demande approuvee par setUp (poste publie de recette)
         self.assertEqual(groups, [(self.staff_job, 3)])
+
+    def test_job_without_approved_request_is_not_published(self):
+        Job = self.env["hr.job"].with_user(self.talent_user)
+        job = Job.create({"name": "Side door", "his_staff": True, "his_pool_checked": True})
+        with self.assertRaisesRegex(UserError, "approved job request"):
+            job.action_his_publish()
+        request = self._approved_job().his_request_id
+        for vals in ({"his_request_id": request.id}, {"his_published": True}):
+            with self.subTest(vals), self.assertRaises(AccessError):
+                job.write(vals)
+            with self.subTest(vals), self.assertRaises(AccessError):
+                Job.create({"name": "Side door 2", "his_staff": True, **vals})

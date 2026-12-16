@@ -110,3 +110,9 @@ msgid ""
 msgstr ""
 "سُجّل ترشحك في قاعدة السير الذاتية. ستتواصل معك مصلحة شؤون الأساتذة عندما "
 "تتوافق حاجة تدريس مع ملفك."
+
+#. module: his_hr_academic_jobs
+#. odoo-python
+#: code:addons/his_hr_academic_jobs/models/hr_job.py:0
+msgid "Only a job with an approved job request is published."
+msgstr "لا يُنشر إلا منصب تمت الموافقة على طلبه."

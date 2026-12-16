@@ -1139,3 +1139,31 @@ msgid ""
 "'validate1') or can_approve or can_validate or can_refuse\">For information "
 "· HR decides</span>"
 msgstr "<span class=\"o_his_leave_info\" invisible=\"state not in ('confirm', 'validate1') or can_approve or can_validate or can_refuse\">Pour information · la RH décide</span>"
+
+#. module: his_hr_leave
+#. odoo-python
+#: code:addons/his_hr_leave/models/hr_leave.py:0
+msgid "You cannot decide on your own time off: another approver does it."
+msgstr "Vous ne décidez pas de votre propre congé : une autre personne le fait."
+
+#. module: his_hr_leave
+#. odoo-python
+#: code:addons/his_hr_leave/models/hr_leave.py:0
+msgid "The executive director decides on the time off of HR Administration and the HR Manager."
+msgstr "Le directeur exécutif décide des congés de l'Administration RH et de la Responsable RH."
+
+#. module: his_hr_leave
+#. odoo-python
+#: code:addons/his_hr_leave/models/hr_leave.py:0
+msgid "This step is not possible for this time off."
+msgstr "Cette étape n'est pas possible pour ce congé."
+
+#. module: his_hr_leave
+#: model:ir.model,name:his_hr_leave.model_hr_version
+msgid "Employee Contract"
+msgstr "Contrat du salarié"
+
+#. module: his_hr_leave
+#: model:ir.model,name:his_hr_leave.model_hr_leave_generate_multi_wizard
+msgid "Generate time off for multiple employees"
+msgstr "Générer des congés pour plusieurs salariés"

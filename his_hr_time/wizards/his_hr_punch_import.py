@@ -72,6 +72,10 @@ class HisHrPunchImport(models.TransientModel):
             "%(invalid)s unreadable line(s).",
             **result,
         )
+        if result["own"]:
+            self.result += "\n" + _(
+                "%(own)s line(s) of your own left out: ask a colleague to import the same file.", own=result["own"]
+            )
         return {
             "type": "ir.actions.act_window",
             "res_model": self._name,
