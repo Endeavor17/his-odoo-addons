@@ -3,7 +3,7 @@ from odoo.exceptions import AccessError, UserError
 
 from .his_acad_need import check_group
 from .his_acad_pay import PAY_LINE_GROUPS
-from .his_person import TEACHER_TYPES
+from .his_person import TEACHER_TYPES, check_payee
 
 MISSION_KINDS = [
     ("internship_report", "Internship Report"),
@@ -19,7 +19,7 @@ JURY_KINDS = ("jury_licence", "jury_master")
 ROLES = [("supervisor", "Supervisor"), ("jury_president", "Jury President"), ("examiner", "Examiner")]
 DOMAIN_GROUPS = [("mi_st", "MI / ST"), ("eco", "ECO"), ("shs_dsp", "SHS / DSP")]
 # Changes only through the buttons (sudo).
-MISSION_PROTECTED = {"state"}
+MISSION_PROTECTED = {"state", "confirmed_amount"}
 
 
 class HisAcadMissionRate(models.Model):
@@ -37,6 +37,20 @@ class HisAcadMissionRate(models.Model):
 
     _kind_domain_unique = models.UniqueIndex("(kind, COALESCE(domain_group, ''))")
     _amounts_positive = models.Constraint("CHECK(fee >= 0 AND hours >= 0)", "A mission fee or hours is never negative.")
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        rates = super().create(vals_list)
+        self.env["his.acad.step"]._his_log_rate(rates, "Rate added", ("kind", "domain_group", "fee", "hours"))
+        return rates
+
+    def write(self, vals):
+        with self.env["his.acad.step"]._his_log_rate_change(self, vals):
+            return super().write(vals)
+
+    def unlink(self):
+        self.env["his.acad.step"]._his_log_rate(self, "Rate removed", ("kind", "domain_group", "fee", "hours"))
+        return super().unlink()
 
     @api.model
     def _his_amount(self, kind, domain_group, count):
@@ -75,13 +89,18 @@ class HisAcadMission(models.Model):
         [("draft", "Draft"), ("confirmed", "Confirmed")], default="draft", required=True, readonly=True, tracking=True
     )
     amount = fields.Float(string="Amount (DA)", compute="_compute_amount", groups=PAY_LINE_GROUPS)
+    # Fixed at the confirmation: a later change of the grid is for the next missions.
+    confirmed_amount = fields.Float(string="Confirmed Amount (DA)", readonly=True, copy=False, groups=PAY_LINE_GROUPS)
 
     _count_positive = models.Constraint("CHECK(count > 0)", "A mission counts at least one work.")
 
-    @api.depends("kind", "domain_group", "count")
+    @api.depends("kind", "domain_group", "count", "state", "confirmed_amount")
     def _compute_amount(self):
         Rate = self.env["his.acad.mission.rate"]
         for mission in self:
+            if mission.state == "confirmed":
+                mission.amount = mission.sudo().confirmed_amount
+                continue
             ready = mission.kind and (mission.domain_group or mission.kind in JURY_KINDS)
             mission.amount = Rate._his_amount(mission.kind, mission.domain_group, mission.count) if ready else 0
 
@@ -91,7 +110,11 @@ class HisAcadMission(models.Model):
             check_group(self.env, "quality")
             if any(MISSION_PROTECTED & set(vals) for vals in vals_list):
                 raise AccessError(_("A mission is confirmed with its button."))
-        return super().create(vals_list)
+        missions = super().create(vals_list)
+        if not self.env.su and any(m.state != "draft" or m.confirmed_amount for m in missions.sudo()):
+            raise AccessError(_("A mission is confirmed with its button."))
+        check_payee(missions.person_id)
+        return missions
 
     def write(self, vals):
         if not self.env.su:
@@ -99,11 +122,15 @@ class HisAcadMission(models.Model):
                 raise AccessError(_("A mission is confirmed with its button."))
             if self.filtered(lambda m: m.state == "confirmed"):
                 raise UserError(_("A confirmed mission is not changed."))
-        return super().write(vals)
+        res = super().write(vals)
+        if "person_id" in vals:
+            check_payee(self.person_id)
+        return res
 
     def action_his_confirm(self):
         check_group(self.env, "quality")
         self.check_access("write")
+        check_payee(self.person_id)
         from .his_acad_pay import TABLE_DONE  # import circulaire au chargement
 
         for mission in self.sudo():
@@ -123,5 +150,5 @@ class HisAcadMission(models.Model):
                 raise UserError(_("The pay table of this semester is already generated: ask Faculty Affairs."))
             if not mission.domain_group and mission.kind not in JURY_KINDS:
                 raise UserError(_("Give the domain group of the supervised work."))
-            mission.state = "confirmed"
+            mission.write({"confirmed_amount": mission.amount, "state": "confirmed"})
             self.env["his.acad.step"]._his_log(mission, "Mission confirmed")

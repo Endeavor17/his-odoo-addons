@@ -10,6 +10,7 @@ from odoo.exceptions import AccessError, UserError
 from .his_acad_need import check_group
 from .his_acad_sheet import PAY_GROUPS
 from .his_acad_writeback import PAYMENT_VALUES
+from .his_person import own_persons
 
 RUN_STATES = [
     ("collecting", "Collecting"),
@@ -34,7 +35,8 @@ PAYMENT_STATES = [("not_started", "Not Started"), ("ongoing", "Ongoing"), ("paid
 PAYABLE_CONTRACT_STATES = ("signed", "copies", "notified", "handed")
 PAY_LINE_GROUPS = PAY_GROUPS + ",his_hr_academic.group_acad_finance"
 # Changes only through the buttons (sudo): never a run sent to Finance by a plain write (review 6.3 I1).
-RUN_PROTECTED = {"state", "sent_on", "company_id", "semester_id"}
+RUN_FILES = {"table_pdf_id", "table_xlsx_id", "piece_ids"}
+RUN_PROTECTED = {"state", "sent_on", "company_id", "semester_id"} | RUN_FILES
 # Lines may still be collected until the table is generated (review 6.3 I3).
 COLLECTABLE = ("collecting", "computed", "gaps", "correction", "justified")
 # R6-4: once the table exists, the Registrar's numbers of its lines no longer move silently.
@@ -87,9 +89,13 @@ class HisAcadPayRun(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        if not self.env.su and any({"state", "sent_on"} & set(vals) for vals in vals_list):
+        runs = super().create(vals_list)
+        # On the result: a default_state of the context is not in the values.
+        if not self.env.su and any(
+            run.state != "collecting" or run.sent_on or any(run[f] for f in RUN_FILES) for run in runs.sudo()
+        ):
             raise AccessError(_("A pay run moves only through its buttons."))
-        return super().create(vals_list)
+        return runs
 
     def write(self, vals):
         if not self.env.su and RUN_PROTECTED & set(vals):
@@ -218,7 +224,8 @@ class HisAcadPayRun(models.Model):
                         ", ".join(sorted(set(waiting.person_id.mapped("name")))),
                     )
                 )
-        Report = self.env["ir.actions.report"].with_context(lang=his_lang(self.env, "fr_FR"))
+        # In sudo: Faculty Affairs have no read on persons; _his_check_print still checks the user.
+        Report = self.env["ir.actions.report"].sudo().with_context(lang=his_lang(self.env, "fr_FR"))
         report = self.env.ref("his_hr_academic.report_acad_pay_table")
         Attachment = self.env["ir.attachment"].sudo()
         for run in ready:
@@ -548,14 +555,23 @@ class HisAcadPayLine(models.Model):
         self.check_access("read")  # record rules (company) before the sudo writes (review 6.3 I2)
         if not (reason or "").strip():
             raise UserError(_("Give the reason for this decision."))
+        if self.sudo().person_id & own_persons(self.env):
+            raise UserError(_("You cannot justify a gap in your own pay: another Faculty Affairs officer does it."))
         for line in self.sudo():
             if not line.gap or line.run_id.state not in ("gaps", "correction", "justified"):
                 raise UserError(_("Only a gap of a pay run being checked is justified."))
             vals = {"gap_state": "justified", "justification": reason, "justified_inputs": line._his_inputs()}
+            shown = ""
             if amount is not None:
+                ceiling = round(line.sheet_line_id.planned_amount, 2)
+                if not 0 <= amount <= ceiling:
+                    raise UserError(
+                        _("The amount stays between 0 and the %(max)s DA of the contract.", max=_da(ceiling))
+                    )
                 vals["amount"] = amount
+                shown = f" ({amount:.2f} DA)"
             line.write(vals)
-            line.run_id._his_log("Gap justified", reason=f"{line.person_id.name}: {reason}")
+            line.run_id._his_log("Gap justified", reason=f"{line.person_id.name}: {reason}{shown}")
         self.sudo().run_id._his_update_state()
 
     def action_his_return(self, reason=None):

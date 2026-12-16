@@ -35,6 +35,11 @@ class TestPaySettings(HisAcadCase):
         wizard.action_save()
         company = self.env.company
         self.assertEqual((company.his_acad_absence_hours, company.his_acad_short_progress), (2, "pro_rata"))
+        steps = self.env["his.acad.step"].search([("res_model", "=", "res.company"), ("res_id", "=", company.id)])
+        self.assertEqual((steps.step, steps.user_id), ("Pay settings changed", self.users["hr"]))
+        self.assertIn("1.5 -> 2", steps.reason)
+        wizard.action_save()
+        self.assertEqual(self.env["his.acad.step"].search_count([("res_model", "=", "res.company")]), 1, "no change")
 
     def test_others_cannot_save_pay_settings(self):
         for key in ("pedagogy", "finance"):

@@ -2508,6 +2508,7 @@ msgstr "Libellé du grade (AR)"
 
 #. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_sheet_view_form
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_contract_view_form
 msgid "Grid"
 msgstr "Grille"
 
@@ -4211,6 +4212,7 @@ msgstr "Prêt"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_reason_wizard__reason
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_step__reason
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_sheet_view_form
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_contract_view_form
 msgid "Reason"
 msgstr "Motif"
 
@@ -6244,3 +6246,59 @@ msgstr "Échec du flux n8n : %(workflow)s"
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.offer_page
 msgid "weeks,"
 msgstr "semaines,"
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_pay.py:0
+msgid "The amount stays between 0 and the %(max)s DA of the contract."
+msgstr "Le montant reste entre 0 et les %(max)s DA du contrat."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/ir_attachment.py:0
+msgid "This file is the one sent to Finance: it is not changed or removed."
+msgstr "Ce fichier est celui envoyé à la Finance : il ne se modifie pas et ne se supprime pas."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_sheet.py:0
+msgid "A new offer already exists for this teacher: continue from %s."
+msgstr "Une nouvelle offre existe déjà pour cet enseignant : continuez depuis %s."
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__replaced_by_id
+msgid "New Offer"
+msgstr "Nouvelle offre"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_mission__confirmed_amount
+msgid "Confirmed Amount (DA)"
+msgstr "Montant confirmé (DA)"
+
+#. module: his_hr_academic
+#: model:ir.model,name:his_hr_academic.model_ir_attachment
+msgid "Attachment"
+msgstr "Pièce jointe"
+
+#. module: his_hr_academic
+#: model:ir.model,name:his_hr_academic.model_ir_default
+msgid "Default Values"
+msgstr "Valeurs par défaut"
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/wizards/his_acad_pay_flat.py:0
+msgid "You cannot add a fee for yourself: another Faculty Affairs officer does it."
+msgstr "Vous ne pouvez pas ajouter de forfait pour vous-même : un autre agent des Affaires professorales s'en charge."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_pay.py:0
+msgid "You cannot justify a gap in your own pay: another Faculty Affairs officer does it."
+msgstr "Vous ne pouvez pas justifier un écart sur votre propre paie : un autre agent des Affaires professorales s'en charge."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/wizards/his_acad_resolve_wizard.py:0
+msgid "You cannot name yourself on a sheet row: another Faculty Affairs officer does it."
+msgstr "Vous ne pouvez pas vous désigner vous-même sur une ligne de la feuille : un autre agent des Affaires professorales s'en charge."

@@ -2465,6 +2465,7 @@ msgstr "تسمية الرتبة (عربية)"
 
 #. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_sheet_view_form
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_contract_view_form
 msgid "Grid"
 msgstr "الشبكة"
 
@@ -4150,6 +4151,7 @@ msgstr "جاهزة"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_reason_wizard__reason
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_step__reason
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_sheet_view_form
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_contract_view_form
 msgid "Reason"
 msgstr "السبب"
 
@@ -6146,3 +6148,59 @@ msgstr "فشل سير عمل n8n: %(workflow)s"
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.offer_page
 msgid "weeks,"
 msgstr "أسابيع،"
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_pay.py:0
+msgid "The amount stays between 0 and the %(max)s DA of the contract."
+msgstr "يبقى المبلغ بين 0 و %(max)s دج المحددة في العقد."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/ir_attachment.py:0
+msgid "This file is the one sent to Finance: it is not changed or removed."
+msgstr "هذا هو الملف المرسل إلى المالية: لا يُعدَّل ولا يُحذف."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_sheet.py:0
+msgid "A new offer already exists for this teacher: continue from %s."
+msgstr "يوجد عرض جديد لهذا الأستاذ: تابع من %s."
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet__replaced_by_id
+msgid "New Offer"
+msgstr "العرض الجديد"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_mission__confirmed_amount
+msgid "Confirmed Amount (DA)"
+msgstr "المبلغ المؤكد (دج)"
+
+#. module: his_hr_academic
+#: model:ir.model,name:his_hr_academic.model_ir_attachment
+msgid "Attachment"
+msgstr "مرفق"
+
+#. module: his_hr_academic
+#: model:ir.model,name:his_hr_academic.model_ir_default
+msgid "Default Values"
+msgstr "القيم الافتراضية"
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/wizards/his_acad_pay_flat.py:0
+msgid "You cannot add a fee for yourself: another Faculty Affairs officer does it."
+msgstr "لا يمكنك إضافة مبلغ جزافي لنفسك: يتولى ذلك موظف آخر من شؤون الأساتذة."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_pay.py:0
+msgid "You cannot justify a gap in your own pay: another Faculty Affairs officer does it."
+msgstr "لا يمكنك تبرير فارق في أجرك الخاص: يتولى ذلك موظف آخر من شؤون الأساتذة."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/wizards/his_acad_resolve_wizard.py:0
+msgid "You cannot name yourself on a sheet row: another Faculty Affairs officer does it."
+msgstr "لا يمكنك تعيين نفسك على سطر من الجدول: يتولى ذلك موظف آخر من شؤون الأساتذة."

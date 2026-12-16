@@ -1,6 +1,22 @@
-from odoo import api, models
+from odoo import _, api, models
+from odoo.exceptions import UserError
 
 TEACHER_TYPES = ("enseignant", "employe")  # staff who teach are "employe" persons
+
+
+def check_payee(person):
+    """A pay line goes to a teacher: the field's domain only filters the list on screen."""
+    for payee in person.sudo():
+        if payee.type_personne not in TEACHER_TYPES:
+            raise UserError(_("%(name)s is not a teacher.", name=payee.name))
+
+
+def own_persons(env):
+    """By the login's contact, or by the employee record: HR may have made the person before the login."""
+    employees = env["hr.employee"].sudo().with_context(active_test=False).search([("user_id", "=", env.uid)])
+    return employees.person_id | env["his.person"].sudo().with_context(active_test=False).search(
+        [("partner_id", "=", env.user.partner_id.id)]
+    )
 
 
 class HisPerson(models.Model):

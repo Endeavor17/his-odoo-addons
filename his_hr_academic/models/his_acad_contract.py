@@ -394,6 +394,10 @@ class HisAcadContract(models.Model):
         self._his_check_state("checked")
         if self.line_ids.filtered(lambda line: line.hourly_rate <= 0):
             raise UserError(_("A module has no hourly rate: set it before generating the contract."))
+        # A rate the teacher did not accept in an offer: an exception to the grid has its reason here.
+        typed = self.line_ids.filtered(lambda line: not line.rate_locked)
+        typed._his_check_offer_rates()
+        typed._his_log_exceptions()
         Report = self.env["ir.actions.report"].with_context(lang=his_lang(self.env, "ar_001"))
         Attachment = self.env["ir.attachment"].sudo()
         for contract in self:

@@ -344,3 +344,27 @@ class TestContract(ContractMixin, InterviewMixin, HisAcadCase):
                 contract.with_user(user).read(["name"])
         self.env.invalidate_all()
         self.assertTrue(contract.with_user(self.users["director"]).his_step_ids)
+
+    def test_off_grid_rate_on_a_contract_needs_a_reason(self):
+        contract = self._make(self._sheet(self._person())).with_user(self.users["hr"])
+        line = contract.line_ids
+        line.hourly_rate = 4000
+        contract.action_check()
+        with self.assertRaisesRegex(UserError, "reason of the exception"):
+            contract.action_generate()
+        with Form(contract) as form, form.line_ids.edit(0) as row:  # l'ecran permet de le dire
+            row.rate_reason = "Agreed with the Director"
+        contract.action_generate()
+        self.assertTrue(
+            self.env["his.acad.step"].search(
+                [("res_model", "=", line._name), ("res_id", "=", line.id), ("step", "=", "Rate exception")]
+            )
+        )
+
+    def test_domain_change_is_logged(self):
+        contract = self._make(self._sheet(self._person())).with_user(self.users["hr"])
+        line = contract.line_ids
+        other = "DSP" if line.rate_domain != "DSP" else "MI"
+        line.rate_domain = other
+        step = self.env["his.acad.step"].search([("res_model", "=", line._name), ("step", "=", "Rate domain changed")])
+        self.assertIn(other, step.reason)

@@ -221,3 +221,88 @@ class TestPayRun(PayMixin, ContractMixin, InterviewMixin, HisAcadCase):
         run.action_his_compute()
         self.assertTrue(self._pay(run, late), "a contract signed after the first compute is paid too")
         self.assertEqual(len(self._pay(run, first)), 1)
+
+    def test_justified_amount_stays_within_the_contract(self):
+        line = self._paid_line()  # 24 h x 3,600 = 86,400 DA
+        self._attend(line, 0.75)
+        run = self._computed()
+        pay = self._pay(run, line).with_user(self.users["hr"])
+        for amount in (-1, 864000):
+            with self.subTest(amount), self.assertRaisesRegex(UserError, "stays between 0"):
+                pay.action_his_justify(reason="Made up", amount=amount)
+        pay.action_his_justify(reason="Made up", amount=80000)
+        self.assertIn("80000", run.his_step_ids.sorted("id")[-1].reason)
+        pay.action_his_justify(reason="In full", amount=86400)
+        self.assertEqual(pay.sudo().amount, 86400)
+
+    def test_officer_who_teaches_does_not_justify_their_own_gap(self):
+        officer = self.users["hr"]
+        # The login came after the employee record: the person keeps its own contact.
+        employee = self.env["hr.employee"].sudo().create({"name": "Officer who teaches"})
+        employee.user_id = officer
+        person = self._person("Officer who teaches")
+        employee.person_id = person
+        self.assertNotEqual(person.partner_id, officer.partner_id)
+        mine, other = self._paid_line(person=person), self._paid_line()
+        self._attend(mine, 0.75)
+        self._attend(other, 0.75)
+        run = self._computed()
+        pay = self._pay(run, mine)
+        both = (pay | self._pay(run, other)).with_user(officer)
+        Wizard = self.env["his.acad.pay.justify.wizard"].with_user(officer)
+        for lines in (pay, both):
+            with self.subTest(len(lines)), self.assertRaisesRegex(UserError, "your own pay"), self.cr.savepoint():
+                Wizard.create({"line_ids": [(6, 0, lines.ids)], "reason": "Made up"}).action_confirm()
+        self.assertEqual(set(both.mapped("gap_state")), {"open"})
+        self._pay(run, other).with_user(officer).action_his_justify(reason="Made up")
+        colleague = officer.copy({"login": "fa.colleague@his.test"})
+        pay.with_user(colleague).action_his_justify(reason="Made up")
+        self.assertEqual((pay.gap_state, run.state), ("justified", "justified"))
+
+    def test_pay_files_change_only_through_the_buttons(self):
+        run = self._run()
+        Attachment = self.env["ir.attachment"]
+        fake = Attachment.sudo().create({"name": "t.pdf", "raw": b"%PDF", "res_model": run._name, "res_id": run.id})
+        hr_run = run.with_user(self.users["hr"])
+        for vals in ({"table_pdf_id": fake.id}, {"table_xlsx_id": fake.id}, {"piece_ids": [(6, 0, fake.ids)]}):
+            with self.subTest(vals), self.assertRaisesRegex(AccessError, "through its buttons"):
+                hr_run.write(vals)
+        run.sudo().table_pdf_id = fake
+        hr_fake = fake.with_user(self.users["hr"])
+        with self.assertRaisesRegex(AccessError, "sent to Finance"):
+            hr_fake.write({"raw": b"%PDF other"})
+        with self.assertRaisesRegex(AccessError, "sent to Finance"):
+            hr_fake.unlink()
+        note = Attachment.with_user(self.users["hr"]).create(
+            {"name": "note.txt", "raw": b"x", "res_model": run._name, "res_id": run.id}
+        )
+        note.write({"raw": b"y"})
+        note.unlink()
+
+    def test_personal_defaults_do_not_reach_the_pay(self):
+        """Anyone may store a default for themselves; none of them fills what Odoo leaves out."""
+        Default = self.env["ir.default"].with_user(self.users["hr"])
+        Default.set("his.acad.pay.line", "amount", 5_000_000, user_id=True)
+        Default.set("his.acad.pay.line", "gap_state", "justified", user_id=True)
+        Default.set("his.acad.step", "date", "2020-01-01 08:00:00", user_id=True)
+        Default.set("ir.attachment", "raw", "other", user_id=True)
+        defaults = self.env["ir.default"].with_user(self.users["hr"])
+        self.assertFalse(defaults._get_model_defaults("his.acad.pay.line"))
+        self.assertNotIn("raw", defaults._get_model_defaults("ir.attachment"))
+        line = self._paid_line()
+        run = self._run()
+        run.with_user(self.users["hr"]).action_his_collect()
+        self.assertNotEqual(self._pay(run, line).sudo().amount, 5_000_000)
+        self.assertGreater(run.his_step_ids[:1].date.year, 2020)
+
+    def test_the_bin_of_the_chatter_keeps_the_pay_files(self):
+        run = self._run()
+        fake = (
+            self.env["ir.attachment"]
+            .sudo()
+            .create({"name": "t.pdf", "raw": b"%PDF", "res_model": run._name, "res_id": run.id})
+        )
+        run.sudo().table_pdf_id = fake
+        with self.assertRaisesRegex(AccessError, "sent to Finance"):
+            fake.with_user(self.users["hr"]).sudo()._delete_and_notify()
+        self.assertTrue(fake.exists())

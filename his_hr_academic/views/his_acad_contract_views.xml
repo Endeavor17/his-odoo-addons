@@ -95,7 +95,10 @@
                                     <field name="planned_hours" readonly="1" sum="Total"/>
                                     <field name="rate_locked" column_invisible="1"/>
                                     <field name="rate_domain" readonly="rate_locked or parent.state not in ('created', 'checked')"/>
+                                    <field name="grid_rate" string="Grid" groups="his_hr_academic.group_acad_hr,his_hr_academic.group_acad_director"/>
                                     <field name="hourly_rate" readonly="rate_locked or parent.state not in ('created', 'checked')"/>
+                                    <field name="rate_reason" string="Reason" readonly="rate_locked or parent.state not in ('created', 'checked')"
+                                        groups="his_hr_academic.group_acad_hr,his_hr_academic.group_acad_director"/>
                                     <field name="planned_amount" sum="Total"/>
                                 </list>
                             </field>

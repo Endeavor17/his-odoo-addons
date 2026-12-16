@@ -42,12 +42,19 @@ class HisAcadRate(models.Model):
         for vals in vals_list:
             if isinstance(vals.get("domain"), str):
                 vals["domain"] = vals["domain"].strip()
-        return super().create(vals_list)
+        rates = super().create(vals_list)
+        self.env["his.acad.step"]._his_log_rate(rates, "Rate added", ("family", "grade", "domain", "amount"))
+        return rates
 
     def write(self, vals):
         if isinstance(vals.get("domain"), str):
             vals = {**vals, "domain": vals["domain"].strip()}
-        return super().write(vals)
+        with self.env["his.acad.step"]._his_log_rate_change(self, vals):
+            return super().write(vals)
+
+    def unlink(self):
+        self.env["his.acad.step"]._his_log_rate(self, "Rate removed", ("family", "grade", "domain", "amount"))
+        return super().unlink()
 
     @api.constrains("family", "domain")
     def _check_domain(self):
