@@ -10,6 +10,7 @@ from odoo.exceptions import AccessError, UserError
 from .his_acad_need import check_group
 from .his_acad_sheet import PAY_GROUPS
 from .his_acad_writeback import PAYMENT_VALUES
+from .his_person import own_persons
 
 RUN_STATES = [
     ("collecting", "Collecting"),
@@ -554,6 +555,8 @@ class HisAcadPayLine(models.Model):
         self.check_access("read")  # record rules (company) before the sudo writes (review 6.3 I2)
         if not (reason or "").strip():
             raise UserError(_("Give the reason for this decision."))
+        if self.sudo().person_id & own_persons(self.env):
+            raise UserError(_("You cannot justify a gap in your own pay: another Faculty Affairs officer does it."))
         for line in self.sudo():
             if not line.gap or line.run_id.state not in ("gaps", "correction", "justified"):
                 raise UserError(_("Only a gap of a pay run being checked is justified."))

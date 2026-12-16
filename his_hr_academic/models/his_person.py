@@ -11,12 +11,12 @@ def check_payee(person):
             raise UserError(_("%(name)s is not a teacher.", name=payee.name))
 
 
-def check_not_own_fee(person):
+def own_persons(env):
     """By the login's contact, or by the employee record: HR may have made the person before the login."""
-    user = person.env.user
-    employees = person.env["hr.employee"].sudo().with_context(active_test=False).search([("user_id", "=", user.id)])
-    if person in employees.person_id or person.sudo().partner_id == user.partner_id:
-        raise UserError(_("You cannot add a fee for yourself: another Faculty Affairs officer does it."))
+    employees = env["hr.employee"].sudo().with_context(active_test=False).search([("user_id", "=", env.uid)])
+    return employees.person_id | env["his.person"].sudo().with_context(active_test=False).search(
+        [("partner_id", "=", env.user.partner_id.id)]
+    )
 
 
 class HisPerson(models.Model):

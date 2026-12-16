@@ -235,6 +235,30 @@ class TestPayRun(PayMixin, ContractMixin, InterviewMixin, HisAcadCase):
         pay.action_his_justify(reason="In full", amount=86400)
         self.assertEqual(pay.sudo().amount, 86400)
 
+    def test_officer_who_teaches_does_not_justify_their_own_gap(self):
+        officer = self.users["hr"]
+        # The login came after the employee record: the person keeps its own contact.
+        employee = self.env["hr.employee"].sudo().create({"name": "Officer who teaches"})
+        employee.user_id = officer
+        person = self._person("Officer who teaches")
+        employee.person_id = person
+        self.assertNotEqual(person.partner_id, officer.partner_id)
+        mine, other = self._paid_line(person=person), self._paid_line()
+        self._attend(mine, 0.75)
+        self._attend(other, 0.75)
+        run = self._computed()
+        pay = self._pay(run, mine)
+        both = (pay | self._pay(run, other)).with_user(officer)
+        Wizard = self.env["his.acad.pay.justify.wizard"].with_user(officer)
+        for lines in (pay, both):
+            with self.subTest(len(lines)), self.assertRaisesRegex(UserError, "your own pay"), self.cr.savepoint():
+                Wizard.create({"line_ids": [(6, 0, lines.ids)], "reason": "Made up"}).action_confirm()
+        self.assertEqual(set(both.mapped("gap_state")), {"open"})
+        self._pay(run, other).with_user(officer).action_his_justify(reason="Made up")
+        colleague = officer.copy({"login": "fa.colleague@his.test"})
+        pay.with_user(colleague).action_his_justify(reason="Made up")
+        self.assertEqual((pay.gap_state, run.state), ("justified", "justified"))
+
     def test_pay_files_change_only_through_the_buttons(self):
         run = self._run()
         Attachment = self.env["ir.attachment"]

@@ -6189,6 +6189,12 @@ msgstr "القيم الافتراضية"
 
 #. module: his_hr_academic
 #. odoo-python
-#: code:addons/his_hr_academic/models/his_person.py:0
+#: code:addons/his_hr_academic/wizards/his_acad_pay_flat.py:0
 msgid "You cannot add a fee for yourself: another Faculty Affairs officer does it."
 msgstr "لا يمكنك إضافة مبلغ جزافي لنفسك: يتولى ذلك موظف آخر من شؤون الأساتذة."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_pay.py:0
+msgid "You cannot justify a gap in your own pay: another Faculty Affairs officer does it."
+msgstr "لا يمكنك تبرير فارق في أجرك الخاص: يتولى ذلك موظف آخر من شؤون الأساتذة."

@@ -6287,6 +6287,12 @@ msgstr "Valeurs par défaut"
 
 #. module: his_hr_academic
 #. odoo-python
-#: code:addons/his_hr_academic/models/his_person.py:0
+#: code:addons/his_hr_academic/wizards/his_acad_pay_flat.py:0
 msgid "You cannot add a fee for yourself: another Faculty Affairs officer does it."
 msgstr "Vous ne pouvez pas ajouter de forfait pour vous-même : un autre agent des Affaires professorales s'en charge."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_pay.py:0
+msgid "You cannot justify a gap in your own pay: another Faculty Affairs officer does it."
+msgstr "Vous ne pouvez pas justifier un écart sur votre propre paie : un autre agent des Affaires professorales s'en charge."
