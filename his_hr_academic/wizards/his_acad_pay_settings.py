@@ -35,12 +35,17 @@ class HisAcadPaySettings(models.TransientModel):
         check_group(self.env, "hr")
         if self.absence_hours < 0:
             raise UserError(_("Hours deducted per absence are never negative."))
-        self.env.company.sudo().write(
+        company = self.env.company.sudo()
+        company.write(
             {
-                "his_acad_absence_hours": self.absence_hours,
-                "his_acad_short_progress": self.short_progress or "pro_rata",
                 "his_acad_moustachir_agreement": self.agreement,
                 "his_acad_moustachir_agreement_filename": self.agreement_filename,
             }
         )
+        rules = {
+            "his_acad_absence_hours": self.absence_hours,
+            "his_acad_short_progress": self.short_progress or "pro_rata",
+        }
+        with self.env["his.acad.step"]._his_log_rate_change(company, rules, step="Pay settings changed"):
+            company.write(rules)
         return {"type": "ir.actions.act_window_close"}

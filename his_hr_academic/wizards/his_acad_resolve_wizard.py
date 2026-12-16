@@ -3,6 +3,7 @@ from odoo.exceptions import UserError
 
 from ..models.his_acad_import import TEACHER_COLUMN
 from ..models.his_acad_need import check_group
+from ..models.his_person import own_persons
 
 
 class HisAcadResolveWizard(models.TransientModel):
@@ -25,6 +26,8 @@ class HisAcadResolveWizard(models.TransientModel):
             raise UserError(_("Only a sheet row waiting for a person is resolved here."))
         if self.person_id.sudo().type_personne not in ("enseignant", "employe"):
             raise UserError(_("Choose a teacher."))
+        if self.person_id in own_persons(self.env):  # the row feeds that teacher's pay
+            raise UserError(_("You cannot name yourself on a sheet row: another Faculty Affairs officer does it."))
         name = " ".join(str((row.payload or {}).get(TEACHER_COLUMN[row.source]) or "").split())
         row.write({"resolution": {"person_id": self.person_id.id, "name": name}, "state": "received", "message": False})
         row._his_apply()

@@ -60,7 +60,7 @@ class HisAcadStep(models.Model):
         )
         return lines.with_env(self.env)
 
-    # --- Rate grids: what a person changes leaves a line (data files and migrations do not) ---
+    # --- Rate grids, pay settings: what a person changes leaves a line (data files and migrations do not) ---
 
     @staticmethod
     def _his_shown(value):
@@ -73,7 +73,7 @@ class HisAcadStep(models.Model):
                 self._his_log(rate, step, reason=", ".join(f"{n}: {self._his_shown(rate[n])}" for n in names))
 
     @contextmanager
-    def _his_log_rate_change(self, rates, vals):
+    def _his_log_rate_change(self, rates, vals, step="Rate changed"):
         before = {rate: {n: rate[n] for n in vals} for rate in rates} if not self.env.su else {}
         yield
         for rate, old in before.items():
@@ -83,7 +83,7 @@ class HisAcadStep(models.Model):
                 if rate[n] != value
             ]
             if changes:
-                self._his_log(rate, "Rate changed", reason=", ".join(changes))
+                self._his_log(rate, step, reason=", ".join(changes))
 
 
 class HisAcadStepsMixin(models.AbstractModel):

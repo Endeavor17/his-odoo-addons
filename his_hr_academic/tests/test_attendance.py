@@ -1,3 +1,4 @@
+from odoo.exceptions import UserError
 from odoo.tests import tagged
 
 from .common import HisAcadCase
@@ -105,6 +106,23 @@ class TestAttendance(ContractMixin, InterviewMixin, HisAcadCase):
         self._submit(self._row(C="Module inconnu"))
         self.assertEqual(self._import().state, "review")
         self.assertFalse(self._import().his_needs_person)
+
+    def test_officer_does_not_name_themselves_on_a_row(self):
+        officer = self.users["hr"]
+        line = self._classroom_line()
+        employee = self.env["hr.employee"].sudo().create({"name": "Officer who teaches"})
+        employee.user_id = officer
+        employee.person_id = line.sheet_id.person_id
+        self._submit(self._row(D="Somebody Else"))
+        row = self._import()
+        vals = {"import_id": row.id, "person_id": line.sheet_id.person_id.id}
+        Wizard = self.env["his.acad.resolve.wizard"]
+        with self.assertRaisesRegex(UserError, "name yourself"), self.cr.savepoint():
+            Wizard.with_user(officer).create(vals).action_confirm()
+        self.assertFalse(line.sudo().att_import_id)
+        colleague = officer.copy({"login": "fa.colleague@his.test"})
+        Wizard.with_user(colleague).create(vals).action_confirm()
+        self.assertEqual(line.sudo().att_import_id, row)
 
     def test_unknown_teacher_review_and_choice_reused(self):
         line = self._classroom_line()
