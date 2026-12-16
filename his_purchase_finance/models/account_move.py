@@ -23,6 +23,23 @@ VENDOR_TYPES = ("in_invoice", "in_refund", "in_receipt")
 # Poses dans le contexte par _post et par le lettrage controle : des objets, qu'un appel RPC ne peut pas fournir.
 POSTING = object()
 SETTLING = object()
+# Ce qui fait le montant d'une facture ; son compte de charge, lui, se corrige encore.
+AMOUNT_FIELDS = {
+    "price_unit",
+    "quantity",
+    "discount",
+    "product_id",
+    "product_uom_id",
+    "tax_ids",
+    "display_type",
+    "currency_id",
+    "debit",
+    "credit",
+    "balance",
+    "amount_currency",
+    "move_id",
+}
+PARTIAL_TERMS = {"debit_move_id", "credit_move_id", "amount", "debit_amount_currency", "credit_amount_currency"}
 CHECK_STATES = [
     ("waiting", "Waiting"),
     ("reserve", "On Hold"),
@@ -61,12 +78,30 @@ class AccountMove(models.Model):
         string="Compliant at First Check", readonly=True, copy=False, help="For the monthly indicator."
     )
 
+    def _his_vendor_moves(self):
+        return self.filtered(lambda m: m.move_type in VENDOR_TYPES and m.company_id.his_finance_confirms)
+
     def _his_check_bill_actor(self):
         """La Finance seule tient les factures fournisseurs (2026-12-16) ; la facturation garde celles des clients."""
-        if not is_finance(self.env) and self.filtered(
-            lambda m: m.move_type in VENDOR_TYPES and m.company_id.his_finance_confirms
-        ):
-            raise UserError(_("Only Finance records, posts, resets or cancels a vendor bill."))
+        if not is_finance(self.env) and self._his_vendor_moves():
+            raise UserError(_("Only Finance records, changes, posts, cancels or deletes a vendor bill."))
+
+    def _his_check_kind(self, move_type):
+        """Une facture fournisseur le reste : sous un autre type, elle se reglerait sans controle."""
+        for move in self.filtered(lambda m: m.move_type != move_type and m.company_id.his_finance_confirms):
+            was, becomes = move.move_type in VENDOR_TYPES, move_type in VENDOR_TYPES
+            if was != becomes or (was and move.state != "draft"):
+                if not is_finance(self.env):
+                    raise UserError(_("Only Finance records, changes, posts, cancels or deletes a vendor bill."))
+                raise UserError(_("%s keeps its type: cancel it and enter another document.", move.display_name))
+
+    def _his_is_held(self):
+        """Ne se regle pas encore : en reserve, refusee, en brouillon ou en train d'etre validee."""
+        self.ensure_one()
+        if self.his_check_state in HELD:
+            return True
+        open_check = self.state != "posted" or self.env.context.get("his_posting") is POSTING
+        return open_check and not self.his_check_state and self._his_is_checked_bill()
 
     def _his_is_checked_bill(self):
         self.ensure_one()
@@ -174,10 +209,10 @@ class AccountMove(models.Model):
             issues.extend(self._his_order_mismatches(order))
         return issues
 
-    def _his_run_check(self):
+    def _his_run_check(self, by_finance=False):
         for move in self.filtered(lambda m: m.state == "posted" and m._his_is_checked_bill()):
             issues = move._his_mismatches()
-            if move.auto_post != "no" and (self.env.su or not is_finance(self.env)):
+            if move.auto_post != "no" and not by_finance:
                 issues.append(_("Posted automatically: Finance must check it."))
             vals = {
                 "his_check_state": "reserve" if issues else "validated",
@@ -214,7 +249,7 @@ class AccountMove(models.Model):
         for bill in bills:
             Step._his_check("bill_checked", bill)
         posted = super(AccountMove, self.with_context(his_posting=POSTING))._post(soft).with_env(self.env)
-        posted._his_run_check()
+        posted._his_run_check(by_finance=not self.env.su and is_finance(self.env))
         for bill in (posted & bills).filtered(lambda m: m.his_check_state == "validated"):
             Step._his_log("bill_checked", bill)
         return posted
@@ -231,7 +266,7 @@ class AccountMove(models.Model):
         moves._his_check_bill_actor()
         # Sur le resultat : ces valeurs peuvent aussi venir d'un default_* du contexte.
         if not self.env.su and moves.filtered(
-            lambda m: m.move_type in VENDOR_TYPES and (m.state != "draft" or any(m[f] for f in CHECK_FIELDS))
+            lambda m: any(m[f] for f in CHECK_FIELDS) or (m.move_type in VENDOR_TYPES and m.state != "draft")
         ):
             raise UserError(_("The purchase order check is set by Finance decisions only."))
         return moves
@@ -241,28 +276,26 @@ class AccountMove(models.Model):
         return super().unlink()
 
     def write(self, vals):
-        if (
-            vals.get("move_type") in VENDOR_TYPES
-            and not is_finance(self.env)
-            and self.company_id.filtered("his_finance_confirms")
-        ):
-            raise UserError(_("Only Finance records, posts, resets or cancels a vendor bill."))
-        if "state" in vals:
-            changed = self.filtered(lambda m: m.state != vals["state"])
-            changed._his_check_bill_actor()
+        if ORIGINAL_FIELDS & set(vals) and not is_finance(self.env):
+            # procedure 7.3 : la Finance trace l'original papier
+            raise AccessError(_("Only Finance records the paper original of a bill."))
+        if not self.env.su and any(not name.startswith(("message_", "activity_")) for name in vals):
+            vendor = self._his_vendor_moves()
+            vendor._his_check_bill_actor()
+            if vendor and self.env.context.get("skip_readonly_check"):
+                # Cette cle du coeur, reservee aux releves bancaires, rouvrirait une facture validee.
+                self = self.with_context(skip_readonly_check=False)
+            if "move_type" in vals:
+                self._his_check_kind(vals["move_type"])
             if (
                 vals.get("state") == "posted"
-                and not self.env.su
                 and self.env.context.get("his_posting") is not POSTING
-                and changed.filtered(lambda m: m._his_is_checked_bill())
+                and vendor.filtered(lambda m: m.state != "posted" and m._his_is_checked_bill())
             ):
                 raise UserError(_("A vendor bill is posted with Confirm, which checks it."))
         # « readonly » n'arrete pas un appel RPC : seul le code (en sudo) decide.
         if CHECK_FIELDS & set(vals) and not self.env.su:
             raise UserError(_("The purchase order check is set by Finance decisions only."))
-        if ORIGINAL_FIELDS & set(vals) and not is_finance(self.env):
-            # procedure 7.3 : la Finance trace l'original papier
-            raise AccessError(_("Only Finance records the paper original of a bill."))
         return super().write(vals)
 
     def action_toggle_block_payment(self):
@@ -301,7 +334,7 @@ class AccountMove(models.Model):
         Step = self.env["his.purchase.step"]
         for move in self:
             Step._his_check("bill_checked", move)
-        self._his_run_check()
+        self._his_run_check(by_finance=True)
         for move in self.filtered(lambda m: m.his_check_state == "validated"):
             Step._his_log("bill_checked", move)
         return True
@@ -332,10 +365,9 @@ class AccountMove(models.Model):
                 raise UserError(_("%s is not a checked vendor bill.", move.name))
             if decision == "release":  # refuser protege : jamais bloque
                 Step._his_check("bill_checked", move)
-                if not move.invoice_line_ids.purchase_line_id:
-                    # Sans lien, la facture peut etre celle d'une commande ouverte du fournisseur.
-                    for order in move._his_open_orders():
-                        Step._his_check("bill_checked", order)
+                # Mal liee ou sans lien, elle peut etre celle d'une commande ouverte du fournisseur.
+                for order in move._his_open_orders():
+                    Step._his_check("bill_checked", order)
             if decision == "release":
                 body = _("Released by %(user)s despite the check: %(reason)s", user=self.env.user.name, reason=reason)
                 move.sudo().write({"his_check_state": "validated", "his_check_reason": body})
@@ -359,20 +391,33 @@ class AccountMoveLine(models.Model):
         return lines
 
     def _reconcile_plan(self, reconciliation_plan):
-        # Lettrer a la main un paiement poste sans facture ne contourne ni la cosignature
-        # ni la separation des taches : on juge la personne qui a poste le paiement.
-        Step = self.env["his.purchase.step"]
+        if self.env.context.get("his_settling") is SETTLING:
+            return super()._reconcile_plan(reconciliation_plan)
         lines = self.browse()
         for item in self._his_flatten(reconciliation_plan):
             lines |= item
-        if self.env.context.get("his_settling") is SETTLING or not Step._his_active(lines):
-            return super()._reconcile_plan(reconciliation_plan)
-        self._his_check_settlement(lines)
-        # L'ecart de change que le coeur lettre dans la foulee n'est pas un reglement de plus.
+        lines._his_check_matching()
+        # Les rapprochements que le coeur cree ensuite, ecart de change compris, sont deja controles.
         settling = {"his_settling": SETTLING}
         return super(AccountMoveLine, self.with_context(**settling))._reconcile_plan(
             self._his_plan_with(reconciliation_plan, settling)
         )
+
+    def _his_check_matching(self):
+        """Lettrer le compte fournisseur d'une facture la regle : elle doit etre controlee, et le reglement permis.
+
+        Le reste (solder une charge a payer, par exemple) n'est pas un reglement.
+        """
+        lines = self.filtered(lambda line: line.account_id.account_type == "liability_payable")
+        held = lines.move_id.filtered(lambda m: m._his_is_held())
+        if held and lines.move_id.filtered(lambda m: m.move_type not in VENDOR_TYPES):
+            raise UserError(
+                _("%s is held by the purchase order check: Finance must validate or release it first.", held[0].name)
+            )
+        # Lettrer a la main un paiement poste sans facture ne contourne ni la cosignature
+        # ni la separation des taches : on juge la personne qui a poste le paiement.
+        if self.env["his.purchase.step"]._his_active(lines):
+            self._his_check_settlement(lines)
 
     @staticmethod
     def _his_plan_with(plan, context):
@@ -433,16 +478,70 @@ class AccountMoveLine(models.Model):
             names = ", ".join(entries.mapped("display_name"))
             Step._his_log("payment_posted", bill, reason=_("Settled by the journal entry %s", names))
 
-    def reconcile(self):
-        # Le lettrage (widget « Ajouter », assistant des ecritures) paie une
-        # facture sans passer par l'enregistrement du paiement : une facture en
-        # reserve ne se lettre qu'avec une autre facture ou un avoir.
-        held = self.move_id.filtered(lambda m: m.his_check_state in HELD)
-        if held and (self.move_id - held).filtered(lambda m: m.move_type not in VENDOR_TYPES):
-            raise UserError(
-                _("%s is held by the purchase order check: Finance must validate or release it first.", held[0].name)
-            )
-        return super().reconcile()
+    def _his_check_bill_lines(self):
+        """Le contenu d'une facture : la Finance seule, et plus rien une fois validee."""
+        if self.env.su:
+            return
+        vendor = self.move_id._his_vendor_moves()
+        vendor._his_check_bill_actor()
+        if vendor.filtered(lambda m: m.state == "posted"):
+            raise UserError(_("%s is posted: reset it to draft to change its lines.", vendor[0].display_name))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        lines = super().create(vals_list)
+        lines._his_check_bill_lines()
+        return lines
+
+    def write(self, vals):
+        if not self.env.su:
+            Move = self.env["account.move"]
+            vendor = self.filtered(lambda line: line.move_id._his_vendor_moves())
+            if set(vals) == {"purchase_line_id"} and not vendor.filtered(lambda line: line.parent_state == "posted"):
+                # L'acheteur rattache une facture d'acompte en brouillon a sa commande : la Finance la controle
+                # ensuite. En sudo, une fois le droit verifie : le coeur resynchronise toute la facture.
+                self.check_access("write")
+                return super(AccountMoveLine, self.sudo()).write(vals)
+            vendor.move_id._his_check_bill_actor()
+            vendor.filtered(
+                lambda line: any(Move._field_will_change(line, vals, name) for name in AMOUNT_FIELDS & set(vals))
+            )._his_check_bill_lines()
+        res = super().write(vals)
+        if "move_id" in vals:
+            self._his_check_bill_lines()
+        return res
+
+    def unlink(self):
+        self._his_check_bill_lines()
+        return super().unlink()
+
+
+class AccountPartialReconcile(models.Model):
+    _inherit = "account.partial.reconcile"
+
+    def _his_vendor_lines(self):
+        return (self.debit_move_id | self.credit_move_id).filtered(
+            lambda line: line.account_id.account_type == "liability_payable" and line.move_id._his_vendor_moves()
+        )
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        partials = super().create(vals_list)
+        if self.env.context.get("his_settling") is not SETTLING:
+            for partial in partials:
+                (partial.debit_move_id | partial.credit_move_id)._his_check_matching()
+        return partials
+
+    def write(self, vals):
+        if PARTIAL_TERMS & set(vals) and not self.env.su and self._his_vendor_lines():
+            raise UserError(_("A settled vendor bill is unreconciled, then reconciled again."))
+        return super().write(vals)
+
+    def unlink(self):
+        # Delettree, la facture redevient a payer.
+        if not self.env.su:
+            self._his_vendor_lines().move_id._his_check_bill_actor()
+        return super().unlink()
 
 
 class PurchaseOrder(models.Model):

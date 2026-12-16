@@ -335,7 +335,7 @@ class PurchaseOrder(models.Model):
     def _his_log_edit(self, changes):
         """Changer une commande confirmee la valide a nouveau : l'etape est notee et garde ses paires."""
         Step = self.env["his.purchase.step"]
-        for order in self.filtered(lambda o: o.state == "purchase" and Step._his_active(o)):
+        for order in self.filtered(lambda o: o.state in ("to approve", "purchase") and Step._his_active(o)):
             Step._his_check("order_validated", order)
             Step._his_log("order_validated", order, reason=_("Changed after confirmation: %s", changes))
 
@@ -374,7 +374,7 @@ class PurchaseOrder(models.Model):
             if frozen:
                 raise UserError(_("The supplier choice of %s is recorded and cannot be changed.", frozen[0].name))
         names = LOCKED_WHEN_CONFIRMED & set(vals)
-        confirmed = self.filtered(lambda o: o.state == "purchase") if names else self.browse()
+        confirmed = self.filtered(lambda o: o.state in ("to approve", "purchase")) if names else self.browse()
         before = shown_changes(confirmed, names)
         res = super().write(vals)
         for order in confirmed:

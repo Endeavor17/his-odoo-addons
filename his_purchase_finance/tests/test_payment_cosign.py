@@ -618,3 +618,59 @@ class TestPaymentCosign(HisFinanceCase):
         payable = (bill | refund).line_ids.filtered(lambda line: line.account_id.account_type == "liability_payable")
         payable.with_user(self.finance2).reconcile()
         self.assertFalse(self._posted(bill))
+
+    def test_draft_bill_is_not_settled(self):
+        bill = self._bill_without_order(post=False)
+        with self.assertRaisesRegex(UserError, "validate or release"), self.cr.savepoint():
+            self._manual_entry(bill, self.finance2).with_user(self.finance2).reconcile()
+        with self.assertRaisesRegex(UserError, "validate or release"), self.cr.savepoint():
+            self._manual_entry(bill, self.finance2).with_user(self.finance_head).reconcile()
+
+    def _partial(self, lines, user):
+        debit, credit = lines.filtered("debit"), lines.filtered("credit")
+        amount = debit.debit
+        return (
+            self.env["account.partial.reconcile"]
+            .with_user(user)
+            .create(
+                {
+                    "debit_move_id": debit.id,
+                    "credit_move_id": credit.id,
+                    "amount": amount,
+                    "debit_amount_currency": amount,
+                    "credit_amount_currency": amount,
+                }
+            )
+        )
+
+    def test_partials_follow_the_same_rules(self):
+        clerk = new_test_user(self.env, login="his_clerk2", groups="base.group_user,account.group_account_invoice")
+        held = self._bill_without_order()
+        with self.assertRaisesRegex(UserError, "validate or release"), self.cr.savepoint():
+            self._partial(self._manual_entry(held), self.finance_head)
+        _order, bill = self._bill_for()
+        lines = self._manual_entry(bill)
+        for user in (clerk, self.finance2):
+            with self.subTest(user.login), self.assertRaisesRegex(UserError, "Finance Head"), self.cr.savepoint():
+                self._partial(lines, user)
+        partial = self._partial(lines, self.finance_head)
+        self.assertEqual(self._posted(bill).user_id, self.finance_head)
+        with self.assertRaises(UserError), self.cr.savepoint():
+            partial.with_user(self.finance2).write({"amount": 1})
+        with self.assertRaisesRegex(UserError, "Only Finance"), self.cr.savepoint():
+            bill.with_user(clerk).js_remove_outstanding_partial(partial.id)
+        bill.with_user(self.finance2).js_remove_outstanding_partial(partial.id)
+        self.assertFalse(partial.exists())
+
+    def test_held_bill_is_not_settled_by_other_doors(self):
+        held = self._bill_without_order()
+        lines = self._manual_entry(held).with_user(self.finance_head)
+        payable = lines.filtered("credit")
+        with self.assertRaisesRegex(UserError, "validate or release"), self.cr.savepoint():
+            payable.write({"reconciled_lines_ids": [(6, 0, lines.filtered("debit").ids)]})
+        bill = self._bill_without_order(post=False)
+        entry = self._manual_entry(bill).filtered("debit")
+        payable = bill.line_ids.filtered(lambda line: line.account_id.account_type == "liability_payable")
+        with self.assertRaisesRegex(UserError, "validate or release"), self.cr.savepoint():
+            (entry | payable).sudo().write({"matching_number": "I42"})
+            bill.with_user(self.finance2).action_post()

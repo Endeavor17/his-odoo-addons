@@ -2675,8 +2675,8 @@ msgstr "L'écriture comptable d'un paiement est créée par le paiement lui-mêm
 #. module: his_purchase_finance
 #. odoo-python
 #: code:addons/his_purchase_finance/models/account_move.py:0
-msgid "Only Finance records, posts, resets or cancels a vendor bill."
-msgstr "Seule la Finance saisit, valide, remet en brouillon ou annule une facture fournisseur."
+msgid "Only Finance records, changes, posts, cancels or deletes a vendor bill."
+msgstr "Seule la Finance saisit, modifie, valide, annule ou supprime une facture fournisseur."
 
 #. module: his_purchase_finance
 #. odoo-python
@@ -2719,3 +2719,21 @@ msgstr "%(line)s ajouté"
 #: code:addons/his_purchase_finance/models/purchase_order.py:0
 msgid "%(line)s removed"
 msgstr "%(line)s retiré"
+
+#. module: his_purchase_finance
+#. odoo-python
+#: code:addons/his_purchase_finance/models/account_move.py:0
+msgid "%s keeps its type: cancel it and enter another document."
+msgstr "%s garde son type : annulez-la et saisissez un autre document."
+
+#. module: his_purchase_finance
+#. odoo-python
+#: code:addons/his_purchase_finance/models/account_move.py:0
+msgid "%s is posted: reset it to draft to change its lines."
+msgstr "%s est validée : remettez-la en brouillon pour changer ses lignes."
+
+#. module: his_purchase_finance
+#. odoo-python
+#: code:addons/his_purchase_finance/models/account_move.py:0
+msgid "A settled vendor bill is unreconciled, then reconciled again."
+msgstr "Une facture fournisseur réglée se délettre, puis se lettre à nouveau."
