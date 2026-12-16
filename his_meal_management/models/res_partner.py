@@ -4,7 +4,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
 from odoo.tools import float_compare, float_round
 
-from .meal_subscription import ALLOWANCE_PARAM, CREDIT_PRECISION
+from .meal_subscription import ALLOWANCE_PARAM, CREDIT_PRECISION, LEDGER
 
 
 class ResPartner(models.Model):
@@ -220,16 +220,25 @@ class ResPartner(models.Model):
         self.env["his.meal.transaction"].flush_model()
         _used, debt = self._meal_allowance_state()
         today = fields.Date.context_today(self)
-        subscription = self.env["his.meal.subscription"].create(
-            {
-                "partner_id": self.id,
-                "product_id": product.id if product else False,
-                "pos_order_id": pos_order.id if pos_order else False,
-                "date_start": today,
-                "date_end": date_end,
-                "credits_total": credits,
-            }
+        # Every field that counts is given: a user's own ir.default would fill a missing one.
+        subscription = (
+            self.env["his.meal.subscription"]
+            .with_context(his_meal_ledger=LEDGER)
+            .create(
+                {
+                    "credits_used": 0.0,
+                    "state": "active",
+                    "transaction_ids": [],
+                    "partner_id": self.id,
+                    "product_id": product.id if product else False,
+                    "pos_order_id": pos_order.id if pos_order else False,
+                    "date_start": today,
+                    "date_end": date_end,
+                    "credits_total": credits,
+                }
+            )
         )
+        subscription = subscription.with_env(self.env)  # the caller does not get the key
         self.invalidate_recordset(["meal_credits_remaining", "meal_active_plan"])
         self._log_meal_transaction(
             tx_type=tx_type,
@@ -377,7 +386,7 @@ class ResPartner(models.Model):
                 )
             take = min(subscription.credits_remaining, left_to_spend)
             # The one writer his.meal.subscription.write lets through.
-            subscription.with_context(his_meal_ledger=True).credits_used += take
+            subscription.with_context(his_meal_ledger=LEDGER).credits_used += take
             left_to_spend = float_round(
                 left_to_spend - take,
                 precision_digits=CREDIT_PRECISION,
@@ -402,8 +411,10 @@ class ResPartner(models.Model):
         return (
             self.env["his.meal.transaction"]
             .sudo()
+            .with_context(his_meal_ledger=LEDGER)
             .create(
                 {
+                    "date": fields.Datetime.now(),
                     "partner_id": self.id,
                     "card_id": (card or self._active_meal_card()).id or False,
                     "subscription_id": subscription.id if subscription else False,

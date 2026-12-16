@@ -37,7 +37,7 @@ from odoo.exceptions import AccessError, UserError
 from odoo.tests import TransactionCase, tagged
 from odoo.tools import float_compare
 
-from ..models.meal_subscription import ALLOWANCE_PARAM
+from ..models.meal_subscription import ALLOWANCE_PARAM, LEDGER
 from .test_meal_credits import make_person
 
 
@@ -792,7 +792,9 @@ class TestWaysToEatForFree(AccountTestInvoicingCommon):
         """
         sub = self._fund()
         today = fields.Date.context_today(self.student)
-        sub.sudo().write({"date_start": today - timedelta(days=40), "date_end": today - timedelta(days=1)})
+        sub.sudo().with_context(his_meal_ledger=LEDGER).write(
+            {"date_start": today - timedelta(days=40), "date_end": today - timedelta(days=1)}
+        )
 
         self._order([(self.meal_600, 1, 0.0)], partner=self.student)._apply_meal_credits()
 

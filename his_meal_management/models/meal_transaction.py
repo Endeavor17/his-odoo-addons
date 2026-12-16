@@ -1,6 +1,8 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
+from .meal_subscription import LEDGER
+
 
 class HisMealTransaction(models.Model):
     """Append-only ledger. One line per credit granted, eaten or corrected.
@@ -62,6 +64,14 @@ class HisMealTransaction(models.Model):
     )
     date = fields.Datetime(required=True, default=fields.Datetime.now, index=True)
     note = fields.Char()
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        # A line is written by the code that moves the credits, never on its own.
+        self.check_access("create")
+        if self.env.context.get("his_meal_ledger") is not LEDGER:
+            raise UserError(_("Meal transactions are written by the operation they record, never by hand."))
+        return super().create(vals_list)
 
     # Journal en append-only : write() refuse volontairement toute ecriture et
     # n'appelle donc jamais super() (d'ou le disable method-required-super).

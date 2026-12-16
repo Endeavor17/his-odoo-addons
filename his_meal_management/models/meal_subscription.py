@@ -13,6 +13,10 @@ CREDIT_PRECISION = 2
 # switched back on from Settings > Technical > System Parameters.
 ALLOWANCE_PARAM = "his_meal_management.allowance_meals"
 
+# Put in the context by the code that writes the ledger line. An object, not a
+# JSON value: an RPC context cannot carry it.
+LEDGER = object()
+
 
 class HisMealSubscription(models.Model):
     """One purchase of one meal plan by one student.
@@ -121,7 +125,8 @@ class HisMealSubscription(models.Model):
     @api.depends("credits_remaining", "date_start", "date_end")
     def _compute_state(self):
         today = fields.Date.context_today(self)
-        for sub in self:
+        # Called by hand (the nightly cron), the assignments below go through write().
+        for sub in self.with_context(his_meal_ledger=LEDGER):
             if sub.state == "cancelled":
                 continue
             if float_compare(sub.credits_remaining, 0.0, CREDIT_PRECISION) <= 0:
@@ -141,22 +146,65 @@ class HisMealSubscription(models.Model):
             and (not self.date_end or on_date <= self.date_end)
         )
 
+    def _his_raise_outside_ledger(self):
+        raise UserError(
+            _(
+                "Meal credits change only through a sale, a meal, the Cancel button or the Correct Credits "
+                "wizard, which log them."
+            )
+        )
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        self.check_access("create")
+        if self.env.context.get("his_meal_ledger") is not LEDGER:
+            self._his_raise_outside_ledger()
+        return super().create(vals_list)
+
+    @api.ondelete(at_uninstall=False)
+    def _unlink_never(self):
+        self._his_raise_outside_ledger()
+
     def write(self, vals):
         """The counters move only through the ledger, whoever asks.
 
         `readonly=True` above is display only: an officer holds write access
-        here (to cancel, to fix a date) and the audit (S-4) typed 1 -> 500 into
-        credits_total over RPC with no ledger line. Refused even in sudo, since
-        the one legitimate writer, `_consume_meal_credit`, says so explicitly.
+        here (to cancel). The same goes for who owns the credits, whether they
+        count and until when: each of those changes a balance. Refused even in
+        sudo (his.person forwards a caller's values to the partner in sudo):
+        the legitimate writers, `_consume_meal_credit` and `action_cancel`, say
+        so explicitly.
         """
-        if {"credits_total", "credits_used"} & vals.keys() and not self.env.context.get("his_meal_ledger"):
-            raise UserError(
-                _("Meal credits change only through a sale, a meal or the Correct Credits wizard, which log them.")
-            )
+        if self.env.context.get("his_meal_ledger") is not LEDGER:
+            if {
+                "credits_total",
+                "credits_used",
+                "credits_remaining",
+                "state",
+                "date_start",
+                "date_end",
+            } & vals.keys():
+                self._his_raise_outside_ledger()
+            if {"partner_id", "product_id", "pos_order_id"} & vals.keys():
+                raise UserError(
+                    _("A subscription stays on the person it was sold to: move credits with two corrections.")
+                )
         return super().write(vals)
 
     def action_cancel(self):
-        self.write({"state": "cancelled"})
+        for sub in self.filtered(lambda s: s.state != "cancelled"):
+            partner = sub.partner_id.sudo()
+            before = partner.meal_credits_remaining
+            sub.with_context(his_meal_ledger=LEDGER).write({"state": "cancelled"})
+            partner.invalidate_recordset(["meal_credits_remaining", "meal_active_plan"])
+            partner._log_meal_transaction(
+                tx_type="adjust",
+                # What the person loses: nothing if those credits had already expired.
+                credits=partner.meal_credits_remaining - before,
+                subscription=sub,
+                product=sub.product_id,
+                note=_("Subscription cancelled"),
+            )
 
     @api.model
     def _cron_expire_subscriptions(self):
