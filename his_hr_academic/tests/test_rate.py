@@ -76,3 +76,16 @@ class TestRate(HisAcadCase):
     def test_annex_02_sb_has_no_supplement(self):
         # FLP fee grid: S.B carries no grade supplement, 2,500 x 1.5 for every grade
         self.assertEqual(self._rate("flipped_inclass", "PROF", "sb"), 3750)
+
+    def test_rate_change_is_logged(self):
+        rate = self.env["his.acad.rate"].search([("family", "=", "flipped_content"), ("domain", "=", "info")])
+        mine = rate.with_user(self.users["hr"])
+        mine.amount = 4900
+        mine.amount = 4900  # unchanged: nothing to log
+        Step = self.env["his.acad.step"]
+        step = Step.search([("res_model", "=", "his.acad.rate"), ("res_id", "=", rate.id)])
+        self.assertEqual(
+            (step.user_id, step.step, step.reason), (self.users["hr"], "Rate changed", "amount: 4850 -> 4900")
+        )
+        mine.unlink()
+        self.assertTrue(Step.search([("res_model", "=", "his.acad.rate"), ("step", "=", "Rate removed")]))

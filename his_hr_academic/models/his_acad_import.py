@@ -635,6 +635,8 @@ class HisAcadImport(models.Model):
                 overridden = line.hourly_rate != line._his_grid_rate()
                 module_changed = line.module_id.id != vals["module_id"]
                 line.write(vals)
+                if module_changed:
+                    line.rate_reason = False  # agreed for the other module
                 if module_changed and not overridden:
                     line._his_set_rates()  # a Faculty Affairs rate is never replaced (R5-17)
             return line, ""

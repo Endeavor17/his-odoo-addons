@@ -118,3 +118,36 @@ class TestMission(PayMixin, ContractMixin, InterviewMixin, HisAcadCase):
         with self.assertRaises(UserError):
             mission.with_user(self.users["quality"]).action_his_confirm()
         self.assertEqual(mission.state, "draft")
+
+    def test_payee_is_a_teacher(self):
+        run = self._run()
+        student = self.env["his.person"].sudo().create({"name": "Etudiant", "type_personne": "etudiant"})
+        Wizard = self.env["his.acad.pay.flat.wizard"].with_user(self.users["hr"])
+        with self.assertRaisesRegex(UserError, "is not a teacher"):
+            Wizard.create(
+                {"run_id": run.id, "person_id": student.id, "flat_kind": "other", "amount": 5000}
+            ).action_add()
+        self.assertFalse(run.line_ids)
+        with self.assertRaisesRegex(UserError, "is not a teacher"), self.cr.savepoint():
+            self._mission(person=student)
+        mission = self._mission()
+        with self.assertRaisesRegex(UserError, "is not a teacher"), self.cr.savepoint():
+            mission.write({"person_id": student.id})
+        mission.person_id.sudo().write({"rang_academique": False, "type_personne": "etudiant"})
+        with self.assertRaisesRegex(UserError, "is not a teacher"):
+            mission.action_his_confirm()
+
+    def test_confirmed_mission_keeps_its_amount(self):
+        mission = self._mission()
+        mission.action_his_confirm()
+        agreed = mission.sudo().amount
+        rates = self.env["his.acad.mission.rate"].search([("kind", "=", mission.kind)])
+        rates.with_user(self.users["hr"]).write({"fee": rates[0].fee + 1000})
+        self.env.invalidate_all()
+        self.assertEqual(mission.sudo().amount, agreed)
+        run = self._run()
+        run.with_user(self.users["hr"]).action_his_collect()
+        self.assertEqual(run.line_ids.filtered("mission_id").amount, agreed)
+        self.assertGreater(self._mission(person=mission.person_id).sudo().amount, agreed)
+        step = self.env["his.acad.step"].search([("res_model", "=", "his.acad.mission.rate")], limit=1)
+        self.assertEqual((step.step, step.user_id), ("Rate changed", self.users["hr"]))

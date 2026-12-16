@@ -1,3 +1,5 @@
+from contextlib import contextmanager
+
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
@@ -57,6 +59,31 @@ class HisAcadStep(models.Model):
             ]
         )
         return lines.with_env(self.env)
+
+    # --- Rate grids: what a person changes leaves a line (data files and migrations do not) ---
+
+    @staticmethod
+    def _his_shown(value):
+        return f"{value:g}" if isinstance(value, float) else str(value or "-")
+
+    @api.model
+    def _his_log_rate(self, rates, step, names):
+        if not self.env.su:
+            for rate in rates:
+                self._his_log(rate, step, reason=", ".join(f"{n}: {self._his_shown(rate[n])}" for n in names))
+
+    @contextmanager
+    def _his_log_rate_change(self, rates, vals):
+        before = {rate: {n: rate[n] for n in vals} for rate in rates} if not self.env.su else {}
+        yield
+        for rate, old in before.items():
+            changes = [
+                f"{n}: {self._his_shown(value)} -> {self._his_shown(rate[n])}"
+                for n, value in old.items()
+                if rate[n] != value
+            ]
+            if changes:
+                self._his_log(rate, "Rate changed", reason=", ".join(changes))
 
 
 class HisAcadStepsMixin(models.AbstractModel):

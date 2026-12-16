@@ -206,3 +206,13 @@ class TestSheet(InterviewMixin, HisAcadCase):
         self._send(self._prepare(app))
         mail = self.env["mail.mail"].sudo().search([("email_to", "ilike", "v15@example.dz")], order="id desc", limit=1)
         self.assertTrue(mail.subject.startswith("Votre offre d'enseignement"), mail.subject)
+
+    def test_line_is_created_without_a_rate_or_a_contract(self):
+        _need, app = self._validated(email="v9@example.dz")
+        sheet = self._prepare(app)
+        vals = {"sheet_id": sheet.id, "module_id": self.mod_b.id, "mode": "classroom", "weeks": 12}
+        Line = self.env["his.acad.sheet.line"].with_user(self.users["hr"])
+        for key, value in (("hourly_rate", 1_000_000), ("flp_done", True), ("att_progress", 1)):
+            with self.subTest(key), self.assertRaises(AccessError), self.cr.savepoint():
+                Line.with_context(**{f"default_{key}": value}).create(vals)
+        self.assertTrue(Line.create(vals))

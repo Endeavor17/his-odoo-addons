@@ -235,6 +235,16 @@ class TestOffer(OfferMixin, HisAcadCase):
         sheet.line_ids.copy({"hourly_rate": 2500, "sheet_id": sheet.id})
         self.assertNotIn("600", sheet.rate_sentence, "several rates: the clause points to the table")
 
+    def test_new_offer_is_prepared_once(self):
+        sheet = self._send_offer(self._draft(), accept=True)
+        self._contracts(sheet.person_id).with_user(self.users["hr"]).action_cancel(reason="Wrong rate")
+        new = self.env[sheet._name].browse(self._hr(sheet).action_offer_again()["res_id"])
+        self.assertFalse(self._hr(sheet).can_offer_again)
+        with self.assertRaisesRegex(UserError, "already exists"):
+            self._hr(sheet).action_offer_again()
+        new.sudo().unlink()
+        self.assertTrue(self._hr(sheet).can_offer_again)
+
 
 @tagged("post_install", "-at_install")
 class TestOfferPage(OfferMixin, HisAcadCase, HttpCase):

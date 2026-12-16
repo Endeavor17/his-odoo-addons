@@ -23,5 +23,7 @@ from . import (  # isort: skip
     hr_version,
     hr_employee,
     his_hr_document,
+    ir_attachment,
+    ir_default,
     res_company,
 )

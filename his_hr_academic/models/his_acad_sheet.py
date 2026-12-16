@@ -51,6 +51,7 @@ LINE_PROTECTED = {
 # Changes only through the buttons (sudo).
 SHEET_PROTECTED = {
     "state",
+    "replaced_by_id",
     "name",
     "person_id",
     "applicant_id",
@@ -98,6 +99,9 @@ class HisAcadSheet(models.Model):
     # "3,600 DA is too low": a refusal often names the pay.
     answer_reason = fields.Text(string="Reason Given", readonly=True, copy=False, groups=PAY_GROUPS)
     can_offer_again = fields.Boolean(compute="_compute_can_offer_again")
+    replaced_by_id = fields.Many2one(
+        "his.acad.sheet", string="New Offer", readonly=True, copy=False, index="btree_not_null"
+    )
     line_ids = fields.One2many("his.acad.sheet.line", "sheet_id", string="Lines")
     teacher_name = fields.Char(compute="_compute_labels")
     faculty_label = fields.Char(compute="_compute_labels")
@@ -380,13 +384,14 @@ class HisAcadSheet(models.Model):
         self._his_tell_programme_head()
         return True
 
-    @api.depends("state", "source", "line_ids.contract_id.state")
+    @api.depends("state", "source", "replaced_by_id", "line_ids.contract_id.state")
     def _compute_can_offer_again(self):
         for sheet in self:
             contracts = sheet.sudo().line_ids.contract_id
             sheet.can_offer_again = (
                 sheet.state == "accepted"
                 and sheet.source != "flp"
+                and not sheet.replaced_by_id
                 and bool(contracts)
                 and set(contracts.mapped("state")) == {"cancelled"}
             )
@@ -396,6 +401,10 @@ class HisAcadSheet(models.Model):
         old one stays with the cancelled contract as its history."""
         check_group(self.env, "hr")
         self.ensure_one()
+        if self.replaced_by_id:
+            raise UserError(
+                _("A new offer already exists for this teacher: continue from %s.", self.replaced_by_id.sudo().name)
+            )
         if not self.can_offer_again:
             raise UserError(_("Cancel the contract first."))
         kept = (
@@ -429,6 +438,7 @@ class HisAcadSheet(models.Model):
                 ],
             }
         )
+        self.sudo().replaced_by_id = new
         self._his_log("New offer prepared", reason=new.name)
         return {"type": "ir.actions.act_window", "res_model": self._name, "res_id": new.id, "view_mode": "form"}
 
@@ -610,6 +620,9 @@ class HisAcadSheetLine(models.Model):
             raise AccessError(_("Rates and contract links are set by Odoo and Faculty Affairs."))
         lines = super().create(vals_list)
         if not self.env.su:
+            # On the result too: a default_* of the context or a personal default is not in the values.
+            if any(line[f] for line in lines.sudo() for f in RATE_FIELDS | LINE_PROTECTED):
+                raise AccessError(_("Rates and contract links are set by Odoo and Faculty Affairs."))
             check_sheet_actor(self.env)
             lines.sheet_id._his_check_draft()
         return lines
@@ -628,7 +641,13 @@ class HisAcadSheetLine(models.Model):
                 raise UserError(_("The rate changes before the contract is generated, never after."))
             if "hourly_rate" in vals and (vals["hourly_rate"] or 0) <= 0:
                 raise UserError(_("Give an hourly rate above 0 DA."))
+            domains = {line: line.rate_domain for line in self}
             res = super().write(vals)
+            for line, before in domains.items():
+                if line.rate_domain != before:
+                    self.env["his.acad.step"]._his_log(
+                        line, "Rate domain changed", reason=f"{before or '-'} -> {line.rate_domain or '-'}"
+                    )
             if "rate_domain" in vals and "hourly_rate" not in vals:
                 for line in self.sudo():
                     # A domain the grid does not know is refused, never a silent 0 DA.
