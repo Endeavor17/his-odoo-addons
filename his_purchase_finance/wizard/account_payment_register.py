@@ -19,7 +19,7 @@ class AccountPaymentRegister(models.TransientModel):
         self.ensure_one()
         return self.line_ids.move_id.filtered(
             lambda m: (
-                m.move_type == "in_invoice"
+                m.move_type in ("in_invoice", "in_receipt")
                 and m.company_id.currency_id.compare_amounts(abs(m.amount_total_signed), CASH_VAT_LIMIT) >= 0
             )
         )
@@ -71,7 +71,7 @@ class AccountPaymentRegister(models.TransientModel):
         # Chaque paiement part avec SES factures (connues avant le lettrage), en recordset :
         # la grille de paiement ne croit que ce que le serveur a pose.
         for vals in to_process:
-            bills = vals["to_reconcile"].move_id.filtered(lambda m: m.is_purchase_document())
+            bills = vals["to_reconcile"].move_id.filtered(lambda m: m.is_purchase_document(include_receipts=True))
             super(AccountPaymentRegister, self.with_context(his_paid_bills=bills))._post_payments([vals], edit_mode)
         return None  # comme le coeur
 

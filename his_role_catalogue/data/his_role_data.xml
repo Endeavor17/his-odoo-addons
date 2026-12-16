@@ -93,6 +93,7 @@
         <!-- ==================== Comptabilite ==================== -->
         <record id="role_invoicing_clerk" model="his.role" forcecreate="0">
             <field name="name">Invoicing Clerk</field>
+            <field name="description">Customer invoices. Vendor bills and supplier payments belong to Finance.</field>
             <field name="group_ids" eval="[Command.set([ref('account.group_account_invoice')])]"/>
         </record>
         <record id="role_accountant" model="his.role" forcecreate="0">

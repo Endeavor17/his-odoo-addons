@@ -74,6 +74,17 @@ class TestSodRules(HisFinanceCase):
         line = self._steps(bill, "bill_checked")
         self.assertEqual((line.user_id, line.decision), (self.finance2, "released"))
 
+    def test_validator_cannot_release_an_unlinked_bill(self):
+        order = self._received_order()  # confirmed by self.finance, supplier A
+        bill = self._bill_without_order()  # supplier A, on hold
+        with self.assertRaisesRegex(UserError, BLOCKED):
+            bill.with_user(self.finance)._his_decide("release", "Toner delivery")
+        bill.with_user(self.finance2)._his_decide("release", "Rent")
+        self._bill(order)  # the order is invoiced: nothing left to hide
+        other = self._bill_without_order()
+        other.with_user(self.finance)._his_decide("release", "Rent")
+        self.assertEqual(other.his_check_state, "validated")
+
     def test_supplier_creator_cannot_validate(self):
         partner = self.env["res.partner"].with_user(self.finance).create({"name": "New Supplier", "supplier_rank": 1})
         partner.with_user(self.finance).his_documents_exempt = True

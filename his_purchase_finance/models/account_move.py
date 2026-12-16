@@ -12,13 +12,17 @@ autorisation (complement du 2026-11-24).
 """
 
 from markupsafe import Markup
-from odoo import _, fields, models
+from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
 
 from .common import is_finance
 
 CHECK_FIELDS = {"his_check_state", "his_check_reason", "his_first_check_done", "his_first_check_clean"}
 HELD = ("waiting", "reserve", "refused")
+VENDOR_TYPES = ("in_invoice", "in_refund", "in_receipt")
+# Poses dans le contexte par _post et par le lettrage controle : des objets, qu'un appel RPC ne peut pas fournir.
+POSTING = object()
+SETTLING = object()
 CHECK_STATES = [
     ("waiting", "Waiting"),
     ("reserve", "On Hold"),
@@ -57,9 +61,16 @@ class AccountMove(models.Model):
         string="Compliant at First Check", readonly=True, copy=False, help="For the monthly indicator."
     )
 
+    def _his_check_bill_actor(self):
+        """La Finance seule tient les factures fournisseurs (2026-12-16) ; la facturation garde celles des clients."""
+        if not is_finance(self.env) and self.filtered(
+            lambda m: m.move_type in VENDOR_TYPES and m.company_id.his_finance_confirms
+        ):
+            raise UserError(_("Only Finance records, posts, resets or cancels a vendor bill."))
+
     def _his_is_checked_bill(self):
         self.ensure_one()
-        if self.move_type == "in_invoice" and self.company_id.his_finance_confirms:
+        if self.move_type in ("in_invoice", "in_receipt") and self.company_id.his_finance_confirms:
             return True
         return self.move_type in ("in_invoice", "in_refund") and bool(self.invoice_line_ids.purchase_line_id)
 
@@ -95,6 +106,9 @@ class AccountMove(models.Model):
         """Les ecarts de la facture avec ses commandes et receptions ; vide si conforme."""
         self.ensure_one()
         issues = []
+        if self.move_type == "in_receipt":
+            # La commande ne compte pas un recu d'achat comme facture.
+            return [_("Purchase receipt: Finance must release it with a reason.")]
         product_lines = self.invoice_line_ids.filtered(lambda line: line.display_type == "product")
         if not product_lines.purchase_line_id:
             return [_("No purchase order: Finance must release this bill with a reason.")]
@@ -163,6 +177,8 @@ class AccountMove(models.Model):
     def _his_run_check(self):
         for move in self.filtered(lambda m: m.state == "posted" and m._his_is_checked_bill()):
             issues = move._his_mismatches()
+            if move.auto_post != "no" and (self.env.su or not is_finance(self.env)):
+                issues.append(_("Posted automatically: Finance must check it."))
             vals = {
                 "his_check_state": "reserve" if issues else "validated",
                 "his_check_reason": "\n".join(issues) or False,
@@ -193,21 +209,54 @@ class AccountMove(models.Model):
         # Valider une facture que le controle accepte, c'est la controler :
         # interdit a qui a monte, valide ou recu la commande.
         Step = self.env["his.purchase.step"]
+        self._his_check_bill_actor()
         bills = self.filtered(lambda m: m._his_is_checked_bill())
         for bill in bills:
             Step._his_check("bill_checked", bill)
-        posted = super()._post(soft)
+        posted = super(AccountMove, self.with_context(his_posting=POSTING))._post(soft).with_env(self.env)
         posted._his_run_check()
         for bill in (posted & bills).filtered(lambda m: m.his_check_state == "validated"):
             Step._his_log("bill_checked", bill)
         return posted
 
     def button_draft(self):
+        self._his_check_bill_actor()
         res = super().button_draft()
         self.filtered("his_check_state").sudo().write({"his_check_state": "waiting", "his_check_reason": False})
         return res
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        moves = super().create(vals_list)
+        moves._his_check_bill_actor()
+        # Sur le resultat : ces valeurs peuvent aussi venir d'un default_* du contexte.
+        if not self.env.su and moves.filtered(
+            lambda m: m.move_type in VENDOR_TYPES and (m.state != "draft" or any(m[f] for f in CHECK_FIELDS))
+        ):
+            raise UserError(_("The purchase order check is set by Finance decisions only."))
+        return moves
+
+    def unlink(self):
+        self._his_check_bill_actor()
+        return super().unlink()
+
     def write(self, vals):
+        if (
+            vals.get("move_type") in VENDOR_TYPES
+            and not is_finance(self.env)
+            and self.company_id.filtered("his_finance_confirms")
+        ):
+            raise UserError(_("Only Finance records, posts, resets or cancels a vendor bill."))
+        if "state" in vals:
+            changed = self.filtered(lambda m: m.state != vals["state"])
+            changed._his_check_bill_actor()
+            if (
+                vals.get("state") == "posted"
+                and not self.env.su
+                and self.env.context.get("his_posting") is not POSTING
+                and changed.filtered(lambda m: m._his_is_checked_bill())
+            ):
+                raise UserError(_("A vendor bill is posted with Confirm, which checks it."))
         # « readonly » n'arrete pas un appel RPC : seul le code (en sudo) decide.
         if CHECK_FIELDS & set(vals) and not self.env.su:
             raise UserError(_("The purchase order check is set by Finance decisions only."))
@@ -226,6 +275,22 @@ class AccountMove(models.Model):
     # ------------------------------------------------------------------
     # Decisions de la Finance
     # ------------------------------------------------------------------
+
+    def _his_open_orders(self):
+        self.ensure_one()
+        return (
+            self.env["purchase.order"]
+            .sudo()
+            .search(
+                [
+                    ("partner_id", "child_of", self.commercial_partner_id.id),
+                    ("company_id", "=", self.company_id.id),
+                    ("state", "=", "purchase"),
+                    ("invoice_status", "!=", "invoiced"),
+                ]
+            )
+            .with_env(self.env)
+        )
 
     def _his_check_finance(self):
         if not is_finance(self.env):
@@ -267,6 +332,10 @@ class AccountMove(models.Model):
                 raise UserError(_("%s is not a checked vendor bill.", move.name))
             if decision == "release":  # refuser protege : jamais bloque
                 Step._his_check("bill_checked", move)
+                if not move.invoice_line_ids.purchase_line_id:
+                    # Sans lien, la facture peut etre celle d'une commande ouverte du fournisseur.
+                    for order in move._his_open_orders():
+                        Step._his_check("bill_checked", order)
             if decision == "release":
                 body = _("Released by %(user)s despite the check: %(reason)s", user=self.env.user.name, reason=reason)
                 move.sudo().write({"his_check_state": "validated", "his_check_reason": body})
@@ -296,14 +365,31 @@ class AccountMoveLine(models.Model):
         lines = self.browse()
         for item in self._his_flatten(reconciliation_plan):
             lines |= item
-        if Step._his_active(lines):
-            self._his_check_settlement(lines)
-        return super()._reconcile_plan(reconciliation_plan)
+        if self.env.context.get("his_settling") is SETTLING or not Step._his_active(lines):
+            return super()._reconcile_plan(reconciliation_plan)
+        self._his_check_settlement(lines)
+        # L'ecart de change que le coeur lettre dans la foulee n'est pas un reglement de plus.
+        settling = {"his_settling": SETTLING}
+        return super(AccountMoveLine, self.with_context(**settling))._reconcile_plan(
+            self._his_plan_with(reconciliation_plan, settling)
+        )
+
+    @staticmethod
+    def _his_plan_with(plan, context):
+        return [
+            AccountMoveLine._his_plan_with(item, context)
+            if isinstance(item, (list, tuple))
+            else item.with_context(**context)
+            for item in plan
+        ]
 
     def _his_check_settlement(self, lines):
         Step = self.env["his.purchase.step"]
-        bills = lines.move_id.filtered(lambda m: m.is_purchase_document() and m.state == "posted")
+        bills = lines.move_id.filtered(lambda m: m.move_type in VENDOR_TYPES and m.state == "posted")
         payments = lines.move_id.origin_payment_id.filtered(lambda p: p._his_is_supplier_payment())
+        self._his_check_manual_settlement(
+            bills.filtered(lambda m: m.move_type != "in_refund"), lines.move_id - bills - payments.move_id
+        )
         for payment in payments:
             posted = Step.sudo().search([("payment_id", "=", payment.id), ("step", "=", "payment_posted")], limit=1)
             if not posted:
@@ -324,12 +410,35 @@ class AccountMoveLine(models.Model):
                 Step._his_check("payment_posted", bill, user=poster, cash=payment.journal_id.type == "cash")
                 Step._his_check_waived(bill, bill.his_cosigned_by_id or payment.his_cosigned_by_id, user=poster)
 
+    def _his_check_manual_settlement(self, bills, entries):
+        """Une ecriture qui solde une facture la paie : memes regles que le paiement, pour qui la lettre."""
+        Step = self.env["his.purchase.step"]
+        bills = bills.filtered("company_id.his_finance_confirms")
+        if not bills or not entries:
+            return
+        if not self.env.user.has_group("his_purchase_finance.group_finance_head"):
+            Step._his_raise_finance_head()
+        for bill in bills:
+            if bill._his_needs_cosign(bill.amount_total_signed) and not bill.his_cosigned_by_id:
+                raise UserError(
+                    _(
+                        "%s reaches the co-signature threshold: the executive director must co-sign it first.",
+                        bill.display_name,
+                    )
+                )
+            if self.env.user == bill.his_cosigned_by_id:
+                raise UserError(_("You co-signed %s: another person posts the payment.", bill.display_name))
+            Step._his_check("payment_posted", bill)
+            Step._his_check_waived(bill, bill.his_cosigned_by_id)
+            names = ", ".join(entries.mapped("display_name"))
+            Step._his_log("payment_posted", bill, reason=_("Settled by the journal entry %s", names))
+
     def reconcile(self):
         # Le lettrage (widget « Ajouter », assistant des ecritures) paie une
         # facture sans passer par l'enregistrement du paiement : une facture en
         # reserve ne se lettre qu'avec une autre facture ou un avoir.
         held = self.move_id.filtered(lambda m: m.his_check_state in HELD)
-        if held and (self.move_id - held).filtered(lambda m: m.move_type not in ("in_invoice", "in_refund")):
+        if held and (self.move_id - held).filtered(lambda m: m.move_type not in VENDOR_TYPES):
             raise UserError(
                 _("%s is held by the purchase order check: Finance must validate or release it first.", held[0].name)
             )

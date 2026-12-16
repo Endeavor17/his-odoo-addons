@@ -1,7 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 from odoo import fields
 from odoo.exceptions import UserError
-from odoo.tests import tagged
+from odoo.tests import new_test_user, tagged
 
 from .common import PROOF, HisFinanceCase
 
@@ -272,3 +272,123 @@ class TestBillCheck(HisFinanceCase):
         )
         payment.action_post()
         self.assertNotEqual(payment.state, "draft")
+
+    # ------------------------------------------------------------------
+    # Qui touche a une facture fournisseur
+    # ------------------------------------------------------------------
+
+    def _clerk(self):
+        return new_test_user(self.env, login="his_clerk", groups="base.group_user,account.group_account_invoice")
+
+    def test_only_finance_posts_resets_and_cancels(self):
+        bill = self._bill(self._received_order())
+        for user in (self.manager, self.director, self._clerk()):
+            for action in ("button_draft", "button_cancel"):
+                refused = self.assertRaisesRegex(UserError, "Only Finance")
+                with self.subTest(user.login, action=action), refused, self.cr.savepoint():
+                    getattr(bill.with_user(user), action)()
+            for state in ("draft", "cancel"):
+                refused = self.assertRaisesRegex(UserError, "Only Finance")
+                with self.subTest(user.login, state=state), refused, self.cr.savepoint():
+                    bill.with_user(user).write({"state": state})
+        self.assertEqual((bill.state, bill.his_check_state), ("posted", "validated"))
+        bill.with_user(self.finance2).button_draft()
+        clerk = self.env["res.users"].search([("login", "=", "his_clerk")])
+        with self.assertRaisesRegex(UserError, "Only Finance"), self.cr.savepoint():
+            bill.with_user(clerk).action_post()
+        bill.with_user(self.finance2).button_cancel()
+        self.assertEqual(bill.state, "cancel")
+
+    def test_only_finance_records_a_vendor_bill(self):
+        clerk = self._clerk()
+        vals = {"partner_id": self.supplier_a.id, "invoice_line_ids": [(0, 0, {"name": "Rent", "price_unit": 1000})]}
+        Move = self.env["account.move"]
+        for move_type in ("in_invoice", "in_refund", "in_receipt"):
+            with self.subTest(move_type), self.assertRaisesRegex(UserError, "Only Finance"), self.cr.savepoint():
+                Move.with_user(clerk).create({**vals, "move_type": move_type})
+        customer = Move.with_user(clerk).create({**vals, "move_type": "out_invoice"})
+        with self.assertRaisesRegex(UserError, "Only Finance"), self.cr.savepoint():
+            customer.write({"move_type": "in_invoice"})
+        customer.action_post()
+        customer.button_draft()
+        self.company.his_finance_confirms = False
+        Move.with_user(clerk).create({**vals, "move_type": "in_invoice"})
+
+    def test_a_bill_is_posted_through_its_check(self):
+        bill = self._bill(self._received_order(), price=9500, post=False)
+        with self.assertRaisesRegex(UserError, "with Confirm"), self.cr.savepoint():
+            bill.write({"state": "posted"})
+        vals = {
+            "move_type": "in_invoice",
+            "partner_id": self.supplier_a.id,
+            "invoice_date": fields.Date.today(),
+            "invoice_line_ids": [(0, 0, {"name": "Rent", "price_unit": 1000})],
+        }
+        Move = self.env["account.move"].with_user(self.finance2)
+        for key, value in (
+            ("default_his_check_state", "validated"),
+            ("default_his_first_check_clean", True),
+            ("default_state", "posted"),
+        ):
+            with self.subTest(key), self.assertRaises(UserError), self.cr.savepoint():
+                Move.with_context(**{key: value}).create(vals)
+        bill.action_post()
+        self.assertEqual(bill.his_check_state, "reserve")
+
+    def test_a_bill_posted_by_the_cron_waits_for_finance(self):
+        bill = self._bill(self._received_order(), post=False)
+        bill.auto_post = "at_date"
+        self.env["account.move"].sudo().browse(bill.id)._post()
+        self.assertEqual((bill.state, bill.his_check_state, bill.payment_state), ("posted", "reserve", "blocked"))
+        bill.invoice_line_ids.purchase_line_id.order_id.with_user(self.storekeeper).sudo()._his_recheck_bills()
+        self.assertEqual(bill.his_check_state, "reserve", "only a person of Finance clears it")
+        bill.with_user(self.finance2).action_his_check_again()
+        self.assertEqual(bill.his_check_state, "validated")
+
+    def test_purchase_receipt_follows_the_check(self):
+        receipt = self._bill_without_order("in_receipt")
+        self.assertEqual((receipt.his_check_state, receipt.payment_state), ("reserve", "blocked"))
+        with self.assertRaises(UserError):
+            self._register(receipt).action_create_payments()
+        receipt.with_user(self.finance2)._his_decide("release", "Taxi")
+        steps = self.env["his.purchase.step"]
+        with self.assertRaisesRegex(UserError, "Finance Head"), self.cr.savepoint():
+            self._register(receipt, user=self.finance).action_create_payments()
+        self._register(receipt).action_create_payments()
+        self.assertIn("payment_posted", steps._his_file_steps(receipt).mapped("step"))
+        linked = self._bill(self._received_order(), move_type="in_receipt")
+        self.assertEqual(linked.his_check_state, "reserve", "the order does not count a receipt as invoiced")
+
+    def test_bill_checker_cannot_align_the_order(self):
+        order = self._received_order()
+        bill = self._bill(order, price=9500)  # posted by finance2: on hold
+        line = order.order_line
+        line.with_user(self.finance2).price_unit = 9500
+        step = self.env["his.purchase.step"]._his_file_steps(order)[:1]
+        self.assertEqual((step.step, step.user_id), ("order_validated", self.finance2))
+        self.assertIn("9000", step.reason)
+        self.assertIn("9500", step.reason)
+        with self.assertRaisesRegex(UserError, "another person must do"):
+            bill.with_user(self.finance2).action_his_check_again()
+        bill.with_user(self.finance_head).action_his_check_again()
+        self.assertEqual(bill.his_check_state, "validated")
+
+    def test_every_change_of_a_confirmed_order_is_a_step(self):
+        order = self._received_order()
+        self._bill(order)  # clean: checked by finance2
+        line = order.order_line
+        term = self.env["account.payment.term"].create({"name": "90 days"})
+        for change in (
+            lambda o: o.order_line.write({"product_qty": 3}),
+            lambda o: o.write({"order_line": [(0, 0, {"product_id": line.product_id.id, "product_qty": 1})]}),
+            lambda o: o.write({"payment_term_id": term.id}),
+        ):
+            with self.assertRaisesRegex(UserError, "another person must do"), self.cr.savepoint():
+                change(order.with_user(self.finance2))
+        count = len(order.his_step_ids)
+        order.with_user(self.finance).write({"order_line": [(1, line.id, {"product_qty": line.product_qty})]})
+        order.invalidate_recordset(["his_step_ids"])
+        self.assertEqual(len(order.his_step_ids), count, "no change, no step")
+        order.with_user(self.finance).payment_term_id = term
+        order.invalidate_recordset(["his_step_ids"])
+        self.assertEqual(len(order.his_step_ids), count + 1)
