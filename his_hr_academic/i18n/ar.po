@@ -6186,3 +6186,9 @@ msgstr "مرفق"
 #: model:ir.model,name:his_hr_academic.model_ir_default
 msgid "Default Values"
 msgstr "القيم الافتراضية"
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_person.py:0
+msgid "You cannot add a fee for yourself: another Faculty Affairs officer does it."
+msgstr "لا يمكنك إضافة مبلغ جزافي لنفسك: يتولى ذلك موظف آخر من شؤون الأساتذة."

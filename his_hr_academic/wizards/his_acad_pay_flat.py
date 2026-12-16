@@ -3,7 +3,7 @@ from odoo.exceptions import UserError
 
 from ..models.his_acad_need import check_group
 from ..models.his_acad_pay import COLLECTABLE
-from ..models.his_person import TEACHER_TYPES, check_payee
+from ..models.his_person import TEACHER_TYPES, check_not_own_fee, check_payee
 
 # R6-9: amounts proposed by kind (spec 10), editable.
 FLAT_AMOUNTS = {"specialty_head": 120000.0, "module_lead": 8000.0, "other": 0.0}
@@ -39,6 +39,7 @@ class HisAcadPayFlatWizard(models.TransientModel):
         if self.amount <= 0:
             raise UserError(_("A flat fee is more than 0 DA."))
         check_payee(self.person_id)
+        check_not_own_fee(self.person_id)
         self.run_id.check_access("read")
         self.run_id._his_check_state(*COLLECTABLE)
         self.env["his.acad.pay.line"].sudo().create(

@@ -137,6 +137,23 @@ class TestMission(PayMixin, ContractMixin, InterviewMixin, HisAcadCase):
         with self.assertRaisesRegex(UserError, "is not a teacher"):
             mission.action_his_confirm()
 
+    def test_officer_adds_no_flat_fee_for_themselves(self):
+        run = self._run()
+        officer = self.users["hr"]
+        Wizard = self.env["his.acad.pay.flat.wizard"].with_user(officer)
+        Person = self.env["his.person"].sudo()
+        # The login came after the employee record: the person keeps its own contact.
+        employee = self.env["hr.employee"].sudo().create({"name": "FA employee"})
+        employee.user_id = officer
+        self.assertNotEqual(employee.person_id.partner_id, officer.partner_id)
+        by_login = Person.create({"name": "FA", "type_personne": "employe", "partner_id": officer.partner_id.id})
+        for person in (by_login, employee.person_id):
+            with self.subTest(person.name), self.assertRaisesRegex(UserError, "for yourself"):
+                Wizard.create(
+                    {"run_id": run.id, "person_id": person.id, "flat_kind": "other", "amount": 5000}
+                ).action_add()
+        self.assertFalse(run.line_ids)
+
     def test_confirmed_mission_keeps_its_amount(self):
         mission = self._mission()
         mission.action_his_confirm()
