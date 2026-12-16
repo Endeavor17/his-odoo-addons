@@ -178,7 +178,14 @@ class HisCashTransfer(models.Model):
             return True
         user = self.env.user
         if self._his_is_till(self.to_journal_id):
-            return user.has_group("point_of_sale.group_pos_user")
+            tills = (
+                self.env["pos.payment.method"]
+                .sudo()
+                .search([("journal_id", "=", self.to_journal_id.id), ("is_cash_count", "=", True)])
+                .config_ids
+            )
+            # Dans sa caisse seulement (his_is_my_till se lit avec l'utilisateur, pas en sudo).
+            return user.has_group("point_of_sale.group_pos_user") and any(tills.sudo(False).mapped("his_is_my_till"))
         if self.to_journal_id.code == "CDIR":
             return user.has_group("his_purchase.group_purchase_director") or user.has_group(
                 "his_purchase_finance.group_finance_head"

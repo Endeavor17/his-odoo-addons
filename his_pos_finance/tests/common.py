@@ -18,6 +18,13 @@ class HisPosFinanceCase(TransactionCase):
         cls.cashier_user = new_test_user(
             cls.env, login="pf_cashier", name="Rym Caissiere", groups="his_stock_mdm.group_caisse_cafeteria"
         )
+        # Un vrai compte comptoir est interne : sans base.group_user, tout refus viendrait d'un droit de lecture.
+        cls.counter = new_test_user(
+            cls.env,
+            login="pf_counter",
+            name="Comptoir Cafeteria",
+            groups="base.group_user,his_stock_mdm.group_caisse_cafeteria",
+        )
         cls.pos_manager = new_test_user(
             cls.env, login="pf_pos_manager", name="Chef POS", groups="point_of_sale.group_pos_manager"
         )
@@ -44,25 +51,25 @@ class HisPosFinanceCase(TransactionCase):
             session.set_opening_control(session.cash_register_balance_start if cashbox is None else cashbox, notes)
         return session
 
-    def _sell_cash(self, session, amount):
+    def _sell_cash(self, session, amount, user=None, qty=1, state="paid", **vals):
         """Une vente payee en especes, par le point d'entree de la caisse."""
         cash = session.payment_method_ids.filtered("is_cash_count")[:1]
         ref = str(uuid.uuid4())
-        self.env["pos.order"].sync_from_ui(
+        self.env["pos.order"].with_user(user or self.env.user).sync_from_ui(
             [
                 {
                     "company_id": self.company.id,
                     "session_id": session.id,
                     "uuid": ref,
-                    "state": "paid",
+                    "state": state,
                     "lines": [
                         [
                             0,
                             0,
                             {
                                 "product_id": self.product.id,
-                                "qty": 1,
-                                "price_unit": amount,
+                                "qty": qty,
+                                "price_unit": amount / qty,
                                 "discount": 0,
                                 "tax_ids": [[6, False, []]],
                                 "price_subtotal": amount,
@@ -78,6 +85,7 @@ class HisPosFinanceCase(TransactionCase):
                     "amount_tax": 0.0,
                     "amount_return": 0.0,
                     "last_order_preparation_change": "{}",
+                    **vals,
                 }
             ]
         )

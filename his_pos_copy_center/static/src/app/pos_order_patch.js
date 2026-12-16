@@ -8,10 +8,12 @@ patch(PosOrder.prototype, {
     // Re-price the eligible print lines from the whole order, both ways: past
     // 20 pages they take the lower price, back under it they return to the
     // usual one. A price the cashier typed by hand (price_type "manual") is
-    // left alone. Idempotent: it only ever chooses between two stored prices.
+    // left alone, and so is a refunded line: it gives back its ticket's price.
+    // Idempotent: it only ever chooses between two stored prices.
     hisApplyCopyBulkPrices() {
         const lines = this.lines.filter(
-            (line) => isBulkEligible(line.product_id) && line.price_type !== "manual"
+            (line) =>
+                isBulkEligible(line.product_id) && line.price_type !== "manual" && !line.refunded_orderline_id
         );
         if (!lines.length) {
             return;

@@ -7,12 +7,13 @@ class PosOrderLine(models.Model):
 
     # Procedure §4.3 : annulation, modification, remboursement autorises et
     # motives. Renseignes par la caisse (code PIN du responsable + motif).
-    his_authorized_by_id = fields.Many2one("hr.employee", string="Authorized By", readonly=True)
-    his_authorization_reason = fields.Char(string="Authorization Reason", readonly=True)
+    his_authorized_by_id = fields.Many2one("hr.employee", string="Authorized By", readonly=True, copy=False)
+    his_authorization_reason = fields.Char(string="Authorization Reason", readonly=True, copy=False)
     his_authorization_kind = fields.Selection(
         [("price", "Price Change"), ("discount", "Discount"), ("refund", "Refund")],
         string="Authorization",
         readonly=True,
+        copy=False,
     )
 
     @api.model

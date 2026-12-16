@@ -26,6 +26,7 @@ modifications posterieures a l'installation.
     ],
     "data": [
         "security/ir.model.access.csv",
+        "security/pos_till_rules.xml",
         "data/ir_sequence_data.xml",
         "data/mdm_bind_data.xml",
         "data/product_category_data.xml",

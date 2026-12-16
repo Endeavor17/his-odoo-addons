@@ -141,3 +141,34 @@ class TestSetup(HisPosFinanceCase):
         cash_only_tills(self.env, self.company)
         self.assertNotIn(card, self.cafeteria.payment_method_ids)
         self.assertEqual(self.cafeteria.payment_method_ids.journal_id.mapped("code"), ["CCAF"])
+
+    def test_till_keeps_its_fiscal_position_after_a_write(self):
+        self.cafeteria.write({"name": self.cafeteria.name})
+        self.assertTrue(self.cafeteria.tax_regime_selection)
+        self.assertIn(self.cafeteria.default_fiscal_position_id, self.cafeteria.fiscal_position_ids)
+
+    def test_migration_restores_the_fiscal_position_of_an_open_till(self):
+        from odoo.addons.his_pos_finance.hooks import link_till_positions
+
+        position = self.cafeteria.default_fiscal_position_id
+        # l'etat constate avant la migration ; la caisse peut etre ouverte au redemarrage
+        self.cafeteria.write({"tax_regime_selection": False, "default_fiscal_position_id": False})
+        self._open_session(self.cafeteria)
+        self.assertFalse(self.cafeteria.fiscal_position_ids)
+        link_till_positions(self.env, self.company)
+        self.assertEqual(self.cafeteria.default_fiscal_position_id, position)
+        self.assertIn(position, self.cafeteria.fiscal_position_ids)
+
+    def test_migration_survives_a_renumbered_account(self):
+        from odoo.addons.his_pos_finance.hooks import link_till_positions
+
+        self.cafeteria.default_fiscal_position_id.account_ids.unlink()
+        self._account("700200").code = "700209"
+        link_till_positions(self.env, self.company)  # journalise, sans bloquer le redemarrage
+        self.assertTrue(self.cafeteria.tax_regime_selection)
+
+    def test_sale_keeps_the_position_of_its_till(self):
+        position = self.cafeteria.default_fiscal_position_id
+        session = self._open_session(self.cafeteria)
+        order = self._sell_cash(session, 600, user=self.counter, fiscal_position_id=False)
+        self.assertEqual(order.fiscal_position_id, position)
