@@ -2145,7 +2145,7 @@ msgstr "Motif (formation)"
 
 #. module: his_hr_training
 #: model:ir.actions.report,name:his_hr_training.report_training_evaluation
-#: model:ir.model.fields,field_description:his_hr_training.field_event_event__his_report_attachment_id
+#: model:ir.model.fields,field_description:his_hr_training.field_event_event__his_report_file
 msgid "Training Report"
 msgstr "Rapport de formation"
 
@@ -2491,3 +2491,8 @@ msgstr "Limiter les places"
 #: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training_session
 msgid "Places"
 msgstr "Places"
+
+#. module: his_hr_training
+#: model:ir.model.fields,field_description:his_hr_training.field_event_event__his_report_file_name
+msgid "Training Report Name"
+msgstr "Nom du rapport de formation"

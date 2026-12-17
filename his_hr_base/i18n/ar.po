@@ -162,3 +162,14 @@ msgstr "رقم التسجيل يصدره النظام: يُقرأ من بطاق�
 #: model:ir.model,name:his_hr_base.model_res_users
 msgid "User"
 msgstr "المستخدم"
+
+#. module: his_hr_base
+#. odoo-python
+#: code:addons/his_hr_base/models/ir_actions_report.py:0
+msgid "You are not allowed to print the document %s."
+msgstr "لا يحق لك طباعة الوثيقة %s."
+
+#. module: his_hr_base
+#: model:ir.model,name:his_hr_base.model_ir_actions_report
+msgid "Report Action"
+msgstr "إجراء التقرير"

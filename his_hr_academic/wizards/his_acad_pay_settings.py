@@ -21,6 +21,8 @@ class HisAcadPaySettings(models.TransientModel):
     @api.model
     def default_get(self, fields_list):
         res = super().default_get(fields_list)
+        # Appelable par tout compte connecte : l'accord Moustachir est reserve aux Affaires professorales.
+        check_group(self.env, "hr")
         company = self.env.company.sudo()
         res.update(
             absence_hours=company.his_acad_absence_hours,

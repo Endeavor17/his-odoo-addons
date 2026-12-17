@@ -330,6 +330,8 @@ class TestApplicationMail(AppMixin, HisAcadCase):
         cls.domain = domain.name
 
     def test_mail_to_call_alias_creates_applicant_and_sends_link(self):
+        for user in self.env.ref("his_hr_academic.group_acad_hr").all_user_ids.filtered(lambda u: not u.email):
+            user.email = user.login if "@" in user.login else "%s@his.test" % user.login
         msg = EmailMessage()
         msg["From"] = "Karim Prof <karim.prof@example.dz>"
         msg["To"] = f"teach-test@{self.domain}"
@@ -349,3 +351,7 @@ class TestApplicationMail(AppMixin, HisAcadCase):
         link = self.env["mail.mail"].sudo().search([("body_html", "like", app.his_token)])
         self.assertTrue(link, "the form link was not mailed")
         self.assertIn("karim.prof@example.dz", link[0].email_to or link[0].recipient_ids.email or "")
+        # Sans fiche (le lien agit au nom du candidat) ; sa reponse va aux Affaires professorales.
+        self.assertFalse(link[0].model)
+        faculty = self.env.ref("his_hr_academic.group_acad_hr").all_user_ids.filtered("active")
+        self.assertTrue(any(user.email and user.email in (link[0].reply_to or "") for user in faculty))

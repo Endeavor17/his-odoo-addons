@@ -59,24 +59,28 @@
         <field name="name">Reply to Resignation</field>
         <field name="model">his.hr.departure</field>
         <field name="report_type">qweb-pdf</field>
+        <field name="group_ids" eval="[(4, ref('hr.group_hr_user'))]"/>
         <field name="report_name">his_hr_lifecycle.report_departure_resignation_reply_document</field>
     </record>
     <record id="report_departure_end_notice" model="ir.actions.report">
         <field name="name">End of Contract Notice</field>
         <field name="model">his.hr.departure</field>
         <field name="report_type">qweb-pdf</field>
+        <field name="group_ids" eval="[(4, ref('hr.group_hr_user'))]"/>
         <field name="report_name">his_hr_lifecycle.report_departure_end_notice_document</field>
     </record>
     <record id="report_departure_work_certificate" model="ir.actions.report">
         <field name="name">Work Certificate</field>
         <field name="model">his.hr.departure</field>
         <field name="report_type">qweb-pdf</field>
+        <field name="group_ids" eval="[(4, ref('hr.group_hr_user'))]"/>
         <field name="report_name">his_hr_lifecycle.report_departure_work_certificate_document</field>
     </record>
     <record id="report_departure_settlement_receipt" model="ir.actions.report">
         <field name="name">Final Settlement Receipt</field>
         <field name="model">his.hr.departure</field>
         <field name="report_type">qweb-pdf</field>
+        <field name="group_ids" eval="[(4, ref('hr.group_hr_user'))]"/>
         <field name="report_name">his_hr_lifecycle.report_departure_settlement_receipt_document</field>
     </record>
 </odoo>

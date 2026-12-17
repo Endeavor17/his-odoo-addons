@@ -312,3 +312,37 @@ class TestDeparture(HisHrCase):
             dep.write({"employee_id": self.teacher.id})
         with self.assertRaisesRegex(UserError, "Cancel a departure"):
             dep.unlink()
+
+    def test_exit_interview_link_stays_out_of_the_departure(self):
+        departure = self._registered(effective_date=self.today)
+        mail = self.env["mail.mail"].search(
+            [("email_to", "=", "sara@perso.test"), ("body_html", "like", "/survey/start/")]
+        )
+        self.assertEqual(len(mail), 1)
+        self.assertFalse(mail.model)
+        self.assertIn(self.admin_user.email, mail.reply_to)
+        self.assertFalse(departure.sudo().message_ids.filtered(lambda m: "/survey/start/" in (m.body or "")))
+
+    def test_only_hr_administration_closes(self):
+        departure = self._registered(effective_date=self.today)
+        with self.assertRaisesRegex(AccessError, "Only HR Administration"):
+            departure.with_user(self.it_user).action_close()
+
+    def test_letters_print_for_hr_only(self):
+        departure = self._registered(effective_date=self.today)
+        Report = self.env["ir.actions.report"]
+        certificate = "his_hr_lifecycle.report_departure_work_certificate"
+        for user in (self.it_user, self.manager_user):
+            with self.assertRaisesRegex(AccessError, "not allowed to print"):
+                Report.with_user(user)._render_qweb_html(certificate, departure.ids)
+        Report.with_user(self.admin_user)._render_qweb_html(certificate, departure.ids)
+        for xmlid in (
+            "report_departure_resignation_reply",
+            "report_departure_end_notice",
+            "report_departure_work_certificate",
+            "report_departure_settlement_receipt",
+            "report_contract_confirmation",
+            "report_contract_amendment",
+            "report_contract_end_notice",
+        ):
+            self.assertTrue(self.env.ref("his_hr_lifecycle." + xmlid).group_ids, xmlid)

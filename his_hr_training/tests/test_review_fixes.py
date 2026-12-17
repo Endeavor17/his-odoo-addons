@@ -257,8 +257,8 @@ class TestReviewFixes(HisTrainingCase):
         Plan._cron_his_training(now=datetime(2027, 3, 24, 7, 0))
         with patch.object(Report, "_render_qweb_pdf", render):
             Plan._cron_his_training(now=datetime(2027, 3, 25, 7, 0))
-        self.assertFalse(first.his_report_attachment_id)
-        self.assertTrue(second.his_report_attachment_id)
+        self.assertFalse(first.his_report_file_name)
+        self.assertTrue(second.his_report_file_name)
 
     def third_emp(self):
         return self.env["hr.employee"].create({"name": "Nadia Troisieme", "parent_id": self.manager_emp.id})

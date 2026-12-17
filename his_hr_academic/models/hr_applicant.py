@@ -140,6 +140,18 @@ class HrApplicant(models.Model):
             return self.env.ref("his_hr_academic.hr_applicant_view_form_his_academic").id
         return super().get_formview_id(access_uid=access_uid)
 
+    def _his_reply_user(self):
+        # La piste academique est suivie par les Affaires professorales, pas par le Recrutement.
+        if self.his_is_academic:
+            faculty = (
+                self.env.ref("his_hr_academic.group_acad_hr")
+                .sudo()
+                .all_user_ids.filtered(lambda u: u.active and u.email)
+            )
+            job_user = self.job_id.sudo().user_id
+            return job_user if job_user in faculty else faculty.sorted("id")[:1] or super()._his_reply_user()
+        return super()._his_reply_user()
+
     def _his_acad_log(self, step, decision="done", reason=False):
         return self.env["his.acad.step"]._his_log(self, step, decision=decision, reason=reason)
 

@@ -51,18 +51,21 @@
         <field name="name">Confirmation of Employment</field>
         <field name="model">his.hr.contract.review</field>
         <field name="report_type">qweb-pdf</field>
+        <field name="group_ids" eval="[(4, ref('hr.group_hr_user'))]"/>
         <field name="report_name">his_hr_lifecycle.report_contract_confirmation_document</field>
     </record>
     <record id="report_contract_amendment" model="ir.actions.report">
         <field name="name">Contract Amendment</field>
         <field name="model">his.hr.contract.review</field>
         <field name="report_type">qweb-pdf</field>
+        <field name="group_ids" eval="[(4, ref('hr.group_hr_user'))]"/>
         <field name="report_name">his_hr_lifecycle.report_contract_amendment_document</field>
     </record>
     <record id="report_contract_end_notice" model="ir.actions.report">
         <field name="name">End of Contract Notice</field>
         <field name="model">his.hr.contract.review</field>
         <field name="report_type">qweb-pdf</field>
+        <field name="group_ids" eval="[(4, ref('hr.group_hr_user'))]"/>
         <field name="report_name">his_hr_lifecycle.report_contract_end_notice_document</field>
     </record>
 </odoo>

@@ -66,7 +66,8 @@
                             <field name="his_order_id" invisible="not his_order_id"/>
                             <field name="his_order_due" invisible="not his_order_id"/>
                             <field name="his_evaluation_survey_id"/>
-                            <field name="his_report_attachment_id" invisible="not his_report_attachment_id"/>
+                            <field name="his_report_file" filename="his_report_file_name" invisible="not his_report_file_name"/>
+                            <field name="his_report_file_name" invisible="1"/>
                         </group>
                     </group>
                     <div class="alert alert-warning" role="alert" invisible="not his_exception_reasons or his_training_state not in ('draft', 'documents', 'exception')">
@@ -250,7 +251,8 @@
                                 </group>
                                 <group>
                                     <field name="his_evaluation_survey_id"/>
-                                    <field name="his_report_attachment_id" invisible="not his_report_attachment_id"/>
+                                    <field name="his_report_file" filename="his_report_file_name" invisible="not his_report_file_name"/>
+                                    <field name="his_report_file_name" invisible="1"/>
                                 </group>
                             </group>
                             <group invisible="his_training_state != 'exception'">
@@ -312,8 +314,8 @@
                         <field name="his_exception_head_by_id" options="{'no_open': True}"/>
                         <field name="his_exception_director_by_id" options="{'no_open': True}"/>
                     </group>
-                    <group invisible="not his_report_attachment_id">
-                        <field name="his_report_attachment_id" widget="many2one_binary"/>
+                    <group invisible="not his_report_file_name">
+                        <field name="his_report_file" filename="his_report_file_name"/>
                     </group>
                 </sheet>
                 <chatter/>

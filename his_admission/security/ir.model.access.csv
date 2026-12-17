@@ -1,6 +1,7 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_his_domaine_user,his.domaine.user,model_his_domaine,base.group_user,1,0,0,0
 access_his_domaine_admission,his.domaine.admission,model_his_domaine,his_admission.group_his_admission,1,1,1,1
+access_his_person_admission,his.person.admission,his_person_core.model_his_person,his_admission.group_his_admission,1,0,0,0
 access_his_specialite_user,his.specialite.user,model_his_specialite,base.group_user,1,0,0,0
 access_his_specialite_admission,his.specialite.admission,model_his_specialite,his_admission.group_his_admission,1,1,1,1
 access_his_document_type_user,his.document.type.user,model_his_document_type,base.group_user,1,0,0,0

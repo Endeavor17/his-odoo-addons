@@ -6,7 +6,7 @@ from datetime import timedelta
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
 
-from .lang import his_lang
+from .lang import his_detached_mail, his_lang
 
 
 def _normalize(name):
@@ -58,7 +58,11 @@ class HisHrAcknowledgement(models.Model):
     signed_name = fields.Char(readonly=True)
     signed_at = fields.Datetime(readonly=True)
     signed_ip = fields.Char(string="Signed From", readonly=True)
-    paper_scan = fields.Binary(string="Signed Paper Scan", attachment=True)
+    paper_scan = fields.Binary(
+        string="Signed Paper Scan",
+        attachment=True,
+        groups="his_hr_dossier.group_hr_admin,his_hr_dossier.group_hr_payroll",
+    )
     is_done = fields.Boolean(compute="_compute_is_done")
 
     _token_uniq = models.Constraint("unique(token)", "This link already exists.")
@@ -126,9 +130,13 @@ class HisHrAcknowledgement(models.Model):
             if ack.recipient_email:
                 emp = ack.employee_id
                 lang = his_lang(self.env, emp.user_id.lang, emp.work_contact_id.lang)
-                template.with_context(lang=lang).send_mail(ack.id)
+                # Le lien vaut signature : hors de l'historique de la decharge, que lit toute la RH.
+                admin = (emp.company_id or self.env.company)._his_hr_user("admin")
+                template.with_context(lang=lang).send_mail(ack.id, email_values=his_detached_mail(admin))
 
     def action_resend(self):
+        if not (self.env.su or self.env.user.has_group("his_hr_dossier.group_hr_admin")):
+            raise AccessError(_("Only HR Administration sends the link again."))
         for ack in self.filtered(lambda a: a.state in ("pending", "expired")):
             ack.sudo().write(dict(self._his_new_token_vals(), state="pending"))
             ack._his_send_link()

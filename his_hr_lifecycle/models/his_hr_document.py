@@ -1,5 +1,5 @@
 from odoo import _, api, fields, models
-from odoo.addons.his_hr_dossier.models.lang import his_lang
+from odoo.addons.his_hr_dossier.models.lang import his_detached_mail, his_lang
 from odoo.exceptions import ValidationError
 
 
@@ -43,5 +43,5 @@ class HisHrDocumentRejectWizard(models.TransientModel):
             hiring._his_reopen()
             self.env.ref("his_hr_lifecycle.mail_template_hiring_rejected").sudo().with_context(
                 lang=his_lang(self.env)
-            ).send_mail(doc.id)
+            ).send_mail(doc.id, email_values=his_detached_mail(hiring.company_id._his_hr_user("admin")))
         return {"type": "ir.actions.act_window_close"}

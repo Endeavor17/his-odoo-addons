@@ -9,8 +9,13 @@ from .common import PDF, PNG, HisHiringCase
 class TestHiring(HisHiringCase):
     def _mails(self, hiring):
         # les courriels a la recrue portent le lien ; l'avis d'activite a la RH, non
+        # sans fiche : le lien de depot ne passe pas par l'historique de l'embauche
         return self.env["mail.mail"].search_count(
-            [("model", "=", "his.hr.hiring"), ("res_id", "=", hiring.id), ("body_html", "ilike", "/his/hr/hiring/")]
+            [
+                ("model", "=", False),
+                ("email_to", "ilike", hiring.private_email),
+                ("body_html", "ilike", "/his/hr/hiring/"),
+            ]
         )
 
     def test_start_creates_candidate_without_matricule(self):

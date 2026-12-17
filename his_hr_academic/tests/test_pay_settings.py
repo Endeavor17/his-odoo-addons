@@ -50,3 +50,9 @@ class TestPaySettings(HisAcadCase):
     def test_agreement_not_readable_by_employees(self):
         with self.assertRaises(AccessError):
             self.env.company.with_user(self.plain).read(["his_acad_moustachir_agreement"])
+
+    def test_settings_not_opened_by_others(self):
+        # default_get se lit par RPC : il ne rend pas l'accord a qui n'est pas des Affaires professorales.
+        for user in (self.plain, self.users["pedagogy"], self.users["finance"]):
+            with self.assertRaises(AccessError, msg=user.login):
+                self.env["his.acad.pay.settings"].with_user(user).default_get(["agreement"])

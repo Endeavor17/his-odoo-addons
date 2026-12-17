@@ -2711,3 +2711,9 @@ msgstr "إدارة الموارد البشرية وحدها تلغي المغا�
 #: code:addons/his_hr_lifecycle/models/his_hr_departure.py:0
 msgid "Cancel a departure instead of deleting it."
 msgstr "ألغِ المغادرة بدلًا من حذفها."
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_departure.py:0
+msgid "Only HR Administration closes a departure."
+msgstr "إدارة الموارد البشرية وحدها تغلق المغادرة."

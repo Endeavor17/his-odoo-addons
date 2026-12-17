@@ -1,3 +1,4 @@
+import base64
 import logging
 from datetime import timedelta
 from urllib.parse import quote_plus
@@ -37,11 +38,13 @@ SUDO_ONLY_FIELDS = {
     "his_invited_on",
     "his_j1_sent",
     "his_evaluations_sent",
-    "his_report_attachment_id",
+    "his_report_file",
+    "his_report_file_name",
 }
 # Ce que la verification des pieces a approuve (plan, budget) : fige ensuite.
 LOCKED_AFTER_CHECK = {"his_cost", "his_plan_line_id", "his_provider_id", "his_provider_kind"}
 _logger = logging.getLogger(__name__)
+REPORT_READERS = "his_hr_dossier.group_hr_training,his_hr_dossier.group_hr_head,his_hr_dossier.group_hr_director"
 PROVIDER_KINDS = [("school", "Approved School"), ("htc", "HTC (internal)"), ("inhouse", "In-house (no cost)")]
 
 
@@ -84,7 +87,12 @@ class EventEvent(models.Model):
         default=lambda self: self.env.ref("his_hr_training.survey_training_evaluation", raise_if_not_found=False),
     )
     his_evaluations_sent = fields.Boolean(readonly=True, copy=False)
-    his_report_attachment_id = fields.Many2one("ir.attachment", string="Training Report", readonly=True, copy=False)
+    # Notes et remarques libres des participants : un champ a groupes, pas une piece jointe de la session
+    # que tout lecteur de la session ouvrirait.
+    his_report_file = fields.Binary(
+        string="Training Report", attachment=True, readonly=True, copy=False, groups=REPORT_READERS
+    )
+    his_report_file_name = fields.Char(string="Training Report Name", readonly=True, copy=False)
     his_order_resend = fields.Boolean(
         compute="_compute_his_order_resend", help="The order was returned or cancelled by Finance: send it again."
     )
@@ -783,7 +791,7 @@ class EventEvent(models.Model):
             [
                 ("his_training_state", "in", ("done", "closed")),
                 ("his_evaluations_sent", "=", True),
-                ("his_report_attachment_id", "=", False),
+                ("his_report_file_name", "=", False),
             ]
         ):
             answers = event.registration_ids.his_evaluation_input_id
@@ -865,18 +873,11 @@ class EventEvent(models.Model):
         Report = self.env["ir.actions.report"].sudo()
         for event in self.sudo():
             pdf = Report._render_qweb_pdf("his_hr_training.report_training_evaluation", event.ids)[0]
-            event.his_report_attachment_id = (
-                self.env["ir.attachment"]
-                .sudo()
-                .create(
-                    {
-                        "name": _("Training report - %s.pdf", event.name),
-                        "raw": pdf,
-                        "res_model": "event.event",
-                        "res_id": event.id,
-                        "mimetype": "application/pdf",
-                    }
-                )
+            event.write(
+                {
+                    "his_report_file": base64.b64encode(pdf),
+                    "his_report_file_name": _("Training report - %s.pdf", event.name),
+                }
             )
             company = event._his_company()
             head = company._his_hr_user("head")
@@ -886,7 +887,6 @@ class EventEvent(models.Model):
                 partner_ids=director.partner_id.ids,
                 subject=event.name,
                 body=director._his_lang_env()._("The training report of %s is available.", event.name),
-                attachment_ids=event.his_report_attachment_id.ids,
             )
 
     def action_his_close(self):
@@ -894,7 +894,7 @@ class EventEvent(models.Model):
         for event in self.sudo():
             if event.his_training_state != "done":
                 raise UserError(_("%s is not done yet.", event.name))
-            if not event.his_report_attachment_id:
+            if not event.his_report_file_name:
                 raise UserError(_("The training report of %s is not generated yet.", event.name))
             attended = event.registration_ids.filtered(lambda r: r.state == "done")
             missing = attended.filtered(lambda r: not r.his_certificate_doc_id and not r.his_no_certificate)
