@@ -10,6 +10,7 @@
                 <group string="Business Roles" groups="base.group_erp_manager">
                     <field name="role_ids" widget="many2many_tags"
                            options="{'no_create': True}"/>
+                    <field name="his_reserved_assignment"/>
                     <button name="action_appliquer_roles" type="object"
                             string="Apply to Holders"
                             class="btn-secondary"

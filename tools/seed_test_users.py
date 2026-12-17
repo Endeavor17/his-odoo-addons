@@ -1,14 +1,17 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 """Cree un compte par ROLE, pour derouler les deux processus de bout en bout.
 
-    docker compose run --rm -T odoo odoo shell -d <base> --no-http < tools/seed_test_users.py
+    docker compose run --rm -T -e HIS_SEED_PASSWORD odoo odoo shell -d <base> --no-http < tools/seed_test_users.py
 
 Idempotent : relancer ne cree pas de doublon, mais REPOSE le role et le mot de
 passe. C'est voulu — c'est ce qui permet de rattraper une base ou les comptes
 ont ete crees avant que les roles existent.
 
-Comptes de RECETTE, pas de production. Ils partagent un mot de passe connu et
+Comptes de RECETTE, pas de production. Ils partagent un mot de passe, donne par
+la variable d'environnement HIS_SEED_PASSWORD (jamais ecrit dans le depot), et
 portent des adresses @example.com : a ne pas semer sur une base reelle.
+
+    docker compose run --rm -T -e HIS_SEED_PASSWORD odoo odoo shell -d <base> --no-http < tools/seed_test_users.py
 
 Aucune fiche employe n'est creee, deliberement. his_hr_base frappe un matricule
 institutionnel a chaque embauche — un matricule est un identifiant a vie, et des
@@ -16,7 +19,9 @@ comptes de test en consommeraient autant pour toujours. Derouler les processus
 n'en a pas besoin : seuls les roles et les equipes comptent.
 """
 
-MOT_DE_PASSE = "his2026"
+import os
+
+MOT_DE_PASSE = os.environ["HIS_SEED_PASSWORD"]
 
 # (login, nom, roles, equipes, responsable de l'equipe)
 #
@@ -167,7 +172,7 @@ for login, nom, roles, equipes, responsable_de in COMPTES:
 
 env.cr.commit()
 
-print("\n=== COMPTES DE RECETTE (mot de passe : %s) ===\n" % MOT_DE_PASSE)
+print("\n=== COMPTES DE RECETTE (mot de passe : celui de HIS_SEED_PASSWORD) ===\n")
 print("  %-12s %-34s %-24s %s" % ("LOGIN", "NOM", "ROLE", "EQUIPES"))
 for login, nom, roles, _e, _r in COMPTES:
     user = Users.search([("login", "=", login)], limit=1)

@@ -257,3 +257,29 @@ class TestMatricule(TransactionCase):
             candidat.matricule_institutionnel = "HIS-2020-000003-0"
         etudiant = Person.create({"name": "Vrai", "type_personne": "etudiant"})
         etudiant.write({"matricule_institutionnel": etudiant.matricule_institutionnel})  # inchange : accepte
+
+    def test_un_gestionnaire_ne_reecrit_pas_un_contact_par_la_fiche(self):
+        """La fiche ecrit son contact en sudo : seulement le nom, le courriel, le telephone..."""
+        manager = new_test_user(
+            self.env, login="zz_pm_c2", groups="base.group_user,his_person_core.group_his_person_manager"
+        )
+        Person = self.env["his.person"].with_user(manager)
+        personne = Person.create({"name": "Cand C2", "type_personne": "candidat"})
+        personne.write({"name": "Cand C2 bis", "email": "c2@example.com", "phone": "0550"})
+        self.assertEqual(personne.sudo().partner_id.email, "c2@example.com")
+        admin_contact = self.env.ref("base.user_admin").partner_id
+        with self.assertRaisesRegex(AccessError, "cannot be changed"):
+            personne.write({"partner_id": admin_contact.id})
+        with self.assertRaisesRegex(AccessError, "changed on the contact"):
+            personne.write({"bank_ids": [(0, 0, {"acc_number": "007999"})]})
+        with self.assertRaisesRegex(AccessError, "changed on the contact"):
+            personne.write({"street": "1 rue X"})
+        # le contact d'un compte ne devient pas une fiche, et son courriel se change sur le compte
+        with self.assertRaises(AccessError):
+            Person.create({"name": "Admin", "type_personne": "candidat", "partner_id": admin_contact.id})
+        employe = self.env["his.person"].sudo().create({"name": "Avec Compte", "type_personne": "employe"})
+        self.env["res.users"].with_context(no_reset_password=True).create(
+            {"name": "Avec Compte", "login": "zz_c2_login", "partner_id": employe.partner_id.id}
+        )
+        with self.assertRaisesRegex(AccessError, "changed on the account"):
+            employe.with_user(manager).write({"email": "pirate@example.com"})

@@ -1066,3 +1066,18 @@ class TestAdmission(TransactionCase):
                 person.with_user(lecteur).read([champ])
         agent = new_test_user(self.env, login="zz_adm5", groups="base.group_user,his_admission.group_his_admission")
         self.assertEqual(person.with_user(agent).etat_sante, "Asthme")
+
+    def test_seuls_le_guichet_et_l_admission_encaissent(self):
+        """Un conseiller lit le dossier : il n'encaisse pas et n'emet pas de matricule."""
+        conseiller = new_test_user(
+            self.env, login="zz_cons_enc", groups="base.group_user,his_crm_pipeline.group_admissions_conseiller"
+        )
+        dossier = self._dossier()
+        with self.assertRaisesRegex(AccessError, "records a payment"):
+            dossier.with_user(conseiller).action_encaisser_frais_inscription()
+        self.assertFalse(dossier.frais_inscription_payes)
+        guichet = new_test_user(
+            self.env, login="zz_guichet_enc", groups="base.group_user,his_admission.group_his_finance"
+        )
+        dossier.with_user(guichet).action_encaisser_frais_inscription()
+        self.assertTrue(dossier.frais_inscription_payes)

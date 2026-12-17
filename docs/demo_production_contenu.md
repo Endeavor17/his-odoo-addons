@@ -13,7 +13,7 @@ oublier.
 | | |
 |---|---|
 | **Adresse** | http://localhost:8069 — base `his_dev` |
-| **Mot de passe** | `his2026` pour tous les comptes |
+| **Mot de passe** | celui de `HIS_SEED_PASSWORD`, communiqué à part pour tous les comptes |
 | **Navigateur** | Une fenêtre privée par rôle, toutes ouvertes en même temps |
 
 > **« Fenêtre » = une fenêtre de navigation privée**, connectée avec un compte

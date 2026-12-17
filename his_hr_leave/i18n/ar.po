@@ -1180,3 +1180,9 @@ msgstr "عقد الموظف"
 #: model:ir.model,name:his_hr_leave.model_hr_leave_generate_multi_wizard
 msgid "Generate time off for multiple employees"
 msgstr "إنشاء إجازات لعدة موظفين"
+
+#. module: his_hr_leave
+#. odoo-python
+#: code:addons/his_hr_leave/wizards/his_hr_first_login.py:0
+msgid "No paper sheet for an account carrying roles: %s. It resets its own password."
+msgstr "لا ورقة دخول لحساب يحمل أدوارًا: %s. يعيد تعيين كلمة مروره بنفسه."

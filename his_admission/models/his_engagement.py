@@ -24,6 +24,10 @@ PAIEMENTS_REQUIS_POUR_INSCRIPTION = (
 )
 
 
+# Qui enregistre un encaissement : le guichet Finance et l'Admission (les boutons du dossier).
+GROUPES_ENCAISSEMENT = ("his_admission.group_his_finance", "his_admission.group_his_admission")
+
+
 class HisEngagement(models.Model):
     """Le dossier d'admission EST l'engagement.
 
@@ -383,6 +387,8 @@ class HisEngagement(models.Model):
         reste — le chatter, le passage du lead en gagne — suivra sans etre
         reecrit ailleurs.
         """
+        if not self.env.su and not any(self.env.user.has_group(g) for g in GROUPES_ENCAISSEMENT):
+            raise AccessError(_("Only the front desk or Admission records a payment."))
         for eng in self:
             if eng[champ]:
                 continue

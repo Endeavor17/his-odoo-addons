@@ -7,6 +7,9 @@ from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.osv import expression
 
 MATRICULE_SEQUENCE_CODE = "his.person.matricule.institutionnel"
+# Ce qu'une fiche personne ecrit sur son contact (en sudo, sans droit sur les contacts). Le reste du
+# contact - banque, societe, adresses, etiquettes - se change sur le contact, avec ses droits.
+PARTNER_FIELDS_VIA_PERSON = frozenset({"name", "email", "phone", "active", "lang", "image_1920"})
 
 # Format documente : HIS-AAAA-NNNNNN-C. La sequence ne produit que
 # HIS-AAAA-NNNNNN ; la cle de controle est calculee puis concatenee.
@@ -331,6 +334,14 @@ class HisPerson(models.Model):
         # createur reste l'utilisateur). Verifie AVANT la sequence, sinon chaque
         # refus brule un matricule (recette 2026-10-17, P-04 et P-23).
         self.check_access("create")
+        for vals in vals_list:
+            self._his_check_partner_vals(vals)
+            if vals.get("partner_id") and not self.env.su:
+                # Le contact d'un compte (un administrateur...) ne devient pas une fiche personne.
+                partner = self.env["res.partner"].browse(vals["partner_id"])
+                partner.check_access("write")
+                if partner.sudo().with_context(active_test=False).user_ids:
+                    raise AccessError(_("The contact of a user account cannot become a person record."))
         self._his_check_matricule_issued(vals_list)
         self._his_check_duplicates(vals_list)
         sequence = self.env["ir.sequence"].sudo()
@@ -437,6 +448,15 @@ class HisPerson(models.Model):
                     )
                 if not person.matricule_institutionnel:
                     self._his_check_matricule_issued([vals])
+        if not self.env.su:
+            if "partner_id" in vals:
+                raise AccessError(_("The contact of a person record cannot be changed."))
+            self._his_check_partner_vals(vals)
+            if "email" in vals and self.sudo().partner_id.with_context(active_test=False).user_ids.filtered(
+                lambda u: not u.share
+            ):
+                # Le courriel d'un compte sert a reinitialiser son mot de passe.
+                raise AccessError(_("The email of a person who has a staff account is changed on the account."))
         partner_vals = self._his_pop_partner_vals(vals)
         if partner_vals:
             # Meme raison qu'a la creation : qui peut modifier la fiche peut
@@ -444,6 +464,19 @@ class HisPerson(models.Model):
             self.check_access("write")
             self.partner_id.sudo().write(partner_vals)
         return super().write(vals) if vals else True
+
+    def _his_check_partner_vals(self, vals):
+        if self.env.su:
+            return
+        refused = sorted(
+            name
+            for name in vals
+            if name in self._fields and self._fields[name].inherited and name not in PARTNER_FIELDS_VIA_PERSON
+        )
+        if refused:
+            raise AccessError(
+                _("These contact fields are changed on the contact, not on the person record: %s", ", ".join(refused))
+            )
 
     def _his_pop_partner_vals(self, vals):
         """Retire de vals les champs portes par le contact delegue."""
