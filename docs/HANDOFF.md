@@ -127,7 +127,7 @@ module table is **stale**: it predates purchases, finance, HR, hygiene and roles
 | Stock / purchasing | `his_stock_mdm` (catalogue governance), `his_purchase`, `his_purchase_finance`, `his_patrimoine` (fixed assets) |
 | Facilities / support | `maintenance_university`, `his_hygiene`, `helpdesk_mgmt` + `helpdesk_mgmt_crm` (OCA), `his_helpdesk_identity_bridge` |
 | Website | `his_website` (public site = HIS careers and teacher space; needs `website_hr_recruitment`, links to `/my/teaching` from `his_hr_academic`) |
-| Platform | `his_theme`, `his_web_ui`, `web_responsive` (OCA), `his_mail_async` (invoice PDF and mail off the request), `his_metabase` |
+| Platform | `his_theme`, `his_web_ui`, `web_responsive` (OCA), `his_mail_async` (invoice PDF and mail off the request), `his_metabase`, `his_discuss` (Discuss skinned like WhatsApp in HIS colours; `tests/test_upgrade_guard.py` fails when an Odoo update moves what it hooks into: fix the hook, never the test) |
 | Documents | `report_py3o` (OCA engine: ODT templates → PDF through LibreOffice), `his_report_templates` (template screen, trusted Template Designer group, upload checks; see its README for the security rules) |
 
 Design history: `docs/superpowers/specs/` (what and why) and
@@ -208,6 +208,11 @@ Credentials are never kept in this repo. Ask the Director.
   finance controls (#88, #90, #91), purchase finance (#86, #87, #89), roles by
   position (#74, #77, #78), Copy Center catalogue and paper (#81), hygiene
   (#82, #84, #85).
+- **Built (2026-12-17): Discuss like WhatsApp**, module `his_discuss`, spec
+  `docs/superpowers/specs/2026-12-17-discuss-whatsapp-look-design.md`, branch
+  `feature/discuss-whatsapp-look`. Not on staging yet: it is a new module, so install it
+  with `odoo-upgrade his_discuss --install` (its install hook imposes its own fr/ar words
+  over mail's "Canaux"). Light mode only.
 - **Built (2026-12-09): purchasing separation of duties**, spec
   `docs/superpowers/specs/2026-12-09-purchase-separation-of-duties-design.md`,
   plan `docs/superpowers/plans/2026-12-09-purchase-separation-of-duties.md`,
