@@ -2,6 +2,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
 
 from .his_acad_need import check_group
+from .his_acad_sheet import OPEN_OFFER_STATES
 
 # Changes only through the buttons (sudo).
 BATCH_PROTECTED = {"name", "kind", "state", "sent_on", "returned_on", "contract_ids", "attestation_ids"}
@@ -59,6 +60,29 @@ class HisAcadBatch(models.Model):
         self.ensure_one()
         return self.contract_ids if self.kind == "contracts" else self.attestation_ids
 
+    def _his_check_no_open_change(self):
+        """Spec 2026-12-17: the director signs the contract a teacher answered, never one a change
+        offer may still alter."""
+        Sheet = self.env["his.acad.sheet"].sudo()
+        for contract in self.contract_ids.sudo():
+            change = Sheet.search(
+                [
+                    ("source", "=", "change"),
+                    ("person_id", "=", contract.person_id.id),
+                    ("semester_id", "=", contract.semester_id.id),
+                    ("state", "in", OPEN_OFFER_STATES),
+                ],
+                limit=1,
+            )
+            if change:
+                raise UserError(
+                    _(
+                        "%(teacher)s has a change offer not answered yet (%(offer)s): wait for the answer or take the contract out of the batch.",
+                        teacher=contract.person_name,
+                        offer=change.offer_number or change.name,
+                    )
+                )
+
     def action_send(self):
         check_group(self.env, "hr")
         self._his_check_state("draft")
@@ -68,6 +92,8 @@ class HisAcadBatch(models.Model):
                 if batch.kind == "contracts":
                     raise UserError(_("Add the convened contracts to the batch first."))
                 raise UserError(_("Add the checked attestations to the batch first."))
+            if batch.kind == "contracts":
+                batch._his_check_no_open_change()
             if items.filtered(lambda i, ready=READY[batch.kind]: i.state != ready):
                 if batch.kind == "contracts":
                     raise UserError(_("Only convened contracts go to the director: take the others out of the batch."))

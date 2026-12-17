@@ -36,6 +36,9 @@
                         confirm="Take this offer back? The link sent to the teacher stops working."/>
                     <button name="action_offer_again" type="object" string="Prepare a New Offer"
                         invisible="not can_offer_again" groups="his_hr_academic.group_acad_hr"/>
+                    <button name="action_change_modules" type="object" string="Change Modules"
+                        invisible="state != 'accepted' or source == 'flp'"
+                        groups="his_hr_academic.group_acad_hr,his_hr_academic.group_acad_pedagogy"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,priced,sent,accepted"/>
                 </header>
                 <sheet>
@@ -50,6 +53,7 @@
                             <field name="semester_id" readonly="state != 'draft'"/>
                             <field name="need_id"/>
                             <field name="source"/>
+                            <field name="changes_id" invisible="not changes_id"/>
                             <field name="total_hours" string="Total Hours"/>
                             <field name="total_amount" invisible="state == 'draft'" groups="his_hr_academic.group_acad_hr,his_hr_academic.group_acad_director"/>
                             <field name="offer_number" invisible="not offer_number"/>
@@ -65,6 +69,8 @@
                                 options="{'create': [('state', '=', 'draft')], 'delete': [('state', '=', 'draft')]}">
                                 <list editable="bottom">
                                     <field name="module_id" readonly="parent.state != 'draft'"/>
+                                    <field name="replaces_line_id" readonly="parent.state != 'draft'" column_invisible="parent.source != 'change'"
+                                        options="{'no_create': True, 'no_open': True}"/>
                                     <field name="group_id" readonly="parent.state != 'draft'"/>
                                     <field name="mode" readonly="parent.state != 'draft'"/>
                                     <field name="grid_rate" string="Grid" column_invisible="parent.state == 'draft'" groups="his_hr_academic.group_acad_hr,his_hr_academic.group_acad_director"/>
@@ -84,6 +90,9 @@
                                     <field name="hours_taught" column_invisible="parent.state != 'accepted'" invisible="drop_state != 'dropped'"/>
                                     <field name="drop_reason" string="Why" column_invisible="parent.state != 'accepted'" optional="hide"/>
                                     <button name="action_open_drop" type="object" string="Drop" icon="fa-times"
+                                        column_invisible="parent.state != 'accepted' or parent.source == 'flp'" invisible="drop_state"
+                                        groups="his_hr_academic.group_acad_hr,his_hr_academic.group_acad_pedagogy"/>
+                                    <button name="action_open_change_group" type="object" string="Group" icon="fa-exchange"
                                         column_invisible="parent.state != 'accepted' or parent.source == 'flp'" invisible="drop_state"
                                         groups="his_hr_academic.group_acad_hr,his_hr_academic.group_acad_pedagogy"/>
                                 </list>

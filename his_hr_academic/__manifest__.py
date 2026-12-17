@@ -77,6 +77,7 @@ les roles par poste et les menus ; les processus arrivent un par PR.
         "views/his_acad_step_views.xml",
         "views/his_acad_reason_wizard_views.xml",
         "views/his_acad_drop_wizard_views.xml",
+        "views/his_acad_group_wizard_views.xml",
     ],
     "post_init_hook": "post_init_hook",
     "installable": True,

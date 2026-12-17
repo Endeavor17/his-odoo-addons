@@ -194,3 +194,132 @@ class TestModuleChanges(OfferMixin, PayMixin, HisAcadCase):
         self.assertEqual(contract.state, "documents")
         contract.with_user(self.users["hr"]).action_cancel(reason="No module left")
         self.assertEqual(contract.state, "cancelled")
+
+    # --- Task 6: change offers, Replaces, group change, batch guard --------------------
+
+    def _main(self, name, email=None):
+        person = self._person(name=name)
+        person.sudo().email = email or f"{name.split()[0].lower()}.{name.split()[-1].lower()}@example.dz"
+        sheet = self._sheet(person, modes=("classroom",), modules=[self.mod_a])
+        contract = self._make(sheet)
+        return sheet, contract
+
+    def _change(self, sheet, lines=(), user="pedagogy"):
+        action = sheet.with_user(self.users[user]).action_change_modules()
+        change = self.env["his.acad.sheet"].browse(action["res_id"])
+        if lines:
+            change.with_user(self.users["pedagogy"]).write({"line_ids": [(0, 0, vals) for vals in lines]})
+        return change
+
+    def _line_vals(self, module, hours=1.5, replaces=None):
+        vals = {"module_id": module.id, "mode": "classroom", "hours_lecture": hours, "weeks": 12}
+        if replaces:
+            vals["replaces_line_id"] = replaces.id
+        return vals
+
+    def test_change_modules_opens_one_change_offer(self):
+        sheet, _contract = self._main("Change Once")
+        change = self._change(sheet)
+        self.assertEqual(
+            (change.state, change.source, change.changes_id, change.person_id, change.semester_id),
+            ("draft", "change", sheet, sheet.person_id, sheet.semester_id),
+        )
+        self.assertEqual(self._change(sheet, user="hr"), change, "an open change offer is reopened, not doubled")
+        draft = self._draft(email="draft.change@example.dz")
+        with self.assertRaises(UserError):
+            draft.with_user(self.users["pedagogy"]).action_change_modules()
+        sheet.sudo().source = "flp"
+        with self.assertRaises(UserError):
+            sheet.with_user(self.users["pedagogy"]).action_change_modules()
+        sheet.sudo().source = "renewal"
+        with self.assertRaises(AccessError):
+            sheet.with_user(self.plain).action_change_modules()
+
+    def test_accepted_change_adds_to_the_contract(self):
+        sheet, contract = self._main("Change Adds")
+        change = self._change(sheet, [self._line_vals(self.mod_b)])
+        self._send_offer(change, accept=True)
+        self.assertTrue(change.offer_number)
+        self.assertEqual(change.line_ids.contract_id, contract)
+        self.assertEqual(self._contracts(sheet.person_id), contract, "no HR-06 before signing")
+
+    def test_accepted_change_replaces_a_line(self):
+        sheet, contract = self._main("Change Replaces")
+        old = sheet.line_ids
+        change = self._change(sheet, [self._line_vals(self.mod_a, hours=3, replaces=old)])
+        self._send_offer(change, accept=True)
+        new = change.line_ids
+        self.assertEqual((old.drop_state, old.hours_taught), ("replaced", 0))
+        self.assertIn(change.offer_number, old.drop_reason)
+        self.assertEqual(new.contract_id, contract)
+        self.assertEqual(contract.print_line_ids, new)
+        self.assertEqual(contract.semester_hours_label, "36")
+
+    def test_declined_change_changes_nothing(self):
+        sheet, contract = self._main("Change Declined")
+        change = self._change(sheet, [self._line_vals(self.mod_a, hours=3, replaces=sheet.line_ids)])
+        self._send_offer(change, accept=False)
+        self.assertFalse(sheet.line_ids.drop_state)
+        self.assertEqual(contract.line_ids, sheet.line_ids)
+
+    def test_replaces_only_an_open_line_of_the_same_teacher(self):
+        sheet, contract = self._main("Change Guard")
+        other_sheet, _other = self._main("Other Guard")
+        later = self.env["his.academic.semester"].create(
+            {"academic_year": "2027-2028", "season": "fall", "date_start": "2027-10-01", "date_end": "2028-02-01"}
+        )
+        later_sheet = self._sheet(sheet.person_id, modules=[self.mod_b], semester=later)
+        self._make(later_sheet)
+        flp_sheet = self._sheet(sheet.person_id, modes=("flipped",), modules=[self.mod_flp])
+        flp_sheet.sudo().source = "flp"
+        flp_sheet.line_ids.sudo().flp_key = "C99-888"
+        self._make(flp_sheet)
+        dropped = self._sheet(sheet.person_id, modules=[self.mod_b])
+        self._make(dropped)
+        dropped.line_ids.sudo().write({"drop_state": "dropped", "hours_taught": 0})
+        for target in (other_sheet.line_ids, later_sheet.line_ids, flp_sheet.line_ids, dropped.line_ids):
+            change = self._change(sheet, [self._line_vals(self.mod_a, hours=3, replaces=target)])
+            with self.assertRaises(UserError):
+                change.with_user(self.users["pedagogy"]).action_submit()
+            change.line_ids.sudo().unlink()
+        change = self._change(sheet, [self._line_vals(self.mod_a, hours=3, replaces=sheet.line_ids)])
+        change.with_user(self.users["pedagogy"]).action_submit()
+        contract.sudo().state = "signing"
+        with self.assertRaises(UserError):
+            change.with_user(self.users["hr"]).action_send()
+
+    def test_batch_waits_for_a_pending_change_offer(self):
+        sheet, contract = self._main("Change Batch")
+        contract.sudo().state = "convened"
+        contract.with_user(self.users["hr"]).action_add_to_batch()
+        batch = contract.batch_id
+        change = self._change(sheet, [self._line_vals(self.mod_b)])
+        self._send_offer(change)
+        with self.assertRaisesRegex(UserError, "Change Batch") as caught:
+            batch.with_user(self.users["hr"]).action_send()
+        self.assertIn(change.offer_number, str(caught.exception))
+        change.sudo()._his_answer(True)
+        self.assertEqual(change.line_ids.contract_id, contract)
+        batch.with_user(self.users["hr"]).action_send()
+        self.assertEqual(contract.state, "signing")
+
+    def test_group_change_is_logged(self):
+        sheet, contract = self._main("Change Group")
+        line = sheet.line_ids
+        groups = self.env["his.academic.group"].create(
+            [{"name": f"G-CG-{n}", "level": "L1", "semester_id": self.semester.id} for n in (1, 2)]
+        )
+        line.sudo().group_id = groups[0]
+        line.with_user(self.users["pedagogy"]).action_his_change_group(groups[1])
+        self.assertEqual(line.group_id, groups[1])
+        step = self.env["his.acad.step"].sudo().search(
+            [("res_model", "=", line._name), ("res_id", "=", line.id), ("step", "=", "Group changed")]
+        )
+        self.assertIn("G-CG-1", step.reason)
+        self.assertIn("G-CG-2", step.reason)
+        contract.person_id.sudo().partner_id = self.users["hr"].partner_id
+        with self.assertRaises(UserError):
+            line.with_user(self.users["hr"]).action_his_change_group(groups[0])
+        contract.sudo().state = "signing"
+        with self.assertRaises(UserError):
+            line.with_user(self.users["pedagogy"]).action_his_change_group(groups[0])
