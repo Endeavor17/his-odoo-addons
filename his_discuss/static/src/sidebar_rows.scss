@@ -30,6 +30,8 @@
     }
 }
 
-.o-mail-DiscussSidebar .o-discuss-badge:not(.o-muted) {
+// Le compteur interne declare sa propre variable (core.scss) : le viser aussi.
+.o-mail-DiscussSidebar .o-discuss-badge:not(.o-muted),
+.o-mail-DiscussSidebar .o-discuss-badge:not(.o-muted) .o-innerBadge {
     --o-discuss-badge-bg: var(--his-teal);
 }

@@ -16,6 +16,18 @@ from odoo.tests import TransactionCase, tagged
 MAIL_JS_NAMES = [
     ("core/public_web/messaging_menu.js", "get _tabs()"),
     ("core/public_web/messaging_menu.js", 'id: "channel"'),
+    ("core/public_web/messaging_menu.js", 'id: "chat"'),
+    # Les imports : un nom disparu casse tout le bundle du backend, pas seulement Discuss.
+    ("core/public_web/messaging_menu.js", "export class MessagingMenu "),
+    ("discuss/core/public_web/discuss_sidebar_categories.js", "export class DiscussSidebarChannel "),
+    ("core/common/chat_window.js", "export class ChatWindow "),
+    ("core/common/message.js", "export class Message "),
+    ("utils/common/dates.js", "export function isToday("),
+    # Les valeurs que nos xpaths remplacent : si Odoo les change, revoir le remplacement.
+    ("core/common/chat_window.xml", "partitionedActions.quick.slice(0, ui.isSmall ? 2 : 4).reverse()"),
+    ("core/common/chat_window.xml", "partitionedActions.quick.slice(ui.isSmall ? 2 : 4)"),
+    ("core/common/message_model.js", "isSelfAuthored = fields.Attr"),
+    ("core/common/message_card_list.js", "useSubEnv({ messageCard: true })"),
     ("discuss/core/public_web/discuss_sidebar_categories.js", "export class DiscussSidebarCategory "),
     ("core/common/chat_window.js", "get hasActionsMenu()"),
     ("core/common/chat_window.js", "this.ui.isSmall && this.partitionedActions.quick.length > 2"),

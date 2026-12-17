@@ -9,7 +9,9 @@ patch(Message.prototype, {
         return (
             super.isAlignedRight ||
             Boolean(
-                this.env.inDiscussApp &&
+                // Pas dans les panneaux (epingles, recherche) : Odoo y garde tout a gauche.
+                !this.env.messageCard &&
+                    this.env.inDiscussApp &&
                     this.props.message.isSelfAuthored &&
                     this.props.thread?.model === "discuss.channel"
             )

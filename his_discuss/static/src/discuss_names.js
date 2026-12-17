@@ -16,9 +16,9 @@ patch(DiscussSidebarCategory.prototype, {
 patch(MessagingMenu.prototype, {
     get _tabs() {
         const tabs = super._tabs;
-        const channels = tabs.find((tab) => tab.id === "channel");
-        if (channels) {
-            channels.label = _t("Groups");
+        const labels = { channel: _t("Groups"), chat: _t("Chats") };
+        for (const tab of tabs) {
+            tab.label = labels[tab.id] ?? tab.label;
         }
         return tabs;
     },
