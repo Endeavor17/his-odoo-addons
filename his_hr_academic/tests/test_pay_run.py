@@ -55,6 +55,37 @@ class TestPayRun(PayMixin, ContractMixin, InterviewMixin, HisAcadCase):
         self.assertEqual((pay.hourly_rate, pay.amount, pay.gap), (3600, 75600, False))
         self.assertEqual(run.state, "computed")
 
+    # --- Spec 2026-12-17: a dropped module pays its hours taught ------------------------
+
+    def _drop(self, line, hours, state="dropped"):
+        line.sudo().write({"drop_state": state, "hours_taught": hours})
+
+    def test_dropped_line_pays_hours_taught(self):
+        line = self._paid_line()
+        self._attend(line, 0.5, 1)
+        self._drop(line, 6)
+        pay = self._pay(self._computed(), line)
+        self.assertEqual((pay.hours_due, pay.hours_deducted, pay.amount, pay.gap), (6, 0, 21600, False))
+
+    def test_untaught_or_replaced_lines_are_not_paid(self):
+        untaught = self._paid_line()
+        replaced = self._paid_line(person=self._person(name="Replaced Teacher"))
+        self._drop(untaught, 0)
+        self._drop(replaced, 0, state="replaced")
+        run = self._computed()
+        self.assertFalse(run.line_ids.filtered(lambda p: p.sheet_line_id in untaught | replaced))
+
+    def test_collect_after_drop_pays_hours_taught(self):
+        line = self._paid_line()
+        self._attend(line, 1.0)
+        run = self._computed()
+        self.assertEqual(self._pay(run, line).amount, 86400)
+        self._drop(line, 10)
+        run.action_his_collect()
+        run.action_his_compute()
+        pay = self._pay(run, line)
+        self.assertEqual((len(pay), pay.hours_due, pay.amount), (1, 10, 36000))
+
     def test_short_progress_holds_the_line(self):
         line = self._paid_line()
         self._attend(line, 0.75)

@@ -74,6 +74,16 @@ class TestAttestation(AttestationMixin, ContractMixin, InterviewMixin, HisAcadCa
         super().setUpClass()
         cls._attestation_setup()
 
+    def test_attestation_leaves_out_untaught_modules(self):
+        """Spec 2026-12-17: a module dropped untaught is not attested; one dropped after teaching is."""
+        person = self._person(name="Dropped Attested")
+        untaught = self._signed(person, module=self.mod_a)
+        taught = self._signed(person, module=self.mod_b)
+        untaught.sudo().write({"drop_state": "dropped", "hours_taught": 0})
+        taught.sudo().write({"drop_state": "dropped", "hours_taught": 6})
+        attestation = self._generate(person)
+        self.assertEqual(attestation.sudo().line_ids.module_id, self.mod_b)
+
     def test_rows_from_signed_contracts_of_ended_semesters(self):
         person = self._person("Attested Teacher")
         line = self._signed(person)
