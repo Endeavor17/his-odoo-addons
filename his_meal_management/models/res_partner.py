@@ -6,6 +6,12 @@ from odoo.tools import float_compare, float_round
 
 from .meal_subscription import ALLOWANCE_PARAM, CREDIT_PRECISION, LEDGER
 
+# Solde et carte d'un etudiant : la caisse, la restauration et la gestion des personnes, pas tout
+# lecteur de son contact (une carte connue se presente a la caisse).
+WALLET_READERS = (
+    "point_of_sale.group_pos_user,his_meal_management.group_meal_cashier,his_person_core.group_his_person_manager"
+)
+
 
 class ResPartner(models.Model):
     """The meal wallet. Identity lives in `his.person`, not here.
@@ -42,6 +48,7 @@ class ResPartner(models.Model):
         digits=(16, 2),
         compute="_compute_meal_credits_remaining",
         compute_sudo=True,
+        groups=WALLET_READERS,
     )
     meal_card_code = fields.Char(
         string="Card Code",
@@ -53,6 +60,7 @@ class ResPartner(models.Model):
         string="Current Plan",
         compute="_compute_meal_credits_remaining",
         compute_sudo=True,
+        groups=WALLET_READERS,
     )
     # The safety net: meals still available on an empty card, and what has
     # already been eaten on it. compute_sudo for the same reason as the balance
@@ -63,6 +71,7 @@ class ResPartner(models.Model):
         compute_sudo=True,
         help="Meals this person may still take on an empty card. Reset by the "
         "next top-up, which also settles what is owed.",
+        groups=WALLET_READERS,
     )
     meal_allowance_debt = fields.Float(
         string="Owed From Allowance",
@@ -70,6 +79,7 @@ class ResPartner(models.Model):
         compute="_compute_meal_allowance",
         compute_sudo=True,
         help="Credits eaten on an empty card. Taken off the next top-up.",
+        groups=WALLET_READERS,
     )
 
     # The wallet's gate — a partner may only carry meal records if a
@@ -454,6 +464,8 @@ class ResPartner(models.Model):
         """
         self.ensure_one()
         self._check_meal_balance_reader()
+        if self.sudo().his_person_ids[:1].type_personne == "candidat" and not self._his_meal_officer():
+            raise AccessError(_("The till does not serve applicants."))
         subs = self.sudo()._usable_subscriptions()
         # The displayed matricule, not the stored one: his_person_core hides the
         # check digit on screen because a check digit only helps whoever copies
@@ -482,6 +494,10 @@ class ResPartner(models.Model):
         }
 
     @api.model
+    def _his_meal_officer(self):
+        return self.env.su or self.env.user.has_group("his_meal_management.group_meal_officer")
+
+    @api.model
     def search_meal_holders(self, query):
         """Who a scanned card, a name or a matricule points to, for the balance screen.
 
@@ -499,11 +515,15 @@ class ResPartner(models.Model):
         query = (query or "").strip()
         if not query:
             return []
-        partners = self.sudo().search([("barcode", "=", query), ("his_person_ids", "!=", False)], limit=1)
+        # Decision du 2026-12-17 : a la caisse, les etudiants et le personnel, pas les candidats.
+        holders = [("his_person_ids", "!=", False)]
+        if not self._his_meal_officer():
+            holders.append(("his_person_ids.type_personne", "!=", "candidat"))
+        partners = self.sudo().search([("barcode", "=", query), *holders], limit=1)
         if not partners:
             partners = self.sudo().search(
                 [
-                    ("his_person_ids", "!=", False),
+                    *holders,
                     "|",
                     ("name", "ilike", query),
                     ("his_person_ids.matricule_affiche", "ilike", query),

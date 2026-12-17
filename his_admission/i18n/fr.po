@@ -1700,3 +1700,9 @@ msgstr "Renseignez d'abord le cycle : il détermine les pièces exigées."
 #: code:addons/his_admission/models/his_admission_document.py:0
 msgid "An enrolled file keeps its required documents: change its status first."
 msgstr "Un dossier inscrit garde ses pièces obligatoires : changez d'abord son statut."
+
+#. module: his_admission
+#. odoo-python
+#: code:addons/his_admission/models/his_engagement.py:0
+msgid "Only the front desk or Admission records a payment."
+msgstr "Seuls le guichet et l'Admission enregistrent un encaissement."

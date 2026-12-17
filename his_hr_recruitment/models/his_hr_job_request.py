@@ -30,6 +30,16 @@ STATES = [
     ("cancelled", "Cancelled"),
 ]
 # Ce que le directeur ecrit sur une demande : sa decision, la fourchette et le budget.
+# Poses par les boutons et la reponse a l'offre (sudo), jamais ecrits, RH compris.
+BUTTON_FIELDS = {
+    "state",
+    "decided_by_id",
+    "decided_on",
+    "director_due",
+    "director_reminded",
+    "director_escalated",
+    "hired_count",
+}
 DIRECTOR_FIELDS = {"decision", "decision_note", "salary_min", "salary_max", "budget"}
 # Ce que la demandeuse n'ecrit jamais, meme sur son brouillon (relecture I7).
 DECIDED_FIELDS = {
@@ -138,9 +148,17 @@ class HisHrJobRequest(models.Model):
         hr = self.env.su or self.env.user.has_group("hr.group_hr_user")
         if not hr and any(set(vals) & DECIDED_FIELDS for vals in vals_list):
             raise AccessError(_("A request starts as a draft: the decision belongs to HR and the director."))
-        return super().create(vals_list)
+        requests = super().create(vals_list)
+        # Sur le resultat : un default_* du contexte ne passe pas par les valeurs.
+        if not self.env.su and any(
+            req.state != "draft" or any(req[f] for f in BUTTON_FIELDS - {"state"}) for req in requests
+        ):
+            raise AccessError(_("A job request moves through its buttons only."))
+        return requests
 
     def write(self, vals):
+        if not self.env.su and BUTTON_FIELDS & vals.keys():
+            raise AccessError(_("A job request moves through its buttons only."))
         if not self.env.su and not self.env.user.has_group("hr.group_hr_user"):
             if self.env.user.has_group("his_hr_dossier.group_hr_director") and set(vals) <= DIRECTOR_FIELDS:
                 pass

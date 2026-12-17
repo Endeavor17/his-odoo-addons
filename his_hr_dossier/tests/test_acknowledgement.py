@@ -17,6 +17,36 @@ class TestAcknowledgement(HisHrCase):
     def _request(self):
         return self.env["his.hr.acknowledgement"]._his_request(self.employee, "Badge", REPORT, self.employee)
 
+    def _link_mail(self, ack):
+        return self.env["mail.mail"].search([("body_html", "like", "/his/hr/ack/%s" % ack.sudo().token)])
+
+    def test_link_never_in_the_history(self):
+        # Le lien vaut signature : toute la RH lit la decharge, pas son lien.
+        ack = self._request()
+        mail = self._link_mail(ack)
+        self.assertEqual(len(mail), 1)
+        self.assertFalse(mail.model)
+        self.assertIn(self.admin_user.email, mail.reply_to)
+        token = ack.sudo().token
+        self.assertFalse(self.env["mail.message"].search([("body", "like", token), ("model", "!=", False)]))
+
+    def test_only_hr_administration_resends_and_reads_the_scan(self):
+        ack = self._request()
+        hr_user = self.env["res.users"].create(
+            {
+                "name": "Rania RH",
+                "login": "rania.rh@his.test",
+                "group_ids": [(6, 0, [self.env.ref("base.group_user").id, self.env.ref("hr.group_hr_user").id])],
+            }
+        )
+        with self.assertRaisesRegex(AccessError, "Only HR Administration"):
+            ack.with_user(hr_user).action_resend()
+        ack.with_user(self.admin_user).action_resend()
+        ack.sudo().paper_scan = base64.b64encode(b"%PDF scan")
+        with self.assertRaises(AccessError):
+            ack.with_user(hr_user).read(["paper_scan"])
+        self.assertTrue(ack.with_user(self.payroll_user).read(["paper_scan"])[0]["paper_scan"])
+
     def test_request_stores_pdf_hash(self):
         ack = self._request()
         raw = base64.b64decode(ack.document)
@@ -27,7 +57,7 @@ class TestAcknowledgement(HisHrCase):
     def test_request_emails_the_link(self):
         ack = self._request()
         self.assertEqual(ack.recipient_email, "sara@perso.test")
-        mail = self.env["mail.mail"].search([("model", "=", "his.hr.acknowledgement"), ("res_id", "=", ack.id)])
+        mail = self._link_mail(ack)
         self.assertEqual(len(mail), 1)
         # le gabarit peut convertir l'adresse en contact destinataire
         recipients = " ".join([mail.email_to or "", *mail.recipient_ids.mapped("email")])
@@ -41,7 +71,7 @@ class TestAcknowledgement(HisHrCase):
         )
         self.assertFalse(ack.employee_id)
         self.assertEqual(ack.recipient_email, "nadia@perso.test")
-        mail = self.env["mail.mail"].search([("model", "=", "his.hr.acknowledgement"), ("res_id", "=", ack.id)])
+        mail = self._link_mail(ack)
         recipients = " ".join([mail.email_to or "", *mail.recipient_ids.mapped("email")])
         self.assertIn("nadia@perso.test", recipients)
         self.assertFalse(ack._his_sign("Sara Salariee", "10.0.0.1"))

@@ -17,3 +17,12 @@ def his_lang(env, *codes):
 def his_lang_id(env, *codes):
     """Meme choix, en res.lang (questionnaires : la langue ou s'ouvre le lien)."""
     return env["res.lang"]._lang_get(his_lang(env, *codes)).id
+
+
+def his_detached_mail(user, **values):
+    """Valeurs d'envoi d'un courriel qui porte un lien personnel ou un document : rien dans
+    l'historique de la fiche, que lisent d'autres que la destinataire. Sans fiche, une reponse
+    rebondirait sur l'adresse generique : elle va a `user`, qui suit le dossier."""
+    user = user.sudo()
+    reply_to = user.email_formatted or user.env.company.email_formatted
+    return dict(values, model=False, res_id=False, reply_to=reply_to)

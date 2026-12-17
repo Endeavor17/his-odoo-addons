@@ -89,6 +89,9 @@ class TestOffer(HisRecruitmentCase):
         offer_mail = self._mails_to("nadia@cand.test").filtered(lambda m: "offer" in (m.subject or "").lower())
         self.assertEqual(len(offer_mail), 1)
         self.assertTrue(offer_mail.attachment_ids)
+        # L'offre porte le salaire : ni le courriel ni le PDF ne passent par l'historique de la candidature.
+        self.assertFalse(offer_mail.model)
+        self.assertFalse(app.sudo().message_ids.attachment_ids)
         request = self.job_open.sudo().his_request_id
         self.assertTrue(app.sudo()._his_answer_offer("accept", "", "10.0.0.7"))
         self.assertEqual(app.his_state, "accepted")

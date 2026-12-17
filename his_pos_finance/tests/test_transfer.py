@@ -235,3 +235,15 @@ class TestTransfer(HisPosFinanceCase):
         transfer.action_send()
         with self.assertRaisesRegex(AccessError, "cannot receive"):
             transfer.with_user(self.counter).action_receive(1)
+
+    def test_transfer_starts_as_a_draft(self):
+        Transfer = self.env["his.cash.transfer"].with_user(self.finance)
+        vals = {
+            "from_journal_id": self._journal("CFIN").id,
+            "to_journal_id": self._journal("CDIR").id,
+            "amount_sent": 100,
+        }
+        for extra in ({"state": "sent"}, {"sent_by": self.env.ref("base.user_admin").id}):
+            with self.assertRaises(AccessError, msg=str(extra)), self.cr.savepoint():
+                Transfer.create({**vals, **extra})
+        self.assertEqual(Transfer.create(vals).state, "draft")

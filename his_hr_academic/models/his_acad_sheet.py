@@ -48,6 +48,8 @@ LINE_PROTECTED = {
     "att_absences",
     "att_import_id",
 }
+# Computed from the hours and the mode: never written, but always set, so checked on the values.
+LINE_COMPUTED = {"rate_family", "planned_hours", "planned_amount"}
 # Changes only through the buttons (sudo).
 SHEET_PROTECTED = {
     "state",
@@ -616,7 +618,7 @@ class HisAcadSheetLine(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        if not self.env.su and any(set(vals) & (RATE_FIELDS | LINE_PROTECTED) for vals in vals_list):
+        if not self.env.su and any(set(vals) & (RATE_FIELDS | LINE_PROTECTED | LINE_COMPUTED) for vals in vals_list):
             raise AccessError(_("Rates and contract links are set by Odoo and Faculty Affairs."))
         lines = super().create(vals_list)
         if not self.env.su:
@@ -628,7 +630,7 @@ class HisAcadSheetLine(models.Model):
         return lines
 
     def write(self, vals):
-        if not self.env.su and set(vals) & LINE_PROTECTED:
+        if not self.env.su and set(vals) & (LINE_PROTECTED | LINE_COMPUTED):
             raise AccessError(_("Rates and contract links are set by Odoo and Faculty Affairs."))
         if not self.env.su and set(vals) & RATE_FIELDS:
             if not self.env.user.has_group("his_hr_academic.group_acad_hr"):

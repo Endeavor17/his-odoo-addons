@@ -101,3 +101,29 @@ class TestPartnerScope(TransactionCase):
             }
         )
         self.assertIn(user.partner_id.id, self._loaded())
+
+    def test_la_caisse_lit_les_etudiants_pas_les_candidats(self):
+        """Decision du 2026-12-17 : un caissier retrouve un etudiant, pas un candidat."""
+        Person = self.env["his.person"].sudo()
+        candidate = Person.create({"name": "Cand Caisse", "type_personne": "candidat", "source_system": "manual"})
+        student = Person.create({"name": "Etu Caisse", "type_personne": "etudiant", "source_system": "manual"})
+        Users = self.env["res.users"].with_context(no_reset_password=True)
+        groups = [self.env.ref("base.group_user").id]
+        cashier = Users.create(
+            {
+                "name": "Caissier",
+                "login": "zz_scope_cashier",
+                "group_ids": [(6, 0, [*groups, self.env.ref("point_of_sale.group_pos_user").id])],
+            }
+        )
+        recruiter = Users.create(
+            {
+                "name": "Recruteur",
+                "login": "zz_scope_rec",
+                "group_ids": [(6, 0, [*groups, self.env.ref("hr_recruitment.group_hr_recruitment_user").id])],
+            }
+        )
+        ids = [candidate.partner_id.id, student.partner_id.id]
+        Partner = self.env["res.partner"]
+        self.assertEqual(Partner.with_user(cashier).search([("id", "in", ids)]), student.partner_id)
+        self.assertEqual(len(Partner.with_user(recruiter).search([("id", "in", ids)])), 2)

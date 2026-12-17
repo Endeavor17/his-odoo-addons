@@ -88,6 +88,34 @@
         <field name="groups" eval="[(4, ref('group_maintenance_reporter'))]"/>
     </record>
 
+    <!-- Hors des equipes de maintenance, un salarie ne lit ni les demandes ni le parc
+         (le droit d'acces du coeur les ouvre a tout utilisateur interne, et ses regles
+         sont desactivees par ce module). Les regles se cumulent en OU : les roles de
+         maintenance gardent les leurs. -->
+    <record id="rule_maintenance_university_request_internal_none" model="ir.rule">
+        <field name="name">Maintenance Request: other employees see none</field>
+        <field name="model_id" ref="maintenance.model_maintenance_request"/>
+        <field name="domain_force">[('id', '=', False)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="rule_maintenance_university_equipment_internal_none" model="ir.rule">
+        <field name="name">Equipment: other employees see none</field>
+        <field name="model_id" ref="maintenance.model_maintenance_equipment"/>
+        <field name="domain_force">[('id', '=', False)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="rule_maintenance_university_equipment_worker_all" model="ir.rule">
+        <field name="name">Equipment: maintenance team reads all</field>
+        <field name="model_id" ref="maintenance.model_maintenance_equipment"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('group_maintenance_worker'))]"/>
+    </record>
+    <!-- Decision de l'utilisateur, 2026-12-17 : les RH ne gerent plus le parc d'office
+         (hr_maintenance les en faisait gestionnaires). -->
+    <record id="hr.group_hr_user" model="res.groups">
+        <field name="implied_ids" eval="[(3, ref('maintenance.group_equipment_manager'))]"/>
+    </record>
+
     <record id="rule_maintenance_university_request_time_manager_all" model="ir.rule">
         <field name="name">Maintenance Request Time Log: Manager sees all</field>
         <field name="model_id" ref="model_maintenance_university_request_time"/>

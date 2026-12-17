@@ -124,6 +124,17 @@ class TestReviewFixes(HisLeaveCase):
         colleague = public.with_user(self.employee_user).browse(self.employee.id).read(["his_fitness"])[0]
         self.assertFalse(colleague["his_fitness"])
 
+    def test_manager_reads_no_fitness_outside_team(self):
+        outsider = self.env["hr.employee"].create({"name": "Omar Autre Equipe"})
+        visits = self.env["his.hr.medical.visit"]
+        for emp in (self.employee, outsider):
+            visits.create({"employee_id": emp.id, "kind": "periodic", "date": self.today, "result": "unfit"})
+        employees = self.env["hr.employee"].with_user(self.manager_user)
+        self.assertEqual(employees.browse(self.employee.id).his_fitness, "unfit")
+        self.assertFalse(employees.browse(outsider.id).his_fitness)
+        self.assertFalse(employees.browse(outsider.id).his_fitness_date)
+        self.assertEqual(self.env["hr.employee"].with_user(self.admin_user).browse(outsider.id).his_fitness, "unfit")
+
     # I4 : un conge bascule en arret apres coup suit le parcours d'un arret.
     def test_switching_to_sick_moves_certificate(self):
         leave = self._leave(self.exceptional, days_ahead=40)

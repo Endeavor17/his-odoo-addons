@@ -106,6 +106,10 @@ class TestSickness(HisLeaveCase):
         self.assertEqual(deadline.state, "done")
         report = self.env.ref("his_hr_leave.action_report_work_accident")
         self.env["ir.actions.report"].with_user(self.admin_user)._render_qweb_pdf(report, leave.ids)
+        # Numero de securite sociale et date de naissance : l'Administration RH seulement,
+        # meme par l'adresse /report/ que le menu Imprimer ne montre pas.
+        with self.assertRaisesRegex(AccessError, "not allowed to print"):
+            self.env["ir.actions.report"].with_user(self.manager_user)._render_qweb_html(report, leave.ids)
 
     def test_return_visit_deadline_and_manager_activity(self):
         long_leave = self._declare(self.sick, self.today + timedelta(days=20), self.today + timedelta(days=49))

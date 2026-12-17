@@ -216,3 +216,17 @@ class TestSheet(InterviewMixin, HisAcadCase):
             with self.subTest(key), self.assertRaises(AccessError), self.cr.savepoint():
                 Line.with_context(**{f"default_{key}": value}).create(vals)
         self.assertTrue(Line.create(vals))
+
+    def test_sheet_line_and_semester_steering(self):
+        person = self.env["his.person"].create({"name": "Steering Teacher", "type_personne": "enseignant"})
+        sheet = self.env["his.acad.sheet"].create(
+            {"person_id": person.id, "semester_id": self.semester.id, "source": "classroom_recruitment"}
+        )
+        line = self.env["his.acad.sheet.line"].create({"sheet_id": sheet.id, "module_id": self.mod_a.id})
+        for vals in ({"rate_family": "flipped_content"}, {"planned_hours": 999}):
+            with self.assertRaises(AccessError, msg=str(vals)), self.cr.savepoint():
+                line.with_user(self.users["pedagogy"]).write(vals)
+        for vals in ({"renewal_deadline": "2030-01-01"}, {"his_acad_attendance_tab": "X"}):
+            with self.assertRaises(AccessError, msg=str(vals)), self.cr.savepoint():
+                self.semester.with_user(self.users["pedagogy"]).write(vals)
+        self.semester.with_user(self.users["hr"]).write({"renewal_deadline": "2030-01-01"})

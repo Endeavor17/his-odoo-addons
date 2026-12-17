@@ -30,10 +30,18 @@ class HrEmployee(models.Model):
         groups="his_hr_dossier.group_hr_team_manager,hr.group_hr_user",
     )
 
+    @api.depends_context("uid")
     def _compute_his_fitness(self):
+        """La RH pour tous ; une responsable pour son equipe seulement (comme le profil public)."""
         Visit = self.env["his.hr.medical.visit"].sudo()
+        user = self.env.user
+        everyone = self.env.su or user.has_group("hr.group_hr_user")
+        me = user.employee_ids
+        team = self.sudo().search([("id", "child_of", me.ids)]) - me if me and not everyone else self.browse()
         for emp in self:
-            visit = Visit.search([("employee_id", "=", emp.id), ("result", "!=", False)], limit=1)
+            visit = Visit.browse()
+            if everyone or emp.id in team.ids:
+                visit = Visit.search([("employee_id", "=", emp.id), ("result", "!=", False)], limit=1)
             emp.his_fitness = visit.result
             emp.his_fitness_date = visit.date
 

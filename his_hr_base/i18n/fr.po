@@ -163,3 +163,14 @@ msgstr "Le matricule est attribué par le système : il se lit sur la fiche pers
 #: model:ir.model,name:his_hr_base.model_res_users
 msgid "User"
 msgstr "Utilisateur"
+
+#. module: his_hr_base
+#. odoo-python
+#: code:addons/his_hr_base/models/ir_actions_report.py:0
+msgid "You are not allowed to print the document %s."
+msgstr "Vous n'êtes pas autorisé à imprimer le document %s."
+
+#. module: his_hr_base
+#: model:ir.model,name:his_hr_base.model_ir_actions_report
+msgid "Report Action"
+msgstr "Action de rapport"

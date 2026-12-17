@@ -1,6 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from . import (
+    test_affectation,
     test_escalade_role_poste,
     test_his_role,
     test_langue_interface,

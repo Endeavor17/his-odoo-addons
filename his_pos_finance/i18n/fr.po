@@ -1272,3 +1272,21 @@ msgstr "Ligne de relevé bancaire"
 #: model:ir.model,name:his_pos_finance.model_account_move
 msgid "Journal Entry"
 msgstr "Pièce comptable"
+
+#. module: his_pos_finance
+#. odoo-python
+#: code:addons/his_pos_finance/models/pos_order.py:0
+msgid "%s: a discount needs the authorisation of a POS manager."
+msgstr "%s : une remise demande l'autorisation d'un responsable de caisse."
+
+#. module: his_pos_finance
+#. odoo-python
+#: code:addons/his_pos_finance/models/pos_order.py:0
+msgid "Back-office discount by %s"
+msgstr "Remise au back-office par %s"
+
+#. module: his_pos_finance
+#. odoo-python
+#: code:addons/his_pos_finance/models/his_cash_transfer.py:0
+msgid "A cash transfer starts as a draft; it moves through its buttons."
+msgstr "Un transfert d'espèces commence en brouillon et n'avance que par ses boutons."

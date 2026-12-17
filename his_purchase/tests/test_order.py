@@ -138,6 +138,8 @@ class TestOrder(HisPurchaseCase):
         _request, order = self._investment_order(10801)  # 21602 HT
         with self.assertRaisesRegex(UserError, "more than 20% above"):
             order.with_user(self.manager).button_approve()
+        with self.assertRaisesRegex(UserError, "more than 20% above"):
+            order.with_user(self.manager).button_approve(force=True)
         # Recette 2026-10-21 : une regle de rangement sur WH/Stock (Patrimoine)
         # faisait echouer la reception creee sous le directeur, sans droit stock.
         stock = self.env["stock.warehouse"].search([("company_id", "=", order.company_id.id)], limit=1).lot_stock_id

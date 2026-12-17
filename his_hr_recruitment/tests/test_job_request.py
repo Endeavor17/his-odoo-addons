@@ -168,3 +168,17 @@ class TestJobRequest(HisRecruitmentCase):
                 job.write(vals)
             with self.subTest(vals), self.assertRaises(AccessError):
                 Job.create({"name": "Side door 2", "his_staff": True, **vals})
+
+    def test_request_moves_through_its_buttons(self):
+        req = self._request()
+        req.action_submit()
+        for vals in ({"state": "approved"}, {"hired_count": 3}, {"decided_by_id": self.talent_user.id}):
+            with self.assertRaises(AccessError, msg=str(vals)), self.cr.savepoint():
+                req.with_user(self.talent_user).write(vals)
+        opinion = (
+            self.env["his.hr.job.request.opinion"]
+            .with_user(self.talent_user)
+            .create({"request_id": req.id, "body": "<p>Avis</p>"})
+        )
+        with self.assertRaises(AccessError):
+            opinion.with_user(self.talent_user).write({"author_id": self.head_user.id})

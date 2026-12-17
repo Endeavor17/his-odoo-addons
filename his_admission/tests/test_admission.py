@@ -1035,3 +1035,49 @@ class TestAdmission(TransactionCase):
         piece.obligatoire = False
         with self.assertRaisesRegex(ValidationError, "required document"), self.cr.savepoint():
             piece.fourni = False
+
+    def test_sante_identite_et_famille_reservees_au_dossier(self):
+        """Tout autre lecteur du referentiel (assistance, RH) ne lit ni la sante, ni l'identite, ni la famille."""
+        person = self._dossier().person_id
+        person.sudo().write({"etat_sante": "Asthme", "numero_identite": "123456789", "tuteur_telephone": "0550"})
+        lecteurs = self.env["res.groups"].create({"name": "Lecteurs du referentiel (test)"})
+        self.env["ir.model.access"].create(
+            {
+                "name": "lecture test",
+                "model_id": self.env.ref("his_person_core.model_his_person").id,
+                "group_id": lecteurs.id,
+                "perm_read": True,
+            }
+        )
+        # comme l'assistance et la RH : le contact de l'etudiant rouvert a leur groupe
+        self.env["ir.rule"].create(
+            {
+                "name": "contacts test",
+                "model_id": self.env.ref("base.model_res_partner").id,
+                "groups": [(4, lecteurs.id)],
+                "domain_force": "[(1, '=', 1)]",
+            }
+        )
+        lecteur = new_test_user(self.env, login="zz_lecteur", groups="base.group_user")
+        lecteur.group_ids = [(4, lecteurs.id)]
+        self.assertEqual(person.with_user(lecteur).name, person.name)
+        for champ in ("etat_sante", "numero_identite", "tuteur_telephone", "date_naissance", "pere_nom"):
+            with self.assertRaises(AccessError, msg=champ):
+                person.with_user(lecteur).read([champ])
+        agent = new_test_user(self.env, login="zz_adm5", groups="base.group_user,his_admission.group_his_admission")
+        self.assertEqual(person.with_user(agent).etat_sante, "Asthme")
+
+    def test_seuls_le_guichet_et_l_admission_encaissent(self):
+        """Un conseiller lit le dossier : il n'encaisse pas et n'emet pas de matricule."""
+        conseiller = new_test_user(
+            self.env, login="zz_cons_enc", groups="base.group_user,his_crm_pipeline.group_admissions_conseiller"
+        )
+        dossier = self._dossier()
+        with self.assertRaisesRegex(AccessError, "records a payment"):
+            dossier.with_user(conseiller).action_encaisser_frais_inscription()
+        self.assertFalse(dossier.frais_inscription_payes)
+        guichet = new_test_user(
+            self.env, login="zz_guichet_enc", groups="base.group_user,his_admission.group_his_finance"
+        )
+        dossier.with_user(guichet).action_encaisser_frais_inscription()
+        self.assertTrue(dossier.frais_inscription_payes)

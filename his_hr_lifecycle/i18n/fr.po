@@ -2692,3 +2692,15 @@ msgstr "Seule la RH administrative annule un départ."
 #: code:addons/his_hr_lifecycle/models/his_hr_departure.py:0
 msgid "Cancel a departure instead of deleting it."
 msgstr "Annulez un départ au lieu de le supprimer."
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_departure.py:0
+msgid "Only HR Administration closes a departure."
+msgstr "Seule l'Administration RH clôture un départ."
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_contract_review.py:0
+msgid "A contract review moves through its buttons only."
+msgstr "Une revue de contrat n'avance que par ses boutons."

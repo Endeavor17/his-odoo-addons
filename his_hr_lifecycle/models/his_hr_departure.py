@@ -3,7 +3,7 @@ from datetime import timedelta
 
 from markupsafe import Markup
 from odoo import _, api, fields, models
-from odoo.addons.his_hr_dossier.models.lang import his_lang_id
+from odoo.addons.his_hr_dossier.models.lang import his_detached_mail, his_lang_id
 from odoo.exceptions import AccessError, UserError, ValidationError
 
 REASONS = [
@@ -226,15 +226,17 @@ class HisHrDeparture(models.Model):
         self.exit_input_id = answer
         if email:
             link = answer.get_base_url() + answer.get_start_url()
+            # Le lien ouvre les reponses : jamais dans l'historique du depart, que lisent la
+            # responsable, l'informatique et la paie.
             self.env["mail.mail"].sudo().create(
-                {
-                    "subject": _("Your exit interview"),
-                    "email_to": email,
-                    "body_html": Markup("<p>%s</p><p><a href='%s'>%s</a></p>")
+                his_detached_mail(
+                    self._his_company()._his_hr_user("admin"),
+                    subject=_("Your exit interview"),
+                    email_to=email,
+                    body_html=Markup("<p>%s</p><p><a href='%s'>%s</a></p>")
                     % (_("Please tell us why you are leaving. Your answers stay confidential."), link, _("Answer")),
-                    "model": self._name,
-                    "res_id": self.id,
-                }
+                    auto_delete=True,
+                )
             )
 
     # --- Quitus -------------------------------------------------------------------
@@ -351,6 +353,8 @@ class HisHrDeparture(models.Model):
             dep._his_cnas_exit().action_done()
 
     def action_close(self):
+        if not (self.env.su or self.env.user.has_group("his_hr_dossier.group_hr_admin")):
+            raise AccessError(_("Only HR Administration closes a departure."))
         for dep in self.sudo():
             cnas_exit = dep._his_cnas_exit()
             missing = []

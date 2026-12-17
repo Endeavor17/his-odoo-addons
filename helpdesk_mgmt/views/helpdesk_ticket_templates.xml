@@ -198,10 +198,15 @@
                             >
                                 <t t-foreach="closed_stages" t-as="stage">
                                     <form
-                                        method="GET"
+                                        method="POST"
                                         t-attf-action="/ticket/close"
                                         class="col-12 d-flex pb-1"
                                     >
+                                        <input
+                                            type="hidden"
+                                            name="csrf_token"
+                                            t-att-value="request.csrf_token()"
+                                        />
                                         <input
                                             type="hidden"
                                             name="ticket_id"

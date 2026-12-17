@@ -1566,3 +1566,9 @@ msgstr "ساعات العمل"
 #: model:ir.model.fields.selection,name:maintenance_university.selection__maintenance_university_workday_segment__kind__work
 msgid "Working"
 msgstr "قيد العمل"
+
+#. module: maintenance_university
+#. odoo-python
+#: code:addons/maintenance_university/models/maintenance_university_finding.py:0
+msgid "The status of a finding changes through its buttons only."
+msgstr "لا تتغير حالة المعاينة إلا عبر أزرارها."

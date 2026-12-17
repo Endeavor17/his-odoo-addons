@@ -6,7 +6,7 @@ from datetime import timedelta
 from dateutil.relativedelta import relativedelta
 from markupsafe import Markup
 from odoo import _, api, fields, models, tools
-from odoo.addons.his_hr_dossier.models.lang import his_lang, his_lang_id
+from odoo.addons.his_hr_dossier.models.lang import his_detached_mail, his_lang, his_lang_id
 from odoo.exceptions import AccessError, UserError
 
 _logger = logging.getLogger(__name__)
@@ -198,6 +198,10 @@ class HrApplicant(models.Model):
         self.ensure_one()
         return self.job_id.sudo().his_requester_id.filtered("active") or self._his_company()._his_hr_user("head")
 
+    def _his_reply_user(self):
+        """Qui recoit la reponse d'un candidat a un courriel sans fiche (lien personnel, offre)."""
+        return self._his_recruiter()
+
     def _his_recruiter(self):
         self.ensure_one()
         return self.job_id.sudo().user_id.filtered("active") or self._his_company()._his_hr_user("talent")
@@ -222,10 +226,14 @@ class HrApplicant(models.Model):
         name = self.partner_name
         return lambda env: env._("Keep or reject the CV of %s", name)
 
-    def _his_send(self, template_xmlid):
+    def _his_send(self, template_xmlid, detach=False):
+        """`detach` : le courriel porte un lien personnel, il ne passe pas par l'historique de la
+        candidature, que lisent la demandeuse du poste et les recruteurs."""
         template = self.env.ref(template_xmlid).sudo()
         for app in self.sudo():
-            template.with_context(lang=his_lang(self.env)).send_mail(app.id)
+            template.with_context(lang=his_lang(self.env)).send_mail(
+                app.id, email_values=his_detached_mail(app._his_reply_user()) if detach else None
+            )
 
     def _his_send_link(self, template_xmlid):
         """Nouveau lien personnel (reservation, offre, vivier), puis le courriel."""
@@ -237,7 +245,7 @@ class HrApplicant(models.Model):
                     "his_token_expires_on": fields.Date.today() + timedelta(days=days),
                 }
             )
-            app._his_send(template_xmlid)
+            app._his_send(template_xmlid, detach=True)
 
     def _his_link_valid(self):
         self.ensure_one()
@@ -744,7 +752,7 @@ class HrApplicant(models.Model):
         )
         template = self.env.ref("his_hr_recruitment.mail_template_offer").sudo()
         template.with_context(lang=his_lang(self.env)).send_mail(
-            self.id, email_values={"attachment_ids": [(4, attachment.id)]}
+            self.id, email_values=his_detached_mail(self._his_reply_user(), attachment_ids=[(4, attachment.id)])
         )
 
     def _his_hiring_vals(self):
@@ -842,7 +850,9 @@ class HrApplicant(models.Model):
             try:
                 with self.env.cr.savepoint():
                     if not app.his_offer_reminded and app.his_offer_sent_on + timedelta(days=remind) <= today:
-                        template.with_context(lang=his_lang(self.env)).send_mail(app.id)
+                        template.with_context(lang=his_lang(self.env)).send_mail(
+                            app.id, email_values=his_detached_mail(app._his_reply_user())
+                        )
                         app.his_offer_reminded = True
                     if (
                         not app.his_offer_expired_listed

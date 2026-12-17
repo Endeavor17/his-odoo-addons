@@ -84,6 +84,11 @@ class HisSupplierRating(models.Model):
             raise AccessError(_("Only Finance can give the Finance rating."))
         return ratings
 
+    def write(self, vals):
+        if (vals.get("side") == "finance" or "finance" in self.mapped("side")) and not is_finance(self.env):
+            raise AccessError(_("Only Finance can give the Finance rating."))
+        return super().write(vals)
+
 
 class ResPartner(models.Model):
     _inherit = "res.partner"

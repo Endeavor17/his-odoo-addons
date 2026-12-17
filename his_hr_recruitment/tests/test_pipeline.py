@@ -52,6 +52,10 @@ class TestPipeline(HisRecruitmentCase):
         self.assertTrue(app.his_token_expires_on)
         book = self._mails_to("nadia@cand.test").filtered(lambda m: app.sudo().his_token in (m.body_html or ""))
         self.assertEqual(len(book), 1)
+        # Le lien agit au nom du candidat : la demandeuse du poste lit la candidature, pas ce lien.
+        self.assertFalse(book.model)
+        self.assertTrue(book.reply_to)
+        self.assertFalse(app.sudo().message_ids.filtered(lambda m: app.sudo().his_token in (m.body or "")))
 
     def test_reject_notifies_and_asks_pool_consent(self):
         app = self._apply()

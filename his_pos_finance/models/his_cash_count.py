@@ -10,6 +10,8 @@ caisse au moment du comptage.
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, ValidationError
 
+COUNT_COMPUTED = {"expected", "difference", "date", "user_id"}
+
 
 class HisCashCount(models.Model):
     _name = "his.cash.count"
@@ -72,6 +74,13 @@ class HisCashCount(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
+        if not self.env.su:
+            # L'attendu, l'ecart, la date et le compteur se calculent : jamais fournis par l'appelant.
+            now = fields.Datetime.now()
+            vals_list = [
+                dict({k: v for k, v in vals.items() if k not in COUNT_COMPUTED}, date=now, user_id=self.env.uid)
+                for vals in vals_list
+            ]
         journals = self.env["account.journal"].browse([vals.get("journal_id") for vals in vals_list])
         for journal in journals:
             if not self._his_may_count(journal):

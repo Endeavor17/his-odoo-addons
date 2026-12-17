@@ -1,6 +1,10 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 from odoo import fields, models
 
+# Sante, identite, adresse et famille d'un etudiant : le dossier d'admission seulement, pas
+# chaque lecteur du referentiel (assistance, RH).
+PRIVATE = "his_person_core.group_his_person_manager,his_admission.group_his_admission"
+
 
 class HisPerson(models.Model):
     """Etat civil et famille : sur la personne, pas sur le dossier.
@@ -21,37 +25,38 @@ class HisPerson(models.Model):
         selection=[("male", "Male"), ("female", "Female")],
         string="Gender",
     )
-    date_naissance = fields.Date(string="Date of Birth")
-    commune_naissance = fields.Char(string="Municipality of Birth")
-    wilaya_naissance = fields.Char(string="Wilaya of Birth")
+    date_naissance = fields.Date(string="Date of Birth", groups=PRIVATE)
+    commune_naissance = fields.Char(string="Municipality of Birth", groups=PRIVATE)
+    wilaya_naissance = fields.Char(string="Wilaya of Birth", groups=PRIVATE)
     numero_identite = fields.Char(
         string="National ID Number",
         copy=False,
         help="Number of the national ID document.",
+        groups=PRIVATE,
     )
-    date_expiration_identite = fields.Date(string="ID Document Expiry")
+    date_expiration_identite = fields.Date(string="ID Document Expiry", groups=PRIVATE)
     # Texte libre et non Selection : le classeur y trouve « bonne sante » dans
     # 135 cas sur 152, puis douze descriptions medicales toutes differentes
     # (« a subi une operation au cerveau, doit sortir de classe parfois »).
     # Une Selection perdrait exactement l'information qui compte.
-    etat_sante = fields.Char(string="Health Status")
-    adresse_residence = fields.Char(string="Home Address")
+    etat_sante = fields.Char(string="Health Status", groups=PRIVATE)
+    adresse_residence = fields.Char(string="Home Address", groups=PRIVATE)
 
     # --- Famille -------------------------------------------------------------
 
-    pere_nom = fields.Char(string="Father's Name")
-    pere_profession = fields.Char(string="Father's Occupation")
-    pere_telephone = fields.Char(string="Father's Phone")
-    pere_email = fields.Char(string="Father's Email")
+    pere_nom = fields.Char(string="Father's Name", groups=PRIVATE)
+    pere_profession = fields.Char(string="Father's Occupation", groups=PRIVATE)
+    pere_telephone = fields.Char(string="Father's Phone", groups=PRIVATE)
+    pere_email = fields.Char(string="Father's Email", groups=PRIVATE)
 
-    mere_nom = fields.Char(string="Mother's Surname")
-    mere_prenom = fields.Char(string="Mother's First Name")
-    mere_profession = fields.Char(string="Mother's Occupation")
+    mere_nom = fields.Char(string="Mother's Surname", groups=PRIVATE)
+    mere_prenom = fields.Char(string="Mother's First Name", groups=PRIVATE)
+    mere_profession = fields.Char(string="Mother's Occupation", groups=PRIVATE)
 
     # Le tuteur n'est pas toujours un parent — le classeur en cite qui sont la
     # mere, le pere, ou un tiers. D'ou le champ relation, en texte libre.
-    tuteur_nom = fields.Char(string="Guardian's Full Name")
-    tuteur_relation = fields.Char(string="Relationship to Student")
-    tuteur_telephone = fields.Char(string="Guardian's Phone")
-    tuteur_email = fields.Char(string="Guardian's Email")
-    tuteur_adresse = fields.Char(string="Guardian's Address")
+    tuteur_nom = fields.Char(string="Guardian's Full Name", groups=PRIVATE)
+    tuteur_relation = fields.Char(string="Relationship to Student", groups=PRIVATE)
+    tuteur_telephone = fields.Char(string="Guardian's Phone", groups=PRIVATE)
+    tuteur_email = fields.Char(string="Guardian's Email", groups=PRIVATE)
+    tuteur_adresse = fields.Char(string="Guardian's Address", groups=PRIVATE)

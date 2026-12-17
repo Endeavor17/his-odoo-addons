@@ -127,7 +127,24 @@ class MaintenanceUniversityFinding(models.Model):
                     )
                 )
 
+    def _check_status_fields(self, fields_set):
+        if (
+            {"state", "created_request_id"} & fields_set
+            and not self.env.su
+            and not self.env.user.has_group("maintenance_university.group_maintenance_manager")
+        ):
+            raise UserError(_("The status of a finding changes through its buttons only."))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        findings = super().create(vals_list)
+        # Sur le resultat : un default_* du contexte ne passe pas par les valeurs.
+        if findings.filtered(lambda f: f.state != "draft" or f.created_request_id):
+            findings._check_status_fields({"state"})
+        return findings
+
     def write(self, vals):
+        self._check_status_fields(set(vals))
         # Same defense-in-depth shape as maintenance.request's write() guard:
         # once this has been submitted, only a manager can still change what
         # it actually says.
@@ -156,7 +173,7 @@ class MaintenanceUniversityFinding(models.Model):
                 "maintenance_university.group_maintenance_manager"
             ):
                 raise UserError(_("Only the person who logged this can submit it."))
-        self.write({"state": "submitted"})
+        self.sudo().write({"state": "submitted"})
 
     def action_convert_to_request(self):
         self.ensure_one()

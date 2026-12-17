@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Une societe ne lit pas les dossiers d'une autre : regles globales (sans groupe). -->
+    <record id="rule_his_hr_deadline_company" model="ir.rule">
+        <field name="name">HR deadlines: own companies</field>
+        <field name="model_id" ref="model_his_hr_deadline"/>
+        <field name="domain_force">[('employee_id.company_id', 'in', company_ids + [False])]</field>
+    </record>
+    <record id="rule_his_hr_acknowledgement_company" model="ir.rule">
+        <field name="name">Acknowledgements: own companies</field>
+        <field name="model_id" ref="model_his_hr_acknowledgement"/>
+        <field name="domain_force">['|', ('employee_id', '=', False), ('employee_id.company_id', 'in', company_ids + [False])]</field>
+    </record>
+</odoo>

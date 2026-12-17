@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
 
 from .common import PDF64, HisTrainingCase
@@ -107,7 +107,20 @@ class TestClose(HisTrainingCase):
         self.assertEqual(data["score"], 80.0)
         self.assertEqual(len(data["comments"]), 2)
         Plan._cron_his_training(now=datetime(2027, 3, 24, 8, 0))
-        self.assertTrue(session.his_report_attachment_id)
+        self.assertTrue(session.his_report_file_name)
+        # Remarques libres des participants : ni le PDF ni la piece jointe ne sont lisibles d'un salarie.
+        self.assertTrue(session.with_user(self.director_user).his_report_file)
+        with self.assertRaises(AccessError):
+            session.with_user(self.employee_user).read(["his_report_file"])
+        self.assertFalse(
+            self.env["ir.attachment"]
+            .with_user(self.employee_user)
+            .search([("res_model", "=", "event.event"), ("res_id", "=", session.id)])
+        )
+        with self.assertRaisesRegex(AccessError, "not allowed to print"):
+            self.env["ir.actions.report"].with_user(self.employee_user)._render_qweb_html(
+                "his_hr_training.report_training_evaluation", session.ids
+            )
         head_acts = session.sudo().activity_ids.filtered(lambda a: a.user_id == self.head_user)
         self.assertEqual(len(head_acts), 1)
         self.assertEqual(self._notified(session, self.director_user.partner_id), 1)
@@ -117,9 +130,9 @@ class TestClose(HisTrainingCase):
         Plan = self.env["his.hr.training.plan"]
         Plan._cron_his_training(now=datetime(2027, 3, 24, 7, 0))
         Plan._cron_his_training(now=datetime(2027, 3, 24, 8, 0))
-        self.assertFalse(session.his_report_attachment_id)
+        self.assertFalse(session.his_report_file_name)
         Plan._cron_his_training(now=datetime(2027, 3, 25, 7, 0))
-        self.assertTrue(session.his_report_attachment_id)
+        self.assertTrue(session.his_report_file_name)
 
     def test_certificate_filed_visible_to_employee(self):
         session, regs = self._done([self.employee])
@@ -143,7 +156,7 @@ class TestClose(HisTrainingCase):
         Plan = self.env["his.hr.training.plan"]
         Plan._cron_his_training(now=datetime(2027, 3, 24, 7, 0))
         Plan._cron_his_training(now=datetime(2027, 3, 25, 7, 0))
-        self.assertTrue(session.his_report_attachment_id)
+        self.assertTrue(session.his_report_file_name)
         with self.assertRaises(UserError):
             session.with_user(self.training_user).action_his_close()
         regs[0].write({"his_certificate_file": PDF64, "his_certificate_name": "a.pdf"})
@@ -163,7 +176,7 @@ class TestClose(HisTrainingCase):
         for hour in (7, 8):
             Plan._cron_his_training(now=datetime(2027, 3, 25, hour, 0))
         reports = self.env["ir.attachment"].search(
-            [("res_model", "=", "event.event"), ("res_id", "=", session.id), ("name", "like", "report")]
+            [("res_model", "=", "event.event"), ("res_id", "=", session.id), ("res_field", "=", "his_report_file")]
         )
         self.assertEqual(len(reports), 1)
 

@@ -5,7 +5,7 @@ from datetime import timedelta
 from dateutil.relativedelta import relativedelta
 from markupsafe import Markup
 from odoo import _, api, fields, models
-from odoo.addons.his_hr_dossier.models.lang import his_lang, his_lang_id
+from odoo.addons.his_hr_dossier.models.lang import his_detached_mail, his_lang, his_lang_id
 from odoo.exceptions import AccessError, UserError, ValidationError
 
 _logger = logging.getLogger(__name__)
@@ -284,7 +284,7 @@ class HisHrHiring(models.Model):
             for doc_type in hiring._his_missing_document_types() - hiring.sudo().document_ids.type_id:
                 Doc.create({"hiring_id": hiring.id, "type_id": doc_type.id})
             hiring.sudo().write(dict(hiring._his_new_token_vals(), state="collecting"))
-            hiring._his_send("his_hr_lifecycle.mail_template_hiring_upload")
+            hiring._his_send("his_hr_lifecycle.mail_template_hiring_upload", detach=True)
             hiring._his_check_complete()
 
     def _his_new_token_vals(self):
@@ -296,16 +296,19 @@ class HisHrHiring(models.Model):
             "escalated": False,
         }
 
-    def _his_send(self, template_xmlid):
+    def _his_send(self, template_xmlid, detach=False):
+        """`detach` : le lien de depot ouvre le dossier de la recrue, il ne passe pas par
+        l'historique de l'embauche."""
         template = self.env.ref(template_xmlid).sudo()
         for hiring in self:
-            template.with_context(lang=his_lang(self.env)).send_mail(hiring.id)
+            values = his_detached_mail(hiring.company_id._his_hr_user("admin")) if detach else None
+            template.with_context(lang=his_lang(self.env)).send_mail(hiring.id, email_values=values)
 
     def action_resend_link(self):
         self._his_check_admin()
         for hiring in self.filtered(lambda h: h.state in UPLOAD_STATES):
             hiring.sudo().write(hiring._his_new_token_vals())
-            hiring._his_send("his_hr_lifecycle.mail_template_hiring_upload")
+            hiring._his_send("his_hr_lifecycle.mail_template_hiring_upload", detach=True)
 
     @api.ondelete(at_uninstall=False)
     def _unlink_only_draft_or_cancelled(self):
@@ -378,7 +381,7 @@ class HisHrHiring(models.Model):
                         not expired
                         and (hiring.last_reminder_on or hiring.link_sent_on) + timedelta(days=every) <= today
                     ):
-                        hiring._his_send("his_hr_lifecycle.mail_template_hiring_reminder")
+                        hiring._his_send("his_hr_lifecycle.mail_template_hiring_reminder", detach=True)
                         hiring.last_reminder_on = today
                     if not hiring.escalated and hiring.link_sent_on + timedelta(days=escalate_after) <= today:
                         hiring._his_task_for(hiring.company_id._his_hr_user("admin"), "_his_summary_missing")

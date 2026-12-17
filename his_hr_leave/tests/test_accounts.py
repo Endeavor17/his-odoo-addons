@@ -1,5 +1,6 @@
 from odoo.addons.his_hr_lifecycle.tests.common import HisHiringCase
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, UserError
+from odoo.tests import tagged
 
 from .common import HisLeaveCase
 
@@ -67,6 +68,26 @@ class TestAccounts(HisLeaveCase):
             {"login": user.login, "password": line["password"], "type": "password"}, {"interactive": False}
         )
         self.assertNotIn("password", self.env["his.hr.first.login"]._fields)
+
+
+@tagged("post_install", "-at_install")
+class TestPaperSheetRoles(HisLeaveCase):
+    """Apres tous les modules : le poste donne ses roles (his_access_base) a la creation du compte."""
+
+    def test_first_login_sheet_refused_once_the_account_takes_roles(self):
+        # Le compte n'existe pas encore au controle : il prend les roles de son poste a la creation.
+        if "his.role" not in self.env:
+            self.skipTest("his_access_base")
+        role = self.env["his.role"].create(
+            {"name": "Buyer (test)", "group_ids": [(6, 0, self.env.ref("his_access_base.group_annuaire").ids)]}
+        )
+        emp = self.env["hr.employee"].create({"name": "Role Person", "work_email": "role.person@his.test"})
+        emp.job_id = self.env["hr.job"].create({"name": "Buyer (sheet test)", "role_ids": [(6, 0, role.ids)]})
+        wizard = self.env["his.hr.first.login"].with_user(self.admin_user).create({"employee_ids": [(6, 0, emp.ids)]})
+        with self.assertRaisesRegex(UserError, "carrying roles"), self.env.cr.savepoint():
+            wizard.action_print()
+        emp.invalidate_recordset()
+        self.assertFalse(emp.user_id, "the refused sheet creates no account")
 
 
 class TestHiringAccount(HisHiringCase):

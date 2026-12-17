@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Une societe ne lit pas les dossiers d'une autre : regles globales (sans groupe). -->
+    <record id="rule_his_hr_medical_visit_company" model="ir.rule">
+        <field name="name">Medical visits: own companies</field>
+        <field name="model_id" ref="model_his_hr_medical_visit"/>
+        <field name="domain_force">[('employee_id.company_id', 'in', company_ids + [False])]</field>
+    </record>
+</odoo>

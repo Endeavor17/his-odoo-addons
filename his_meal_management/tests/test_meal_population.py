@@ -629,6 +629,39 @@ class TestWaysToEatForFree(EveryRoleAtOnce, AccountTestInvoicingCommon):
         refund._apply_meal_credits()
         self.assertEqual(self.student.meal_credits_remaining, 6.0, "someone else's meal was refunded to him")
 
+    def test_a_meal_is_refunded_once_and_never_beyond_its_ticket(self):
+        """Un repas se rembourse une fois, jamais au-dela de son ticket."""
+        self._fund()
+        meal = self._order([(self.meal_600, 1, 0.0)], partner=self.student)
+        meal._apply_meal_credits()
+        self.assertEqual(self.student.meal_credits_remaining, 5.0)
+        big = self._order([(self.meal_600, -5, 0.0)], partner=self.student)
+        big.lines.refunded_orderline_id = meal.lines
+        with self.assertRaisesRegex(UserError, "already refunded"), self.env.cr.savepoint():
+            big._apply_meal_credits()
+        self._refund(meal)._apply_meal_credits()
+        self.assertEqual(self.student.meal_credits_remaining, 6.0)
+        with self.assertRaisesRegex(UserError, "already refunded"), self.env.cr.savepoint():
+            self._refund(meal)._apply_meal_credits()
+        self.assertEqual(self.student.meal_credits_remaining, 6.0, "the same meal was refunded twice")
+
+    def test_a_meal_on_the_allowance_gives_no_credit_back(self):
+        """Seuls les credits que le ticket a pris reviennent : pas un repas mange sur l'avance."""
+        self._fund()  # 6 credits
+        self._order([(self.meal_600, 6, 0.0)], partner=self.student)._apply_meal_credits()
+        on_allowance = self._order([(self.meal_600, 1, 0.0)], partner=self.student)
+        on_allowance._apply_meal_credits()
+        before = self.student.meal_credits_remaining
+        self._refund(on_allowance)._apply_meal_credits()
+        self.assertEqual(self.student.meal_credits_remaining, before, "a credit came from the allowance")
+
+    def test_a_plan_is_refunded_only_from_its_ticket(self):
+        """Un forfait se rembourse depuis son ticket."""
+        self._fund()
+        with self.assertRaisesRegex(UserError, "its own ticket"), self.env.cr.savepoint():
+            self._order([(self.plan, -1, -3000.0)], partner=self.student)._apply_meal_credits()
+        self.assertEqual(self.student.meal_credits_remaining, 6.0)
+
     # --- who the credits belong to ---------------------------------------
     def test_a_meal_cannot_be_charged_to_somebody_else(self):
         """The order's partner is the only account it can touch."""

@@ -69,7 +69,8 @@ patch(PosStore.prototype, {
             return;
         }
         await super.setDiscountFromUI(...arguments);
-        this.hisRecord([line], approval);
+        // Le coeur pose aussi la remise sur les lignes d'une formule : elles portent l'autorisation.
+        this.hisRecord([line, ...(line.combo_line_ids || [])], approval);
     },
 });
 

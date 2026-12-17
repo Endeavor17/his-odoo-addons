@@ -665,3 +665,41 @@ msgstr "Celui qui saisit les missions des enseignants n'est pas celui qui les pa
 #: code:addons/his_access_base/models/separation.py:0
 msgid "The controller checks the work of others: this role is held with no operating role."
 msgstr "Le contrôleur relit le travail des autres : ce rôle ne se cumule avec aucun métier."
+
+
+#. module: his_access_base
+#: model:ir.model.fields,field_description:his_access_base.field_hr_job__his_reserved_assignment
+msgid "Assigned by the Access Administrator"
+msgstr "Attribué par l'administrateur des droits"
+
+
+#. module: his_access_base
+#: model:ir.model,name:his_access_base.model_hr_version
+msgid "Employee Contract"
+msgstr "Contrat de l'employé"
+
+#. module: his_access_base
+#. odoo-python
+#: code:addons/his_access_base/models/res_users.py:0
+msgid "Only the access administrator confirms a reserved position."
+msgstr "Seul l'administrateur des droits confirme un poste réservé."
+
+#. module: his_access_base
+#: model:ir.model.fields,field_description:his_access_base.field_res_users__his_confirmed_job_id
+msgid "Confirmed Reserved Position"
+msgstr "Poste réservé confirmé"
+
+#. module: his_access_base
+#: model:ir.model.fields,help:his_access_base.field_res_users__his_confirmed_job_id
+msgid "The reserved position the access administrator confirmed for this account."
+msgstr "Le poste réservé que l'administrateur des droits a confirmé pour ce compte."
+
+#. module: his_access_base
+#: model:ir.model.fields.selection,name:his_access_base.selection__res_users__his_access_issue__reserved_pending
+msgid "Reserved position awaiting the access administrator"
+msgstr "Poste réservé en attente de l'administrateur des droits"
+
+#. module: his_access_base
+#: model:ir.model.fields,help:his_access_base.field_hr_job__his_reserved_assignment
+msgid "Its roles reach an account only once the access administrator confirms its holders (Apply to Holders)."
+msgstr "Ses rôles n'arrivent à un compte qu'une fois ses titulaires confirmés par l'administrateur des droits (Appliquer aux titulaires)."

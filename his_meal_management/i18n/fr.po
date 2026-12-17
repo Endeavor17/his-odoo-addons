@@ -1776,3 +1776,21 @@ msgstr "Un mouvement repas est écrit par l'opération qu'il enregistre, jamais 
 #: code:addons/his_meal_management/wizard/meal_adjust_wizard.py:0
 msgid "You cannot correct your own meal credits: another Meal Officer does it."
 msgstr "Vous ne pouvez pas corriger vos propres crédits repas : un autre responsable des repas s'en charge."
+
+#. module: his_meal_management
+#. odoo-python
+#: code:addons/his_meal_management/models/pos_order.py:0
+msgid "%s: a meal plan is refunded from its own ticket."
+msgstr "%s : un forfait repas se rembourse depuis son propre ticket."
+
+#. module: his_meal_management
+#. odoo-python
+#: code:addons/his_meal_management/models/pos_order.py:0
+msgid "%s: this ticket was already refunded."
+msgstr "%s : ce ticket a déjà été remboursé."
+
+#. module: his_meal_management
+#. odoo-python
+#: code:addons/his_meal_management/models/res_partner.py:0
+msgid "The till does not serve applicants."
+msgstr "La caisse ne sert pas les candidats."

@@ -31,7 +31,7 @@ de production de contenu (voir
 | | |
 |---|---|
 | **Adresse** | http://localhost:8069 — base `crm_demo` |
-| **Mot de passe** | `his2026` pour **tous** les comptes |
+| **Mot de passe** | celui de `HIS_SEED_PASSWORD`, communiqué à part pour **tous** les comptes |
 | **Navigateur** | Ouvrez **une fenêtre par rôle** et laissez-les ouvertes. |
 
 > Dans Chrome et Edge, **tous les onglets privés partagent la même session** :
@@ -50,7 +50,7 @@ MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' docker compose run --rm odoo odoo \
   -i his_person_core,his_hr_base,his_crm_pipeline,his_crm_identity_bridge,his_admission,his_access_base \
   --stop-after-init
 
-docker compose run --rm -T odoo odoo shell -d crm_demo --no-http < tools/seed_test_users.py
+HIS_SEED_PASSWORD=... docker compose run --rm -T -e HIS_SEED_PASSWORD odoo odoo shell -d crm_demo --no-http < tools/seed_test_users.py
 docker compose run --rm -T odoo odoo shell -d crm_demo --no-http < his_crm_pipeline/docs/seed_demo_tableaux.py
 
 docker compose up -d odoo
