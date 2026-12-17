@@ -5,7 +5,17 @@ modules, deployment, current state and known gaps. **Keep it current**: update
 the "State" and "Open items" sections in the same PR as the work that changes
 them.
 
-- Last updated: **2026-12-17**: a teacher's modules change until the contract goes to the director (spec
+- Last updated: **2026-12-17 (evening)**: the points PR #161 set aside are fixed (spec
+  `docs/superpowers/specs/2026-12-17-teacher-module-changes-followups-design.md`, migration 19.0.1.6.0).
+  "Prepare a New Offer" copies the teaching in force (change lines in, dropped and replaced lines out) and shows
+  once. A change offer is refused once the contract it changes is cancelled. A contract cannot be cancelled
+  while a change offer waits for the teacher. A replacing line of the same module keeps the exception rate (Faculty
+  Affairs still check it). The contract form sums the hours and amounts that count. The drop mail goes to the
+  application's address first, and the history says so when the teacher has none. A reprint queues the contract
+  kind of FLP rows that joined. The contract button reads "Ask for the Documents". Contracts before printing lose
+  their pointer to a PDF of the old order (files kept). When the teacher's answer cannot be recorded, the offer
+  page says so and nothing changes.
+- 2026-12-17: a teacher's modules change until the contract goes to the director (spec
   `docs/superpowers/specs/2026-12-17-teacher-module-changes-design.md`; HR print and sign contracts around the end of
   the semester). **Contract steps, new order:** checked -> Send (asks the teacher's documents, no contract attached) ->
   documents -> complete -> **Generate** (print for signing) -> Convene -> signing batch -> signed; copies / notified /

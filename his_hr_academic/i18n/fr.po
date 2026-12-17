@@ -4954,8 +4954,8 @@ msgstr "Envoyer au directeur"
 
 #. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_contract_view_form
-msgid "Send to the Teacher"
-msgstr "Envoyer à l'enseignant"
+msgid "Ask for the Documents"
+msgstr "Demander les pièces"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__sent_on
@@ -6390,8 +6390,8 @@ msgstr "Pourquoi ? La personne concernée et l'acteur suivant le liront."
 
 #. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_drop_wizard_view_form
-msgid "Why? The teacher and Faculty Affairs will read it."
-msgstr "Pourquoi ? L'enseignant et les Affaires professorales le liront."
+msgid "Why? Faculty Affairs and the programme head read it; the teacher's mail names only the module."
+msgstr "Pourquoi ? Les Affaires professorales et le responsable pédagogique le lisent ; le courriel de l'enseignant ne nomme que le module."
 
 #. module: his_hr_academic
 #: model:ir.model,name:his_hr_academic.model_his_acad_wish
@@ -6628,3 +6628,30 @@ msgstr "Échec du flux n8n : %(workflow)s"
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.offer_page
 msgid "weeks,"
 msgstr "semaines,"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet_line__effective_hours
+msgid "Hours Counted"
+msgstr "Heures retenues"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet_line__effective_amount
+msgid "Amount Counted (DA)"
+msgstr "Montant retenu (DA)"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.offer_page
+msgid "Your answer could not be recorded. Try again later, or contact Faculty Affairs."
+msgstr "Votre réponse n'a pas pu être enregistrée. Réessayez plus tard ou contactez les Affaires professorales."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_sheet.py:0
+msgid "The contract of %(teacher)s was cancelled: use Prepare a New Offer on %(offer)s instead."
+msgstr "Le contrat de %(teacher)s a été annulé : utilisez plutôt « Préparer une nouvelle offre » sur %(offer)s."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_contract.py:0
+msgid "%(teacher)s has a change offer waiting for an answer (%(offers)s): take it back before cancelling the contract."
+msgstr "%(teacher)s a une offre de modification en attente de réponse (%(offers)s) : reprenez-la avant d'annuler le contrat."
