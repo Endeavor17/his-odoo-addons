@@ -199,6 +199,12 @@ UNVERIFIED (as of 2026-12-07).
   That script takes a backup and logs to `/root/backups/odoo-upgrade-*.log`.
 - The compose files live in the private repo `Endeavor17/his-infra` (`staging/`).
   Server change log: `/root/server-setup-log.md`.
+- **Hardened on 2026-12-17** (his-infra `staging/README.md`, "Sécurité de l'hôte"):
+  Dokploy, Traefik, n8n and Metabase upgraded; the database has separate roles
+  (Odoo is no longer a database superuser, Metabase reads through a read-only
+  role) on a private Docker network; Odoo runs without kernel capabilities;
+  12-character passwords and invitation-only signup. Recreate Traefik with
+  `staging/host/traefik-run.sh`, never with Dokploy's "Reload Traefik".
 - `workers = 4` and `report.url = http://127.0.0.1:8072` prevent the
   wkhtmltopdf deadlock. HTTP/3 is off in Traefik and must stay off.
 - A Claude instance runs on this VPS. It cannot push to GitHub: it leaves
@@ -403,15 +409,19 @@ Credentials are never kept in this repo. Ask the Director.
 Grouped by owner. Items from the notes are UNVERIFIED unless a PR number is given.
 
 **Blocked on production go-live (needs the Director's OK)**
-- Deploy Odoo, Metabase and n8n on prod with pinned images. Set up **backups**.
-  Fix the ACME email (`test@localhost.com`). Set up mail with SPF. Apply
-  `workers=4` + `report.url`.
+- Follow his-infra `prod/README.md` **in order**: it carries the staging hardening
+  of 2026-12-17 into prod (pinned images, separate database roles from the first
+  start, Traefik security headers and rate limits, Metabase read-only role and
+  encryption key, n8n version, sizing for 60 users with `report.url`). The prod
+  compose and database setup were tested locally on 2026-12-18.
+- Set up **backups** (section 6 of that file). Set up mail with SPF.
 - Seed prod: the importer must pass `default_code` and move the `INV-` sequence.
   HR data blockers: start dates, badge lengths, company per employee.
 - Install the HR modules on prod, and repeat the staging data steps there
   (company details in Arabic, report footer, NIF label, OdooBot in fr_FR).
-- Metabase on prod (key + dashboard numbers). Revoke the Metabase admin API key
-  used for the demo. Migrate n8n (copy the encryption key, activate the workflows).
+- Metabase on prod (key + dashboard numbers; the demo admin API key was deleted on
+  staging on 2026-12-17, create none on prod). Migrate n8n (copy the encryption
+  key, activate the workflows).
 
 **Website (`his_website`), for the Director**
 - Official vector logo (the site uses the repo's white PNG), the public e-mail address (none shown),
