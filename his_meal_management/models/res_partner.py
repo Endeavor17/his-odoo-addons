@@ -6,6 +6,12 @@ from odoo.tools import float_compare, float_round
 
 from .meal_subscription import ALLOWANCE_PARAM, CREDIT_PRECISION, LEDGER
 
+# Solde et carte d'un etudiant : la caisse, la restauration et la gestion des personnes, pas tout
+# lecteur de son contact (une carte connue se presente a la caisse).
+WALLET_READERS = (
+    "point_of_sale.group_pos_user,his_meal_management.group_meal_cashier,his_person_core.group_his_person_manager"
+)
+
 
 class ResPartner(models.Model):
     """The meal wallet. Identity lives in `his.person`, not here.
@@ -42,6 +48,7 @@ class ResPartner(models.Model):
         digits=(16, 2),
         compute="_compute_meal_credits_remaining",
         compute_sudo=True,
+        groups=WALLET_READERS,
     )
     meal_card_code = fields.Char(
         string="Card Code",
@@ -53,6 +60,7 @@ class ResPartner(models.Model):
         string="Current Plan",
         compute="_compute_meal_credits_remaining",
         compute_sudo=True,
+        groups=WALLET_READERS,
     )
     # The safety net: meals still available on an empty card, and what has
     # already been eaten on it. compute_sudo for the same reason as the balance
@@ -63,6 +71,7 @@ class ResPartner(models.Model):
         compute_sudo=True,
         help="Meals this person may still take on an empty card. Reset by the "
         "next top-up, which also settles what is owed.",
+        groups=WALLET_READERS,
     )
     meal_allowance_debt = fields.Float(
         string="Owed From Allowance",
@@ -70,6 +79,7 @@ class ResPartner(models.Model):
         compute="_compute_meal_allowance",
         compute_sudo=True,
         help="Credits eaten on an empty card. Taken off the next top-up.",
+        groups=WALLET_READERS,
     )
 
     # The wallet's gate — a partner may only carry meal records if a

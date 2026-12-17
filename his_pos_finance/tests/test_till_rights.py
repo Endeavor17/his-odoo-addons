@@ -206,3 +206,74 @@ class TestTillRights(HisPosFinanceCase):
                     {"pos_order_id": order.id, "amount": paid, "payment_method_id": cash.id}
                 )
                 order.action_pos_order_paid()
+
+    def test_announced_total_is_recomputed(self):
+        """Ce qui est paye se lit des lignes et des paiements."""
+        session = self._open_session(self.cafeteria)
+        cash = self._sell_cash(session, 600).payment_ids.payment_method_id
+        line = {"product_id": self.product.id, "qty": 1, "price_unit": 600, "tax_ids": [(6, 0, [])]}
+        line.update(price_subtotal=100, price_subtotal_incl=100)
+        order = (
+            self.env["pos.order"]
+            .with_user(self.counter)
+            .create(
+                {
+                    "session_id": session.id,
+                    "lines": [(0, 0, line)],
+                    "amount_total": 100,
+                    "amount_paid": 100,
+                    "amount_tax": 0,
+                    "amount_return": 0,
+                }
+            )
+        )
+        self.env["pos.payment"].with_user(self.counter).create(
+            {"pos_order_id": order.id, "amount": 100, "payment_method_id": cash.id}
+        )
+        with self.assertRaises(UserError), self.cr.savepoint():
+            order.with_user(self.counter).action_pos_order_paid()
+
+    def test_discount_needs_manager_authorisation(self):
+        """Une remise porte l'autorisation d'un responsable."""
+        self.cafeteria.module_pos_hr = True
+        chef = self.env["hr.employee"].create({"name": "Chef Remise", "user_id": self.pos_manager.id, "pin": "4322"})
+        session = self._open_session(self.cafeteria)
+        cash = self._sell_cash(session, 600).payment_ids.payment_method_id
+        line = {"product_id": self.product.id, "qty": 1, "price_unit": 600, "discount": 50, "tax_ids": [(6, 0, [])]}
+        line.update(price_subtotal=300, price_subtotal_incl=300)
+        signed = {"his_authorization_kind": "discount", "his_authorized_by_id": chef.id}
+
+        def sell(vals):
+            order = (
+                self.env["pos.order"]
+                .with_user(self.counter)
+                .create(
+                    {
+                        "session_id": session.id,
+                        "lines": [(0, 0, vals)],
+                        "amount_total": 300,
+                        "amount_paid": 300,
+                        "amount_tax": 0,
+                        "amount_return": 0,
+                    }
+                )
+            )
+            self.env["pos.payment"].with_user(self.counter).create(
+                {"pos_order_id": order.id, "amount": 300, "payment_method_id": cash.id}
+            )
+            order.with_user(self.counter).action_pos_order_paid()
+            return order
+
+        with self.assertRaisesRegex(UserError, "authorisation of a POS manager"), self.cr.savepoint():
+            sell(line)
+        cashier = self.env["hr.employee"].create({"name": "Caissier", "pin": "1111"})
+        with self.assertRaisesRegex(UserError, "authorisation of a POS manager"), self.cr.savepoint():
+            sell({**line, "his_authorization_kind": "discount", "his_authorized_by_id": cashier.id})
+        self.assertEqual(sell({**line, **signed}).state, "paid")
+
+    def test_manager_discounts_from_the_back_office(self):
+        session = self._open_session(self.cafeteria)
+        order = self._sell_cash(session, 300, user=self.pos_manager, state="draft")
+        order.lines.write({"discount": 50, "price_unit": 600})
+        order.with_user(self.pos_manager).action_pos_order_paid()
+        self.assertEqual(order.lines.his_authorization_kind, "discount")

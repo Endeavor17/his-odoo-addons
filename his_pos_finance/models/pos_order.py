@@ -91,6 +91,35 @@ class PosOrder(models.Model):
             if not order._his_refund_lines() and order._his_gives_back():
                 order._his_raise_refund()  # de l'argent rendu sans aucune ligne de retour
 
+    def _his_check_discounts(self):
+        """Une remise porte l'autorisation d'un responsable, comme un remboursement (§4.3).
+
+        Les prix poses par le code (repas sur credits, tarif degressif Copy Center) passent par le
+        prix unitaire, jamais par la remise. Un prix change a la main reste controle par la caisse.
+        """
+        is_manager = self.env.user.has_group("point_of_sale.group_pos_manager")
+        for order in self.filtered(lambda o: o.session_id.config_id.restrict_price_control):
+            config = order.session_id.config_id.sudo()
+            for line in order.lines.filtered(lambda line: line.discount and line.qty > 0):
+                if is_manager and not line.his_authorization_kind:
+                    # Au back-office, le responsable connecte s'autorise lui-meme : on l'inscrit.
+                    line.write(
+                        {
+                            "his_authorization_kind": "discount",
+                            "his_authorized_by_id": self.env.user.sudo().employee_id.id,
+                            "his_authorization_reason": _("Back-office discount by %s", self.env.user.name),
+                        }
+                    )
+                # Une ligne de formule suit l'autorisation de sa formule.
+                signed = line if line.his_authorization_kind else line.combo_parent_id
+                approved = signed.his_authorization_kind in ("discount", "price") and (
+                    is_manager or (config.module_pos_hr and signed.his_authorized_by_id in config.advanced_employee_ids)
+                )
+                if not approved:
+                    raise UserError(
+                        _("%s: a discount needs the authorisation of a POS manager.", line.full_product_name)
+                    )
+
     def action_pos_order_paid(self):
         if not self.env.su:
             for order in self:
@@ -103,6 +132,7 @@ class PosOrder(models.Model):
             # Le total et le paye se relisent des lignes et des paiements, jamais de ce que l'appelant annonce.
             self._compute_prices()
             self._his_check_refunds()
+            self._his_check_discounts()
         return super(PosOrder, self.with_context(his_pay_step=PAY_STEP)).action_pos_order_paid()
 
     @api.model_create_multi
