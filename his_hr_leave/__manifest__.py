@@ -15,6 +15,7 @@
     "data": [
         "security/his_hr_leave_security.xml",
         "security/ir.model.access.csv",
+        "security/his_company_rules.xml",
         "wizards/his_hr_first_login_views.xml",
         "report/first_login_report.xml",
         "views/hr_employee_views.xml",

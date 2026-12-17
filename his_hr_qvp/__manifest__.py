@@ -9,6 +9,7 @@
     "data": [
         "security/his_hr_qvp_security.xml",
         "security/ir.model.access.csv",
+        "security/his_company_rules.xml",
         "data/his_hr_qvp_params.xml",
         "data/survey_qvp.xml",
         "data/exit_reason_data.xml",

@@ -9,6 +9,7 @@
     "data": [
         "security/his_hr_time_security.xml",
         "security/ir.model.access.csv",
+        "security/his_company_rules.xml",
         "data/his_hr_time_params.xml",
         "data/his_hr_time_role.xml",
         "data/hr_attendance_overtime_data.xml",

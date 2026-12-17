@@ -26,6 +26,7 @@ Controles du Departement Finance sur les achats
         "security/his_purchase_finance_security.xml",
         "security/ir.model.access.csv",
         "security/his_purchase_anomaly_rules.xml",
+        "security/his_company_rules.xml",
         "data/ir_sequence_data.xml",
         "views/res_partner_views.xml",
         "views/purchase_order_views.xml",

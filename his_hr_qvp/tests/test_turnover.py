@@ -13,6 +13,9 @@ class TestTurnover(HisQvpCase):
         super().setUpClass()
         # Une societe a part : un jeu de donnees connu, calculable a la main.
         cls.co = cls.env["res.company"].create({"name": "Turnover (test)"})
+        # Les comptes RH du test travaillent dans cette societe (les rapports suivent leur societe).
+        for user in (cls.talent_user, cls.director_user, cls.head_user, cls.manager_user, cls.admin_user):
+            user.company_ids = [(4, cls.co.id)]
         cls.dept_t = cls.env["hr.department"].create({"name": "Scolarite (test)", "company_id": cls.co.id})
         Employee = cls.env["hr.employee"]
         cls.staff = Employee.browse()

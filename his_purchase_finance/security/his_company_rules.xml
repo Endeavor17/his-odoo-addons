@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Une societe ne lit pas les dossiers d'une autre : regles globales (sans groupe). -->
+    <record id="rule_his_purchase_anomaly_company" model="ir.rule">
+        <field name="name">Purchase anomalies: own companies</field>
+        <field name="model_id" ref="model_his_purchase_anomaly"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

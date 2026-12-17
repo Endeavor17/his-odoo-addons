@@ -22,6 +22,7 @@ acceptee devient une embauche par his.hr.hiring._his_create_from_vals.
     "data": [
         "security/his_hr_recruitment_security.xml",
         "security/ir.model.access.csv",
+        "security/his_company_rules.xml",
         "data/his_hr_recruitment_params.xml",
         "data/his_hr_recruitment_cron.xml",
         "data/job_description_data.xml",

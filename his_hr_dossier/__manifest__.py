@@ -21,6 +21,7 @@ decharges (_his_on_acknowledged) et les titulaires des roles RH de la societe.
     "data": [
         "security/his_hr_dossier_security.xml",
         "security/ir.model.access.csv",
+        "security/his_company_rules.xml",
         "data/his_hr_params.xml",
         "data/his_hr_cron.xml",
         "data/mail_templates.xml",

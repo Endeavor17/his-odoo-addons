@@ -9,6 +9,7 @@
     "data": [
         "security/his_hr_mobility_security.xml",
         "security/ir.model.access.csv",
+        "security/his_company_rules.xml",
         "data/his_hr_mobility_params.xml",
         "data/his_hr_mobility_document_data.xml",
         "report/mobility_reports.xml",
