@@ -232,6 +232,9 @@ class PosOrderLine(models.Model):
             qty = -line.qty
             product = line.product_id
             if product.meal_credits > 0:
+                # L'argent d'un forfait ne se rend que sur son propre ticket.
+                if not line._his_refunds_credits_of(partner):
+                    raise UserError(_("%s: a meal plan is refunded from its own ticket.", product.display_name))
                 taken = product.meal_credits * qty
                 try:
                     partner._consume_meal_credit(
@@ -253,16 +256,61 @@ class PosOrderLine(models.Model):
                         )
                     ) from None
                 continue
-            origin = line.refunded_orderline_id
-            if not (origin and origin.order_id.partner_id.id == partner.id and origin._his_is_credit_meal()):
+            if not (line._his_refunds_credits_of(partner) and line.refunded_orderline_id._his_is_credit_meal()):
+                continue
+            back = line._his_credits_taken_back(qty)
+            if not back:
                 continue
             partner._add_meal_credits(
-                credits=product.meal_credit_cost * qty,
+                credits=back,
                 date_end=False,
                 tx_type="adjust",
                 pos_order=line.order_id,
                 note=_("Meal refunded"),
             )
+
+    def _his_credits_taken_back(self, qty):
+        """Ce que le ticket d'origine a vraiment pris en credits pour cet article (pas le repas sur
+        l'avance, pas le cout du jour), moins ce que ses remboursements ont deja rendu."""
+        self.ensure_one()
+        origin = self.refunded_orderline_id.sudo()
+        Ledger = self.env["his.meal.transaction"].sudo()
+        taken = -sum(
+            Ledger.search(
+                [
+                    ("pos_order_id", "=", origin.order_id.id),
+                    ("product_id", "=", self.product_id.id),
+                    ("type", "=", "consume"),
+                ]
+            ).mapped("credits")
+        )
+        given = sum(
+            Ledger.search(
+                [
+                    ("pos_order_id", "in", (origin.refund_orderline_ids - self).order_id.ids),
+                    ("type", "=", "adjust"),
+                    ("credits", ">", 0),
+                ]
+            ).mapped("credits")
+        )
+        return max(0.0, min(self.product_id.meal_credit_cost * qty, taken - given))
+
+    def _his_refunds_credits_of(self, partner):
+        """Ce remboursement porte sur une ligne de `partner`, du meme article, dont les credits ont
+        vraiment bouge, et ne rend pas plus que cette ligne (remboursements precedents compris)."""
+        self.ensure_one()
+        origin = self.refunded_orderline_id.sudo()
+        if not origin or origin.product_id != self.product_id or origin.order_id.partner_id.id != partner.id:
+            return False
+        Ledger = self.env["his.meal.transaction"].sudo()
+        if not Ledger.search_count([("pos_order_id", "=", origin.order_id.id)], limit=1):
+            return False
+        earlier = origin.refund_orderline_ids.filtered(
+            lambda r: r != self and Ledger.search_count([("pos_order_id", "=", r.order_id.id)], limit=1)
+        )
+        if float_compare(-sum(earlier.mapped("qty")) - self.qty, origin.qty, precision_digits=3) > 0:
+            raise UserError(_("%s: this ticket was already refunded.", self.full_product_name))
+        return True
 
     def _his_meal_price_paid(self):
         """What the student hands over for one of these, discount included.

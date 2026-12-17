@@ -812,6 +812,46 @@ class TestMealCreditsAtThePos(EveryRoleAtOnce, AccountTestInvoicingCommon):
 
 
 @tagged("post_install", "-at_install")
+class TestWalletReaders(TransactionCase):
+    def test_wallet_and_card_not_read_by_every_contact_reader(self):
+        """Solde et carte : la caisse, la restauration et la gestion des personnes."""
+        student = make_person(self.env, "Lina").partner_id
+        reader = self.env["res.users"].create(
+            {
+                "name": "Contact Reader",
+                "login": "zz_wallet_reader",
+                "group_ids": [
+                    Command.set([self.env.ref("base.group_user").id, self.env.ref("base.group_partner_manager").id])
+                ],
+            }
+        )
+        self.env["ir.rule"].create(
+            {
+                "name": "all contacts (test)",
+                "model_id": self.env.ref("base.model_res_partner").id,
+                "groups": [Command.link(self.env.ref("base.group_partner_manager").id)],
+                "domain_force": "[(1, '=', 1)]",
+            }
+        )
+        self.assertEqual(student.with_user(reader).name, student.name)
+        for name in ("meal_credits_remaining", "meal_active_plan"):
+            with self.assertRaises(AccessError, msg=name):
+                student.with_user(reader).read([name])
+        cashier = self.env["res.users"].create(
+            {
+                "name": "Cashier",
+                "login": "zz_wallet_cashier",
+                "group_ids": [
+                    Command.set(
+                        [self.env.ref("base.group_user").id, self.env.ref("his_meal_management.group_meal_cashier").id]
+                    )
+                ],
+            }
+        )
+        student.with_user(cashier).read(["meal_credits_remaining", "meal_active_plan"])
+
+
+@tagged("post_install", "-at_install")
 class TestMealPersonAttributes(TransactionCase):
     """What this module still says about a person, now that the socle owns identity.
 
