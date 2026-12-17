@@ -1254,3 +1254,10 @@ msgstr "· <span>Responsable :</span>"
 #: model:ir.ui.menu,name:his_hr_dossier.menu_his_hr_employee_list
 msgid "All Employees"
 msgstr "Tous les salariés"
+
+#. module: his_hr_dossier
+#. odoo-python
+#: code:addons/his_hr_dossier/models/his_hr_document.py:0
+msgid "A document is checked through its buttons only."
+msgstr "Une pièce se contrôle par ses boutons."
+

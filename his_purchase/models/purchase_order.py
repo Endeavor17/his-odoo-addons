@@ -410,6 +410,8 @@ class PurchaseOrder(models.Model):
         return self.env.user.has_group("purchase.group_purchase_manager")
 
     def button_approve(self, force=False):
+        # Aucun appelant ne force l'approbation : seul le systeme le peut.
+        force = force and self.env.su
         # Le coeur passe un brouillon en commande sans aucun controle (recette
         # P-01) : hors confirmation, seule une commande a approuver s'approuve.
         if not force and self.env.context.get("his_confirming") is not BY_BUTTON:

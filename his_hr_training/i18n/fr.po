@@ -2491,3 +2491,21 @@ msgstr "Limiter les places"
 #: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training_session
 msgid "Places"
 msgstr "Places"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/his_hr_training_plan.py:0
+msgid "A training plan moves through its buttons only."
+msgstr "Un plan de formation n'avance que par ses boutons."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/his_hr_training_plan.py:0
+msgid "A line added after the approval is marked by Odoo."
+msgstr "Une ligne ajoutée après l'approbation est marquée par Odoo."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/his_hr_training_plan.py:0
+msgid "%s is submitted or approved: add a new line to it instead."
+msgstr "%s est soumis ou approuvé : ajoutez-y plutôt une nouvelle ligne."

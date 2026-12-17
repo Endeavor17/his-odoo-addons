@@ -2493,3 +2493,21 @@ msgstr "تحديد عدد المقاعد"
 #: model_terms:ir.ui.view,arch_db:his_hr_training.event_event_view_form_his_training_session
 msgid "Places"
 msgstr "المقاعد"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/his_hr_training_plan.py:0
+msgid "A training plan moves through its buttons only."
+msgstr "لا يتقدم مخطط التكوين إلا عبر أزراره."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/his_hr_training_plan.py:0
+msgid "A line added after the approval is marked by Odoo."
+msgstr "السطر المضاف بعد الموافقة يُعلَّم من طرف Odoo."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/his_hr_training_plan.py:0
+msgid "%s is submitted or approved: add a new line to it instead."
+msgstr "%s مقدَّم أو موافق عليه: أضف إليه سطرًا جديدًا بدلًا من ذلك."

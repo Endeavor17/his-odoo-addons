@@ -60,3 +60,20 @@ class TestCount(HisPosFinanceCase):
         # un agent Finance detenteur de la caisse Direction la compte lui-meme
         self._journal("CDIR").his_holder_id = self.finance
         self._count("CDIR", "opening", counted=0, user=self.finance)
+
+    def test_expected_amount_is_never_given(self):
+        count = (
+            self.env["his.cash.count"]
+            .with_user(self.finance)
+            .create(
+                {
+                    "journal_id": self._journal("CFIN").id,
+                    "kind": "opening",
+                    "counted": 0,
+                    "expected": 5000,
+                    "user_id": self.env.ref("base.user_admin").id,
+                }
+            )
+        )
+        self.assertNotEqual(count.expected, 5000)
+        self.assertEqual(count.user_id, self.finance)

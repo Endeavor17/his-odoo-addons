@@ -118,3 +118,10 @@ class TestDocuments(HisHrCase):
     def test_single_type_still_unique(self):
         with mute_logger("odoo.sql_db"), self.assertRaises(UniqueViolation), self.cr.savepoint():
             self.env["his.hr.document"].create({"employee_id": self.employee.id, "type_id": self.t_all.id})
+
+    def test_only_hr_administration_accepts_by_any_door(self):
+        doc = self.docs[self.t_all]
+        with self.assertRaisesRegex(AccessError, "Only HR Administration"):
+            doc.with_user(self.talent_user).write({"state": "accepted"})
+        doc.with_user(self.admin_user).action_accept()
+        self.assertEqual(doc.state, "accepted")
