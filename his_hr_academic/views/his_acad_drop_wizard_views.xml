@@ -9,7 +9,7 @@
                     <field name="module_id"/>
                     <field name="planned_hours" string="Hours Planned"/>
                     <field name="hours_taught" string="Hours Taught"/>
-                    <field name="reason" placeholder="Why? The teacher and Faculty Affairs will read it."/>
+                    <field name="reason" placeholder="Why? Faculty Affairs and the programme head read it; the teacher's mail names only the module."/>
                 </group>
                 <footer>
                     <button name="action_confirm" type="object" string="Drop the Module" class="btn-primary"/>

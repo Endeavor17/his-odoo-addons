@@ -302,8 +302,7 @@ class HisAcadSheet(models.Model):
             sheet.line_ids._his_check_offer_rates()
             sheet.line_ids._his_drop_idle_reasons()
             person = sheet.person_id.sudo()
-            # A renewal sheet has no application: the mail goes to the teacher's own address (R7-8).
-            email = sheet.applicant_id.sudo().email_from or person.email
+            email = sheet._his_teacher_email()
             if not email:
                 raise UserError(_("%s has no e-mail address: add it on the teacher's record first.", person.name))
             sheet.sudo().write(
@@ -343,6 +342,11 @@ class HisAcadSheet(models.Model):
         self._his_log("Offer sent")
         self._his_tell_faculty_affairs(None)
         return True
+
+    def _his_teacher_email(self):
+        """A renewal sheet has no application: the teacher's own address then (R7-8)."""
+        self.ensure_one()
+        return self.applicant_id.sudo().email_from or self.person_id.sudo().email or False
 
     def _his_teacher_lang(self):
         app = self.applicant_id.sudo()
@@ -453,6 +457,9 @@ class HisAcadSheet(models.Model):
                 }
             )
             self._his_log("Change offer prepared", reason=change.name)
+        elif change.changes_id != self:
+            # A change offer left open by a cancel follows the offer in force (final review I3).
+            change.changes_id = self
         return {"type": "ir.actions.act_window", "res_model": self._name, "res_id": change.id, "view_mode": "form"}
 
     def _his_check_replacements(self):
@@ -463,6 +470,15 @@ class HisAcadSheet(models.Model):
                 raise UserError(_("Only a change offer replaces modules."))
             if len(targets) != len(sheet.line_ids.filtered("replaces_line_id")):
                 raise UserError(_("Two modules of this offer replace the same module."))
+            contracts = sheet.changes_id.line_ids.contract_id
+            if sheet.source == "change" and contracts and set(contracts.mapped("state")) == {"cancelled"}:
+                raise UserError(
+                    _(
+                        "The contract of %(teacher)s was cancelled: use Prepare a New Offer on %(offer)s instead.",
+                        teacher=sheet.teacher_name,
+                        offer=sheet.changes_id.offer_number or sheet.changes_id.name,
+                    )
+                )
         for line in self.sudo().line_ids.filtered("replaces_line_id"):
             old = line.replaces_line_id
             if (
@@ -496,8 +512,9 @@ class HisAcadSheet(models.Model):
             )
 
     def action_offer_again(self):
-        """An accepted offer whose contract was cancelled: a new sheet with the same modules; the
-        old one stays with the cancelled contract as its history."""
+        """An accepted offer whose contract was cancelled: a new sheet with the teaching in force on
+        the cancelled contracts (change lines in, dropped and replaced lines out); every offer copied
+        stays with the cancelled contract as its history and points to the new one."""
         check_group(self.env, "hr")
         self.ensure_one()
         if self.replaced_by_id:
@@ -517,13 +534,30 @@ class HisAcadSheet(models.Model):
             "hourly_rate",
             "rate_reason",
         )
+        # The cancelled contracts of the teacher's offer, its main and amendments included (spec
+        # follow-ups 2026-12-17): any of their offers may be the one clicked.
+        contracts = self.sudo().line_ids.contract_id
+        contracts |= contracts.parent_id | contracts.search(
+            [("parent_id", "in", (contracts | contracts.parent_id).ids)]
+        )
+        contracts = contracts.filtered(lambda contract: contract.state == "cancelled")
+        offers = contracts.line_ids.sheet_id.filtered(lambda sheet: sheet.source != "flp" and not sheet.replaced_by_id)
+        lines = contracts.line_ids.filtered(
+            lambda line: not line.drop_state and not line.flp_key and line.sheet_id in offers
+        ).sorted("id")
+        # The new offer is a whole offer: it takes the first offer's origin, never "Change".
+        root = (
+            offers.filtered(lambda sheet: sheet.source != "change").sorted("id")[:1]
+            or self.sudo().changes_id
+            or self.sudo()
+        )
         new = self.sudo().create(
             {
                 "person_id": self.person_id.id,
-                "applicant_id": self.applicant_id.id,
-                "need_id": self.need_id.id,
+                "applicant_id": root.applicant_id.id,
+                "need_id": root.need_id.id,
                 "semester_id": self.semester_id.id,
-                "source": self.source,
+                "source": root.source if root.source != "change" else "classroom_recruitment",
                 "line_ids": [
                     (
                         0,
@@ -533,11 +567,11 @@ class HisAcadSheet(models.Model):
                             "daypart_ids": [(6, 0, line.daypart_ids.ids)],
                         },
                     )
-                    for line in self.sudo().line_ids
+                    for line in lines
                 ],
             }
         )
-        self.sudo().replaced_by_id = new
+        (offers | self.sudo()).filtered(lambda sheet: not sheet.replaced_by_id).replaced_by_id = new
         self._his_log("New offer prepared", reason=new.name)
         return {"type": "ir.actions.act_window", "res_model": self._name, "res_id": new.id, "view_mode": "form"}
 
@@ -595,6 +629,9 @@ class HisAcadSheetLine(models.Model):
     weekly_label = fields.Char(compute="_compute_doc_labels")
     rate_label = fields.Char(compute="_compute_doc_labels", groups=PAY_GROUPS)
     amount_label = fields.Char(compute="_compute_doc_labels", groups=PAY_GROUPS)
+    # What the contract counts: planned for an open line, taught for a dropped one, none if replaced.
+    effective_hours = fields.Float(string="Hours Counted", compute="_compute_doc_labels")
+    effective_amount = fields.Float(string="Amount Counted (DA)", compute="_compute_doc_labels", groups=PAY_GROUPS)
     rate_family = fields.Selection(
         [
             ("in_presence", "In-presence"),
@@ -665,6 +702,8 @@ class HisAcadSheetLine(models.Model):
             line.rate_label = f"{line.hourly_rate:,.0f}".replace(",", "\u202f")
             amount = line.hours_taught * line.hourly_rate if line.drop_state == "dropped" else line.planned_amount
             line.amount_label = f"{amount:,.2f}".replace(",", "\u202f")
+            line.effective_hours = line._his_effective_hours()
+            line.effective_amount = 0.0 if line.drop_state == "replaced" else amount
 
     @api.depends("mode", "flp_annex")
     def _compute_rate_family(self):
@@ -736,7 +775,19 @@ class HisAcadSheetLine(models.Model):
         # The rate of an accepted offer is the contract's rate.
         for line in self.sudo().filtered(lambda line: not line.rate_locked):
             line.rate_domain = line._his_default_rate_domain()
-            if not (keep_exceptions and line.rate_reason and line.hourly_rate):
+            if keep_exceptions and line.rate_reason and line.hourly_rate:
+                continue
+            old = line.replaces_line_id
+            if old.rate_reason and old.module_id == line.module_id and old.rate_domain == line.rate_domain:
+                # The same module, more or fewer hours: the exception accepted for it still holds.
+                offer = old.sheet_id
+                line.write(
+                    {
+                        "hourly_rate": old.hourly_rate,
+                        "rate_reason": f"Carried over from {offer.offer_number or offer.name}: {old.rate_reason}",
+                    }
+                )
+            else:
                 line.hourly_rate = line._his_grid_rate()
 
     @api.depends("hourly_rate", "planned_hours", "rate_family", "hours_lecture", "weeks")
@@ -829,9 +880,22 @@ class HisAcadSheetLine(models.Model):
         trace = f"{line.module_id.code or line.module_id.name}: {hours_taught:g} h taught. {reason}"
         self.env["his.acad.step"]._his_log(line, "Module dropped", reason=trace)
         line.contract_id._his_log("Module dropped", reason=trace)
-        self.env.ref("his_hr_academic.mail_template_acad_module_dropped").sudo().with_context(
-            lang=line.sheet_id._his_teacher_lang()
-        ).send_mail(line.id)
+        email = line.sheet_id._his_teacher_email()
+        if email:
+            self.env.ref("his_hr_academic.mail_template_acad_module_dropped").sudo().with_context(
+                lang=line.sheet_id._his_teacher_lang()
+            ).send_mail(
+                line.id,
+                email_values={
+                    "email_to": email,
+                    # The line has no mail thread: a reply goes to the officer, not the catch-all.
+                    "model": False,
+                    "res_id": False,
+                    "reply_to": self.env.user.email_formatted or self.env.company.email_formatted,
+                },
+            )
+        else:
+            self.env["his.acad.step"]._his_log(line, "Teacher not told: no email address")
         line.sheet_id.need_id._his_check_uncovered()
         line.contract_id._his_refresh_documents()
         return True

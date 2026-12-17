@@ -64,7 +64,7 @@ class TestContractFile(ContractMixin, InterviewMixin, HisAcadCase):
         mails = self._mails("teacher@example.dz")
         self.assertTrue(mails.filtered(lambda m: "/my/teaching" in m.body_html), "the contract mail links the portal")
         self.assertIn(self.env.ref("his_hr_academic.doc_type_acad_photo").name, " ".join(mails.mapped("body_html")))
-        self.assertIn("Contract sent", contract.sudo().his_step_ids.mapped("step"))
+        self.assertIn("Documents requested", contract.sudo().his_step_ids.mapped("step"))
 
     # --- Spec 2026-12-17: documents first, the contract printed for signing ----------------
 

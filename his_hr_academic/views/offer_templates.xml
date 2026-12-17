@@ -50,6 +50,7 @@
                         </section>
                         <section t-if="sheet.state == 'sent'" t-attf-class="his-acad-block #{'his-acad-error' if error else ''}">
                             <h2>Your answer</h2>
+                            <p t-if="failed" class="alert alert-danger rounded-0" role="alert">Your answer could not be recorded. Try again later, or contact Faculty Affairs.</p>
                             <p>If you accept, Faculty Affairs prepare your contract on these terms.</p>
                             <form method="post" t-attf-action="/his/acad/offer/#{token}?lang=#{lang}" class="mb-4">
                                 <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>

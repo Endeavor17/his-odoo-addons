@@ -214,7 +214,7 @@ class HisAcadContract(models.Model):
             contract.parent_kind_label = KIND_VALUE.get(parent.kind, "")
             contract.parent_date_label = day(parent.date_signed)  # blank until the main contract is signed
             contract.annex_label = (
-                "الملحق 01" if any(line.rate_family == "flipped_content" for line in contract.line_ids) else ""
+                "الملحق 01" if any(line.rate_family == "flipped_content" for line in contract.print_line_ids) else ""
             )
             lines = contract.print_line_ids
             # Each name isolated: two French names keep their order in the Arabic sentence.
@@ -431,9 +431,24 @@ class HisAcadContract(models.Model):
             contract._his_render_files()
             contract.sudo().state = "generated"
             contract._his_log("Contract generated")
-            for key in sorted(set(filter(None, contract.line_ids.mapped("flp_key")))):
-                self.env["his.acad.writeback"]._his_queue(key, "contract", KIND_VALUE[contract.kind])
+        self._his_queue_contract_kind()
         return True
+
+    def _his_queue_contract_kind(self):
+        """The contract kind for the FLP rows of a printed contract (R5-9); a row whose latest value
+        queued or written is already that kind is left alone, so a reprint queues only the rows
+        that joined."""
+        Queue = self.env["his.acad.writeback"].sudo()
+        for contract in self.sudo():
+            value = KIND_VALUE[contract.kind]
+            for key in sorted(set(filter(None, contract.line_ids.mapped("flp_key")))):
+                latest = Queue.search(
+                    [("row_key", "=", key), ("column", "=", "contract"), ("state", "in", ("pending", "done"))],
+                    order="id desc",
+                    limit=1,
+                )
+                if latest.value != value:
+                    Queue._his_queue(key, "contract", value)
 
     def _his_render_files(self, by_odoo=False):
         """The contract or amendment as PDF and Word, attached; the contract points to the new PDF
@@ -481,6 +496,7 @@ class HisAcadContract(models.Model):
             lines.filtered(lambda line: not line.rate_locked)._his_check_offer_rates()
             contract._his_render_files(by_odoo=True)
             contract._his_log("Contract regenerated")
+            contract._his_queue_contract_kind()
             fa = _faculty_affairs_user(self.env)
             if fa:
                 contract.activity_schedule(
@@ -604,7 +620,7 @@ class HisAcadContract(models.Model):
                 lang=contract._his_teacher_lang()
             ).send_mail(contract.id, email_values={"attachment_ids": []})
             contract.sudo().write({"state": "documents", "sent_on": fields.Date.today()})
-            contract._his_log("Contract sent")
+            contract._his_log("Documents requested")
             contract._his_check_complete()
         return True
 
@@ -744,6 +760,25 @@ class HisAcadContract(models.Model):
         self._his_check_state(*CANCELLABLE)
         amendments._his_check_state(*CANCELLABLE)
         todo = self | amendments.with_env(self.env)
+        # A change offer the teacher may still accept would land on a cancelled contract.
+        for contract in todo.sudo():
+            waiting = contract.env["his.acad.sheet"].search(
+                [
+                    ("source", "=", "change"),
+                    ("state", "=", "sent"),
+                    ("person_id", "=", contract.person_id.id),
+                    ("semester_id", "=", contract.semester_id.id),
+                ]
+            )
+            if waiting:
+                raise UserError(
+                    _(
+                        "%(teacher)s has a change offer waiting for an answer (%(offers)s): take it back"
+                        " before cancelling the contract.",
+                        teacher=contract.teacher_name,
+                        offers=", ".join(waiting.mapped(lambda sheet: sheet.offer_number or sheet.name)),
+                    )
+                )
         todo._his_log("Contract cancelled", decision="rejected", reason=reason)
         todo.sudo().write({"state": "cancelled", "batch_id": False})  # never signed with its old batch
         # The kind of a cancelled contract must not reach the FLP sheet any more.

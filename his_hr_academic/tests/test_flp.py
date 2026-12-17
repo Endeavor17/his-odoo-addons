@@ -85,6 +85,24 @@ class TestFlp(ContractMixin, InterviewMixin, HisAcadCase):
         self._submit(self._row("C99-003", B="TST103", C="Module fictif 03"))
         self.assertEqual(self._line("C99-003").contract_id.kind, "hr06")
 
+    def test_row_joining_a_printed_contract_queues_its_kind(self):
+        """Follow-ups 2026-12-17: a row that joins a printed contract reaches the FLP sheet too."""
+        self._submit(self._row())
+        main = self._line().contract_id
+        main.with_user(self.users["hr"]).action_check()
+        main.sudo().state = "complete"
+        main.with_user(self.users["hr"]).action_generate()
+        self._submit(self._row("C99-002", B="TST102", C="Module fictif 02"))
+        self.assertEqual(self._line("C99-002").contract_id, main)
+        Queue = self.env["his.acad.writeback"].sudo()
+        self.assertEqual(
+            Queue.search_count([("row_key", "=", "C99-002"), ("column", "=", "contract"), ("state", "=", "pending")]),
+            1,
+        )
+        self.assertEqual(
+            Queue.search_count([("row_key", "=", "C99-001"), ("column", "=", "contract")]), 1, "not queued twice"
+        )
+
     def _line02(self, key="C99-001"):
         return self.env["his.acad.sheet.line"].sudo().search([("flp_key", "=", key), ("flp_annex", "=", "02")])
 

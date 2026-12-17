@@ -4874,8 +4874,8 @@ msgstr "إرسال إلى المدير"
 
 #. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_contract_view_form
-msgid "Send to the Teacher"
-msgstr "إرسال إلى الأستاذ"
+msgid "Ask for the Documents"
+msgstr "طلب الوثائق"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__sent_on
@@ -6279,8 +6279,8 @@ msgstr "لماذا؟ سيقرأه الشخص المعني والفاعل الت�
 
 #. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_drop_wizard_view_form
-msgid "Why? The teacher and Faculty Affairs will read it."
-msgstr "لماذا؟ سيقرؤه الأستاذ ومصلحة شؤون الأساتذة."
+msgid "Why? Faculty Affairs and the programme head read it; the teacher's mail names only the module."
+msgstr "لماذا؟ تقرؤه مصلحة شؤون الأساتذة والمسؤول البيداغوجي؛ أما رسالة الأستاذ فلا تذكر إلا المقياس."
 
 #. module: his_hr_academic
 #: model:ir.model,name:his_hr_academic.model_his_acad_wish
@@ -6508,3 +6508,30 @@ msgstr "فشل سير عمل n8n: %(workflow)s"
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.offer_page
 msgid "weeks,"
 msgstr "أسابيع،"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet_line__effective_hours
+msgid "Hours Counted"
+msgstr "الساعات المحتسبة"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet_line__effective_amount
+msgid "Amount Counted (DA)"
+msgstr "المبلغ المحتسب (دج)"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.offer_page
+msgid "Your answer could not be recorded. Try again later, or contact Faculty Affairs."
+msgstr "تعذّر تسجيل ردّك. أعد المحاولة لاحقًا أو اتصل بمصلحة شؤون الأساتذة."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_sheet.py:0
+msgid "The contract of %(teacher)s was cancelled: use Prepare a New Offer on %(offer)s instead."
+msgstr "أُلغي عقد %(teacher)s: استعمل «تحضير عرض جديد» على %(offer)s بدلًا من ذلك."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_contract.py:0
+msgid "%(teacher)s has a change offer waiting for an answer (%(offers)s): take it back before cancelling the contract."
+msgstr "لدى %(teacher)s عرض تعديل ينتظر الرد (%(offers)s): اسحبه قبل إلغاء العقد."

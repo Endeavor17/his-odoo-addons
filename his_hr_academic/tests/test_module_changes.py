@@ -463,3 +463,185 @@ class TestModuleChanges(OfferMixin, PayMixin, HisAcadCase):
         for state, listed in (("documents", True), ("signed", False), ("handed", False), ("cancelled", False)):
             contract.state = state
             self.assertEqual(bool(Contract.search([*domain, ("id", "=", contract.id)])), listed, state)
+
+    # --- Follow-ups of PR #161 (spec 2026-12-17-teacher-module-changes-followups) -----
+
+    def _generated(self, contract):
+        contract.with_user(self.users["hr"]).action_check()
+        contract.sudo().state = "complete"
+        contract.with_user(self.users["hr"]).action_generate()
+        return contract.pdf_id
+
+    def test_offer_again_copies_current_teaching(self):
+        sheet, contract = self._main("Again Current")
+        old = sheet.line_ids
+        adds = self._send_offer(self._change(sheet, [self._line_vals(self.mod_b)]), accept=True)
+        swap = self._send_offer(self._change(sheet, [self._line_vals(self.mod_a, hours=3, replaces=old)]), accept=True)
+        contract.with_user(self.users["hr"]).action_cancel(reason="Teacher left")
+        for offer in (sheet, adds, swap):
+            self.assertTrue(offer.can_offer_again, offer.name)
+        action = sheet.with_user(self.users["hr"]).action_offer_again()
+        new = self.env["his.acad.sheet"].browse(action["res_id"])
+        self.assertEqual(
+            sorted((line.module_id.id, line.hours_lecture) for line in new.line_ids),
+            sorted([(self.mod_a.id, 3), (self.mod_b.id, 1.5)]),
+            "the teaching in force: the change lines, not the replaced line",
+        )
+        for offer in (sheet, adds, swap):
+            offer.invalidate_recordset()
+            self.assertEqual(offer.replaced_by_id, new, offer.name)
+            self.assertFalse(offer.can_offer_again, offer.name)
+
+    def test_offer_again_leaves_dropped_lines_out(self):
+        contract, line_a, line_b = self._two_modules(name="Again Dropped")
+        self._drop(line_a, hours=4)
+        contract.with_user(self.users["hr"]).action_cancel(reason="Teacher left")
+        action = line_b.sheet_id.with_user(self.users["hr"]).action_offer_again()
+        new = self.env["his.acad.sheet"].browse(action["res_id"])
+        self.assertEqual(new.line_ids.module_id, self.mod_b)
+
+    def test_change_offer_refused_once_the_contract_is_cancelled(self):
+        sheet, contract = self._main("Change Cancelled")
+        change = self._change(sheet, [self._line_vals(self.mod_b)])
+        contract.with_user(self.users["hr"]).action_cancel(reason="Teacher left")
+        with self.assertRaisesRegex(UserError, "Prepare a New Offer"):
+            change.with_user(self.users["pedagogy"]).action_submit()
+
+    def test_cancel_waits_for_a_sent_change_offer(self):
+        sheet, contract = self._main("Cancel Waits")
+        change = self._send_offer(self._change(sheet, [self._line_vals(self.mod_b)]))
+        with self.assertRaisesRegex(UserError, re.escape(change.offer_number)):
+            contract.with_user(self.users["hr"]).action_cancel(reason="Teacher left")
+        change.sudo()._his_answer(False)
+        contract.with_user(self.users["hr"]).action_cancel(reason="Teacher left")
+        self.assertEqual(contract.state, "cancelled")
+
+    def test_replacing_line_keeps_an_exception_rate(self):
+        sheet, _contract = self._main("Rate Same")
+        old = sheet.line_ids.sudo()
+        rate = old.grid_rate + 500
+        old.write({"hourly_rate": rate, "rate_reason": "Senior teacher"})
+        change = self._change(sheet, [self._line_vals(self.mod_a, hours=3, replaces=old)])
+        change.with_user(self.users["pedagogy"]).action_submit()
+        new = change.line_ids.sudo()
+        self.assertEqual(new.hourly_rate, rate)
+        self.assertIn("Senior teacher", new.rate_reason)
+        # Another module starts at the grid: the exception was for the module replaced.
+        other, _contract = self._main("Rate Other")
+        other.line_ids.sudo().write({"hourly_rate": rate, "rate_reason": "Senior teacher"})
+        swap = self._change(other, [self._line_vals(self.mod_b, hours=3, replaces=other.line_ids)])
+        swap.with_user(self.users["pedagogy"]).action_submit()
+        line = swap.line_ids.sudo()
+        self.assertEqual(line.hourly_rate, line.grid_rate)
+        self.assertFalse(line.rate_reason)
+
+    def test_line_effective_figures(self):
+        person = self._person(name="Effective Figures")
+        sheet = self._sheet(person, modes=("classroom",) * 3, modules=[self.mod_a, self.mod_b, self.mod_a])
+        contract = self._make(sheet)
+        open_line, dropped, replaced = contract.line_ids.sorted("id")
+        dropped.sudo().write({"drop_state": "dropped", "hours_taught": 6})
+        replaced.sudo().write({"drop_state": "replaced", "hours_taught": 0})
+        self.assertEqual([line.effective_hours for line in (open_line, dropped, replaced)], [18, 6, 0])
+        self.assertAlmostEqual(open_line.effective_amount, open_line.planned_amount)
+        self.assertAlmostEqual(dropped.effective_amount, 6 * dropped.hourly_rate)
+        self.assertEqual(replaced.effective_amount, 0)
+        self.assertAlmostEqual(sum(contract.line_ids.mapped("effective_amount")), contract.total_amount)
+
+    def test_annex_label_follows_printed_lines(self):
+        person = self._person(name="Annex Drop")
+        contract = self._make(self._sheet(person, modes=("flipped",), modules=[self.mod_flp]))
+        self.assertEqual(contract.annex_label, "الملحق 01")
+        contract.line_ids.sudo().write({"drop_state": "dropped", "hours_taught": 0})
+        contract.invalidate_recordset()
+        self.assertEqual(contract.annex_label, "")
+
+    def _drop_mails(self, module):
+        # The subject is in the teacher's language; the module name is in every one.
+        return self.env["mail.mail"].sudo().search([("subject", "like", module.name)])
+
+    def test_drop_mail_falls_back_to_the_application_email(self):
+        contract, line_a, _line_b = self._two_modules(name="Drop Fallback")
+        contract.person_id.sudo().email = False
+        line_a.sheet_id.sudo().applicant_id = self._pool_applicant("drop.fallback@example.dz", modules=self.mod_a)
+        before = self._drop_mails(self.mod_a)
+        self._drop(line_a)
+        mail = self._drop_mails(self.mod_a) - before
+        self.assertEqual(len(mail), 1)
+        self.assertIn("drop.fallback@example.dz", mail.email_to)
+        self.assertFalse(mail.model, "the line has no mail thread")
+
+    def test_drop_without_address_says_so(self):
+        contract, line_a, _line_b = self._two_modules(name="Drop Nowhere")
+        contract.person_id.sudo().email = False
+        before = self._drop_mails(self.mod_a)
+        self._drop(line_a)
+        self.assertEqual(self._drop_mails(self.mod_a), before)
+        steps = (
+            self.env["his.acad.step"]
+            .sudo()
+            .search([("res_model", "=", "his.acad.sheet.line"), ("res_id", "=", line_a.id)])
+        )
+        self.assertIn("Teacher not told: no email address", steps.mapped("step"))
+
+    def test_contract_with_every_line_dropped_renders(self):
+        contract, line_a, line_b = self._two_modules(name="All Dropped")
+        old_pdf = self._generated(contract)
+        self._drop(line_a, hours=0)
+        self._drop(line_b, hours=0)
+        self.assertNotEqual(contract.pdf_id, old_pdf)
+        self.assertEqual(contract.print_line_ids, line_a.browse())
+
+    def test_send_refused_when_the_replaced_line_was_dropped(self):
+        sheet, _contract = self._main("Send Dropped")
+        change = self._change(sheet, [self._line_vals(self.mod_a, hours=3, replaces=sheet.line_ids)])
+        change.with_user(self.users["pedagogy"]).action_submit()
+        sheet.line_ids.sudo().write({"drop_state": "dropped", "hours_taught": 0})
+        with self.assertRaises(UserError):
+            change.with_user(self.users["hr"]).action_send()
+
+    # --- Final review of the follow-ups ------------------------------------------------
+
+    def test_offer_again_from_a_change_offer_marks_every_offer(self):
+        """Final review I2a/M2: started from the latest change offer, the new offer is whole, is
+        not a change offer, and the first offer (whose only line was replaced) loses its button."""
+        sheet, contract = self._main("Again From Change")
+        old = sheet.line_ids
+        self._send_offer(self._change(sheet, [self._line_vals(self.mod_b)]), accept=True)
+        swap = self._send_offer(self._change(sheet, [self._line_vals(self.mod_a, hours=3, replaces=old)]), accept=True)
+        contract.with_user(self.users["hr"]).action_cancel(reason="Teacher left")
+        action = swap.with_user(self.users["hr"]).action_offer_again()
+        new = self.env["his.acad.sheet"].browse(action["res_id"])
+        self.assertEqual(len(new.line_ids), 2)
+        self.assertEqual((new.source, new.need_id), (sheet.source, sheet.need_id))
+        sheet.invalidate_recordset()
+        self.assertEqual(sheet.replaced_by_id, new)
+        self.assertFalse(sheet.can_offer_again)
+
+    def test_offer_again_follows_the_amendment_both_ways(self):
+        """Final review I2b: a change line on an HR-06 amendment; from the change offer, the main
+        contract's modules come too, and the first offer loses its button."""
+        sheet, contract = self._main("Again Amendment")
+        flipped = {**self._line_vals(self.mod_flp), "mode": "flipped"}
+        change = self._send_offer(self._change(sheet, [flipped]), accept=True)
+        amendment = change.line_ids.contract_id
+        self.assertEqual((amendment.kind, amendment.parent_id), ("hr06", contract))
+        contract.with_user(self.users["hr"]).action_cancel(reason="Teacher left")
+        action = change.with_user(self.users["hr"]).action_offer_again()
+        new = self.env["his.acad.sheet"].browse(action["res_id"])
+        self.assertEqual(new.line_ids.module_id, self.mod_a | self.mod_flp)
+        sheet.invalidate_recordset()
+        self.assertEqual(sheet.replaced_by_id, new)
+        self.assertFalse(sheet.can_offer_again)
+
+    def test_change_offer_reopened_from_the_new_offer(self):
+        """Final review I3: a draft change offer left by a cancel follows the offer it is reopened from."""
+        sheet, contract = self._main("Reopened Change")
+        pending = self._change(sheet, [self._line_vals(self.mod_b)])
+        contract.with_user(self.users["hr"]).action_cancel(reason="Teacher left")
+        action = sheet.with_user(self.users["hr"]).action_offer_again()
+        new = self._send_offer(self.env["his.acad.sheet"].browse(action["res_id"]), accept=True)
+        self.assertEqual(self._change(new), pending)
+        self.assertEqual(pending.changes_id, new)
+        pending.with_user(self.users["pedagogy"]).action_submit()
+        self.assertEqual(pending.state, "priced")
