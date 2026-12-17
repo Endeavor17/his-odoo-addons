@@ -3,7 +3,9 @@ import logging
 
 from odoo import http
 from odoo.addons.his_hr_dossier.models.lang import his_lang
+from odoo.exceptions import ConcurrencyError
 from odoo.http import request
+from odoo.service.model import PG_CONCURRENCY_EXCEPTIONS_TO_RETRY
 
 _logger = logging.getLogger(__name__)
 
@@ -56,6 +58,8 @@ class HisAcadOffer(http.Controller):
         try:
             with request.env.cr.savepoint():
                 sheet._his_answer(answer == "accept", reason if answer == "decline" else False)
+        except (ConcurrencyError, *PG_CONCURRENCY_EXCEPTIONS_TO_RETRY):
+            raise  # a double click: Odoo replays the request, which then finds the answer recorded
         except Exception:  # pylint: disable=broad-exception-caught
             # Nothing is half recorded (a contract reprint failed, say): the offer still waits and
             # its link still works; Faculty Affairs find the cause in the log.

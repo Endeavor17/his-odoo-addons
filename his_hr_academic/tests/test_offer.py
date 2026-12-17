@@ -1,7 +1,7 @@
 import re
 from unittest.mock import patch
 
-from odoo.exceptions import AccessError, UserError
+from odoo.exceptions import AccessError, ConcurrencyError, UserError
 from odoo.tests import Form, HttpCase, tagged
 
 from .common import HisAcadCase
@@ -316,6 +316,25 @@ class TestOfferPage(OfferMixin, HisAcadCase, HttpCase):
         self.sheet.invalidate_recordset()
         self.assertEqual(self.sheet.state, "sent")
         self.assertIn("o_his_offer_accepted", self._answer(answer="accept").text, "the link still works")
+
+    def test_concurrent_answer_is_retried_not_reported(self):
+        """Final review I1: a lock conflict (a double click) goes to Odoo's retry; the teacher never
+        reads "could not be recorded" for an answer that was recorded."""
+        Contract = type(self.env["his.acad.contract"])
+        original = Contract._his_from_lines
+        calls = []
+
+        def busy_once(records, lines):
+            calls.append(1)
+            if len(calls) == 1:
+                raise ConcurrencyError("the sheet is being answered by another request")
+            return original(records, lines)
+
+        with patch.object(Contract, "_his_from_lines", busy_once):
+            page = self._answer(answer="accept")
+        self.assertNotIn("could not be recorded", page.text)
+        self.assertIn("o_his_offer_accepted", page.text)
+        self.assertEqual(len(calls), 2)
 
     def test_http_accept_of_a_change_reprints(self):
         person = self._person(name="Page Reprint")

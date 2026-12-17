@@ -457,6 +457,9 @@ class HisAcadSheet(models.Model):
                 }
             )
             self._his_log("Change offer prepared", reason=change.name)
+        elif change.changes_id != self:
+            # A change offer left open by a cancel follows the offer in force (final review I3).
+            change.changes_id = self
         return {"type": "ir.actions.act_window", "res_model": self._name, "res_id": change.id, "view_mode": "form"}
 
     def _his_check_replacements(self):
@@ -531,18 +534,30 @@ class HisAcadSheet(models.Model):
             "hourly_rate",
             "rate_reason",
         )
+        # The cancelled contracts of the teacher's offer, its main and amendments included (spec
+        # follow-ups 2026-12-17): any of their offers may be the one clicked.
         contracts = self.sudo().line_ids.contract_id
-        contracts |= contracts.search([("parent_id", "in", contracts.ids)])
+        contracts |= contracts.parent_id | contracts.search(
+            [("parent_id", "in", (contracts | contracts.parent_id).ids)]
+        )
+        contracts = contracts.filtered(lambda contract: contract.state == "cancelled")
+        offers = contracts.line_ids.sheet_id.filtered(lambda sheet: sheet.source != "flp" and not sheet.replaced_by_id)
         lines = contracts.line_ids.filtered(
-            lambda line: not line.drop_state and not line.flp_key and line.sheet_id.state == "accepted"
+            lambda line: not line.drop_state and not line.flp_key and line.sheet_id in offers
         ).sorted("id")
+        # The new offer is a whole offer: it takes the first offer's origin, never "Change".
+        root = (
+            offers.filtered(lambda sheet: sheet.source != "change").sorted("id")[:1]
+            or self.sudo().changes_id
+            or self.sudo()
+        )
         new = self.sudo().create(
             {
                 "person_id": self.person_id.id,
-                "applicant_id": self.applicant_id.id,
-                "need_id": self.need_id.id,
+                "applicant_id": root.applicant_id.id,
+                "need_id": root.need_id.id,
                 "semester_id": self.semester_id.id,
-                "source": self.source,
+                "source": root.source if root.source != "change" else "classroom_recruitment",
                 "line_ids": [
                     (
                         0,
@@ -556,7 +571,7 @@ class HisAcadSheet(models.Model):
                 ],
             }
         )
-        (lines.sheet_id | self.sudo()).filtered(lambda sheet: not sheet.replaced_by_id).replaced_by_id = new
+        (offers | self.sudo()).filtered(lambda sheet: not sheet.replaced_by_id).replaced_by_id = new
         self._his_log("New offer prepared", reason=new.name)
         return {"type": "ir.actions.act_window", "res_model": self._name, "res_id": new.id, "view_mode": "form"}
 

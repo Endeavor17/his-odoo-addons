@@ -599,3 +599,49 @@ class TestModuleChanges(OfferMixin, PayMixin, HisAcadCase):
         sheet.line_ids.sudo().write({"drop_state": "dropped", "hours_taught": 0})
         with self.assertRaises(UserError):
             change.with_user(self.users["hr"]).action_send()
+
+    # --- Final review of the follow-ups ------------------------------------------------
+
+    def test_offer_again_from_a_change_offer_marks_every_offer(self):
+        """Final review I2a/M2: started from the latest change offer, the new offer is whole, is
+        not a change offer, and the first offer (whose only line was replaced) loses its button."""
+        sheet, contract = self._main("Again From Change")
+        old = sheet.line_ids
+        self._send_offer(self._change(sheet, [self._line_vals(self.mod_b)]), accept=True)
+        swap = self._send_offer(self._change(sheet, [self._line_vals(self.mod_a, hours=3, replaces=old)]), accept=True)
+        contract.with_user(self.users["hr"]).action_cancel(reason="Teacher left")
+        action = swap.with_user(self.users["hr"]).action_offer_again()
+        new = self.env["his.acad.sheet"].browse(action["res_id"])
+        self.assertEqual(len(new.line_ids), 2)
+        self.assertEqual((new.source, new.need_id), (sheet.source, sheet.need_id))
+        sheet.invalidate_recordset()
+        self.assertEqual(sheet.replaced_by_id, new)
+        self.assertFalse(sheet.can_offer_again)
+
+    def test_offer_again_follows_the_amendment_both_ways(self):
+        """Final review I2b: a change line on an HR-06 amendment; from the change offer, the main
+        contract's modules come too, and the first offer loses its button."""
+        sheet, contract = self._main("Again Amendment")
+        flipped = {**self._line_vals(self.mod_flp), "mode": "flipped"}
+        change = self._send_offer(self._change(sheet, [flipped]), accept=True)
+        amendment = change.line_ids.contract_id
+        self.assertEqual((amendment.kind, amendment.parent_id), ("hr06", contract))
+        contract.with_user(self.users["hr"]).action_cancel(reason="Teacher left")
+        action = change.with_user(self.users["hr"]).action_offer_again()
+        new = self.env["his.acad.sheet"].browse(action["res_id"])
+        self.assertEqual(new.line_ids.module_id, self.mod_a | self.mod_flp)
+        sheet.invalidate_recordset()
+        self.assertEqual(sheet.replaced_by_id, new)
+        self.assertFalse(sheet.can_offer_again)
+
+    def test_change_offer_reopened_from_the_new_offer(self):
+        """Final review I3: a draft change offer left by a cancel follows the offer it is reopened from."""
+        sheet, contract = self._main("Reopened Change")
+        pending = self._change(sheet, [self._line_vals(self.mod_b)])
+        contract.with_user(self.users["hr"]).action_cancel(reason="Teacher left")
+        action = sheet.with_user(self.users["hr"]).action_offer_again()
+        new = self._send_offer(self.env["his.acad.sheet"].browse(action["res_id"]), accept=True)
+        self.assertEqual(self._change(new), pending)
+        self.assertEqual(pending.changes_id, new)
+        pending.with_user(self.users["pedagogy"]).action_submit()
+        self.assertEqual(pending.state, "priced")
