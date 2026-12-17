@@ -82,3 +82,12 @@ class TestUpgradeGuard(TransactionCase):
         parent = _templates("mail")["mail.DiscussSidebarCategory.main"]
         self.assertEqual(_matches(parent, "//t[@name='no_such_node']"), 0)
         self.assertEqual(_matches(parent, "//t[@name='titleText']"), 1)
+
+
+@tagged("post_install", "-at_install")
+class TestMenuName(TransactionCase):
+    def test_channels_menu_reads_groups(self):
+        menu = self.env.ref("mail.menu_channel")
+        self.assertEqual(menu.name, "Groups")
+        if self.env["res.lang"]._lang_get("fr_FR"):
+            self.assertEqual(menu.with_context(lang="fr_FR").name, "Groupes")

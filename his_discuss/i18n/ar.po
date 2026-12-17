@@ -21,5 +21,6 @@ msgstr "الدردشات"
 #. module: his_discuss
 #. odoo-javascript
 #: code:addons/his_discuss/static/src/discuss_names.js:0
+#: model:ir.ui.menu,name:mail.menu_channel
 msgid "Groups"
 msgstr "المجموعات"

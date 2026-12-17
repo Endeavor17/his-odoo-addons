@@ -14,10 +14,12 @@ Odoo update moves something this module hooks into.
     "author": "Groupe HIS-HTC-IRA",
     "license": "LGPL-3",
     "depends": ["mail", "his_theme"],
+    "data": ["data/menus.xml"],
     "assets": {
         "web.assets_backend": [
             "his_discuss/static/src/**/*",
         ],
     },
+    "post_init_hook": "post_init_hook",
     "installable": True,
 }
