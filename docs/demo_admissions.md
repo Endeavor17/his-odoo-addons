@@ -13,7 +13,7 @@ GoHighLevel et le classeur Excel.
 | | |
 |---|---|
 | **Adresse** | http://localhost:8069 — base `his_dev` |
-| **Mot de passe** | `his2026` pour tous les comptes |
+| **Mot de passe** | celui de `HIS_SEED_PASSWORD`, communiqué à part pour tous les comptes |
 | **Navigateur** | Ouvrez **une fenêtre par rôle** et laissez-les ouvertes. Basculer de fenêtre est plus fluide que se déconnecter à chaque acte. |
 
 > **« Fenêtre » = une session de navigateur connectée avec un compte donné.**

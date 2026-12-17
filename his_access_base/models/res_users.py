@@ -15,7 +15,7 @@ on ne touche a rien d'autre.
 import logging
 
 from odoo import _, api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import AccessError, ValidationError
 
 from .separation import separation_kept
 
@@ -54,8 +54,18 @@ class ResUsers(models.Model):
         groups="base.group_erp_manager",
         help="Counter and service accounts only. Employees get their roles from their job post.",
     )
+    # Decision de l'utilisateur, 2026-12-17 : un poste reserve ne donne ses roles qu'au compte que
+    # l'administrateur des droits a confirme pour ce poste, quel que soit le chemin du rattachement.
+    his_confirmed_job_id = fields.Many2one(
+        "hr.job",
+        string="Confirmed Reserved Position",
+        groups="base.group_erp_manager",
+        copy=False,
+        help="The reserved position the access administrator confirmed for this account.",
+    )
     his_access_issue = fields.Selection(
         [
+            ("reserved_pending", "Reserved position awaiting the access administrator"),
             ("no_employee", "No employee record"),
             ("no_job", "No job post"),
             ("post_drift", "Out of sync with its job post"),
@@ -99,12 +109,31 @@ class ResUsers(models.Model):
         user = self.sudo()
         if (user.his_account_type or "employee") == "employee":
             employe = user.employee_ids[:1]
-            groupes = employe.job_id._his_groupes_du_poste() if employe.job_id else self.env["res.groups"]
+            job = employe.job_id
+            if user.his_confirmed_job_id and user.his_confirmed_job_id != job:
+                # Une confirmation vaut pour un poste tenu : partie avec lui, elle ne revient pas seule.
+                user.his_confirmed_job_id = False
+            groupes = (
+                job._his_groupes_du_poste() if job and not user._his_reserved_pending() else self.env["res.groups"]
+            )
             # L'interim en cours s'ajoute au poste : ses roles ne sont pas un ecart.
             groupes |= self.env["his.standin"]._his_groups_for(user)
         else:
             groupes = user.his_role_ids.group_ids
         return groupes - self.env["hr.job"]._his_groupes_sensibles()
+
+    def _his_reserved_pending(self):
+        """Le poste du compte est reserve et l'administrateur des droits ne l'a pas confirme pour lui."""
+        self.ensure_one()
+        user = self.sudo()
+        job = user.employee_ids[:1].job_id
+        return bool(job.his_reserved_assignment) and user.his_confirmed_job_id != job
+
+    def _his_confirm_reserved(self, job):
+        """L'administrateur des droits confirme ces comptes pour ce poste reserve."""
+        if not (self.env.su or self.env.user.has_group("base.group_erp_manager")):
+            raise AccessError(_("Only the access administrator confirms a reserved position."))
+        self.sudo().write({"his_confirmed_job_id": job.id})
 
     def _his_reconcilier_compte(self):
         for user in self:
@@ -127,6 +156,8 @@ class ResUsers(models.Model):
                     issue = "no_employee"
                 elif not employe.job_id:
                     issue = "no_job"
+                elif user._his_reserved_pending():
+                    issue = "reserved_pending"
                 elif desynchronise:
                     issue = "post_drift"
             elif desynchronise:
@@ -225,12 +256,42 @@ class HrEmployee(models.Model):
         return employes
 
     def write(self, vals):
-        if not {"job_id", "user_id"} & vals.keys():
+        if not {"job_id", "user_id", "active"} & vals.keys():
             return super().write(vals)
+        users_before = self.sudo().user_id
         # Un changement de poste doit se traduire dans les droits. Le faire ici
         # et non par un cron : entre les deux, la personne aurait les acces de
         # son ancien poste.
         with separation_kept(self.env):
             res = super().write(vals)
             self._his_appliquer_roles_du_poste()
+            # Le compte detache de sa fiche, ou dont la fiche est archivee, perd les roles du poste.
+            (users_before - self.sudo().filtered("active").user_id)._his_reconcilier_compte()
+        return res
+
+    def unlink(self):
+        users = self.sudo().user_id
+        res = super().unlink()
+        users.exists()._his_reconcilier_compte()
+        return res
+
+
+class HrVersion(models.Model):
+    """Le poste vit sur la version du contrat : la meme regle quand on l'y ecrit directement."""
+
+    _inherit = "hr.version"
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        versions = super().create(vals_list)
+        if any(vals.get("job_id") for vals in vals_list):
+            versions.employee_id._his_appliquer_roles_du_poste()
+        return versions
+
+    def write(self, vals):
+        if "job_id" not in vals:
+            return super().write(vals)
+        with separation_kept(self.env):
+            res = super().write(vals)
+            self.sudo().employee_id._his_appliquer_roles_du_poste()
         return res

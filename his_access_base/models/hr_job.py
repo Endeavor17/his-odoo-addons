@@ -55,6 +55,16 @@ class HrJob(models.Model):
         "set by hand on a user are never touched.",
     )
 
+    # Decision de l'utilisateur, 2026-12-17 : la RH affecte les postes ordinaires ; un poste coche
+    # ici (direction, finance, achats...) n'est donne ou retire a un compte que par l'administrateur
+    # des droits, sinon deux RH se donneraient l'un a l'autre les droits de ces postes.
+    his_reserved_assignment = fields.Boolean(
+        string="Assigned by the Access Administrator",
+        groups="base.group_erp_manager",
+        copy=False,
+        help="Its roles reach an account only once the access administrator confirms its holders (Apply to Holders).",
+    )
+
     @api.model
     def _his_groupes_sensibles(self):
         """Les groupes sensibles, eux-memes et tout ce qui les implique."""
@@ -95,6 +105,9 @@ class HrJob(models.Model):
         """Reapplique les roles de ce poste a tous ceux qui l'occupent."""
         self.ensure_one()
         employes = self.env["hr.employee"].search([("job_id", "=", self.id)])
+        if self.sudo().his_reserved_assignment:
+            # Le geste de l'administrateur des droits : il confirme les titulaires de ce poste reserve.
+            employes.sudo().user_id.with_env(self.env)._his_confirm_reserved(self)
         touches = employes._his_appliquer_roles_du_poste()
         return {
             "type": "ir.actions.client",

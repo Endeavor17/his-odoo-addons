@@ -15,11 +15,14 @@ class HisHrFirstLogin(models.TransientModel):
 
     employee_ids = fields.Many2many("hr.employee", string="Employees", required=True)
 
+    def _his_allowed_groups(self):
+        base = self.env.ref("base.group_user") | self.env.ref("his_hr_leave.group_hr_employee")
+        return base | base.all_implied_ids
+
     def _his_not_eligible(self):
         """Comptes qu'une fiche papier ne doit jamais reprendre : deja utilises,
         ou porteurs d'un droit au-dela du libre-service (prise de controle)."""
-        base = self.env.ref("base.group_user") | self.env.ref("his_hr_leave.group_hr_employee")
-        allowed = base | base.all_implied_ids
+        allowed = self._his_allowed_groups()
         names = []
         for emp in self.employee_ids.sudo():
             user = emp.user_id
@@ -37,10 +40,17 @@ class HisHrFirstLogin(models.TransientModel):
                 )
             )
         lines = []
+        allowed = self._his_allowed_groups()
         for emp in self.employee_ids.sudo():
             user, _reason = emp._his_ensure_user()
             if not user:
                 continue
+            # Le compte cree a pris les roles de son poste : pas de mot de passe sur papier
+            # (l'erreur annule aussi les comptes crees par ce clic).
+            if user.all_group_ids - allowed:
+                raise UserError(
+                    _("No paper sheet for an account carrying roles: %s. It resets its own password.", emp.name)
+                )
             password = secrets.token_urlsafe(9)
             user.password = password
             lines.append(
