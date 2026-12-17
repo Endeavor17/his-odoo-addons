@@ -8,7 +8,7 @@ from odoo.exceptions import AccessError, UserError
 
 from .his_acad_import import _faculty_affairs_user
 from .his_acad_need import check_group
-from .his_acad_sheet import IN_PRESENCE, RATE_FIELDS, SEASONS_AR
+from .his_acad_sheet import BEFORE_PRINT, IN_PRESENCE, OPEN_STATES, RATE_FIELDS, SEASONS_AR
 from .his_acad_writeback import CONTRACT_VALUES
 
 _logger = logging.getLogger(__name__)
@@ -18,13 +18,14 @@ KINDS = [
     ("hr05", "Campus+ Contract (HR-05)"),
     ("hr06", "Amendment (HR-06)"),
 ]
+# Spec 2026-12-17: the teacher's documents first, the contract printed for signing at the end.
 STATES = [
     ("created", "File Created"),
     ("checked", "Information Checked"),
-    ("generated", "Contract Generated"),
     ("sent", "Contract Sent"),
     ("documents", "Documents in Progress"),
     ("complete", "File Complete"),
+    ("generated", "Contract Generated"),
     ("convened", "Convened"),
     ("signing", "Being Signed"),
     ("signed", "Signed"),
@@ -75,6 +76,7 @@ REMINDER_DAYS = 3
 MAX_REMINDERS = 5
 # A contract is cancelled before it is signed; afterwards it is a legal document.
 CANCELLABLE = ("created", "checked", "generated", "sent", "documents", "complete", "convened")
+SIGNED_STATES = ("signed", "copies", "notified", "handed")
 
 
 class HisAcadContract(models.Model):
@@ -261,11 +263,9 @@ class HisAcadContract(models.Model):
                 if not vals:
                     return True
             if "home_university" in vals:
-                self._his_check_state("created", "checked")
-            if set(vals) & set(COPY_FIELDS):
-                self._his_check_state("signed")
-            if "handover_scan" in vals:
-                self._his_check_state("notified")
+                self._his_check_state(*BEFORE_PRINT)
+            if set(vals) & set(COPY_FIELDS) or "handover_scan" in vals:
+                self._his_check_state(*SIGNED_STATES)
         return super().write(vals)
 
     def _his_log(self, step, decision="done", reason=False):
@@ -406,7 +406,7 @@ class HisAcadContract(models.Model):
         """2.2: the contract or amendment as PDF and Word, attached; the kind queued for the FLP
         contract column when the contract covers FLP rows (R5-9)."""
         check_group(self.env, "hr")
-        self._his_check_state("checked")
+        self._his_check_state("complete")
         if self.line_ids.filtered(lambda line: line.hourly_rate <= 0):
             raise UserError(_("A module has no hourly rate: set it before generating the contract."))
         # A rate the teacher did not accept in an offer: an exception to the grid has its reason here.
@@ -541,17 +541,17 @@ class HisAcadContract(models.Model):
             )
 
     def action_send(self):
-        """2.3: contract and the list of pieces to the teacher, portal opened; 2.4/2.9: the
-        file is complete at once when nothing is missing (an earlier semester's file)."""
+        """2.3: the list of pieces to the teacher, portal opened; the contract itself is printed
+        for signing (spec 2026-12-17). 2.4/2.9: the file is complete at once when nothing is
+        missing (an earlier semester's file)."""
         check_group(self.env, "hr")
-        self._his_check_state("generated")
+        self._his_check_state("checked")
         for contract in self:
             contract._his_portal_user()
             contract._his_request_pieces()
-            attachments = contract.sudo().pdf_id  # the generated contract only, never the chatter's files
             self.env.ref("his_hr_academic.mail_template_acad_contract_sent").sudo().with_context(
                 lang=contract._his_teacher_lang()
-            ).send_mail(contract.id, email_values={"attachment_ids": [(6, 0, attachments.ids)]})
+            ).send_mail(contract.id, email_values={"attachment_ids": []})
             contract.sudo().write({"state": "documents", "sent_on": fields.Date.today()})
             contract._his_log("Contract sent")
             contract._his_check_complete()
@@ -614,9 +614,9 @@ class HisAcadContract(models.Model):
         return True
 
     def action_convene(self):
-        """2.7: the teacher is called in to hand the originals and sign."""
+        """2.7: the teacher is called in to hand the originals and sign the printed contract."""
         check_group(self.env, "hr")
-        self._his_check_state("complete")
+        self._his_check_state("generated")
         self.sudo().state = "convened"
         self._his_log("Teacher convened")
         return True
@@ -645,9 +645,9 @@ class HisAcadContract(models.Model):
         return True
 
     def action_notify(self):
-        """2.12: the teacher is told the signed contract is ready."""
+        """2.12: the teacher is told the signed contract is ready (copies optional, HR 2026-12-17)."""
         check_group(self.env, "hr")
-        self._his_check_state("copies")
+        self._his_check_state("signed", "copies")
         template = self.env.ref("his_hr_academic.mail_template_acad_contract_signed").sudo()
         for contract in self:
             template.with_context(lang=contract._his_teacher_lang()).send_mail(contract.id)
@@ -656,9 +656,10 @@ class HisAcadContract(models.Model):
         return True
 
     def action_handed(self):
-        """2.13: the contract is handed over against a paper receipt (his.hr.acknowledgement)."""
+        """2.13: the contract is handed over against a paper receipt (his.hr.acknowledgement); the
+        steps before it are optional (HR 2026-12-17)."""
         check_group(self.env, "hr")
-        self._his_check_state("notified")
+        self._his_check_state("signed", "copies", "notified")
         Ack = self.env["his.hr.acknowledgement"].sudo()
         for contract in self:
             if not contract.handover_scan:

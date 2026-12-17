@@ -113,6 +113,27 @@ class TestContractSigning(ContractMixin, InterviewMixin, HisAcadCase):
         self.assertTrue(ack.paper_scan)
         self.assertEqual(contract.handed_on, fields.Date.today())
 
+    def test_steps_after_signing_are_optional(self):
+        contract = self._signed()
+        hr = contract.with_user(self.users["hr"])
+        hr.copy_teacher = True  # the boxes stay open after signing
+        hr.action_notify()
+        self.assertEqual(contract.state, "notified")
+        hr.copy_ministry = True
+        other = self._signed_named("Straight Handover")
+        other_hr = other.with_user(self.users["hr"])
+        other_hr.handover_scan = SCAN
+        other_hr.action_handed()
+        self.assertEqual(other.state, "handed")
+        other_hr.copy_file = True
+
+    def _signed_named(self, name):
+        contract = self._convened(name)
+        batch = self._batch(contract)
+        batch.with_user(self.users["hr"]).action_send()
+        batch.with_user(self.users["director"]).action_return()
+        return contract
+
     def test_wrong_state_transitions_refused(self):
         contract = self._convened()
         hr = contract.with_user(self.users["hr"])

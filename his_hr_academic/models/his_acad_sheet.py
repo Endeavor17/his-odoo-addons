@@ -32,6 +32,11 @@ MODES = [
     ("digital", "Digital"),
 ]
 IN_PRESENCE = ("classroom", "enhanced", "live")
+# Contract states (his.acad.contract), here to avoid a circular import. Modules change until the
+# contract goes to the director (spec 2026-12-17)...
+OPEN_STATES = ("created", "checked", "documents", "complete", "generated", "convened")
+# ...rates and the home university print on it: they change until it is printed.
+BEFORE_PRINT = ("created", "checked", "documents", "complete")
 FOLLOW_UP = 0.3  # Flipped content: 30 % follow-up on top of the content fees (spec 10)
 # Faculty Affairs set the rate until the contract is generated (R5-3).
 RATE_FIELDS = {"rate_domain", "hourly_rate", "rate_reason"}
@@ -675,9 +680,9 @@ class HisAcadSheetLine(models.Model):
             if self.filtered("rate_locked"):
                 raise UserError(_("The teacher accepted this rate: it no longer changes."))
             if set(vals) - RATE_FIELDS or self.filtered(
-                lambda line: line.sheet_id.state != "priced" and line.contract_id.state not in ("created", "checked")
+                lambda line: line.sheet_id.state != "priced" and line.contract_id.state not in BEFORE_PRINT
             ):
-                raise UserError(_("The rate changes before the contract is generated, never after."))
+                raise UserError(_("The rate changes before the contract is printed, never after."))
             if "hourly_rate" in vals and (vals["hourly_rate"] or 0) <= 0:
                 raise UserError(_("Give an hourly rate above 0 DA."))
             domains = {line: line.rate_domain for line in self}

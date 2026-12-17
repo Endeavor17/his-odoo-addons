@@ -11,7 +11,7 @@ MAX_PIECE = 5 * 1024 * 1024
 # The file is checked by its first bytes AND its extension; it is stored under our own name.
 SIGNATURES = {b"%PDF": ("pdf",), b"\xff\xd8\xff": ("jpg", "jpeg"), b"\x89PNG\r\n\x1a\n": ("png",)}
 # The teacher sees a contract once Faculty Affairs sent it (R5-14).
-VISIBLE_STATES = ("documents", "complete", "convened", "signing", "signed", "copies", "notified", "handed")
+VISIBLE_STATES = ("documents", "complete", "generated", "convened", "signing", "signed", "copies", "notified", "handed")
 UPLOAD_STATES = ("missing", "rejected")
 
 

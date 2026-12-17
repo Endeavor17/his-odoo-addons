@@ -11,7 +11,7 @@
             <field name="body_html" type="html">
 <div>
     <p>Hello <t t-out="object.teacher_name"/>,</p>
-    <p>Your contract for <b t-out="object.semester_id.display_name"/> is attached. Faculty Affairs will call you in to sign it.</p>
+    <p>You teach at HIS in <b t-out="object.semester_id.display_name"/>. Faculty Affairs will call you in to sign your contract.</p>
     <t t-if="object.missing_pieces_label">
         <p>Please send these pieces of your file from your teacher space:</p>
         <ul><t t-foreach="object.missing_pieces_label.splitlines()" t-as="piece"><li t-out="piece"/></t></ul>

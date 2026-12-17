@@ -82,7 +82,7 @@
                         </div>
                         <span t-attf-class="his-status #{'is-done' if contract.state in ('signed', 'copies', 'notified', 'handed') else 'is-wait'}" t-field="contract.state"/>
                         <span t-if="contract.his_payment_state" t-attf-class="his-status #{'is-done' if contract.his_payment_state == 'paid' else 'is-wait'}">Payment: <span t-field="contract.his_payment_state"/></span>
-                        <a t-attf-href="/my/teaching/contract/#{contract.id}/pdf" class="btn btn-sm btn-outline-primary rounded-0">Download</a>
+                        <a t-if="contract.pdf_id" t-attf-href="/my/teaching/contract/#{contract.id}/pdf" class="btn btn-sm btn-outline-primary rounded-0">Download</a>
                     </div>
                 </section>
 
