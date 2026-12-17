@@ -464,6 +464,8 @@ class ResPartner(models.Model):
         """
         self.ensure_one()
         self._check_meal_balance_reader()
+        if self.sudo().his_person_ids[:1].type_personne == "candidat" and not self._his_meal_officer():
+            raise AccessError(_("The till does not serve applicants."))
         subs = self.sudo()._usable_subscriptions()
         # The displayed matricule, not the stored one: his_person_core hides the
         # check digit on screen because a check digit only helps whoever copies
@@ -492,6 +494,10 @@ class ResPartner(models.Model):
         }
 
     @api.model
+    def _his_meal_officer(self):
+        return self.env.su or self.env.user.has_group("his_meal_management.group_meal_officer")
+
+    @api.model
     def search_meal_holders(self, query):
         """Who a scanned card, a name or a matricule points to, for the balance screen.
 
@@ -509,11 +515,15 @@ class ResPartner(models.Model):
         query = (query or "").strip()
         if not query:
             return []
-        partners = self.sudo().search([("barcode", "=", query), ("his_person_ids", "!=", False)], limit=1)
+        # Decision du 2026-12-17 : a la caisse, les etudiants et le personnel, pas les candidats.
+        holders = [("his_person_ids", "!=", False)]
+        if not self._his_meal_officer():
+            holders.append(("his_person_ids.type_personne", "!=", "candidat"))
+        partners = self.sudo().search([("barcode", "=", query), *holders], limit=1)
         if not partners:
             partners = self.sudo().search(
                 [
-                    ("his_person_ids", "!=", False),
+                    *holders,
                     "|",
                     ("name", "ilike", query),
                     ("his_person_ids.matricule_affiche", "ilike", query),

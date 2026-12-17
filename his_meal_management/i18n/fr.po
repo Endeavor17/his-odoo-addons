@@ -1788,3 +1788,9 @@ msgstr "%s : un forfait repas se rembourse depuis son propre ticket."
 #: code:addons/his_meal_management/models/pos_order.py:0
 msgid "%s: this ticket was already refunded."
 msgstr "%s : ce ticket a déjà été remboursé."
+
+#. module: his_meal_management
+#. odoo-python
+#: code:addons/his_meal_management/models/res_partner.py:0
+msgid "The till does not serve applicants."
+msgstr "La caisse ne sert pas les candidats."

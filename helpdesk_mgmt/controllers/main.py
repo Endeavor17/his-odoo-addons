@@ -11,24 +11,21 @@ _logger = logging.getLogger(__name__)
 
 
 class HelpdeskTicketController(http.Controller):
-    @http.route("/ticket/close", type="http", auth="user")
-    def support_ticket_close(self, **kw):
+    # HIS (voir VENDOR.md) : POST seulement, ticket cherche avec les droits de l'appelant,
+    # etape de cloture prise parmi celles de son equipe.
+    @http.route("/ticket/close", type="http", auth="user", methods=["POST"])
+    def support_ticket_close(self, ticket_id=None, stage_id=None, **kw):
         """Close the support ticket"""
-        values = {}
-        for field_name, field_value in kw.items():
-            if field_name.endswith("_id"):
-                values[field_name] = int(field_value)
-            else:
-                values[field_name] = field_value
-        ticket = (
-            http.request.env["helpdesk.ticket"]
-            .sudo()
-            .search([("id", "=", values["ticket_id"])])
-        )
-        stage = http.request.env["helpdesk.ticket.stage"].browse(values.get("stage_id"))
-        if stage.close_from_portal:  # protect against invalid target stage request
-            ticket.stage_id = values.get("stage_id")
-
+        try:
+            ticket_id, stage_id = int(ticket_id or 0), int(stage_id or 0)
+        except ValueError:
+            return werkzeug.utils.redirect("/my")
+        ticket = http.request.env["helpdesk.ticket"].search([("id", "=", ticket_id)])
+        if not ticket:
+            return werkzeug.utils.redirect("/my")
+        stage = http.request.env["helpdesk.ticket.stage"].sudo().browse(stage_id).exists()
+        if stage.close_from_portal and stage in ticket.sudo().team_id._get_applicable_stages():
+            ticket.sudo().stage_id = stage
         return werkzeug.utils.redirect("/my/ticket/" + str(ticket.id))
 
     def _get_teams(self):

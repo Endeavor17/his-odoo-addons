@@ -11,7 +11,7 @@ The governing idea, stated first:
 > groups become an implementation detail of the role list.
 
 Inputs: the staging role audit and map of 2026-10-27
-(`/root/recette/carte-roles/` on 169.58.77.161, copy in the session
+(`/root/recette/carte-roles/` on <staging-ip>, copy in the session
 scratchpad), the till audit of the same day, and the decisions below.
 
 ---
@@ -25,7 +25,7 @@ scratchpad), the till audit of the same day, and the decisions below.
   PIN, Administrator included: the pos_hr employee lists are empty, and empty
   means "everyone" (`pos_hr/models/pos_config.py::_employee_domain`).
   Reproduced locally 2026-10-27 on the Cafeteria till.
-- Production (197.140.11.218) has no data yet. Building this before go-live
+- Production (<prod-ip>) has no data yet. Building this before go-live
   means prod starts clean and **nothing is migrated** there. Every staging user,
   employee and post is test data.
 

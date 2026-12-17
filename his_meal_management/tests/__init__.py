@@ -4,4 +4,5 @@ from . import (
     test_meal_credits,
     test_meal_formulas,
     test_meal_population,
+    test_till_lookup,
 )

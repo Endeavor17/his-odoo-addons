@@ -316,5 +316,5 @@ Interfaces it relies on (all on main):
 - [ ] **CI replay:** the full replay (`ci_replay.sh`) must be green, with the counts recorded.
 - [ ] **Review:** one fresh opus reviewer on the whole branch against the spec and this plan. Fix each Critical/Important finding RED→GREEN; list the deferred minors in the PR body.
 - [ ] **PR:** push, open the PR against main (body: rulings, deferred minors, staging steps), merge when CI is green.
-- [ ] **Staging:** `odoo-upgrade his_hr_training --install` on 169.58.77.161, then a smoke on [FICTIF] accounts: theme, room, school with approval, plan approved by head + director, session → documents → ready → order sent to Finance → Finance confirms → manager confirms → invitation → attended → certificate → report → close.
+- [ ] **Staging:** `odoo-upgrade his_hr_training --install` on <staging-ip>, then a smoke on [FICTIF] accounts: theme, room, school with approval, plan approved by head + director, session → documents → ready → order sent to Finance → Finance confirms → manager confirms → invitation → attended → certificate → report → close.
 - [ ] Update memory `his-hr-wave2.md` (part 2 state).

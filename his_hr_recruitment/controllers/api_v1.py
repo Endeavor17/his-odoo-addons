@@ -29,6 +29,10 @@ PREFIX = "/his/hr/api/v1"
 PROPERTY_TYPES = {"char", "text", "boolean", "integer", "float", "selection", "date"}
 
 
+# Meme reponse pour une candidature neuve ou deja recue : rien a deduire de l'exterieur.
+RECEIVED = {"success": True, "message": "Application received."}
+
+
 class HisHrRecruitmentApi(http.Controller):
     # --- Outils ------------------------------------------------------------------
 
@@ -214,9 +218,7 @@ class HisHrRecruitmentApi(http.Controller):
         )
         if duplicate:
             log.write({"outcome": "duplicate", "applicant_id": duplicate.id})
-            return self._json(
-                {"success": True, "duplicate": True, "message": "This application was already received."}, 201
-            )
+            return self._json(RECEIVED, 201)
 
         cv = values.pop("cv")
         try:
@@ -236,7 +238,7 @@ class HisHrRecruitmentApi(http.Controller):
             log.outcome = "processing_error"
             return self._error("processing_error", "We could not record your application. Please try again.", 500)
         log.write({"outcome": "created", "applicant_id": applicant.id})
-        return self._json({"success": True, "reference": str(applicant.id)}, 201)
+        return self._json(RECEIVED, 201)
 
     # --- Validation stricte ---------------------------------------------------------------
 

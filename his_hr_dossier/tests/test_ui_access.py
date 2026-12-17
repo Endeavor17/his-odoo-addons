@@ -49,6 +49,15 @@ class TestReglagesRh(HisHrCase):
             settings.read(["report_footer"])
         self.assertTrue(settings.read(["his_hr_deadline_alert_days"]))
 
+    def test_l_administration_rh_regle_sa_seule_societe(self):
+        other = self.env["res.company"].create({"name": "Autre societe RH"})
+        Settings = self.env["res.config.settings"].with_user(self.admin_user)
+        with self.assertRaises(AccessError):
+            Settings.with_context(allowed_company_ids=[other.id]).create(
+                {"his_hr_admin_user_id": self.admin_user.id}
+            ).execute()
+        self.assertFalse(other.his_hr_admin_user_id)
+
     def test_un_salarie_sans_role_ne_regle_rien(self):
         with self.assertRaises(Exception):
             self.env["res.config.settings"].with_user(self.manager_user).create(

@@ -32,7 +32,7 @@
 
 ### Task 1: Hand the staging Claude its brief (critical path: demo data must start tonight)
 
-**Files:** none in the repo. The deliverable is the message below, given to Mohamed to paste into the Claude on the staging VPS (169.58.77.161). Nothing here depends on Tasks 2–5; Task 5 sets the five numbers it reports back.
+**Files:** none in the repo. The deliverable is the message below, given to Mohamed to paste into the Claude on the staging VPS (<staging-ip>). Nothing here depends on Tasks 2–5; Task 5 sets the five numbers it reports back.
 
 - [ ] **Step 1: Give Mohamed this message verbatim**
 
@@ -43,7 +43,7 @@ Spec (read it first): his-odoo-addons main, docs/superpowers/specs/2026-10-18-me
 (on branch feature/metabase-dashboards until merged).
 
 RULES
-- Staging only. Never touch prod (197.140.11.218).
+- Staging only. Never touch prod (<prod-ip>).
 - Back up first: pg_dump of his_dev into /root/backups/demo-2026-10-18-<time>/.
 - Fictional data only, consistent with the existing recette world in his_dev
   (company "HIS — Higher Institute (FICTIF)", students FIC-0001.., fictional suppliers).
