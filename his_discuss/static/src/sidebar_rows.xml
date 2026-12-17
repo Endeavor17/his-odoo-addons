@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <!-- La liste des discussions de WhatsApp : photo ronde, nom et heure, puis
+         le dernier message. La barre repliee (compacte) garde l'icone d'Odoo. -->
+    <t t-inherit="mail.DiscussSidebarChannel.main" t-inherit-mode="extension">
+        <xpath expr="//div[@name='threadAvatar']" position="attributes">
+            <attribute name="style"/>
+            <attribute name="t-att-style">store.discuss.isSidebarCompact ? 'width:26px;height:26px;' : 'width:40px;height:40px;'</attribute>
+        </xpath>
+        <xpath expr="//div[@name='threadAvatar']/img" position="attributes">
+            <attribute name="class">w-100 h-100 rounded-circle object-fit-cover</attribute>
+        </xpath>
+        <xpath expr="//span[contains(@class, 'o-mail-DiscussSidebarChannel-itemName')]/t[@t-esc='thread.displayName']" position="replace">
+            <span class="o-his-discuss-rowTop d-flex align-items-baseline">
+                <span class="text-truncate flex-grow-1" t-esc="thread.displayName"/>
+                <small t-if="hisLastTime" class="o-his-discuss-time ms-2 flex-shrink-0" t-esc="hisLastTime"/>
+            </span>
+            <span t-if="hisLastMessage" class="o-his-discuss-preview d-block text-truncate" t-out="hisLastMessage.previewText"/>
+        </xpath>
+    </t>
+</templates>

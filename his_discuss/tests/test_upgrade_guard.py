@@ -20,6 +20,10 @@ MAIL_JS_NAMES = [
     ("core/common/chat_window.js", "get hasActionsMenu()"),
     ("core/common/chat_window.js", "this.ui.isSmall && this.partitionedActions.quick.length > 2"),
     ("discuss/call/common/thread_actions.js", 'registerThreadAction("camera-call"'),
+    ("core/common/thread_model.js", "newestPersistentOfAllMessage = fields.One"),
+    ("core/common/message_model.js", "previewText = fields.Html"),
+    ("core/common/core.scss", "--o-discuss-badge-bg"),
+    ("core/public_web/discuss_sidebar.scss", "--mail-DiscussSidebar-itemActiveBgColor"),
 ]
 
 
