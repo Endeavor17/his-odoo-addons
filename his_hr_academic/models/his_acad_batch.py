@@ -2,7 +2,6 @@ from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
 
 from .his_acad_need import check_group
-from .his_acad_sheet import OPEN_OFFER_STATES
 
 # Changes only through the buttons (sudo).
 BATCH_PROTECTED = {"name", "kind", "state", "sent_on", "returned_on", "contract_ids", "attestation_ids"}
@@ -70,14 +69,14 @@ class HisAcadBatch(models.Model):
                     ("source", "=", "change"),
                     ("person_id", "=", contract.person_id.id),
                     ("semester_id", "=", contract.semester_id.id),
-                    ("state", "in", OPEN_OFFER_STATES),
+                    ("state", "=", "sent"),  # only an offer the teacher can answer at any moment
                 ],
                 limit=1,
             )
             if change:
                 raise UserError(
                     _(
-                        "%(teacher)s has a change offer not answered yet (%(offer)s): wait for the answer or take the contract out of the batch.",
+                        "%(teacher)s has a change offer waiting for the answer (%(offer)s): wait for it, or use Take Back and Correct on the offer.",
                         teacher=contract.person_name,
                         offer=change.offer_number or change.name,
                     )

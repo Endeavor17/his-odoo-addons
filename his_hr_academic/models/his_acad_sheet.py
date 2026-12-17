@@ -186,6 +186,11 @@ class HisAcadSheet(models.Model):
             self.sudo().filtered(lambda s: s.semester_id.id != vals["semester_id"]).offer_number = False
         return super().write(vals)
 
+    def _his_check_not_own(self):
+        """Nobody hands over, prices, sends or records the answer of their own offer."""
+        if not self.env.su and self.sudo().person_id & own_persons(self.env):
+            raise UserError(_("You cannot change your own teaching: another officer does it."))
+
     def _his_check_draft(self):
         if self.filtered(lambda s: s.state != "draft"):
             raise UserError(_("A teaching sheet handed over to Faculty Affairs no longer changes."))
@@ -239,6 +244,7 @@ class HisAcadSheet(models.Model):
         """1.7: modules and hours are complete; Faculty Affairs check the price."""
         check_sheet_actor(self.env)
         self._his_check_state("draft")
+        self._his_check_not_own()
         for sheet in self:
             if not sheet.line_ids:
                 raise UserError(_("Add at least one module to the teaching sheet."))
@@ -288,6 +294,7 @@ class HisAcadSheet(models.Model):
         """The priced offer to the teacher: the PDF and a personal link to accept or decline."""
         check_group(self.env, "hr")
         self._his_check_state("priced")
+        self._his_check_not_own()
         Report = self.env["ir.actions.report"].sudo().with_context(lang=his_lang(self.env, "ar_001"))
         self._his_check_replacements()
         for sheet in self:
@@ -382,6 +389,7 @@ class HisAcadSheet(models.Model):
                 )
                 for line in replaced:
                     sheet.env["his.acad.step"]._his_log(line, "Module replaced", reason=line.drop_reason)
+                replaced.sheet_id.need_id._his_check_uncovered()
             sheet.need_id._his_check_covered()
             sheet.env["his.acad.contract"]._his_from_lines(sheet.line_ids)
             # The receiving contract was reprinted by _his_from_lines; the replaced line's too.
@@ -397,6 +405,7 @@ class HisAcadSheet(models.Model):
     def _his_record_answer(self, accepted, reason):
         check_group(self.env, "hr")
         self._his_check_state("sent")
+        self._his_check_not_own()
         for sheet in self:
             if not sheet._his_answer(accepted, reason):
                 raise UserError(_("The teacher has just answered this offer."))
@@ -417,10 +426,10 @@ class HisAcadSheet(models.Model):
         the open one is reopened rather than doubled."""
         check_sheet_actor(self.env)
         self.ensure_one()
+        self.check_access("write")  # the company rule, before the sudo below
         if self.state != "accepted" or self.source == "flp":
             raise UserError(_("Modules change from an accepted offer (FLP rows follow the FLP sheet)."))
-        if self.sudo().person_id & own_persons(self.env):
-            raise UserError(_("You cannot change your own teaching: another officer does it."))
+        self._his_check_not_own()
         Sheet = self.sudo()
         change = Sheet.search(
             [
@@ -448,6 +457,12 @@ class HisAcadSheet(models.Model):
 
     def _his_check_replacements(self):
         """A change line replaces an open line of the same teacher and semester, never an FLP row."""
+        for sheet in self.sudo():
+            targets = sheet.line_ids.replaces_line_id
+            if targets and sheet.source != "change":
+                raise UserError(_("Only a change offer replaces modules."))
+            if len(targets) != len(sheet.line_ids.filtered("replaces_line_id")):
+                raise UserError(_("Two modules of this offer replace the same module."))
         for line in self.sudo().line_ids.filtered("replaces_line_id"):
             old = line.replaces_line_id
             if (
@@ -606,6 +621,16 @@ class HisAcadSheetLine(models.Model):
         compute="_compute_planned_amount", store=True, string="Planned Amount (DA)", groups=PAY_GROUPS
     )
 
+    @api.depends("module_id", "group_id", "planned_hours", "sheet_id")
+    def _compute_display_name(self):
+        # Final review I4: "Replaces" lists lines a person can tell apart (two groups of one module).
+        for line in self:
+            parts = [f"{line.module_id.code or ''} {line.module_id.name or ''}".strip()]
+            if line.group_id:
+                parts.append(line.group_id.name)
+            parts.append("%g h" % line.planned_hours)
+            line.display_name = " · ".join(parts)
+
     @api.depends("drop_state", "hours_taught")
     def _compute_is_printed(self):
         for line in self:
@@ -638,7 +663,8 @@ class HisAcadSheetLine(models.Model):
             line.hours_label = "%g" % hours
             line.weekly_label = "%g" % (line.hours_lecture + line.hours_td + line.hours_tp)
             line.rate_label = f"{line.hourly_rate:,.0f}".replace(",", "\u202f")
-            line.amount_label = f"{line.planned_amount:,.2f}".replace(",", "\u202f")
+            amount = line.hours_taught * line.hourly_rate if line.drop_state == "dropped" else line.planned_amount
+            line.amount_label = f"{amount:,.2f}".replace(",", "\u202f")
 
     @api.depends("mode", "flp_annex")
     def _compute_rate_family(self):
@@ -767,6 +793,7 @@ class HisAcadSheetLine(models.Model):
         """The module leaves the teacher's semester; its line stays with the hours taught."""
         check_sheet_actor(self.env)
         self.ensure_one()
+        self.check_access("write")  # the company rule, before the sudo below
         self._his_check_own_line()
         reason = (reason or "").strip()
         if not reason:
@@ -776,6 +803,15 @@ class HisAcadSheetLine(models.Model):
         self.invalidate_recordset(["drop_state"])
         self._his_check_changeable()
         line = self.sudo()
+        if line.search_count(
+            [("replaces_line_id", "=", line.id), ("sheet_id.state", "in", OPEN_OFFER_STATES)], limit=1
+        ):
+            raise UserError(
+                _(
+                    "A change offer still waiting replaces %s: answer or take back that offer first.",
+                    line.module_id.name,
+                )
+            )
         hours_taught = hours_taught or 0.0
         if hours_taught < 0 or hours_taught > line.planned_hours:
             raise UserError(
@@ -805,6 +841,7 @@ class HisAcadSheetLine(models.Model):
         not print the group, so nothing is reprinted."""
         check_sheet_actor(self.env)
         self.ensure_one()
+        self.check_access("write")
         self._his_check_own_line()
         self._his_check_changeable()
         line = self.sudo()
@@ -859,6 +896,7 @@ class HisAcadSheetLine(models.Model):
         if not self.env.su and set(vals) & RATE_FIELDS:
             if not self.env.user.has_group("his_hr_academic.group_acad_hr"):
                 raise AccessError(_("Rates and contract links are set by Odoo and Faculty Affairs."))
+            self.sheet_id._his_check_not_own()
             if self.filtered("rate_locked"):
                 raise UserError(_("The teacher accepted this rate: it no longer changes."))
             if set(vals) - RATE_FIELDS or self.filtered(
@@ -881,6 +919,7 @@ class HisAcadSheetLine(models.Model):
             return res
         if not self.env.su:
             check_sheet_actor(self.env)
+            self.sheet_id._his_check_not_own()
             # La feuille d'arrivee aussi : une ligne n'entre pas dans une fiche transmise.
             (self.sheet_id | self.sheet_id.browse(vals.get("sheet_id") or []))._his_check_draft()
             # An exception was agreed for this module in this mode, not for another one.

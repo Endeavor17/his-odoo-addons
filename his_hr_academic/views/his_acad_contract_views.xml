@@ -12,7 +12,7 @@
                 <field name="total_amount" sum="Total"/>
                 <field name="currency_id" column_invisible="1"/>
                 <field name="state" widget="badge" decoration-muted="state == 'cancelled'"
-                    decoration-success="state == 'handed'" decoration-info="state not in ('cancelled', 'handed')"/>
+                    decoration-success="state in ('signed', 'copies', 'notified', 'handed')" decoration-info="state not in ('cancelled', 'signed', 'copies', 'notified', 'handed')"/>
             </list>
         </field>
     </record>
@@ -23,7 +23,7 @@
             <search>
                 <field name="person_name" string="Teacher"/>
                 <field name="semester_id"/>
-                <filter name="open" string="In Progress" domain="[('state', 'not in', ('handed', 'cancelled'))]"/>
+                <filter name="open" string="In Progress" domain="[('state', 'not in', ('signed', 'copies', 'notified', 'handed', 'cancelled'))]"/>
                 <group>
                     <filter name="by_state" string="Status" context="{'group_by': 'state'}"/>
                     <filter name="by_kind" string="Kind" context="{'group_by': 'kind'}"/>

@@ -17,7 +17,7 @@ them.
   teaching need reopens. **Group** changes the student group (not printed: no reprint). A signing batch cannot go to
   the director while one of its teachers has an unanswered change offer. FLP teachers: no buttons, the FLP sheet now
   updates their contract until signing. A change after signing stays manual. Migration 19.0.1.5.0 (a generated, unsent
-  contract goes back to checked; the "pieces" mail is recreated). Earlier, on 2026-12-14: PR #133 (real templates)
+  contract goes back to checked; the "pieces" mail is recreated). Before deploying on a server, list the contract reports with a template uploaded by Faculty Affairs (`py3o_template_id` on HR-04/05/06): such a template still loops over every line, dropped ones included, until it is updated to `objects.print_line_ids`. Earlier, on 2026-12-14: PR #133 (real templates)
   merged and on staging (`5ef159c`, smoke 11/11); PR #143 (HR-03 offer) on staging (smoke 14/14).
 - 2026-12-16: access-control hardening, one PR per area (#144 to #151): supplier payments and
   orders, supplier invoices, tills, meal credits, HR, teacher pay, role engine, stock / admissions / content /

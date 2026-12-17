@@ -54,11 +54,11 @@ msgstr "%(name)s n’est pas enseignant(e)."
 #. odoo-python
 #: code:addons/his_hr_academic/models/his_acad_batch.py:0
 msgid ""
-"%(teacher)s has a change offer not answered yet (%(offer)s): wait for the "
-"answer or take the contract out of the batch."
+"%(teacher)s has a change offer waiting for the answer (%(offer)s): wait for "
+"it, or use Take Back and Correct on the offer."
 msgstr ""
-"%(teacher)s a une offre de modification sans réponse (%(offer)s) : attendez "
-"la réponse ou retirez le contrat du lot."
+"%(teacher)s a une offre de modification en attente de réponse (%(offer)s) : "
+"attendez-la, ou utilisez « Reprendre et corriger » sur l'offre."
 
 #. module: his_hr_academic
 #. odoo-python
@@ -128,6 +128,14 @@ msgid ""
 msgstr ""
 "L'identifiant de %s est archivé : un administrateur le réactive avant "
 "l'envoi du contrat."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_contract.py:0
+msgid "%s: a module has no hourly rate; the printed contract cannot take it."
+msgstr ""
+"%s : un module n'a pas de taux horaire ; le contrat imprimé ne peut pas le "
+"prendre."
 
 #. module: his_hr_academic
 #: model:ir.actions.report,print_report_name:his_hr_academic.report_acad_contract_hr04
@@ -204,6 +212,15 @@ msgstr "8 h"
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_applicant__his_acad_weekly_hours__9
 msgid "9 h"
 msgstr "9 h"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.offer_page
+msgid ""
+"<b>Change to your teaching</b>: these modules are added to your accepted "
+"teaching, or replace the module named under them."
+msgstr ""
+"<b>Modification de votre enseignement</b> : ces modules s'ajoutent à votre "
+"enseignement accepté, ou remplacent le module indiqué sous chacun."
 
 #. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.offer_page
@@ -452,6 +469,16 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_renewal
 msgid "<option value=\"\">-</option>"
 msgstr "<option value=\"\">-</option>"
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_sheet.py:0
+msgid ""
+"A change offer still waiting replaces %s: answer or take back that offer "
+"first."
+msgstr ""
+"Une offre de modification en attente remplace %s : répondez-y ou reprenez-la"
+" d'abord."
 
 #. module: his_hr_academic
 #. odoo-python
@@ -1731,6 +1758,15 @@ msgid "Contract Sent"
 msgstr "Contrat envoyé"
 
 #. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_contract.py:0
+msgid ""
+"Contract of %s reprinted after a change: print it and have it signed again"
+msgstr ""
+"Contrat de %s réimprimé après une modification : imprimez-le et faites-le "
+"signer à nouveau"
+
+#. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_batch__contract_ids
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_batch__kind__contracts
 #: model:ir.ui.menu,name:his_hr_academic.menu_acad_contracts_root
@@ -2434,8 +2470,9 @@ msgstr "Dossier créé"
 #. module: his_hr_academic
 #. odoo-python
 #: code:addons/his_hr_academic/models/his_acad_contract.py:0
-msgid "File of %s complete: convene the teacher"
-msgstr "Dossier de %s complet : convoquez l'enseignant"
+msgid "File of %s complete: generate the contract, then convene the teacher"
+msgstr ""
+"Dossier de %s complet : générez le contrat, puis convoquez l'enseignant"
 
 #. module: his_hr_academic
 #. odoo-python
@@ -3969,6 +4006,12 @@ msgstr "En ligne"
 
 #. module: his_hr_academic
 #. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_sheet.py:0
+msgid "Only a change offer replaces modules."
+msgstr "Seule une offre de modification remplace des modules."
+
+#. module: his_hr_academic
+#. odoo-python
 #: code:addons/his_hr_academic/models/his_acad_pay.py:0
 msgid "Only a flat fee of a pay run not yet tabled is removed."
 msgstr "Seul le forfait d'une campagne sans tableau de paie se retire."
@@ -4666,6 +4709,11 @@ msgstr "Remplacé"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet_line__replaces_line_id
 msgid "Replaces"
 msgstr "Remplace"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.offer_page
+msgid "Replaces:"
+msgstr "Remplace :"
 
 #. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_employee__his_badge_state__requested
@@ -6099,6 +6147,12 @@ msgid "Tuesday morning"
 msgstr "Mardi matin"
 
 #. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_sheet.py:0
+msgid "Two modules of this offer replace the same module."
+msgstr "Deux modules de cette offre remplacent le même module."
+
+#. module: his_hr_academic
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_attestation__activity_exception_decoration
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_batch__activity_exception_decoration
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_contract__activity_exception_decoration
@@ -6538,6 +6592,11 @@ msgstr "Vos fiches techniques, contrats, dossier et attestations"
 #: model:ir.model.fields,help:his_hr_academic.field_his_acad_attestation_line__text_year
 msgid "e.g. 2019-2020."
 msgstr "ex. 2019-2020."
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.offer_page
+msgid "h"
+msgstr "h"
 
 #. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.offer_page

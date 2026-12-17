@@ -472,8 +472,25 @@ class HisAcadContract(models.Model):
         """Spec 2026-12-17: a printed contract that changes before the director signs is printed
         again at once; its state does not move."""
         for contract in self.sudo().filtered(lambda c: c.state in ("generated", "convened")):
+            # Rates no longer change once printed: a line without its rate is refused, never printed.
+            lines = contract.line_ids.filtered(lambda line: not line.drop_state)
+            if lines.filtered(lambda line: line.hourly_rate <= 0):
+                raise UserError(
+                    _("%s: a module has no hourly rate; the printed contract cannot take it.", contract.teacher_name)
+                )
+            lines.filtered(lambda line: not line.rate_locked)._his_check_offer_rates()
             contract._his_render_files(by_odoo=True)
             contract._his_log("Contract regenerated")
+            fa = _faculty_affairs_user(self.env)
+            if fa:
+                contract.activity_schedule(
+                    "mail.mail_activity_data_todo",
+                    user_id=fa.id,
+                    summary=fa._his_lang_env()._(
+                        "Contract of %s reprinted after a change: print it and have it signed again",
+                        contract.teacher_name,
+                    ),
+                )
 
     # --- 2.3-2.9 file ------------------------------------------------------------------
 
@@ -613,7 +630,9 @@ class HisAcadContract(models.Model):
                 contract.activity_schedule(
                     "mail.mail_activity_data_todo",
                     user_id=fa.id,
-                    summary=fa._his_lang_env()._("File of %s complete: convene the teacher", contract.teacher_name),
+                    summary=fa._his_lang_env()._(
+                        "File of %s complete: generate the contract, then convene the teacher", contract.teacher_name
+                    ),
                 )
 
     def _cron_his_acad_piece_reminders(self, today=None):

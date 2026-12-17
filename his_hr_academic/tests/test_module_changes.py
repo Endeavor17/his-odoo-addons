@@ -1,3 +1,6 @@
+import re
+from unittest.mock import patch
+
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
 
@@ -42,6 +45,8 @@ class TestModuleChanges(OfferMixin, PayMixin, HisAcadCase):
         self.assertIn(self.mod_a.name, contract.modules_label)
         self.assertIn(self.mod_b.name, contract.modules_label)
         self.assertEqual(line_a.hours_label, "6")
+        # Final review C1: the line amount printed follows the hours taught.
+        self.assertEqual(line_a.amount_label, f"{6 * line_a.hourly_rate:,.2f}".replace(",", "\u202f"))
         self.assertAlmostEqual(contract.total_amount, 6 * line_a.hourly_rate + line_b.planned_amount)
 
     def test_drop_fields_are_odoo_only(self):
@@ -294,10 +299,16 @@ class TestModuleChanges(OfferMixin, PayMixin, HisAcadCase):
         contract.with_user(self.users["hr"]).action_add_to_batch()
         batch = contract.batch_id
         change = self._change(sheet, [self._line_vals(self.mod_b)])
+        with self.env.cr.savepoint() as point:
+            # Final review I3: an offer the teacher cannot answer yet never holds the batch.
+            batch.with_user(self.users["hr"]).action_send()
+            self.assertEqual(contract.state, "signing")
+            point.rollback()
         self._send_offer(change)
         with self.assertRaisesRegex(UserError, "Change Batch") as caught:
             batch.with_user(self.users["hr"]).action_send()
         self.assertIn(change.offer_number, str(caught.exception))
+        self.assertIn("Take Back", str(caught.exception))
         change.sudo()._his_answer(True)
         self.assertEqual(change.line_ids.contract_id, contract)
         batch.with_user(self.users["hr"]).action_send()
@@ -325,3 +336,130 @@ class TestModuleChanges(OfferMixin, PayMixin, HisAcadCase):
         contract.sudo().state = "signing"
         with self.assertRaises(UserError):
             line.with_user(self.users["pedagogy"]).action_his_change_group(groups[0])
+
+    # --- Final review fixes --------------------------------------------------------------
+
+    def test_line_names_say_module_group_and_hours(self):
+        """Final review I4: "Replaces" lists readable lines."""
+        sheet, _contract = self._main("Line Names")
+        group = self.env["his.academic.group"].create(
+            {"name": "G-LN-1", "level": "L1", "semester_id": self.semester.id}
+        )
+        sheet.line_ids.sudo().group_id = group
+        name = sheet.line_ids.display_name
+        for part in (self.mod_a.code, "G-LN-1", "18"):
+            self.assertIn(part, name)
+
+    def test_reprint_tells_faculty_affairs(self):
+        """Final review I7: a convened contract reprinted after a change is printed and signed again."""
+        sheet, contract = self._main("Reprint Told")
+        contract.with_user(self.users["hr"]).action_check()
+        contract.sudo().state = "complete"
+        contract.with_user(self.users["hr"]).action_generate()
+        contract.sudo().state = "convened"
+        self._accepted(sheet.person_id, ("classroom",), [self.mod_b])
+        self.assertTrue(
+            contract.activity_ids.filtered(lambda a: "reprinted" in (a.summary or "")),
+            "Faculty Affairs get a to-do to print the new paper",
+        )
+
+    def test_reprint_refuses_a_line_without_rate(self):
+        """Final review I8: no 0 DA line reaches a printed contract."""
+        sheet, contract = self._main("Reprint Rate")
+        contract.with_user(self.users["hr"]).action_check()
+        contract.sudo().state = "complete"
+        contract.with_user(self.users["hr"]).action_generate()
+        sheet.person_id.sudo().rang_academique = False  # the grid no longer has a rate for the teacher
+        with self.assertRaises(UserError):
+            self._accepted(sheet.person_id, ("classroom",), [self.mod_b])
+
+    def test_replacing_a_module_reopens_its_need(self):
+        """Final review I9: a swap through Replaces reopens the replaced module's need."""
+        sheet, _contract = self._main("Swap Need")
+        need = (
+            self.env["his.acad.need"]
+            .sudo()
+            .create({"semester_id": self.semester.id, "faculty_id": self.mi.id, "module_ids": [(6, 0, self.mod_a.ids)]})
+        )
+        need.state = "covered"
+        sheet.sudo().need_id = need
+        change = self._change(sheet, [self._line_vals(self.mod_b, replaces=sheet.line_ids)])
+        self._send_offer(change, accept=True)
+        self.assertEqual(need.state, "validated")
+
+    def test_officer_never_prices_or_answers_own_offer(self):
+        """Final review I10: nobody hands over, sends or records the answer of their own offer."""
+        person = self._person(name="Own Offer")
+        person.sudo().write({"email": "own.offer@example.dz", "partner_id": self.users["hr"].partner_id.id})
+        sheet = self._sheet(person)
+        sheet.sudo().write({"state": "draft", "source": "renewal"})
+        with self.assertRaises(UserError):
+            sheet.with_user(self.users["hr"]).action_submit()
+        sheet.with_user(self.users["pedagogy"]).action_submit()
+        with self.assertRaises(UserError):
+            sheet.line_ids.with_user(self.users["hr"]).write({"hourly_rate": 9999, "rate_reason": "Mine"})
+        with self.assertRaises(UserError):
+            sheet.with_user(self.users["hr"]).action_send()
+        sheet.sudo().state = "sent"
+        with self.assertRaises(UserError):
+            sheet.with_user(self.users["hr"]).action_record_accept()
+
+    def test_other_company_line_is_out_of_reach(self):
+        """Final review (security): the company rule holds on the new buttons."""
+        _contract, line_a, line_b = self._two_modules(name="Other Company")
+        other = self.env["res.company"].create({"name": "Other HIS company"})
+        line_a.sheet_id.sudo().company_id = other
+        line_a.contract_id.sudo().company_id = other
+        head = self.users["pedagogy"]
+        head.sudo().write({"company_ids": [(4, other.id)]})  # allowed but not active
+        with self.assertRaises(AccessError):
+            line_a.with_user(head).with_context(allowed_company_ids=[self.env.company.id]).action_his_drop("x", 0)
+
+    def test_drop_refused_on_a_line_a_change_offer_replaces(self):
+        """Final review: a drop would be overwritten by the change offer's acceptance."""
+        sheet, _contract = self._main("Drop Targeted")
+        change = self._change(sheet, [self._line_vals(self.mod_a, hours=3, replaces=sheet.line_ids)])
+        with self.assertRaises(UserError):
+            sheet.line_ids.with_user(self.users["pedagogy"]).action_his_drop("Closed", 0)
+        change.line_ids.sudo().unlink()
+        change.with_user(self.users["pedagogy"]).write(
+            {"line_ids": [(0, 0, self._line_vals(self.mod_a, hours=v, replaces=sheet.line_ids)) for v in (2, 3)]}
+        )
+        with self.assertRaises(UserError):
+            change.with_user(self.users["pedagogy"]).action_submit()
+
+    def test_file_complete_asks_to_print(self):
+        """Final review: the file complete to-do says what comes next now (print, then convene)."""
+        _sheet, contract = self._main("Complete Todo")
+        contract.sudo().state = "documents"
+        no_piece = self.env["his.hr.document.type"]
+        with patch.object(type(contract), "_his_missing_pieces", lambda self: no_piece):
+            contract.sudo()._his_check_complete()
+        self.assertEqual(contract.state, "complete")
+        self.assertTrue(contract.activity_ids.filtered(lambda a: "generate the contract" in (a.summary or "")))
+
+    def test_dropped_course_is_unassigned(self):
+        """Final review I2: a dropped module's class shows as unassigned again."""
+        sheet, _contract = self._main("Course Drop")
+        group = self.env["his.academic.group"].create(
+            {"name": "G-CD-1", "level": "L1", "semester_id": self.semester.id}
+        )
+        sheet.line_ids.sudo().group_id = group
+        course = self.env["his.academic.course"].create(
+            {"semester_id": self.semester.id, "group_id": group.id, "module_id": self.mod_a.id, "mode": "classroom"}
+        )
+        self.assertIn(course.id, course._his_covered_ids())
+        sheet.line_ids.with_user(self.users["pedagogy"]).action_his_drop("Closed", 0)
+        self.assertNotIn(course.id, course._his_covered_ids())
+
+    def test_in_progress_list_leaves_signed_contracts_out(self):
+        """Final review I6: copies and handover are optional, a signed contract is not to-do."""
+        from odoo.tools.safe_eval import safe_eval
+
+        arch = self.env.ref("his_hr_academic.his_acad_contract_view_search").arch
+        domain = safe_eval(re.search(r'name="open"[^>]*domain="([^"]+)"', arch).group(1).replace("&apos;", "'"))
+        _sheet, contract = self._main("Signed List")
+        Contract = self.env["his.acad.contract"].sudo()
+        for state, listed in (("documents", True), ("signed", False), ("handed", False), ("cancelled", False)):
+            contract.state = state
+            self.assertEqual(bool(Contract.search(domain + [("id", "=", contract.id)])), listed, state)

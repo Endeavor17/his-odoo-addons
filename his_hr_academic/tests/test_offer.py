@@ -271,6 +271,37 @@ class TestOfferPage(OfferMixin, HisAcadCase, HttpCase):
         self.assertTrue(self.url_open(self.url + "/pdf").content.startswith(b"%PDF"))
         self.assertEqual(self.sheet.state, "sent")
 
+    def test_change_offer_page_says_what_it_replaces(self):
+        """Final review I5: the teacher sees which module a change offer replaces."""
+        person = self._person(name="Page Change")
+        person.email = "page.change@example.dz"
+        accepted = self._sheet(person)
+        self._make(accepted)
+        action = accepted.with_user(self.users["pedagogy"]).action_change_modules()
+        change = self.env["his.acad.sheet"].browse(action["res_id"])
+        change.with_user(self.users["pedagogy"]).write(
+            {
+                "line_ids": [
+                    (
+                        0,
+                        0,
+                        {
+                            "module_id": self.mod_a.id,
+                            "mode": "classroom",
+                            "hours_lecture": 3,
+                            "weeks": 12,
+                            "replaces_line_id": accepted.line_ids.id,
+                        },
+                    )
+                ]
+            }
+        )
+        self._send_offer(change)
+        page = self.url_open(f"/his/acad/offer/{change.sudo().offer_token}").text
+        self.assertIn("Change to your teaching", page)
+        self.assertIn("Replaces", page)
+        self.assertIn("18 h", page)
+
     def test_accept_from_the_page(self):
         page = self._answer(answer="accept")
         self.assertIn("o_his_offer_accepted", page.text)

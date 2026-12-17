@@ -30,6 +30,7 @@
                         </section>
                         <section class="his-acad-block">
                             <h2>The offer <span dir="ltr" t-out="sheet.offer_number"/></h2>
+                            <p t-if="sheet.source == 'change'" class="his-acad-change-note"><b>Change to your teaching</b>: these modules are added to your accepted teaching, or replace the module named under them.</p>
                             <div t-foreach="sheet.line_ids" t-as="line" class="his-acad-offer-line">
                                 <div>
                                     <b t-out="line.module_id.name"/>
@@ -37,6 +38,7 @@
                                         <t t-if="line.group_id"><span dir="ltr" t-out="line.group_id.name"/> · </t><span t-field="line.mode"/> ·
                                         <t t-out="line.weekly_label"/> h per week, <t t-out="line.weeks"/> weeks, <span dir="ltr" t-out="line.rate_label"/> DA per hour
                                     </div>
+                                    <div t-if="line.replaces_line_id" class="small">Replaces: <t t-out="line.replaces_line_id.module_id.name"/>, <t t-out="'%g' % line.replaces_line_id.planned_hours"/> h</div>
                                 </div>
                                 <b class="text-nowrap"><span dir="ltr" t-out="line.amount_label"/> DA</b>
                             </div>

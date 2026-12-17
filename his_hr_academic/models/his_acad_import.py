@@ -533,7 +533,8 @@ class HisAcadImport(models.Model):
         lines = Line.search(domain).filtered(
             lambda line: (
                 line.contract_id.state != "cancelled"
-                and line.sheet_id.state != "declined"
+                and line.sheet_id.state == "accepted"
+                and not line.drop_state  # a replaced line, or a module dropped untaught, gets no row
                 and module_key
                 in {" ".join((line.module_id.name or "").split()).casefold(), (line.module_id.code or "").casefold()}
                 and (not line.group_id or (line.group_id.name or "").strip().casefold() == group_key)
