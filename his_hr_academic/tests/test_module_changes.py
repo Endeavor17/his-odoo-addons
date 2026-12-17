@@ -406,7 +406,7 @@ class TestModuleChanges(OfferMixin, PayMixin, HisAcadCase):
 
     def test_other_company_line_is_out_of_reach(self):
         """Final review (security): the company rule holds on the new buttons."""
-        _contract, line_a, line_b = self._two_modules(name="Other Company")
+        _contract, line_a, _line_b = self._two_modules(name="Other Company")
         other = self.env["res.company"].create({"name": "Other HIS company"})
         line_a.sheet_id.sudo().company_id = other
         line_a.contract_id.sudo().company_id = other
@@ -462,4 +462,4 @@ class TestModuleChanges(OfferMixin, PayMixin, HisAcadCase):
         Contract = self.env["his.acad.contract"].sudo()
         for state, listed in (("documents", True), ("signed", False), ("handed", False), ("cancelled", False)):
             contract.state = state
-            self.assertEqual(bool(Contract.search(domain + [("id", "=", contract.id)])), listed, state)
+            self.assertEqual(bool(Contract.search([*domain, ("id", "=", contract.id)])), listed, state)
