@@ -301,9 +301,10 @@ class HisAcadContract(models.Model):
                 ],
                 limit=1,
             )
-            if main and main.state == "created":
-                # The main contract is still being put together (FLP rows of one teacher arrive
-                # one by one): lines of its own kind join it instead of an amendment each.
+            touched = Contract.browse()
+            if main and main.state in OPEN_STATES:
+                # Until the contract goes to the director (spec 2026-12-17), lines of its own kind
+                # join it, and the other kind joins its open amendment, instead of a new one each.
                 same = group.filtered(
                     lambda line, main=main: (
                         (line.mode in IN_PRESENCE) == (main.kind == "hr04") and line.flp_annex != "02"
@@ -313,9 +314,22 @@ class HisAcadContract(models.Model):
                     same.contract_id = main
                     same._his_set_rates()
                     main._his_log("Modules added", reason=", ".join(same.module_id.mapped("code")))
+                    touched |= main
                     group -= same
-                if not group:
-                    continue
+                amendment = Contract.search(
+                    [("parent_id", "=", main.id), ("kind", "=", "hr06"), ("state", "in", OPEN_STATES)],
+                    order="id",
+                    limit=1,
+                )
+                if group and amendment:
+                    group.contract_id = amendment
+                    group._his_set_rates()
+                    amendment._his_log("Modules added", reason=", ".join(group.module_id.mapped("code")))
+                    touched |= amendment
+                    group = group.browse()
+            touched._his_refresh_documents()
+            if not group:
+                continue
             in_presence = group.filtered(lambda line: line.mode in IN_PRESENCE)
             if main:
                 todo = [("hr06", group)]
@@ -413,33 +427,53 @@ class HisAcadContract(models.Model):
         typed = self.line_ids.filtered(lambda line: not line.rate_locked)
         typed._his_check_offer_rates()
         typed._his_log_exceptions()
-        Report = self.env["ir.actions.report"].with_context(lang=his_lang(self.env, "ar_001"))
-        Attachment = self.env["ir.attachment"].sudo()
         for contract in self:
-            report = self.env.ref(f"his_hr_academic.report_acad_contract_{contract.kind}")
-            name = "%s_%s_%s" % (contract.kind, contract.teacher_name, contract.semester_id.display_name)
-            pdf, _filetype = Report._render_py3o(report, contract.ids)
-            docx = Report._his_render_py3o_as(report, contract.ids, "docx")
-            files = Attachment
-            for data, ext, mimetype in (
-                (pdf, "pdf", "application/pdf"),
-                (docx, "docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"),
-            ):
-                files |= Attachment.create(
-                    {
-                        "name": f"{name}.{ext}",
-                        "datas": base64.b64encode(data),
-                        "res_model": contract._name,
-                        "res_id": contract.id,
-                        "mimetype": mimetype,
-                    }
-                )
-            # The generated PDF itself: the portal and the mail never take another attachment.
-            contract.sudo().write({"state": "generated", "pdf_id": files[:1].id})
+            contract._his_render_files()
+            contract.sudo().state = "generated"
             contract._his_log("Contract generated")
             for key in sorted(set(filter(None, contract.line_ids.mapped("flp_key")))):
                 self.env["his.acad.writeback"]._his_queue(key, "contract", KIND_VALUE[contract.kind])
         return True
+
+    def _his_render_files(self, by_odoo=False):
+        """The contract or amendment as PDF and Word, attached; the contract points to the new PDF
+        (the portal and the mail never take another attachment). Earlier prints stay attached.
+        `by_odoo`: a reprint Odoo makes after a change, whoever caused it (a programme head, the
+        teacher's answer, the FLP import), none of whom may print the contract themselves."""
+        self.ensure_one()
+        self.invalidate_recordset()  # labels computed before a change of lines are not reused
+        Report = self.env["ir.actions.report"]
+        if by_odoo:
+            Report = Report.with_user(SUPERUSER_ID)
+        Report = Report.with_context(lang=his_lang(self.env, "ar_001"))
+        Attachment = self.env["ir.attachment"].sudo()
+        report = self.env.ref(f"his_hr_academic.report_acad_contract_{self.kind}")
+        name = "%s_%s_%s" % (self.kind, self.teacher_name, self.semester_id.display_name)
+        pdf, _filetype = Report._render_py3o(report, self.ids)
+        docx = Report._his_render_py3o_as(report, self.ids, "docx")
+        files = Attachment
+        for data, ext, mimetype in (
+            (pdf, "pdf", "application/pdf"),
+            (docx, "docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"),
+        ):
+            files |= Attachment.create(
+                {
+                    "name": f"{name}.{ext}",
+                    "datas": base64.b64encode(data),
+                    "res_model": self._name,
+                    "res_id": self.id,
+                    "mimetype": mimetype,
+                }
+            )
+        self.sudo().pdf_id = files[:1]
+        return files[:1]
+
+    def _his_refresh_documents(self):
+        """Spec 2026-12-17: a printed contract that changes before the director signs is printed
+        again at once; its state does not move."""
+        for contract in self.sudo().filtered(lambda c: c.state in ("generated", "convened")):
+            contract._his_render_files(by_odoo=True)
+            contract._his_log("Contract regenerated")
 
     # --- 2.3-2.9 file ------------------------------------------------------------------
 

@@ -74,11 +74,16 @@ class TestFlp(ContractMixin, InterviewMixin, HisAcadCase):
         self.assertEqual((first.contract_id, first.contract_id.kind), (second.contract_id, "hr05"))
         self.assertEqual(second.hourly_rate, 4850)
 
-    def test_row_after_the_check_is_an_amendment(self):
+    def test_row_after_the_check_joins_the_open_contract(self):
+        """Spec 2026-12-17: until the director signs, a new row of the teacher joins the contract."""
         self._submit(self._row())
-        self._line().contract_id.with_user(self.users["hr"]).action_check()
+        main = self._line().contract_id
+        main.with_user(self.users["hr"]).action_check()
         self._submit(self._row("C99-002", B="TST102", C="Module fictif 02"))
-        self.assertEqual(self._line("C99-002").contract_id.kind, "hr06")
+        self.assertEqual(self._line("C99-002").contract_id, main)
+        main.sudo().state = "signed"
+        self._submit(self._row("C99-003", B="TST103", C="Module fictif 03"))
+        self.assertEqual(self._line("C99-003").contract_id.kind, "hr06")
 
     def _line02(self, key="C99-001"):
         return self.env["his.acad.sheet.line"].sudo().search([("flp_key", "=", key), ("flp_annex", "=", "02")])
@@ -111,7 +116,7 @@ class TestFlp(ContractMixin, InterviewMixin, HisAcadCase):
 
     def test_milestone_kept_when_row_goes_to_review(self):
         self._submit(self._row(AR="6"))
-        self._line02().contract_id.sudo().state = "generated"
+        self._line02().contract_id.sudo().state = "signing"  # with the director: never silent
         self._submit(self._row(AR="8", AL="TRUE"))
         self.assertEqual(self._import().state, "review")
         first = self._line().filtered(lambda l: l.flp_annex == "01")
@@ -128,9 +133,9 @@ class TestFlp(ContractMixin, InterviewMixin, HisAcadCase):
             self.env["his.acad.contract"].sudo().search([("person_id", "=", self.teacher.id), ("id", "!=", main.id)])
         )
 
-    def test_annex_02_hours_changed_after_generation_goes_to_review(self):
+    def test_annex_02_hours_changed_with_the_director_goes_to_review(self):
         self._submit(self._row(AR="6"))
-        self._line02().contract_id.sudo().state = "generated"
+        self._line02().contract_id.sudo().state = "signing"  # with the director: never silent
         self._submit(self._row(AR="8"))
         self.assertEqual(self._import().state, "review")
         self.assertEqual(self._line02().planned_hours, 6, "the amendment is never changed silently")
@@ -210,7 +215,7 @@ class TestFlp(ContractMixin, InterviewMixin, HisAcadCase):
 
     def test_choose_button_only_for_name_reviews(self):
         self._submit(self._row())
-        self._line().contract_id.sudo().state = "generated"
+        self._line().contract_id.sudo().state = "signing"  # with the director: never silent
         self._submit(self._row(K="3"))
         row = self._import()
         self.assertEqual(row.state, "review")
@@ -313,13 +318,23 @@ class TestFlp(ContractMixin, InterviewMixin, HisAcadCase):
         other.his_flp_current = True
         self.assertFalse(self.semester.his_flp_current)
 
-    def test_flp_change_after_generation_goes_to_review(self):
+    def test_flp_change_with_the_director_goes_to_review(self):
         self._submit(self._row())
         line = self._line()
-        line.contract_id.sudo().state = "generated"
+        line.contract_id.sudo().state = "signing"  # with the director: never silent
         self._submit(self._row(K="3"))
         self.assertEqual(self._import().state, "review")
         self.assertEqual(line.hours_lecture, 1.5, "the contract is never changed silently")
+
+    def test_flp_row_updates_until_signing(self):
+        """Spec 2026-12-17: the FLP sheet changes the contract until it goes to the director."""
+        self._submit(self._row())
+        line = self._line()
+        for state in ("documents", "complete", "convened"):
+            line.contract_id.sudo().state = state
+            self._submit(self._row(K="3" if state != "complete" else "4.5"))
+            self.assertEqual(self._import().state, "applied", state)
+        self.assertEqual(line.hours_lecture, 3)
 
     def test_flp_change_before_generation_updates_the_line(self):
         self._submit(self._row())

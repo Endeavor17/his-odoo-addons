@@ -619,6 +619,8 @@ class HisAcadImport(models.Model):
     def _his_flp_upsert(self, line, person, semester, vals, annex):
         """One FLP line (annex 01 content or annex 02 in-class, R6-5) created or updated.
         Returns (line, review message)."""
+        from .his_acad_sheet import OPEN_STATES  # here: the sheet module imports this one
+
         if line and line.sheet_id.person_id != person and line.contract_id.state in (False, "cancelled"):
             # The row went to another teacher after the first one's contract was cancelled: the old
             # line stays with the cancelled contract as its history (review 5.6 I4).
@@ -629,7 +631,7 @@ class HisAcadImport(models.Model):
                 line[k].id != v if k == "module_id" else line[k] != v for k, v in vals.items()
             )
             if changed:
-                if line.sheet_id.person_id != person or line.contract_id.state not in ("created", "checked"):
+                if line.sheet_id.person_id != person or line.contract_id.state not in OPEN_STATES:
                     # R5-8: never a silent change to a prepared contract (or another teacher's).
                     return line, "Changed after the contract was prepared: check by hand."
                 overridden = line.hourly_rate != line._his_grid_rate()
@@ -639,6 +641,7 @@ class HisAcadImport(models.Model):
                     line.rate_reason = False  # agreed for the other module
                 if module_changed and not overridden:
                     line._his_set_rates()  # a Faculty Affairs rate is never replaced (R5-17)
+                line.contract_id._his_refresh_documents()
             return line, ""
         Sheet = self.env["his.acad.sheet"].sudo()
         sheet = Sheet.search(
