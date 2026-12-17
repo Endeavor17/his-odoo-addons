@@ -5,7 +5,21 @@ modules, deployment, current state and known gaps. **Keep it current**: update
 the "State" and "Open items" sections in the same PR as the work that changes
 them.
 
-- Last updated: **2026-12-16**: access-control hardening, one PR per area (#144 to #151): supplier payments and
+- Last updated: **2026-12-17**: a teacher's modules change until the contract goes to the director (spec
+  `docs/superpowers/specs/2026-12-17-teacher-module-changes-design.md`; HR print and sign contracts around the end of
+  the semester). **Contract steps, new order:** checked -> Send (asks the teacher's documents, no contract attached) ->
+  documents -> complete -> **Generate** (print for signing) -> Convene -> signing batch -> signed; copies / notified /
+  handed over are optional. **Change Modules** on an accepted offer (programme head or Faculty Affairs) opens a change
+  offer (source "Change"): added modules, or a line marked **Replaces** with its new semester total; the teacher accepts
+  it like any offer; its lines join the open contract (no HR-06 before signing) and a printed contract is reprinted
+  by itself. **Drop** on a line (reason + hours taught, pre-filled from the Registrar, absences deducted): the line
+  stays, printed and paid on its hours taught (0 = not printed, not paid, not attested), the teacher gets a mail, the
+  teaching need reopens. **Group** changes the student group (not printed: no reprint). A signing batch cannot go to
+  the director while one of its teachers has an unanswered change offer. FLP teachers: no buttons, the FLP sheet now
+  updates their contract until signing. A change after signing stays manual. Migration 19.0.1.5.0 (a generated, unsent
+  contract goes back to checked; the "pieces" mail is recreated). Earlier, on 2026-12-14: PR #133 (real templates)
+  merged and on staging (`5ef159c`, smoke 11/11); PR #143 (HR-03 offer) on staging (smoke 14/14).
+- 2026-12-16: access-control hardening, one PR per area (#144 to #151): supplier payments and
   orders, supplier invoices, tills, meal credits, HR, teacher pay, role engine, stock / admissions / content /
   maintenance. The rule of each area is in its PR and its tests. What changes in daily work: only Finance records
   supplier invoices; nobody decides for themselves (own leave, clock-ins, shift, meal wallet, teacher fee or pay gap);
