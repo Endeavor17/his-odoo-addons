@@ -1,3 +1,4 @@
+/* global luxon */
 // Dernier message et heure de chaque discussion, comme le menu de discussion
 // de la barre du haut les affiche deja (meme regle de date).
 import { DiscussSidebarChannel } from "@mail/discuss/core/public_web/discuss_sidebar_categories";
