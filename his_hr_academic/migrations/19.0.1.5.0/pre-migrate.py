@@ -7,4 +7,6 @@ def migrate(cr, version):
         """DELETE FROM mail_template WHERE id IN (SELECT res_id FROM ir_model_data
             WHERE module = 'his_hr_academic' AND name = 'mail_template_acad_contract_sent')"""
     )
-    cr.execute("DELETE FROM ir_model_data WHERE module = 'his_hr_academic' AND name = 'mail_template_acad_contract_sent'")
+    cr.execute(
+        "DELETE FROM ir_model_data WHERE module = 'his_hr_academic' AND name = 'mail_template_acad_contract_sent'"
+    )

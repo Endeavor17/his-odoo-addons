@@ -173,7 +173,7 @@ class TestModuleChanges(OfferMixin, PayMixin, HisAcadCase):
         self.assertEqual((line_a.drop_state, line_a.hours_taught), ("dropped", 18))
 
     def test_drop_reopens_the_need(self):
-        contract, line_a, _line_b = self._two_modules(name="Drop Need")
+        _contract, line_a, _line_b = self._two_modules(name="Drop Need")
         need = (
             self.env["his.acad.need"]
             .sudo()
@@ -312,8 +312,10 @@ class TestModuleChanges(OfferMixin, PayMixin, HisAcadCase):
         line.sudo().group_id = groups[0]
         line.with_user(self.users["pedagogy"]).action_his_change_group(groups[1])
         self.assertEqual(line.group_id, groups[1])
-        step = self.env["his.acad.step"].sudo().search(
-            [("res_model", "=", line._name), ("res_id", "=", line.id), ("step", "=", "Group changed")]
+        step = (
+            self.env["his.acad.step"]
+            .sudo()
+            .search([("res_model", "=", line._name), ("res_id", "=", line.id), ("step", "=", "Group changed")])
         )
         self.assertIn("G-CG-1", step.reason)
         self.assertIn("G-CG-2", step.reason)

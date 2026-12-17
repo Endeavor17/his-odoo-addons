@@ -121,7 +121,9 @@ class HisAcadSheet(models.Model):
     )
     line_ids = fields.One2many("his.acad.sheet.line", "sheet_id", string="Lines")
     # Spec 2026-12-17: an offer that adds to, or replaces lines of, an accepted offer.
-    changes_id = fields.Many2one("his.acad.sheet", string="Changes Offer", readonly=True, copy=False, index="btree_not_null")
+    changes_id = fields.Many2one(
+        "his.acad.sheet", string="Changes Offer", readonly=True, copy=False, index="btree_not_null"
+    )
     teacher_name = fields.Char(compute="_compute_labels")
     faculty_label = fields.Char(compute="_compute_labels")
     total_hours = fields.Float(compute="_compute_labels")
@@ -448,7 +450,10 @@ class HisAcadSheet(models.Model):
         """A change line replaces an open line of the same teacher and semester, never an FLP row."""
         for line in self.sudo().line_ids.filtered("replaces_line_id"):
             old = line.replaces_line_id
-            if old.sheet_id.person_id != line.sheet_id.person_id or old.sheet_id.semester_id != line.sheet_id.semester_id:
+            if (
+                old.sheet_id.person_id != line.sheet_id.person_id
+                or old.sheet_id.semester_id != line.sheet_id.semester_id
+            ):
                 raise UserError(_("%s replaces a module of another teacher or semester.", line.module_id.name))
             if old.sheet_id == line.sheet_id or old.sheet_id.state != "accepted":
                 raise UserError(_("%s replaces a module that was never accepted.", line.module_id.name))

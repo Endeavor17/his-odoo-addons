@@ -11,7 +11,9 @@ class HisAcadDropWizard(models.TransientModel):
     module_id = fields.Many2one(related="line_id.module_id")
     planned_hours = fields.Float(related="line_id.planned_hours")
     reason = fields.Text(required=True)
-    hours_taught = fields.Float(help="Pre-filled with the hours the Registrar's progress gives today, absences deducted.")
+    hours_taught = fields.Float(
+        help="Pre-filled with the hours the Registrar's progress gives today, absences deducted."
+    )
 
     @api.model
     def default_get(self, fields_list):
