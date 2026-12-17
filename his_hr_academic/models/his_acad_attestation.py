@@ -6,6 +6,7 @@ from odoo.exceptions import AccessError, UserError, ValidationError
 
 from .his_acad_contract import NO_DATE, his_acad_director
 from .his_acad_need import check_group
+from .his_acad_pay import PAID_LINE_DOMAIN
 from .his_person import TEACHER_TYPES
 
 STATES = [
@@ -180,6 +181,7 @@ class HisAcadAttestation(models.Model):
                     ("contract_id.state", "in", SIGNED_CONTRACT_STATES),
                     ("contract_id.company_id", "=", company.id),
                     ("contract_id.semester_id.date_end", "<", fields.Date.context_today(self)),
+                    *PAID_LINE_DOMAIN,
                 ]
             )
         )

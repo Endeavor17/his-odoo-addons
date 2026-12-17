@@ -7,6 +7,7 @@ from odoo.exceptions import AccessError, UserError, ValidationError
 
 from .his_acad_import import _faculty_affairs_user
 from .his_acad_need import check_group
+from .his_person import own_persons
 
 STATES = [
     ("draft", "To Complete"),
@@ -23,7 +24,10 @@ SOURCES = [
     ("flp", "FLP Sheet"),
     ("renewal", "Renewal"),
     ("speakers", "Speakers"),
+    ("change", "Change"),
 ]
+# A change offer still open: the signing batch waits for its answer (spec 2026-12-17).
+OPEN_OFFER_STATES = ("draft", "priced", "sent")
 MODES = [
     ("classroom", "Classroom"),
     ("enhanced", "Enhanced"),
@@ -32,6 +36,11 @@ MODES = [
     ("digital", "Digital"),
 ]
 IN_PRESENCE = ("classroom", "enhanced", "live")
+# Contract states (his.acad.contract), here to avoid a circular import. Modules change until the
+# contract goes to the director (spec 2026-12-17)...
+OPEN_STATES = ("created", "checked", "documents", "complete", "generated", "convened")
+# ...rates and the home university print on it: they change until it is printed.
+BEFORE_PRINT = ("created", "checked", "documents", "complete")
 FOLLOW_UP = 0.3  # Flipped content: 30 % follow-up on top of the content fees (spec 10)
 # Faculty Affairs set the rate until the contract is generated (R5-3).
 RATE_FIELDS = {"rate_domain", "hourly_rate", "rate_reason"}
@@ -47,12 +56,18 @@ LINE_PROTECTED = {
     "att_progress",
     "att_absences",
     "att_import_id",
+    "drop_state",
+    "hours_taught",
+    "drop_reason",
+    "dropped_on",
+    "dropped_by_id",
 }
 # Computed from the hours and the mode: never written, but always set, so checked on the values.
 LINE_COMPUTED = {"rate_family", "planned_hours", "planned_amount"}
 # Changes only through the buttons (sudo).
 SHEET_PROTECTED = {
     "state",
+    "changes_id",
     "replaced_by_id",
     "name",
     "person_id",
@@ -105,6 +120,10 @@ class HisAcadSheet(models.Model):
         "his.acad.sheet", string="New Offer", readonly=True, copy=False, index="btree_not_null"
     )
     line_ids = fields.One2many("his.acad.sheet.line", "sheet_id", string="Lines")
+    # Spec 2026-12-17: an offer that adds to, or replaces lines of, an accepted offer.
+    changes_id = fields.Many2one(
+        "his.acad.sheet", string="Changes Offer", readonly=True, copy=False, index="btree_not_null"
+    )
     teacher_name = fields.Char(compute="_compute_labels")
     faculty_label = fields.Char(compute="_compute_labels")
     total_hours = fields.Float(compute="_compute_labels")
@@ -167,6 +186,11 @@ class HisAcadSheet(models.Model):
             self.sudo().filtered(lambda s: s.semester_id.id != vals["semester_id"]).offer_number = False
         return super().write(vals)
 
+    def _his_check_not_own(self):
+        """Nobody hands over, prices, sends or records the answer of their own offer."""
+        if not self.env.su and self.sudo().person_id & own_persons(self.env):
+            raise UserError(_("You cannot change your own teaching: another officer does it."))
+
     def _his_check_draft(self):
         if self.filtered(lambda s: s.state != "draft"):
             raise UserError(_("A teaching sheet handed over to Faculty Affairs no longer changes."))
@@ -220,10 +244,12 @@ class HisAcadSheet(models.Model):
         """1.7: modules and hours are complete; Faculty Affairs check the price."""
         check_sheet_actor(self.env)
         self._his_check_state("draft")
+        self._his_check_not_own()
         for sheet in self:
             if not sheet.line_ids:
                 raise UserError(_("Add at least one module to the teaching sheet."))
             sheet.need_id.sudo()._his_check_sheet_need()
+        self._his_check_replacements()
         self._his_link_teacher()
         self.line_ids._his_set_rates(keep_exceptions=True)
         self.sudo().state = "priced"
@@ -268,7 +294,9 @@ class HisAcadSheet(models.Model):
         """The priced offer to the teacher: the PDF and a personal link to accept or decline."""
         check_group(self.env, "hr")
         self._his_check_state("priced")
+        self._his_check_not_own()
         Report = self.env["ir.actions.report"].sudo().with_context(lang=his_lang(self.env, "ar_001"))
+        self._his_check_replacements()
         for sheet in self:
             sheet.need_id.sudo()._his_check_sheet_need()
             sheet.line_ids._his_check_offer_rates()
@@ -349,8 +377,23 @@ class HisAcadSheet(models.Model):
             sheet._his_tell_faculty_affairs(
                 lambda s, env: env._("%s accepted the offer: prepare the file and the contract", s.teacher_name)
             )
+            replaced = sheet.line_ids.replaces_line_id
+            if replaced:
+                replaced.write(
+                    {
+                        "drop_state": "replaced",
+                        "hours_taught": 0,
+                        "drop_reason": f"Replaced by offer {sheet.offer_number or sheet.name}",
+                        "dropped_on": fields.Date.context_today(sheet),
+                    }
+                )
+                for line in replaced:
+                    sheet.env["his.acad.step"]._his_log(line, "Module replaced", reason=line.drop_reason)
+                replaced.sheet_id.need_id._his_check_uncovered()
             sheet.need_id._his_check_covered()
             sheet.env["his.acad.contract"]._his_from_lines(sheet.line_ids)
+            # The receiving contract was reprinted by _his_from_lines; the replaced line's too.
+            (replaced.contract_id - sheet.line_ids.contract_id)._his_refresh_documents()
         else:
             # Programme heads read the decisions: the reason itself stays on the offer.
             sheet._his_log("Offer declined", decision="rejected", reason="Reason on the offer (Faculty Affairs)")
@@ -362,6 +405,7 @@ class HisAcadSheet(models.Model):
     def _his_record_answer(self, accepted, reason):
         check_group(self.env, "hr")
         self._his_check_state("sent")
+        self._his_check_not_own()
         for sheet in self:
             if not sheet._his_answer(accepted, reason):
                 raise UserError(_("The teacher has just answered this offer."))
@@ -376,6 +420,59 @@ class HisAcadSheet(models.Model):
 
     def action_record_decline(self, reason=False):
         return self._his_record_answer(False, reason)
+
+    def action_change_modules(self):
+        """Spec 2026-12-17: an offer for the modules that change (added, or replacing a line);
+        the open one is reopened rather than doubled."""
+        check_sheet_actor(self.env)
+        self.ensure_one()
+        self.check_access("write")  # the company rule, before the sudo below
+        if self.state != "accepted" or self.source == "flp":
+            raise UserError(_("Modules change from an accepted offer (FLP rows follow the FLP sheet)."))
+        self._his_check_not_own()
+        Sheet = self.sudo()
+        change = Sheet.search(
+            [
+                ("source", "=", "change"),
+                ("person_id", "=", self.person_id.id),
+                ("semester_id", "=", self.semester_id.id),
+                ("state", "in", OPEN_OFFER_STATES),
+            ],
+            order="id desc",
+            limit=1,
+        )
+        if not change:
+            change = Sheet.create(
+                {
+                    "person_id": self.person_id.id,
+                    "applicant_id": self.applicant_id.id,
+                    "need_id": self.need_id.id,
+                    "semester_id": self.semester_id.id,
+                    "source": "change",
+                    "changes_id": self.id,
+                }
+            )
+            self._his_log("Change offer prepared", reason=change.name)
+        return {"type": "ir.actions.act_window", "res_model": self._name, "res_id": change.id, "view_mode": "form"}
+
+    def _his_check_replacements(self):
+        """A change line replaces an open line of the same teacher and semester, never an FLP row."""
+        for sheet in self.sudo():
+            targets = sheet.line_ids.replaces_line_id
+            if targets and sheet.source != "change":
+                raise UserError(_("Only a change offer replaces modules."))
+            if len(targets) != len(sheet.line_ids.filtered("replaces_line_id")):
+                raise UserError(_("Two modules of this offer replace the same module."))
+        for line in self.sudo().line_ids.filtered("replaces_line_id"):
+            old = line.replaces_line_id
+            if (
+                old.sheet_id.person_id != line.sheet_id.person_id
+                or old.sheet_id.semester_id != line.sheet_id.semester_id
+            ):
+                raise UserError(_("%s replaces a module of another teacher or semester.", line.module_id.name))
+            if old.sheet_id == line.sheet_id or old.sheet_id.state != "accepted":
+                raise UserError(_("%s replaces a module that was never accepted.", line.module_id.name))
+            old._his_check_changeable()
 
     def action_revise(self):
         """Takes back an offer without answer, or declined, to correct it; its link stops working."""
@@ -461,6 +558,15 @@ class HisAcadSheetLine(models.Model):
     weeks = fields.Integer()
     planned_hours = fields.Float(compute="_compute_planned_hours", store=True)
     daypart_ids = fields.Many2many("his.acad.daypart", string="Days")
+    # On a change offer: the teacher's line this one replaces (empty = a new module).
+    replaces_line_id = fields.Many2one(
+        "his.acad.sheet.line",
+        string="Replaces",
+        domain="[('sheet_id.person_id', '=', parent.person_id), ('sheet_id.semester_id', '=', parent.semester_id),"
+        " ('sheet_id.state', '=', 'accepted'), ('drop_state', '=', False), ('flp_key', '=', False)]",
+        copy=False,
+        index="btree_not_null",
+    )
     mode_label = fields.Char(compute="_compute_labels")
     dayparts_label = fields.Char(compute="_compute_labels")
     contract_id = fields.Many2one("his.acad.contract", string="Contract", readonly=True, index=True, copy=False)
@@ -477,6 +583,14 @@ class HisAcadSheetLine(models.Model):
     att_import_id = fields.Many2one(
         "his.acad.import", string="Attendance Row", readonly=True, copy=False, groups=PAY_GROUPS
     )
+    # Spec 2026-12-17: a module dropped before signing keeps its line with the hours taught; a line
+    # a change offer replaced is neither printed nor paid.
+    drop_state = fields.Selection([("dropped", "Dropped"), ("replaced", "Replaced")], readonly=True, copy=False)
+    hours_taught = fields.Float(readonly=True, copy=False)
+    drop_reason = fields.Text(readonly=True, copy=False)
+    dropped_on = fields.Date(readonly=True, copy=False)
+    dropped_by_id = fields.Many2one("res.users", string="Dropped By", readonly=True, copy=False)
+    is_printed = fields.Boolean(compute="_compute_is_printed")
     hours_label = fields.Char(compute="_compute_doc_labels")
     weekly_label = fields.Char(compute="_compute_doc_labels")
     rate_label = fields.Char(compute="_compute_doc_labels", groups=PAY_GROUPS)
@@ -507,15 +621,50 @@ class HisAcadSheetLine(models.Model):
         compute="_compute_planned_amount", store=True, string="Planned Amount (DA)", groups=PAY_GROUPS
     )
 
-    @api.depends("hours_lecture", "hours_td", "hours_tp", "weeks", "rate_family", "hourly_rate", "planned_amount")
+    @api.depends("module_id", "group_id", "planned_hours", "sheet_id")
+    def _compute_display_name(self):
+        # Final review I4: "Replaces" lists lines a person can tell apart (two groups of one module).
+        for line in self:
+            parts = [f"{line.module_id.code or ''} {line.module_id.name or ''}".strip()]
+            if line.group_id:
+                parts.append(line.group_id.name)
+            parts.append("%g h" % line.planned_hours)
+            line.display_name = " · ".join(parts)
+
+    @api.depends("drop_state", "hours_taught")
+    def _compute_is_printed(self):
+        for line in self:
+            line.is_printed = not line.drop_state or (line.drop_state == "dropped" and line.hours_taught > 0)
+
+    def _his_effective_hours(self):
+        """The hours the contract counts: taught for a dropped module, none for a replaced one."""
+        self.ensure_one()
+        if self.drop_state == "dropped":
+            return self.hours_taught
+        return 0.0 if self.drop_state == "replaced" else self.planned_hours
+
+    @api.depends(
+        "hours_lecture",
+        "hours_td",
+        "hours_tp",
+        "weeks",
+        "rate_family",
+        "hourly_rate",
+        "planned_amount",
+        "drop_state",
+        "hours_taught",
+    )
     def _compute_doc_labels(self):
         for line in self:
             # Flipped content is paid on the lecture hours only (spec 10): print the hours paid.
             hours = line.hours_lecture * line.weeks if line.rate_family == "flipped_content" else line.planned_hours
+            if line.drop_state == "dropped":
+                hours = line.hours_taught
             line.hours_label = "%g" % hours
             line.weekly_label = "%g" % (line.hours_lecture + line.hours_td + line.hours_tp)
             line.rate_label = f"{line.hourly_rate:,.0f}".replace(",", "\u202f")
-            line.amount_label = f"{line.planned_amount:,.2f}".replace(",", "\u202f")
+            amount = line.hours_taught * line.hourly_rate if line.drop_state == "dropped" else line.planned_amount
+            line.amount_label = f"{amount:,.2f}".replace(",", "\u202f")
 
     @api.depends("mode", "flp_annex")
     def _compute_rate_family(self):
@@ -611,6 +760,118 @@ class HisAcadSheetLine(models.Model):
             line.mode_label = modes.get(line.mode, "")
             line.dayparts_label = ", ".join(line.daypart_ids.mapped("name"))
 
+    # --- Spec 2026-12-17: Drop button -------------------------------------------------
+
+    def _his_hours_taught_default(self):
+        """The hours the pay run would count today: planned hours x the Registrar's progress (never
+        above 100 %), less the absences at the company's hours per absence; 0 with no progress."""
+        self.ensure_one()
+        line = self.sudo()
+        if not line.att_import_id:
+            return 0.0
+        company = line.contract_id.company_id or self.env.company
+        hours = line.planned_hours * min(line.att_progress, 1.0) - line.att_absences * company.his_acad_absence_hours
+        return max(0.0, hours)
+
+    def _his_check_own_line(self):
+        if self.sudo().sheet_id.person_id & own_persons(self.env):
+            raise UserError(_("You cannot change your own teaching: another officer does it."))
+
+    def _his_check_changeable(self):
+        """A line of an accepted offer, still taught, on a contract the director has not received."""
+        for line in self.sudo():
+            if line.sheet_id.state != "accepted" or line.sheet_id.source == "flp" or line.flp_key:
+                raise UserError(_("Only a module of an accepted offer changes here (FLP rows follow the FLP sheet)."))
+            if line.drop_state:
+                raise UserError(_("%s is already dropped or replaced.", line.module_id.name))
+            if line.contract_id.state not in OPEN_STATES:
+                raise UserError(
+                    _("The contract of %s is with the director or signed: it no longer changes.", line.module_id.name)
+                )
+
+    def action_his_drop(self, reason, hours_taught):
+        """The module leaves the teacher's semester; its line stays with the hours taught."""
+        check_sheet_actor(self.env)
+        self.ensure_one()
+        self.check_access("write")  # the company rule, before the sudo below
+        self._his_check_own_line()
+        reason = (reason or "").strip()
+        if not reason:
+            raise UserError(_("Give the reason for this decision."))
+        # Two officers at once: the second waits, then finds the line dropped.
+        self.env.cr.execute("SELECT id FROM his_acad_sheet_line WHERE id = %s FOR UPDATE", [self.id])
+        self.invalidate_recordset(["drop_state"])
+        self._his_check_changeable()
+        line = self.sudo()
+        if line.search_count(
+            [("replaces_line_id", "=", line.id), ("sheet_id.state", "in", OPEN_OFFER_STATES)], limit=1
+        ):
+            raise UserError(
+                _(
+                    "A change offer still waiting replaces %s: answer or take back that offer first.",
+                    line.module_id.name,
+                )
+            )
+        hours_taught = hours_taught or 0.0
+        if hours_taught < 0 or hours_taught > line.planned_hours:
+            raise UserError(
+                _("The hours taught are between 0 and the %(hours)g hours planned.", hours=line.planned_hours)
+            )
+        line.write(
+            {
+                "drop_state": "dropped",
+                "hours_taught": hours_taught,
+                "drop_reason": reason,
+                "dropped_on": fields.Date.context_today(self),
+                "dropped_by_id": self.env.uid,
+            }
+        )
+        trace = f"{line.module_id.code or line.module_id.name}: {hours_taught:g} h taught. {reason}"
+        self.env["his.acad.step"]._his_log(line, "Module dropped", reason=trace)
+        line.contract_id._his_log("Module dropped", reason=trace)
+        self.env.ref("his_hr_academic.mail_template_acad_module_dropped").sudo().with_context(
+            lang=line.sheet_id._his_teacher_lang()
+        ).send_mail(line.id)
+        line.sheet_id.need_id._his_check_uncovered()
+        line.contract_id._his_refresh_documents()
+        return True
+
+    def action_his_change_group(self, group):
+        """Spec 2026-12-17: another student group for the same module and hours; the contracts do
+        not print the group, so nothing is reprinted."""
+        check_sheet_actor(self.env)
+        self.ensure_one()
+        self.check_access("write")
+        self._his_check_own_line()
+        self._his_check_changeable()
+        line = self.sudo()
+        before = line.group_id.display_name or "-"
+        line.group_id = group
+        self.env["his.acad.step"]._his_log(line, "Group changed", reason=f"{before} -> {group.display_name or '-'}")
+        return True
+
+    def action_open_change_group(self):
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "name": _("Change the Group"),
+            "res_model": "his.acad.group.wizard",
+            "view_mode": "form",
+            "target": "new",
+            "context": {"default_line_id": self.id},
+        }
+
+    def action_open_drop(self):
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "name": _("Drop the Module"),
+            "res_model": "his.acad.drop.wizard",
+            "view_mode": "form",
+            "target": "new",
+            "context": {"default_line_id": self.id},
+        }
+
     @api.constrains("hourly_rate")
     def _check_hourly_rate(self):
         if self.filtered(lambda line: line.hourly_rate < 0):
@@ -635,12 +896,13 @@ class HisAcadSheetLine(models.Model):
         if not self.env.su and set(vals) & RATE_FIELDS:
             if not self.env.user.has_group("his_hr_academic.group_acad_hr"):
                 raise AccessError(_("Rates and contract links are set by Odoo and Faculty Affairs."))
+            self.sheet_id._his_check_not_own()
             if self.filtered("rate_locked"):
                 raise UserError(_("The teacher accepted this rate: it no longer changes."))
             if set(vals) - RATE_FIELDS or self.filtered(
-                lambda line: line.sheet_id.state != "priced" and line.contract_id.state not in ("created", "checked")
+                lambda line: line.sheet_id.state != "priced" and line.contract_id.state not in BEFORE_PRINT
             ):
-                raise UserError(_("The rate changes before the contract is generated, never after."))
+                raise UserError(_("The rate changes before the contract is printed, never after."))
             if "hourly_rate" in vals and (vals["hourly_rate"] or 0) <= 0:
                 raise UserError(_("Give an hourly rate above 0 DA."))
             domains = {line: line.rate_domain for line in self}
@@ -657,6 +919,7 @@ class HisAcadSheetLine(models.Model):
             return res
         if not self.env.su:
             check_sheet_actor(self.env)
+            self.sheet_id._his_check_not_own()
             # La feuille d'arrivee aussi : une ligne n'entre pas dans une fiche transmise.
             (self.sheet_id | self.sheet_id.browse(vals.get("sheet_id") or []))._his_check_draft()
             # An exception was agreed for this module in this mode, not for another one.

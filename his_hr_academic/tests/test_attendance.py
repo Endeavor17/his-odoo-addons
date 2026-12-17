@@ -50,6 +50,19 @@ class TestAttendance(ContractMixin, InterviewMixin, HisAcadCase):
         self.assertAlmostEqual(line.att_progress, 0.71)
         self.assertEqual((line.att_absences, line.att_import_id), (1, self._import()))
 
+    def test_attendance_skips_replaced_and_pending_lines(self):
+        """Final review I1: after a Replaces, the Registrar's row lands on the new line."""
+        old = self._classroom_line()
+        old.sudo().write({"drop_state": "replaced"})
+        new_sheet = self._sheet(old.sheet_id.person_id)
+        self._make(new_sheet)
+        pending = self._sheet(old.sheet_id.person_id)
+        pending.sudo().state = "sent"
+        self.assertEqual(self._submit(self._row())["applied"], 1)
+        self.assertEqual(new_sheet.line_ids.att_import_id, self._import())
+        self.assertFalse(old.att_import_id)
+        self.assertFalse(pending.line_ids.att_import_id)
+
     def test_module_code_also_matches(self):
         line = self._classroom_line()
         self._submit(self._row(C="nda10n"))

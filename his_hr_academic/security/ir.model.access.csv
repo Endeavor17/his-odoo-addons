@@ -73,3 +73,7 @@ access_his_acad_attestation_director,his.acad.attestation.director,model_his_aca
 access_his_acad_attestation_line_hr,his.acad.attestation.line.hr,model_his_acad_attestation_line,group_acad_hr,1,1,1,1
 access_his_acad_attestation_line_director,his.acad.attestation.line.director,model_his_acad_attestation_line,group_acad_director,1,0,0,0
 access_his_acad_attestation_generate_hr,his.acad.attestation.generate.hr,model_his_acad_attestation_generate,group_acad_hr,1,1,1,0
+access_his_acad_drop_wizard_hr,his.acad.drop.wizard.hr,model_his_acad_drop_wizard,group_acad_hr,1,1,1,0
+access_his_acad_drop_wizard_pedagogy,his.acad.drop.wizard.pedagogy,model_his_acad_drop_wizard,group_acad_pedagogy,1,1,1,0
+access_his_acad_group_wizard_hr,his.acad.group.wizard.hr,model_his_acad_group_wizard,group_acad_hr,1,1,1,0
+access_his_acad_group_wizard_pedagogy,his.acad.group.wizard.pedagogy,model_his_acad_group_wizard,group_acad_pedagogy,1,1,1,0

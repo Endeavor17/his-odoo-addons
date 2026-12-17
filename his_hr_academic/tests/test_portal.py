@@ -41,7 +41,7 @@ class TestPortal(ContractMixin, InterviewMixin, HisAcadCase, HttpCase):
         )
         sheet.state = "accepted"
         contract = cls.env["his.acad.contract"].sudo()._his_from_lines(sheet.line_ids)
-        contract.state = "generated"
+        contract.state = "checked"
         contract.pdf_id = (
             cls.env["ir.attachment"]
             .sudo()
@@ -239,7 +239,7 @@ class TestPortal(ContractMixin, InterviewMixin, HisAcadCase, HttpCase):
         )
         sheet.state = "accepted"
         contract = self.env["his.acad.contract"].sudo()._his_from_lines(sheet.line_ids)
-        contract.state = "generated"
+        contract.state = "checked"
         contract.action_send()
         self.assertEqual(
             contract.person_id.partner_id.with_context(active_test=False).user_ids - user,
@@ -286,9 +286,23 @@ class TestPortal(ContractMixin, InterviewMixin, HisAcadCase, HttpCase):
 
     def test_portal_contract_hidden_until_sent(self):
         self._login()
-        self.mine.sudo().state = "generated"
+        self.mine.sudo().state = "checked"
         self.assertEqual(self.url_open(f"/my/teaching/contract/{self.mine.id}/pdf").status_code, 404)
         self.assertNotIn(self.mine.name, self.url_open("/my/teaching").text)
+
+    def test_contract_listed_before_print_download_after(self):
+        """Spec 2026-12-17: the teacher sees the contract from the request for documents, and
+        downloads it once it is printed."""
+        self._login()
+        pdf = self.mine.sudo().pdf_id
+        self.mine.sudo().write({"state": "documents", "pdf_id": False})
+        page = self.url_open("/my/teaching").text
+        self.assertIn(self.mine.name, page)
+        self.assertNotIn(f"/my/teaching/contract/{self.mine.id}/pdf", page)
+        self.assertEqual(self.url_open(f"/my/teaching/contract/{self.mine.id}/pdf").status_code, 404)
+        self.mine.sudo().write({"state": "generated", "pdf_id": pdf.id})
+        self.assertIn(f"/my/teaching/contract/{self.mine.id}/pdf", self.url_open("/my/teaching").text)
+        self.assertEqual(self.url_open(f"/my/teaching/contract/{self.mine.id}/pdf").status_code, 200)
 
     def test_portal_own_staff_document_refused(self):
         self._login()

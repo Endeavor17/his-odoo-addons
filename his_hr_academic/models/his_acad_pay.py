@@ -33,6 +33,8 @@ KIND_BY_FAMILY = {"in_presence": "teaching", "flipped_content": "annex01", "flip
 PAYMENT_STATES = [("not_started", "Not Started"), ("ongoing", "Ongoing"), ("paid", "Paid")]
 # R6-6: a line is paid once its contract is signed.
 PAYABLE_CONTRACT_STATES = ("signed", "copies", "notified", "handed")
+# Spec 2026-12-17: a module dropped untaught, or replaced by a change offer, is not paid.
+PAID_LINE_DOMAIN = ["|", ("drop_state", "=", False), "&", ("drop_state", "=", "dropped"), ("hours_taught", ">", 0)]
 PAY_LINE_GROUPS = PAY_GROUPS + ",his_hr_academic.group_acad_finance"
 # Changes only through the buttons (sudo): never a run sent to Finance by a plain write (review 6.3 I1).
 RUN_FILES = {"table_pdf_id", "table_xlsx_id", "piece_ids"}
@@ -138,6 +140,7 @@ class HisAcadPayRun(models.Model):
                         ("sheet_id.semester_id", "=", run.semester_id.id),
                         ("contract_id.state", "in", PAYABLE_CONTRACT_STATES),
                         ("contract_id.company_id", "=", run.company_id.id),
+                        *PAID_LINE_DOMAIN,
                     ]
                 )
             )
@@ -498,7 +501,9 @@ class HisAcadPayLine(models.Model):
 
     def _his_inputs(self):
         sl = self.sheet_line_id
-        return f"{bool(sl.att_import_id)}|{sl.att_progress:g}|{sl.att_absences}|{sl.flp_done}"
+        inputs = f"{bool(sl.att_import_id)}|{sl.att_progress:g}|{sl.att_absences}|{sl.flp_done}"
+        # Only for a dropped line: the stored decisions on other lines stay valid.
+        return f"{inputs}|{sl.drop_state}|{sl.hours_taught:g}" if sl.drop_state else inputs
 
     def _his_compute(self):
         # The newest Registrar import of each run: a row W3 no longer sends is stale (review 6.2 I2).
@@ -514,7 +519,10 @@ class HisAcadPayLine(models.Model):
             company = line.run_id.company_id
             sl = line.sheet_line_id
             vals = {"progress": 0, "absences": 0, "hours_due": 0, "hours_deducted": 0, "gap_reason": False}
-            if line.kind == "annex01":
+            if sl.drop_state == "dropped":
+                # The hours taught were measured at the drop, progress and absences included.
+                vals.update(hours_due=sl.hours_taught, amount=sl.hours_taught * line.hourly_rate)
+            elif line.kind == "annex01":
                 vals["amount"] = sl.planned_amount
                 if not sl.flp_done:
                     vals["gap_reason"] = GAP_ANNEX01

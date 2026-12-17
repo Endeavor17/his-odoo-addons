@@ -147,9 +147,21 @@ class HisAcadNeed(models.Model):
     def action_open_cancel(self):
         return self._his_open_reason("action_cancel", _("Cancel the Need"))
 
+    def _his_missing_modules(self):
+        """The need's modules on no accepted sheet of the need, a dropped or replaced line counting
+        for nothing (spec 2026-12-17)."""
+        self.ensure_one()
+        accepted = self.env["his.acad.sheet"].sudo().search([("need_id", "=", self.id), ("state", "=", "accepted")])
+        return self.module_ids - accepted.line_ids.filtered(lambda line: not line.drop_state).module_id
+
     def _his_check_covered(self):
         """A need is covered when every one of its modules is on an accepted sheet of the need (R4-9)."""
         for need in self.filtered(lambda n: n.state == "validated"):
-            accepted = self.env["his.acad.sheet"].sudo().search([("need_id", "=", need.id), ("state", "=", "accepted")])
-            if not need.module_ids - accepted.line_ids.module_id:
+            if not need._his_missing_modules():
                 need._his_move("covered", "Need covered")
+
+    def _his_check_uncovered(self):
+        """A dropped module reopens its need: the programme head looks for another teacher."""
+        for need in self.sudo().filtered(lambda n: n.state == "covered"):
+            if need._his_missing_modules():
+                need._his_move("validated", "Need reopened")

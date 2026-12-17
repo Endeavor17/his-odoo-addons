@@ -31,11 +31,11 @@ class TestContractFile(ContractMixin, InterviewMixin, HisAcadCase):
         )
         cls.env.company.his_hr_it_user_id = cls.it
 
-    def _generated(self, email="teacher@example.dz", person=None):
+    def _to_send(self, email="teacher@example.dz", person=None):
         person = person or self._person(name=email.split("@")[0])
         person.email = email
         contract = self._make(self._sheet(person))
-        contract.sudo().state = "generated"
+        contract.sudo().state = "checked"  # spec 2026-12-17: sent before it is printed
         return contract
 
     def _send(self, contract):
@@ -50,7 +50,7 @@ class TestContractFile(ContractMixin, InterviewMixin, HisAcadCase):
         self._docs(contract).with_user(user or self.users["hr"]).action_accept()
 
     def test_send_invites_teacher_and_lists_pieces(self):
-        contract = self._generated()
+        contract = self._to_send()
         self._send(contract)
         self.assertEqual(contract.state, "documents")
         user = contract.person_id.partner_id.user_ids
@@ -66,8 +66,56 @@ class TestContractFile(ContractMixin, InterviewMixin, HisAcadCase):
         self.assertIn(self.env.ref("his_hr_academic.doc_type_acad_photo").name, " ".join(mails.mapped("body_html")))
         self.assertIn("Contract sent", contract.sudo().his_step_ids.mapped("step"))
 
+    # --- Spec 2026-12-17: documents first, the contract printed for signing ----------------
+
+    def _checked(self, email="checked@example.dz"):
+        person = self._person(name=email.split("@")[0])
+        person.email = email
+        contract = self._make(self._sheet(person))
+        contract.with_user(self.users["hr"]).action_check()
+        return contract
+
+    def test_send_asks_for_pieces_without_a_contract(self):
+        contract = self._checked()
+        self._send(contract)
+        self.assertEqual(contract.state, "documents")
+        self.assertFalse(contract.pdf_id)
+        mails = self._mails("checked@example.dz").filtered(lambda m: m.model == "his.acad.contract")
+        self.assertTrue(mails)
+        self.assertFalse(mails.attachment_ids, "nothing is printed yet")
+
+    def test_generate_comes_after_the_file(self):
+        contract = self._checked(email="order@example.dz")
+        hr = contract.with_user(self.users["hr"])
+        with self.assertRaises(UserError):
+            hr.action_generate()
+        self._send(contract)
+        self._accept_all(contract)
+        self.assertEqual(contract.state, "complete")
+        with self.assertRaises(UserError):
+            hr.action_convene()
+        hr.action_generate()
+        self.assertEqual(contract.state, "generated")
+        self.assertTrue(contract.pdf_id)
+        hr.action_convene()
+        self.assertEqual(contract.state, "convened")
+
+    def test_rates_and_university_until_print(self):
+        contract = self._checked(email="window@example.dz")
+        hr = contract.with_user(self.users["hr"])
+        line = contract.line_ids.with_user(self.users["hr"])
+        for state in ("documents", "complete"):
+            contract.sudo().state = state
+            hr.home_university = f"Université {state}"
+            line.write({"hourly_rate": 3100, "rate_reason": "Exception"})
+        contract.sudo().state = "generated"
+        with self.assertRaises(UserError):
+            hr.home_university = "Too late"
+        with self.assertRaises(UserError):
+            line.write({"hourly_rate": 3200})
+
     def test_send_survives_a_mail_server_down(self):
-        contract = self._generated(email="smtp.down@example.dz")
+        contract = self._to_send(email="smtp.down@example.dz")
         Users = type(self.env["res.users"])
         with patch.object(Users, "action_reset_password", side_effect=UserError("Could not contact the mail server")):
             self._send(contract)
@@ -81,34 +129,6 @@ class TestContractFile(ContractMixin, InterviewMixin, HisAcadCase):
             )
         )
         self.assertTrue(invite, "the invitation waits in the mail queue")
-
-    def test_send_mail_attaches_only_the_generated_pdf(self):
-        import base64
-
-        contract = self._generated(email="only.pdf@example.dz")
-        Att = self.env["ir.attachment"].sudo()
-        main = Att.create(
-            {
-                "name": "hr04.pdf",
-                "datas": base64.b64encode(b"%PDF main"),
-                "res_model": contract._name,
-                "res_id": contract.id,
-                "mimetype": "application/pdf",
-            }
-        )
-        Att.create(
-            {
-                "name": "other_teacher_scan.pdf",
-                "datas": base64.b64encode(b"%PDF other"),
-                "res_model": contract._name,
-                "res_id": contract.id,
-                "mimetype": "application/pdf",
-            }
-        )
-        contract.sudo().pdf_id = main
-        self._send(contract)
-        mail = self._mails("only.pdf@example.dz").filtered(lambda m: m.attachment_ids)
-        self.assertEqual(mail.attachment_ids.mapped("name"), ["hr04.pdf"])
 
     def test_send_former_staff_with_archived_login(self):
         former = self.env["hr.employee"].create(
@@ -131,12 +151,12 @@ class TestContractFile(ContractMixin, InterviewMixin, HisAcadCase):
         )
         user.active = False
         former.action_archive()
-        contract = self._generated(email="former.login@example.dz", person=former.person_id)
+        contract = self._to_send(email="former.login@example.dz", person=former.person_id)
         with self.assertRaises(UserError):
             self._send(contract)
 
     def test_send_without_email_is_refused(self):
-        contract = self._generated()
+        contract = self._to_send()
         contract.person_id.sudo().email = False
         with self.assertRaises(UserError):
             self._send(contract)
@@ -145,13 +165,13 @@ class TestContractFile(ContractMixin, InterviewMixin, HisAcadCase):
         contract = self._make(self._sheet(self._person(name="Not yet")))
         with self.assertRaises(UserError):
             self._send(contract)
-        contract.sudo().state = "generated"
+        contract.sudo().state = "checked"
         for user in (self.users["pedagogy"], self.users["director"], self.plain):
             with self.assertRaises(AccessError):
                 contract.with_user(user).action_send()
 
     def test_complete_when_all_pieces_accepted(self):
-        contract = self._generated()
+        contract = self._to_send()
         self._send(contract)
         self._accept_all(contract)
         self.assertEqual(contract.state, "complete")
@@ -171,7 +191,7 @@ class TestContractFile(ContractMixin, InterviewMixin, HisAcadCase):
         self.assertTrue(all(self._ref(k).multiple for k in YEARLY))
 
     def test_yearly_piece_before_june_does_not_count(self):
-        contract = self._generated()  # spring 2026-2027: the year starts on 1 June 2026
+        contract = self._to_send()  # spring 2026-2027: the year starts on 1 June 2026
         self._send(contract)
         self._accept_all(contract)
         self.assertEqual(contract.state, "complete")
@@ -181,7 +201,7 @@ class TestContractFile(ContractMixin, InterviewMixin, HisAcadCase):
             self.assertEqual(self._ref("employer_authorisation") in contract._his_missing_pieces(), missing, checked_on)
 
     def test_next_year_asks_the_yearly_pieces_again(self):
-        first = self._generated()
+        first = self._to_send()
         with freeze_time("2026-12-01"):  # last year's pieces, accepted before 1 June 2027 whatever today is
             self._send(first)
             self._accept_all(first)
@@ -189,7 +209,7 @@ class TestContractFile(ContractMixin, InterviewMixin, HisAcadCase):
             {"academic_year": "2027-2028", "season": "fall", "date_start": "2027-10-01", "date_end": "2028-02-01"}
         )
         second = self._make(self._sheet(first.person_id, semester=fall))
-        second.sudo().state = "generated"
+        second.sudo().state = "checked"
         with freeze_time("2027-09-01"):  # sent the next year, as in real life
             self._send(second)
         self.assertEqual(second.state, "documents", "last year's authorisation and rank decision do not count")
@@ -202,20 +222,20 @@ class TestContractFile(ContractMixin, InterviewMixin, HisAcadCase):
         )
 
     def test_two_contracts_of_a_year_ask_a_yearly_piece_once(self):
-        first = self._generated()
+        first = self._to_send()
         self._send(first)
         fall = self.env["his.academic.semester"].create(
             {"academic_year": "2026-2027", "season": "fall", "date_start": "2026-10-17", "date_end": "2027-02-04"}
         )
         second = self._make(self._sheet(first.person_id, semester=fall))
-        second.sudo().state = "generated"
+        second.sudo().state = "checked"
         self._send(second)
         authorisations = self._docs(second).filtered(lambda d: d.type_id == self._ref("employer_authorisation"))
         self.assertEqual(len(authorisations), 1)
 
     def test_reminder_opens_a_slot_for_a_piece_added_later(self):
         # Review 4 I1: a type added after the send (the upgrade adds two) gets a request.
-        contract = self._generated()
+        contract = self._to_send()
         self._send(contract)
         new_type = self.env["his.hr.document.type"].create(
             {
@@ -229,7 +249,7 @@ class TestContractFile(ContractMixin, InterviewMixin, HisAcadCase):
 
     def test_yearly_piece_accepted_after_the_send_counts(self):
         # Review 4 I2: next year's contract sent and its authorisation accepted in May.
-        first = self._generated()
+        first = self._to_send()
         with freeze_time("2026-12-01"):  # last year's pieces, accepted before 1 June 2027 whatever today is
             self._send(first)
             self._accept_all(first)
@@ -237,7 +257,7 @@ class TestContractFile(ContractMixin, InterviewMixin, HisAcadCase):
             {"academic_year": "2027-2028", "season": "fall", "date_start": "2027-10-01", "date_end": "2028-02-01"}
         )
         second = self._make(self._sheet(first.person_id, semester=fall))
-        second.sudo().state = "generated"
+        second.sudo().state = "checked"
         with freeze_time("2027-05-10"):
             self._send(second)
         with freeze_time("2027-05-20"):
@@ -246,7 +266,7 @@ class TestContractFile(ContractMixin, InterviewMixin, HisAcadCase):
 
     def test_new_upload_reopens_only_files_that_miss_it(self):
         # Review 4 I3: last year's complete file stays complete when this year's request is sent back.
-        first = self._generated()
+        first = self._to_send()
         with freeze_time("2026-12-01"):  # last year's pieces, accepted before 1 June 2027 whatever today is
             self._send(first)
             self._accept_all(first)
@@ -254,7 +274,7 @@ class TestContractFile(ContractMixin, InterviewMixin, HisAcadCase):
             {"academic_year": "2027-2028", "season": "fall", "date_start": "2027-10-01", "date_end": "2028-02-01"}
         )
         second = self._make(self._sheet(first.person_id, semester=fall))
-        second.sudo().state = "generated"
+        second.sudo().state = "checked"
         self._send(second)
         pending = self._docs(second).filtered(lambda d: d.state == "missing")[:1]
         pending.sudo().write({"file": b"UEsDBA==", "file_name": "piece.pdf", "state": "uploaded"})
@@ -262,7 +282,7 @@ class TestContractFile(ContractMixin, InterviewMixin, HisAcadCase):
 
     def test_pending_piece_of_a_type_no_longer_asked_is_hidden(self):
         # Review 4 I4: a CV request still waiting when the type was archived.
-        contract = self._generated()
+        contract = self._to_send()
         self._send(contract)
         cv = self.env.ref("his_hr_academic.doc_type_acad_cv")
         pending_cv = (
@@ -276,13 +296,13 @@ class TestContractFile(ContractMixin, InterviewMixin, HisAcadCase):
         )
         staff.person_id.sudo().write({"type_personne": "enseignant", "rang_academique": "MAA"})
         staff.work_contact_id.email = "staff.teacher@example.dz"
-        contract = self._generated(email="staff.teacher@example.dz", person=staff.person_id)
+        contract = self._to_send(email="staff.teacher@example.dz", person=staff.person_id)
         self._send(contract)
         self.assertEqual(contract.state, "complete")
         self.assertFalse(self._docs(contract))
 
     def test_faculty_affairs_checks_teacher_pieces_only(self):
-        contract = self._generated()
+        contract = self._to_send()
         self._send(contract)
         staff_type = self.env["his.hr.document.type"].create({"name": "Staff only piece"})
         staff_doc = self.env["his.hr.document"].create(
@@ -302,7 +322,7 @@ class TestContractFile(ContractMixin, InterviewMixin, HisAcadCase):
             photo.with_user(self.users["pedagogy"]).action_accept()
 
     def test_photo_accepted_asks_it_for_badge(self):
-        contract = self._generated()
+        contract = self._to_send()
         self._send(contract)
         employee = contract.employee_id.sudo()
         self.assertEqual(employee.his_badge_state, "none")
@@ -317,7 +337,7 @@ class TestContractFile(ContractMixin, InterviewMixin, HisAcadCase):
     def test_badge_task_links_the_public_profile_and_closes_for_any_it(self):
         # IT cannot open hr.employee: the task carries the public profile (Badge Ready lives
         # there), and the button closes the task even when another IT member presses it.
-        contract = self._generated(email="badge.link@example.dz")
+        contract = self._to_send(email="badge.link@example.dz")
         employee = contract.employee_id.sudo()
         employee._his_badge_request()
         task = employee.activity_ids.filtered(lambda a: a.user_id == self.it)
@@ -343,7 +363,7 @@ class TestContractFile(ContractMixin, InterviewMixin, HisAcadCase):
         self.assertFalse(employee.activity_ids.filtered(lambda a: a.user_id == self.it))
 
     def test_badge_by_role(self):
-        contract = self._generated()
+        contract = self._to_send()
         employee = contract.employee_id
         employee.sudo().his_badge_state = "requested"
         with self.assertRaises(AccessError):
@@ -359,7 +379,7 @@ class TestContractFile(ContractMixin, InterviewMixin, HisAcadCase):
             employee.with_user(self.users["hr"]).write({"his_badge_state": "ready"})
 
     def test_reminders_every_three_days_then_todo(self):
-        contract = self._generated(email="late@example.dz")
+        contract = self._to_send(email="late@example.dz")
         self._send(contract)
         Contract = self.env["his.acad.contract"]
         today = fields.Date.today()
@@ -376,7 +396,7 @@ class TestContractFile(ContractMixin, InterviewMixin, HisAcadCase):
         self.assertEqual(len(todo), 1)
 
     def test_faculty_affairs_cannot_move_retype_or_force_accept_pieces(self):
-        contract = self._generated()
+        contract = self._to_send()
         self._send(contract)
         staff = self.env["hr.employee"].create({"name": "Staff Other"})
         staff_type = self.env["his.hr.document.type"].create({"name": "Staff piece"})
@@ -392,7 +412,7 @@ class TestContractFile(ContractMixin, InterviewMixin, HisAcadCase):
             piece.action_accept()  # no file yet
 
     def test_faculty_affairs_cannot_forge_check_trace_or_swap_accepted_file(self):
-        contract = self._generated()
+        contract = self._to_send()
         self._send(contract)
         self._accept_all(contract)
         piece = self._docs(contract)[:1]
@@ -405,7 +425,7 @@ class TestContractFile(ContractMixin, InterviewMixin, HisAcadCase):
         self.assertEqual(contract.state, "documents", "and the file is open again")
 
     def test_faculty_affairs_rejects_through_the_wizard(self):
-        contract = self._generated()
+        contract = self._to_send()
         self._send(contract)
         piece = self._docs(contract)[:1]
         piece.sudo().write({"file": b"UEsDBA==", "file_name": "p.pdf", "state": "uploaded"})
@@ -426,13 +446,13 @@ class TestContractFile(ContractMixin, InterviewMixin, HisAcadCase):
         former.person_id.sudo().write({"type_personne": "enseignant", "rang_academique": "MAA"})
         former.work_contact_id.email = "former.staff@example.dz"
         former.action_archive()
-        contract = self._generated(email="former.staff@example.dz", person=former.person_id)
+        contract = self._to_send(email="former.staff@example.dz", person=former.person_id)
         self._send(contract)
         self.assertEqual(contract.state, "documents")
         self.assertEqual(len(self._docs(contract)), len(PIECES))
 
     def test_send_reactivates_archived_portal_user(self):
-        contract = self._generated(email="archived.portal@example.dz")
+        contract = self._to_send(email="archived.portal@example.dz")
         self._send(contract)
         user = contract.person_id.partner_id.user_ids
         user.sudo().active = False
@@ -449,12 +469,12 @@ class TestContractFile(ContractMixin, InterviewMixin, HisAcadCase):
                 ),
             )
         )
-        second.sudo().state = "generated"
+        second.sudo().state = "checked"
         self._send(second)
         self.assertTrue(user.active)
 
     def test_reject_after_complete_reopens_file(self):
-        contract = self._generated()
+        contract = self._to_send()
         self._send(contract)
         self._accept_all(contract)
         self.assertEqual(contract.state, "complete")
@@ -462,7 +482,7 @@ class TestContractFile(ContractMixin, InterviewMixin, HisAcadCase):
         self.assertEqual(contract.state, "documents")
 
     def test_badge_buttons_reachable_by_it_and_fa(self):
-        contract = self._generated()
+        contract = self._to_send()
         employee = contract.employee_id
         employee.sudo().his_badge_state = "requested"
         self.env.flush_all()  # hr.employee.public is an SQL view
@@ -476,12 +496,15 @@ class TestContractFile(ContractMixin, InterviewMixin, HisAcadCase):
         with self.assertRaises(UserError):
             contract.with_user(self.users["hr"]).action_badge_handed()
 
-    def test_convene_needs_complete(self):
-        contract = self._generated()
+    def test_convene_needs_the_printed_contract(self):
+        contract = self._to_send()
         self._send(contract)
         with self.assertRaises(UserError):
             contract.with_user(self.users["hr"]).action_convene()
         self._accept_all(contract)
+        with self.assertRaises(UserError):
+            contract.with_user(self.users["hr"]).action_convene()
+        contract.with_user(self.users["hr"]).action_generate()
         with self.assertRaises(AccessError):
             contract.with_user(self.users["pedagogy"]).action_convene()
         contract.with_user(self.users["hr"]).action_convene()

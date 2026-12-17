@@ -8,7 +8,7 @@ from odoo.exceptions import AccessError, UserError
 
 from .his_acad_import import _faculty_affairs_user
 from .his_acad_need import check_group
-from .his_acad_sheet import IN_PRESENCE, RATE_FIELDS, SEASONS_AR
+from .his_acad_sheet import BEFORE_PRINT, IN_PRESENCE, OPEN_STATES, RATE_FIELDS, SEASONS_AR
 from .his_acad_writeback import CONTRACT_VALUES
 
 _logger = logging.getLogger(__name__)
@@ -18,13 +18,14 @@ KINDS = [
     ("hr05", "Campus+ Contract (HR-05)"),
     ("hr06", "Amendment (HR-06)"),
 ]
+# Spec 2026-12-17: the teacher's documents first, the contract printed for signing at the end.
 STATES = [
     ("created", "File Created"),
     ("checked", "Information Checked"),
-    ("generated", "Contract Generated"),
     ("sent", "Contract Sent"),
     ("documents", "Documents in Progress"),
     ("complete", "File Complete"),
+    ("generated", "Contract Generated"),
     ("convened", "Convened"),
     ("signing", "Being Signed"),
     ("signed", "Signed"),
@@ -75,6 +76,7 @@ REMINDER_DAYS = 3
 MAX_REMINDERS = 5
 # A contract is cancelled before it is signed; afterwards it is a legal document.
 CANCELLABLE = ("created", "checked", "generated", "sent", "documents", "complete", "convened")
+SIGNED_STATES = ("signed", "copies", "notified", "handed")
 
 
 class HisAcadContract(models.Model):
@@ -95,6 +97,8 @@ class HisAcadContract(models.Model):
     kind = fields.Selection(KINDS, required=True, readonly=True)
     parent_id = fields.Many2one("his.acad.contract", string="Main Contract", readonly=True, index=True)
     line_ids = fields.One2many("his.acad.sheet.line", "contract_id", string="Modules")
+    # The lines the contract prints: a module dropped untaught or replaced leaves the document.
+    print_line_ids = fields.Many2many("his.acad.sheet.line", compute="_compute_print_line_ids")
     company_id = fields.Many2one("res.company", required=True, readonly=True, default=lambda self: self.env.company)
     currency_id = fields.Many2one(related="company_id.currency_id")
     total_amount = fields.Monetary(compute="_compute_total_amount", string="Planned Amount")
@@ -160,10 +164,21 @@ class HisAcadContract(models.Model):
             states = lines.filtered(lambda line, c=contract: line.contract_id == c).mapped("payment_state")
             contract.his_payment_state = min(states, key=order.index) if states else False
 
-    @api.depends("line_ids.planned_amount")
+    @api.depends("line_ids.drop_state", "line_ids.hours_taught")
+    def _compute_print_line_ids(self):
+        for contract in self:
+            contract.print_line_ids = contract.line_ids.filtered("is_printed").sorted("id")
+
+    @api.depends("line_ids.planned_amount", "line_ids.drop_state", "line_ids.hours_taught")
     def _compute_total_amount(self):
         for contract in self:
-            contract.total_amount = sum(contract.line_ids.mapped("planned_amount"))
+            total = 0.0
+            for line in contract.line_ids:
+                if line.drop_state == "dropped":
+                    total += line.hours_taught * line.hourly_rate
+                elif not line.drop_state:
+                    total += line.planned_amount
+            contract.total_amount = total
 
     @api.depends_context("lang")
     def _compute_doc_labels(self):
@@ -201,17 +216,19 @@ class HisAcadContract(models.Model):
             contract.annex_label = (
                 "الملحق 01" if any(line.rate_family == "flipped_content" for line in contract.line_ids) else ""
             )
-            lines = contract.line_ids.sorted("id")
+            lines = contract.print_line_ids
             # Each name isolated: two French names keep their order in the Arabic sentence.
             contract.modules_label = "، ".join(
                 f"\u2068{name}\u2069" for name in dict.fromkeys(lines.module_id.mapped("name"))
             )
-            lecture, td, tp = (sum(lines.mapped(f)) for f in ("hours_lecture", "hours_td", "hours_tp"))
+            # Weekly hours: the modules still taught; the semester total adds the hours taught of the dropped.
+            open_lines = contract.line_ids.filtered(lambda line: not line.drop_state)
+            lecture, td, tp = (sum(open_lines.mapped(f)) for f in ("hours_lecture", "hours_td", "hours_tp"))
             contract.weekly_total_label = "%g" % (lecture + td + tp)
             contract.weekly_lecture_label = "%g" % lecture
             contract.weekly_td_label = "%g" % td
             contract.weekly_tp_label = "%g" % tp
-            contract.semester_hours_label = "%g" % sum(lines.mapped("planned_hours"))
+            contract.semester_hours_label = "%g" % sum(line._his_effective_hours() for line in contract.line_ids)
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -246,11 +263,9 @@ class HisAcadContract(models.Model):
                 if not vals:
                     return True
             if "home_university" in vals:
-                self._his_check_state("created", "checked")
-            if set(vals) & set(COPY_FIELDS):
-                self._his_check_state("signed")
-            if "handover_scan" in vals:
-                self._his_check_state("notified")
+                self._his_check_state(*BEFORE_PRINT)
+            if set(vals) & set(COPY_FIELDS) or "handover_scan" in vals:
+                self._his_check_state(*SIGNED_STATES)
         return super().write(vals)
 
     def _his_log(self, step, decision="done", reason=False):
@@ -286,9 +301,10 @@ class HisAcadContract(models.Model):
                 ],
                 limit=1,
             )
-            if main and main.state == "created":
-                # The main contract is still being put together (FLP rows of one teacher arrive
-                # one by one): lines of its own kind join it instead of an amendment each.
+            touched = Contract.browse()
+            if main and main.state in OPEN_STATES:
+                # Until the contract goes to the director (spec 2026-12-17), lines of its own kind
+                # join it, and the other kind joins its open amendment, instead of a new one each.
                 same = group.filtered(
                     lambda line, main=main: (
                         (line.mode in IN_PRESENCE) == (main.kind == "hr04") and line.flp_annex != "02"
@@ -298,9 +314,22 @@ class HisAcadContract(models.Model):
                     same.contract_id = main
                     same._his_set_rates()
                     main._his_log("Modules added", reason=", ".join(same.module_id.mapped("code")))
+                    touched |= main
                     group -= same
-                if not group:
-                    continue
+                amendment = Contract.search(
+                    [("parent_id", "=", main.id), ("kind", "=", "hr06"), ("state", "in", OPEN_STATES)],
+                    order="id",
+                    limit=1,
+                )
+                if group and amendment:
+                    group.contract_id = amendment
+                    group._his_set_rates()
+                    amendment._his_log("Modules added", reason=", ".join(group.module_id.mapped("code")))
+                    touched |= amendment
+                    group = group.browse()
+            touched._his_refresh_documents()
+            if not group:
+                continue
             in_presence = group.filtered(lambda line: line.mode in IN_PRESENCE)
             if main:
                 todo = [("hr06", group)]
@@ -391,40 +420,77 @@ class HisAcadContract(models.Model):
         """2.2: the contract or amendment as PDF and Word, attached; the kind queued for the FLP
         contract column when the contract covers FLP rows (R5-9)."""
         check_group(self.env, "hr")
-        self._his_check_state("checked")
+        self._his_check_state("complete")
         if self.line_ids.filtered(lambda line: line.hourly_rate <= 0):
             raise UserError(_("A module has no hourly rate: set it before generating the contract."))
         # A rate the teacher did not accept in an offer: an exception to the grid has its reason here.
         typed = self.line_ids.filtered(lambda line: not line.rate_locked)
         typed._his_check_offer_rates()
         typed._his_log_exceptions()
-        Report = self.env["ir.actions.report"].with_context(lang=his_lang(self.env, "ar_001"))
-        Attachment = self.env["ir.attachment"].sudo()
         for contract in self:
-            report = self.env.ref(f"his_hr_academic.report_acad_contract_{contract.kind}")
-            name = "%s_%s_%s" % (contract.kind, contract.teacher_name, contract.semester_id.display_name)
-            pdf, _filetype = Report._render_py3o(report, contract.ids)
-            docx = Report._his_render_py3o_as(report, contract.ids, "docx")
-            files = Attachment
-            for data, ext, mimetype in (
-                (pdf, "pdf", "application/pdf"),
-                (docx, "docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"),
-            ):
-                files |= Attachment.create(
-                    {
-                        "name": f"{name}.{ext}",
-                        "datas": base64.b64encode(data),
-                        "res_model": contract._name,
-                        "res_id": contract.id,
-                        "mimetype": mimetype,
-                    }
-                )
-            # The generated PDF itself: the portal and the mail never take another attachment.
-            contract.sudo().write({"state": "generated", "pdf_id": files[:1].id})
+            contract._his_render_files()
+            contract.sudo().state = "generated"
             contract._his_log("Contract generated")
             for key in sorted(set(filter(None, contract.line_ids.mapped("flp_key")))):
                 self.env["his.acad.writeback"]._his_queue(key, "contract", KIND_VALUE[contract.kind])
         return True
+
+    def _his_render_files(self, by_odoo=False):
+        """The contract or amendment as PDF and Word, attached; the contract points to the new PDF
+        (the portal and the mail never take another attachment). Earlier prints stay attached.
+        `by_odoo`: a reprint Odoo makes after a change, whoever caused it (a programme head, the
+        teacher's answer, the FLP import), none of whom may print the contract themselves."""
+        self.ensure_one()
+        self.invalidate_recordset()  # labels computed before a change of lines are not reused
+        Report = self.env["ir.actions.report"]
+        if by_odoo:
+            Report = Report.with_user(SUPERUSER_ID)
+        Report = Report.with_context(lang=his_lang(self.env, "ar_001"))
+        Attachment = self.env["ir.attachment"].sudo()
+        report = self.env.ref(f"his_hr_academic.report_acad_contract_{self.kind}")
+        name = "%s_%s_%s" % (self.kind, self.teacher_name, self.semester_id.display_name)
+        pdf, _filetype = Report._render_py3o(report, self.ids)
+        docx = Report._his_render_py3o_as(report, self.ids, "docx")
+        files = Attachment
+        for data, ext, mimetype in (
+            (pdf, "pdf", "application/pdf"),
+            (docx, "docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"),
+        ):
+            files |= Attachment.create(
+                {
+                    "name": f"{name}.{ext}",
+                    "datas": base64.b64encode(data),
+                    "res_model": self._name,
+                    "res_id": self.id,
+                    "mimetype": mimetype,
+                }
+            )
+        self.sudo().pdf_id = files[:1]
+        return files[:1]
+
+    def _his_refresh_documents(self):
+        """Spec 2026-12-17: a printed contract that changes before the director signs is printed
+        again at once; its state does not move."""
+        for contract in self.sudo().filtered(lambda c: c.state in ("generated", "convened")):
+            # Rates no longer change once printed: a line without its rate is refused, never printed.
+            lines = contract.line_ids.filtered(lambda line: not line.drop_state)
+            if lines.filtered(lambda line: line.hourly_rate <= 0):
+                raise UserError(
+                    _("%s: a module has no hourly rate; the printed contract cannot take it.", contract.teacher_name)
+                )
+            lines.filtered(lambda line: not line.rate_locked)._his_check_offer_rates()
+            contract._his_render_files(by_odoo=True)
+            contract._his_log("Contract regenerated")
+            fa = _faculty_affairs_user(self.env)
+            if fa:
+                contract.activity_schedule(
+                    "mail.mail_activity_data_todo",
+                    user_id=fa.id,
+                    summary=fa._his_lang_env()._(
+                        "Contract of %s reprinted after a change: print it and have it signed again",
+                        contract.teacher_name,
+                    ),
+                )
 
     # --- 2.3-2.9 file ------------------------------------------------------------------
 
@@ -526,17 +592,17 @@ class HisAcadContract(models.Model):
             )
 
     def action_send(self):
-        """2.3: contract and the list of pieces to the teacher, portal opened; 2.4/2.9: the
-        file is complete at once when nothing is missing (an earlier semester's file)."""
+        """2.3: the list of pieces to the teacher, portal opened; the contract itself is printed
+        for signing (spec 2026-12-17). 2.4/2.9: the file is complete at once when nothing is
+        missing (an earlier semester's file)."""
         check_group(self.env, "hr")
-        self._his_check_state("generated")
+        self._his_check_state("checked")
         for contract in self:
             contract._his_portal_user()
             contract._his_request_pieces()
-            attachments = contract.sudo().pdf_id  # the generated contract only, never the chatter's files
             self.env.ref("his_hr_academic.mail_template_acad_contract_sent").sudo().with_context(
                 lang=contract._his_teacher_lang()
-            ).send_mail(contract.id, email_values={"attachment_ids": [(6, 0, attachments.ids)]})
+            ).send_mail(contract.id, email_values={"attachment_ids": []})
             contract.sudo().write({"state": "documents", "sent_on": fields.Date.today()})
             contract._his_log("Contract sent")
             contract._his_check_complete()
@@ -564,7 +630,9 @@ class HisAcadContract(models.Model):
                 contract.activity_schedule(
                     "mail.mail_activity_data_todo",
                     user_id=fa.id,
-                    summary=fa._his_lang_env()._("File of %s complete: convene the teacher", contract.teacher_name),
+                    summary=fa._his_lang_env()._(
+                        "File of %s complete: generate the contract, then convene the teacher", contract.teacher_name
+                    ),
                 )
 
     def _cron_his_acad_piece_reminders(self, today=None):
@@ -599,9 +667,9 @@ class HisAcadContract(models.Model):
         return True
 
     def action_convene(self):
-        """2.7: the teacher is called in to hand the originals and sign."""
+        """2.7: the teacher is called in to hand the originals and sign the printed contract."""
         check_group(self.env, "hr")
-        self._his_check_state("complete")
+        self._his_check_state("generated")
         self.sudo().state = "convened"
         self._his_log("Teacher convened")
         return True
@@ -630,9 +698,9 @@ class HisAcadContract(models.Model):
         return True
 
     def action_notify(self):
-        """2.12: the teacher is told the signed contract is ready."""
+        """2.12: the teacher is told the signed contract is ready (copies optional, HR 2026-12-17)."""
         check_group(self.env, "hr")
-        self._his_check_state("copies")
+        self._his_check_state("signed", "copies")
         template = self.env.ref("his_hr_academic.mail_template_acad_contract_signed").sudo()
         for contract in self:
             template.with_context(lang=contract._his_teacher_lang()).send_mail(contract.id)
@@ -641,9 +709,10 @@ class HisAcadContract(models.Model):
         return True
 
     def action_handed(self):
-        """2.13: the contract is handed over against a paper receipt (his.hr.acknowledgement)."""
+        """2.13: the contract is handed over against a paper receipt (his.hr.acknowledgement); the
+        steps before it are optional (HR 2026-12-17)."""
         check_group(self.env, "hr")
-        self._his_check_state("notified")
+        self._his_check_state("signed", "copies", "notified")
         Ack = self.env["his.hr.acknowledgement"].sudo()
         for contract in self:
             if not contract.handover_scan:

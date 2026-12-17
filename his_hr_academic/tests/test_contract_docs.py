@@ -38,6 +38,7 @@ class TestContractDocs(ContractMixin, InterviewMixin, HisAcadCase):
         contract = self._make(self._sheet(person, modes=modes, modules=modules or [self.mod_flp]))
         contract.with_user(self.users["hr"]).write({"home_university": "Université d'Alger 1"})
         contract.with_user(self.users["hr"]).action_check()
+        contract.sudo().state = "complete"  # spec 2026-12-17: printed once the file is complete
         return contract
 
     def _attachments(self, contract):
@@ -222,11 +223,14 @@ class TestContractDocs(ContractMixin, InterviewMixin, HisAcadCase):
         classroom.with_user(self.users["hr"]).action_generate()
         self.assertEqual(self.env["his.acad.writeback"].search_count([]), before)
 
-    def test_generate_by_faculty_affairs_from_checked_only(self):
+    def test_generate_by_faculty_affairs_from_complete_only(self):
         contract = self._make(self._sheet(self._person()))
         with self.assertRaises(UserError):
             contract.with_user(self.users["hr"]).action_generate()
         contract.with_user(self.users["hr"]).action_check()
+        with self.assertRaises(UserError):
+            contract.with_user(self.users["hr"]).action_generate()
+        contract.sudo().state = "complete"
         for user in (self.users["pedagogy"], self.users["director"]):
             with self.assertRaises(AccessError):
                 contract.with_user(user).action_generate()

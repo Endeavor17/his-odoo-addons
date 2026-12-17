@@ -350,6 +350,7 @@ class TestContract(ContractMixin, InterviewMixin, HisAcadCase):
         line = contract.line_ids
         line.hourly_rate = 4000
         contract.action_check()
+        contract.sudo().state = "complete"
         with self.assertRaisesRegex(UserError, "reason of the exception"):
             contract.action_generate()
         with Form(contract) as form, form.line_ids.edit(0) as row:  # l'ecran permet de le dire
