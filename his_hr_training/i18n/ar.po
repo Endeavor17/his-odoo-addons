@@ -2498,3 +2498,21 @@ msgstr "المقاعد"
 #: model:ir.model.fields,field_description:his_hr_training.field_event_event__his_report_file_name
 msgid "Training Report Name"
 msgstr "اسم تقرير التكوين"
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/his_hr_training_plan.py:0
+msgid "A training plan moves through its buttons only."
+msgstr "لا يتقدم مخطط التكوين إلا عبر أزراره."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/his_hr_training_plan.py:0
+msgid "A line added after the approval is marked by Odoo."
+msgstr "السطر المضاف بعد الموافقة يُعلَّم من طرف Odoo."
+
+#. module: his_hr_training
+#. odoo-python
+#: code:addons/his_hr_training/models/his_hr_training_plan.py:0
+msgid "%s is submitted or approved: add a new line to it instead."
+msgstr "%s مقدَّم أو موافق عليه: أضف إليه سطرًا جديدًا بدلًا من ذلك."

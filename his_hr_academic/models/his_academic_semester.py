@@ -5,6 +5,9 @@ from odoo.exceptions import UserError
 
 from .his_acad_need import check_group
 
+# Ce qui pilote la paie et le renouvellement : les Affaires professorales.
+STEERING = {"renewal_deadline", "his_flp_current", "his_acad_attendance_tab", "his_acad_catalogue_tab"}
+
 
 class HisAcademicSemester(models.Model):
     _inherit = "his.academic.semester"
@@ -32,14 +35,23 @@ class HisAcademicSemester(models.Model):
         help="Tab name of the Faculty Affairs sheet, e.g. SPRING27 I Teachers Final Affiliation.",
     )
 
+    @api.model
+    def _his_check_steering(self, fields_set):
+        if STEERING & fields_set and not (self.env.su or self.env.user.has_group("base.group_system")):
+            check_group(self.env, "hr")
+
     @api.model_create_multi
     def create(self, vals_list):
         if any(vals.get("his_flp_current") for vals in vals_list):
             self.sudo().search([("his_flp_current", "=", True)]).his_flp_current = False
             self.env.flush_all()
-        return super().create(vals_list)
+        semesters = super().create(vals_list)
+        # Sur le resultat : un default_* du contexte ne passe pas par les valeurs.
+        self._his_check_steering({f for f in STEERING if any(semesters.mapped(f))})
+        return semesters
 
     def write(self, vals):
+        self._his_check_steering(set(vals))
         if vals.get("his_flp_current"):
             self[-1:]._his_only_flp_semester()
         return super().write(vals)

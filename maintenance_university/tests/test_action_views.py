@@ -11,6 +11,7 @@ constats, puis la conversion d'un constat en demande. Ce test ferme la porte
 pour de bon.
 """
 
+from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
 
 
@@ -70,3 +71,27 @@ class TestActionViewsAreExplicit(TransactionCase):
             "sans vue explicite, la conversion ouvre le formulaire generique du "
             "coeur, ou Batiment et Categorie n'existent pas",
         )
+
+    def test_a_finding_status_changes_through_its_buttons(self):
+        Users = self.env["res.users"].with_context(no_reset_password=True)
+        reporter = Users.create(
+            {
+                "name": "Rapporteur",
+                "login": "zz_reporter_flow",
+                "group_ids": [(6, 0, self.env.ref("maintenance_university.group_maintenance_reporter").ids)],
+            }
+        )
+        Finding = self.env["maintenance.university.finding"].with_user(reporter)
+        vals = {
+            "building_id": self.env["maintenance.building"].search([], limit=1).id
+            or self.env["maintenance.building"].create({"name": "Bloc Z"}).id,
+            "category_id": self.env["maintenance.category"].search([("is_inspection", "=", False)], limit=1).id,
+            "description": "Fuite",
+        }
+        with self.assertRaises(UserError), self.cr.savepoint():
+            Finding.create({**vals, "state": "converted"})
+        finding = Finding.create(vals)
+        with self.assertRaises(UserError), self.cr.savepoint():
+            finding.write({"state": "converted"})
+        finding.action_submit()
+        self.assertEqual(finding.state, "submitted")

@@ -1834,3 +1834,9 @@ msgstr "· Pauses"
 #: code:addons/maintenance_university/static/src/my_work/my_work.xml:0
 msgid "· Worked"
 msgstr "· Travaillé"
+
+#. module: maintenance_university
+#. odoo-python
+#: code:addons/maintenance_university/models/maintenance_university_finding.py:0
+msgid "The status of a finding changes through its buttons only."
+msgstr "Le statut d'un constat ne change que par ses boutons."

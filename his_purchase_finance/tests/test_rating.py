@@ -57,3 +57,8 @@ class TestRating(HisFinanceCase):
         order = self._confirmed()
         with self.assertRaises(AccessError):
             self._rate(self.officer, order, {"side": "finance", **FINANCE_TWOS})
+
+    def test_buyer_never_turns_a_rating_into_finance(self):
+        rating = self._rate(self.officer, self._confirmed(), PURCHASE_FOURS)
+        with self.assertRaises(AccessError):
+            rating.with_user(self.officer).write({"side": "finance", **FINANCE_TWOS})

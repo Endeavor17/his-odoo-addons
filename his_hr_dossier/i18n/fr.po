@@ -1260,3 +1260,10 @@ msgstr "Tous les salariés"
 #: code:addons/his_hr_dossier/models/his_hr_acknowledgement.py:0
 msgid "Only HR Administration sends the link again."
 msgstr "Seule l'Administration RH renvoie le lien."
+
+#. module: his_hr_dossier
+#. odoo-python
+#: code:addons/his_hr_dossier/models/his_hr_document.py:0
+msgid "A document is checked through its buttons only."
+msgstr "Une pièce se contrôle par ses boutons."
+

@@ -7,6 +7,17 @@ from .common import param
 
 DECISION_DAYS = 3
 QUARTER_STARTS = (1, 4, 7, 10)
+# Poses par les boutons (sudo) : l'etat et les approbations ne s'ecrivent pas.
+PLAN_WORKFLOW = {
+    "state",
+    "head_approved_by_id",
+    "director_approved_by_id",
+    "decision_due",
+    "refusal_reason",
+    "reminded",
+    "escalated",
+    "last_review_on",
+}
 COMMITTED_STATES = ("purchase", "done")
 
 
@@ -32,21 +43,34 @@ class HisHrTrainingPlan(models.Model):
         required=True,
         readonly=True,
         tracking=True,
+        copy=False,
     )
     estimated_total = fields.Monetary(compute="_compute_amounts")
     committed_amount = fields.Monetary(compute="_compute_amounts", help="Confirmed training orders of the year.")
     remaining = fields.Monetary(compute="_compute_amounts")
-    head_approved_by_id = fields.Many2one("res.users", string="Approved by HR Manager", readonly=True)
-    director_approved_by_id = fields.Many2one("res.users", string="Approved by Director", readonly=True)
-    decision_due = fields.Date(readonly=True)
+    head_approved_by_id = fields.Many2one("res.users", string="Approved by HR Manager", readonly=True, copy=False)
+    director_approved_by_id = fields.Many2one("res.users", string="Approved by Director", readonly=True, copy=False)
+    decision_due = fields.Date(readonly=True, copy=False)
     reminded = fields.Boolean(readonly=True, copy=False)
     escalated = fields.Boolean(readonly=True, copy=False)
-    refusal_reason = fields.Text(readonly=True)
+    refusal_reason = fields.Text(readonly=True, copy=False)
     last_review_on = fields.Date(readonly=True, copy=False)
 
     _plan_uniq = models.Constraint("unique(company_id, year)", "There is already a training plan for this year.")
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        plans = super().create(vals_list)
+        # Sur le resultat : un defaut du contexte ne passe pas par les valeurs.
+        if not self.env.su and any(
+            plan.state != "draft" or any(plan[f] for f in PLAN_WORKFLOW - {"state"}) for plan in plans
+        ):
+            raise AccessError(_("A training plan moves through its buttons only."))
+        return plans
+
     def write(self, vals):
+        if not self.env.su and PLAN_WORKFLOW & set(vals):
+            raise AccessError(_("A training plan moves through its buttons only."))
         if (
             not self.env.su
             and {"budget", "year", "company_id"} & set(vals)
@@ -248,8 +272,14 @@ class HisHrTrainingPlanLine(models.Model):
             raise UserError(_("%s belongs to a submitted or approved plan: add a new line instead.", frozen[0].name))
 
     def write(self, vals):
+        if "outside_plan" in vals and not self.env.su:
+            raise AccessError(_("A line added after the approval is marked by Odoo."))
         if set(vals) - {"need_ids"}:
             self._his_check_editable()
+        if vals.get("plan_id") and not self.env.su:
+            target = self.env["his.hr.training.plan"].browse(vals["plan_id"])
+            if target.state not in ("draft", "refused"):
+                raise UserError(_("%s is submitted or approved: add a new line to it instead.", target.display_name))
         return super().write(vals)
 
     def unlink(self):
@@ -258,7 +288,11 @@ class HisHrTrainingPlanLine(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
+        if not self.env.su and any(vals.get("outside_plan") for vals in vals_list):
+            raise AccessError(_("A line added after the approval is marked by Odoo."))
         lines = super().create(vals_list)
+        if not self.env.su and lines.filtered("outside_plan"):
+            raise AccessError(_("A line added after the approval is marked by Odoo."))
         lines.filtered(lambda line: line.plan_id.state == "approved").sudo().write({"outside_plan": True})
         return lines
 

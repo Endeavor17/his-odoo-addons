@@ -1,4 +1,5 @@
-from odoo import api, fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import AccessError
 
 
 class HisHrJobRequestOpinion(models.Model):
@@ -22,3 +23,8 @@ class HisHrJobRequestOpinion(models.Model):
             vals["author_id"] = self.env.uid
             vals["role"] = "head" if head else "talent"
         return super().create(vals_list)
+
+    def write(self, vals):
+        if not self.env.su and {"author_id", "role"} & vals.keys():
+            raise AccessError(_("An opinion keeps its author."))
+        return super().write(vals)

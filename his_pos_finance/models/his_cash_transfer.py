@@ -13,6 +13,20 @@ from odoo.exceptions import AccessError, UserError
 from odoo.fields import Domain
 
 EDITABLE_DRAFT = {"from_journal_id", "to_journal_id", "amount_sent", "note"}
+# Poses par l'envoi et la reception (sudo).
+BUTTON_SET = (
+    "amount_received",
+    "sent_by",
+    "received_by",
+    "sent_employee_id",
+    "received_employee_id",
+    "sent_at",
+    "received_at",
+    "send_move_id",
+    "receive_move_id",
+    "from_session_id",
+    "to_session_id",
+)
 
 
 class HisCashTransfer(models.Model):
@@ -30,27 +44,28 @@ class HisCashTransfer(models.Model):
     )
     company_id = fields.Many2one(related="from_journal_id.company_id", store=True)
     currency_id = fields.Many2one(related="company_id.currency_id")
-    from_session_id = fields.Many2one("pos.session", readonly=True)
-    to_session_id = fields.Many2one("pos.session", readonly=True)
+    from_session_id = fields.Many2one("pos.session", readonly=True, copy=False)
+    to_session_id = fields.Many2one("pos.session", readonly=True, copy=False)
     amount_sent = fields.Monetary(required=True, tracking=True)
-    amount_received = fields.Monetary(readonly=True, tracking=True)
-    sent_by = fields.Many2one("res.users", readonly=True)
-    received_by = fields.Many2one("res.users", readonly=True)
+    amount_received = fields.Monetary(readonly=True, tracking=True, copy=False)
+    sent_by = fields.Many2one("res.users", readonly=True, copy=False)
+    received_by = fields.Many2one("res.users", readonly=True, copy=False)
     # a la caisse, le compte est partage par le comptoir : la personne est
     # l'employe qui a tape son nom et son PIN
-    sent_employee_id = fields.Many2one("hr.employee", string="Handed Over by", readonly=True)
-    received_employee_id = fields.Many2one("hr.employee", string="Counted by", readonly=True)
-    sent_at = fields.Datetime(readonly=True)
-    received_at = fields.Datetime(readonly=True)
+    sent_employee_id = fields.Many2one("hr.employee", string="Handed Over by", readonly=True, copy=False)
+    received_employee_id = fields.Many2one("hr.employee", string="Counted by", readonly=True, copy=False)
+    sent_at = fields.Datetime(readonly=True, copy=False)
+    received_at = fields.Datetime(readonly=True, copy=False)
     note = fields.Text()
-    send_move_id = fields.Many2one("account.move", readonly=True)
-    receive_move_id = fields.Many2one("account.move", readonly=True)
+    send_move_id = fields.Many2one("account.move", readonly=True, copy=False)
+    receive_move_id = fields.Many2one("account.move", readonly=True, copy=False)
     state = fields.Selection(
         [("draft", "Draft"), ("sent", "Sent"), ("received", "Received")],
         default="draft",
         required=True,
         readonly=True,
         tracking=True,
+        copy=False,
     )
     his_discrepancy_ids = fields.One2many("his.cash.discrepancy", "transfer_id", string="Cash Discrepancies")
 
@@ -59,7 +74,13 @@ class HisCashTransfer(models.Model):
         for vals in vals_list:
             if vals.get("name", "/") == "/":
                 vals["name"] = self.env["ir.sequence"].sudo().next_by_code("his.cash.transfer") or "/"
-        return super().create(vals_list)
+        transfers = super().create(vals_list)
+        # Sur le resultat (un defaut du contexte ne passe pas par les valeurs) : un brouillon, sans trace d'envoi.
+        if not self.env.su and any(transfer[f] for transfer in transfers for f in BUTTON_SET) | any(
+            transfer.state != "draft" for transfer in transfers
+        ):
+            raise AccessError(_("A cash transfer starts as a draft; it moves through its buttons."))
+        return transfers
 
     def write(self, vals):
         if not self.env.su:

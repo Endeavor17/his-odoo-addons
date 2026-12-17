@@ -13,6 +13,19 @@ REPORTS = {
 }
 # Ce que la responsable d'equipe peut ecrire sur une revue de son equipe.
 MANAGER_FIELDS = {"recommendation", "manager_comment"}
+# Poses par les boutons (sudo).
+REVIEW_WORKFLOW = {
+    "state",
+    "decided_by_id",
+    "decided_on",
+    "ack_id",
+    "departure_id",
+    "deadline_id",
+    "manager_user_id",
+    "survey_input_id",
+}
+# Saisis par la RH avant la decision ; figes ensuite.
+HEAD_FIELDS = {"decision", "new_end_date"}
 
 
 class HisHrContractReview(models.Model):
@@ -62,7 +75,26 @@ class HisHrContractReview(models.Model):
         for review in self:
             review.name = "%s - %s" % (labels.get(review.kind, ""), review.employee_id.name or "")
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        reviews = super().create(vals_list)
+        if not self.env.su and any(
+            review.state != "sent"
+            or any(review[f] for f in REVIEW_WORKFLOW - {"state", "deadline_id", "manager_user_id"})
+            for review in reviews
+        ):
+            raise AccessError(_("A contract review moves through its buttons only."))
+        return reviews
+
     def write(self, vals):
+        if not self.env.su and REVIEW_WORKFLOW & vals.keys():
+            raise AccessError(_("A contract review moves through its buttons only."))
+        if (
+            not self.env.su
+            and HEAD_FIELDS & vals.keys()
+            and self.filtered(lambda r: r.state not in ("sent", "evaluated"))
+        ):
+            raise AccessError(_("A contract review moves through its buttons only."))
         if not self.env.su and not self.env.user.has_group("hr.group_hr_user"):
             if set(vals) - MANAGER_FIELDS:
                 raise AccessError(_("A team manager only gives the recommendation and a comment."))

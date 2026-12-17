@@ -1261,3 +1261,10 @@ msgstr "كل الموظفين"
 #: code:addons/his_hr_dossier/models/his_hr_acknowledgement.py:0
 msgid "Only HR Administration sends the link again."
 msgstr "إدارة الموارد البشرية وحدها تعيد إرسال الرابط."
+
+#. module: his_hr_dossier
+#. odoo-python
+#: code:addons/his_hr_dossier/models/his_hr_document.py:0
+msgid "A document is checked through its buttons only."
+msgstr "لا تُراجَع الوثيقة إلا عبر أزرارها."
+

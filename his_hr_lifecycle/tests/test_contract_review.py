@@ -208,3 +208,21 @@ class TestContractReview(HisHrCase):
         self._decide(review, "confirm")
         self.assertEqual(review.state, "notified")
         self.assertEqual(review.ack_id.employee_id, self.teacher)
+
+    def test_review_moves_through_its_buttons(self):
+        review, _dl = self._review_for(self.employee)
+        hr_user = self.env["res.users"].create(
+            {
+                "name": "Officier RH",
+                "login": "zz_review_hr",
+                "group_ids": [(6, 0, [self.env.ref("base.group_user").id, self.env.ref("hr.group_hr_user").id])],
+            }
+        )
+        for vals in ({"state": "decided"}, {"decided_by_id": hr_user.id}):
+            with self.assertRaises(AccessError, msg=str(vals)), self.cr.savepoint():
+                review.with_user(hr_user).write(vals)
+        review.with_user(hr_user).write({"decision": "confirm"})
+        review.with_user(self.head_user).action_decide()
+        self.assertEqual(review.state, "notified")
+        with self.assertRaises(AccessError):
+            review.with_user(hr_user).write({"decision": "end"})

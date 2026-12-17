@@ -2717,3 +2717,9 @@ msgstr "ألغِ المغادرة بدلًا من حذفها."
 #: code:addons/his_hr_lifecycle/models/his_hr_departure.py:0
 msgid "Only HR Administration closes a departure."
 msgstr "إدارة الموارد البشرية وحدها تغلق المغادرة."
+
+#. module: his_hr_lifecycle
+#. odoo-python
+#: code:addons/his_hr_lifecycle/models/his_hr_contract_review.py:0
+msgid "A contract review moves through its buttons only."
+msgstr "لا تتقدم مراجعة العقد إلا عبر أزرارها."

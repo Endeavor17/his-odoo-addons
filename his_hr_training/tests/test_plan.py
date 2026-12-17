@@ -121,3 +121,17 @@ class TestPlan(HisTrainingCase):
         ctx = action["context"]
         self.assertEqual(ctx["default_his_plan_line_id"], plan.line_ids.id)
         self.assertEqual(ctx["default_event_type_id"], self.training_type.id)
+
+    def test_plan_moves_through_its_buttons(self):
+        plan = self._plan()
+        for vals in ({"state": "approved"}, {"head_approved_by_id": self.head_user.id}):
+            with self.assertRaises(AccessError, msg=str(vals)), self.cr.savepoint():
+                plan.with_user(self.training_user).write(vals)
+        with self.assertRaises(AccessError), self.cr.savepoint():
+            self.env["his.hr.training.plan"].with_user(self.training_user).create(
+                {"year": 2031, "budget": 1000, "state": "approved"}
+            )
+        with self.assertRaises(AccessError), self.cr.savepoint():
+            plan.line_ids.with_user(self.training_user).write({"outside_plan": True})
+        plan.with_user(self.training_user).action_submit()
+        self.assertEqual(plan.state, "submitted")

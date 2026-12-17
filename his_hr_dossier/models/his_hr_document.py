@@ -38,6 +38,25 @@ class HisHrDocument(models.Model):
         "(employee_id, type_id) WHERE multiple IS NOT TRUE", "This employee already has a document of this type."
     )
 
+    def _his_check_accept(self, states):
+        if "accepted" in states and not (self.env.su or self.env.user.has_group("his_hr_dossier.group_hr_admin")):
+            raise AccessError(_("Only HR Administration accepts a document."))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        docs = super().create(vals_list)
+        docs._his_check_accept(set(docs.mapped("state")))
+        return docs
+
+    def write(self, vals):
+        self._his_check_accept({vals.get("state")})
+        if not (self.env.su or self.env.user.has_group("his_hr_dossier.group_hr_admin")):
+            if {"checked_by_id", "checked_on"} & vals.keys() and "state" not in vals:
+                raise AccessError(_("A document is checked through its buttons only."))
+            if "file" in vals and "state" not in vals and self.filtered(lambda d: d.state == "accepted"):
+                vals = dict(vals, state="uploaded")  # un nouveau fichier se controle a nouveau
+        return super().write(vals)
+
     @api.depends("type_id", "employee_id", "file_name")
     def _compute_display_name(self):
         for rec in self:

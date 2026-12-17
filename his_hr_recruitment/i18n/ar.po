@@ -2363,3 +2363,15 @@ msgstr "لا يُضبط طلب المنصب والنشر إلا عبر أزرا�
 #: code:addons/his_hr_recruitment/models/hr_job.py:0
 msgid "Only a job with an approved job request is published."
 msgstr "لا يُنشر إلا منصب تمت الموافقة على طلبه."
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/his_hr_job_request.py:0
+msgid "A job request moves through its buttons only."
+msgstr "لا يتقدم طلب المنصب إلا عبر أزراره."
+
+#. module: his_hr_recruitment
+#. odoo-python
+#: code:addons/his_hr_recruitment/models/his_hr_job_request_opinion.py:0
+msgid "An opinion keeps its author."
+msgstr "يحتفظ الرأي بصاحبه."
