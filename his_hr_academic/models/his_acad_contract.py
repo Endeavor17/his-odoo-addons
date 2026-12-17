@@ -95,6 +95,8 @@ class HisAcadContract(models.Model):
     kind = fields.Selection(KINDS, required=True, readonly=True)
     parent_id = fields.Many2one("his.acad.contract", string="Main Contract", readonly=True, index=True)
     line_ids = fields.One2many("his.acad.sheet.line", "contract_id", string="Modules")
+    # The lines the contract prints: a module dropped untaught or replaced leaves the document.
+    print_line_ids = fields.Many2many("his.acad.sheet.line", compute="_compute_print_line_ids")
     company_id = fields.Many2one("res.company", required=True, readonly=True, default=lambda self: self.env.company)
     currency_id = fields.Many2one(related="company_id.currency_id")
     total_amount = fields.Monetary(compute="_compute_total_amount", string="Planned Amount")
@@ -160,10 +162,21 @@ class HisAcadContract(models.Model):
             states = lines.filtered(lambda line, c=contract: line.contract_id == c).mapped("payment_state")
             contract.his_payment_state = min(states, key=order.index) if states else False
 
-    @api.depends("line_ids.planned_amount")
+    @api.depends("line_ids.drop_state", "line_ids.hours_taught")
+    def _compute_print_line_ids(self):
+        for contract in self:
+            contract.print_line_ids = contract.line_ids.filtered("is_printed").sorted("id")
+
+    @api.depends("line_ids.planned_amount", "line_ids.drop_state", "line_ids.hours_taught")
     def _compute_total_amount(self):
         for contract in self:
-            contract.total_amount = sum(contract.line_ids.mapped("planned_amount"))
+            total = 0.0
+            for line in contract.line_ids:
+                if line.drop_state == "dropped":
+                    total += line.hours_taught * line.hourly_rate
+                elif not line.drop_state:
+                    total += line.planned_amount
+            contract.total_amount = total
 
     @api.depends_context("lang")
     def _compute_doc_labels(self):
@@ -201,17 +214,19 @@ class HisAcadContract(models.Model):
             contract.annex_label = (
                 "الملحق 01" if any(line.rate_family == "flipped_content" for line in contract.line_ids) else ""
             )
-            lines = contract.line_ids.sorted("id")
+            lines = contract.print_line_ids
             # Each name isolated: two French names keep their order in the Arabic sentence.
             contract.modules_label = "، ".join(
                 f"\u2068{name}\u2069" for name in dict.fromkeys(lines.module_id.mapped("name"))
             )
-            lecture, td, tp = (sum(lines.mapped(f)) for f in ("hours_lecture", "hours_td", "hours_tp"))
+            # Weekly hours: the modules still taught; the semester total adds the hours taught of the dropped.
+            open_lines = contract.line_ids.filtered(lambda line: not line.drop_state)
+            lecture, td, tp = (sum(open_lines.mapped(f)) for f in ("hours_lecture", "hours_td", "hours_tp"))
             contract.weekly_total_label = "%g" % (lecture + td + tp)
             contract.weekly_lecture_label = "%g" % lecture
             contract.weekly_td_label = "%g" % td
             contract.weekly_tp_label = "%g" % tp
-            contract.semester_hours_label = "%g" % sum(lines.mapped("planned_hours"))
+            contract.semester_hours_label = "%g" % sum(line._his_effective_hours() for line in contract.line_ids)
 
     @api.model_create_multi
     def create(self, vals_list):

@@ -47,6 +47,11 @@ LINE_PROTECTED = {
     "att_progress",
     "att_absences",
     "att_import_id",
+    "drop_state",
+    "hours_taught",
+    "drop_reason",
+    "dropped_on",
+    "dropped_by_id",
 }
 # Computed from the hours and the mode: never written, but always set, so checked on the values.
 LINE_COMPUTED = {"rate_family", "planned_hours", "planned_amount"}
@@ -477,6 +482,14 @@ class HisAcadSheetLine(models.Model):
     att_import_id = fields.Many2one(
         "his.acad.import", string="Attendance Row", readonly=True, copy=False, groups=PAY_GROUPS
     )
+    # Spec 2026-12-17: a module dropped before signing keeps its line with the hours taught; a line
+    # a change offer replaced is neither printed nor paid.
+    drop_state = fields.Selection([("dropped", "Dropped"), ("replaced", "Replaced")], readonly=True, copy=False)
+    hours_taught = fields.Float(readonly=True, copy=False)
+    drop_reason = fields.Text(readonly=True, copy=False)
+    dropped_on = fields.Date(readonly=True, copy=False)
+    dropped_by_id = fields.Many2one("res.users", string="Dropped By", readonly=True, copy=False)
+    is_printed = fields.Boolean(compute="_compute_is_printed")
     hours_label = fields.Char(compute="_compute_doc_labels")
     weekly_label = fields.Char(compute="_compute_doc_labels")
     rate_label = fields.Char(compute="_compute_doc_labels", groups=PAY_GROUPS)
@@ -507,11 +520,35 @@ class HisAcadSheetLine(models.Model):
         compute="_compute_planned_amount", store=True, string="Planned Amount (DA)", groups=PAY_GROUPS
     )
 
-    @api.depends("hours_lecture", "hours_td", "hours_tp", "weeks", "rate_family", "hourly_rate", "planned_amount")
+    @api.depends("drop_state", "hours_taught")
+    def _compute_is_printed(self):
+        for line in self:
+            line.is_printed = not line.drop_state or (line.drop_state == "dropped" and line.hours_taught > 0)
+
+    def _his_effective_hours(self):
+        """The hours the contract counts: taught for a dropped module, none for a replaced one."""
+        self.ensure_one()
+        if self.drop_state == "dropped":
+            return self.hours_taught
+        return 0.0 if self.drop_state == "replaced" else self.planned_hours
+
+    @api.depends(
+        "hours_lecture",
+        "hours_td",
+        "hours_tp",
+        "weeks",
+        "rate_family",
+        "hourly_rate",
+        "planned_amount",
+        "drop_state",
+        "hours_taught",
+    )
     def _compute_doc_labels(self):
         for line in self:
             # Flipped content is paid on the lecture hours only (spec 10): print the hours paid.
             hours = line.hours_lecture * line.weeks if line.rate_family == "flipped_content" else line.planned_hours
+            if line.drop_state == "dropped":
+                hours = line.hours_taught
             line.hours_label = "%g" % hours
             line.weekly_label = "%g" % (line.hours_lecture + line.hours_td + line.hours_tp)
             line.rate_label = f"{line.hourly_rate:,.0f}".replace(",", "\u202f")
