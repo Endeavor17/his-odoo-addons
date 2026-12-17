@@ -51,6 +51,20 @@
 </div>
             </field>
         </record>
+        <record id="mail_template_acad_module_dropped" model="mail.template">
+            <field name="name">Academic HR: a module leaves your teaching</field>
+            <field name="model_id" ref="model_his_acad_sheet_line"/>
+            <field name="subject">Your teaching at HIS: {{ object.module_id.name }}</field>
+            <field name="use_default_to" eval="False"/>
+            <field name="email_to">{{ object.sheet_id.person_id.email }}</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+<div>
+    <p>Hello <t t-out="object.sheet_id.teacher_name"/>,</p>
+    <p><b t-out="object.module_id.name"/> is no longer part of your teaching in <t t-out="object.sheet_id.semester_id.display_name"/>. Faculty Affairs will give you your updated contract.</p>
+</div>
+            </field>
+        </record>
     </data>
     <record id="cron_acad_piece_reminders" model="ir.cron">
         <field name="name">Academic HR: reminders of missing teacher pieces</field>

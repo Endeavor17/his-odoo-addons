@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="his_acad_drop_wizard_view_form" model="ir.ui.view">
+        <field name="name">his.acad.drop.wizard.form</field>
+        <field name="model">his.acad.drop.wizard</field>
+        <field name="arch" type="xml">
+            <form class="o_his_ui">
+                <group>
+                    <field name="module_id"/>
+                    <field name="planned_hours" string="Hours Planned"/>
+                    <field name="hours_taught" string="Hours Taught"/>
+                    <field name="reason" placeholder="Why? The teacher and Faculty Affairs will read it."/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Drop the Module" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

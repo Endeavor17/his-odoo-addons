@@ -100,6 +100,8 @@
                                     <field name="rate_reason" string="Reason" readonly="rate_locked or parent.state not in ('created', 'checked', 'documents', 'complete')"
                                         groups="his_hr_academic.group_acad_hr,his_hr_academic.group_acad_director"/>
                                     <field name="planned_amount" sum="Total"/>
+                                    <field name="drop_state" string="Status" decoration-muted="drop_state == 'replaced'" decoration-warning="drop_state == 'dropped'"/>
+                                    <field name="hours_taught" invisible="drop_state != 'dropped'"/>
                                 </list>
                             </field>
                         </page>

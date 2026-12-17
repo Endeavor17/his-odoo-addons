@@ -79,6 +79,13 @@
                                     <field name="weeks" readonly="parent.state != 'draft'"/>
                                     <field name="planned_hours" sum="Total"/>
                                     <field name="daypart_ids" widget="many2many_tags" readonly="parent.state != 'draft'"/>
+                                    <field name="drop_state" string="Status" column_invisible="parent.state != 'accepted'"
+                                        decoration-muted="drop_state == 'replaced'" decoration-warning="drop_state == 'dropped'"/>
+                                    <field name="hours_taught" column_invisible="parent.state != 'accepted'" invisible="drop_state != 'dropped'"/>
+                                    <field name="drop_reason" string="Why" column_invisible="parent.state != 'accepted'" optional="hide"/>
+                                    <button name="action_open_drop" type="object" string="Drop" icon="fa-times"
+                                        column_invisible="parent.state != 'accepted' or parent.source == 'flp'" invisible="drop_state"
+                                        groups="his_hr_academic.group_acad_hr,his_hr_academic.group_acad_pedagogy"/>
                                 </list>
                             </field>
                         </page>

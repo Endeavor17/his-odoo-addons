@@ -1,12 +1,13 @@
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
 
 from .common import HisAcadCase
 from .test_offer import OfferMixin
+from .test_pay_run import PayMixin
 
 
 @tagged("post_install", "-at_install")
-class TestModuleChanges(OfferMixin, HisAcadCase):
+class TestModuleChanges(OfferMixin, PayMixin, HisAcadCase):
     """Spec 2026-12-17: a teacher's modules change until the contract goes to the director."""
 
     @classmethod
@@ -95,3 +96,101 @@ class TestModuleChanges(OfferMixin, HisAcadCase):
         self.assertTrue(old_pdf.exists(), "the previous print stays as history")
         self.assertIn("Contract regenerated", main.sudo().his_step_ids.mapped("step"))
         self.assertEqual(len(main.line_ids), 2)
+
+    # --- Task 5: Drop button ---------------------------------------------------------
+
+    def _drop(self, line, hours=6.0, reason="Group closed", user="pedagogy"):
+        return line.with_user(self.users[user]).action_his_drop(reason, hours)
+
+    def test_programme_head_drops_a_module(self):
+        contract, line_a, line_b = self._two_modules(name="Drop Head")
+        contract.person_id.sudo().email = "drop.head@example.dz"
+        contract.with_user(self.users["hr"]).action_check()
+        contract.sudo().state = "complete"
+        contract.with_user(self.users["hr"]).action_generate()
+        old_pdf = contract.pdf_id
+        self._drop(line_a)
+        self.assertEqual((line_a.drop_state, line_a.hours_taught), ("dropped", 6))
+        self.assertEqual(line_a.dropped_by_id, self.users["pedagogy"])
+        self.assertTrue(line_a.dropped_on)
+        self.assertIn("Module dropped", contract.sudo().his_step_ids.mapped("step"))
+        self.assertNotEqual(contract.pdf_id, old_pdf, "the printed contract follows")
+        mails = self.env["mail.mail"].sudo().search([("email_to", "ilike", "drop.head@example.dz")])
+        self.assertTrue(mails.filtered(lambda m: self.mod_a.name in m.body_html))
+        self.assertFalse(line_b.drop_state)
+
+    def test_drop_needs_a_reason_and_sane_hours(self):
+        _contract, line_a, _line_b = self._two_modules(name="Drop Checks")
+        for reason, hours in (("  ", 3), ("Closed", -1), ("Closed", line_a.planned_hours + 1)):
+            with self.assertRaises(UserError):
+                self._drop(line_a, hours=hours, reason=reason)
+        self.assertFalse(line_a.drop_state)
+
+    def test_line_is_dropped_once(self):
+        _contract, line_a, _line_b = self._two_modules(name="Drop Once")
+        self._drop(line_a, hours=4)
+        with self.assertRaises(UserError):
+            self._drop(line_a, hours=2, user="hr")
+        self.assertEqual(line_a.hours_taught, 4)
+
+    def test_drop_refused_once_with_the_director(self):
+        contract, line_a, line_b = self._two_modules(name="Drop Late")
+        for state in ("signing", "signed"):
+            contract.sudo().state = state
+            with self.assertRaises(UserError):
+                self._drop(line_a)
+        contract.sudo().state = "documents"
+        with self.assertRaises(AccessError):
+            line_a.with_user(self.plain).action_his_drop("No right", 1)
+        line_b.sudo().flp_key = "C99-777"
+        with self.assertRaises(UserError):
+            self._drop(line_b)
+
+    def test_cannot_drop_ones_own_line(self):
+        contract, line_a, _line_b = self._two_modules(name="Drop Own")
+        contract.person_id.sudo().partner_id = self.users["hr"].partner_id
+        with self.assertRaises(UserError):
+            self._drop(line_a, user="hr")
+        self._drop(line_a, user="pedagogy")
+        self.assertEqual(line_a.drop_state, "dropped")
+
+    def test_hours_taught_default(self):
+        self.env.company.his_acad_absence_hours = 1.5
+        _contract, line_a, _line_b = self._two_modules(name="Drop Default")
+        self.assertEqual(line_a._his_hours_taught_default(), 0, "no Registrar row")
+        self._attend(line_a, 0.5, 1)
+        self.assertEqual(line_a._his_hours_taught_default(), 7.5)
+        self._attend(line_a, 1.2, 0)
+        self.assertEqual(line_a._his_hours_taught_default(), 18)
+        wizard = (
+            self.env["his.acad.drop.wizard"]
+            .with_user(self.users["pedagogy"])
+            .with_context(default_line_id=line_a.id)
+            .create({"reason": "Closed"})
+        )
+        self.assertEqual(wizard.hours_taught, 18)
+        wizard.action_confirm()
+        self.assertEqual((line_a.drop_state, line_a.hours_taught), ("dropped", 18))
+
+    def test_drop_reopens_the_need(self):
+        contract, line_a, _line_b = self._two_modules(name="Drop Need")
+        need = (
+            self.env["his.acad.need"]
+            .sudo()
+            .create({"semester_id": self.semester.id, "faculty_id": self.mi.id, "module_ids": [(6, 0, self.mod_a.ids)]})
+        )
+        need.state = "covered"
+        line_a.sheet_id.sudo().need_id = need
+        self._drop(line_a, hours=0)
+        self.assertEqual(need.state, "validated")
+        self.assertIn("Need reopened", need.sudo().his_step_ids.mapped("step"))
+
+    def test_contract_with_no_taught_line_stays_cancellable(self):
+        contract, line_a, line_b = self._two_modules(name="Drop All")
+        contract.sudo().state = "documents"
+        self._drop(line_a, hours=0)
+        self._drop(line_b, hours=0)
+        self.assertFalse(contract.print_line_ids)
+        self.assertEqual(contract.state, "documents")
+        contract.with_user(self.users["hr"]).action_cancel(reason="No module left")
+        self.assertEqual(contract.state, "cancelled")

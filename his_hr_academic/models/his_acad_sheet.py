@@ -7,6 +7,7 @@ from odoo.exceptions import AccessError, UserError, ValidationError
 
 from .his_acad_import import _faculty_affairs_user
 from .his_acad_need import check_group
+from .his_person import own_persons
 
 STATES = [
     ("draft", "To Complete"),
@@ -652,6 +653,83 @@ class HisAcadSheetLine(models.Model):
         for line in self:
             line.mode_label = modes.get(line.mode, "")
             line.dayparts_label = ", ".join(line.daypart_ids.mapped("name"))
+
+    # --- Spec 2026-12-17: Drop button -------------------------------------------------
+
+    def _his_hours_taught_default(self):
+        """The hours the pay run would count today: planned hours x the Registrar's progress (never
+        above 100 %), less the absences at the company's hours per absence; 0 with no progress."""
+        self.ensure_one()
+        line = self.sudo()
+        if not line.att_import_id:
+            return 0.0
+        company = line.contract_id.company_id or self.env.company
+        hours = line.planned_hours * min(line.att_progress, 1.0) - line.att_absences * company.his_acad_absence_hours
+        return max(0.0, hours)
+
+    def _his_check_own_line(self):
+        if self.sudo().sheet_id.person_id & own_persons(self.env):
+            raise UserError(_("You cannot change your own teaching: another officer does it."))
+
+    def _his_check_changeable(self):
+        """A line of an accepted offer, still taught, on a contract the director has not received."""
+        for line in self.sudo():
+            if line.sheet_id.state != "accepted" or line.sheet_id.source == "flp" or line.flp_key:
+                raise UserError(_("Only a module of an accepted offer changes here (FLP rows follow the FLP sheet)."))
+            if line.drop_state:
+                raise UserError(_("%s is already dropped or replaced.", line.module_id.name))
+            if line.contract_id.state not in OPEN_STATES:
+                raise UserError(
+                    _("The contract of %s is with the director or signed: it no longer changes.", line.module_id.name)
+                )
+
+    def action_his_drop(self, reason, hours_taught):
+        """The module leaves the teacher's semester; its line stays with the hours taught."""
+        check_sheet_actor(self.env)
+        self.ensure_one()
+        self._his_check_own_line()
+        reason = (reason or "").strip()
+        if not reason:
+            raise UserError(_("Give the reason for this decision."))
+        # Two officers at once: the second waits, then finds the line dropped.
+        self.env.cr.execute("SELECT id FROM his_acad_sheet_line WHERE id = %s FOR UPDATE", [self.id])
+        self.invalidate_recordset(["drop_state"])
+        self._his_check_changeable()
+        line = self.sudo()
+        hours_taught = hours_taught or 0.0
+        if hours_taught < 0 or hours_taught > line.planned_hours:
+            raise UserError(
+                _("The hours taught are between 0 and the %(hours)g hours planned.", hours=line.planned_hours)
+            )
+        line.write(
+            {
+                "drop_state": "dropped",
+                "hours_taught": hours_taught,
+                "drop_reason": reason,
+                "dropped_on": fields.Date.context_today(self),
+                "dropped_by_id": self.env.uid,
+            }
+        )
+        trace = f"{line.module_id.code or line.module_id.name}: {hours_taught:g} h taught. {reason}"
+        self.env["his.acad.step"]._his_log(line, "Module dropped", reason=trace)
+        line.contract_id._his_log("Module dropped", reason=trace)
+        self.env.ref("his_hr_academic.mail_template_acad_module_dropped").sudo().with_context(
+            lang=line.sheet_id._his_teacher_lang()
+        ).send_mail(line.id)
+        line.sheet_id.need_id._his_check_uncovered()
+        line.contract_id._his_refresh_documents()
+        return True
+
+    def action_open_drop(self):
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "name": _("Drop the Module"),
+            "res_model": "his.acad.drop.wizard",
+            "view_mode": "form",
+            "target": "new",
+            "context": {"default_line_id": self.id},
+        }
 
     @api.constrains("hourly_rate")
     def _check_hourly_rate(self):
