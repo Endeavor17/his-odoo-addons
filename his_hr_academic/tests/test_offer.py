@@ -1,4 +1,5 @@
 import re
+from unittest.mock import patch
 
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import Form, HttpCase, tagged
@@ -301,6 +302,42 @@ class TestOfferPage(OfferMixin, HisAcadCase, HttpCase):
         self.assertIn("Change to your teaching", page)
         self.assertIn("Replaces", page)
         self.assertIn("18 h", page)
+
+    def test_answer_that_fails_records_nothing(self):
+        """Follow-ups 2026-12-17: a failure while recording the answer leaves the offer waiting."""
+        Contract = type(self.env["his.acad.contract"])
+        with (
+            patch.object(Contract, "_his_from_lines", side_effect=RuntimeError("printer down")),
+            self.assertLogs("odoo.addons.his_hr_academic.controllers.offer", level="ERROR"),
+        ):
+            page = self._answer(answer="accept")
+        self.assertEqual(page.status_code, 200)
+        self.assertIn("could not be recorded", page.text)
+        self.sheet.invalidate_recordset()
+        self.assertEqual(self.sheet.state, "sent")
+        self.assertIn("o_his_offer_accepted", self._answer(answer="accept").text, "the link still works")
+
+    def test_http_accept_of_a_change_reprints(self):
+        person = self._person(name="Page Reprint")
+        person.email = "page.reprint@example.dz"
+        accepted = self._sheet(person)
+        contract = self._make(accepted)
+        contract.with_user(self.users["hr"]).action_check()
+        contract.sudo().state = "complete"
+        contract.with_user(self.users["hr"]).action_generate()
+        old_pdf = contract.pdf_id
+        action = accepted.with_user(self.users["pedagogy"]).action_change_modules()
+        change = self.env["his.acad.sheet"].browse(action["res_id"])
+        change.with_user(self.users["pedagogy"]).write(
+            {"line_ids": [(0, 0, {"module_id": self.mod_b.id, "mode": "classroom", "hours_lecture": 1.5, "weeks": 12})]}
+        )
+        self._send_offer(change)
+        self.url = f"/his/acad/offer/{change.sudo().offer_token}"
+        self.assertIn("o_his_offer_accepted", self._answer(answer="accept").text)
+        contract.invalidate_recordset()
+        self.assertEqual(contract.state, "generated")
+        self.assertNotEqual(contract.pdf_id, old_pdf)
+        self.assertEqual(change.line_ids.contract_id, contract)
 
     def test_accept_from_the_page(self):
         page = self._answer(answer="accept")
