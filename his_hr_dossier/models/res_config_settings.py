@@ -104,7 +104,9 @@ class ResConfigSettings(models.TransientModel):
     @api.model_create_multi
     def create(self, vals_list):
         if self._his_hr_settings_only():
-            vals_list = [self._his_hr_values(vals) for vals in vals_list]
+            # La societe lue hors sudo : celles de l'utilisateur seulement (le contexte peut en nommer d'autres).
+            company = self.env.company
+            vals_list = [dict(self._his_hr_values(vals), company_id=company.id) for vals in vals_list]
             # Sans les cles default_* du contexte : en super-utilisateur, elles ecriraient la societe.
             settings = self.sudo().with_context(clean_context(self.env.context))
             return super(ResConfigSettings, settings).create(vals_list).with_env(self.env)

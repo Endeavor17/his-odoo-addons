@@ -153,10 +153,11 @@ class TestApi(HttpCase, HisRecruitmentCase):
         self.assertEqual(self._post(self._payload(job_id="x")).status_code, 404)
 
     def test_duplicate_returns_201_without_creating(self):
-        self._post(self._payload())
-        response = self._post(self._payload(email="KARIMA@web.test"))
+        first = self._post(self._payload(email="karima.dup@web.test"))
+        response = self._post(self._payload(email="KARIMA.dup@web.test"))
         self.assertEqual(response.status_code, 201)
-        self.assertTrue(response.json().get("duplicate"))
+        self.assertEqual(response.json(), first.json(), "a repeat answers exactly like a new application")
+        self.assertNotIn("reference", response.json())
         self.assertEqual(len(self._applicants()), 1)
 
     def test_invalid_email(self):

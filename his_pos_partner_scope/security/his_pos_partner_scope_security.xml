@@ -6,11 +6,18 @@
          Caisse : un etudiant se retrouve par sa carte repas, parmi les contacts
          charges. Recrutement : un candidat est un contact (hr_recruitment). -->
     <record id="rule_partner_all_pos_recruitment" model="ir.rule">
-        <field name="name">Contacts : tous (caisse, recrutement)</field>
+        <field name="name">Contacts : tous (recrutement)</field>
         <field name="model_id" ref="base.model_res_partner"/>
-        <field name="groups" eval="[(4, ref('point_of_sale.group_pos_user')),
-                                    (4, ref('hr_recruitment.group_hr_recruitment_user'))]"/>
+        <field name="groups" eval="[(6, 0, [ref('hr_recruitment.group_hr_recruitment_user')])]"/>
         <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <!-- Decision de l'utilisateur, 2026-12-17 : a la caisse, les etudiants seulement,
+         pas les candidats. -->
+    <record id="rule_partner_students_pos" model="ir.rule">
+        <field name="name">Contacts : etudiants (caisse)</field>
+        <field name="model_id" ref="base.model_res_partner"/>
+        <field name="groups" eval="[(4, ref('point_of_sale.group_pos_user'))]"/>
+        <field name="domain_force">[('his_person_ids.type_personne', '=', 'etudiant')]</field>
     </record>
 
 </odoo>

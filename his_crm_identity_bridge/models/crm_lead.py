@@ -182,8 +182,14 @@ class CrmLead(models.Model):
         # l'historique commercial, l'autre le matricule. La contrainte
         # unique(partner_id) du socle interdit de rattacher un contact deja
         # porteur d'une fiche : on le verifie avant.
-        partner = self.partner_id
-        if partner and not partner.his_person_ids:
+        partner = self.partner_id.sudo()
+        # Jamais une societe ni le contact d'un compte utilisateur : la fiche ecrirait dessus.
+        if (
+            partner
+            and not partner.his_person_ids
+            and not partner.is_company
+            and not partner.with_context(active_test=False).user_ids
+        ):
             vals["partner_id"] = partner.id
         # sudo() : creer une fiche, c'est emettre un matricule a vie. Le droit
         # est volontairement etroit dans his_person_core, les modules qui en

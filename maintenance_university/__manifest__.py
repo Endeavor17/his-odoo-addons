@@ -24,6 +24,8 @@ Manage maintenance requests for university buildings:
         "hr",
         "his_hr_base",
         "maintenance",
+        # Charge apres lui : son lien RH -> gestion des equipements est retire ici.
+        "hr_maintenance",
     ],
     "data": [
         "security/maintenance_university_security.xml",

@@ -85,6 +85,19 @@ class TestBridge(TransactionCase):
         self.assertEqual(lead.his_person_id.partner_id, partner)
         self.assertEqual(self.env["res.partner"].search_count([]), partenaires_avant)
 
+    def test_le_contact_d_un_compte_n_est_pas_repris(self):
+        compte = (
+            self.env["res.users"]
+            .with_context(no_reset_password=True)
+            .create({"name": "Compte Interne", "login": "zz_bridge_compte"})
+        )
+        lead = self._lead(
+            partner_id=compte.partner_id.id, contact_name="Compte Interne", email_from="cand.c@example.com"
+        )
+        lead.stage_id = self.stage_declencheuse
+        self.assertTrue(lead.his_person_id)
+        self.assertNotEqual(lead.his_person_id.partner_id, compte.partner_id)
+
     # --- Rapprochement -------------------------------------------------------
 
     def test_correspondance_deterministe_ne_duplique_pas(self):

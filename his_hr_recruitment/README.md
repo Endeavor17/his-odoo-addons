@@ -100,8 +100,7 @@ curl -s https://odoo.example/his/hr/api/v1/applications \
 
 | Statut | `error_code` | Quand |
 |---|---|---|
-| 201 | — | `{"success": true, "reference": "57"}` : candidature créée |
-| 201 | — | `{"success": true, "duplicate": true}` : même e-mail, même poste, candidature en cours ; rien n'est créé |
+| 201 | — | `{"success": true, "message": "Application received."}` : candidature créée, ou déjà reçue (même e-mail, même poste, candidature en cours : rien n'est créé). La réponse est la même dans les deux cas. |
 | 400 | `invalid_json` | le corps n'est pas un objet JSON |
 | 403 | `origin_not_allowed` | origine hors liste |
 | 404 | `job_not_open` | poste inconnu, non publié ou clos |

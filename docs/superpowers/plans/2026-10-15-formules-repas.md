@@ -933,7 +933,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 
 ### Task 4: Ship to staging and hand over the drink list
 
-**Files:** none in the repo. These are operations on staging, `169.58.77.161`, base `his_dev`.
+**Files:** none in the repo. These are operations on staging, `<staging-ip>`, base `his_dev`.
 
 - [ ] **Step 1: Push and open the PR**
 
