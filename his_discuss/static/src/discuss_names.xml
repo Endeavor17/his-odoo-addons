@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-inherit="mail.DiscussSidebarCategory.main" t-inherit-mode="extension">
+        <xpath expr="//t[@name='titleText']" position="attributes">
+            <attribute name="t-esc">hisCategoryName</attribute>
+        </xpath>
+    </t>
+    <t t-inherit="mail.DiscussSidebarCategory" t-inherit-mode="extension">
+        <xpath expr="//span[@t-ref='floatingCategoryName']" position="attributes">
+            <attribute name="t-esc">hisCategoryName</attribute>
+        </xpath>
+    </t>
+</templates>

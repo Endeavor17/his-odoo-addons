@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <!-- Sur telephone Odoo ne garde que 2 boutons (fermer, reduire) : l'appel et
+         la video passent derriere le nom. On garde les 4, comme sur ordinateur. -->
+    <t t-inherit="mail.ChatWindow" t-inherit-mode="extension">
+        <xpath expr="//ActionList[@inline='true']" position="attributes">
+            <attribute name="actions">partitionedActions.quick.slice(0, 4).reverse()</attribute>
+        </xpath>
+        <xpath expr="//t[@t-set='quickActionsInDropdown']" position="attributes">
+            <attribute name="t-value">partitionedActions.quick.slice(4)</attribute>
+        </xpath>
+    </t>
+</templates>

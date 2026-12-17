@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Le menu « Canaux » de Discuss prend le mot de WhatsApp. -->
+    <record id="mail.menu_channel" model="ir.ui.menu">
+        <field name="name">Groups</field>
+    </record>
+</odoo>

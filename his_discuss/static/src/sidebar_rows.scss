@@ -1,0 +1,37 @@
+// Liste des discussions facon WhatsApp, aux couleurs HIS (jetons de his_theme).
+.o-mail-DiscussSidebar:not(.o-compact) {
+    --mail-DiscussSidebar-itemActiveBgColor: var(--his-navy-50);
+    --mail-DiscussSidebar-itemActiveOutlineColor: var(--his-navy-100);
+
+    .o-mail-DiscussSidebarChannel {
+        min-height: 56px;
+        border-block-end: 1px solid var(--his-line-soft);
+    }
+
+    .o-mail-DiscussSidebarChannel-itemName {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    .o-his-discuss-time,
+    .o-his-discuss-preview {
+        color: var(--his-ink-60);
+        font-weight: normal;
+    }
+
+    .o-his-discuss-preview {
+        font-size: 0.85em;
+        // Le texte du dernier message peut contenir des paragraphes : une ligne.
+        p {
+            display: inline;
+            margin: 0;
+        }
+    }
+}
+
+// Le compteur interne declare sa propre variable (core.scss) : le viser aussi.
+.o-mail-DiscussSidebar .o-discuss-badge:not(.o-muted),
+.o-mail-DiscussSidebar .o-discuss-badge:not(.o-muted) .o-innerBadge {
+    --o-discuss-badge-bg: var(--his-teal);
+}

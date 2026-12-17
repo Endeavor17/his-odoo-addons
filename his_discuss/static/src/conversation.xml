@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <!-- Marque les fils de discussion (pas l'Inbox, pas le chatter d'un
+         enregistrement) : seul eux prennent le fond et les bulles WhatsApp. -->
+    <t t-inherit="mail.Thread" t-inherit-mode="extension">
+        <xpath expr="//div[starts-with(@class, 'o-mail-Thread ')]" position="attributes">
+            <attribute name="t-att-data-his-channel">props.thread.model === 'discuss.channel' ? 'true' : undefined</attribute>
+        </xpath>
+    </t>
+</templates>
