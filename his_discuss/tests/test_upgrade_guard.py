@@ -24,6 +24,11 @@ MAIL_JS_NAMES = [
     ("core/common/message_model.js", "previewText = fields.Html"),
     ("core/common/core.scss", "--o-discuss-badge-bg"),
     ("core/public_web/discuss_sidebar.scss", "--mail-DiscussSidebar-itemActiveBgColor"),
+    ("core/common/message.js", "get isAlignedRight()"),
+    ("core/common/message.js", "get attClass()"),
+    ("core/public_web/discuss.js", "inDiscussApp: true"),
+    ("core/common/message.scss", ".o-mail-ChatWindow .o-mail-Message.o-selfAuthored"),
+    ("core/common/message.scss", "--o-message-bubble-bg"),
 ]
 
 
