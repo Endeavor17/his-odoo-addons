@@ -17,6 +17,9 @@ MAIL_JS_NAMES = [
     ("core/public_web/messaging_menu.js", "get _tabs()"),
     ("core/public_web/messaging_menu.js", 'id: "channel"'),
     ("discuss/core/public_web/discuss_sidebar_categories.js", "export class DiscussSidebarCategory "),
+    ("core/common/chat_window.js", "get hasActionsMenu()"),
+    ("core/common/chat_window.js", "this.ui.isSmall && this.partitionedActions.quick.length > 2"),
+    ("discuss/call/common/thread_actions.js", 'registerThreadAction("camera-call"'),
 ]
 
 
