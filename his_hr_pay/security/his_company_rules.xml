@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Une societe ne lit pas les dossiers d'une autre : regles globales (sans groupe). -->
+    <record id="rule_his_hr_pay_issue_company" model="ir.rule">
+        <field name="name">Pay issues: own companies</field>
+        <field name="model_id" ref="model_his_hr_pay_issue"/>
+        <field name="domain_force">[('sheet_id.company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

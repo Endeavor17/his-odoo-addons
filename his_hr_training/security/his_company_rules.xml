@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Une societe ne lit pas les dossiers d'une autre : regles globales (sans groupe). -->
+    <record id="rule_his_hr_training_need_company" model="ir.rule">
+        <field name="name">Training needs: own companies</field>
+        <field name="model_id" ref="model_his_hr_training_need"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_his_hr_training_plan_company" model="ir.rule">
+        <field name="name">Training plans: own companies</field>
+        <field name="model_id" ref="model_his_hr_training_plan"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_his_hr_development_action_company" model="ir.rule">
+        <field name="name">Development actions: own companies</field>
+        <field name="model_id" ref="model_his_hr_development_action"/>
+        <field name="domain_force">[('employee_id.company_id', 'in', company_ids + [False])]</field>
+    </record>
+    <record id="rule_his_hr_training_plan_line_company" model="ir.rule">
+        <field name="name">Training plan lines: own companies</field>
+        <field name="model_id" ref="model_his_hr_training_plan_line"/>
+        <field name="domain_force">[('plan_id.company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

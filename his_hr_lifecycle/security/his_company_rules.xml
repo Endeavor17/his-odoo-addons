@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Une societe ne lit pas les dossiers d'une autre : regles globales (sans groupe). -->
+    <record id="rule_his_hr_hiring_company" model="ir.rule">
+        <field name="name">Hirings: own companies</field>
+        <field name="model_id" ref="model_his_hr_hiring"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_his_hr_departure_company" model="ir.rule">
+        <field name="name">Departures: own companies</field>
+        <field name="model_id" ref="model_his_hr_departure"/>
+        <field name="domain_force">[('employee_id.company_id', 'in', company_ids + [False])]</field>
+    </record>
+    <record id="rule_his_hr_contract_review_company" model="ir.rule">
+        <field name="name">Contract reviews: own companies</field>
+        <field name="model_id" ref="model_his_hr_contract_review"/>
+        <field name="domain_force">[('employee_id.company_id', 'in', company_ids + [False])]</field>
+    </record>
+    <record id="rule_his_hr_cnas_reduction_company" model="ir.rule">
+        <field name="name">CNAS reductions: own companies</field>
+        <field name="model_id" ref="model_his_hr_cnas_reduction"/>
+        <field name="domain_force">[('employee_id.company_id', 'in', company_ids + [False])]</field>
+    </record>
+    <record id="rule_his_hr_asset_line_company" model="ir.rule">
+        <field name="name">Asset lines: own companies</field>
+        <field name="model_id" ref="model_his_hr_asset_line"/>
+        <field name="domain_force">['|', '|', '&amp;', ('employee_id', '=', False), ('hiring_id', '=', False), ('employee_id.company_id', 'in', company_ids + [False]), '&amp;', ('employee_id', '=', False), ('hiring_id.company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_his_hr_document_company" model="ir.rule">
+        <field name="name">HR documents: own companies</field>
+        <field name="model_id" ref="his_hr_dossier.model_his_hr_document"/>
+        <field name="domain_force">['|', '|', '&amp;', ('employee_id', '=', False), ('hiring_id', '=', False), ('employee_id.company_id', 'in', company_ids + [False]), '&amp;', ('employee_id', '=', False), ('hiring_id.company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_his_hr_departure_line_company" model="ir.rule">
+        <field name="name">Departure lines: own companies</field>
+        <field name="model_id" ref="model_his_hr_departure_line"/>
+        <field name="domain_force">[('departure_id.employee_id.company_id', 'in', company_ids + [False])]</field>
+    </record>
+    <record id="rule_his_hr_followup_company" model="ir.rule">
+        <field name="name">Hiring follow-ups: own companies</field>
+        <field name="model_id" ref="model_his_hr_followup"/>
+        <field name="domain_force">[('hiring_id.company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

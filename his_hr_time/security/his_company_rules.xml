@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Une societe ne lit pas les dossiers d'une autre : regles globales (sans groupe). -->
+    <record id="rule_his_hr_time_anomaly_company" model="ir.rule">
+        <field name="name">Time anomalies: own companies</field>
+        <field name="model_id" ref="model_his_hr_time_anomaly"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_his_hr_overtime_request_company" model="ir.rule">
+        <field name="name">Overtime requests: own companies</field>
+        <field name="model_id" ref="model_his_hr_overtime_request"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_his_hr_shift_change_company" model="ir.rule">
+        <field name="name">Shift changes: own companies</field>
+        <field name="model_id" ref="model_his_hr_shift_change"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_his_hr_time_alert_company" model="ir.rule">
+        <field name="name">Time alerts: own companies</field>
+        <field name="model_id" ref="model_his_hr_time_alert"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_his_hr_punch_company" model="ir.rule">
+        <field name="name">Punches: own companies</field>
+        <field name="model_id" ref="model_his_hr_punch"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

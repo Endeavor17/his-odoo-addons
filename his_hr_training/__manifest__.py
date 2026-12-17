@@ -9,6 +9,7 @@
     "data": [
         "security/his_hr_training_security.xml",
         "security/ir.model.access.csv",
+        "security/his_company_rules.xml",
         "data/his_hr_training_params.xml",
         "data/event_type_data.xml",
         "data/product_data.xml",

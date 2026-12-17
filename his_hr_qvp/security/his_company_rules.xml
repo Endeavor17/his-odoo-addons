@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Une societe ne lit pas les dossiers d'une autre : regles globales (sans groupe). -->
+    <record id="rule_his_hr_qvp_campaign_company" model="ir.rule">
+        <field name="name">QVP campaigns: own companies</field>
+        <field name="model_id" ref="model_his_hr_qvp_campaign"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_his_hr_retention_case_company" model="ir.rule">
+        <field name="name">Retention cases: own companies</field>
+        <field name="model_id" ref="model_his_hr_retention_case"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_his_hr_turnover_report_company" model="ir.rule">
+        <field name="name">Turnover reports: own companies</field>
+        <field name="model_id" ref="model_his_hr_turnover_report"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_his_hr_qvp_answer_company" model="ir.rule">
+        <field name="name">QVP answers: own companies</field>
+        <field name="model_id" ref="model_his_hr_qvp_answer"/>
+        <field name="domain_force">[('campaign_id.company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_his_hr_qvp_rating_company" model="ir.rule">
+        <field name="name">QVP ratings: own companies</field>
+        <field name="model_id" ref="model_his_hr_qvp_rating"/>
+        <field name="domain_force">[('campaign_id.company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_his_hr_qvp_team_result_company" model="ir.rule">
+        <field name="name">QVP team results: own companies</field>
+        <field name="model_id" ref="model_his_hr_qvp_team_result"/>
+        <field name="domain_force">[('campaign_id.company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_his_hr_qvp_team_line_company" model="ir.rule">
+        <field name="name">QVP team lines: own companies</field>
+        <field name="model_id" ref="model_his_hr_qvp_team_line"/>
+        <field name="domain_force">[('result_id.campaign_id.company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_his_hr_retention_signal_company" model="ir.rule">
+        <field name="name">Retention signals: own companies</field>
+        <field name="model_id" ref="model_his_hr_retention_signal"/>
+        <field name="domain_force">[('case_id.company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_his_hr_retention_solution_company" model="ir.rule">
+        <field name="name">Retention solutions: own companies</field>
+        <field name="model_id" ref="model_his_hr_retention_solution"/>
+        <field name="domain_force">[('case_id.company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_his_hr_turnover_line_company" model="ir.rule">
+        <field name="name">Turnover lines: own companies</field>
+        <field name="model_id" ref="model_his_hr_turnover_line"/>
+        <field name="domain_force">[('report_id.company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_his_hr_turnover_cost_company" model="ir.rule">
+        <field name="name">Turnover costs: own companies</field>
+        <field name="model_id" ref="model_his_hr_turnover_cost"/>
+        <field name="domain_force">[('report_id.company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_his_hr_turnover_action_company" model="ir.rule">
+        <field name="name">Turnover actions: own companies</field>
+        <field name="model_id" ref="model_his_hr_turnover_action"/>
+        <field name="domain_force">[('report_id.company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

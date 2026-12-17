@@ -22,6 +22,7 @@ Controles du Departement Finance sur les caisses
     "data": [
         "security/his_pos_finance_security.xml",
         "security/ir.model.access.csv",
+        "security/his_company_rules.xml",
         "data/ir_sequence_data.xml",
         "data/his_role_data.xml",
         "views/res_config_settings_views.xml",

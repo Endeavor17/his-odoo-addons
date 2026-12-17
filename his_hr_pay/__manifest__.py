@@ -9,6 +9,7 @@
     "data": [
         "security/his_hr_pay_security.xml",
         "security/ir.model.access.csv",
+        "security/his_company_rules.xml",
         "data/his_hr_pay_item_data.xml",
         "data/his_hr_pay_document_data.xml",
         "data/his_hr_pay_cron.xml",
