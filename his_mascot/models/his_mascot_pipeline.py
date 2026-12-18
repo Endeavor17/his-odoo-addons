@@ -132,7 +132,8 @@ class HisMascotPipeline(models.AbstractModel):
             try:
                 with self.env.cr.savepoint():
                     card = helper.run(self.env(su=False), **result["arguments"])
-            except Exception as exc:  # une aide ne casse jamais la conversation
+            # une aide ne casse jamais la conversation
+            except Exception as exc:  # pylint: disable=broad-exception-caught
                 # le nom de la classe seulement : ni le message, ni la carte
                 _logger.warning(type(exc).__name__)
                 return None

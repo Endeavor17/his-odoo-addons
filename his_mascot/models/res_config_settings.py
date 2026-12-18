@@ -85,7 +85,7 @@ class ResConfigSettings(models.TransientModel):
                 raise ValidationError(self.env._("The endpoint must start with http:// or https://."))
 
     def set_values(self):
-        super().set_values()
+        res = super().set_values()
         key = (self.his_mascot_llm_api_key or "").strip()
         if key:
             # champ vide = garder la cle deja enregistree
@@ -96,6 +96,7 @@ class ResConfigSettings(models.TransientModel):
                 "UPDATE res_config_settings SET his_mascot_llm_api_key = NULL WHERE id IN %s", [tuple(self.ids)]
             )
             self.invalidate_recordset(["his_mascot_llm_api_key"])
+        return res
 
     def action_his_mascot_clear_llm_key(self):
         self.env["ir.config_parameter"].sudo().set_param(KEY_PARAM, False)

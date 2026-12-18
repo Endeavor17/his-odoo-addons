@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0-20260926\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 15:59+0000\n"
-"PO-Revision-Date: 2026-12-18 15:59+0000\n"
+"POT-Creation-Date: 2026-12-18 19:30+0000\n"
+"PO-Revision-Date: 2026-12-18 19:30+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ar\n"
@@ -18,9 +18,25 @@ msgstr ""
 
 #. module: his_mascot
 #. odoo-python
+#: code:addons/his_mascot/helpers/space.py:0
+msgid "%s days"
+msgstr "%s يوم"
+
+#. module: his_mascot
+#. odoo-python
 #: code:addons/his_mascot/models/his_mascot_pipeline.py:0
 msgid "...fine, this time I will say nothing."
 msgstr "...حسنًا، هذه المرة لن أقول شيئًا."
+
+#. module: his_mascot
+#: model_terms:ir.ui.view,arch_db:his_mascot.res_config_settings_view_form_his_mascot
+msgid "<span>A key is stored.</span>"
+msgstr "<span>يوجد مفتاح محفوظ.</span>"
+
+#. module: his_mascot
+#: model:ir.model.constraint,message:his_mascot.constraint_his_mascot_helper_name_unique
+msgid "A helper exists only once."
+msgstr "لا توجد المساعدة إلا مرة واحدة."
 
 #. module: his_mascot
 #. odoo-python
@@ -34,6 +50,11 @@ msgid "A page of this site (starting with /) or an https:// address."
 msgstr "صفحة من هذا الموقع (تبدأ بـ /) أو عنوان https://."
 
 #. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_res_config_settings__his_mascot_llm_api_key
+msgid "API key"
+msgstr "مفتاح API"
+
+#. module: his_mascot
 #: model:ir.model.fields.selection,name:his_mascot.selection__his_mascot_tour_step__position__top
 msgid "Above"
 msgstr "فوق"
@@ -41,6 +62,7 @@ msgstr "فوق"
 #. module: his_mascot
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_answer__active
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_badword__active
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_helper__active
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_tour_step__active
 msgid "Active"
 msgstr "نشط"
@@ -64,6 +86,18 @@ msgstr "بعد"
 #: model:his.mascot.tour.step,name:his_mascot.step_apps
 msgid "All your apps"
 msgstr "كل تطبيقاتك"
+
+#. module: his_mascot
+#. odoo-python
+#: code:addons/his_mascot/helpers/space.py:0
+msgid "Annual leave allocated"
+msgstr "الإجازة السنوية الممنوحة"
+
+#. module: his_mascot
+#. odoo-python
+#: code:addons/his_mascot/helpers/space.py:0
+msgid "Annual leave available"
+msgstr "الإجازة السنوية المتاحة"
 
 #. module: his_mascot
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_answer__answer
@@ -92,6 +126,12 @@ msgstr "مؤرشف"
 
 #. module: his_mascot
 #. odoo-javascript
+#: code:addons/his_mascot/static/src/chat/chat_panel.js:0
+msgid "Ask me about your leave, your requests, or where to find a screen."
+msgstr "اسألني عن إجازاتك أو طلباتك أو أين تجد شاشة ما."
+
+#. module: his_mascot
+#. odoo-javascript
 #: code:addons/his_mascot/static/src/tour/tour.js:0
 msgid "Back"
 msgstr "رجوع"
@@ -116,9 +156,20 @@ msgstr ""
 "مخفيًا."
 
 #. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_res_config_settings__his_mascot_llm_max_concurrent
+msgid "Calls at the same time"
+msgstr "الطلبات في الوقت نفسه"
+
+#. module: his_mascot
 #: model:his.mascot.tour.step,body:his_mascot.step_discuss
 msgid "Chat with your colleagues, alone or in groups, and call them."
 msgstr "تحدّث مع زملائك، فرديًا أو في مجموعات، واتصل بهم."
+
+#. module: his_mascot
+#. odoo-javascript
+#: code:addons/his_mascot/static/src/chat/chat_panel.js:0
+msgid "Chat, not from the ERP"
+msgstr "دردشة، وليست من بيانات النظام"
 
 #. module: his_mascot
 #. odoo-javascript
@@ -145,16 +196,28 @@ msgid "Config Settings"
 msgstr "إعدادات التهيئة"
 
 #. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_helper_count__count
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_usage__count
+msgid "Count"
+msgstr "العدد"
+
+#. module: his_mascot
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_answer__create_uid
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_badword__create_uid
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_helper__create_uid
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_helper_count__create_uid
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_tour_step__create_uid
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_usage__create_uid
 msgid "Created by"
 msgstr "أنشئ بواسطة"
 
 #. module: his_mascot
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_answer__create_date
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_badword__create_date
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_helper__create_date
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_helper_count__create_date
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_tour_step__create_date
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_usage__create_date
 msgid "Created on"
 msgstr "أنشئ في"
 
@@ -169,6 +232,16 @@ msgid "Darija (Latin script)"
 msgstr "الدارجة (بالحروف اللاتينية)"
 
 #. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_helper_count__day
+msgid "Day"
+msgstr "اليوم"
+
+#. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_res_config_settings__his_mascot_llm_timeout
+msgid "Deadline (seconds)"
+msgstr "المهلة (بالثواني)"
+
+#. module: his_mascot
 #: model:his.mascot.tour.step,name:his_mascot.step_discuss
 msgid "Discuss"
 msgstr "المناقشة"
@@ -176,8 +249,11 @@ msgstr "المناقشة"
 #. module: his_mascot
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_answer__display_name
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_badword__display_name
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_helper__display_name
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_helper_count__display_name
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_pipeline__display_name
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_tour_step__display_name
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_usage__display_name
 #: model:ir.model.fields,field_description:his_mascot.field_ir_http__display_name
 #: model:ir.model.fields,field_description:his_mascot.field_res_company__display_name
 #: model:ir.model.fields,field_description:his_mascot.field_res_config_settings__display_name
@@ -193,6 +269,14 @@ msgstr "لا تشارك معي أي بيانات شخصية أو مهنية."
 
 #. module: his_mascot
 #. odoo-javascript
+#: code:addons/his_mascot/static/src/chat/chat_panel.js:0
+msgid ""
+"Do not type personal or professional details: what you write goes to an "
+"external service."
+msgstr "لا تكتب أي بيانات شخصية أو مهنية: ما تكتبه يُرسَل إلى خدمة خارجية."
+
+#. module: his_mascot
+#. odoo-javascript
 #: code:addons/his_mascot/static/src/tour/tour.js:0
 msgid "Done"
 msgstr "تم"
@@ -204,14 +288,34 @@ msgid "Download"
 msgstr "تنزيل"
 
 #. module: his_mascot
+#: model:ir.model.fields,help:his_mascot.field_his_mascot_helper__group_ids
+msgid "Empty: everybody who may use the model."
+msgstr "فارغ: كل من يحق له استعمال النموذج."
+
+#. module: his_mascot
 #: model:ir.model.fields,help:his_mascot.field_his_mascot_tour_step__group_ids
 msgid "Empty: everybody."
 msgstr "فارغ: الجميع."
 
 #. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_res_config_settings__his_mascot_llm_base_url
+msgid "Endpoint"
+msgstr "عنوان الخدمة"
+
+#. module: his_mascot
 #: model:ir.model.fields.selection,name:his_mascot.selection__his_mascot_answer__kind__fallback
 msgid "Fallback"
 msgstr "الرد الافتراضي"
+
+#. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_res_config_settings__his_mascot_fallback_id
+msgid "Fallback answer"
+msgstr "الرد الافتراضي"
+
+#. module: his_mascot
+#: model:his.mascot.helper,label:his_mascot.helper_find_menu
+msgid "Find a screen"
+msgstr "إيجاد شاشة"
 
 #. module: his_mascot
 #: model:ir.model.fields.selection,name:his_mascot.selection__his_mascot_badword__lang__fr
@@ -264,6 +368,24 @@ msgstr ""
 "أرافقك في جولة."
 
 #. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_helper_count__helper
+msgid "Helper"
+msgstr "المساعدة"
+
+#. module: his_mascot
+#: model:ir.actions.act_window,name:his_mascot.his_mascot_helper_count_action
+#: model:ir.ui.menu,name:his_mascot.menu_his_mascot_helper_count
+msgid "Helper use"
+msgstr "استعمال المساعدات"
+
+#. module: his_mascot
+#: model:ir.actions.act_window,name:his_mascot.his_mascot_helper_action
+#: model:ir.ui.menu,name:his_mascot.menu_his_mascot_helper
+#: model_terms:ir.ui.view,arch_db:his_mascot.res_config_settings_view_form_his_mascot
+msgid "Helpers"
+msgstr "المساعدات"
+
+#. module: his_mascot
 #: model:ir.model.fields.selection,name:his_mascot.selection__res_users_settings__his_mascot_display__hidden
 msgid "Hidden"
 msgstr "مخفية"
@@ -281,18 +403,18 @@ msgid "Hide Zellij"
 msgstr "إخفاء زليج"
 
 #. module: his_mascot
-#: model:ir.model.fields,field_description:his_mascot.field_res_config_settings__his_mascot_fallback_id
-msgid "Fallback answer"
-msgstr "الرد الافتراضي"
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_usage__bucket
+msgid "Hour"
+msgstr "الساعة"
 
 #. module: his_mascot
 #: model:his.mascot.answer,answer:his_mascot.answer_who
 msgid ""
-"I am Zellij, the welcome guide of the HIS portal. I can show you around and "
-"open the guide. I cannot see any of your data."
+"I am Zellij, the welcome guide of the HIS portal. I can show you your own "
+"leave, requests and to-dos, and only what you can already open."
 msgstr ""
-"أنا زليج، مرشدة الترحيب في بوابة HIS. يمكنني أن أرافقك في جولة وأن أفتح لك "
-"الدليل. لا أرى أيًّا من بياناتك."
+"أنا زليج، مرشدة الترحيب في بوابة HIS. يمكنني أن أريك إجازاتك وطلباتك ومهامك "
+"أنت، ولا شيء غير ما يمكنك فتحه أصلًا."
 
 #. module: his_mascot
 #. odoo-javascript
@@ -301,10 +423,19 @@ msgid "I am Zellij. Shall I show you where things are? It takes one minute."
 msgstr "أنا زليج. هل أريك أين توجد الأشياء؟ يستغرق ذلك دقيقة واحدة."
 
 #. module: his_mascot
+#. odoo-python
+#: code:addons/his_mascot/helpers/menus.py:0
+msgid "I found no screen for this among the ones you can open."
+msgstr "لم أجد شاشة لهذا بين الشاشات التي يمكنك فتحها."
+
+#. module: his_mascot
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_answer__id
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_badword__id
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_helper__id
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_helper_count__id
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_pipeline__id
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_tour_step__id
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_usage__id
 #: model:ir.model.fields,field_description:his_mascot.field_ir_http__id
 #: model:ir.model.fields,field_description:his_mascot.field_res_company__id
 #: model:ir.model.fields,field_description:his_mascot.field_res_config_settings__id
@@ -313,9 +444,24 @@ msgid "ID"
 msgstr "المعرف"
 
 #. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_helper__name
+msgid "Key"
+msgstr "المفتاح"
+
+#. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_res_config_settings__his_mascot_llm_key_set
+msgid "Key stored"
+msgstr "المفتاح محفوظ"
+
+#. module: his_mascot
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_answer__kind
 msgid "Kind"
 msgstr "النوع"
+
+#. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_helper__label
+msgid "Label"
+msgstr "التسمية"
 
 #. module: his_mascot
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_badword__lang
@@ -324,18 +470,40 @@ msgid "Language"
 msgstr "اللغة"
 
 #. module: his_mascot
+#: model_terms:ir.ui.view,arch_db:his_mascot.res_config_settings_view_form_his_mascot
+msgid "Language model"
+msgstr "نموذج اللغة"
+
+#. module: his_mascot
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_answer__write_uid
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_badword__write_uid
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_helper__write_uid
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_helper_count__write_uid
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_tour_step__write_uid
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_usage__write_uid
 msgid "Last Updated by"
 msgstr "آخر تحديث بواسطة"
 
 #. module: his_mascot
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_answer__write_date
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_badword__write_date
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_helper__write_date
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_helper_count__write_date
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_tour_step__write_date
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_usage__write_date
 msgid "Last Updated on"
 msgstr "آخر تحديث في"
+
+#. module: his_mascot
+#. odoo-python
+#: code:addons/his_mascot/helpers/requests_.py:0
+msgid "Leave"
+msgstr "إجازة"
+
+#. module: his_mascot
+#: model_terms:ir.ui.view,arch_db:his_mascot.res_config_settings_view_form_his_mascot
+msgid "Leave empty to keep the stored key"
+msgstr "اتركه فارغًا للإبقاء على المفتاح المحفوظ"
 
 #. module: his_mascot
 #: model:his.mascot.answer,answer:his_mascot.answer_leave
@@ -373,9 +541,24 @@ msgid "Mascot display"
 msgstr "عرض التميمة"
 
 #. module: his_mascot
+#: model:ir.model,name:his_mascot.model_his_mascot_helper
+msgid "Mascot helper"
+msgstr "مساعدة التميمة"
+
+#. module: his_mascot
+#: model:ir.model,name:his_mascot.model_his_mascot_helper_count
+msgid "Mascot helper use per day"
+msgstr "استعمال مساعدات التميمة يوميًا"
+
+#. module: his_mascot
 #: model:ir.model,name:his_mascot.model_his_mascot_pipeline
 msgid "Mascot message pipeline"
 msgstr "معالجة رسائل التميمة"
+
+#. module: his_mascot
+#: model:ir.model,name:his_mascot.model_his_mascot_usage
+msgid "Mascot model usage"
+msgstr "استعمال التميمة للنموذج"
 
 #. module: his_mascot
 #: model:ir.model,name:his_mascot.model_his_mascot_tour_step
@@ -398,6 +581,25 @@ msgid "Message when she has no answer"
 msgstr "الرسالة عندما لا يكون لديها رد"
 
 #. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_res_config_settings__his_mascot_llm_daily_cap
+msgid "Messages per day, everyone"
+msgstr "الرسائل يوميًا، للجميع"
+
+#. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_res_config_settings__his_mascot_llm_user_hourly_limit
+msgid "Messages per person per hour"
+msgstr "الرسائل لكل شخص في الساعة"
+
+#. module: his_mascot
+#: model_terms:ir.actions.act_window,help:his_mascot.his_mascot_usage_action
+msgid ""
+"Messages sent to the language model, per person and hour, kept 90 days. What"
+" was typed is never kept."
+msgstr ""
+"الرسائل المرسلة إلى نموذج اللغة، لكل شخص وفي كل ساعة، تُحفَظ 90 يومًا. لا "
+"يُحفَظ ما كُتب أبدًا."
+
+#. module: his_mascot
 #. odoo-javascript
 #: code:addons/his_mascot/static/src/chat/chat_panel.js:0
 msgid "Minimise"
@@ -409,9 +611,54 @@ msgid "Minimised"
 msgstr "مصغّرة"
 
 #. module: his_mascot
+#. odoo-python
+#: code:addons/his_mascot/helpers/requests_.py:0
+msgid "Mobility"
+msgstr "التنقل"
+
+#. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_res_config_settings__his_mascot_llm_model
+msgid "Model"
+msgstr "النموذج"
+
+#. module: his_mascot
+#: model:ir.model.fields.selection,name:his_mascot.selection__his_mascot_answer__kind__persona
+msgid "Model persona"
+msgstr "شخصية النموذج"
+
+#. module: his_mascot
+#: model:ir.actions.act_window,name:his_mascot.his_mascot_usage_action
+#: model:ir.ui.menu,name:his_mascot.menu_his_mascot_usage
+msgid "Model use"
+msgstr "استعمال النموذج"
+
+#. module: his_mascot
+#. odoo-python
+#: code:addons/his_mascot/helpers/space.py:0
 #: model:his.mascot.tour.step,name:his_mascot.step_my_space
 msgid "My Space"
 msgstr "مساحتي"
+
+#. module: his_mascot
+#. odoo-python
+#: code:addons/his_mascot/helpers/space.py:0
+#: model:his.mascot.helper,label:his_mascot.helper_my_leave
+msgid "My leave"
+msgstr "إجازاتي"
+
+#. module: his_mascot
+#. odoo-python
+#: code:addons/his_mascot/helpers/requests_.py:0
+#: model:his.mascot.helper,label:his_mascot.helper_my_requests
+msgid "My requests"
+msgstr "طلباتي"
+
+#. module: his_mascot
+#. odoo-python
+#: code:addons/his_mascot/helpers/space.py:0
+#: model:his.mascot.helper,label:his_mascot.helper_my_todo
+msgid "My to-dos"
+msgstr "مهامي"
 
 #. module: his_mascot
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_answer__name
@@ -431,6 +678,11 @@ msgid "No thanks"
 msgstr "لا، شكرًا"
 
 #. module: his_mascot
+#: model_terms:ir.ui.view,arch_db:his_mascot.res_config_settings_view_form_his_mascot
+msgid "Nobody until a group is chosen"
+msgstr "لا أحد ما لم تُختَر مجموعة"
+
+#. module: his_mascot
 #. odoo-python
 #: code:addons/his_mascot/models/his_mascot_pipeline.py:0
 msgid "Noted. I am filing a report to Mr Bounoua, CIO, with HR in copy..."
@@ -445,6 +697,16 @@ msgid "Nothing to show here"
 msgstr "لا شيء لعرضه هنا"
 
 #. module: his_mascot
+#: model:ir.model.constraint,message:his_mascot.constraint_his_mascot_helper_count_helper_day_unique
+msgid "One counter per helper and day."
+msgstr "عدّاد واحد لكل مساعدة في اليوم."
+
+#. module: his_mascot
+#: model:ir.model.constraint,message:his_mascot.constraint_his_mascot_usage_user_bucket_unique
+msgid "One counter per person and hour."
+msgstr "عدّاد واحد لكل شخص في الساعة."
+
+#. module: his_mascot
 #: model:ir.model.fields,help:his_mascot.field_his_mascot_answer__triggers
 msgid ""
 "One trigger per line. Accents and capitals are ignored; whole words only."
@@ -453,15 +715,29 @@ msgstr ""
 "فقط."
 
 #. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_helper__group_ids
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_tour_step__group_ids
 msgid "Only for"
 msgstr "فقط لـ"
+
+#. module: his_mascot
+#. odoo-python
+#: code:addons/his_mascot/helpers/space.py:0
+#: model:his.mascot.helper,label:his_mascot.helper_open_my_space
+msgid "Open My Space"
+msgstr "افتح مساحتي"
 
 #. module: his_mascot
 #. odoo-javascript
 #: code:addons/his_mascot/static/src/guide/guide_dialog.xml:0
 msgid "Open in browser"
 msgstr "فتح في المتصفح"
+
+#. module: his_mascot
+#. odoo-python
+#: code:addons/his_mascot/helpers/space.py:0
+msgid "Open my to-dos"
+msgstr "افتح مهامي"
 
 #. module: his_mascot
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_tour_step__open_apps
@@ -482,6 +758,16 @@ msgid "Open the guide"
 msgstr "فتح الدليل"
 
 #. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_res_config_settings__his_mascot_persona
+msgid "Persona"
+msgstr "الشخصية"
+
+#. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_res_config_settings__his_mascot_persona_id
+msgid "Persona record"
+msgstr "سجل الشخصية"
+
+#. module: his_mascot
 #. odoo-javascript
 #. odoo-python
 #: code:addons/his_mascot/models/his_mascot_pipeline.py:0
@@ -500,10 +786,32 @@ msgid "Position"
 msgstr "الموضع"
 
 #. module: his_mascot
+#: model_terms:ir.ui.view,arch_db:his_mascot.res_config_settings_view_form_his_mascot
+msgid "Remove key"
+msgstr "إزالة المفتاح"
+
+#. module: his_mascot
 #. odoo-javascript
 #: code:addons/his_mascot/static/src/chat/chat_panel.js:0
 msgid "Replay the tour"
 msgstr "إعادة الجولة"
+
+#. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_res_config_settings__his_mascot_llm_max_tokens
+msgid "Reply length (tokens)"
+msgstr "طول الرد (رموز)"
+
+#. module: his_mascot
+#. odoo-python
+#: code:addons/his_mascot/helpers/space.py:0
+msgid "Requests pending"
+msgstr "الطلبات قيد الانتظار"
+
+#. module: his_mascot
+#. odoo-python
+#: code:addons/his_mascot/helpers/menus.py:0
+msgid "Screens you can open"
+msgstr "الشاشات التي يمكنك فتحها"
 
 #. module: his_mascot
 #: model:ir.model.fields.selection,name:his_mascot.selection__his_mascot_answer__kind__scripted
@@ -523,6 +831,7 @@ msgstr "إرسال"
 
 #. module: his_mascot
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_answer__sequence
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_helper__sequence
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_tour_step__sequence
 msgid "Sequence"
 msgstr "التسلسل"
@@ -532,6 +841,15 @@ msgstr "التسلسل"
 #: code:addons/his_mascot/static/src/mascot/mascot_service.js:0
 msgid "She is hidden. Bring her back from your user menu."
 msgstr "إنها مخفية. أعدها من قائمة المستخدم الخاصة بك."
+
+#. module: his_mascot
+#: model_terms:ir.ui.view,arch_db:his_mascot.res_config_settings_view_form_his_mascot
+msgid ""
+"She picks one of her helpers for a question, or chats. The model receives "
+"only what the person types, never ERP data."
+msgstr ""
+"تختار إحدى مساعداتها للإجابة عن سؤال، أو تدردش. لا يتلقى النموذج إلا ما "
+"يكتبه الشخص، ولا يتلقى أبدًا بيانات النظام."
 
 #. module: his_mascot
 #. odoo-javascript
@@ -565,6 +883,16 @@ msgid ""
 msgstr "يظهر عندما لا يطابق أي رد معدّ مسبقًا. ترجمه بزر اللغة."
 
 #. module: his_mascot
+#: model:ir.model.fields,help:his_mascot.field_his_mascot_usage__bucket
+msgid "Start of the hour, UTC."
+msgstr "بداية الساعة، بالتوقيت العالمي."
+
+#. module: his_mascot
+#: model_terms:ir.ui.view,arch_db:his_mascot.his_mascot_helper_view_search
+msgid "Switched off"
+msgstr "متوقفة"
+
+#. module: his_mascot
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_tour_step__body
 msgid "Text"
 msgstr "النص"
@@ -579,6 +907,12 @@ msgstr "ملف PDF الذي يفتحه زر الدليل. بدونه يكون ا
 #: model:his.mascot.tour.step,body:his_mascot.step_guide
 msgid "The complete guide, as a PDF, opens here without leaving your page."
 msgstr "يُفتح الدليل الكامل، بصيغة PDF، هنا دون مغادرة صفحتك."
+
+#. module: his_mascot
+#. odoo-python
+#: code:addons/his_mascot/models/res_config_settings.py:0
+msgid "The endpoint must start with http:// or https://."
+msgstr "يجب أن يبدأ عنوان الخدمة بـ http:// أو https://."
 
 #. module: his_mascot
 #: model:his.mascot.tour.step,name:his_mascot.step_guide
@@ -615,6 +949,18 @@ msgid "Title"
 msgstr "العنوان"
 
 #. module: his_mascot
+#. odoo-python
+#: code:addons/his_mascot/helpers/space.py:0
+msgid "To do"
+msgstr "للإنجاز"
+
+#. module: his_mascot
+#: model_terms:ir.ui.view,arch_db:his_mascot.his_mascot_helper_count_view_list
+#: model_terms:ir.ui.view,arch_db:his_mascot.his_mascot_usage_view_list
+msgid "Total"
+msgstr "المجموع"
+
+#. module: his_mascot
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_answer__tour_step_id
 msgid "Tour stop"
 msgstr "محطة الجولة"
@@ -627,9 +973,25 @@ msgid "Tour stops"
 msgstr "محطات الجولة"
 
 #. module: his_mascot
+#. odoo-python
+#: code:addons/his_mascot/helpers/requests_.py:0
+msgid "Training need"
+msgstr "احتياج تكويني"
+
+#. module: his_mascot
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_answer__triggers
 msgid "Triggers"
 msgstr "المُحفِّزات"
+
+#. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_res_config_settings__his_mascot_llm_enabled
+msgid "Use a language model"
+msgstr "استعمال نموذج لغة"
+
+#. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_usage__user_id
+msgid "User"
+msgstr "المستخدم"
 
 #. module: his_mascot
 #: model:ir.model,name:his_mascot.model_res_users_settings
@@ -643,9 +1005,29 @@ msgid "Welcome to the HIS portal!"
 msgstr "مرحبًا بك في بوابة HIS!"
 
 #. module: his_mascot
+#: model_terms:ir.actions.act_window,help:his_mascot.his_mascot_helper_action
+msgid ""
+"What Zellij can answer with your data when the language model is on. Switch "
+"one off, or keep it for some groups."
+msgstr ""
+"ما يمكن لزليج الإجابة عنه ببياناتكم عند تشغيل نموذج اللغة. أوقفوا إحداها أو "
+"خصّصوها لبعض المجموعات."
+
+#. module: his_mascot
 #: model_terms:ir.ui.view,arch_db:his_mascot.res_config_settings_view_form_his_mascot
 msgid "When she has no answer"
 msgstr "عندما لا يكون لديها رد"
+
+#. module: his_mascot
+#: model_terms:ir.actions.act_window,help:his_mascot.his_mascot_helper_count_action
+msgid "Which helper answered, per day, kept 90 days. Nobody is named."
+msgstr "أي مساعدة أجابت، يوميًا، تُحفَظ 90 يومًا. لا يُذكر أي اسم."
+
+#. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_res_company__his_mascot_llm_group_ids
+#: model:ir.model.fields,field_description:his_mascot.field_res_config_settings__his_mascot_llm_group_ids
+msgid "Who may use the model"
+msgstr "من يحق له استعمال النموذج"
 
 #. module: his_mascot
 #: model_terms:ir.actions.act_window,help:his_mascot.his_mascot_badword_action
@@ -675,9 +1057,24 @@ msgid "Write a message..."
 msgstr "اكتب رسالة..."
 
 #. module: his_mascot
+#: model:his.mascot.answer,answer:his_mascot.answer_persona
+msgid ""
+"You are Zellij, the friendly welcome guide of a university's staff portal. "
+"You chat briefly and kindly."
+msgstr ""
+"You are Zellij, the friendly welcome guide of a university's staff portal. "
+"You chat briefly and kindly."
+
+#. module: his_mascot
 #: model:his.mascot.answer,answer:his_mascot.answer_thanks
 msgid "You are welcome!"
 msgstr "على الرحب والسعة!"
+
+#. module: his_mascot
+#. odoo-python
+#: code:addons/his_mascot/helpers/requests_.py:0
+msgid "You have no open request."
+msgstr "ليس لديك أي طلب مفتوح."
 
 #. module: his_mascot
 #. odoo-javascript
@@ -692,8 +1089,8 @@ msgstr "اسمك في الأعلى: تفضيلاتك ولغتك وتسجيل ا�
 
 #. module: his_mascot
 #: model:his.mascot.tour.step,body:his_mascot.step_my_space
-msgid "Your own corner: leave, payslips, documents and requests."
-msgstr "ركنك الخاص: الإجازات وكشوف الرواتب والوثائق والطلبات."
+msgid "Your own corner: leave, to-dos and requests."
+msgstr "ركنك الخاص: الإجازات والمهام والطلبات."
 
 #. module: his_mascot
 #: model:his.mascot.tour.step,name:his_mascot.step_profile
@@ -713,19 +1110,12 @@ msgid "Zellij is typing"
 msgstr "زليج تكتب"
 
 #. module: his_mascot
+#: model_terms:ir.ui.view,arch_db:his_mascot.res_config_settings_view_form_his_mascot
+msgid "e.g. moonshotai/kimi-k3"
+msgstr "مثال: moonshotai/kimi-k3"
+
+#. module: his_mascot
 #. odoo-javascript
 #: code:addons/his_mascot/static/src/tour/tour.js:0
 msgid "{{current}} of {{total}}"
 msgstr "{{current}} من {{total}}"
-
-#. module: his_mascot
-#. odoo-python
-#: code:addons/his_mascot/helpers/space.py:0
-msgid "My leave"
-msgstr "إجازاتي"
-
-#. module: his_mascot
-#. odoo-python
-#: code:addons/his_mascot/helpers/space.py:0
-msgid "Open My Space"
-msgstr "افتح مساحتي"
