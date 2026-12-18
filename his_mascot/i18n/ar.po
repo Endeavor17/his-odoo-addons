@@ -717,3 +717,15 @@ msgstr "زليج تكتب"
 #: code:addons/his_mascot/static/src/tour/tour.js:0
 msgid "{{current}} of {{total}}"
 msgstr "{{current}} من {{total}}"
+
+#. module: his_mascot
+#. odoo-python
+#: code:addons/his_mascot/helpers/space.py:0
+msgid "My leave"
+msgstr "إجازاتي"
+
+#. module: his_mascot
+#. odoo-python
+#: code:addons/his_mascot/helpers/space.py:0
+msgid "Open My Space"
+msgstr "افتح مساحتي"

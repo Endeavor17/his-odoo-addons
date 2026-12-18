@@ -71,6 +71,7 @@
                                 <label for="his_mascot_llm_max_concurrent" class="col-lg-4 o_light_label"/>
                                 <field name="his_mascot_llm_max_concurrent" class="col-lg-8"/>
                             </div>
+                            <button name="%(his_mascot_helper_action)d" type="action" string="Helpers" icon="oi-arrow-right" class="btn-link ps-0"/>
                             <field name="his_mascot_persona_id" invisible="1"/>
                             <div class="mt8" invisible="not his_mascot_persona_id">
                                 <label for="his_mascot_persona" class="o_light_label"/>

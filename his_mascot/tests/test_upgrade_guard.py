@@ -26,6 +26,28 @@ NEEDLES = [
     ("mail", "static/src/core/public_web/discuss.xml", "o-mail-Discuss"),
     ("mail", "static/src/core/common/chat_window.xml", "o-mail-ChatWindow"),
     ("mail", "static/src/core/common/chat_window.js", '"w-100 h-100 o-mobile": this.ui.isSmall'),
+    # V3 : ce que les aides lisent (helpers/)
+    ("base", "models/ir_ui_menu.py", "def load_menus(self, debug)"),
+    ("his_hr_space", "models/mail_activity.py", "his_hr_kind = fields.Char"),
+    ("his_hr_space", "views/his_hr_space_views.xml", 'id="action_server_his_space"'),
+    ("his_hr_space", "views/mail_activity_views.xml", 'id="action_his_todo"'),
+    ("his_purchase", "models/his_purchase_request.py", "requester_user_id = fields.Many2one"),
+    ("his_purchase", "views/his_purchase_request_views.xml", 'id="action_my_requests"'),
+    ("helpdesk_mgmt", "controllers/myaccount.py", '"/my/ticket/<int:ticket_id>"'),
+    ("helpdesk_mgmt", "models/helpdesk_ticket_stage.py", "closed = fields.Boolean"),
+] + [
+    ("his_hr_space", "models/his_hr_space.py", f"{name} = fields.")
+    for name in (
+        "annual_available",
+        "annual_allocated",
+        "pending_count",
+        "activity_ids",
+        "todo_count",
+        "qvp_label",
+        "leave_ids",
+        "need_ids",
+        "mobility_ids",
+    )
 ]
 
 

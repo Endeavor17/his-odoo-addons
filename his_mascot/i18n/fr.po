@@ -727,3 +727,15 @@ msgstr "Zellij écrit"
 #: code:addons/his_mascot/static/src/tour/tour.js:0
 msgid "{{current}} of {{total}}"
 msgstr "{{current}} sur {{total}}"
+
+#. module: his_mascot
+#. odoo-python
+#: code:addons/his_mascot/helpers/space.py:0
+msgid "My leave"
+msgstr "Mes congés"
+
+#. module: his_mascot
+#. odoo-python
+#: code:addons/his_mascot/helpers/space.py:0
+msgid "Open My Space"
+msgstr "Ouvrir Mon espace"
