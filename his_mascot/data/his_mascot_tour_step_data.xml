@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="step_apps" model="his.mascot.tour.step">
+            <field name="sequence">10</field>
+            <field name="name">All your apps</field>
+            <field name="body">This button opens the menu of every application you can use. It is your starting point.</field>
+            <field name="selector">.o_grid_apps_menu__button</field>
+        </record>
+        <record id="step_my_space" model="his.mascot.tour.step">
+            <field name="sequence">20</field>
+            <field name="name">My Space</field>
+            <field name="body">Your own corner: leave, payslips, documents and requests.</field>
+            <field name="selector">a.o-app-menu-item[data-menu-xmlid="his_hr_space.menu_his_space_root"]</field>
+            <field name="open_apps" eval="True"/>
+        </record>
+        <record id="step_discuss" model="his.mascot.tour.step">
+            <field name="sequence">30</field>
+            <field name="name">Discuss</field>
+            <field name="body">Chat with your colleagues, alone or in groups, and call them.</field>
+            <field name="selector">a.o-app-menu-item[data-menu-xmlid="mail.menu_root_discuss"]</field>
+            <field name="open_apps" eval="True"/>
+        </record>
+        <record id="step_profile" model="his.mascot.tour.step">
+            <field name="sequence">40</field>
+            <field name="name">Your profile</field>
+            <field name="body">Your name at the top: your preferences, your language and logging out.</field>
+            <field name="selector">.o_user_menu</field>
+        </record>
+        <record id="step_guide" model="his.mascot.tour.step">
+            <field name="sequence">50</field>
+            <field name="name">The guide</field>
+            <field name="body">The complete guide, as a PDF, opens here without leaving your page.</field>
+            <field name="selector">.o_his_mascot_guide</field>
+            <field name="position">start</field>
+        </record>
+        <record id="answer_tour" model="his.mascot.answer">
+            <field name="tour_step_id" ref="step_apps"/>
+        </record>
+    </data>
+</odoo>

@@ -30,6 +30,7 @@
                         <group invisible="kind != 'scripted'">
                             <field name="link_url"/>
                             <field name="link_label" invisible="not link_url"/>
+                            <field name="tour_step_id"/>
                         </group>
                     </group>
                     <group>

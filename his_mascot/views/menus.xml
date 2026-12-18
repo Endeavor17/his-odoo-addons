@@ -2,5 +2,6 @@
 <odoo>
     <menuitem id="menu_his_mascot_root" name="Mascot" parent="base.menu_administration" sequence="90" groups="base.group_system"/>
     <menuitem id="menu_his_mascot_answer" name="Answers" parent="menu_his_mascot_root" action="his_mascot_answer_action" sequence="10"/>
+    <menuitem id="menu_his_mascot_tour_step" name="Tour stops" parent="menu_his_mascot_root" action="his_mascot_tour_step_action" sequence="20"/>
     <menuitem id="menu_his_mascot_badword" name="Word list" parent="menu_his_mascot_root" action="his_mascot_badword_action" sequence="30"/>
 </odoo>

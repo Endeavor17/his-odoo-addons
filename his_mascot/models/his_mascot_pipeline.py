@@ -40,7 +40,7 @@ class HisMascotPipeline(models.AbstractModel):
                 "text": answer.answer,
                 "link_url": answer.link_url or False,
                 "link_label": answer.link_label or False,
-                "tour_step_id": False,
+                "tour_step_id": answer.tour_step_id.id or False,
             }
         return self._fallback()
 

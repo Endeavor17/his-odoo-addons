@@ -21,6 +21,12 @@ class HisMascotAnswer(models.Model):
     answer = fields.Text(required=True, translate=True)
     link_url = fields.Char("Link", help="A page of this site (starting with /) or an https:// address.")
     link_label = fields.Char(translate=True)
+    tour_step_id = fields.Many2one(
+        "his.mascot.tour.step",
+        "Tour stop",
+        ondelete="set null",
+        help="Adds a Show me button that starts the tour here.",
+    )
     active = fields.Boolean(default=True)
 
     @api.constrains("link_url")
