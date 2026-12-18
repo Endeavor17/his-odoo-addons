@@ -15,6 +15,7 @@
         "views/his_mascot_badword_views.xml",
         "views/his_mascot_answer_views.xml",
         "views/his_mascot_tour_step_views.xml",
+        "views/res_config_settings_views.xml",
         "views/menus.xml",
     ],
     "assets": {"web.assets_backend": []},

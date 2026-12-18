@@ -11,3 +11,18 @@ class HisMascotController(http.Controller):
         if not request.env.user._is_internal():
             raise AccessDenied()
         return request.env["his.mascot.pipeline"]._reply(text)
+
+    @http.route("/his_mascot/guide", type="http", auth="user", methods=["GET"], readonly=True)
+    def guide(self, download=None):
+        if not request.env.user._is_internal():
+            raise request.not_found()
+        company = request.env.company.sudo()
+        if not company.his_mascot_guide_pdf:
+            raise request.not_found()
+        stream = request.env["ir.binary"]._get_stream_from(
+            company,
+            "his_mascot_guide_pdf",
+            filename=company.his_mascot_guide_filename or "guide.pdf",
+            mimetype="application/pdf",
+        )
+        return stream.get_response(as_attachment=bool(download))

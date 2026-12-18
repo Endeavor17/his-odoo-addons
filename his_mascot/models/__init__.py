@@ -1,1 +1,10 @@
-from . import his_mascot_answer, his_mascot_badword, his_mascot_pipeline, his_mascot_tour_step
+from . import (
+    his_mascot_answer,
+    his_mascot_badword,
+    his_mascot_pipeline,
+    his_mascot_tour_step,
+    ir_http,
+    res_company,
+    res_config_settings,
+    res_users_settings,
+)
