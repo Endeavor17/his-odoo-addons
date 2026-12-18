@@ -2,7 +2,7 @@
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
-from .his_mascot_pipeline import DEFAULT_BASE_URL, url_allowed
+from .his_mascot_pipeline import DEFAULT_BASE_URL, DEFAULT_MODEL, url_allowed
 
 KEY_PARAM = "his_mascot.llm_api_key"
 
@@ -32,7 +32,9 @@ class ResConfigSettings(models.TransientModel):
         default=DEFAULT_BASE_URL,
         groups="base.group_system",
     )
-    his_mascot_llm_model = fields.Char("Model", config_parameter="his_mascot.llm_model", groups="base.group_system")
+    his_mascot_llm_model = fields.Char(
+        "Model", config_parameter="his_mascot.llm_model", default=DEFAULT_MODEL, groups="base.group_system"
+    )
     # Pas un champ config_parameter : get_values ne le remplit jamais, la cle ne revient pas au navigateur.
     his_mascot_llm_api_key = fields.Char("API key", groups="base.group_system")
     his_mascot_llm_key_set = fields.Boolean(

@@ -32,7 +32,7 @@
                             </div>
                             <div class="row">
                                 <label for="his_mascot_llm_model" class="col-lg-5 o_light_label"/>
-                                <field name="his_mascot_llm_model" class="col-lg-7" placeholder="e.g. moonshotai/kimi-k3"/>
+                                <field name="his_mascot_llm_model" class="col-lg-7"/>
                             </div>
                             <div class="row">
                                 <label for="his_mascot_llm_api_key" class="col-lg-5 o_light_label"/>

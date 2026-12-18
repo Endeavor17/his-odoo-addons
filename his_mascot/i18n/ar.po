@@ -1110,11 +1110,6 @@ msgid "Zellij is typing"
 msgstr "زليج تكتب"
 
 #. module: his_mascot
-#: model_terms:ir.ui.view,arch_db:his_mascot.res_config_settings_view_form_his_mascot
-msgid "e.g. moonshotai/kimi-k3"
-msgstr "مثال: moonshotai/kimi-k3"
-
-#. module: his_mascot
 #. odoo-javascript
 #: code:addons/his_mascot/static/src/tour/tour.js:0
 msgid "{{current}} of {{total}}"

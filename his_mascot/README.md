@@ -37,13 +37,14 @@ The model is off by default.
    "Chat, not from the ERP".
 
 **Settings > General Settings > Mascot > Language model** (system admins only): switch, endpoint, model, API key
-(write-only: the form never shows it back; "Remove key" deletes it), who may use it (empty = nobody), deadline
+(write-only: the form never shows it back; "Remove key" deletes it), model (default `minimaxai/minimax-m3.1-flash`:
+on 2026-12-18 it routed 9 of 10 questions right within 2.5 s; Kimi K3.1 Pro answered none within 8 s), who may use it (empty = nobody), deadline
 (8 s), reply length, limits (20 messages per person per hour, 500 per day for everyone, 2 calls at the same time),
 the persona text, and the **Helpers** list (switch one off or keep it for some groups).
 
 | Provider | Endpoint | Model (example) | Key |
 |---|---|---|---|
-| NVIDIA hosted | `https://integrate.api.nvidia.com/v1` | `moonshotai/kimi-k3` | NVIDIA API key |
+| NVIDIA hosted (default) | `https://integrate.api.nvidia.com/v1` | `minimaxai/minimax-m3.1-flash` (default) | NVIDIA API key |
 | vLLM (self-hosted) | `http://<host>:8000/v1` | the served model name | empty, or the server's key |
 | Ollama (self-hosted) | `http://<host>:11434/v1` | `llama3.1` | empty |
 

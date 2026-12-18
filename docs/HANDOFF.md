@@ -19,7 +19,8 @@ them.
   2026-12-18 with the user's NVIDIA key (typed by the user, removed after): `minimaxai/minimax-m3.1-flash` answered 9 of
   10 within 1.4-2.5 s and routed all 9 right (fr, ar, Arabizi); the miss was a free-tier 429. `moonshotai/kimi-k3.1-pro`
   answered none within 8 s (timeouts, "Overloaded" 503, a 30 s empty reply). The free tier returns 429 after a few
-  calls in a row: the 20-per-hour limit does not protect against it.
+  calls in a row: the 20-per-hour limit does not protect against it. **Default model: `minimaxai/minimax-m3.1-flash`**
+  (the user's choice after the check); the switch and the pilot group stay empty, so nothing turns on by itself.
 - 2026-12-18: new module **`his_mascot`** (V1, spec `docs/superpowers/specs/2026-12-18-his-mascot-design.md`,
   plan `docs/superpowers/plans/2026-12-18-his-mascot.md`). Zellij, a zellij ink ring in the bottom corner: a greeting
   and a five-stop spotlight tour on first login (driver.js, vendored, fetched only when a tour starts), the PDF guide

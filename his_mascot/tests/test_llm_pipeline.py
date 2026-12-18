@@ -76,7 +76,7 @@ class TestLlmPipeline(TransactionCase):
 
     def test_off_never_calls(self):
         icp = self.env["ir.config_parameter"].sudo()
-        for key, value in (("enabled", False), ("model", False)):
+        for key, value in (("enabled", False), ("model", " ")):
             enable_llm(self.env, [self.user])
             icp.set_param(f"his_mascot.llm_{key}", value)
             reply, post = self._ask("où est ma demande", answer({"content": "Hello"}))

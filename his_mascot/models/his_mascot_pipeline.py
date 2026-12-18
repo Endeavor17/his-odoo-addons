@@ -37,6 +37,8 @@ _LINKISH = re.compile(r"http|www\.|<|\]\(", re.IGNORECASE)
 _DIGITS = re.compile("[0-9\u0660-\u0669\u06f0-\u06f9]")
 _SENTENCE_END = re.compile(r"[.!?\u061f\u3002](?=\s|$)")
 DEFAULT_BASE_URL = "https://integrate.api.nvidia.com/v1"
+# chosen by the user on 2026-12-18 after the live check (9/10 routed right within 2.5 s on NVIDIA's free tier)
+DEFAULT_MODEL = "minimaxai/minimax-m3.1-flash"
 # (parametre, defaut) des reglages entiers du modele
 INT_PARAMS = {
     "timeout": ("llm_timeout", 8),
@@ -147,7 +149,7 @@ class HisMascotPipeline(models.AbstractModel):
         """Les reglages du modele, ou None s'il est eteint ou incomplet. Jamais envoye au navigateur."""
         icp = self.env["ir.config_parameter"].sudo()
         base_url = (icp.get_param("his_mascot.llm_base_url", DEFAULT_BASE_URL) or "").strip()
-        model = (icp.get_param("his_mascot.llm_model") or "").strip()
+        model = (icp.get_param("his_mascot.llm_model", DEFAULT_MODEL) or "").strip()
         if not icp.get_param("his_mascot.llm_enabled") or not model or not url_allowed(base_url):
             return None
         config = {"base_url": base_url, "api_key": icp.get_param("his_mascot.llm_api_key") or "", "model": model}
