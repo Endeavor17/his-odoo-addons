@@ -18,7 +18,13 @@
         "views/res_config_settings_views.xml",
         "views/menus.xml",
     ],
-    "assets": {"web.assets_backend": []},
+    "assets": {
+        "web.assets_backend": [
+            "his_mascot/static/src/**/*.js",
+            "his_mascot/static/src/**/*.xml",
+            "his_mascot/static/src/**/*.scss",
+        ],
+    },
     "uninstall_hook": "uninstall_hook",
     "installable": True,
 }

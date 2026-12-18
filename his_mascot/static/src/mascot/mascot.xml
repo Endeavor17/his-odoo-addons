@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="his_mascot.Ring">
+        <div class="o_his_mascot_ring" t-att-class="className" t-att-style="style" aria-hidden="true">
+            <div class="o_his_mascot_layer o_his_mascot_rg"><div class="o_his_mascot_fill"/></div>
+            <div class="o_his_mascot_layer o_his_mascot_sp"><div class="o_his_mascot_fill"/></div>
+        </div>
+    </t>
+
+    <t t-name="his_mascot.Mascot">
+        <t t-if="state.enabled and state.display !== 'hidden'">
+            <button t-if="state.display === 'minimized'" type="button" class="o_his_mascot_tab"
+                t-att-title="labels.restore" t-att-aria-label="labels.restore" t-on-click="restore">
+                <MascotRing size="40" bold="true"/>
+            </button>
+            <div t-else="" class="o_his_mascot">
+                <button t-if="state.hasGuide" type="button" class="o_his_mascot_fab o_his_mascot_guide"
+                    t-att-title="labels.guide" t-att-aria-label="labels.guide" t-on-click="onClickGuide">
+                    <i class="fa fa-book" aria-hidden="true"/>
+                </button>
+                <button type="button" class="o_his_mascot_fab o_his_mascot_btn"
+                    t-att-title="state.panelOpen ? labels.close : labels.open"
+                    t-att-aria-label="state.panelOpen ? labels.close : labels.open"
+                    t-att-aria-expanded="state.panelOpen ? 'true' : 'false'" t-on-click="onClickMascot">
+                    <MascotRing size="size" bold="true" mood="state.mood" angle="state.pointAngle"/>
+                </button>
+            </div>
+        </t>
+    </t>
+</templates>
