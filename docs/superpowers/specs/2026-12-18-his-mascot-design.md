@@ -182,15 +182,19 @@ values; a bolder cut of the ring is used at button size; no face.
 
 ## 10. V3 direction: Zellij helps with the ERP (decided by the user on 2026-12-18, not designed yet)
 
-**Decision.** V3 turns Zellij into an ERP helper built on the **OpenAI Agents SDK** (`openai-agents-python`, MIT),
-pointed at the same OpenAI-compatible endpoint as V2. This lifts the brief's "no agent framework" rule **for V3
-only**. V1 stays as built and V2 stays on plain `requests` as planned (Tasks 9 to 11). LangChain stays excluded.
+**Decision.** V2 is skipped: V3 turns Zellij into an ERP helper directly. The model call is **plain `requests` inside
+Odoo**, sending the standard OpenAI-compatible `tools` field. No agent framework, no new Python package, no new
+container. (The user first chose the OpenAI Agents SDK, then dropped it the same day for this reason: installed in the
+Odoo image, version 0.28 adds 33 packages and replaces four that Odoo installed (urllib3, certifi, idna,
+typing_extensions), against the image's rule that pip never replaces a library Odoo installed. It also uploads usage
+traces to OpenAI by default. Running it as a separate service would have isolated it, at the cost of one more
+container to operate. Kept for later, if Zellij ever needs real multi-step work.)
 
-**Why this SDK.** It is small and handles the model / tool / retry loop. It works with any OpenAI-compatible
-endpoint, and its input and output guardrails answer "control the replies". Alternative kept: Pydantic AI (MIT).
-Rejected: smolagents (it executes model-written Python), multi-agent frameworks (CrewAI, AutoGen), memory servers
-(Letta, against "nothing stored"), and separate chat platforms (Dify, Open WebUI, LibreChat). Goose fits a later,
-separate use: staff running it on their own PC with an Odoo MCP server, under their own rights.
+**Why plain `requests` is enough.** In this design the model only picks one helper per question, or writes a short
+chat reply, so there is no multi-step loop to manage. The safety pieces planned for V2 carry over: the key is never
+shown back once saved, an 8 s deadline, at most 2 calls at a time across workers, counters per user and per day, and a
+test of the exact payload sent. Goose fits a later, separate use: staff running it on their own PC with an Odoo MCP
+server, under their own rights.
 
 **Rules the V3 design must keep** (proposed on 2026-12-18; to be settled in the V3 design session):
 - The agent acts as the logged-in user, never `sudo`: Odoo's access rules and the `his_access_base` roles decide
@@ -207,7 +211,6 @@ separate use: staff running it on their own PC with an Odoo MCP server, under th
   own.
 - Logs record the tool, the user and the time, never content. Per tool, a test with a user without the right gets
   nothing, and a payload test proves no ERP data reaches the model.
-- The SDK is a pip dependency of the Odoo image: check it against Odoo's own Python packages before adopting it.
 
 ## Appendix A: the brief, as given by the user on 2026-12-18
 
