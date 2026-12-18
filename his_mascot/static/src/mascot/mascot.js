@@ -4,11 +4,12 @@ import { localization } from "@web/core/l10n/localization";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { ChatPanel } from "../chat/chat_panel";
+import { Greeting } from "../tour/greeting";
 import { MascotRing } from "./ring";
 
 export class Mascot extends Component {
     static template = "his_mascot.Mascot";
-    static components = { ChatPanel, MascotRing };
+    static components = { ChatPanel, Greeting, MascotRing };
     static props = {};
 
     setup() {
@@ -26,6 +27,11 @@ export class Mascot extends Component {
             () => [this.state.enabled && this.state.display === "shown", this.state.hasGuide]
         );
         onWillUnmount(() => document.body.classList.remove("o_his_mascot_on", "o_his_mascot_two"));
+    }
+
+    get showGreeting() {
+        const s = this.state;
+        return !s.onboardingDone && !s.greetingDismissed && !s.panelOpen && !s.touring;
     }
 
     get size() {

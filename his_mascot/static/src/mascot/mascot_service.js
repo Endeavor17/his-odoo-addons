@@ -1,15 +1,18 @@
 import { reactive } from "@odoo/owl";
+import { browser } from "@web/core/browser/browser";
 import { _t } from "@web/core/l10n/translation";
 import { rpc } from "@web/core/network/rpc";
 import { registry } from "@web/core/registry";
 import { user } from "@web/core/user";
 import { session } from "@web/session";
 import { GuideDialog } from "../guide/guide_dialog";
+import { DISMISS_KEY } from "../tour/greeting";
+import { runTour } from "../tour/tour";
 
 const DISPLAYS = ["shown", "minimized", "hidden"];
 
 export const mascotService = {
-    dependencies: ["dialog", "notification"],
+    dependencies: ["dialog", "notification", "orm"],
     start(env, { dialog, notification }) {
         const settings = user.settings || {};
         const state = reactive({
@@ -23,6 +26,8 @@ export const mascotService = {
             pointAngle: 180,
             busy: false,
             typing: false,
+            touring: false,
+            greetingDismissed: Boolean(browser.sessionStorage.getItem(DISMISS_KEY)),
             // in memory only: gone on reload, never stored
             messages: [],
         });
@@ -60,8 +65,9 @@ export const mascotService = {
                 state.panelOpen = false;
                 dialog.add(GuideDialog);
             },
-            // set by tour.js
-            startTour() {},
+            startTour(stepId = null, { fromGreeting = false } = {}) {
+                return runTour(service, env, { stepId, fromGreeting });
+            },
         };
         return service;
     },
