@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="his_mascot_tour_step_view_list" model="ir.ui.view">
+        <field name="name">his.mascot.tour.step.list</field>
+        <field name="model">his.mascot.tour.step</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="selector"/>
+                <field name="open_apps"/>
+                <field name="group_ids" widget="many2many_tags"/>
+            </list>
+        </field>
+    </record>
+    <record id="his_mascot_tour_step_view_form" model="ir.ui.view">
+        <field name="name">his.mascot.tour.step.form</field>
+        <field name="model">his.mascot.tour.step</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="sequence"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="position"/>
+                            <field name="open_apps"/>
+                            <field name="group_ids" widget="many2many_tags"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="body"/>
+                        <field name="selector"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="his_mascot_tour_step_action" model="ir.actions.act_window">
+        <field name="name">Tour stops</field>
+        <field name="res_model">his.mascot.tour.step</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

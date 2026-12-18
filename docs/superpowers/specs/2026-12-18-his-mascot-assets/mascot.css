@@ -1,0 +1,29 @@
+/* Reference motion for the five states, as shown on the canvas.
+   Markup: <div class="m [btn] [waving|pointing|thinking|shocked]" style="--s: 56px">
+             <div class="l rg"><div class="f"></div></div>
+             <div class="l sp"><div class="f"></div></div>
+           </div>
+   --s size, --k tile size ratio, --d drift period, --a angle of the splash on the ring (0deg = lower right),
+   --z scale of the splash. The ring never rotates; only .sp does, and its .f counter-rotates so the tiles stay
+   upright and line up with the ring's. */
+body{margin:0}
+@property --a{syntax:"<angle>";inherits:true;initial-value:0deg}
+@property --z{syntax:"<number>";inherits:true;initial-value:1}
+.m{position:relative;width:var(--s);height:var(--s);flex:none;--t:calc(var(--s)*var(--k,.2));animation:breathe 4s ease-in-out infinite}
+.m .l{position:absolute;inset:0;-webkit-mask:url(ring.svg) center/100% 100% no-repeat;mask:url(ring.svg) center/100% 100% no-repeat}
+.m .sp{-webkit-mask-image:url(splash.svg);mask-image:url(splash.svg);transform:rotate(var(--a)) scale(var(--z));animation:orbit 36s linear infinite}
+.m.btn{--k:.34}.m.btn .rg{-webkit-mask-image:url(ring-button.svg);mask-image:url(ring-button.svg)}.m.btn .sp{-webkit-mask-image:url(splash-button.svg);mask-image:url(splash-button.svg)}
+.m .f{position:absolute;inset:0;background:url(zellij.svg) 0 0/var(--t) calc(var(--t)/2);animation:drift var(--d,18s) linear infinite}
+.m .sp .f{transform:scale(calc(1/var(--z))) rotate(calc(-1*var(--a)))}
+.m.waving .sp{animation:wave .6s ease-in-out infinite alternate}.m.waving .f{animation-duration:calc(var(--d,18s)/3)}
+.m.pointing .sp{--a:180deg;animation:throb 1.1s ease-in-out infinite}
+.m.thinking .sp{animation:orbit 2.6s linear infinite}.m.thinking .f{animation-direction:reverse;animation-duration:calc(var(--d,18s)/2)}
+.m.shocked{animation:jump 1.8s ease-out infinite}.m.shocked .sp{animation:burst 1.8s ease-out infinite}.m.shocked .f{animation-duration:calc(var(--d,18s)/12)}
+@keyframes drift{to{background-position:var(--t) calc(var(--t)/2)}}
+@keyframes breathe{50%{transform:scale(1.05)}}
+@keyframes orbit{to{--a:360deg}}
+@keyframes wave{from{--a:-120deg}to{--a:-55deg}}
+@keyframes throb{50%{--z:1.14}}
+@keyframes jump{0%,40%,100%{transform:none}8%{transform:translateY(-9%) scale(1.12)}16%{transform:translateY(0) scale(1.05)}24%{transform:translateY(-4%) scale(1.09)}}
+@keyframes burst{0%,45%,100%{--z:1}10%{--z:1.45}}
+@media (prefers-reduced-motion:reduce){.m,.m *{animation:none!important}}

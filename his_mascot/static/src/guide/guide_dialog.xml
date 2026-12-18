@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="his_mascot.GuideDialog">
+        <Dialog title="title" size="'xl'" contentClass="'o_his_mascot_guide_dialog'" bodyClass="'p-0'">
+            <iframe class="o_his_mascot_guide_frame" t-ref="iframe" t-att-src="viewerUrl" t-att-title="title"/>
+            <t t-set-slot="footer">
+                <a class="btn btn-primary" t-att-href="downloadUrl" download="">
+                    <i class="fa fa-download" aria-hidden="true"/> Download
+                </a>
+                <a class="btn btn-secondary" t-att-href="viewerUrl" target="_blank" rel="noopener noreferrer">
+                    <i class="fa fa-external-link" aria-hidden="true"/> Open in browser
+                </a>
+                <button type="button" class="btn btn-secondary" t-on-click="props.close">Close</button>
+            </t>
+        </Dialog>
+    </t>
+</templates>

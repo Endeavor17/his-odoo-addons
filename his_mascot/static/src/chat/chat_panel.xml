@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="his_mascot.ChatPanel">
+        <section class="o_his_mascot_panel" t-ref="root" role="dialog" t-att-aria-label="labels.title">
+            <header class="o_his_mascot_panel_head">
+                <MascotRing size="ringSize" mood="state.mood" angle="state.pointAngle"/>
+                <div class="o_his_mascot_panel_name">
+                    <strong t-esc="labels.title"/>
+                    <small t-esc="labels.subtitle"/>
+                </div>
+                <div class="o_his_mascot_panel_tools">
+                    <button type="button" class="btn btn-link" t-att-title="labels.minimize" t-att-aria-label="labels.minimize" t-on-click="minimize"><i class="fa fa-window-minimize" aria-hidden="true"/></button>
+                    <button type="button" class="btn btn-link" t-att-title="labels.hide" t-att-aria-label="labels.hide" t-on-click="hide"><i class="fa fa-eye-slash" aria-hidden="true"/></button>
+                    <button type="button" class="btn btn-link" t-att-title="labels.close" t-att-aria-label="labels.close" t-on-click="close"><i class="oi oi-close" aria-hidden="true"/></button>
+                </div>
+            </header>
+            <p class="o_his_mascot_privacy"><i class="fa fa-lock" aria-hidden="true"/> <t t-esc="labels.privacy"/></p>
+            <div class="o_his_mascot_log" t-ref="log" role="log" aria-live="polite">
+                <div class="o_his_mascot_msg o_his_mascot_msg_her" t-esc="labels.welcome"/>
+                <t t-foreach="state.messages" t-as="m" t-key="m.id">
+                    <div class="o_his_mascot_msg" t-att-class="m.fromMe ? 'o_his_mascot_msg_me' : 'o_his_mascot_msg_her'">
+                        <span t-esc="m.text"/>
+                        <div t-if="m.linkUrl or m.tourStepId" class="o_his_mascot_msg_actions">
+                            <a t-if="m.linkUrl" t-att-href="m.linkUrl" t-att-target="isExternal(m.linkUrl) ? '_blank' : undefined" rel="noopener noreferrer" t-esc="m.linkLabel or m.linkUrl"/>
+                            <button t-if="m.tourStepId" type="button" class="btn btn-sm btn-secondary" t-on-click="() => this.showMe(m.tourStepId)" t-esc="labels.showMe"/>
+                        </div>
+                    </div>
+                </t>
+                <div t-if="state.typing" class="o_his_mascot_msg o_his_mascot_msg_her o_his_mascot_typing" t-att-aria-label="labels.typing">
+                    <span/><span/><span/>
+                </div>
+            </div>
+            <div class="o_his_mascot_quick">
+                <button type="button" class="btn btn-sm btn-secondary" t-on-click="replayTour"><i class="fa fa-map-signs" aria-hidden="true"/> <t t-esc="labels.tour"/></button>
+                <button t-if="state.hasGuide" type="button" class="btn btn-sm btn-secondary" t-on-click="openGuide"><i class="fa fa-book" aria-hidden="true"/> <t t-esc="labels.guide"/></button>
+            </div>
+            <form class="o_his_mascot_compose" t-on-submit.prevent="send">
+                <input type="text" class="form-control" t-ref="input" t-model="local.input" t-att-maxlength="maxChars"
+                    t-att-placeholder="labels.placeholder" t-att-aria-label="labels.placeholder" t-att-disabled="state.busy"
+                    t-on-keydown="onKeydown"/>
+                <button type="submit" class="btn btn-primary" t-att-title="labels.send" t-att-aria-label="labels.send" t-att-disabled="state.busy">
+                    <i class="fa fa-paper-plane" aria-hidden="true"/>
+                </button>
+            </form>
+        </section>
+    </t>
+</templates>

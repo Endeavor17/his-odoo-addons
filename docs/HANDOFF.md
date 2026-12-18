@@ -5,7 +5,15 @@ modules, deployment, current state and known gaps. **Keep it current**: update
 the "State" and "Open items" sections in the same PR as the work that changes
 them.
 
-- Last updated: **2026-12-17 (evening)**: the points PR #161 set aside are fixed (spec
+- Last updated: **2026-12-18**: new module **`his_mascot`** (V1, spec `docs/superpowers/specs/2026-12-18-his-mascot-design.md`,
+  plan `docs/superpowers/plans/2026-12-18-his-mascot.md`). Zellij, a zellij ink ring in the bottom corner: a greeting
+  and a five-stop spotlight tour on first login (driver.js, vendored, fetched only when a tour starts), the PDF guide
+  in a modal (uploaded in Settings > Mascot), and a chat that answers by rule only (joke for a bad word, scripted
+  answers, fallback). No LLM, no business data, no message logged or stored. Odoo's chat bubbles are lifted above
+  her while she is shown; she is raised above the app grid, hidden in Discuss. Backend bundle only (not in the POS,
+  website, portal). Flags on `res.users.settings`. Open: the Darija word list needs a native check, the Arabic copy
+  needs proofreading, no guide PDF is shipped. V2 (optional LLM) waits for the user's go.
+- 2026-12-17 (evening): the points PR #161 set aside are fixed (spec
   `docs/superpowers/specs/2026-12-17-teacher-module-changes-followups-design.md`, migration 19.0.1.6.0).
   "Prepare a New Offer" copies the teaching in force (change lines in, dropped and replaced lines out) and shows
   once. A change offer is refused once the contract it changes is cancelled. A contract cannot be cancelled
@@ -151,7 +159,7 @@ module table is **stale**: it predates purchases, finance, HR, hygiene and roles
 | Stock / purchasing | `his_stock_mdm` (catalogue governance), `his_purchase`, `his_purchase_finance`, `his_patrimoine` (fixed assets) |
 | Facilities / support | `maintenance_university`, `his_hygiene`, `helpdesk_mgmt` + `helpdesk_mgmt_crm` (OCA), `his_helpdesk_identity_bridge` |
 | Website | `his_website` (public site = HIS careers and teacher space; needs `website_hr_recruitment`, links to `/my/teaching` from `his_hr_academic`) |
-| Platform | `his_theme`, `his_web_ui`, `web_responsive` (OCA), `his_mail_async` (invoice PDF and mail off the request), `his_metabase`, `his_discuss` (Discuss skinned like WhatsApp in HIS colours; `tests/test_upgrade_guard.py` fails when an Odoo update moves what it hooks into: fix the hook, never the test) |
+| Platform | `his_theme`, `his_web_ui`, `web_responsive` (OCA), `his_mail_async` (invoice PDF and mail off the request), `his_metabase`, `his_discuss` (Discuss skinned like WhatsApp in HIS colours; `tests/test_upgrade_guard.py` fails when an Odoo update moves what it hooks into: fix the hook, never the test), `his_mascot` (welcome guide Zellij: greeting, tour, PDF guide, rule-based chat; same kind of upgrade guard) |
 | Documents | `report_py3o` (OCA engine: ODT templates → PDF through LibreOffice), `his_report_templates` (template screen, trusted Template Designer group, upload checks; see its README for the security rules) |
 
 Design history: `docs/superpowers/specs/` (what and why) and

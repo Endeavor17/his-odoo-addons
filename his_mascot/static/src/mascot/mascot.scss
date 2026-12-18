@@ -1,0 +1,112 @@
+// The two floating buttons, bottom corner on the reading side's end.
+// Odoo's chat bubbles sit in the same corner (mail/chat_hub.scss): while we are shown they are lifted
+// above us with Odoo's own variable, and drop back as soon as the body class goes.
+$o-his-mascot-fab: 56px;
+$o-his-mascot-fab-sm: 48px;
+$o-his-mascot-gap: 8px;
+$o-his-mascot-bottom: 10px;
+
+.o_his_mascot {
+    position: fixed;
+    inset-inline-end: 25px;
+    bottom: $o-his-mascot-bottom;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: $o-his-mascot-gap;
+}
+
+.o_his_mascot_fab {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: $o-his-mascot-fab;
+    height: $o-his-mascot-fab;
+    padding: 0;
+    border: 1px solid var(--his-line, #{$border-color});
+    border-radius: 50%;
+    background: var(--his-card, #fff);
+    color: var(--his-action, #{$primary});
+    box-shadow: $box-shadow-sm;
+    overflow: visible;
+
+    &:hover {
+        border-color: var(--his-action, #{$primary});
+    }
+    &:focus-visible {
+        outline: 2px solid var(--his-action, #{$primary});
+        outline-offset: 2px;
+    }
+    .fa {
+        font-size: 1.35rem;
+    }
+}
+
+.o_his_mascot_tab {
+    position: fixed;
+    inset-inline-end: 0;
+    bottom: $o-his-mascot-bottom;
+    z-index: 20;
+    width: 24px;
+    height: 48px;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--his-line, #{$border-color});
+    border-inline-end: 0;
+    // half a pill: rounded on the side facing the page only
+    border-start-start-radius: 24px;
+    border-end-start-radius: 24px;
+    background: var(--his-card, #fff);
+    box-shadow: $box-shadow-sm;
+
+    .o_his_mascot_ring {
+        margin-inline-start: 2px;
+    }
+}
+
+// HIS users land on the app grid, a full-screen dropdown at z-index 1024 (web_responsive): stay above it
+// there, under the modals (1050+).
+body.o_apps_menu_opened {
+    .o_his_mascot,
+    .o_his_mascot_tab {
+        z-index: 1025;
+    }
+}
+
+// Lift Odoo's bubbles: beats .o-mail-ChatHub-bubbles.o-liftUp / .o-mobile (two classes) with body + class.
+body.o_his_mascot_on:not(:has(.o-mail-Discuss, .o-mail-ChatWindow.o-mobile)) .o-mail-ChatHub-bubbles {
+    --mail-ChatHub-bubbles-bottomLift: #{$o-his-mascot-fab + $o-his-mascot-bottom};
+}
+body.o_his_mascot_on.o_his_mascot_two:not(:has(.o-mail-Discuss, .o-mail-ChatWindow.o-mobile)) .o-mail-ChatHub-bubbles {
+    --mail-ChatHub-bubbles-bottomLift: #{2 * $o-his-mascot-fab + $o-his-mascot-gap + $o-his-mascot-bottom};
+}
+
+// Out of the way in Discuss and over a phone's full-screen chat.
+body:has(.o-mail-Discuss, .o-mail-ChatWindow.o-mobile) {
+    .o_his_mascot,
+    .o_his_mascot_tab {
+        display: none;
+    }
+}
+
+@include media-breakpoint-down(md) {
+    .o_his_mascot_fab {
+        width: $o-his-mascot-fab-sm;
+        height: $o-his-mascot-fab-sm;
+    }
+    body.o_his_mascot_on:not(:has(.o-mail-Discuss, .o-mail-ChatWindow.o-mobile)) .o-mail-ChatHub-bubbles {
+        --mail-ChatHub-bubbles-bottomLift: #{$o-his-mascot-fab-sm + $o-his-mascot-bottom};
+    }
+    body.o_his_mascot_on.o_his_mascot_two:not(:has(.o-mail-Discuss, .o-mail-ChatWindow.o-mobile)) .o-mail-ChatHub-bubbles {
+        --mail-ChatHub-bubbles-bottomLift: #{2 * $o-his-mascot-fab-sm + $o-his-mascot-gap + $o-his-mascot-bottom};
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .o_his_mascot,
+    .o_his_mascot * {
+        animation: none !important;
+        transition: none !important;
+    }
+}

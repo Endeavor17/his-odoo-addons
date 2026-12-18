@@ -1,0 +1,111 @@
+// driver.js popover in HIS colours: sharp corners, logical properties, no font change.
+.driver-popover.o_his_mascot_tour {
+    border-radius: 0;
+    border: 1px solid var(--his-line, #{$border-color});
+    background: var(--his-card, #fff);
+    color: var(--his-ink, #{$body-color});
+    box-shadow: $box-shadow;
+    font-family: inherit;
+    max-width: 320px;
+    text-align: start;
+
+    .driver-popover-title {
+        font-family: inherit;
+        font-size: 1.05rem;
+        font-weight: 600;
+        color: var(--his-navy-700, #{$primary});
+    }
+    .driver-popover-description {
+        font-family: inherit;
+        color: var(--his-ink, #{$body-color});
+    }
+    .driver-popover-progress-text {
+        color: var(--his-ink-60, #{$text-muted});
+    }
+    .driver-popover-footer button {
+        border-radius: 0;
+        font-family: inherit;
+        text-shadow: none;
+        padding: 4px 10px;
+        border: 1px solid var(--his-line, #{$border-color});
+        background: var(--his-card, #fff);
+        color: var(--his-ink, #{$body-color});
+    }
+    .driver-popover-footer .driver-popover-next-btn {
+        background: var(--his-action, #{$primary});
+        border-color: var(--his-action, #{$primary});
+        color: var(--his-action-ink, #fff);
+    }
+    .driver-popover-close-btn {
+        color: var(--his-ink-60, #{$text-muted});
+    }
+    .driver-popover-arrow-side-left.driver-popover-arrow,
+    .driver-popover-arrow-side-right.driver-popover-arrow,
+    .driver-popover-arrow-side-top.driver-popover-arrow,
+    .driver-popover-arrow-side-bottom.driver-popover-arrow {
+        // keep driver.js's own arrow geometry; only the colour is ours
+        border-color: var(--his-card, #fff);
+    }
+}
+
+.o_his_mascot_greeting {
+    position: fixed;
+    inset-inline-end: 25px;
+    bottom: 10px + 56px + 12px;
+    z-index: 1;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    width: 380px;
+    max-width: calc(100vw - 32px);
+    padding: 16px;
+    padding-inline-end: 36px;
+    background: var(--his-card, #fff);
+    color: var(--his-ink, #{$body-color});
+    border: 1px solid var(--his-line, #{$border-color});
+    box-shadow: $box-shadow;
+    text-align: start;
+
+    strong {
+        display: block;
+        margin-bottom: 4px;
+        color: var(--his-navy-700, #{$primary});
+        font-size: 1.05rem;
+    }
+    p {
+        margin-bottom: 10px;
+    }
+    .btn {
+        border-radius: 0;
+    }
+}
+.o_his_mascot:has(.o_his_mascot_guide) .o_his_mascot_greeting {
+    bottom: 10px + 2 * 56px + 8px + 12px;
+}
+.o_his_mascot_greeting_close {
+    position: absolute;
+    top: 4px;
+    inset-inline-end: 4px;
+    padding: 4px 6px;
+    color: var(--his-ink-60, #{$text-muted});
+}
+.o_his_mascot_greeting_actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+@include media-breakpoint-down(md) {
+    .o_his_mascot_greeting,
+    .o_his_mascot:has(.o_his_mascot_guide) .o_his_mascot_greeting {
+        inset-inline: 8px;
+        bottom: 10px + 48px + 12px;
+        width: auto;
+        max-width: none;
+        .o_his_mascot_ring {
+            --his-mascot-s: 64px !important;
+        }
+    }
+    .o_his_mascot:has(.o_his_mascot_guide) .o_his_mascot_greeting {
+        bottom: 10px + 2 * 48px + 8px + 12px;
+    }
+}

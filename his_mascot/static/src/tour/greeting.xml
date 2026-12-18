@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="his_mascot.Greeting">
+        <section class="o_his_mascot_greeting" role="dialog" t-att-aria-label="labels.title">
+            <button type="button" class="btn btn-link o_his_mascot_greeting_close" t-att-title="labels.close" t-att-aria-label="labels.close" t-on-click="dismiss">
+                <i class="oi oi-close" aria-hidden="true"/>
+            </button>
+            <MascotRing size="96" mood="state.mood"/>
+            <div class="o_his_mascot_greeting_text">
+                <strong t-esc="labels.title"/>
+                <p t-esc="labels.text"/>
+                <div class="o_his_mascot_greeting_actions">
+                    <button type="button" class="btn btn-primary" t-on-click="showMeAround" t-esc="labels.yes"/>
+                    <button type="button" class="btn btn-secondary" t-on-click="noThanks" t-esc="labels.no"/>
+                </div>
+            </div>
+        </section>
+    </t>
+</templates>
