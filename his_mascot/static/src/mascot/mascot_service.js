@@ -21,6 +21,9 @@ export const mascotService = {
             // angle of the splash on the ring while pointing (0deg = lower right, clockwise)
             pointAngle: 180,
             busy: false,
+            typing: false,
+            // in memory only: gone on reload, never stored
+            messages: [],
         });
         const service = {
             state,

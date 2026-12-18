@@ -14,6 +14,7 @@
                 <MascotRing size="40" bold="true"/>
             </button>
             <div t-else="" class="o_his_mascot">
+                <ChatPanel t-if="state.panelOpen"/>
                 <button t-if="state.hasGuide" type="button" class="o_his_mascot_fab o_his_mascot_guide"
                     t-att-title="labels.guide" t-att-aria-label="labels.guide" t-on-click="onClickGuide">
                     <i class="fa fa-book" aria-hidden="true"/>

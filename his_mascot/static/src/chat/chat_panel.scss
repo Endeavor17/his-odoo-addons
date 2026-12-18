@@ -1,0 +1,169 @@
+// Above the two buttons on a desktop, a bottom sheet on a phone. Sharp corners (HIS rule), logical properties.
+$o-his-mascot-panel-bottom: 10px + 56px + 12px;
+
+.o_his_mascot_panel {
+    position: fixed;
+    inset-inline-end: 25px;
+    bottom: $o-his-mascot-panel-bottom;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    width: 360px;
+    // plain CSS min(), not the Sass function
+    max-height: #{"min(600px, calc(100dvh - 140px))"};
+    background: var(--his-card, #fff);
+    color: var(--his-ink, #{$body-color});
+    border: 1px solid var(--his-line, #{$border-color});
+    border-radius: 0;
+    box-shadow: $box-shadow;
+    text-align: start;
+}
+body.o_his_mascot_two .o_his_mascot_panel,
+.o_his_mascot:has(.o_his_mascot_guide) .o_his_mascot_panel {
+    bottom: $o-his-mascot-panel-bottom + 56px + 8px;
+}
+
+.o_his_mascot_panel_head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border-bottom: 1px solid var(--his-line, #{$border-color});
+}
+.o_his_mascot_panel_name {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-width: 0;
+    strong {
+        font-size: 1.1rem;
+        color: var(--his-navy-700, #{$primary});
+    }
+    small {
+        color: var(--his-ink-60, #{$text-muted});
+    }
+}
+.o_his_mascot_panel_tools {
+    display: flex;
+    align-self: flex-start;
+    .btn {
+        padding: 4px 6px;
+        border-radius: 0;
+        color: var(--his-ink-60, #{$text-muted});
+        &:hover {
+            color: var(--his-navy-700, #{$primary});
+        }
+    }
+}
+
+.o_his_mascot_privacy {
+    margin: 0;
+    padding: 6px 12px;
+    font-size: 0.85rem;
+    color: var(--his-ink-60, #{$text-muted});
+    background: var(--his-paper, #{$gray-100});
+    border-bottom: 1px solid var(--his-line-soft, #{$border-color});
+}
+
+.o_his_mascot_log {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1 1 auto;
+    min-height: 120px;
+    overflow-y: auto;
+    padding: 12px;
+}
+.o_his_mascot_msg {
+    max-width: 85%;
+    padding: 8px 10px;
+    border-radius: 4px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.o_his_mascot_msg_her {
+    align-self: flex-start;
+    background: var(--his-navy-50, #{$gray-100});
+    border-start-start-radius: 0;
+}
+.o_his_mascot_msg_me {
+    align-self: flex-end;
+    background: var(--his-navy-700, #{$primary});
+    color: var(--his-on-navy, #fff);
+    border-start-end-radius: 0;
+}
+.o_his_mascot_msg_actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+    .btn {
+        border-radius: 0;
+    }
+}
+.o_his_mascot_typing {
+    display: flex;
+    gap: 4px;
+    span {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--his-navy-500, #{$secondary});
+        animation: o_his_mascot_dot 1s ease-in-out infinite;
+        &:nth-child(2) {
+            animation-delay: 0.15s;
+        }
+        &:nth-child(3) {
+            animation-delay: 0.3s;
+        }
+    }
+}
+@keyframes o_his_mascot_dot {
+    0%,
+    100% {
+        opacity: 0.3;
+    }
+    50% {
+        opacity: 1;
+    }
+}
+
+.o_his_mascot_quick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 0 12px 8px;
+    .btn {
+        border-radius: 0;
+    }
+}
+.o_his_mascot_compose {
+    display: flex;
+    gap: 6px;
+    padding: 8px 12px 12px;
+    border-top: 1px solid var(--his-line-soft, #{$border-color});
+    .form-control,
+    .btn {
+        border-radius: 0;
+    }
+}
+
+@include media-breakpoint-down(md) {
+    .o_his_mascot_panel,
+    body.o_his_mascot_two .o_his_mascot_panel,
+    .o_his_mascot:has(.o_his_mascot_guide) .o_his_mascot_panel {
+        inset-inline: 0;
+        bottom: 0;
+        width: auto;
+        max-height: 85dvh;
+        box-shadow: $box-shadow-lg;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .o_his_mascot_typing span {
+        animation: none;
+        opacity: 0.7;
+    }
+}

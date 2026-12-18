@@ -3,11 +3,12 @@ import { _t } from "@web/core/l10n/translation";
 import { localization } from "@web/core/l10n/localization";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
+import { ChatPanel } from "../chat/chat_panel";
 import { MascotRing } from "./ring";
 
 export class Mascot extends Component {
     static template = "his_mascot.Mascot";
-    static components = { MascotRing };
+    static components = { ChatPanel, MascotRing };
     static props = {};
 
     setup() {
