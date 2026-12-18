@@ -1,0 +1,729 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* his_mascot
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20260926\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-18 15:59+0000\n"
+"PO-Revision-Date: 2026-12-18 15:59+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: his_mascot
+#. odoo-python
+#: code:addons/his_mascot/models/his_mascot_pipeline.py:0
+msgid "...fine, this time I will say nothing."
+msgstr "...bon, pour cette fois je ne dis rien."
+
+#. module: his_mascot
+#. odoo-python
+#: code:addons/his_mascot/models/his_mascot_answer.py:0
+msgid "A link must start with / or https://."
+msgstr "Un lien doit commencer par / ou https://."
+
+#. module: his_mascot
+#: model:ir.model.fields,help:his_mascot.field_his_mascot_answer__link_url
+msgid "A page of this site (starting with /) or an https:// address."
+msgstr "Une page de ce site (commençant par /) ou une adresse https://."
+
+#. module: his_mascot
+#: model:ir.model.fields.selection,name:his_mascot.selection__his_mascot_tour_step__position__top
+msgid "Above"
+msgstr "Au-dessus"
+
+#. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_answer__active
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_badword__active
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_tour_step__active
+msgid "Active"
+msgstr "Actif"
+
+#. module: his_mascot
+#: model_terms:ir.actions.act_window,help:his_mascot.his_mascot_badword_action
+msgid "Add a word or a phrase"
+msgstr "Ajoutez un mot ou une expression"
+
+#. module: his_mascot
+#: model:ir.model.fields,help:his_mascot.field_his_mascot_answer__tour_step_id
+msgid "Adds a Show me button that starts the tour here."
+msgstr "Ajoute un bouton Montre-moi qui lance la visite à cet endroit."
+
+#. module: his_mascot
+#: model:ir.model.fields.selection,name:his_mascot.selection__his_mascot_tour_step__position__end
+msgid "After"
+msgstr "Après"
+
+#. module: his_mascot
+#: model:his.mascot.tour.step,name:his_mascot.step_apps
+msgid "All your apps"
+msgstr "Toutes tes applications"
+
+#. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_answer__answer
+msgid "Answer"
+msgstr "Réponse"
+
+#. module: his_mascot
+#: model:ir.actions.act_window,name:his_mascot.his_mascot_answer_action
+#: model:ir.ui.menu,name:his_mascot.menu_his_mascot_answer
+#: model_terms:ir.ui.view,arch_db:his_mascot.res_config_settings_view_form_his_mascot
+msgid "Answers"
+msgstr "Réponses"
+
+#. module: his_mascot
+#: model:ir.model.fields.selection,name:his_mascot.selection__his_mascot_badword__lang__ar
+msgid "Arabic"
+msgstr "Arabe"
+
+#. module: his_mascot
+#: model_terms:ir.ui.view,arch_db:his_mascot.his_mascot_answer_view_form
+#: model_terms:ir.ui.view,arch_db:his_mascot.his_mascot_answer_view_search
+#: model_terms:ir.ui.view,arch_db:his_mascot.his_mascot_badword_view_search
+#: model_terms:ir.ui.view,arch_db:his_mascot.his_mascot_tour_step_view_form
+msgid "Archived"
+msgstr "Archivé"
+
+#. module: his_mascot
+#. odoo-javascript
+#: code:addons/his_mascot/static/src/tour/tour.js:0
+msgid "Back"
+msgstr "Retour"
+
+#. module: his_mascot
+#: model:ir.model.fields.selection,name:his_mascot.selection__his_mascot_tour_step__position__start
+msgid "Before (reading direction)"
+msgstr "Avant (sens de lecture)"
+
+#. module: his_mascot
+#: model:ir.model.fields.selection,name:his_mascot.selection__his_mascot_tour_step__position__bottom
+msgid "Below"
+msgstr "En dessous"
+
+#. module: his_mascot
+#: model:ir.model.fields,help:his_mascot.field_his_mascot_tour_step__selector
+msgid ""
+"CSS selector of the element to show. A stop whose element is absent or "
+"hidden is skipped."
+msgstr ""
+"Sélecteur CSS de l'élément à montrer. Une étape dont l'élément est absent ou"
+" masqué est sautée."
+
+#. module: his_mascot
+#: model:his.mascot.tour.step,body:his_mascot.step_discuss
+msgid "Chat with your colleagues, alone or in groups, and call them."
+msgstr "Discute avec tes collègues, seul à seul ou en groupe, et appelle-les."
+
+#. module: his_mascot
+#. odoo-javascript
+#: code:addons/his_mascot/static/src/chat/chat_panel.js:0
+#: code:addons/his_mascot/static/src/guide/guide_dialog.xml:0
+#: code:addons/his_mascot/static/src/tour/greeting.js:0
+msgid "Close"
+msgstr "Fermer"
+
+#. module: his_mascot
+#. odoo-javascript
+#: code:addons/his_mascot/static/src/mascot/mascot.js:0
+msgid "Close the chat"
+msgstr "Fermer la discussion"
+
+#. module: his_mascot
+#: model:ir.model,name:his_mascot.model_res_company
+msgid "Companies"
+msgstr "Sociétés"
+
+#. module: his_mascot
+#: model:ir.model,name:his_mascot.model_res_config_settings
+msgid "Config Settings"
+msgstr "Paramètres de configuration"
+
+#. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_answer__create_uid
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_badword__create_uid
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_tour_step__create_uid
+msgid "Created by"
+msgstr "Créé par"
+
+#. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_answer__create_date
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_badword__create_date
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_tour_step__create_date
+msgid "Created on"
+msgstr "Créé le"
+
+#. module: his_mascot
+#: model:ir.model.fields.selection,name:his_mascot.selection__his_mascot_badword__lang__dz_ar
+msgid "Darija (Arabic script)"
+msgstr "Darija (écriture arabe)"
+
+#. module: his_mascot
+#: model:ir.model.fields.selection,name:his_mascot.selection__his_mascot_badword__lang__dz_latn
+msgid "Darija (Latin script)"
+msgstr "Darija (écriture latine)"
+
+#. module: his_mascot
+#: model:his.mascot.tour.step,name:his_mascot.step_discuss
+msgid "Discuss"
+msgstr "Discussion"
+
+#. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_answer__display_name
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_badword__display_name
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_pipeline__display_name
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_tour_step__display_name
+#: model:ir.model.fields,field_description:his_mascot.field_ir_http__display_name
+#: model:ir.model.fields,field_description:his_mascot.field_res_company__display_name
+#: model:ir.model.fields,field_description:his_mascot.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:his_mascot.field_res_users_settings__display_name
+msgid "Display Name"
+msgstr "Nom d'affichage"
+
+#. module: his_mascot
+#. odoo-javascript
+#: code:addons/his_mascot/static/src/chat/chat_panel.js:0
+msgid "Do not share any personal or professional data with me."
+msgstr "Ne partage aucune donnée personnelle ou professionnelle avec moi."
+
+#. module: his_mascot
+#. odoo-javascript
+#: code:addons/his_mascot/static/src/tour/tour.js:0
+msgid "Done"
+msgstr "Terminé"
+
+#. module: his_mascot
+#. odoo-javascript
+#: code:addons/his_mascot/static/src/guide/guide_dialog.xml:0
+msgid "Download"
+msgstr "Télécharger"
+
+#. module: his_mascot
+#: model:ir.model.fields,help:his_mascot.field_his_mascot_tour_step__group_ids
+msgid "Empty: everybody."
+msgstr "Vide : tout le monde."
+
+#. module: his_mascot
+#: model:ir.model.fields.selection,name:his_mascot.selection__his_mascot_answer__kind__fallback
+msgid "Fallback"
+msgstr "Réponse par défaut"
+
+#. module: his_mascot
+#: model:ir.model.fields.selection,name:his_mascot.selection__his_mascot_badword__lang__fr
+msgid "French"
+msgstr "Français"
+
+#. module: his_mascot
+#: model:his.mascot.answer,answer:his_mascot.answer_tour
+msgid ""
+"Gladly. Click \"Show me\" and I will walk you through the main places again."
+msgstr ""
+"Avec plaisir. Clique sur « Montre-moi » et je te refais le tour des endroits"
+" principaux."
+
+#. module: his_mascot
+#. odoo-javascript
+#: code:addons/his_mascot/static/src/guide/guide_dialog.js:0
+#: model_terms:ir.ui.view,arch_db:his_mascot.res_config_settings_view_form_his_mascot
+msgid "Guide"
+msgstr "Guide"
+
+#. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_res_company__his_mascot_guide_pdf
+#: model:ir.model.fields,field_description:his_mascot.field_res_config_settings__his_mascot_guide_pdf
+msgid "Guide (PDF)"
+msgstr "Guide (PDF)"
+
+#. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_res_company__his_mascot_guide_filename
+#: model:ir.model.fields,field_description:his_mascot.field_res_config_settings__his_mascot_guide_filename
+msgid "Guide file name"
+msgstr "Nom du fichier du guide"
+
+#. module: his_mascot
+#: model:ir.model,name:his_mascot.model_ir_http
+msgid "HTTP Routing"
+msgstr "Routage HTTP"
+
+#. module: his_mascot
+#. odoo-javascript
+#: code:addons/his_mascot/static/src/chat/chat_panel.js:0
+msgid "Hello! Ask me where things are, or pick one of the actions below."
+msgstr ""
+"Bonjour ! Demande-moi où se trouvent les choses, ou choisis une des actions "
+"ci-dessous."
+
+#. module: his_mascot
+#: model:his.mascot.answer,answer:his_mascot.answer_greeting
+msgid ""
+"Hello! I am Zellij, your guide to the HIS portal. Ask me where things are, "
+"or let me show you around."
+msgstr ""
+"Bonjour ! Je suis Zellij, ta guide dans le portail HIS. Demande-moi où se "
+"trouvent les choses, ou laisse-moi te faire visiter."
+
+#. module: his_mascot
+#: model:ir.model.fields.selection,name:his_mascot.selection__res_users_settings__his_mascot_display__hidden
+msgid "Hidden"
+msgstr "Masquée"
+
+#. module: his_mascot
+#. odoo-javascript
+#: code:addons/his_mascot/static/src/chat/chat_panel.js:0
+msgid "Hide"
+msgstr "Masquer"
+
+#. module: his_mascot
+#. odoo-javascript
+#: code:addons/his_mascot/static/src/mascot/user_menu_item.js:0
+msgid "Hide Zellij"
+msgstr "Masquer Zellij"
+
+#. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_res_config_settings__his_mascot_fallback_id
+msgid "Fallback answer"
+msgstr "Réponse par défaut"
+
+#. module: his_mascot
+#: model:his.mascot.answer,answer:his_mascot.answer_who
+msgid ""
+"I am Zellij, the welcome guide of the HIS portal. I can show you around and "
+"open the guide. I cannot see any of your data."
+msgstr ""
+"Je suis Zellij, la guide d'accueil du portail HIS. Je peux te faire visiter "
+"et ouvrir le guide. Je ne vois aucune de tes données."
+
+#. module: his_mascot
+#. odoo-javascript
+#: code:addons/his_mascot/static/src/tour/greeting.js:0
+msgid "I am Zellij. Shall I show you where things are? It takes one minute."
+msgstr ""
+"Je suis Zellij. Je te montre où se trouvent les choses ? Ça prend une "
+"minute."
+
+#. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_answer__id
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_badword__id
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_pipeline__id
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_tour_step__id
+#: model:ir.model.fields,field_description:his_mascot.field_ir_http__id
+#: model:ir.model.fields,field_description:his_mascot.field_res_company__id
+#: model:ir.model.fields,field_description:his_mascot.field_res_config_settings__id
+#: model:ir.model.fields,field_description:his_mascot.field_res_users_settings__id
+msgid "ID"
+msgstr "ID"
+
+#. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_answer__kind
+msgid "Kind"
+msgstr "Type"
+
+#. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_badword__lang
+#: model_terms:ir.ui.view,arch_db:his_mascot.his_mascot_badword_view_search
+msgid "Language"
+msgstr "Langue"
+
+#. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_answer__write_uid
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_badword__write_uid
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_tour_step__write_uid
+msgid "Last Updated by"
+msgstr "Dernière mise à jour par"
+
+#. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_answer__write_date
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_badword__write_date
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_tour_step__write_date
+msgid "Last Updated on"
+msgstr "Dernière mise à jour le"
+
+#. module: his_mascot
+#: model:his.mascot.answer,answer:his_mascot.answer_leave
+msgid ""
+"Leave requests are made in My Space: open the app menu at the top and choose"
+" My Space."
+msgstr ""
+"Les demandes de congé se font dans Mon espace : ouvre le menu des "
+"applications en haut et choisis Mon espace."
+
+#. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_answer__link_url
+msgid "Link"
+msgstr "Lien"
+
+#. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_answer__link_label
+msgid "Link Label"
+msgstr "Libellé du lien"
+
+#. module: his_mascot
+#: model:ir.ui.menu,name:his_mascot.menu_his_mascot_root
+#: model_terms:ir.ui.view,arch_db:his_mascot.res_config_settings_view_form_his_mascot
+msgid "Mascot"
+msgstr "Mascotte"
+
+#. module: his_mascot
+#: model:ir.model,name:his_mascot.model_his_mascot_answer
+msgid "Mascot answer"
+msgstr "Réponse de la mascotte"
+
+#. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_res_users_settings__his_mascot_display
+msgid "Mascot display"
+msgstr "Affichage de la mascotte"
+
+#. module: his_mascot
+#: model:ir.model,name:his_mascot.model_his_mascot_pipeline
+msgid "Mascot message pipeline"
+msgstr "Traitement des messages de la mascotte"
+
+#. module: his_mascot
+#: model:ir.model,name:his_mascot.model_his_mascot_tour_step
+msgid "Mascot tour stop"
+msgstr "Étape de la visite"
+
+#. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_res_users_settings__his_mascot_onboarding_done
+msgid "Mascot welcome done"
+msgstr "Accueil de la mascotte vu"
+
+#. module: his_mascot
+#: model:ir.model,name:his_mascot.model_his_mascot_badword
+msgid "Mascot word list"
+msgstr "Liste de mots de la mascotte"
+
+#. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_res_config_settings__his_mascot_fallback_message
+msgid "Message when she has no answer"
+msgstr "Message quand elle n'a pas de réponse"
+
+#. module: his_mascot
+#. odoo-javascript
+#: code:addons/his_mascot/static/src/chat/chat_panel.js:0
+msgid "Minimise"
+msgstr "Réduire"
+
+#. module: his_mascot
+#: model:ir.model.fields.selection,name:his_mascot.selection__res_users_settings__his_mascot_display__minimized
+msgid "Minimised"
+msgstr "Réduite"
+
+#. module: his_mascot
+#: model:his.mascot.tour.step,name:his_mascot.step_my_space
+msgid "My Space"
+msgstr "Mon espace"
+
+#. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_answer__name
+msgid "Name"
+msgstr "Nom"
+
+#. module: his_mascot
+#. odoo-javascript
+#: code:addons/his_mascot/static/src/tour/tour.js:0
+msgid "Next"
+msgstr "Suivant"
+
+#. module: his_mascot
+#. odoo-javascript
+#: code:addons/his_mascot/static/src/tour/greeting.js:0
+msgid "No thanks"
+msgstr "Non merci"
+
+#. module: his_mascot
+#. odoo-python
+#: code:addons/his_mascot/models/his_mascot_pipeline.py:0
+msgid "Noted. I am filing a report to Mr Bounoua, CIO, with HR in copy..."
+msgstr ""
+"C'est noté. Je fais un rapport à M. Bounoua, DSI, avec les RH en copie..."
+
+#. module: his_mascot
+#. odoo-javascript
+#: code:addons/his_mascot/static/src/tour/tour.js:0
+msgid "Nothing to show here"
+msgstr "Rien à montrer ici"
+
+#. module: his_mascot
+#: model:ir.model.fields,help:his_mascot.field_his_mascot_answer__triggers
+msgid ""
+"One trigger per line. Accents and capitals are ignored; whole words only."
+msgstr ""
+"Un déclencheur par ligne. Les accents et les majuscules sont ignorés ; mots "
+"entiers seulement."
+
+#. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_tour_step__group_ids
+msgid "Only for"
+msgstr "Seulement pour"
+
+#. module: his_mascot
+#. odoo-javascript
+#: code:addons/his_mascot/static/src/guide/guide_dialog.xml:0
+msgid "Open in browser"
+msgstr "Ouvrir dans le navigateur"
+
+#. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_tour_step__open_apps
+msgid "Open the app menu first"
+msgstr "Ouvrir d'abord le menu des applications"
+
+#. module: his_mascot
+#. odoo-javascript
+#: code:addons/his_mascot/static/src/mascot/mascot.js:0
+msgid "Open the chat with Zellij"
+msgstr "Ouvrir la discussion avec Zellij"
+
+#. module: his_mascot
+#. odoo-javascript
+#: code:addons/his_mascot/static/src/chat/chat_panel.js:0
+#: code:addons/his_mascot/static/src/mascot/mascot.js:0
+msgid "Open the guide"
+msgstr "Ouvrir le guide"
+
+#. module: his_mascot
+#. odoo-javascript
+#. odoo-python
+#: code:addons/his_mascot/models/his_mascot_pipeline.py:0
+#: code:addons/his_mascot/static/src/chat/chat_panel.js:0
+#: model:his.mascot.answer,answer:his_mascot.answer_fallback
+msgid ""
+"Please excuse my ignorance, the Digital Transformation team is working on "
+"adding more intelligence to me once capacity allows it."
+msgstr ""
+"Excuse mon ignorance : l'équipe Transformation digitale travaille à me "
+"rendre plus intelligente dès que ses capacités le permettront."
+
+#. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_tour_step__position
+msgid "Position"
+msgstr "Position"
+
+#. module: his_mascot
+#. odoo-javascript
+#: code:addons/his_mascot/static/src/chat/chat_panel.js:0
+msgid "Replay the tour"
+msgstr "Revoir la visite"
+
+#. module: his_mascot
+#: model:ir.model.fields.selection,name:his_mascot.selection__his_mascot_answer__kind__scripted
+msgid "Scripted answer"
+msgstr "Réponse prévue"
+
+#. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_tour_step__selector
+msgid "Selector"
+msgstr "Sélecteur"
+
+#. module: his_mascot
+#. odoo-javascript
+#: code:addons/his_mascot/static/src/chat/chat_panel.js:0
+msgid "Send"
+msgstr "Envoyer"
+
+#. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_answer__sequence
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_tour_step__sequence
+msgid "Sequence"
+msgstr "Séquence"
+
+#. module: his_mascot
+#. odoo-javascript
+#: code:addons/his_mascot/static/src/mascot/mascot_service.js:0
+msgid "She is hidden. Bring her back from your user menu."
+msgstr "Elle est masquée. Fais-la revenir depuis ton menu utilisateur."
+
+#. module: his_mascot
+#. odoo-javascript
+#: code:addons/his_mascot/static/src/mascot/mascot.js:0
+#: code:addons/his_mascot/static/src/mascot/user_menu_item.js:0
+msgid "Show Zellij"
+msgstr "Afficher Zellij"
+
+#. module: his_mascot
+#. odoo-javascript
+#: code:addons/his_mascot/static/src/chat/chat_panel.js:0
+msgid "Show me"
+msgstr "Montre-moi"
+
+#. module: his_mascot
+#. odoo-javascript
+#: code:addons/his_mascot/static/src/tour/greeting.js:0
+msgid "Show me around"
+msgstr "Fais-moi visiter"
+
+#. module: his_mascot
+#: model:ir.model.fields.selection,name:his_mascot.selection__res_users_settings__his_mascot_display__shown
+msgid "Shown"
+msgstr "Affichée"
+
+#. module: his_mascot
+#: model_terms:ir.ui.view,arch_db:his_mascot.res_config_settings_view_form_his_mascot
+msgid ""
+"Shown when no scripted answer matches. Translate it with the language "
+"button."
+msgstr ""
+"Affiché quand aucune réponse prévue ne correspond. Traduis-le avec le bouton"
+" de langue."
+
+#. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_tour_step__body
+msgid "Text"
+msgstr "Texte"
+
+#. module: his_mascot
+#: model_terms:ir.ui.view,arch_db:his_mascot.res_config_settings_view_form_his_mascot
+msgid ""
+"The PDF that the Guide button opens. Without one, the button is hidden."
+msgstr "Le PDF qu'ouvre le bouton Guide. Sans PDF, le bouton est masqué."
+
+#. module: his_mascot
+#: model:his.mascot.tour.step,body:his_mascot.step_guide
+msgid "The complete guide, as a PDF, opens here without leaving your page."
+msgstr "Le guide complet, en PDF, s'ouvre ici sans quitter ta page."
+
+#. module: his_mascot
+#: model:his.mascot.tour.step,name:his_mascot.step_guide
+msgid "The guide"
+msgstr "Le guide"
+
+#. module: his_mascot
+#. odoo-python
+#: code:addons/his_mascot/models/res_company.py:0
+msgid "The guide must be a PDF file."
+msgstr "Le guide doit être un fichier PDF."
+
+#. module: his_mascot
+#: model:his.mascot.answer,answer:his_mascot.answer_guide
+msgid ""
+"The guide opens with the book button just above me, or with \"Open the "
+"guide\" in this panel. If you do not see it, no guide has been published "
+"yet."
+msgstr ""
+"Le guide s'ouvre avec le bouton livre juste au-dessus de moi, ou avec « "
+"Ouvrir le guide » dans ce panneau. Si tu ne le vois pas, aucun guide n'a "
+"encore été publié."
+
+#. module: his_mascot
+#: model:his.mascot.tour.step,body:his_mascot.step_apps
+msgid ""
+"This button opens the menu of every application you can use. It is your "
+"starting point."
+msgstr ""
+"Ce bouton ouvre le menu de toutes les applications que tu peux utiliser. "
+"C'est ton point de départ."
+
+#. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_tour_step__name
+msgid "Title"
+msgstr "Titre"
+
+#. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_answer__tour_step_id
+msgid "Tour stop"
+msgstr "Étape de la visite"
+
+#. module: his_mascot
+#: model:ir.actions.act_window,name:his_mascot.his_mascot_tour_step_action
+#: model:ir.ui.menu,name:his_mascot.menu_his_mascot_tour_step
+#: model_terms:ir.ui.view,arch_db:his_mascot.res_config_settings_view_form_his_mascot
+msgid "Tour stops"
+msgstr "Étapes de la visite"
+
+#. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_answer__triggers
+msgid "Triggers"
+msgstr "Déclencheurs"
+
+#. module: his_mascot
+#: model:ir.model,name:his_mascot.model_res_users_settings
+msgid "User Settings"
+msgstr "Paramètres utilisateur"
+
+#. module: his_mascot
+#. odoo-javascript
+#: code:addons/his_mascot/static/src/tour/greeting.js:0
+msgid "Welcome to the HIS portal!"
+msgstr "Bienvenue sur le portail HIS !"
+
+#. module: his_mascot
+#: model_terms:ir.ui.view,arch_db:his_mascot.res_config_settings_view_form_his_mascot
+msgid "When she has no answer"
+msgstr "Quand elle n'a pas de réponse"
+
+#. module: his_mascot
+#: model_terms:ir.actions.act_window,help:his_mascot.his_mascot_badword_action
+msgid ""
+"Whole words only, accents, capitals and repeated letters are ignored. A "
+"message that contains one gets the joke reply and is never sent anywhere."
+msgstr ""
+"Mots entiers seulement ; les accents, les majuscules et les lettres répétées"
+" sont ignorés. Un message qui en contient un reçoit la réponse humoristique "
+"et n'est envoyé nulle part."
+
+#. module: his_mascot
+#: model:ir.actions.act_window,name:his_mascot.his_mascot_badword_action
+#: model:ir.ui.menu,name:his_mascot.menu_his_mascot_badword
+#: model_terms:ir.ui.view,arch_db:his_mascot.res_config_settings_view_form_his_mascot
+msgid "Word list"
+msgstr "Liste de mots"
+
+#. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_badword__name
+msgid "Word or phrase"
+msgstr "Mot ou expression"
+
+#. module: his_mascot
+#. odoo-javascript
+#: code:addons/his_mascot/static/src/chat/chat_panel.js:0
+msgid "Write a message..."
+msgstr "Écris un message..."
+
+#. module: his_mascot
+#: model:his.mascot.answer,answer:his_mascot.answer_thanks
+msgid "You are welcome!"
+msgstr "Avec plaisir !"
+
+#. module: his_mascot
+#. odoo-javascript
+#: code:addons/his_mascot/static/src/chat/chat_panel.js:0
+msgid "Your guide to the HIS portal"
+msgstr "Ta guide dans le portail HIS"
+
+#. module: his_mascot
+#: model:his.mascot.tour.step,body:his_mascot.step_profile
+msgid "Your name at the top: your preferences, your language and logging out."
+msgstr "Ton nom en haut : tes préférences, ta langue et la déconnexion."
+
+#. module: his_mascot
+#: model:his.mascot.tour.step,body:his_mascot.step_my_space
+msgid "Your own corner: leave, payslips, documents and requests."
+msgstr "Ton espace à toi : congés, bulletins de paie, documents et demandes."
+
+#. module: his_mascot
+#: model:his.mascot.tour.step,name:his_mascot.step_profile
+msgid "Your profile"
+msgstr "Ton profil"
+
+#. module: his_mascot
+#. odoo-javascript
+#: code:addons/his_mascot/static/src/chat/chat_panel.js:0
+msgid "Zellij"
+msgstr "Zellij"
+
+#. module: his_mascot
+#. odoo-javascript
+#: code:addons/his_mascot/static/src/chat/chat_panel.js:0
+msgid "Zellij is typing"
+msgstr "Zellij écrit"
+
+#. module: his_mascot
+#. odoo-javascript
+#: code:addons/his_mascot/static/src/tour/tour.js:0
+msgid "{{current}} of {{total}}"
+msgstr "{{current}} sur {{total}}"

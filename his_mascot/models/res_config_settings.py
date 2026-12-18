@@ -9,6 +9,7 @@ class ResConfigSettings(models.TransientModel):
     his_mascot_guide_filename = fields.Char(related="company_id.his_mascot_guide_filename", readonly=False)
     his_mascot_fallback_id = fields.Many2one(
         "his.mascot.answer",
+        string="Fallback answer",
         default=lambda self: self.env.ref("his_mascot.answer_fallback", raise_if_not_found=False),
         domain=[("kind", "=", "fallback")],
     )
