@@ -10,7 +10,7 @@
         <record id="step_my_space" model="his.mascot.tour.step">
             <field name="sequence">20</field>
             <field name="name">My Space</field>
-            <field name="body">Your own corner: leave, payslips, documents and requests.</field>
+            <field name="body">Your own corner: leave, to-dos and requests.</field>
             <field name="selector">a.o-app-menu-item[data-menu-xmlid="his_hr_space.menu_his_space_root"]</field>
             <field name="open_apps" eval="True"/>
         </record>

@@ -16,6 +16,29 @@ JOKE = (
 )
 
 
+DEFAULT_BASE_URL = "https://integrate.api.nvidia.com/v1"
+# (parametre, defaut) des reglages entiers du modele
+INT_PARAMS = {
+    "timeout": ("llm_timeout", 8),
+    "max_tokens": ("llm_max_tokens", 300),
+    "hourly": ("llm_user_hourly_limit", 20),
+    "daily": ("llm_daily_cap", 500),
+    "concurrent": ("llm_max_concurrent", 2),
+}
+
+
+def url_allowed(url):
+    return (url or "").strip().startswith(("http://", "https://"))
+
+
+def _int(value, default):
+    try:
+        number = int(value)
+    except (TypeError, ValueError):
+        return default
+    return number if number > 0 else default
+
+
 class HisMascotPipeline(models.AbstractModel):
     """Repond a un message, dans cet ordre : vide ou trop long, gros mot, reponse scriptee, repli.
 
@@ -43,6 +66,26 @@ class HisMascotPipeline(models.AbstractModel):
                 "tour_step_id": answer.tour_step_id.id or False,
             }
         return self._fallback()
+
+    @api.model
+    def _llm_config(self):
+        """Les reglages du modele, ou None s'il est eteint ou incomplet. Jamais envoye au navigateur."""
+        icp = self.env["ir.config_parameter"].sudo()
+        base_url = (icp.get_param("his_mascot.llm_base_url", DEFAULT_BASE_URL) or "").strip()
+        model = (icp.get_param("his_mascot.llm_model") or "").strip()
+        if not icp.get_param("his_mascot.llm_enabled") or not model or not url_allowed(base_url):
+            return None
+        config = {"base_url": base_url, "api_key": icp.get_param("his_mascot.llm_api_key") or "", "model": model}
+        for name, (key, default) in INT_PARAMS.items():
+            config[name] = _int(icp.get_param(f"his_mascot.{key}"), default)
+        return config
+
+    @api.model
+    def _llm_on_for(self, user):
+        if not self._llm_config():
+            return False
+        groups = self.env.company.sudo().his_mascot_llm_group_ids
+        return bool(groups & user.sudo().all_group_ids)
 
     @api.model
     def _fallback(self):

@@ -13,7 +13,7 @@ class HisMascotAnswer(models.Model):
     sequence = fields.Integer(default=10)
     name = fields.Char(required=True)
     kind = fields.Selection(
-        [("scripted", "Scripted answer"), ("fallback", "Fallback")],
+        [("scripted", "Scripted answer"), ("fallback", "Fallback"), ("persona", "Model persona")],
         required=True,
         default="scripted",
     )

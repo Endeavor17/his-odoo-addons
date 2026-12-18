@@ -22,6 +22,62 @@
                             <button name="%(his_mascot_badword_action)d" type="action" string="Word list" icon="oi-arrow-right" class="btn-link"/>
                         </div>
                     </setting>
+                    <setting id="his_mascot_llm" string="Language model"
+                        help="She picks one of her helpers for a question, or chats. The model receives only what the person types, never ERP data.">
+                        <field name="his_mascot_llm_enabled"/>
+                        <div class="mt8" invisible="not his_mascot_llm_enabled">
+                            <div class="row">
+                                <label for="his_mascot_llm_base_url" class="col-lg-4 o_light_label"/>
+                                <field name="his_mascot_llm_base_url" class="col-lg-8"/>
+                            </div>
+                            <div class="row">
+                                <label for="his_mascot_llm_model" class="col-lg-4 o_light_label"/>
+                                <field name="his_mascot_llm_model" class="col-lg-8" placeholder="e.g. moonshotai/kimi-k3"/>
+                            </div>
+                            <div class="row">
+                                <label for="his_mascot_llm_api_key" class="col-lg-4 o_light_label"/>
+                                <div class="col-lg-8">
+                                    <field name="his_mascot_llm_key_set" invisible="1"/>
+                                    <field name="his_mascot_llm_api_key" password="True" autocomplete="new-password"
+                                        placeholder="Leave empty to keep the stored key"/>
+                                    <div invisible="not his_mascot_llm_key_set" class="text-muted">
+                                        <span>A key is stored.</span>
+                                        <button name="action_his_mascot_clear_llm_key" type="object" string="Remove key" class="btn-link"/>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <label for="his_mascot_llm_group_ids" class="col-lg-4 o_light_label"/>
+                                <field name="his_mascot_llm_group_ids" widget="many2many_tags" class="col-lg-8"
+                                    placeholder="Nobody until a group is chosen"/>
+                            </div>
+                            <div class="row">
+                                <label for="his_mascot_llm_timeout" class="col-lg-4 o_light_label"/>
+                                <field name="his_mascot_llm_timeout" class="col-lg-8"/>
+                            </div>
+                            <div class="row">
+                                <label for="his_mascot_llm_max_tokens" class="col-lg-4 o_light_label"/>
+                                <field name="his_mascot_llm_max_tokens" class="col-lg-8"/>
+                            </div>
+                            <div class="row">
+                                <label for="his_mascot_llm_user_hourly_limit" class="col-lg-4 o_light_label"/>
+                                <field name="his_mascot_llm_user_hourly_limit" class="col-lg-8"/>
+                            </div>
+                            <div class="row">
+                                <label for="his_mascot_llm_daily_cap" class="col-lg-4 o_light_label"/>
+                                <field name="his_mascot_llm_daily_cap" class="col-lg-8"/>
+                            </div>
+                            <div class="row">
+                                <label for="his_mascot_llm_max_concurrent" class="col-lg-4 o_light_label"/>
+                                <field name="his_mascot_llm_max_concurrent" class="col-lg-8"/>
+                            </div>
+                            <field name="his_mascot_persona_id" invisible="1"/>
+                            <div class="mt8" invisible="not his_mascot_persona_id">
+                                <label for="his_mascot_persona" class="o_light_label"/>
+                                <field name="his_mascot_persona" class="w-100"/>
+                            </div>
+                        </div>
+                    </setting>
                 </block>
             </xpath>
         </field>

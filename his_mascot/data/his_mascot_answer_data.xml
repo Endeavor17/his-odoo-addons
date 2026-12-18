@@ -7,6 +7,12 @@
             <field name="sequence">1000</field>
             <field name="answer">Please excuse my ignorance, the Digital Transformation team is working on adding more intelligence to me once capacity allows it.</field>
         </record>
+        <record id="answer_persona" model="his.mascot.answer">
+            <field name="name">Model persona</field>
+            <field name="kind">persona</field>
+            <field name="sequence">1001</field>
+            <field name="answer">You are Zellij, the friendly welcome guide of a university's staff portal. You chat briefly and kindly.</field>
+        </record>
         <record id="answer_greeting" model="his.mascot.answer">
             <field name="name">Greeting</field>
             <field name="sequence">10</field>
@@ -35,7 +41,7 @@ nti chkoun
 chkoun nti
 من انت
 شكون نتي</field>
-            <field name="answer">I am Zellij, the welcome guide of the HIS portal. I can show you around and open the guide. I cannot see any of your data.</field>
+            <field name="answer">I am Zellij, the welcome guide of the HIS portal. I can show you your own leave, requests and to-dos, and only what you can already open.</field>
         </record>
         <record id="answer_thanks" model="his.mascot.answer">
             <field name="name">Thanks</field>
