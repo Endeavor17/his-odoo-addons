@@ -79,8 +79,15 @@ class HisMascotPipeline(models.AbstractModel):
             # une blague : aucun journal, aucun compteur, personne n'est prevenu
             return {"kind": "joke", "messages": [self.env._(line) for line in JOKE], "delay": JOKE_DELAY_MS}
         llm_on = self._llm_on_for(self.env.user)
+        Answer = self.env["his.mascot.answer"]
         # modele allume : une reponse scriptee gagne seulement si le message EST l'une de ses phrases
-        answer = self.env["his.mascot.answer"]._match(text, exact=llm_on)
+        answer = Answer._match(text, exact=llm_on)
+        if not answer and llm_on:
+            reply = self._route(text)
+            if reply:
+                return reply
+            # modele en panne, limite atteinte ou reponse refusee : les reponses de la V1, comme sans modele
+            answer = Answer._match(text)
         if answer:
             return {
                 "kind": "scripted",
@@ -89,10 +96,6 @@ class HisMascotPipeline(models.AbstractModel):
                 "link_label": answer.link_label or False,
                 "tour_step_id": answer.tour_step_id.id or False,
             }
-        if llm_on:
-            reply = self._route(text)
-            if reply:
-                return reply
         return self._fallback()
 
     @api.model

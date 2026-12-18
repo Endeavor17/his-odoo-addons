@@ -79,14 +79,15 @@ def complete(base_url, api_key, payload, timeout):
     try:
         if response.status_code != 200:
             return None
-        body = b""
-        # shortcut: the deadline is checked between chunks, so one stalled read can add up to `timeout`;
-        # a hard wall-clock cut needs a thread or a socket-level timeout.
-        for chunk in response.iter_content(4096):
+        body = bytearray()
+        # Octet par octet : iter_content(4096) attend 4096 octets ou la fin, et un corps qui goutte le tiendrait
+        # indefiniment. shortcut: a single stalled byte (or the headers) can still wait one read `timeout` past
+        # the deadline; a hard wall-clock cut needs a thread, which this module does not import.
+        for chunk in response.iter_content(1):
             body += chunk
             if len(body) > MAX_BODY or time.monotonic() > deadline:
                 return None
-        return _parse(json.loads(body))
+        return _parse(json.loads(bytes(body)))
     # RecursionError : un JSON imbrique 30 000 fois tient dans 64 Ko
     except (requests.RequestException, ValueError, OSError, RecursionError):
         return None

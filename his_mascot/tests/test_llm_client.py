@@ -2,12 +2,14 @@
 import ast
 import json
 import os
+import socket
+import threading
 import time
 from unittest.mock import patch
 
 import requests
 from odoo.modules.module import get_module_path
-from odoo.tests import BaseCase, tagged
+from odoo.tests import BaseCase, common, tagged
 
 from ..tools import llm
 
@@ -145,3 +147,34 @@ class TestLlmClient(BaseCase):
         start = time.monotonic()
         self.assertIsNone(self._complete(FakeResponse(chunks=drip()), timeout=0.5)[0])
         self.assertLess(time.monotonic() - start, 1.5)
+
+    def test_deadline_on_a_real_socket(self):
+        # en-tetes avec Content-Length, puis un octet toutes les 0,2 s : iter_content ne rend la main qu'a 4096 octets
+        listener = socket.socket()
+        listener.bind(("127.0.0.1", 0))
+        listener.listen(1)
+        stop = threading.Event()
+
+        def drip():
+            conn, _addr = listener.accept()
+            conn.recv(65536)
+            conn.sendall(b"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 1000\r\n\r\n")
+            while not stop.is_set():
+                try:
+                    conn.sendall(b" ")
+                except OSError:
+                    break
+                time.sleep(0.2)
+            conn.close()
+
+        server = threading.Thread(target=drip, daemon=True)
+        server.start()
+        # le garde-fou des tests d'Odoo porte tout delai a 10 s (et refuse un tuple) : le vrai send, sur 127.0.0.1
+        try:
+            start = time.monotonic()
+            with patch.object(requests.sessions.Session, "send", common._super_send):
+                self.assertIsNone(llm.complete(f"http://127.0.0.1:{listener.getsockname()[1]}/v1", "", {}, 0.5))
+            self.assertLess(time.monotonic() - start, 1.5)
+        finally:
+            stop.set()
+            listener.close()

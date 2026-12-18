@@ -103,6 +103,15 @@ class TestLlmPipeline(TransactionCase):
         self.assertEqual(reply["kind"], "scripted")
         post.assert_not_called()
 
+    def test_model_failure_keeps_v1_answers(self):
+        # le modele en panne (429, delai, limite) : la personne du pilote retrouve les reponses de la V1
+        response = answer({"content": "x"})
+        response.status_code = 429
+        reply, post = self._ask("où je fais une demande de congé ?", response)
+        post.assert_called_once()
+        self.assertEqual(reply["kind"], "scripted")
+        self.assertEqual(reply["text"], self.env.ref("his_mascot.answer_leave").answer)
+
     def test_route_tool_runs_helper(self):
         reply, _post = self._ask("where are the settings", tool_call("open_my_space", "{}"))
         if "open_my_space" in {h.name for h in self.env["his.mascot.helper"]._offered(self.user)}:

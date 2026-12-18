@@ -101,5 +101,7 @@ class ResConfigSettings(models.TransientModel):
         return res
 
     def action_his_mascot_clear_llm_key(self):
-        self.env["ir.config_parameter"].sudo().set_param(KEY_PARAM, False)
+        # sans sudo : une methode publique, appelable en RPC sur un enregistrement vide ; les parametres
+        # systeme ne s'ouvrent qu'aux administrateurs, qui seuls peuvent donc retirer la cle
+        self.env["ir.config_parameter"].set_param(KEY_PARAM, False)
         return {"type": "ir.actions.client", "tag": "reload"}

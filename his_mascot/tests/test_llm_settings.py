@@ -69,6 +69,13 @@ class TestLlmSettings(HttpCase):
         self.env["res.config.settings"].create({}).action_his_mascot_clear_llm_key()
         self.assertFalse(self.icp.get_param("his_mascot.llm_api_key"))
 
+    def test_clear_key_admin_only(self):
+        # appel RPC direct sur un enregistrement vide : aucune operation ORM ne verifie les droits a sa place
+        self.icp.set_param("his_mascot.llm_api_key", SECRET)
+        with self.assertRaises(AccessError):
+            self.env["res.config.settings"].with_user(self.emp).action_his_mascot_clear_llm_key()
+        self.assertEqual(self.icp.get_param("his_mascot.llm_api_key"), SECRET)
+
     def test_base_url_scheme(self):
         with self.assertRaises(ValidationError):
             self.env["res.config.settings"].create({"his_mascot_llm_base_url": "ftp://x"})
@@ -155,3 +162,19 @@ class TestLlmSettings(HttpCase):
         self.env.invalidate_all()
         self.assertEqual(who.answer, "Edited by an admin")
         self.assertEqual(step.body, "Edited stop")
+
+    def test_migration_keeps_a_french_edit(self):
+        self._activate("fr_FR")
+        self._activate("ar_001")
+        who = self.env.ref("his_mascot.answer_who")
+        who.with_context(lang="en_US").answer = WHO_V1
+        migration = _migration()
+        v1 = next(item for item in migration.REWRITES if item[0] == "his_mascot.answer_who")
+        who.update_field_translations("answer", {"ar_001": v1[5]["ar"], "fr_FR": "Texte écrit par un admin"})
+        migration.migrate(self.env.cr, "19.0.1.0.0")
+        self.env.invalidate_all()
+        self.assertEqual(who.with_context(lang="fr_FR").answer, "Texte écrit par un admin")
+        self.assertEqual(who.with_context(lang="en_US").answer, WHO_V3)
+        self.assertTrue(
+            who.with_context(lang="ar_001").answer.startswith("أنا زليج، مرشدة الترحيب في بوابة HIS. يمكنني أن أريك")
+        )
