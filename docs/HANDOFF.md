@@ -11,8 +11,10 @@ them.
   in a modal (uploaded in Settings > Mascot), and a chat that answers by rule only (joke for a bad word, scripted
   answers, fallback). No LLM, no business data, no message logged or stored. Odoo's chat bubbles are lifted above
   her while she is shown; she is raised above the app grid, hidden in Discuss. Backend bundle only (not in the POS,
-  website, portal). Flags on `res.users.settings`. Open: the Darija word list needs a native check, the Arabic copy
-  needs proofreading, no guide PDF is shipped. V2 (optional LLM) waits for the user's go.
+  website, portal). Flags on `res.users.settings`. **On staging 2026-12-18** (PR #164, `f0f4356`, `odoo-upgrade his_mascot --install`, 52 s cut, backup and log in
+  `/root/backups/odoo-upgrade-2026-12-18-190120.log`; rolled-back smoke OK in fr and ar). Prod not done. Open: the
+  Darija word list needs a native check, the Arabic copy needs proofreading, no guide PDF is shipped (upload one in
+  Settings > Mascot to show the Guide button). V2 (optional LLM) waits for the user's go.
 - 2026-12-17 (evening): the points PR #161 set aside are fixed (spec
   `docs/superpowers/specs/2026-12-17-teacher-module-changes-followups-design.md`, migration 19.0.1.6.0).
   "Prepare a New Offer" copies the teaching in force (change lines in, dropped and replaced lines out) and shows
