@@ -2,4 +2,3 @@ id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_his_mascot_badword_system,his.mascot.badword system,model_his_mascot_badword,base.group_system,1,1,1,1
 access_his_mascot_answer_system,his.mascot.answer system,model_his_mascot_answer,base.group_system,1,1,1,1
 access_his_mascot_tour_step_system,his.mascot.tour.step system,model_his_mascot_tour_step,base.group_system,1,1,1,1
-access_his_mascot_tour_step_user,his.mascot.tour.step user,model_his_mascot_tour_step,base.group_user,1,0,0,0

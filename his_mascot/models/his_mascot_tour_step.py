@@ -26,9 +26,12 @@ class HisMascotTourStep(models.Model):
     @api.model
     def get_steps(self):
         """Les etapes que l'utilisateur peut voir, dans sa langue. Le navigateur ecarte ensuite celles
-        dont la cible est absente de sa page."""
+        dont la cible est absente de sa page.
+
+        Seule porte des salaries vers ce modele (aucune ACL pour eux, regle d'acces du depot) :
+        lecture en sudo, filtree ici par groupe."""
         mine = self.env.user.all_group_ids
-        steps = self.search([]).sudo().filtered(lambda s: not s.group_ids or s.group_ids & mine)
+        steps = self.sudo().search([]).filtered(lambda s: not s.group_ids or s.group_ids & mine)
         return [
             {
                 "id": step.id,

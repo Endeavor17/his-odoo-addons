@@ -57,3 +57,14 @@ class TestMessageRoute(HttpCase):
         self.assertEqual(list(inspect.signature(HisMascotController.message).parameters), ["self", "text"])
         reply = self.make_jsonrpc_request("/his_mascot/message", {"text": "zzz", "res_id": 1})
         self.assertEqual(reply["kind"], "fallback")
+
+    def test_employee_gets_tour_steps_over_rpc(self):
+        # le navigateur appelle get_steps : un salarie sans droit de lecture sur le modele doit les recevoir
+        new_test_user(self.env, login="mascot_emp2", groups="base.group_user")
+        self.authenticate("mascot_emp2", "mascot_emp2")
+        kw = {"model": "his.mascot.tour.step", "method": "get_steps", "args": [], "kwargs": {}}
+        steps = self.make_jsonrpc_request("/web/dataset/call_kw/his.mascot.tour.step/get_steps", kw)
+        self.assertIn(".o_grid_apps_menu__button", [s["selector"] for s in steps])
+        kw = {"model": "his.mascot.tour.step", "method": "search_read", "args": [[]], "kwargs": {"fields": ["name"]}}
+        with self.assertRaises(JsonRpcException):
+            self.make_jsonrpc_request("/web/dataset/call_kw/his.mascot.tour.step/search_read", kw)
