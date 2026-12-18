@@ -3,3 +3,5 @@ access_his_mascot_badword_system,his.mascot.badword system,model_his_mascot_badw
 access_his_mascot_answer_system,his.mascot.answer system,model_his_mascot_answer,base.group_system,1,1,1,1
 access_his_mascot_tour_step_system,his.mascot.tour.step system,model_his_mascot_tour_step,base.group_system,1,1,1,1
 access_his_mascot_helper_system,his.mascot.helper system,model_his_mascot_helper,base.group_system,1,1,1,1
+access_his_mascot_usage_system,his.mascot.usage system,model_his_mascot_usage,base.group_system,1,0,0,1
+access_his_mascot_helper_count_system,his.mascot.helper.count system,model_his_mascot_helper_count,base.group_system,1,0,0,1

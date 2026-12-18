@@ -35,7 +35,9 @@ class ResConfigSettings(models.TransientModel):
     his_mascot_llm_model = fields.Char("Model", config_parameter="his_mascot.llm_model", groups="base.group_system")
     # Pas un champ config_parameter : get_values ne le remplit jamais, la cle ne revient pas au navigateur.
     his_mascot_llm_api_key = fields.Char("API key", groups="base.group_system")
-    his_mascot_llm_key_set = fields.Boolean(compute="_compute_his_mascot_llm_key_set", groups="base.group_system")
+    his_mascot_llm_key_set = fields.Boolean(
+        "Key stored", compute="_compute_his_mascot_llm_key_set", groups="base.group_system"
+    )
     his_mascot_llm_timeout = fields.Integer(
         "Deadline (seconds)", config_parameter="his_mascot.llm_timeout", default=8, groups="base.group_system"
     )
