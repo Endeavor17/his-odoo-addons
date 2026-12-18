@@ -18,6 +18,8 @@ export const mascotService = {
         const state = reactive({
             enabled: Boolean(user.isInternalUser && session.his_mascot),
             hasGuide: Boolean(session.his_mascot?.has_guide),
+            // the language model is on for this person (helpers and small talk)
+            llm: Boolean(session.his_mascot?.llm),
             display: DISPLAYS.includes(settings.his_mascot_display) ? settings.his_mascot_display : "shown",
             onboardingDone: Boolean(settings.his_mascot_onboarding_done),
             panelOpen: false,

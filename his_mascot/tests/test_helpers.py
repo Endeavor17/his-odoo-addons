@@ -10,6 +10,10 @@ from ..helpers import EXCLUDED, HELPERS
 ALL = {"find_menu", "my_leave", "my_todo", "my_requests", "open_my_space"}
 
 
+def found_root(env):
+    return env["ir.ui.menu"].search([("name", "=", "Zellijtest App")], limit=1).id
+
+
 def card_text(card):
     return json.dumps(card, ensure_ascii=False, default=str)
 
@@ -85,6 +89,12 @@ class TestHelpers(TransactionCase):
         found = self._run("find_menu", self.emp, query="zellijtest conges")
         self.assertIn("Zellijtest App / Congés annuels", [line["label"] for line in found["lines"]])
         self.assertTrue(all(line["url"] == f"/odoo/action-{action.id}" for line in found["lines"]))
+        # l'article arabe ne fait pas rater un menu
+        self.env["ir.ui.menu"].create(
+            {"name": "مشتريات زليج", "parent_id": found_root(self.env), "action": f"ir.actions.act_window,{action.id}"}
+        )
+        arabic = self._run("find_menu", self.emp, query="المشتريات")
+        self.assertIn("Zellijtest App / مشتريات زليج", [line["label"] for line in arabic["lines"]])
         many = self._run("find_menu", self.emp, query="zellijtest many")
         self.assertEqual(len(many["lines"]), 5)
 

@@ -92,6 +92,45 @@ body.o_his_mascot_two .o_his_mascot_panel,
     color: var(--his-on-navy, #fff);
     border-start-end-radius: 0;
 }
+.o_his_mascot_hint {
+    display: block;
+    margin-top: 6px;
+    color: var(--his-ink-60, #{$text-muted});
+}
+// a helper's card: the person's own data, read with their rights
+.o_his_mascot_card {
+    min-width: 60%;
+    white-space: normal;
+    border-inline-start: 3px solid var(--his-teal, #00acc0);
+}
+.o_his_mascot_card_title {
+    display: block;
+    color: var(--his-navy-700, #{$primary});
+}
+.o_his_mascot_card_lines {
+    margin: 6px 0 0;
+    padding: 0;
+    list-style: none;
+    li {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 2px 12px;
+        padding: 3px 0;
+        border-top: 1px solid var(--his-line-soft, #{$border-color});
+    }
+}
+.o_his_mascot_card_value {
+    color: var(--his-ink-60, #{$text-muted});
+    font-variant-numeric: tabular-nums;
+}
+// under a small-talk bubble: never mistaken for an ERP answer
+.o_his_mascot_chat_label {
+    align-self: flex-start;
+    margin-top: -4px;
+    font-size: 0.75rem;
+    color: var(--his-ink-60, #{$text-muted});
+}
 .o_his_mascot_msg_actions {
     display: flex;
     flex-wrap: wrap;

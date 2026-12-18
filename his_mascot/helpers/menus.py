@@ -1,5 +1,5 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
-from ..tools.text import tokens
+from ..tools.text import ar_variants, tokens
 from .base import Helper, card, line
 
 MAX_MENUS = 5
@@ -25,7 +25,8 @@ class FindMenu(Helper):
     models = ("ir.ui.menu",)
 
     def run(self, env, query=""):
-        words = [word for word in tokens(query) if len(word) >= 3]
+        # "المشتريات" trouve "مشتريات" : les variantes sans "و" ni "ال" de la V1
+        words = [ar_variants(word) for word in tokens(query) if len(word) >= 3]
         # load_menus filtre deja par groupe et par droit sur l'action, comme le menu des applications
         menus = env["ir.ui.menu"].load_menus(debug=False)
         parents = {child: menu_id for menu_id, menu in menus.items() for child in menu.get("children", ())}
@@ -38,8 +39,8 @@ class FindMenu(Helper):
                 names.insert(0, menus[current]["name"])
                 current = parents.get(current)
             path = " / ".join(names)
-            path_words = tokens(path)
-            score = sum(1 for word in words if any(_close(word, other) for other in path_words))
+            path_words = {variant for word in tokens(path) for variant in ar_variants(word)}
+            score = sum(1 for variants in words if any(_close(w, o) for w in variants for o in path_words))
             if score:
                 found.append((-score, len(path), path, menu["action_id"]))
         found.sort()

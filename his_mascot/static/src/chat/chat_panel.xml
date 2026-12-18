@@ -16,15 +16,32 @@
             </header>
             <p class="o_his_mascot_privacy"><i class="fa fa-lock" aria-hidden="true"/> <t t-esc="labels.privacy"/></p>
             <div class="o_his_mascot_log" t-ref="log" role="log" aria-live="polite">
-                <div class="o_his_mascot_msg o_his_mascot_msg_her" t-esc="labels.welcome"/>
+                <div class="o_his_mascot_msg o_his_mascot_msg_her">
+                    <span t-esc="labels.welcome"/>
+                    <small t-if="state.llm" class="o_his_mascot_hint" t-esc="labels.hint"/>
+                </div>
                 <t t-foreach="state.messages" t-as="m" t-key="m.id">
-                    <div class="o_his_mascot_msg" t-att-class="m.fromMe ? 'o_his_mascot_msg_me' : 'o_his_mascot_msg_her'">
-                        <span t-esc="m.text"/>
+                    <div t-if="m.card" class="o_his_mascot_msg o_his_mascot_msg_her o_his_mascot_card">
+                        <strong class="o_his_mascot_card_title" t-esc="m.card.title"/>
+                        <ul t-if="m.card.lines.length" class="o_his_mascot_card_lines">
+                            <li t-foreach="m.card.lines" t-as="line" t-key="line_index">
+                                <a t-if="safeUrl(line.url)" t-att-href="safeUrl(line.url)" t-esc="line.label"/>
+                                <span t-else="" class="o_his_mascot_card_label" t-esc="line.label"/>
+                                <span t-if="line.value" class="o_his_mascot_card_value" t-esc="line.value"/>
+                            </li>
+                        </ul>
+                        <div t-if="m.card.link and safeUrl(m.card.link.url)" class="o_his_mascot_msg_actions">
+                            <a t-att-href="safeUrl(m.card.link.url)" t-esc="m.card.link.label"/>
+                        </div>
+                    </div>
+                    <div t-else="" class="o_his_mascot_msg" t-att-class="m.fromMe ? 'o_his_mascot_msg_me' : 'o_his_mascot_msg_her'">
+                        <span dir="auto" t-esc="m.text"/>
                         <div t-if="m.linkUrl or m.tourStepId" class="o_his_mascot_msg_actions">
                             <a t-if="m.linkUrl" t-att-href="m.linkUrl" t-att-target="isExternal(m.linkUrl) ? '_blank' : undefined" rel="noopener noreferrer" t-esc="m.linkLabel or m.linkUrl"/>
                             <button t-if="m.tourStepId" type="button" class="btn btn-sm btn-secondary" t-on-click="() => this.showMe(m.tourStepId)" t-esc="labels.showMe"/>
                         </div>
                     </div>
+                    <small t-if="m.chat" class="o_his_mascot_chat_label"><i class="fa fa-comment-o" aria-hidden="true"/> <t t-esc="labels.chatLabel"/></small>
                 </t>
                 <div t-if="state.typing" class="o_his_mascot_msg o_his_mascot_msg_her o_his_mascot_typing" t-att-aria-label="labels.typing">
                     <span/><span/><span/>
