@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_his_mascot_root" name="Mascot" parent="base.menu_administration" sequence="90" groups="base.group_system"/>
+    <menuitem id="menu_his_mascot_answer" name="Answers" parent="menu_his_mascot_root" action="his_mascot_answer_action" sequence="10"/>
+    <menuitem id="menu_his_mascot_badword" name="Word list" parent="menu_his_mascot_root" action="his_mascot_badword_action" sequence="30"/>
+</odoo>

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="his_mascot_answer_view_list" model="ir.ui.view">
+        <field name="name">his.mascot.answer.list</field>
+        <field name="model">his.mascot.answer</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="kind"/>
+                <field name="answer"/>
+                <field name="active" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+    <record id="his_mascot_answer_view_form" model="ir.ui.view">
+        <field name="name">his.mascot.answer.form</field>
+        <field name="model">his.mascot.answer</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="kind"/>
+                            <field name="sequence"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group invisible="kind != 'scripted'">
+                            <field name="link_url"/>
+                            <field name="link_label" invisible="not link_url"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="triggers" invisible="kind != 'scripted'" required="kind == 'scripted'"/>
+                        <field name="answer"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="his_mascot_answer_view_search" model="ir.ui.view">
+        <field name="name">his.mascot.answer.search</field>
+        <field name="model">his.mascot.answer</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="triggers"/>
+                <field name="answer"/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+    <record id="his_mascot_answer_action" model="ir.actions.act_window">
+        <field name="name">Answers</field>
+        <field name="res_model">his.mascot.answer</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

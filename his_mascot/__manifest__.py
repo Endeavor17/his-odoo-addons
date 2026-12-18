@@ -1,0 +1,21 @@
+# Part of Odoo. See LICENSE file for full copyright and licensing details.
+{
+    "name": "HIS Mascot",
+    "version": "19.0.1.0.0",
+    "category": "Productivity",
+    "summary": "A welcome guide for new staff: greeting, guided tour, PDF guide and small talk",
+    "author": "Groupe HIS-HTC-IRA",
+    "license": "LGPL-3",
+    "depends": ["base_setup", "web", "his_theme"],
+    "data": [
+        "security/ir.model.access.csv",
+        "data/his_mascot_badword_data.xml",
+        "data/his_mascot_answer_data.xml",
+        "views/his_mascot_badword_views.xml",
+        "views/his_mascot_answer_views.xml",
+        "views/menus.xml",
+    ],
+    "assets": {"web.assets_backend": []},
+    "uninstall_hook": "uninstall_hook",
+    "installable": True,
+}

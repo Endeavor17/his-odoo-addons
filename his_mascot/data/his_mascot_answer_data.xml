@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="answer_fallback" model="his.mascot.answer">
+            <field name="name">Fallback</field>
+            <field name="kind">fallback</field>
+            <field name="sequence">1000</field>
+            <field name="answer">Please excuse my ignorance, the Digital Transformation team is working on adding more intelligence to me once capacity allows it.</field>
+        </record>
+        <record id="answer_greeting" model="his.mascot.answer">
+            <field name="name">Greeting</field>
+            <field name="sequence">10</field>
+            <field name="triggers">bonjour
+salut
+bonsoir
+salam
+salam alikoum
+hello
+hi
+ahlan
+مرحبا
+السلام عليكم
+صباح الخير</field>
+            <field name="answer">Hello! I am Zellij, your guide to the HIS portal. Ask me where things are, or let me show you around.</field>
+        </record>
+        <record id="answer_who" model="his.mascot.answer">
+            <field name="name">Who are you</field>
+            <field name="sequence">20</field>
+            <field name="triggers">qui es tu
+qui etes vous
+ton nom
+who are you
+your name
+nti chkoun
+chkoun nti
+من انت
+شكون نتي</field>
+            <field name="answer">I am Zellij, the welcome guide of the HIS portal. I can show you around and open the guide. I cannot see any of your data.</field>
+        </record>
+        <record id="answer_thanks" model="his.mascot.answer">
+            <field name="name">Thanks</field>
+            <field name="sequence">30</field>
+            <field name="triggers">merci
+thanks
+thank you
+chokran
+saha
+شكرا
+صحة</field>
+            <field name="answer">You are welcome!</field>
+        </record>
+        <record id="answer_tour" model="his.mascot.answer">
+            <field name="name">Replay the tour</field>
+            <field name="sequence">40</field>
+            <field name="triggers">visite
+visite guidee
+revoir la visite
+tour
+show me around
+جولة</field>
+            <field name="answer">Gladly. Click "Show me" and I will walk you through the main places again.</field>
+        </record>
+        <record id="answer_guide" model="his.mascot.answer">
+            <field name="name">Where is the guide</field>
+            <field name="sequence">50</field>
+            <field name="triggers">guide
+manuel
+mode d emploi
+documentation
+aide
+help
+dalil
+دليل</field>
+            <field name="answer">The guide opens with the book button just above me, or with "Open the guide" in this panel. If you do not see it, no guide has been published yet.</field>
+        </record>
+        <record id="answer_leave" model="his.mascot.answer">
+            <field name="name">Leave request</field>
+            <field name="sequence">60</field>
+            <field name="triggers">conge
+conges
+demande de conge
+leave
+leave request
+time off
+عطلة
+اجازة</field>
+            <field name="answer">Leave requests are made in My Space: open the app menu at the top and choose My Space.</field>
+        </record>
+    </data>
+</odoo>

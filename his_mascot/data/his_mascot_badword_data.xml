@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="badword_fr_01" model="his.mascot.badword"><field name="name">con</field><field name="lang">fr</field></record>
+        <record id="badword_fr_02" model="his.mascot.badword"><field name="name">conne</field><field name="lang">fr</field></record>
+        <record id="badword_fr_03" model="his.mascot.badword"><field name="name">connard</field><field name="lang">fr</field></record>
+        <record id="badword_fr_04" model="his.mascot.badword"><field name="name">connasse</field><field name="lang">fr</field></record>
+        <record id="badword_fr_05" model="his.mascot.badword"><field name="name">pute</field><field name="lang">fr</field></record>
+        <record id="badword_fr_06" model="his.mascot.badword"><field name="name">putain</field><field name="lang">fr</field></record>
+        <record id="badword_fr_07" model="his.mascot.badword"><field name="name">merde</field><field name="lang">fr</field></record>
+        <record id="badword_fr_08" model="his.mascot.badword"><field name="name">salope</field><field name="lang">fr</field></record>
+        <record id="badword_fr_09" model="his.mascot.badword"><field name="name">salaud</field><field name="lang">fr</field></record>
+        <record id="badword_fr_10" model="his.mascot.badword"><field name="name">enculé</field><field name="lang">fr</field></record>
+        <record id="badword_fr_11" model="his.mascot.badword"><field name="name">bâtard</field><field name="lang">fr</field></record>
+        <record id="badword_fr_12" model="his.mascot.badword"><field name="name">abruti</field><field name="lang">fr</field></record>
+        <record id="badword_fr_13" model="his.mascot.badword"><field name="name">crétin</field><field name="lang">fr</field></record>
+        <record id="badword_fr_14" model="his.mascot.badword"><field name="name">ta gueule</field><field name="lang">fr</field></record>
+        <record id="badword_fr_15" model="his.mascot.badword"><field name="name">nique ta mère</field><field name="lang">fr</field></record>
+        <record id="badword_fr_16" model="his.mascot.badword"><field name="name">fils de pute</field><field name="lang">fr</field></record>
+        <record id="badword_fr_17" model="his.mascot.badword"><field name="name">fdp</field><field name="lang">fr</field></record>
+        <record id="badword_fr_18" model="his.mascot.badword"><field name="name">ntm</field><field name="lang">fr</field></record>
+        <record id="badword_ar_19" model="his.mascot.badword"><field name="name">كلب</field><field name="lang">ar</field></record>
+        <record id="badword_ar_20" model="his.mascot.badword"><field name="name">حمار</field><field name="lang">ar</field></record>
+        <record id="badword_ar_21" model="his.mascot.badword"><field name="name">خنزير</field><field name="lang">ar</field></record>
+        <record id="badword_ar_22" model="his.mascot.badword"><field name="name">حقير</field><field name="lang">ar</field></record>
+        <record id="badword_ar_23" model="his.mascot.badword"><field name="name">غبي</field><field name="lang">ar</field></record>
+        <record id="badword_ar_24" model="his.mascot.badword"><field name="name">أحمق</field><field name="lang">ar</field></record>
+        <record id="badword_ar_25" model="his.mascot.badword"><field name="name">تافه</field><field name="lang">ar</field></record>
+        <record id="badword_ar_26" model="his.mascot.badword"><field name="name">قذر</field><field name="lang">ar</field></record>
+        <record id="badword_ar_27" model="his.mascot.badword"><field name="name">وسخ</field><field name="lang">ar</field></record>
+        <record id="badword_ar_28" model="his.mascot.badword"><field name="name">عاهرة</field><field name="lang">ar</field></record>
+        <record id="badword_ar_29" model="his.mascot.badword"><field name="name">ابن الكلب</field><field name="lang">ar</field></record>
+        <record id="badword_ar_30" model="his.mascot.badword"><field name="name">سافل</field><field name="lang">ar</field></record>
+        <record id="badword_ar_31" model="his.mascot.badword"><field name="name">منحط</field><field name="lang">ar</field></record>
+        <record id="badword_ar_32" model="his.mascot.badword"><field name="name">يلعن</field><field name="lang">ar</field></record>
+        <record id="badword_ar_33" model="his.mascot.badword"><field name="name">حيوان</field><field name="lang">ar</field></record>
+        <!-- Darija (dz_ar): to review by a native speaker -->
+        <record id="badword_dz_ar_34" model="his.mascot.badword"><field name="name">قحبة</field><field name="lang">dz_ar</field></record>
+        <record id="badword_dz_ar_35" model="his.mascot.badword"><field name="name">زامل</field><field name="lang">dz_ar</field></record>
+        <record id="badword_dz_ar_36" model="his.mascot.badword"><field name="name">نيك</field><field name="lang">dz_ar</field></record>
+        <record id="badword_dz_ar_37" model="his.mascot.badword"><field name="name">نيكمك</field><field name="lang">dz_ar</field></record>
+        <record id="badword_dz_ar_38" model="his.mascot.badword"><field name="name">زبي</field><field name="lang">dz_ar</field></record>
+        <record id="badword_dz_ar_39" model="his.mascot.badword"><field name="name">بغل</field><field name="lang">dz_ar</field></record>
+        <record id="badword_dz_ar_40" model="his.mascot.badword"><field name="name">شماتة</field><field name="lang">dz_ar</field></record>
+        <record id="badword_dz_ar_41" model="his.mascot.badword"><field name="name">ميبون</field><field name="lang">dz_ar</field></record>
+        <record id="badword_dz_ar_42" model="his.mascot.badword"><field name="name">خامج</field><field name="lang">dz_ar</field></record>
+        <record id="badword_dz_ar_43" model="his.mascot.badword"><field name="name">زبل</field><field name="lang">dz_ar</field></record>
+        <record id="badword_dz_ar_44" model="his.mascot.badword"><field name="name">نعل بوك</field><field name="lang">dz_ar</field></record>
+        <record id="badword_dz_ar_45" model="his.mascot.badword"><field name="name">يلعن بوك</field><field name="lang">dz_ar</field></record>
+        <record id="badword_dz_ar_46" model="his.mascot.badword"><field name="name">تفو عليك</field><field name="lang">dz_ar</field></record>
+        <record id="badword_dz_ar_47" model="his.mascot.badword"><field name="name">حمار</field><field name="lang">dz_ar</field></record>
+        <record id="badword_dz_ar_48" model="his.mascot.badword"><field name="name">كلب</field><field name="lang">dz_ar</field></record>
+        <!-- Darija (dz_latn): to review by a native speaker -->
+        <record id="badword_dz_latn_49" model="his.mascot.badword"><field name="name">9a7ba</field><field name="lang">dz_latn</field></record>
+        <record id="badword_dz_latn_50" model="his.mascot.badword"><field name="name">9ahba</field><field name="lang">dz_latn</field></record>
+        <record id="badword_dz_latn_51" model="his.mascot.badword"><field name="name">zamel</field><field name="lang">dz_latn</field></record>
+        <record id="badword_dz_latn_52" model="his.mascot.badword"><field name="name">zebi</field><field name="lang">dz_latn</field></record>
+        <record id="badword_dz_latn_53" model="his.mascot.badword"><field name="name">nik</field><field name="lang">dz_latn</field></record>
+        <record id="badword_dz_latn_54" model="his.mascot.badword"><field name="name">nikomok</field><field name="lang">dz_latn</field></record>
+        <record id="badword_dz_latn_55" model="his.mascot.badword"><field name="name">nik mok</field><field name="lang">dz_latn</field></record>
+        <record id="badword_dz_latn_56" model="his.mascot.badword"><field name="name">hmar</field><field name="lang">dz_latn</field></record>
+        <record id="badword_dz_latn_57" model="his.mascot.badword"><field name="name">ya hmar</field><field name="lang">dz_latn</field></record>
+        <record id="badword_dz_latn_58" model="his.mascot.badword"><field name="name">kelb</field><field name="lang">dz_latn</field></record>
+        <record id="badword_dz_latn_59" model="his.mascot.badword"><field name="name">ya kelb</field><field name="lang">dz_latn</field></record>
+        <record id="badword_dz_latn_60" model="his.mascot.badword"><field name="name">mibone</field><field name="lang">dz_latn</field></record>
+        <record id="badword_dz_latn_61" model="his.mascot.badword"><field name="name">chmata</field><field name="lang">dz_latn</field></record>
+        <record id="badword_dz_latn_62" model="his.mascot.badword"><field name="name">khamej</field><field name="lang">dz_latn</field></record>
+        <record id="badword_dz_latn_63" model="his.mascot.badword"><field name="name">n3al bouk</field><field name="lang">dz_latn</field></record>
+        <record id="badword_dz_latn_64" model="his.mascot.badword"><field name="name">yen3al bouk</field><field name="lang">dz_latn</field></record>
+        <record id="badword_dz_latn_65" model="his.mascot.badword"><field name="name">tfou 3lik</field><field name="lang">dz_latn</field></record>
+        <record id="badword_dz_latn_66" model="his.mascot.badword"><field name="name">bghel</field><field name="lang">dz_latn</field></record>
+    </data>
+</odoo>
