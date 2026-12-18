@@ -53,7 +53,7 @@ function angleTowards(el) {
     return Math.round((Math.atan2(dy, dx) * 180) / Math.PI - 45);
 }
 
-export async function runTour(mascot, env, { stepId = null, fromGreeting = false } = {}) {
+export async function runTour(mascot, env, stepId = null) {
     const state = mascot.state;
     if (state.touring) {
         return;
@@ -75,9 +75,8 @@ export async function runTour(mascot, env, { stepId = null, fromGreeting = false
         tour = null;
         state.touring = false;
         mascot.setMood("idle");
-        if (fromGreeting) {
-            mascot.markOnboardingDone();
-        }
+        // any tour seen, or found empty, answers the greeting's question
+        mascot.markOnboardingDone();
         if (openedApps && appsOpen()) {
             document.querySelector(APPS_BUTTON)?.click();
         }
@@ -118,6 +117,9 @@ export async function runTour(mascot, env, { stepId = null, fromGreeting = false
             prevBtnText: escape(_t("Back")),
             doneBtnText: escape(_t("Done")),
             allowClose: true,
+            // clicking the highlighted app button would close the grid under the next stops
+            disableActiveInteraction: true,
+            animate: !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
             allowKeyboardControl: true,
             stagePadding: 6,
             stageRadius: 0,

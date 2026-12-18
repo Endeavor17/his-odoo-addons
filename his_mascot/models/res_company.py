@@ -9,8 +9,13 @@ from odoo.exceptions import ValidationError
 class ResCompany(models.Model):
     _inherit = "res.company"
 
-    his_mascot_guide_pdf = fields.Binary("Guide (PDF)", attachment=True)
+    # Lu par la route et par session_info en sudo : rien a exposer au portail par l'ORM.
+    his_mascot_guide_pdf = fields.Binary("Guide (PDF)", attachment=True, groups="base.group_user")
     his_mascot_guide_filename = fields.Char("Guide file name")
+
+    def _his_mascot_has_guide(self):
+        # bin_size : la taille suffit, sans lire ni encoder le PDF a chaque chargement de page
+        return bool(self.sudo().with_context(bin_size=True).his_mascot_guide_pdf)
 
     @api.constrains("his_mascot_guide_pdf")
     def _check_his_mascot_guide_pdf(self):

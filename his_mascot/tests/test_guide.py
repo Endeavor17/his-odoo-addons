@@ -1,7 +1,8 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 import base64
+from unittest.mock import patch
 
-from odoo.exceptions import ValidationError
+from odoo.exceptions import AccessError, ValidationError
 from odoo.tests import HttpCase, new_test_user, tagged
 
 PDF = b"%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[]/Count 0>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n"
@@ -49,3 +50,18 @@ class TestGuide(HttpCase):
     def test_png_refused(self):
         with self.assertRaises(ValidationError):
             self._upload(PNG, "guide.png")
+
+    def test_portal_cannot_read_the_pdf_field(self):
+        self._upload(PDF)
+        portal = self.env["res.users"].search([("login", "=", "mascot_portal")])
+        with self.assertRaises(AccessError):
+            self.env.company.with_user(portal).read(["his_mascot_guide_pdf"])
+
+    def test_has_guide_reads_no_file(self):
+        # chaque chargement de page demande s'il y a un guide : sans lire le PDF
+        self._upload(PDF)
+        company = self.env.company
+        company.invalidate_recordset()
+        Attachment = type(self.env["ir.attachment"])
+        with patch.object(Attachment, "_file_read", side_effect=AssertionError("PDF read")):
+            self.assertTrue(company._his_mascot_has_guide())

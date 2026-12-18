@@ -17,7 +17,7 @@ class HisMascotController(http.Controller):
         if not request.env.user._is_internal():
             raise request.not_found()
         company = request.env.company.sudo()
-        if not company.his_mascot_guide_pdf:
+        if not company._his_mascot_has_guide():
             raise request.not_found()
         stream = request.env["ir.binary"]._get_stream_from(
             company,

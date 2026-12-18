@@ -8,5 +8,5 @@ class IrHttp(models.AbstractModel):
     def session_info(self):
         info = super().session_info()
         if info.get("is_internal_user"):
-            info["his_mascot"] = {"has_guide": bool(self.env.company.sudo().his_mascot_guide_pdf), "llm": False}
+            info["his_mascot"] = {"has_guide": self.env.company._his_mascot_has_guide(), "llm": False}
         return info

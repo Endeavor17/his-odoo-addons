@@ -33,7 +33,7 @@
         <record id="badword_ar_30" model="his.mascot.badword"><field name="name">سافل</field><field name="lang">ar</field></record>
         <record id="badword_ar_31" model="his.mascot.badword"><field name="name">منحط</field><field name="lang">ar</field></record>
         <record id="badword_ar_32" model="his.mascot.badword"><field name="name">يلعن</field><field name="lang">ar</field></record>
-        <record id="badword_ar_33" model="his.mascot.badword"><field name="name">حيوان</field><field name="lang">ar</field></record>
+        <record id="badword_ar_33" model="his.mascot.badword"><field name="name">يا حيوان</field><field name="lang">ar</field></record>
         <!-- Darija (dz_ar): to review by a native speaker -->
         <record id="badword_dz_ar_34" model="his.mascot.badword"><field name="name">قحبة</field><field name="lang">dz_ar</field></record>
         <record id="badword_dz_ar_35" model="his.mascot.badword"><field name="name">زامل</field><field name="lang">dz_ar</field></record>

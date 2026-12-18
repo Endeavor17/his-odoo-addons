@@ -25,6 +25,7 @@ class TestPipeline(TransactionCase):
             ("9a7ba", "dz_latn"),
             ("كلب", "ar"),
             ("ta gueule", "fr"),
+            ("conne", "fr"),
         ]:
             Word.create({"name": name, "lang": lang})
         Answer = cls.env["his.mascot.answer"]
@@ -52,8 +53,16 @@ class TestPipeline(TransactionCase):
 
     def test_profanity_false_positives(self):
         Word = self.env["his.mascot.badword"]
-        for text in ["concours", "le député", "une dispute", "calcul", "connexion", "gueule de bois"]:
+        # "cone" ressemble a "conne" une fois les lettres doublees fondues : un mot de maths, pas une insulte
+        for text in ["concours", "le député", "une dispute", "calcul", "connexion", "gueule de bois", "le cône"]:
             self.assertFalse(Word._matches(text), text)
+
+    def test_seeded_list_spares_common_words(self):
+        Word = self.env["his.mascot.badword"]
+        Word.search([("active", "=", False)]).active = True
+        for text in ["علم الحيوان", "le cône de révolution"]:
+            self.assertFalse(Word._matches(text), text)
+        self.assertTrue(Word._matches("يا حيوان"))
 
     def test_joke_reply(self):
         self.assertEqual(

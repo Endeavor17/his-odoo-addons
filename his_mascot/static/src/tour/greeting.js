@@ -33,7 +33,7 @@ export class Greeting extends Component {
     }
 
     showMeAround() {
-        this.mascot.startTour(null, { fromGreeting: true });
+        this.mascot.startTour();
     }
 
     noThanks() {

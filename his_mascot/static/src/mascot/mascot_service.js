@@ -65,8 +65,8 @@ export const mascotService = {
                 state.panelOpen = false;
                 dialog.add(GuideDialog);
             },
-            startTour(stepId = null, { fromGreeting = false } = {}) {
-                return runTour(service, env, { stepId, fromGreeting });
+            startTour(stepId = null) {
+                return runTour(service, env, stepId);
             },
         };
         return service;
