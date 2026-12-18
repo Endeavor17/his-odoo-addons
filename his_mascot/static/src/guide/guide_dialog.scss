@@ -1,0 +1,17 @@
+.o_his_mascot_guide_dialog {
+    .o_his_mascot_guide_frame {
+        display: block;
+        width: 100%;
+        height: 75vh;
+        border: 0;
+    }
+    .modal-footer .btn {
+        border-radius: 0;
+    }
+}
+@include media-breakpoint-down(md) {
+    .o_his_mascot_guide_dialog .o_his_mascot_guide_frame {
+        height: 100%;
+        min-height: 60dvh;
+    }
+}

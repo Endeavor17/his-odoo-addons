@@ -4,12 +4,13 @@ import { rpc } from "@web/core/network/rpc";
 import { registry } from "@web/core/registry";
 import { user } from "@web/core/user";
 import { session } from "@web/session";
+import { GuideDialog } from "../guide/guide_dialog";
 
 const DISPLAYS = ["shown", "minimized", "hidden"];
 
 export const mascotService = {
-    dependencies: ["notification"],
-    start(env, { notification }) {
+    dependencies: ["dialog", "notification"],
+    start(env, { dialog, notification }) {
         const settings = user.settings || {};
         const state = reactive({
             enabled: Boolean(user.isInternalUser && session.his_mascot),
@@ -55,8 +56,11 @@ export const mascotService = {
                 // only the text: no context, no record, no history
                 return rpc("/his_mascot/message", { text }, { silent: true });
             },
-            // set by guide_dialog.js and tour.js, which register themselves
-            openGuide() {},
+            openGuide() {
+                state.panelOpen = false;
+                dialog.add(GuideDialog);
+            },
+            // set by tour.js
             startTour() {},
         };
         return service;
