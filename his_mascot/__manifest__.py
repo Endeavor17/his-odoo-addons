@@ -4,6 +4,11 @@
     "version": "19.0.1.0.0",
     "category": "Productivity",
     "summary": "A welcome guide for new staff: greeting, guided tour, PDF guide and small talk",
+    "description": """
+Zellij, a welcome guide for staff: two round buttons in the bottom corner (the mascot and the PDF guide),
+a greeting and a short spotlight tour on first login, and a chat that answers by rule only. No access to
+business data; messages are never logged or stored. Backend only. See README.md.
+    """,
     "author": "Groupe HIS-HTC-IRA",
     "license": "LGPL-3",
     "depends": ["base_setup", "web", "his_theme"],

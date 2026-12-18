@@ -1,5 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 import ast
+import base64
 import inspect
 import os
 
@@ -27,6 +28,15 @@ class TestModule(TransactionCase):
         uninstall_hook(self.env)
         self.assertFalse(icp.search([("key", "=like", "his_mascot.%")]))
         self.assertEqual(icp.get_param("his_mascotte_other"), "keep")
+
+    def test_uninstall_hook_removes_guide_attachment(self):
+        # le PDF du guide est une piece jointe : la retirer de la base n'efface pas ir_attachment
+        self.env.company.his_mascot_guide_pdf = base64.b64encode(b"%PDF-1.4 x")
+        Attachment = self.env["ir.attachment"].sudo()
+        domain = [("res_model", "=", "res.company"), ("res_field", "=", "his_mascot_guide_pdf")]
+        self.assertTrue(Attachment.search(domain))
+        uninstall_hook(self.env)
+        self.assertFalse(Attachment.search(domain))
 
 
 @tagged("post_install", "-at_install")
