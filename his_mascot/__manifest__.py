@@ -1,7 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 {
     "name": "HIS Mascot",
-    "version": "19.0.1.0.0",
+    "version": "19.0.2.0.0",
     "category": "Productivity",
     "summary": "A welcome guide for new staff: greeting, guided tour, PDF guide and small talk",
     "description": """
@@ -17,9 +17,12 @@ business data; messages are never logged or stored. Backend only. See README.md.
         "data/his_mascot_badword_data.xml",
         "data/his_mascot_answer_data.xml",
         "data/his_mascot_tour_step_data.xml",
+        "data/his_mascot_helper_data.xml",
         "views/his_mascot_badword_views.xml",
         "views/his_mascot_answer_views.xml",
         "views/his_mascot_tour_step_views.xml",
+        "views/his_mascot_helper_views.xml",
+        "views/his_mascot_usage_views.xml",
         "views/res_config_settings_views.xml",
         "views/menus.xml",
     ],

@@ -5,7 +5,23 @@ modules, deployment, current state and known gaps. **Keep it current**: update
 the "State" and "Open items" sections in the same PR as the work that changes
 them.
 
-- Last updated: **2026-12-18**: new module **`his_mascot`** (V1, spec `docs/superpowers/specs/2026-12-18-his-mascot-design.md`,
+- Last updated: **2026-12-18 (night)**: **`his_mascot` V3** (19.0.2.0.0, spec
+  `docs/superpowers/specs/2026-12-18-his-mascot-v3-design.md`, plan `docs/superpowers/plans/2026-12-18-his-mascot-v3.md`).
+  Zellij helps with the ERP: an OpenAI-compatible model (plain `requests`, `tools/llm.py`, no new package) only
+  picks one of five read-only helpers (`find_menu`, `my_leave`, `my_todo`, `my_requests`, `open_my_space`); Odoo
+  runs it as the user and shows a card that never goes back to the model. Small talk is labelled "Chat, not from
+  the ERP" and refused on any digit, link or listed word. **The model is OFF by default and needs a pilot group**
+  (Settings > Mascot > Language model); no key anywhere in the repo or on staging. Counters hold no text
+  (per user and hour; per helper and day with nobody named), purged after 90 days. A migration rewrites
+  `answer_who` and the My Space tour stop unless an admin edited them. Open, the user's decisions: which questions
+  staff really ask (default: the five helpers), the pilot group, whether typed text may go to NVIDIA (abroad, law
+  18-07) or to a self-hosted endpoint, Darija routing quality (spec section 12). Live check on localhost
+  2026-12-18 with the user's NVIDIA key (typed by the user, removed after): `minimaxai/minimax-m3.1-flash` answered 9 of
+  10 within 1.4-2.5 s and routed all 9 right (fr, ar, Arabizi); the miss was a free-tier 429. `moonshotai/kimi-k3.1-pro`
+  answered none within 8 s (timeouts, "Overloaded" 503, a 30 s empty reply). The free tier returns 429 after a few
+  calls in a row: the 20-per-hour limit does not protect against it. **Default model: `minimaxai/minimax-m3.1-flash`**
+  (the user's choice after the check); the switch and the pilot group stay empty, so nothing turns on by itself.
+- 2026-12-18: new module **`his_mascot`** (V1, spec `docs/superpowers/specs/2026-12-18-his-mascot-design.md`,
   plan `docs/superpowers/plans/2026-12-18-his-mascot.md`). Zellij, a zellij ink ring in the bottom corner: a greeting
   and a five-stop spotlight tour on first login (driver.js, vendored, fetched only when a tour starts), the PDF guide
   in a modal (uploaded in Settings > Mascot), and a chat that answers by rule only (joke for a bad word, scripted
@@ -161,7 +177,7 @@ module table is **stale**: it predates purchases, finance, HR, hygiene and roles
 | Stock / purchasing | `his_stock_mdm` (catalogue governance), `his_purchase`, `his_purchase_finance`, `his_patrimoine` (fixed assets) |
 | Facilities / support | `maintenance_university`, `his_hygiene`, `helpdesk_mgmt` + `helpdesk_mgmt_crm` (OCA), `his_helpdesk_identity_bridge` |
 | Website | `his_website` (public site = HIS careers and teacher space; needs `website_hr_recruitment`, links to `/my/teaching` from `his_hr_academic`) |
-| Platform | `his_theme`, `his_web_ui`, `web_responsive` (OCA), `his_mail_async` (invoice PDF and mail off the request), `his_metabase`, `his_discuss` (Discuss skinned like WhatsApp in HIS colours; `tests/test_upgrade_guard.py` fails when an Odoo update moves what it hooks into: fix the hook, never the test), `his_mascot` (welcome guide Zellij: greeting, tour, PDF guide, rule-based chat; same kind of upgrade guard) |
+| Platform | `his_theme`, `his_web_ui`, `web_responsive` (OCA), `his_mail_async` (invoice PDF and mail off the request), `his_metabase`, `his_discuss` (Discuss skinned like WhatsApp in HIS colours; `tests/test_upgrade_guard.py` fails when an Odoo update moves what it hooks into: fix the hook, never the test), `his_mascot` (welcome guide Zellij: greeting, tour, PDF guide, rule-based chat; V3: optional model that routes to read-only helpers run as the user; same kind of upgrade guard) |
 | Documents | `report_py3o` (OCA engine: ODT templates → PDF through LibreOffice), `his_report_templates` (template screen, trusted Template Designer group, upload checks; see its README for the security rules) |
 
 Design history: `docs/superpowers/specs/` (what and why) and

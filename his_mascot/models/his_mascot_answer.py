@@ -13,7 +13,7 @@ class HisMascotAnswer(models.Model):
     sequence = fields.Integer(default=10)
     name = fields.Char(required=True)
     kind = fields.Selection(
-        [("scripted", "Scripted answer"), ("fallback", "Fallback")],
+        [("scripted", "Scripted answer"), ("fallback", "Fallback"), ("persona", "Model persona")],
         required=True,
         default="scripted",
     )
@@ -38,12 +38,14 @@ class HisMascotAnswer(models.Model):
                 raise ValidationError(self.env._("A link must start with / or https://."))
 
     @api.model
-    def _match(self, text):
+    def _match(self, text, exact=False):
+        """exact : le message entier doit etre une phrase declencheuse (modele allume, voir la spec V3 4.1)."""
         words = tokens(text)
         if not words:
             return self.browse()
         for answer in self.sudo().search([("kind", "=", "scripted")]):
             for line in (answer.triggers or "").splitlines():
-                if has_phrase(words, tokens(line)):
+                needle = tokens(line)
+                if (words == needle) if exact else has_phrase(words, needle):
                     return answer
         return self.browse()

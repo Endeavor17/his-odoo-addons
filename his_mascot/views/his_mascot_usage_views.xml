@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="his_mascot_usage_view_list" model="ir.ui.view">
+        <field name="name">his.mascot.usage.list</field>
+        <field name="model">his.mascot.usage</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0">
+                <field name="bucket"/>
+                <field name="user_id"/>
+                <field name="count" sum="Total"/>
+            </list>
+        </field>
+    </record>
+    <record id="his_mascot_usage_action" model="ir.actions.act_window">
+        <field name="name">Model use</field>
+        <field name="res_model">his.mascot.usage</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p>Messages sent to the language model, per person and hour, kept 90 days. What was typed is never kept.</p>
+        </field>
+    </record>
+    <record id="his_mascot_helper_count_view_list" model="ir.ui.view">
+        <field name="name">his.mascot.helper.count.list</field>
+        <field name="model">his.mascot.helper.count</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0">
+                <field name="day"/>
+                <field name="helper"/>
+                <field name="count" sum="Total"/>
+            </list>
+        </field>
+    </record>
+    <record id="his_mascot_helper_count_action" model="ir.actions.act_window">
+        <field name="name">Helper use</field>
+        <field name="res_model">his.mascot.helper.count</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p>Which helper answered, per day, kept 90 days. Nobody is named.</p>
+        </field>
+    </record>
+</odoo>

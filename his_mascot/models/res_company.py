@@ -12,6 +12,15 @@ class ResCompany(models.Model):
     # Lu par la route et par session_info en sudo : rien a exposer au portail par l'ORM.
     his_mascot_guide_pdf = fields.Binary("Guide (PDF)", attachment=True, groups="base.group_user")
     his_mascot_guide_filename = fields.Char("Guide file name")
+    # Vide = personne : allumer le modele exige de choisir un groupe pilote.
+    his_mascot_llm_group_ids = fields.Many2many(
+        "res.groups",
+        "his_mascot_llm_group_rel",
+        "company_id",
+        "group_id",
+        string="Who may use the model",
+        groups="base.group_system",
+    )
 
     def _his_mascot_has_guide(self):
         # bin_size : la taille suffit, sans lire ni encoder le PDF a chaque chargement de page

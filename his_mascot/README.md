@@ -2,9 +2,12 @@
 
 Zellij, a small welcome guide for staff: two round buttons in the bottom corner (the mascot, and the PDF guide
 above her), a greeting with a short spotlight tour on first login, and a chat that answers by rule (a joke for a
-bad word, scripted answers, a polite fallback). V1 has no LLM and no access to business data: the chat route takes
-one argument, the text, and never logs or stores it. Backend only: nothing loads in the POS, the website or the
-portal.
+bad word, scripted answers, a polite fallback). The chat route takes one argument, the text, and never logs or
+stores it. Backend only: nothing loads in the POS, the website or the portal.
+
+Since V3 (19.0.2.0.0), when an admin switches a language model on for a pilot group, she also answers questions
+about the person's own leave, to-dos and requests, finds screens, and chats briefly (see "Language model" below).
+The model is off by default.
 
 ## Install
 
@@ -23,6 +26,44 @@ portal.
   need a native speaker's review.
 - Each user can minimise or hide her; the user menu entry "Show Zellij" brings her back.
 
+## Language model (V3)
+
+**The rule: the model routes, our code answers.**
+1. The model receives only what the person typed, plus the names and descriptions of the helpers this person may use.
+2. It answers with one helper name (and, for `find_menu`, a few keywords) or a short text.
+3. Odoo checks the name and the arguments, then runs the helper **as the person**, with their own rights.
+4. The helper's card (their leave, requests, to-dos, screens) is shown to the person and never sent to the model.
+5. A text reply is refused if it holds a link, a tag, a listed word or any digit, and is labelled
+   "Chat, not from the ERP".
+
+**Settings > General Settings > Mascot > Language model** (system admins only): switch, endpoint, model, API key
+(write-only: the form never shows it back; "Remove key" deletes it), model (default `minimaxai/minimax-m3.1-flash`:
+on 2026-12-18 it routed 9 of 10 questions right within 2.5 s; Kimi K3.1 Pro answered none within 8 s), who may use it (empty = nobody), deadline
+(8 s), reply length, limits (20 messages per person per hour, 500 per day for everyone, 2 calls at the same time),
+the persona text, and the **Helpers** list (switch one off or keep it for some groups).
+
+| Provider | Endpoint | Model (example) | Key |
+|---|---|---|---|
+| NVIDIA hosted (default) | `https://integrate.api.nvidia.com/v1` | `minimaxai/minimax-m3.1-flash` (default) | NVIDIA API key |
+| vLLM (self-hosted) | `http://<host>:8000/v1` | the served model name | empty, or the server's key |
+| Ollama (self-hosted) | `http://<host>:11434/v1` | `llama3.1` | empty |
+
+**Data protection.** What the person types leaves for the provider. With NVIDIA's hosted endpoint it leaves the
+country (Algerian law 18-07): decide before real users are in the pilot group, or use a self-hosted endpoint. No
+ERP record, no name, login, e-mail or group of the person is ever sent.
+
+**What is counted, and for how long.** `his.mascot.usage`: per person and hour, how many messages went to the model
+(for the limits). `his.mascot.helper.count`: per helper and day, how many times it answered, with nobody named. No
+text is stored anywhere. Both are purged after 90 days (Settings > Mascot > Model use / Helper use). Logs carry an
+exception class name at most.
+
+**Adding a helper.** Write a class in `helpers/` (see `helpers/base.py`: `name`, an English `description` for the
+model, `parameters` as a JSON schema of short strings with `additionalProperties: false`, `models` it reads,
+`run(env, **arguments)` returning a card built with `card()` and `line()`). Register it in `helpers/__init__.py`,
+add a `his.mascot.helper` record in `data/his_mascot_helper_data.xml`, and a test that runs it as a user without the
+right and as another user. Rules: never sudo on the data path, never take a person or a record id, never show pay,
+HR documents, accounting, medical details or free text from a record; links start with `/odoo/` or `/my/`.
+
 ## Character
 
 `static/src/img/mascot/` (five SVG files, see its README) and `static/src/mascot/ring.scss`. Validated on
@@ -32,8 +73,8 @@ portal.
 ## Rollback
 
 Uninstall from Apps (or `env['ir.module.module'].search([('name', '=', 'his_mascot')]).button_immediate_uninstall()`
-in `odoo shell`). It removes the four tables, the `his_mascot_*` columns on `res_users_settings` and `res_company`,
-the guide attachment, the `his_mascot.*` system parameters (uninstall hook) and every record it created. Checked
+in `odoo shell`). It removes its tables (including `his_mascot_llm_group_rel`), the `his_mascot_*` columns on
+`res_users_settings` and `res_company`, the guide attachment, the `his_mascot.*` system parameters (uninstall hook) and every record it created. Checked
 on a copy of the local base on 2026-12-18:
 
 ```sql
@@ -43,5 +84,9 @@ SELECT count(*) FROM information_schema.columns
  WHERE table_name IN ('res_users_settings', 'res_company') AND column_name LIKE 'his_mascot_%';  -- 0
 SELECT count(*) FROM information_schema.tables WHERE table_name LIKE 'his_mascot_%';             -- 0
 ```
+
+V3 checks (lifecycle 19.0.1.0.0 -> 19.0.2.0.0 -> uninstall, see the HANDOFF of the V3 pull request): the same
+queries, which also cover `his_mascot_usage`, `his_mascot_helper%`, `his_mascot_llm_group_rel` and the
+`his_mascot.llm_%` parameters.
 
 Odoo's chat bubbles go back to their usual place as soon as the module is gone (it only set a CSS variable).

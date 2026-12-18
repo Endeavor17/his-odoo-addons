@@ -8,5 +8,8 @@ class IrHttp(models.AbstractModel):
     def session_info(self):
         info = super().session_info()
         if info.get("is_internal_user"):
-            info["his_mascot"] = {"has_guide": self.env.company._his_mascot_has_guide(), "llm": False}
+            info["his_mascot"] = {
+                "has_guide": self.env.company._his_mascot_has_guide(),
+                "llm": self.env["his.mascot.pipeline"]._llm_on_for(self.env.user),
+            }
         return info

@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0-20260926\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 15:59+0000\n"
-"PO-Revision-Date: 2026-12-18 15:59+0000\n"
+"POT-Creation-Date: 2026-12-18 19:30+0000\n"
+"PO-Revision-Date: 2026-12-18 19:30+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: fr\n"
@@ -18,9 +18,25 @@ msgstr ""
 
 #. module: his_mascot
 #. odoo-python
+#: code:addons/his_mascot/helpers/space.py:0
+msgid "%s days"
+msgstr "%s jours"
+
+#. module: his_mascot
+#. odoo-python
 #: code:addons/his_mascot/models/his_mascot_pipeline.py:0
 msgid "...fine, this time I will say nothing."
 msgstr "...bon, pour cette fois je ne dis rien."
+
+#. module: his_mascot
+#: model_terms:ir.ui.view,arch_db:his_mascot.res_config_settings_view_form_his_mascot
+msgid "<span>A key is stored.</span>"
+msgstr "<span>Une clé est enregistrée.</span>"
+
+#. module: his_mascot
+#: model:ir.model.constraint,message:his_mascot.constraint_his_mascot_helper_name_unique
+msgid "A helper exists only once."
+msgstr "Une aide n'existe qu'une fois."
 
 #. module: his_mascot
 #. odoo-python
@@ -34,6 +50,11 @@ msgid "A page of this site (starting with /) or an https:// address."
 msgstr "Une page de ce site (commençant par /) ou une adresse https://."
 
 #. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_res_config_settings__his_mascot_llm_api_key
+msgid "API key"
+msgstr "Clé d'API"
+
+#. module: his_mascot
 #: model:ir.model.fields.selection,name:his_mascot.selection__his_mascot_tour_step__position__top
 msgid "Above"
 msgstr "Au-dessus"
@@ -41,6 +62,7 @@ msgstr "Au-dessus"
 #. module: his_mascot
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_answer__active
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_badword__active
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_helper__active
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_tour_step__active
 msgid "Active"
 msgstr "Actif"
@@ -64,6 +86,18 @@ msgstr "Après"
 #: model:his.mascot.tour.step,name:his_mascot.step_apps
 msgid "All your apps"
 msgstr "Toutes tes applications"
+
+#. module: his_mascot
+#. odoo-python
+#: code:addons/his_mascot/helpers/space.py:0
+msgid "Annual leave allocated"
+msgstr "Congé annuel attribué"
+
+#. module: his_mascot
+#. odoo-python
+#: code:addons/his_mascot/helpers/space.py:0
+msgid "Annual leave available"
+msgstr "Congé annuel disponible"
 
 #. module: his_mascot
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_answer__answer
@@ -92,6 +126,12 @@ msgstr "Archivé"
 
 #. module: his_mascot
 #. odoo-javascript
+#: code:addons/his_mascot/static/src/chat/chat_panel.js:0
+msgid "Ask me about your leave, your requests, or where to find a screen."
+msgstr "Demande-moi tes congés, tes demandes, ou où trouver un écran."
+
+#. module: his_mascot
+#. odoo-javascript
 #: code:addons/his_mascot/static/src/tour/tour.js:0
 msgid "Back"
 msgstr "Retour"
@@ -116,9 +156,20 @@ msgstr ""
 " masqué est sautée."
 
 #. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_res_config_settings__his_mascot_llm_max_concurrent
+msgid "Calls at the same time"
+msgstr "Appels simultanés"
+
+#. module: his_mascot
 #: model:his.mascot.tour.step,body:his_mascot.step_discuss
 msgid "Chat with your colleagues, alone or in groups, and call them."
 msgstr "Discute avec tes collègues, seul à seul ou en groupe, et appelle-les."
+
+#. module: his_mascot
+#. odoo-javascript
+#: code:addons/his_mascot/static/src/chat/chat_panel.js:0
+msgid "Chat, not from the ERP"
+msgstr "Discussion, pas une donnée de l'ERP"
 
 #. module: his_mascot
 #. odoo-javascript
@@ -145,16 +196,28 @@ msgid "Config Settings"
 msgstr "Paramètres de configuration"
 
 #. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_helper_count__count
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_usage__count
+msgid "Count"
+msgstr "Nombre"
+
+#. module: his_mascot
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_answer__create_uid
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_badword__create_uid
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_helper__create_uid
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_helper_count__create_uid
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_tour_step__create_uid
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_usage__create_uid
 msgid "Created by"
 msgstr "Créé par"
 
 #. module: his_mascot
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_answer__create_date
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_badword__create_date
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_helper__create_date
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_helper_count__create_date
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_tour_step__create_date
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_usage__create_date
 msgid "Created on"
 msgstr "Créé le"
 
@@ -169,6 +232,16 @@ msgid "Darija (Latin script)"
 msgstr "Darija (écriture latine)"
 
 #. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_helper_count__day
+msgid "Day"
+msgstr "Jour"
+
+#. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_res_config_settings__his_mascot_llm_timeout
+msgid "Deadline (seconds)"
+msgstr "Délai (secondes)"
+
+#. module: his_mascot
 #: model:his.mascot.tour.step,name:his_mascot.step_discuss
 msgid "Discuss"
 msgstr "Discussion"
@@ -176,8 +249,11 @@ msgstr "Discussion"
 #. module: his_mascot
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_answer__display_name
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_badword__display_name
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_helper__display_name
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_helper_count__display_name
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_pipeline__display_name
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_tour_step__display_name
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_usage__display_name
 #: model:ir.model.fields,field_description:his_mascot.field_ir_http__display_name
 #: model:ir.model.fields,field_description:his_mascot.field_res_company__display_name
 #: model:ir.model.fields,field_description:his_mascot.field_res_config_settings__display_name
@@ -193,6 +269,16 @@ msgstr "Ne partage aucune donnée personnelle ou professionnelle avec moi."
 
 #. module: his_mascot
 #. odoo-javascript
+#: code:addons/his_mascot/static/src/chat/chat_panel.js:0
+msgid ""
+"Do not type personal or professional details: what you write goes to an "
+"external service."
+msgstr ""
+"N'écris aucune donnée personnelle ou professionnelle : ce que tu écris part "
+"vers un service externe."
+
+#. module: his_mascot
+#. odoo-javascript
 #: code:addons/his_mascot/static/src/tour/tour.js:0
 msgid "Done"
 msgstr "Terminé"
@@ -204,14 +290,34 @@ msgid "Download"
 msgstr "Télécharger"
 
 #. module: his_mascot
+#: model:ir.model.fields,help:his_mascot.field_his_mascot_helper__group_ids
+msgid "Empty: everybody who may use the model."
+msgstr "Vide : toutes les personnes qui peuvent utiliser le modèle."
+
+#. module: his_mascot
 #: model:ir.model.fields,help:his_mascot.field_his_mascot_tour_step__group_ids
 msgid "Empty: everybody."
 msgstr "Vide : tout le monde."
 
 #. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_res_config_settings__his_mascot_llm_base_url
+msgid "Endpoint"
+msgstr "Adresse du service"
+
+#. module: his_mascot
 #: model:ir.model.fields.selection,name:his_mascot.selection__his_mascot_answer__kind__fallback
 msgid "Fallback"
 msgstr "Réponse par défaut"
+
+#. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_res_config_settings__his_mascot_fallback_id
+msgid "Fallback answer"
+msgstr "Réponse par défaut"
+
+#. module: his_mascot
+#: model:his.mascot.helper,label:his_mascot.helper_find_menu
+msgid "Find a screen"
+msgstr "Trouver un écran"
 
 #. module: his_mascot
 #: model:ir.model.fields.selection,name:his_mascot.selection__his_mascot_badword__lang__fr
@@ -268,6 +374,24 @@ msgstr ""
 "trouvent les choses, ou laisse-moi te faire visiter."
 
 #. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_helper_count__helper
+msgid "Helper"
+msgstr "Aide"
+
+#. module: his_mascot
+#: model:ir.actions.act_window,name:his_mascot.his_mascot_helper_count_action
+#: model:ir.ui.menu,name:his_mascot.menu_his_mascot_helper_count
+msgid "Helper use"
+msgstr "Utilisation des aides"
+
+#. module: his_mascot
+#: model:ir.actions.act_window,name:his_mascot.his_mascot_helper_action
+#: model:ir.ui.menu,name:his_mascot.menu_his_mascot_helper
+#: model_terms:ir.ui.view,arch_db:his_mascot.res_config_settings_view_form_his_mascot
+msgid "Helpers"
+msgstr "Aides"
+
+#. module: his_mascot
 #: model:ir.model.fields.selection,name:his_mascot.selection__res_users_settings__his_mascot_display__hidden
 msgid "Hidden"
 msgstr "Masquée"
@@ -285,18 +409,18 @@ msgid "Hide Zellij"
 msgstr "Masquer Zellij"
 
 #. module: his_mascot
-#: model:ir.model.fields,field_description:his_mascot.field_res_config_settings__his_mascot_fallback_id
-msgid "Fallback answer"
-msgstr "Réponse par défaut"
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_usage__bucket
+msgid "Hour"
+msgstr "Heure"
 
 #. module: his_mascot
 #: model:his.mascot.answer,answer:his_mascot.answer_who
 msgid ""
-"I am Zellij, the welcome guide of the HIS portal. I can show you around and "
-"open the guide. I cannot see any of your data."
+"I am Zellij, the welcome guide of the HIS portal. I can show you your own "
+"leave, requests and to-dos, and only what you can already open."
 msgstr ""
-"Je suis Zellij, la guide d'accueil du portail HIS. Je peux te faire visiter "
-"et ouvrir le guide. Je ne vois aucune de tes données."
+"Je suis Zellij, la guide d'accueil du portail HIS. Je peux te montrer tes "
+"propres congés, demandes et tâches, et seulement ce que tu peux déjà ouvrir."
 
 #. module: his_mascot
 #. odoo-javascript
@@ -307,10 +431,19 @@ msgstr ""
 "minute."
 
 #. module: his_mascot
+#. odoo-python
+#: code:addons/his_mascot/helpers/menus.py:0
+msgid "I found no screen for this among the ones you can open."
+msgstr "Je n'ai trouvé aucun écran pour cela parmi ceux que tu peux ouvrir."
+
+#. module: his_mascot
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_answer__id
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_badword__id
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_helper__id
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_helper_count__id
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_pipeline__id
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_tour_step__id
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_usage__id
 #: model:ir.model.fields,field_description:his_mascot.field_ir_http__id
 #: model:ir.model.fields,field_description:his_mascot.field_res_company__id
 #: model:ir.model.fields,field_description:his_mascot.field_res_config_settings__id
@@ -319,9 +452,24 @@ msgid "ID"
 msgstr "ID"
 
 #. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_helper__name
+msgid "Key"
+msgstr "Clé"
+
+#. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_res_config_settings__his_mascot_llm_key_set
+msgid "Key stored"
+msgstr "Clé enregistrée"
+
+#. module: his_mascot
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_answer__kind
 msgid "Kind"
 msgstr "Type"
+
+#. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_helper__label
+msgid "Label"
+msgstr "Libellé"
 
 #. module: his_mascot
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_badword__lang
@@ -330,18 +478,40 @@ msgid "Language"
 msgstr "Langue"
 
 #. module: his_mascot
+#: model_terms:ir.ui.view,arch_db:his_mascot.res_config_settings_view_form_his_mascot
+msgid "Language model"
+msgstr "Modèle de langage"
+
+#. module: his_mascot
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_answer__write_uid
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_badword__write_uid
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_helper__write_uid
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_helper_count__write_uid
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_tour_step__write_uid
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_usage__write_uid
 msgid "Last Updated by"
 msgstr "Dernière mise à jour par"
 
 #. module: his_mascot
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_answer__write_date
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_badword__write_date
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_helper__write_date
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_helper_count__write_date
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_tour_step__write_date
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_usage__write_date
 msgid "Last Updated on"
 msgstr "Dernière mise à jour le"
+
+#. module: his_mascot
+#. odoo-python
+#: code:addons/his_mascot/helpers/requests_.py:0
+msgid "Leave"
+msgstr "Congé"
+
+#. module: his_mascot
+#: model_terms:ir.ui.view,arch_db:his_mascot.res_config_settings_view_form_his_mascot
+msgid "Leave empty to keep the stored key"
+msgstr "Laisser vide pour garder la clé enregistrée"
 
 #. module: his_mascot
 #: model:his.mascot.answer,answer:his_mascot.answer_leave
@@ -379,9 +549,24 @@ msgid "Mascot display"
 msgstr "Affichage de la mascotte"
 
 #. module: his_mascot
+#: model:ir.model,name:his_mascot.model_his_mascot_helper
+msgid "Mascot helper"
+msgstr "Aide de la mascotte"
+
+#. module: his_mascot
+#: model:ir.model,name:his_mascot.model_his_mascot_helper_count
+msgid "Mascot helper use per day"
+msgstr "Utilisation des aides de la mascotte par jour"
+
+#. module: his_mascot
 #: model:ir.model,name:his_mascot.model_his_mascot_pipeline
 msgid "Mascot message pipeline"
 msgstr "Traitement des messages de la mascotte"
+
+#. module: his_mascot
+#: model:ir.model,name:his_mascot.model_his_mascot_usage
+msgid "Mascot model usage"
+msgstr "Utilisation du modèle par la mascotte"
 
 #. module: his_mascot
 #: model:ir.model,name:his_mascot.model_his_mascot_tour_step
@@ -404,6 +589,25 @@ msgid "Message when she has no answer"
 msgstr "Message quand elle n'a pas de réponse"
 
 #. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_res_config_settings__his_mascot_llm_daily_cap
+msgid "Messages per day, everyone"
+msgstr "Messages par jour, tout le monde"
+
+#. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_res_config_settings__his_mascot_llm_user_hourly_limit
+msgid "Messages per person per hour"
+msgstr "Messages par personne et par heure"
+
+#. module: his_mascot
+#: model_terms:ir.actions.act_window,help:his_mascot.his_mascot_usage_action
+msgid ""
+"Messages sent to the language model, per person and hour, kept 90 days. What"
+" was typed is never kept."
+msgstr ""
+"Messages envoyés au modèle de langage, par personne et par heure, gardés 90 "
+"jours. Ce qui a été écrit n'est jamais gardé."
+
+#. module: his_mascot
 #. odoo-javascript
 #: code:addons/his_mascot/static/src/chat/chat_panel.js:0
 msgid "Minimise"
@@ -415,9 +619,54 @@ msgid "Minimised"
 msgstr "Réduite"
 
 #. module: his_mascot
+#. odoo-python
+#: code:addons/his_mascot/helpers/requests_.py:0
+msgid "Mobility"
+msgstr "Mobilité"
+
+#. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_res_config_settings__his_mascot_llm_model
+msgid "Model"
+msgstr "Modèle"
+
+#. module: his_mascot
+#: model:ir.model.fields.selection,name:his_mascot.selection__his_mascot_answer__kind__persona
+msgid "Model persona"
+msgstr "Personnage du modèle"
+
+#. module: his_mascot
+#: model:ir.actions.act_window,name:his_mascot.his_mascot_usage_action
+#: model:ir.ui.menu,name:his_mascot.menu_his_mascot_usage
+msgid "Model use"
+msgstr "Utilisation du modèle"
+
+#. module: his_mascot
+#. odoo-python
+#: code:addons/his_mascot/helpers/space.py:0
 #: model:his.mascot.tour.step,name:his_mascot.step_my_space
 msgid "My Space"
 msgstr "Mon espace"
+
+#. module: his_mascot
+#. odoo-python
+#: code:addons/his_mascot/helpers/space.py:0
+#: model:his.mascot.helper,label:his_mascot.helper_my_leave
+msgid "My leave"
+msgstr "Mes congés"
+
+#. module: his_mascot
+#. odoo-python
+#: code:addons/his_mascot/helpers/requests_.py:0
+#: model:his.mascot.helper,label:his_mascot.helper_my_requests
+msgid "My requests"
+msgstr "Mes demandes"
+
+#. module: his_mascot
+#. odoo-python
+#: code:addons/his_mascot/helpers/space.py:0
+#: model:his.mascot.helper,label:his_mascot.helper_my_todo
+msgid "My to-dos"
+msgstr "Mes tâches"
 
 #. module: his_mascot
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_answer__name
@@ -437,6 +686,11 @@ msgid "No thanks"
 msgstr "Non merci"
 
 #. module: his_mascot
+#: model_terms:ir.ui.view,arch_db:his_mascot.res_config_settings_view_form_his_mascot
+msgid "Nobody until a group is chosen"
+msgstr "Personne tant qu'aucun groupe n'est choisi"
+
+#. module: his_mascot
 #. odoo-python
 #: code:addons/his_mascot/models/his_mascot_pipeline.py:0
 msgid "Noted. I am filing a report to Mr Bounoua, CIO, with HR in copy..."
@@ -450,6 +704,16 @@ msgid "Nothing to show here"
 msgstr "Rien à montrer ici"
 
 #. module: his_mascot
+#: model:ir.model.constraint,message:his_mascot.constraint_his_mascot_helper_count_helper_day_unique
+msgid "One counter per helper and day."
+msgstr "Un compteur par aide et par jour."
+
+#. module: his_mascot
+#: model:ir.model.constraint,message:his_mascot.constraint_his_mascot_usage_user_bucket_unique
+msgid "One counter per person and hour."
+msgstr "Un compteur par personne et par heure."
+
+#. module: his_mascot
 #: model:ir.model.fields,help:his_mascot.field_his_mascot_answer__triggers
 msgid ""
 "One trigger per line. Accents and capitals are ignored; whole words only."
@@ -458,15 +722,29 @@ msgstr ""
 "entiers seulement."
 
 #. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_helper__group_ids
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_tour_step__group_ids
 msgid "Only for"
 msgstr "Seulement pour"
+
+#. module: his_mascot
+#. odoo-python
+#: code:addons/his_mascot/helpers/space.py:0
+#: model:his.mascot.helper,label:his_mascot.helper_open_my_space
+msgid "Open My Space"
+msgstr "Ouvrir Mon espace"
 
 #. module: his_mascot
 #. odoo-javascript
 #: code:addons/his_mascot/static/src/guide/guide_dialog.xml:0
 msgid "Open in browser"
 msgstr "Ouvrir dans le navigateur"
+
+#. module: his_mascot
+#. odoo-python
+#: code:addons/his_mascot/helpers/space.py:0
+msgid "Open my to-dos"
+msgstr "Ouvrir mes tâches"
 
 #. module: his_mascot
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_tour_step__open_apps
@@ -487,6 +765,16 @@ msgid "Open the guide"
 msgstr "Ouvrir le guide"
 
 #. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_res_config_settings__his_mascot_persona
+msgid "Persona"
+msgstr "Personnage"
+
+#. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_res_config_settings__his_mascot_persona_id
+msgid "Persona record"
+msgstr "Fiche du personnage"
+
+#. module: his_mascot
 #. odoo-javascript
 #. odoo-python
 #: code:addons/his_mascot/models/his_mascot_pipeline.py:0
@@ -505,10 +793,32 @@ msgid "Position"
 msgstr "Position"
 
 #. module: his_mascot
+#: model_terms:ir.ui.view,arch_db:his_mascot.res_config_settings_view_form_his_mascot
+msgid "Remove key"
+msgstr "Retirer la clé"
+
+#. module: his_mascot
 #. odoo-javascript
 #: code:addons/his_mascot/static/src/chat/chat_panel.js:0
 msgid "Replay the tour"
 msgstr "Revoir la visite"
+
+#. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_res_config_settings__his_mascot_llm_max_tokens
+msgid "Reply length (tokens)"
+msgstr "Longueur de réponse (jetons)"
+
+#. module: his_mascot
+#. odoo-python
+#: code:addons/his_mascot/helpers/space.py:0
+msgid "Requests pending"
+msgstr "Demandes en attente"
+
+#. module: his_mascot
+#. odoo-python
+#: code:addons/his_mascot/helpers/menus.py:0
+msgid "Screens you can open"
+msgstr "Écrans que tu peux ouvrir"
 
 #. module: his_mascot
 #: model:ir.model.fields.selection,name:his_mascot.selection__his_mascot_answer__kind__scripted
@@ -528,6 +838,7 @@ msgstr "Envoyer"
 
 #. module: his_mascot
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_answer__sequence
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_helper__sequence
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_tour_step__sequence
 msgid "Sequence"
 msgstr "Séquence"
@@ -537,6 +848,15 @@ msgstr "Séquence"
 #: code:addons/his_mascot/static/src/mascot/mascot_service.js:0
 msgid "She is hidden. Bring her back from your user menu."
 msgstr "Elle est masquée. Fais-la revenir depuis ton menu utilisateur."
+
+#. module: his_mascot
+#: model_terms:ir.ui.view,arch_db:his_mascot.res_config_settings_view_form_his_mascot
+msgid ""
+"She picks one of her helpers for a question, or chats. The model receives "
+"only what the person types, never ERP data."
+msgstr ""
+"Elle choisit une de ses aides pour une question, ou discute. Le modèle ne "
+"reçoit que ce que la personne écrit, jamais de données de l'ERP."
 
 #. module: his_mascot
 #. odoo-javascript
@@ -572,6 +892,16 @@ msgstr ""
 " de langue."
 
 #. module: his_mascot
+#: model:ir.model.fields,help:his_mascot.field_his_mascot_usage__bucket
+msgid "Start of the hour, UTC."
+msgstr "Début de l'heure, UTC."
+
+#. module: his_mascot
+#: model_terms:ir.ui.view,arch_db:his_mascot.his_mascot_helper_view_search
+msgid "Switched off"
+msgstr "Désactivées"
+
+#. module: his_mascot
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_tour_step__body
 msgid "Text"
 msgstr "Texte"
@@ -586,6 +916,12 @@ msgstr "Le PDF qu'ouvre le bouton Guide. Sans PDF, le bouton est masqué."
 #: model:his.mascot.tour.step,body:his_mascot.step_guide
 msgid "The complete guide, as a PDF, opens here without leaving your page."
 msgstr "Le guide complet, en PDF, s'ouvre ici sans quitter ta page."
+
+#. module: his_mascot
+#. odoo-python
+#: code:addons/his_mascot/models/res_config_settings.py:0
+msgid "The endpoint must start with http:// or https://."
+msgstr "L'adresse du service doit commencer par http:// ou https://."
 
 #. module: his_mascot
 #: model:his.mascot.tour.step,name:his_mascot.step_guide
@@ -624,6 +960,18 @@ msgid "Title"
 msgstr "Titre"
 
 #. module: his_mascot
+#. odoo-python
+#: code:addons/his_mascot/helpers/space.py:0
+msgid "To do"
+msgstr "À faire"
+
+#. module: his_mascot
+#: model_terms:ir.ui.view,arch_db:his_mascot.his_mascot_helper_count_view_list
+#: model_terms:ir.ui.view,arch_db:his_mascot.his_mascot_usage_view_list
+msgid "Total"
+msgstr "Total"
+
+#. module: his_mascot
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_answer__tour_step_id
 msgid "Tour stop"
 msgstr "Étape de la visite"
@@ -636,9 +984,25 @@ msgid "Tour stops"
 msgstr "Étapes de la visite"
 
 #. module: his_mascot
+#. odoo-python
+#: code:addons/his_mascot/helpers/requests_.py:0
+msgid "Training need"
+msgstr "Besoin de formation"
+
+#. module: his_mascot
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_answer__triggers
 msgid "Triggers"
 msgstr "Déclencheurs"
+
+#. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_res_config_settings__his_mascot_llm_enabled
+msgid "Use a language model"
+msgstr "Utiliser un modèle de langage"
+
+#. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_usage__user_id
+msgid "User"
+msgstr "Utilisateur"
 
 #. module: his_mascot
 #: model:ir.model,name:his_mascot.model_res_users_settings
@@ -652,9 +1016,30 @@ msgid "Welcome to the HIS portal!"
 msgstr "Bienvenue sur le portail HIS !"
 
 #. module: his_mascot
+#: model_terms:ir.actions.act_window,help:his_mascot.his_mascot_helper_action
+msgid ""
+"What Zellij can answer with your data when the language model is on. Switch "
+"one off, or keep it for some groups."
+msgstr ""
+"Ce que Zellij peut répondre avec vos données quand le modèle de langage est "
+"activé. Désactivez-en une, ou réservez-la à certains groupes."
+
+#. module: his_mascot
 #: model_terms:ir.ui.view,arch_db:his_mascot.res_config_settings_view_form_his_mascot
 msgid "When she has no answer"
 msgstr "Quand elle n'a pas de réponse"
+
+#. module: his_mascot
+#: model_terms:ir.actions.act_window,help:his_mascot.his_mascot_helper_count_action
+msgid "Which helper answered, per day, kept 90 days. Nobody is named."
+msgstr ""
+"Quelle aide a répondu, par jour, gardé 90 jours. Personne n'est nommé."
+
+#. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_res_company__his_mascot_llm_group_ids
+#: model:ir.model.fields,field_description:his_mascot.field_res_config_settings__his_mascot_llm_group_ids
+msgid "Who may use the model"
+msgstr "Qui peut utiliser le modèle"
 
 #. module: his_mascot
 #: model_terms:ir.actions.act_window,help:his_mascot.his_mascot_badword_action
@@ -685,9 +1070,24 @@ msgid "Write a message..."
 msgstr "Écris un message..."
 
 #. module: his_mascot
+#: model:his.mascot.answer,answer:his_mascot.answer_persona
+msgid ""
+"You are Zellij, the friendly welcome guide of a university's staff portal. "
+"You chat briefly and kindly."
+msgstr ""
+"You are Zellij, the friendly welcome guide of a university's staff portal. "
+"You chat briefly and kindly."
+
+#. module: his_mascot
 #: model:his.mascot.answer,answer:his_mascot.answer_thanks
 msgid "You are welcome!"
 msgstr "Avec plaisir !"
+
+#. module: his_mascot
+#. odoo-python
+#: code:addons/his_mascot/helpers/requests_.py:0
+msgid "You have no open request."
+msgstr "Tu n'as aucune demande en cours."
 
 #. module: his_mascot
 #. odoo-javascript
@@ -702,8 +1102,8 @@ msgstr "Ton nom en haut : tes préférences, ta langue et la déconnexion."
 
 #. module: his_mascot
 #: model:his.mascot.tour.step,body:his_mascot.step_my_space
-msgid "Your own corner: leave, payslips, documents and requests."
-msgstr "Ton espace à toi : congés, bulletins de paie, documents et demandes."
+msgid "Your own corner: leave, to-dos and requests."
+msgstr "Ton espace à toi : congés, tâches et demandes."
 
 #. module: his_mascot
 #: model:his.mascot.tour.step,name:his_mascot.step_profile

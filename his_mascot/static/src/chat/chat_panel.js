@@ -6,6 +6,8 @@ import { MascotRing } from "../mascot/ring";
 
 const MAX_CHARS = 500;
 const SHOCK_MS = 1000;
+// helper links are built by the server; the client still opens only these two kinds, in the same tab
+const SAFE_PREFIXES = ["/odoo/", "/my/"];
 
 export class ChatPanel extends Component {
     static template = "his_mascot.ChatPanel";
@@ -37,7 +39,13 @@ export class ChatPanel extends Component {
         return {
             title: _t("Zellij"),
             subtitle: _t("Your guide to the HIS portal"),
-            privacy: _t("Do not share any personal or professional data with me."),
+            privacy: this.state.llm
+                ? _t(
+                      "Do not type personal or professional details: what you write goes to an external service."
+                  )
+                : _t("Do not share any personal or professional data with me."),
+            hint: _t("Ask me about your leave, your requests, or where to find a screen."),
+            chatLabel: _t("Chat, not from the ERP"),
             minimize: _t("Minimise"),
             hide: _t("Hide"),
             close: _t("Close"),
@@ -79,6 +87,12 @@ export class ChatPanel extends Component {
     showMe(stepId) {
         this.close();
         this.mascot.startTour(stepId);
+    }
+
+    safeUrl(url) {
+        return typeof url === "string" && SAFE_PREFIXES.some((prefix) => url.startsWith(prefix))
+            ? url
+            : false;
     }
 
     isExternal(url) {
@@ -128,6 +142,18 @@ export class ChatPanel extends Component {
         }
         if (reply.kind === "joke") {
             await this.joke(reply);
+        } else if (reply.kind === "card") {
+            this.state.typing = false;
+            this.push({
+                card: {
+                    title: reply.title || "",
+                    lines: Array.isArray(reply.lines) ? reply.lines : [],
+                    link: reply.link || false,
+                },
+            });
+        } else if (reply.kind === "chat") {
+            this.state.typing = false;
+            this.push({ text: reply.text, chat: true });
         } else {
             this.state.typing = false;
             this.push({

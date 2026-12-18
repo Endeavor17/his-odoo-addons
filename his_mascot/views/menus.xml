@@ -4,4 +4,7 @@
     <menuitem id="menu_his_mascot_answer" name="Answers" parent="menu_his_mascot_root" action="his_mascot_answer_action" sequence="10"/>
     <menuitem id="menu_his_mascot_tour_step" name="Tour stops" parent="menu_his_mascot_root" action="his_mascot_tour_step_action" sequence="20"/>
     <menuitem id="menu_his_mascot_badword" name="Word list" parent="menu_his_mascot_root" action="his_mascot_badword_action" sequence="30"/>
+    <menuitem id="menu_his_mascot_helper" name="Helpers" parent="menu_his_mascot_root" action="his_mascot_helper_action" sequence="40"/>
+    <menuitem id="menu_his_mascot_usage" name="Model use" parent="menu_his_mascot_root" action="his_mascot_usage_action" sequence="50"/>
+    <menuitem id="menu_his_mascot_helper_count" name="Helper use" parent="menu_his_mascot_root" action="his_mascot_helper_count_action" sequence="60"/>
 </odoo>

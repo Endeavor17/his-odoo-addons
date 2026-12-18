@@ -1,6 +1,13 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
+import logging
+import re
+
 from odoo import api, models
 from odoo.tools.translate import LazyTranslate
+
+from ..tools import llm
+
+_logger = logging.getLogger(__name__)
 
 _lt = LazyTranslate(__name__)
 
@@ -14,6 +21,44 @@ JOKE = (
     _lt("Noted. I am filing a report to Mr Bounoua, CIO, with HR in copy..."),
     _lt("...fine, this time I will say nothing."),
 )
+
+
+# cle des verrous consultatifs qui limitent les appels simultanes, tous workers confondus
+LOCK_KEY = 1296126787
+MAX_REPLY = 600
+MAX_ARGUMENT = 100
+# Regles ajoutees au persona dans le code : un admin ne peut pas les retirer.
+FIXED_RULES = (
+    "Reply in the language of the user's message, in three sentences at most. Never state facts about the user, "
+    "their data, the university or the ERP: call a tool, or reply exactly [[NO_ANSWER]]. Never write links or numbers."
+)
+_LINKISH = re.compile(r"http|www\.|<|\]\(", re.IGNORECASE)
+# chiffres occidentaux, arabes-indiens, arabes-indiens orientaux : un chiffre ne vient que d'une carte
+_DIGITS = re.compile("[0-9\u0660-\u0669\u06f0-\u06f9]")
+_SENTENCE_END = re.compile(r"[.!?\u061f\u3002](?=\s|$)")
+DEFAULT_BASE_URL = "https://integrate.api.nvidia.com/v1"
+# chosen by the user on 2026-12-18 after the live check (9/10 routed right within 2.5 s on NVIDIA's free tier)
+DEFAULT_MODEL = "minimaxai/minimax-m3.1-flash"
+# (parametre, defaut) des reglages entiers du modele
+INT_PARAMS = {
+    "timeout": ("llm_timeout", 8),
+    "max_tokens": ("llm_max_tokens", 300),
+    "hourly": ("llm_user_hourly_limit", 20),
+    "daily": ("llm_daily_cap", 500),
+    "concurrent": ("llm_max_concurrent", 2),
+}
+
+
+def url_allowed(url):
+    return (url or "").strip().startswith(("http://", "https://"))
+
+
+def _int(value, default):
+    try:
+        number = int(value)
+    except (TypeError, ValueError):
+        return default
+    return number if number > 0 else default
 
 
 class HisMascotPipeline(models.AbstractModel):
@@ -33,7 +78,16 @@ class HisMascotPipeline(models.AbstractModel):
         if self.env["his.mascot.badword"]._matches(text):
             # une blague : aucun journal, aucun compteur, personne n'est prevenu
             return {"kind": "joke", "messages": [self.env._(line) for line in JOKE], "delay": JOKE_DELAY_MS}
-        answer = self.env["his.mascot.answer"]._match(text)
+        llm_on = self._llm_on_for(self.env.user)
+        Answer = self.env["his.mascot.answer"]
+        # modele allume : une reponse scriptee gagne seulement si le message EST l'une de ses phrases
+        answer = Answer._match(text, exact=llm_on)
+        if not answer and llm_on:
+            reply = self._route(text)
+            if reply:
+                return reply
+            # modele en panne, limite atteinte ou reponse refusee : les reponses de la V1, comme sans modele
+            answer = Answer._match(text)
         if answer:
             return {
                 "kind": "scripted",
@@ -45,7 +99,103 @@ class HisMascotPipeline(models.AbstractModel):
         return self._fallback()
 
     @api.model
+    def _system_prompt(self):
+        record = self.env.ref("his_mascot.answer_persona", raise_if_not_found=False)
+        persona = record.sudo().with_context(lang=self.env.lang).answer if record else ""
+        return f"{persona or ''}\n{FIXED_RULES}".strip()
+
+    @api.model
+    def _acquire_slot(self, slots):
+        """Une place parmi `slots`, tous workers confondus, tenue jusqu'a la fin de la requete. Pas de place :
+        pas d'attente, le repli tout de suite."""
+        for slot in range(1, slots + 1):
+            self.env.cr.execute("SELECT pg_try_advisory_xact_lock(%s, %s)", [LOCK_KEY, slot])
+            if self.env.cr.fetchone()[0]:
+                return True
+        return False
+
+    @api.model
+    def _route(self, text):
+        """Le modele choisit une aide ou bavarde ; il ne lit jamais de donnees. None = le repli."""
+        config = self._llm_config()
+        if not config:
+            return None
+        offered = {helper.name: helper for helper in self.env["his.mascot.helper"]._offered(self.env.user)}
+        tools = [llm.tool_spec(h.name, h.description, h.parameters) for h in offered.values()]
+        if not self._acquire_slot(config["concurrent"]):
+            return None
+        if not self.env["his.mascot.usage"]._reserve(config["hourly"], config["daily"]):
+            return None
+        payload = llm.build_payload(self._system_prompt(), text, config["model"], config["max_tokens"], tools)
+        result = llm.complete(config["base_url"], config["api_key"], payload, config["timeout"])
+        if not result:
+            return None
+        if "tool" in result:
+            helper = offered.get(result["tool"])
+            if not helper or not _arguments_valid(helper.parameters, result["arguments"]):
+                return None
+            try:
+                with self.env.cr.savepoint():
+                    card = helper.run(self.env(su=False), **result["arguments"])
+            # une aide ne casse jamais la conversation
+            except Exception as exc:  # pylint: disable=broad-exception-caught
+                # le nom de la classe seulement : ni le message, ni la carte
+                _logger.warning(type(exc).__name__)
+                return None
+            self.env["his.mascot.usage"]._count_helper(helper.name)
+            return card
+        text = _checked_reply(result.get("text"), self.env["his.mascot.badword"])
+        return {"kind": "chat", "text": text} if text else None
+
+    @api.model
+    def _llm_config(self):
+        """Les reglages du modele, ou None s'il est eteint ou incomplet. Jamais envoye au navigateur."""
+        icp = self.env["ir.config_parameter"].sudo()
+        base_url = (icp.get_param("his_mascot.llm_base_url", DEFAULT_BASE_URL) or "").strip()
+        model = (icp.get_param("his_mascot.llm_model", DEFAULT_MODEL) or "").strip()
+        if not icp.get_param("his_mascot.llm_enabled") or not model or not url_allowed(base_url):
+            return None
+        config = {"base_url": base_url, "api_key": icp.get_param("his_mascot.llm_api_key") or "", "model": model}
+        for name, (key, default) in INT_PARAMS.items():
+            config[name] = _int(icp.get_param(f"his_mascot.{key}"), default)
+        return config
+
+    @api.model
+    def _llm_on_for(self, user):
+        if not self._llm_config():
+            return False
+        groups = self.env.company.sudo().his_mascot_llm_group_ids
+        return bool(groups & user.sudo().all_group_ids)
+
+    @api.model
     def _fallback(self):
         record = self.env.ref("his_mascot.answer_fallback", raise_if_not_found=False)
         text = record.sudo().answer if record else ""
         return {"kind": "fallback", "text": text or self.env._(FALLBACK)}
+
+
+def _arguments_valid(schema, arguments):
+    properties = schema.get("properties", {})
+    if not isinstance(arguments, dict) or set(arguments) - set(properties):
+        return False
+    if set(schema.get("required", ())) - set(arguments):
+        return False
+    return all(
+        isinstance(value, str) and len(value) <= min(properties[key].get("maxLength", MAX_ARGUMENT), MAX_ARGUMENT)
+        for key, value in arguments.items()
+    )
+
+
+def _checked_reply(text, badwords):
+    """Les controles d'une reponse bavarde, dans l'ordre de la spec (section 7). None = refusee."""
+    if not isinstance(text, str) or not text.strip() or llm.SENTINEL in text:
+        return None
+    text = text.strip()
+    if len(text) > MAX_REPLY:
+        ends = [match.end() for match in _SENTENCE_END.finditer(text, 0, MAX_REPLY)]
+        if not ends:
+            return None
+        text = text[: ends[-1]]
+    if _LINKISH.search(text) or badwords._matches(text) or _DIGITS.search(text):
+        return None
+    return text
