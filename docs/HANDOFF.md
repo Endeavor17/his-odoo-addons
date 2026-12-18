@@ -21,6 +21,9 @@ them.
   answered none within 8 s (timeouts, "Overloaded" 503, a 30 s empty reply). The free tier returns 429 after a few
   calls in a row: the 20-per-hour limit does not protect against it. **Default model: `minimaxai/minimax-m3.1-flash`**
   (the user's choice after the check); the switch and the pilot group stay empty, so nothing turns on by itself.
+  **On staging 2026-12-18** (PR #167, `13d026f`): the deploy's automatic `-u` ran the migration (0 ERROR in the
+  log); `answer_who` rewritten in en/fr/ar; model OFF, no key, no pilot group; rolled-back shell smoke 17/17 (V1
+  answers with the model off, the five helpers return cards for a sample employee). Prod not done.
 - 2026-12-18: new module **`his_mascot`** (V1, spec `docs/superpowers/specs/2026-12-18-his-mascot-design.md`,
   plan `docs/superpowers/plans/2026-12-18-his-mascot.md`). Zellij, a zellij ink ring in the bottom corner: a greeting
   and a five-stop spotlight tour on first login (driver.js, vendored, fetched only when a tour starts), the PDF guide
