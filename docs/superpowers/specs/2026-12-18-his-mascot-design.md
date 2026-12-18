@@ -180,6 +180,35 @@ values; a bolder cut of the ring is used at button size; no face.
 3. End of V1: stop, show how to test, wait for the go.
 4. End of V2: stop, show how to test.
 
+## 10. V3 direction: Zellij helps with the ERP (decided by the user on 2026-12-18, not designed yet)
+
+**Decision.** V3 turns Zellij into an ERP helper built on the **OpenAI Agents SDK** (`openai-agents-python`, MIT),
+pointed at the same OpenAI-compatible endpoint as V2. This lifts the brief's "no agent framework" rule **for V3
+only**. V1 stays as built and V2 stays on plain `requests` as planned (Tasks 9 to 11). LangChain stays excluded.
+
+**Why this SDK.** It is small and handles the model / tool / retry loop. It works with any OpenAI-compatible
+endpoint, and its input and output guardrails answer "control the replies". Alternative kept: Pydantic AI (MIT).
+Rejected: smolagents (it executes model-written Python), multi-agent frameworks (CrewAI, AutoGen), memory servers
+(Letta, against "nothing stored"), and separate chat platforms (Dify, Open WebUI, LibreChat). Goose fits a later,
+separate use: staff running it on their own PC with an Odoo MCP server, under their own rights.
+
+**Rules the V3 design must keep** (proposed on 2026-12-18; to be settled in the V3 design session):
+- The agent acts as the logged-in user, never `sudo`: Odoo's access rules and the `his_access_base` roles decide
+  what it can reach.
+- Tools come from a short allowlist of purpose-built helpers (for example: my leave balance, my open requests, the
+  status of my purchase request, find a menu, open a record). There is no generic "search any model" tool, and
+  each tool returns only the fields it needs.
+- The model routes and does not read: it chooses a tool and its parameters, and our code shows the result to the
+  user directly. ERP data never enters the model's payload, so none of it leaves the country, and text planted in a
+  record cannot instruct the model.
+- Some areas stay out of reach even when the user may read them (pay, medical leave, HR files, accounting, other
+  people's messages). For these Zellij only gives a link.
+- Read-only first. Later, at most a prepared form that the person checks and submits: Zellij never saves on its
+  own.
+- Logs record the tool, the user and the time, never content. Per tool, a test with a user without the right gets
+  nothing, and a payload test proves no ERP data reaches the model.
+- The SDK is a pip dependency of the Odoo image: check it against Odoo's own Python packages before adopting it.
+
 ## Appendix A: the brief, as given by the user on 2026-12-18
 
 **Hard rules**
