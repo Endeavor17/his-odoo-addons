@@ -2133,3 +2133,9 @@ msgstr "%(done)s semaine(s) validée(s) ; %(left)s restent ouvertes (un écart �
 #: code:addons/his_hr_time/models/his_hr_overtime_week.py:0
 msgid "Settle the attendance anomalies of the week first."
 msgstr "Réglez d'abord les anomalies de pointage de la semaine."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_overtime_week.py:0
+msgid "%(reason)s (%(week)s)"
+msgstr "%(reason)s (%(week)s)"

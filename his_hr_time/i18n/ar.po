@@ -2136,3 +2136,9 @@ msgstr "تمت المصادقة على %(done)s أسبوع؛ وبقي %(left)s �
 #: code:addons/his_hr_time/models/his_hr_overtime_week.py:0
 msgid "Settle the attendance anomalies of the week first."
 msgstr "سوِّ أولًا مخالفات الحضور الخاصة بالأسبوع."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_overtime_week.py:0
+msgid "%(reason)s (%(week)s)"
+msgstr "%(reason)s (%(week)s)"

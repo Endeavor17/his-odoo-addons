@@ -293,7 +293,7 @@ class HisHrOvertimeWeek(models.Model):
         for week in weeks:
             blocked = week._his_blocked()
             if blocked:
-                raise UserError("%s (%s)" % (blocked, week.display_name))
+                raise UserError(_("%(reason)s (%(week)s)", reason=blocked, week=week.display_name))
         weeks._his_validate()
         if waiting or len(weeks) < len(self):
             return {
