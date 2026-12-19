@@ -37,8 +37,6 @@ _LINKISH = re.compile(r"http|www\.|<|\]\(", re.IGNORECASE)
 _DIGITS = re.compile("[0-9\u0660-\u0669\u06f0-\u06f9]")
 _SENTENCE_END = re.compile(r"[.!?\u061f\u3002](?=\s|$)")
 DEFAULT_BASE_URL = "https://integrate.api.nvidia.com/v1"
-# chosen by the user on 2026-12-18 after the live check (9/10 routed right within 2.5 s on NVIDIA's free tier)
-DEFAULT_MODEL = "minimaxai/minimax-m3.1-flash"
 # (parametre, defaut) des reglages entiers du modele
 INT_PARAMS = {
     "timeout": ("llm_timeout", 8),
@@ -122,11 +120,14 @@ class HisMascotPipeline(models.AbstractModel):
             return None
         offered = {helper.name: helper for helper in self.env["his.mascot.helper"]._offered(self.env.user)}
         tools = [llm.tool_spec(h.name, h.description, h.parameters) for h in offered.values()]
+        models_ = self.env["his.mascot.llm.model"]._usable()
+        if not models_:
+            return None
         if not self._acquire_slot(config["concurrent"]):
             return None
         if not self.env["his.mascot.usage"]._reserve(config["hourly"], config["daily"]):
             return None
-        payload = llm.build_payload(self._system_prompt(), text, config["model"], config["max_tokens"], tools)
+        payload = llm.build_payload(self._system_prompt(), text, models_[0].name, config["max_tokens"], tools)
         result, _failure = llm.complete(config["base_url"], config["api_key"], payload, config["timeout"])
         if not result:
             return None
@@ -152,10 +153,12 @@ class HisMascotPipeline(models.AbstractModel):
         """Les reglages du modele, ou None s'il est eteint ou incomplet. Jamais envoye au navigateur."""
         icp = self.env["ir.config_parameter"].sudo()
         base_url = (icp.get_param("his_mascot.llm_base_url", DEFAULT_BASE_URL) or "").strip()
-        model = (icp.get_param("his_mascot.llm_model", DEFAULT_MODEL) or "").strip()
-        if not icp.get_param("his_mascot.llm_enabled") or not model or not url_allowed(base_url):
+        if not icp.get_param("his_mascot.llm_enabled") or not url_allowed(base_url):
             return None
-        config = {"base_url": base_url, "api_key": icp.get_param("his_mascot.llm_api_key") or "", "model": model}
+        # liste vide = modele eteint ; search_count en sudo : appele a chaque chargement de page, pour tout le monde
+        if not self.env["his.mascot.llm.model"].sudo().search_count([], limit=1):
+            return None
+        config = {"base_url": base_url, "api_key": icp.get_param("his_mascot.llm_api_key") or ""}
         for name, (key, default) in INT_PARAMS.items():
             config[name] = _int(icp.get_param(f"his_mascot.{key}"), default)
         return config

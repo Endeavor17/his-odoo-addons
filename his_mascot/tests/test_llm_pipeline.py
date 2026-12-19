@@ -59,7 +59,7 @@ class TestLlmPipeline(TransactionCase):
         offered = self.env["his.mascot.helper"]._offered(self.user)
         tools = [llm.tool_spec(h.name, h.description, h.parameters) for h in offered]
         expected = llm.build_payload(
-            self.pipe._system_prompt(), "où je fais une demande d'achat ?", "test-model", 300, tools
+            self.pipe._system_prompt(), "où je fais une demande d'achat ?", "qwen/qwen4-35b-a3b", 300, tools
         )
         kwargs = post.call_args.kwargs
         self.assertEqual(json.loads(kwargs["data"]), expected)
@@ -76,12 +76,17 @@ class TestLlmPipeline(TransactionCase):
 
     def test_off_never_calls(self):
         icp = self.env["ir.config_parameter"].sudo()
-        for key, value in (("enabled", False), ("model", " ")):
-            enable_llm(self.env, [self.user])
-            icp.set_param(f"his_mascot.llm_{key}", value)
+        icp.set_param("his_mascot.llm_enabled", False)
+        reply, post = self._ask("où est ma demande", answer({"content": "Hello"}))
+        self.assertEqual(reply["kind"], "fallback")
+        post.assert_not_called()
+        enable_llm(self.env, [self.user])
+        with self.env.cr.savepoint(flush=False) as savepoint:
+            self.env["his.mascot.llm.model"].search([]).unlink()  # liste vide = modele eteint
             reply, post = self._ask("où est ma demande", answer({"content": "Hello"}))
-            self.assertEqual(reply["kind"], "fallback")
-            post.assert_not_called()
+            savepoint.rollback()
+        self.assertEqual(reply["kind"], "fallback")
+        post.assert_not_called()
         enable_llm(self.env)  # un groupe pilote dont la personne n'est pas
         reply, post = self._ask("où est ma demande", answer({"content": "Hello"}))
         self.assertEqual(reply["kind"], "fallback")

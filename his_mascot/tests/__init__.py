@@ -3,6 +3,7 @@ from . import (
     test_guide,
     test_helpers,
     test_llm_client,
+    test_llm_models,
     test_llm_pipeline,
     test_llm_settings,
     test_module,
