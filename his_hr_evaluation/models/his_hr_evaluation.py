@@ -1,7 +1,11 @@
+from dateutil.relativedelta import relativedelta
+from markupsafe import Markup
+
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
 
 from .common import (
+    OPEN_STATES,
     RATINGS,
     STATES,
     _his_can_validate,
@@ -149,7 +153,12 @@ class HisHrEvaluation(models.Model):
 
     def write(self, vals):
         _his_guard(self, vals, lambda ev: ev._his_allowed())
-        return super().write(vals)
+        old = {ev.id: ev.sudo().evaluator_id for ev in self} if "evaluator_id" in vals else {}
+        res = super().write(vals)
+        for ev in self.sudo().filtered(lambda e: e.id in old and e.evaluator_id != old[e.id]):
+            # L'ancien evaluateur perd l'acces : sa tache passe au nouveau.
+            ev.activity_ids.filtered(lambda a, u=old[ev.id]: a.user_id == u).write({"user_id": ev.evaluator_id.id})
+        return res
 
     @api.ondelete(at_uninstall=False)
     def _unlink_only_draft_by_hr(self):
@@ -253,3 +262,203 @@ class HisHrEvaluation(models.Model):
                 ev.evaluator_id._his_lang_env()._("Evaluate %s (annual evaluation)", ev.employee_id.name),
                 ev.campaign_id.manager_deadline,
             )
+
+    # --- Les etapes -------------------------------------------------------------------
+
+    def _his_holder(self, role):
+        return (self.employee_id.sudo().company_id or self.env.company)._his_hr_user(role)
+
+    def _his_opinion_user(self):
+        """Talent donne l'avis ; sur l'evaluation du titulaire Talent, la Responsable RH."""
+        self.ensure_one()
+        user = self._his_holder("talent")
+        return self._his_holder("head") if user == self.employee_id.sudo().user_id else user
+
+    def _his_validator_user(self):
+        """La Responsable RH valide ; sur sa propre evaluation, le Directeur."""
+        self.ensure_one()
+        user = self._his_holder("head")
+        return self._his_holder("director") if user == self.employee_id.sudo().user_id else user
+
+    def _his_refuse(self, test, message):
+        for ev in self:
+            if not (self.env.su or test(ev)):
+                raise AccessError(message)
+
+    def action_submit_self(self):
+        self._his_refuse(
+            lambda ev: _is_own(self.env, ev) and ev.state == "self",
+            self.env._("Only the employee sends her self-assessment, during the self-assessment."),
+        )
+        for ev in self.sudo():
+            if ev.line_ids.filtered(lambda line: not line.self_rating) or ev.objective_ids.filtered(
+                lambda o: o.kind == "review" and not o.self_rating
+            ):
+                raise UserError(self.env._("Rate every criterion and last year's objectives before sending."))
+        self._his_to_manager()
+        return True
+
+    def action_submit_manager(self):
+        self._his_refuse(
+            lambda ev: _is_evaluator(self.env, ev) and ev.state == "manager",
+            self.env._("Only the evaluator sends the evaluation, at the manager's step."),
+        )
+        for ev in self.sudo():
+            if (
+                ev.line_ids.filtered(lambda line: not line.manager_rating)
+                or ev.objective_ids.filtered(lambda o: o.kind == "review" and not o.manager_rating)
+                or not ev.overall_rating
+                or not ev.interview_date
+            ):
+                raise UserError(
+                    self.env._(
+                        "Rate every criterion and last year's objectives, give the overall rating "
+                        "and the interview date before sending."
+                    )
+                )
+        for ev in self.sudo():
+            ev._his_close_activities()
+            ev.state = "hr"
+            user = ev._his_opinion_user()
+            ev._his_activity(
+                user,
+                user._his_lang_env()._("Give HR's opinion on the evaluation of %s", ev.employee_id.name),
+                ev.campaign_id.hr_deadline,
+            )
+        return True
+
+    def action_send_validation(self):
+        self._his_refuse(
+            lambda ev: _his_is_hr_on(self.env, ev) and ev.state == "hr",
+            self.env._("Only HR sends an evaluation for validation, never its own."),
+        )
+        for ev in self.sudo():
+            if ev.recommendation_ids.filtered(lambda r: not r.hr_status):
+                raise UserError(self.env._("Say for each recommendation whether HR keeps it."))
+        for ev in self.sudo():
+            ev._his_close_activities()
+            ev.state = "validation"
+            user = ev._his_validator_user()
+            ev._his_activity(user, user._his_lang_env()._("Validate the evaluation of %s", ev.employee_id.name))
+        return True
+
+    def action_open_return(self):
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "res_model": "his.hr.evaluation.return",
+            "view_mode": "form",
+            "target": "new",
+            "context": {"default_evaluation_id": self.id},
+        }
+
+    def action_return_to_manager(self, reason):
+        self._his_refuse(
+            lambda ev: _his_is_hr_on(self.env, ev) and ev.state in ("hr", "validation"),
+            self.env._("Only HR returns an evaluation to the manager, never its own."),
+        )
+        today = fields.Date.context_today(self)
+        for ev in self.sudo():
+            before = ev.private_id.return_reasons
+            line = "%s: %s" % (today, reason)
+            ev.private_id.return_reasons = "%s\n%s" % (before, line) if before else line
+            ev._his_close_activities()
+            ev.state = "manager"
+            # Message neutre : l'historique est lu par la salariee une fois partagee.
+            ev.message_post(body=self.env._("Returned to the evaluator."), subtype_xmlid="mail.mt_note")
+            ev._his_activity(
+                ev.evaluator_id,
+                ev.evaluator_id._his_lang_env()._(
+                    "Complete the evaluation of %s (returned by HR: see the confidential part)", ev.employee_id.name
+                ),
+                ev.campaign_id.manager_deadline,
+            )
+        return True
+
+    def action_validate(self):
+        # Tout ou rien : on verifie chaque fiche avant d'en valider une.
+        self._his_refuse(
+            lambda ev: _his_can_validate(self.env, ev),
+            self.env._("Only the HR Manager or the Director validates, never their own evaluation."),
+        )
+        if self.filtered(lambda ev: ev.sudo().state != "validation"):
+            raise UserError(self.env._("Only evaluations waiting for validation can be validated."))
+        today = fields.Date.context_today(self)
+        days = int(self.env["ir.config_parameter"].sudo().get_param("his_hr.evaluation_sign_days", 10) or 10)
+        for ev in self.sudo():
+            ev._his_close_activities()
+            ev._his_route()
+            ev.write({"state": "shared", "validated_by_id": self.env.uid, "validated_on": today})
+            emp_user = ev.employee_id.user_id
+            if emp_user.active:
+                ev._his_activity(
+                    emp_user,
+                    emp_user._his_lang_env()._("Read and sign your annual evaluation"),
+                    today + relativedelta(days=days),
+                )
+            else:
+                ev._his_ask_paper()
+            ev.message_post(
+                body=Markup("<p>%s</p>") % self.env._("The annual evaluation is validated."),
+                partner_ids=ev.evaluator_id.partner_id.ids,
+                subtype_xmlid="mail.mt_note",
+            )
+        return True
+
+    def _his_ask_paper(self):
+        for ev in self.sudo():
+            admin = ev._his_holder("admin")
+            ev._his_activity(
+                admin, admin._his_lang_env()._("Get the annual evaluation of %s signed on paper", ev.employee_id.name)
+            )
+            ev.unsigned_notified = True
+
+    def _his_route(self):
+        """Chaque recommandation retenue devient une action de developpement (spec 5.4)."""
+        Action = self.env["his.hr.development.action"].sudo()
+        due = fields.Date.context_today(self) + relativedelta(months=3)
+        for ev in self.sudo():
+            owners = {
+                "training": ev._his_holder("training"),
+                "mobility": ev._his_holder("talent"),
+            }
+            for rec in ev.recommendation_ids.filtered(lambda r: r.hr_status == "kept" and not r.action_id):
+                rec.action_id = Action.create(
+                    {
+                        "employee_id": ev.employee_id.id,
+                        "kind": rec.kind,
+                        "name": rec.name,
+                        "owner_id": owners.get(rec.kind, ev.evaluator_id).id,
+                        "due_date": due,
+                        "origin": "evaluation",
+                        "theme_id": rec.theme_id.id,
+                    }
+                )
+
+    def action_cancel(self):
+        self._his_refuse(
+            lambda ev: _his_is_hr_on(self.env, ev), self.env._("Only HR cancels an evaluation, never its own.")
+        )
+        if self.filtered(lambda ev: ev.sudo().state not in ("draft", *OPEN_STATES)):
+            raise UserError(self.env._("A validated evaluation cannot be cancelled."))
+        for ev in self.sudo():
+            ev._his_close_activities()
+            ev.state = "cancelled"
+        return True
+
+    # --- Tache planifiee ----------------------------------------------------------------
+
+    @api.model
+    def _cron_his_evaluation(self, today=None):
+        today = today or fields.Date.context_today(self)
+        Ev = self.sudo()
+        late_self = Ev.search([("state", "=", "self"), ("campaign_id.self_deadline", "<", today)])
+        for ev in late_self:
+            ev.message_post(body=self.env._("Self-assessment not submitted by the deadline."), subtype_xmlid="mail.mt_note")
+        late_self._his_to_manager(skipped=True)
+        for ev in Ev.search(
+            [("state", "=", "manager"), ("campaign_id.manager_deadline", "<", today), ("late_notified", "=", False)]
+        ):
+            head = ev._his_holder("head")
+            ev._his_activity(head, head._his_lang_env()._("Late annual evaluation: %s", ev.employee_id.name))
+            ev.late_notified = True

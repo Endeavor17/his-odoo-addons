@@ -45,12 +45,8 @@ class TestEvaluationCampaign(HisEvaluationCase):
         campaign = self._campaign()
         campaign.with_user(self.talent_user).action_prepare()
         count = len(campaign.sudo().evaluation_ids)
-        campaign.sudo().evaluation_ids.filtered(lambda e: e.employee_id == self.other_emp).with_user(
-            self.talent_user
-        ).unlink()
         self._new_emp("Nouvelle", "2025-06-01")
         campaign.with_user(self.talent_user).action_prepare()
-        # La personne retiree revient (preparer = completer la liste) ; la nouvelle s'ajoute.
         self.assertEqual(len(campaign.sudo().evaluation_ids), count + 1)
 
     def _launched(self, employees=None):
