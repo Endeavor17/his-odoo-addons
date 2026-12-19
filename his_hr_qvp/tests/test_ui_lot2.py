@@ -37,7 +37,12 @@ class TestTitresEtFormats(HisQvpCase):
         self.assertIn(doc_type.name, doc.display_name)
         self.assertIn(self.employee.name, doc.display_name)
         overtime = self.env["his.hr.overtime.request"].create(
-            {"employee_id": self.employee.id, "date": MARCH.replace(day=20), "reason": "Inventory", "hours": 2}
+            {
+                "employee_id": self.employee.id,
+                "date": MARCH.replace(day=20),
+                "reason_id": self.env.ref("his_hr_time.overtime_reason_exams").id,
+                "hours": 2,
+            }
         )
         self.assertIn(self.employee.name, overtime.display_name)
         self.assertNotIn("his.hr.", overtime.display_name)

@@ -3,6 +3,8 @@
     <!-- Le salarie justifie depuis l'application Conges, son libre-service. -->
     <menuitem id="menu_his_my_anomalies" name="My Attendance Anomalies" parent="his_hr_dossier.menu_hr_files_time"
         action="action_his_hr_time_anomaly_mine" sequence="5" groups="his_hr_leave.group_hr_employee"/>
+    <menuitem id="menu_his_my_overtime" name="My Overtime" parent="his_hr_dossier.menu_hr_files_time"
+        action="action_his_hr_overtime_request_mine" sequence="6" groups="his_hr_leave.group_hr_employee"/>
 
     <menuitem id="menu_his_hr_time" name="Attendance" parent="his_hr_dossier.menu_hr_files_time" sequence="10"
         groups="his_hr_dossier.group_hr_attendance,his_hr_dossier.group_hr_admin,his_hr_dossier.group_hr_team_manager,his_hr_dossier.group_hr_director"/>
@@ -25,4 +27,6 @@
     <menuitem id="menu_his_hr_absence_reason" name="Justification Reasons" parent="menu_his_hr_time"
         action="action_his_hr_absence_reason" sequence="70"
         groups="his_hr_dossier.group_hr_attendance,his_hr_dossier.group_hr_admin"/>
+    <menuitem id="menu_his_hr_overtime_reason" name="Overtime Reasons" parent="his_hr_dossier.menu_hr_files_config"
+        action="action_his_hr_overtime_reason" sequence="40" groups="his_hr_dossier.group_hr_admin"/>
 </odoo>

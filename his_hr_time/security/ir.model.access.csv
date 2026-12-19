@@ -28,3 +28,7 @@ access_justify_attendance,justify attendance,model_his_hr_anomaly_justify,his_hr
 access_justify_admin,justify admin,model_his_hr_anomaly_justify,his_hr_dossier.group_hr_admin,1,1,1,0
 access_punch_import_attendance,punch import attendance,model_his_hr_punch_import,his_hr_dossier.group_hr_attendance,1,1,1,0
 access_punch_import_admin,punch import admin,model_his_hr_punch_import,his_hr_dossier.group_hr_admin,1,1,1,0
+access_ot_reason_user,overtime reason user,model_his_hr_overtime_reason,base.group_user,1,0,0,0
+access_ot_reason_admin,overtime reason admin,model_his_hr_overtime_reason,his_hr_dossier.group_hr_admin,1,1,1,1
+access_overtime_employee,overtime employee,model_his_hr_overtime_request,his_hr_leave.group_hr_employee,1,0,0,0
+access_alert_director,alert director,model_his_hr_time_alert,his_hr_dossier.group_hr_director,1,0,0,0

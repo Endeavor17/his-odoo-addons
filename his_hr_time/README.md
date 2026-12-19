@@ -40,16 +40,30 @@ supplémentaires ; ce module y amène les tourniquets ZKTeco et le contrôle quo
   le délai ; sans réponse, l'anomalie devient **injustifiée** ; une justification reçue donne une
   activité à l'agent de pointage (2 jours). Une absence injustifiée (ou refusée)
   n'ouvre pas droit au congé annuel.
-- **Heures supplémentaires.** Barème « Algeria (to validate) » posé sur tous les contrats ; les
-  heures sont **à approuver** (réglage de la société). La responsable demande à l'avance (Dossiers
-  RH > Pointage > Demandes d'heures supplémentaires, pour son équipe, jamais pour elle-même) : sa
-  demande vaut approbation. Les heures supplémentaires d'une semaine (lundi-dimanche, celle de la
-  règle des 40 h, qui date l'excédent en fin de semaine) sont approuvées d'office si les demandes de
-  la semaine les couvrent (15 min de tolérance). Une demande tranchée ne se modifie plus que par le
-  pointage ou la RH.
-  Au-delà, ou sans demande, l'agent de pointage tranche dans l'écran natif. **Urgence** : saisie
-  après coup dans le délai, signalée à la RH. Au-delà d'un seuil mensuel (désactivé par défaut), la
-  demande attend la direction RH.
+- **Heures supplémentaires** (TO-BE 02a, spec `docs/superpowers/specs/2026-12-19-hr-overtime-design.md`).
+  Barème « Algeria (to validate) » posé sur tous les contrats ; les heures sont **à approuver**. La
+  responsable fait la demande (DHS) pour une personne de son équipe, jamais pour elle-même : date, heure
+  de début, heures, **motif de la liste** (Dossiers RH > Configuration > Motifs des heures
+  supplémentaires, à remplacer par celle du §2.3 de la politique), contrepartie **payée** ou
+  **récupérée** (et, si elle est connue, la date de récupération, après la semaine des heures).
+  - **Contrôles bloquants** : 24 h à l'avance, 12 h de travail par jour heures prévues comprises, 8 h
+    supplémentaires par semaine (lundi-dimanche, celle de la règle des 40 h), plafond mensuel coupé par
+    défaut. Une demande envoyée ne se modifie plus : on en refait une.
+  - **La Responsable RH décide** chaque demande (approuver, ou refuser avec un motif). La direction
+    décide quand la Responsable RH a fait la demande, ou qu'il s'agit d'elle ou de l'agent de pointage.
+    Toujours en attente N heures avant le début (4 h) : la direction est prévenue.
+  - **Urgence** : l'ordre de la responsable, saisi le jour même ou après (dans le délai) ; elle vaut
+    approbation tout de suite, même au-delà des plafonds (signalé), et la RH la **régularise** le
+    lendemain matin. Une urgence refusée garde ses heures (elles ont été faites sur ordre, à confirmer
+    par le juridique) : le refus revient à la responsable.
+  - **Le salarié est prévenu** à l'approbation (Congés > Mes heures supplémentaires). S'il doit
+    récupérer, il **accepte ou refuse** ; refusée, la contrepartie devient payée. Sans compte Odoo, la
+    responsable saisit son accord sur papier.
+  - Les heures supplémentaires d'une semaine sont approuvées d'office si les demandes **approuvées** de
+    la semaine les couvrent (15 min de tolérance) ; sinon l'agent de pointage tranche.
+  - **Motif répété** : un même motif dans un même service chaque mois des 3 derniers mois donne une
+    alerte à la direction (revoir les effectifs).
+  - Rapports : vues tableau croisé et graphique des demandes (service, motif, mois).
 - **Changements d'horaire** : un autre horaire pour une personne, ou un échange entre deux
   personnes de son équipe (jamais pour elle-même), sur une ou plusieurs dates, avant ou après coup
   (dans le délai) ; les pointages sont redatés, les présences refaites et les jours déjà contrôlés
@@ -71,7 +85,12 @@ supplémentaires ; ce module y amène les tourniquets ZKTeco et le contrôle quo
 | Délai de réponse à une anomalie | 2 jours ouvrés | TO-BE W2-02 Δ4 |
 | Prévenir salariés et responsables | non | spec § 8 : un mois en parallèle |
 | Seuil d'absences injustifiées / de retards par mois | 0 (désactivé) | TO-BE Δ10, Adm. 34 : vides tant que la RH ne les fixe pas |
-| Approbation de la direction RH au-delà de N heures sup. par mois | 0 (jamais) | spec § 6.4 |
+| Demande au moins N heures avant le début | 24 h | TO-BE 02a Δ2 |
+| Journée de travail au plus (heures sup. comprises) | 12 h | TO-BE 02a Δ2 |
+| Heures sup. au plus par semaine | 8 h (20 % de 40 h) | TO-BE 02a Δ2, politique |
+| Heures sup. au plus par mois | 0 (sans plafond) | lean.md point 1 : 24 h à retirer ou justifier |
+| Remonter à la direction une demande non tranchée, N heures avant | 4 h | lean.md point 4 |
+| Motif répété : alerte après N mois de suite | 3 | TO-BE 02a Δ7 |
 | Barème : 40 h par semaine, +50 % | | Loi 90-11 art. 22 et 31 |
 | Barème : jours de repos et fériés ×2, tolérance 15 min | | à fixer par la RH |
 

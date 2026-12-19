@@ -13,7 +13,12 @@
                     <div class="row"><label for="his_hr_anomaly_response_days" class="col-6"/><field name="his_hr_anomaly_response_days" class="col-6"/></div>
                     <div class="row"><label for="his_hr_threshold_unjustified_days" class="col-6"/><field name="his_hr_threshold_unjustified_days" class="col-6"/></div>
                     <div class="row"><label for="his_hr_threshold_late_count" class="col-6"/><field name="his_hr_threshold_late_count" class="col-6"/></div>
-                    <div class="row"><label for="his_hr_overtime_hr_threshold_hours" class="col-6"/><field name="his_hr_overtime_hr_threshold_hours" class="col-6"/></div>
+                    <div class="row"><label for="his_hr_overtime_notice_hours" class="col-6"/><field name="his_hr_overtime_notice_hours" class="col-6"/></div>
+                    <div class="row"><label for="his_hr_overtime_daily_max_hours" class="col-6"/><field name="his_hr_overtime_daily_max_hours" class="col-6"/></div>
+                    <div class="row"><label for="his_hr_overtime_weekly_max_hours" class="col-6"/><field name="his_hr_overtime_weekly_max_hours" class="col-6"/></div>
+                    <div class="row"><label for="his_hr_overtime_monthly_max_hours" class="col-6"/><field name="his_hr_overtime_monthly_max_hours" class="col-6"/></div>
+                    <div class="row"><label for="his_hr_overtime_decision_lead_hours" class="col-6"/><field name="his_hr_overtime_decision_lead_hours" class="col-6"/></div>
+                    <div class="row"><label for="his_hr_overtime_recurring_months" class="col-6"/><field name="his_hr_overtime_recurring_months" class="col-6"/></div>
                 </setting>
             </xpath>
         </field>

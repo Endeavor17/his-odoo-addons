@@ -22,9 +22,29 @@
             <field name="key">his_hr.threshold_late_count</field>
             <field name="value">0</field>
         </record>
-        <record id="param_overtime_hr_threshold_hours" model="ir.config_parameter">
-            <field name="key">his_hr.overtime_hr_threshold_hours</field>
+        <record id="param_overtime_notice_hours" model="ir.config_parameter">
+            <field name="key">his_hr.overtime_notice_hours</field>
+            <field name="value">24</field>
+        </record>
+        <record id="param_overtime_daily_max_hours" model="ir.config_parameter">
+            <field name="key">his_hr.overtime_daily_max_hours</field>
+            <field name="value">12</field>
+        </record>
+        <record id="param_overtime_weekly_max_hours" model="ir.config_parameter">
+            <field name="key">his_hr.overtime_weekly_max_hours</field>
+            <field name="value">8</field>
+        </record>
+        <record id="param_overtime_monthly_max_hours" model="ir.config_parameter">
+            <field name="key">his_hr.overtime_monthly_max_hours</field>
             <field name="value">0</field>
+        </record>
+        <record id="param_overtime_decision_lead_hours" model="ir.config_parameter">
+            <field name="key">his_hr.overtime_decision_lead_hours</field>
+            <field name="value">4</field>
+        </record>
+        <record id="param_overtime_recurring_months" model="ir.config_parameter">
+            <field name="key">his_hr.overtime_recurring_months</field>
+            <field name="value">3</field>
         </record>
         <record id="param_punch_columns" model="ir.config_parameter">
             <field name="key">his_hr.punch_columns</field>

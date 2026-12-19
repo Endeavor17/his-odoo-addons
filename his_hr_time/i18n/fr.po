@@ -71,6 +71,7 @@ msgstr "Action requise"
 
 #. module: his_hr_time
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_absence_reason__active
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_reason__active
 msgid "Active"
 msgstr "Actif"
 
@@ -158,6 +159,7 @@ msgstr "Répondre à une anomalie sous (jours ouvrés)"
 
 #. module: his_hr_time
 #: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_overtime_request_view_form
+#: model_terms:ir.ui.view,arch_db:his_hr_time.hr_attendance_overtime_line_view_list_director
 msgid "Approve"
 msgstr "Approuver"
 
@@ -268,6 +270,7 @@ msgstr "Paramètres de configuration"
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_shift_change__create_uid
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__create_uid
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__create_uid
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_reason__create_uid
 msgid "Created by"
 msgstr "Créé par"
 
@@ -280,6 +283,7 @@ msgstr "Créé par"
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_shift_change__create_date
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__create_date
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__create_date
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_reason__create_date
 msgid "Created on"
 msgstr "Créé le"
 
@@ -326,6 +330,7 @@ msgstr "Sens"
 #: model:ir.model.fields,field_description:his_hr_time.field_res_config_settings__display_name
 #: model:ir.model.fields,field_description:his_hr_time.field_resource_calendar__display_name
 #: model:ir.model.fields,field_description:his_hr_time.field_resource_calendar_leaves__display_name
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_reason__display_name
 msgid "Display Name"
 msgstr "Nom affiché"
 
@@ -496,6 +501,7 @@ msgstr "A un message"
 #: model:ir.model.fields,field_description:his_hr_time.field_res_config_settings__id
 #: model:ir.model.fields,field_description:his_hr_time.field_resource_calendar__id
 #: model:ir.model.fields,field_description:his_hr_time.field_resource_calendar_leaves__id
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_reason__id
 msgid "ID"
 msgstr "ID"
 
@@ -629,6 +635,7 @@ msgstr "Dernier pointage"
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_shift_change__write_uid
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__write_uid
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__write_uid
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_reason__write_uid
 msgid "Last Updated by"
 msgstr "Dernière mise à jour par"
 
@@ -641,6 +648,7 @@ msgstr "Dernière mise à jour par"
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_shift_change__write_date
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__write_date
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__write_date
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_reason__write_date
 msgid "Last Updated on"
 msgstr "Dernière mise à jour le"
 
@@ -715,6 +723,7 @@ msgstr "Mes anomalies de pointage"
 
 #. module: his_hr_time
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_absence_reason__name
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_reason__name
 msgid "Name"
 msgstr "Nom"
 
@@ -904,6 +913,8 @@ msgstr "Pointages importés."
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__reason
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_shift_change__reason
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__reason_id
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__reason_id
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_overtime_request_view_search
 msgid "Reason"
 msgstr "Motif"
 
@@ -914,12 +925,14 @@ msgstr "Refaite à partir des pointages des tourniquets de la journée."
 
 #. module: his_hr_time
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__decision_note
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__refusal_reason
 msgid "Refusal Reason"
 msgstr "Motif du refus"
 
 #. module: his_hr_time
 #: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_overtime_request_view_form
 #: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_time_anomaly_view_form
+#: model_terms:ir.ui.view,arch_db:his_hr_time.hr_attendance_overtime_line_view_list_director
 msgid "Refuse"
 msgstr "Refuser"
 
@@ -982,6 +995,7 @@ msgstr "Envoyer"
 
 #. module: his_hr_time
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_absence_reason__sequence
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_reason__sequence
 msgid "Sequence"
 msgstr "Séquence"
 
@@ -1262,6 +1276,8 @@ msgstr "Identifiant ZK"
 #. module: his_hr_time
 #. odoo-python
 #: code:addons/his_hr_time/models/his_hr_overtime_request.py:0
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_overtime_request_view_graph
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_overtime_request_view_pivot
 msgid "Overtime"
 msgstr "Heures supplémentaires"
 
@@ -1305,6 +1321,7 @@ msgstr "Quand le pointage relève un retard, un départ anticipé ou un pointage
 
 #. module: his_hr_time
 #: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_overtime_request_view_list
+#: model_terms:ir.ui.view,arch_db:his_hr_time.hr_attendance_overtime_line_view_list_director
 msgid "Hours"
 msgstr "Heures"
 
@@ -1351,18 +1368,21 @@ msgstr "Heures supplémentaires de %s : approuver ou refuser"
 
 #. module: his_hr_time
 #: model:ir.actions.act_window,name:his_hr_time.action_his_hr_overtime_line_director
+#: model:ir.ui.menu,name:his_hr_time.menu_his_hr_overtime_line_director
 msgid "Overtime Worked"
 msgstr "Heures supplémentaires effectuées"
 
 #. module: his_hr_time
 #. odoo-python
 #: code:addons/his_hr_time/model_terms:ir.actions.act_window,help:his_hr_time.action_his_hr_overtime_line_director:0
+#: model_terms:ir.actions.act_window,help:his_hr_time.action_his_hr_overtime_line_director
 msgid "No overtime to decide"
 msgstr "Aucune heure supplémentaire à décider"
 
 #. module: his_hr_time
 #. odoo-python
 #: code:addons/his_hr_time/model_terms:ir.actions.act_window,help:his_hr_time.action_his_hr_overtime_line_director:0
+#: model_terms:ir.actions.act_window,help:his_hr_time.action_his_hr_overtime_line_director
 msgid "The overtime worked by the attendance officer and the HR Manager appears here for your decision."
 msgstr "Les heures supplémentaires de l'agent de pointage et de la Responsable RH apparaissent ici pour votre décision."
 
@@ -1383,3 +1403,408 @@ msgstr "%(own)s ligne(s) vous concernant laissée(s) de côté : demandez à un 
 #: code:addons/his_hr_time/models/his_hr_shift_change.py:0
 msgid "You cannot change your own shift: another officer or your manager does it."
 msgstr "Vous ne pouvez pas modifier votre propre poste : un autre agent ou votre responsable s'en charge."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_time_alert.py:0
+msgid "%(department)s: overtime for « %(reason)s » every month for %(months)s months, review staffing"
+msgstr "%(department)s : heures supplémentaires pour « %(reason)s » chaque mois depuis %(months)s mois, revoir les effectifs"
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_overtime_request.py:0
+msgid "(over the caps)"
+msgstr "(au-delà des plafonds)"
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_overtime_request.py:0
+msgid "A working day cannot exceed %(hours)s hours, overtime included."
+msgstr "Une journée de travail ne peut dépasser %(hours)s heures, heures supplémentaires comprises."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_overtime_request.py:0
+msgid "Agree or decline the recovery time off"
+msgstr "Accepter ou refuser la récupération"
+
+#. module: his_hr_time
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_overtime_request_view_form
+msgid "Agree to Recover"
+msgstr "Accepter la récupération"
+
+#. module: his_hr_time
+#: model:ir.model.fields.selection,name:his_hr_time.selection__his_hr_overtime_request__consent__agreed
+msgid "Agreed"
+msgstr "Accepté"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__consent_paper
+msgid "Agreement on Paper"
+msgstr "Accord sur papier"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_res_config_settings__his_hr_overtime_recurring_months
+msgid "Alert when a reason recurs (months in a row)"
+msgstr "Alerter quand un motif revient (mois de suite)"
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_overtime_request.py:0
+msgid "An emergency is recorded on the day of the work or after it."
+msgstr "Une urgence se saisit le jour du travail ou après."
+
+#. module: his_hr_time
+#: model_terms:ir.actions.act_window,help:his_hr_time.action_his_hr_overtime_request
+msgid "Ask for overtime at least 24 hours before it is worked: date, start, hours, reason, paid or recovered. The HR Manager decides. An emergency is the manager's order, regularised by HR the next morning."
+msgstr "Demandez les heures supplémentaires au moins 24 heures à l'avance : date, début, heures, motif, payées ou récupérées. La Responsable RH décide. Une urgence est l'ordre du responsable, régularisé par la RH le lendemain matin."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_overtime_request.py:0
+msgid "Choose the reason of the overtime from the list."
+msgstr "Choisissez le motif des heures supplémentaires dans la liste."
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__reason
+msgid "Comment"
+msgstr "Commentaire"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__consent
+msgid "Consent"
+msgstr "Accord du salarié"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__counterpart
+msgid "Counterpart"
+msgstr "Contrepartie"
+
+#. module: his_hr_time
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_overtime_request_view_form
+msgid "Decline (Be Paid)"
+msgstr "Refuser (être payé)"
+
+#. module: his_hr_time
+#: model:ir.model.fields.selection,name:his_hr_time.selection__his_hr_overtime_request__consent__declined
+msgid "Declined"
+msgstr "Refusé"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__department_id
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__department_id
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_overtime_request_view_search
+msgid "Department"
+msgstr "Service"
+
+#. module: his_hr_time
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_overtime_request_view_form
+msgid "Details, if needed"
+msgstr "Précisions, si besoin"
+
+#. module: his_hr_time
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_overtime_request_view_search
+msgid "Emergencies to Regularise"
+msgstr "Urgences à régulariser"
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_overtime_request.py:0
+msgid "Emergency overtime of %s refused by HR: the hours stay due, review the rule"
+msgstr "Urgence de %s refusée par la RH : les heures restent dues, revoir la règle"
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_overtime_request.py:0
+msgid "Emergency overtime of %s: regularise or refuse"
+msgstr "Urgence de %s : régulariser ou refuser"
+
+#. module: his_hr_time
+#: model:ir.model.fields,help:his_hr_time.field_his_hr_overtime_request__kind
+msgid "Emergency: the manager's order for work that cannot wait; recorded before, during or after the work."
+msgstr "Urgence : l'ordre du responsable pour un travail qui ne peut attendre ; saisie avant, pendant ou après le travail."
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_res_config_settings__his_hr_overtime_decision_lead_hours
+msgid "Escalate an undecided request (hours before it starts)"
+msgstr "Remonter une demande non tranchée (heures avant le début)"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__escalated
+msgid "Escalated"
+msgstr "Remontée"
+
+#. module: his_hr_time
+#: model:his.hr.overtime.reason,name:his_hr_time.overtime_reason_event
+msgid "Event or reception"
+msgstr "Événement ou réception"
+
+#. module: his_hr_time
+#: model:his.hr.overtime.reason,name:his_hr_time.overtime_reason_exams
+msgid "Exams and academic events"
+msgstr "Examens et événements pédagogiques"
+
+#. module: his_hr_time
+#: model:ir.actions.server,name:his_hr_time.ir_cron_overtime_escalate_ir_actions_server
+msgid "HR Files: overtime requests still undecided before they start"
+msgstr "Dossiers RH : demandes d'heures supplémentaires non tranchées avant leur début"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__his_recovers
+msgid "Recovered as Time Off"
+msgstr "Récupérées en repos"
+
+#. module: his_hr_time
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_overtime_request_view_search
+msgid "Month"
+msgstr "Mois"
+
+#. module: his_hr_time
+#: model:ir.actions.act_window,name:his_hr_time.action_his_hr_overtime_request_mine
+#: model:ir.ui.menu,name:his_hr_time.menu_his_my_overtime
+msgid "My Overtime"
+msgstr "Mes heures supplémentaires"
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_overtime_request.py:0
+msgid "Only emergencies waiting for regularisation can be decided."
+msgstr "Seules les urgences en attente de régularisation se tranchent."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_overtime_request.py:0
+msgid "Only requests waiting for a decision can be approved."
+msgstr "Seules les demandes en attente de décision peuvent être approuvées."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_overtime_request.py:0
+msgid "Only requests waiting for a decision can be refused."
+msgstr "Seules les demandes en attente de décision peuvent être refusées."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_overtime_request.py:0
+msgid "Only the employee agrees to recover their overtime."
+msgstr "Seul le salarié accepte de récupérer ses heures."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_overtime_request.py:0
+msgid "Only the employee's manager records a paper agreement."
+msgstr "Seul le responsable du salarié saisit un accord sur papier."
+
+#. module: his_hr_time
+#: model:ir.model.fields,help:his_hr_time.field_his_hr_overtime_request__recovery_date
+msgid "Optional: the day the hours will be recovered, if already known."
+msgstr "Facultatif : le jour où les heures seront récupérées, s'il est déjà connu."
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__over_cap
+msgid "Over the Caps"
+msgstr "Au-delà des plafonds"
+
+#. module: his_hr_time
+#: model:ir.model,name:his_hr_time.model_his_hr_overtime_reason
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__overtime_reason_id
+msgid "Overtime Reason"
+msgstr "Motif des heures supplémentaires"
+
+#. module: his_hr_time
+#: model:ir.actions.act_window,name:his_hr_time.action_his_hr_overtime_reason
+#: model:ir.ui.menu,name:his_hr_time.menu_his_hr_overtime_reason
+msgid "Overtime Reasons"
+msgstr "Motifs des heures supplémentaires"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_res_config_settings__his_hr_overtime_monthly_max_hours
+msgid "Overtime at most (hours a month, 0 = no cap)"
+msgstr "Heures supplémentaires au plus (heures par mois, 0 = sans plafond)"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_res_config_settings__his_hr_overtime_weekly_max_hours
+msgid "Overtime at most (hours a week)"
+msgstr "Heures supplémentaires au plus (heures par semaine)"
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_overtime_request.py:0
+msgid "Overtime cannot exceed %(hours)s hours a month."
+msgstr "Les heures supplémentaires ne peuvent dépasser %(hours)s heures par mois."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_overtime_request.py:0
+msgid "Overtime cannot exceed %(hours)s hours a week."
+msgstr "Les heures supplémentaires ne peuvent dépasser %(hours)s heures par semaine."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_overtime_request.py:0
+msgid "Overtime must be requested at least %(hours)s hours before it starts."
+msgstr "Les heures supplémentaires se demandent au moins %(hours)s heures avant leur début."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_overtime_request.py:0
+msgid "Overtime of %s starts soon and is still undecided"
+msgstr "Les heures supplémentaires de %s commencent bientôt et ne sont pas tranchées"
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_overtime_request.py:0
+msgid "Overtime on %(date)s from %(start)s, %(hours)s h, %(counterpart)s."
+msgstr "Heures supplémentaires le %(date)s à partir de %(start)s, %(hours)s h, %(counterpart)s."
+
+#. module: his_hr_time
+#: model:ir.model.fields.selection,name:his_hr_time.selection__his_hr_overtime_request__counterpart__pay
+msgid "Paid at Increased Rate"
+msgstr "Payées majorées"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__planned_start
+msgid "Planned Start"
+msgstr "Début prévu"
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_overtime_request.py:0
+msgid "Record %s's paper agreement to recover"
+msgstr "Saisir l'accord sur papier de %s pour récupérer"
+
+#. module: his_hr_time
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_overtime_request_view_search
+msgid "Recovery"
+msgstr "Récupération"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__recovery_date
+msgid "Recovery Date"
+msgstr "Date de récupération"
+
+#. module: his_hr_time
+#: model:ir.model.fields.selection,name:his_hr_time.selection__his_hr_overtime_request__counterpart__recovery
+msgid "Recovery Time Off"
+msgstr "Récupération en repos"
+
+#. module: his_hr_time
+#: model:ir.model.fields.selection,name:his_hr_time.selection__his_hr_time_alert__kind__recurring_reason
+msgid "Recurring Overtime Reason"
+msgstr "Motif d'heures supplémentaires répété"
+
+#. module: his_hr_time
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_overtime_request_view_form
+msgid "Refuse (hours kept)"
+msgstr "Refuser (heures maintenues)"
+
+#. module: his_hr_time
+#: model:ir.model.fields.selection,name:his_hr_time.selection__his_hr_overtime_request__regularisation__refused
+msgid "Refused (hours kept)"
+msgstr "Refusée (heures maintenues)"
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_overtime_request.py:0
+msgid "Refused: %s"
+msgstr "Refusée : %s"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__regularisation
+msgid "Regularisation"
+msgstr "Régularisation"
+
+#. module: his_hr_time
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_overtime_request_view_form
+msgid "Regularise"
+msgstr "Régulariser"
+
+#. module: his_hr_time
+#: model:ir.model.fields.selection,name:his_hr_time.selection__his_hr_overtime_request__regularisation__regularised
+msgid "Regularised"
+msgstr "Régularisée"
+
+#. module: his_hr_time
+#: model:his.hr.overtime.reason,name:his_hr_time.overtime_reason_replacement
+msgid "Replacing an absent colleague"
+msgstr "Remplacement d'un collègue absent"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_res_config_settings__his_hr_overtime_notice_hours
+msgid "Request overtime at least (hours before it starts)"
+msgstr "Demander les heures supplémentaires au moins (heures avant le début)"
+
+#. module: his_hr_time
+#: model:his.hr.overtime.reason,name:his_hr_time.overtime_reason_peak
+msgid "Seasonal peak (enrolment, closing)"
+msgstr "Pic saisonnier (inscriptions, clôture)"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__time_start
+msgid "Start Time"
+msgstr "Heure de début"
+
+#. module: his_hr_time
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_overtime_request_view_form
+msgid "The hours were worked on the manager's order and stay due. Refuse the emergency anyway?"
+msgstr "Les heures ont été faites sur ordre du responsable et restent dues. Refuser l'urgence quand même ?"
+
+#. module: his_hr_time
+#: model_terms:ir.actions.act_window,help:his_hr_time.action_his_hr_overtime_request_mine
+msgid "The overtime your manager asks of you appears here. When it is to be recovered, agree or decline: declined, it is paid."
+msgstr "Les heures supplémentaires que votre responsable vous demande apparaissent ici. Quand elles sont à récupérer, acceptez ou refusez : refusées, elles sont payées."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_overtime_request.py:0
+msgid "The recovery day must be after the week of the overtime (after %s)."
+msgstr "Le jour de récupération doit suivre la semaine des heures supplémentaires (après le %s)."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_overtime_request.py:0
+msgid "There is no recovery agreement to give on this request."
+msgstr "Il n'y a pas d'accord de récupération à donner sur cette demande."
+
+#. module: his_hr_time
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_overtime_request_view_form
+msgid "This emergency goes beyond the daily or weekly caps."
+msgstr "Cette urgence dépasse les plafonds journalier ou hebdomadaire."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_overtime_request.py:0
+msgid "This overtime is decided by another person."
+msgstr "Ces heures supplémentaires sont tranchées par une autre personne."
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__to_regularise
+msgid "To Regularise"
+msgstr "À régulariser"
+
+#. module: his_hr_time
+#: model:his.hr.overtime.reason,name:his_hr_time.overtime_reason_repair
+msgid "Urgent repair or cleaning"
+msgstr "Réparation ou nettoyage urgent"
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_overtime_request.py:0
+msgid "Use the buttons."
+msgstr "Utilisez les boutons."
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_res_config_settings__his_hr_overtime_daily_max_hours
+msgid "Working day at most (hours, overtime included)"
+msgstr "Journée de travail au plus (heures, heures supplémentaires comprises)"
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_overtime_request.py:0
+msgid "Write the reason for the refusal first."
+msgstr "Écrivez d'abord le motif du refus."
+
+#. module: his_hr_time
+#: model_terms:ir.actions.act_window,help:his_hr_time.action_his_hr_overtime_request_mine
+msgid "No overtime"
+msgstr "Aucune heure supplémentaire"

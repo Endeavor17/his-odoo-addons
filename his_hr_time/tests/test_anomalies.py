@@ -329,7 +329,12 @@ class TestAnomalies(HisTimeCase):
 
     def test_overtime_of_officers_goes_to_the_director(self):
         Request = self.env["his.hr.overtime.request"]
-        vals = {"date": MONDAY + timedelta(days=5), "hours": 2, "reason": "Inventory"}
+        vals = {
+            "date": MONDAY + timedelta(days=5),
+            "hours": 2,
+            "time_start": 8.0,
+            "reason_id": self.env.ref("his_hr_time.overtime_reason_exams").id,
+        }
         for user in (self.attendance_user, self.admin_user):
             with self.subTest(user.name), self.assertRaisesRegex(AccessError, "for yourself"):
                 Request.with_user(user).create({"employee_id": user.employee_id.id, **vals})
@@ -343,7 +348,7 @@ class TestAnomalies(HisTimeCase):
         request.with_user(self.director_user).action_his_approve()
         self.assertEqual(request.state, "approved")
         usual = Request.with_user(self.attendance_user).create({"employee_id": self.employee.id, **vals})
-        self.assertEqual(usual.state, "approved")
+        self.assertEqual(usual.state, "waiting")  # la Responsable RH decide (02a Δ4)
         with self.assertRaisesRegex(AccessError, "cannot be changed"):
             usual.with_user(self.attendance_user).hours = 8
 

@@ -19,6 +19,7 @@ class HisHrTimeAlert(models.Model):
             ("unjustified", "Unjustified Absences Over Threshold"),
             ("late", "Late Arrivals Over Threshold"),
             ("public_holidays", "Public Holidays to Enter"),
+            ("recurring_reason", "Recurring Overtime Reason"),
         ],
         required=True,
         readonly=True,
@@ -26,6 +27,8 @@ class HisHrTimeAlert(models.Model):
     employee_id = fields.Many2one("hr.employee", readonly=True, index=True, ondelete="cascade")
     company_id = fields.Many2one("res.company", required=True, readonly=True)
     date = fields.Date(required=True, readonly=True, help="The work day without data, or the month of the counters.")
+    department_id = fields.Many2one("hr.department", readonly=True)
+    overtime_reason_id = fields.Many2one("his.hr.overtime.reason", string="Overtime Reason", readonly=True)
     value = fields.Float(readonly=True)
     threshold = fields.Float(readonly=True)
 
@@ -66,6 +69,7 @@ class HisHrTimeAlert(models.Model):
         alerte par mois et par nature). Le 1er decembre : rappel des jours
         feries de l'annee suivante (fetes religieuses mobiles)."""
         today = today or fields.Date.context_today(self)
+        self._his_check_recurring_reasons(today)
         if today.day >= HIS_THRESHOLD_DAY:
             self._his_check_thresholds(today - relativedelta(months=1))
         if today.day == 1 and today.month == 12:
@@ -123,4 +127,63 @@ class HisHrTimeAlert(models.Model):
                         ),
                     )
                 alerts |= alert
+        return alerts
+
+    @api.model
+    def _his_check_recurring_reasons(self, today):
+        """Un meme motif d'heures supplementaires dans un meme service chaque mois
+        des N derniers mois : la direction revoit les effectifs (02a Δ7). Une
+        alerte par service, motif et mois."""
+        months = self.env["hr.leave"]._his_param("overtime_recurring_months", 3)
+        if months <= 0:
+            return self.browse()
+        last_month = today.replace(day=1) - relativedelta(months=1)
+        firsts = [last_month - relativedelta(months=i) for i in range(months)]
+        Request = self.env["his.hr.overtime.request"].sudo()
+        pairs = None
+        for first in firsts:
+            requests = Request.search(
+                [
+                    ("state", "=", "approved"),
+                    ("date", ">=", first),
+                    ("date", "<", first + relativedelta(months=1)),
+                    ("department_id", "!=", False),
+                    ("reason_id", "!=", False),
+                ]
+            )
+            month_pairs = {(r.company_id, r.department_id, r.reason_id) for r in requests}
+            pairs = month_pairs if pairs is None else pairs & month_pairs
+        alerts = self.browse()
+        for company, department, reason in pairs or ():
+            domain = [
+                ("kind", "=", "recurring_reason"),
+                ("company_id", "=", company.id),
+                ("department_id", "=", department.id),
+                ("overtime_reason_id", "=", reason.id),
+                ("date", "=", last_month),
+            ]
+            if self.sudo().search_count(domain):
+                continue
+            alert = self.sudo().create(
+                {
+                    "kind": "recurring_reason",
+                    "company_id": company.id,
+                    "department_id": department.id,
+                    "overtime_reason_id": reason.id,
+                    "date": last_month,
+                    "value": months,
+                }
+            )
+            director = company._his_hr_user("director")
+            alert.activity_schedule(
+                "mail.mail_activity_data_todo",
+                user_id=director.id,
+                summary=director._his_lang_env()._(
+                    "%(department)s: overtime for « %(reason)s » every month for %(months)s months, review staffing",
+                    department=department.name,
+                    reason=reason.name,
+                    months=months,
+                ),
+            )
+            alerts |= alert
         return alerts
