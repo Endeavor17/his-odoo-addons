@@ -1448,11 +1448,6 @@ msgstr "Accord sur papier"
 msgid "Alert when a reason recurs (months in a row)"
 msgstr "Alerter quand un motif revient (mois de suite)"
 
-#. module: his_hr_time
-#. odoo-python
-#: code:addons/his_hr_time/models/his_hr_overtime_request.py:0
-msgid "An emergency is recorded on the day of the work or after it."
-msgstr "Une urgence se saisit le jour du travail ou après."
 
 #. module: his_hr_time
 #: model_terms:ir.actions.act_window,help:his_hr_time.action_his_hr_overtime_request
@@ -1808,3 +1803,21 @@ msgstr "Écrivez d'abord le motif du refus."
 #: model_terms:ir.actions.act_window,help:his_hr_time.action_his_hr_overtime_request_mine
 msgid "No overtime"
 msgstr "Aucune heure supplémentaire"
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_overtime_request.py:0
+msgid "An emergency is recorded before, during or after the work, never far ahead: plan it instead."
+msgstr "Une urgence se saisit avant, pendant ou après le travail, jamais longtemps à l'avance : faites une demande."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_overtime_request.py:0
+msgid "Only the person who decides writes the reason for a refusal."
+msgstr "Seule la personne qui décide écrit le motif d'un refus."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_overtime_request.py:0
+msgid "The executive director only writes the reason for a refusal."
+msgstr "La direction n'écrit que le motif d'un refus."

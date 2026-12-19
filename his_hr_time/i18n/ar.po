@@ -1451,11 +1451,6 @@ msgstr "موافقة ورقية"
 msgid "Alert when a reason recurs (months in a row)"
 msgstr "تنبيه عند تكرار السبب (أشهر متتالية)"
 
-#. module: his_hr_time
-#. odoo-python
-#: code:addons/his_hr_time/models/his_hr_overtime_request.py:0
-msgid "An emergency is recorded on the day of the work or after it."
-msgstr "تُسجَّل الحالة الطارئة يوم العمل أو بعده."
 
 #. module: his_hr_time
 #: model_terms:ir.actions.act_window,help:his_hr_time.action_his_hr_overtime_request
@@ -1811,3 +1806,21 @@ msgstr "اكتب سبب الرفض أولًا."
 #: model_terms:ir.actions.act_window,help:his_hr_time.action_his_hr_overtime_request_mine
 msgid "No overtime"
 msgstr "لا توجد ساعات إضافية"
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_overtime_request.py:0
+msgid "An emergency is recorded before, during or after the work, never far ahead: plan it instead."
+msgstr "تُسجَّل الحالة الطارئة قبل العمل أو أثناءه أو بعده، لا قبله بمدة طويلة: قدّم طلبًا عاديًا."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_overtime_request.py:0
+msgid "Only the person who decides writes the reason for a refusal."
+msgstr "لا يكتب سبب الرفض إلا من يتخذ القرار."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_overtime_request.py:0
+msgid "The executive director only writes the reason for a refusal."
+msgstr "لا تكتب المديرية إلا سبب الرفض."

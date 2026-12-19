@@ -11,6 +11,19 @@ from .his_hr_punch import his_tz
 GROUP_HEAD = "his_hr_dossier.group_hr_head"
 GROUP_DIRECTOR = "his_hr_dossier.group_hr_director"
 GROUP_ATTENDANCE = "his_hr_dossier.group_hr_attendance"
+GROUP_ADMIN = "his_hr_dossier.group_hr_admin"
+# Poses par les boutons et le systeme seulement.
+FLAG_FIELDS = {
+    "state",
+    "requested_by_id",
+    "consent",
+    "consent_paper",
+    "to_regularise",
+    "regularisation",
+    "over_cap",
+    "escalated",
+    "his_recovers",
+}
 # Ce qui fait la demande : fige des qu'elle est envoyee (on en refait une).
 FROZEN_FIELDS = {"employee_id", "date", "hours", "kind", "time_start", "counterpart", "recovery_date", "reason_id"}
 
@@ -84,7 +97,7 @@ class HisHrOvertimeRequest(models.Model):
         for rec in self:
             rec.his_recovers = rec.counterpart == "recovery" and rec.consent == "agreed"
 
-    @api.constrains("date", "kind")
+    @api.constrains("date", "kind", "time_start")
     def _check_his_dates(self):
         today = fields.Date.context_today(self)
         days = self.env["hr.leave"]._his_param("anomaly_response_days", 2)
@@ -94,8 +107,14 @@ class HisHrOvertimeRequest(models.Model):
                     _("Overtime planned in advance cannot be in the past: record it as an emergency.")
                 )
             if request.kind == "emergency":
-                if request.date > today:
-                    raise ValidationError(_("An emergency is recorded on the day of the work or after it."))
+                notice = self.env["hr.leave"]._his_param("overtime_notice_hours", 24)
+                # Un ordre du soir pour le lendemain matin : trop tard pour une demande, donc une urgence.
+                if request.date > today and request.planned_start >= fields.Datetime.now() + timedelta(hours=notice):
+                    raise ValidationError(
+                        _(
+                            "An emergency is recorded before, during or after the work, never far ahead: plan it instead."
+                        )
+                    )
                 # shortcut: delai en jours calendaires (le delai de reponse est en jours ouvres) ; a aligner si la RH le demande.
                 if request.date < today - timedelta(days=days):
                     raise ValidationError(
@@ -180,7 +199,7 @@ class HisHrOvertimeRequest(models.Model):
             return
         for request in self:
             group = GROUP_DIRECTOR if request._his_decider() == "director" else GROUP_HEAD
-            if not self.env.user.has_group(group):
+            if not self.env.user.has_group(group) or request.sudo().requested_by_id == self.env.user:
                 raise AccessError(_("This overtime is decided by another person."))
         self.sudo().employee_id.with_env(self.env)._his_check_time_decision()
 
@@ -245,15 +264,15 @@ class HisHrOvertimeRequest(models.Model):
 
     def write(self, vals):
         if not self.env.su:
-            if {
-                "state",
-                "requested_by_id",
-                "consent",
-                "consent_paper",
-                "to_regularise",
-                "regularisation",
-            } & vals.keys():
+            if FLAG_FIELDS & vals.keys():
                 raise AccessError(_("Use the buttons."))
+            is_decider = self.env.user.has_group(GROUP_HEAD) or self.env.user.has_group(GROUP_DIRECTOR)
+            if "refusal_reason" in vals and not is_decider:
+                raise AccessError(_("Only the person who decides writes the reason for a refusal."))
+            # La direction ne lit les demandes que pour decider : elle n'y ecrit que le motif du refus.
+            director_only = not self.env.user.has_group(GROUP_ADMIN) and self.env.user.has_group(GROUP_DIRECTOR)
+            if director_only and set(vals) - {"refusal_reason"}:
+                raise AccessError(_("The executive director only writes the reason for a refusal."))
             # Une demande envoyee ne se modifie plus : ce serait approuver apres
             # coup des heures (ou les siennes) sans controle.
             if FROZEN_FIELDS & vals.keys() and self.filtered("state"):
@@ -294,8 +313,8 @@ class HisHrOvertimeRequest(models.Model):
                 continue
             if user:
                 request._his_schedule(user, user._his_lang_env()._("Agree or decline the recovery time off"))
-            elif employee.parent_id.user_id:
-                manager = employee.parent_id.user_id
+            else:
+                manager = request._his_paper_recorder()
                 request._his_schedule(
                     manager, manager._his_lang_env()._("Record %s's paper agreement to recover", employee.name)
                 )
@@ -352,6 +371,13 @@ class HisHrOvertimeRequest(models.Model):
 
     # --- Accord du salarie (Δ6) ------------------------------------------------
 
+    def _his_paper_recorder(self):
+        """Qui saisit l'accord sur papier d'un salarie sans compte : son responsable,
+        ou la personne qui a fait la demande si le responsable n'a pas de compte."""
+        self.ensure_one()
+        request = self.sudo()
+        return request.employee_id.parent_id.user_id.filtered("active") or request.requested_by_id
+
     def _his_check_consent(self):
         for request in self.sudo():
             if request.state != "approved" or request.counterpart != "recovery" or request.consent:
@@ -362,7 +388,7 @@ class HisHrOvertimeRequest(models.Model):
             if user:
                 if user != self.env.user:
                     raise AccessError(_("Only the employee agrees to recover their overtime."))
-            elif self.env.user != request.employee_id.parent_id.user_id:
+            elif self.env.user != request._his_paper_recorder():
                 raise AccessError(_("Only the employee's manager records a paper agreement."))
 
     def action_his_agree(self):
@@ -391,6 +417,9 @@ class HisHrOvertimeRequest(models.Model):
                 ("planned_start", "<=", fields.Datetime.now() + timedelta(hours=lead)),
             ]
         ):
+            request.escalated = True
+            if request._his_decider() == "director":
+                continue  # deja chez la direction
             director = request.employee_id.company_id._his_hr_user("director")
             request._his_schedule(
                 director,
@@ -398,4 +427,3 @@ class HisHrOvertimeRequest(models.Model):
                     "Overtime of %s starts soon and is still undecided", request.employee_id.name
                 ),
             )
-            request.escalated = True

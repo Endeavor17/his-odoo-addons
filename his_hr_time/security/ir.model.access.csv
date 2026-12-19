@@ -8,7 +8,7 @@ access_anomaly_manager,anomaly manager,model_his_hr_time_anomaly,his_hr_dossier.
 access_anomaly_attendance,anomaly attendance,model_his_hr_time_anomaly,his_hr_dossier.group_hr_attendance,1,1,0,0
 access_anomaly_admin,anomaly admin,model_his_hr_time_anomaly,his_hr_dossier.group_hr_admin,1,1,0,0
 access_anomaly_director,anomaly director,model_his_hr_time_anomaly,his_hr_dossier.group_hr_director,1,1,0,0
-access_overtime_director,overtime director,model_his_hr_overtime_request,his_hr_dossier.group_hr_director,1,0,0,0
+access_overtime_director,overtime director,model_his_hr_overtime_request,his_hr_dossier.group_hr_director,1,1,0,0
 access_overtime_line_director,overtime line director,hr_attendance.model_hr_attendance_overtime_line,his_hr_dossier.group_hr_director,1,1,0,0
 access_reason_director,reason director,model_his_hr_absence_reason,his_hr_dossier.group_hr_director,1,0,0,0
 access_reason_employee,reason employee,model_his_hr_absence_reason,his_hr_leave.group_hr_employee,1,0,0,0

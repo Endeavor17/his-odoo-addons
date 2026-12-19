@@ -298,3 +298,60 @@ class TestOvertime(HisTimeCase):
             self._month_request(when, self.employee)
         self.env["his.hr.time.alert"]._cron_his_monthly(today=date(2027, 6, 2))
         self.assertFalse(self.env["his.hr.time.alert"].sudo().search([("kind", "=", "recurring_reason")]))
+
+    # --- Revue : direction, gardes, urgence du lendemain, accord papier -------
+
+    def test_director_reads_and_decides_head_submitted_request(self):
+        request = self._request(user=self.head_user)
+        self.env.invalidate_all()
+        Request = self.env["his.hr.overtime.request"].with_user(self.director_user)
+        self.assertIn(request, Request.search([]))
+        self.assertTrue(request.with_user(self.director_user).read(["state"]))
+        request.with_user(self.director_user).refusal_reason = "Not needed"
+        request.with_user(self.director_user).action_his_refuse()
+        self.assertEqual(request.state, "refused")
+
+    def test_director_writes_only_the_refusal_reason(self):
+        request = self._request(user=self.head_user)
+        with self.assertRaises(AccessError):
+            request.with_user(self.director_user).write({"reason": "changed"})
+
+    def test_manager_cannot_clear_flags(self):
+        yesterday = fields.Date.today() - timedelta(days=1)
+        request = self._request(day=yesterday, hours=5, kind="emergency")
+        for vals in ({"over_cap": False}, {"escalated": True}, {"refusal_reason": "x"}):
+            with self.assertRaises(AccessError):
+                request.with_user(self.manager_user).write(vals)
+
+    def test_own_rule_gives_read_only(self):
+        rule = self.env.ref("his_hr_time.rule_overtime_own")
+        self.assertEqual(
+            (rule.perm_read, rule.perm_write, rule.perm_create, rule.perm_unlink), (True, False, False, False)
+        )
+
+    def test_emergency_for_tomorrow_morning(self):
+        request = self._request(day=date(2027, 3, 10), hours=2, kind="emergency")
+        self.assertEqual(request.state, "approved")
+        with self.assertRaises(ValidationError):
+            self._request(day=date(2027, 3, 12), hours=2, kind="emergency")
+
+    def test_paper_consent_by_requester_when_manager_has_no_account(self):
+        boss = self.env["hr.employee"].create({"name": "Chef sans compte", "parent_id": self.manager_emp.id})
+        worker = self.env["hr.employee"].create({"name": "Agent sans compte", "parent_id": boss.id})
+        request = self._approved(employee=worker, counterpart="recovery")
+        self.assertIn(self.manager_user, request.sudo().activity_ids.user_id)
+        request.with_user(self.manager_user).action_his_agree()
+        self.assertTrue(request.consent_paper)
+
+    def test_dual_role_cannot_decide_own_submission(self):
+        self.head_user.group_ids = [(4, self.env.ref("his_hr_dossier.group_hr_director").id)]
+        request = self._request(user=self.head_user)
+        with self.assertRaises(AccessError):
+            request.with_user(self.head_user).action_his_approve()
+
+    def test_no_escalation_of_director_requests(self):
+        request = self._request(user=self.head_user)
+        director = self.env.company._his_hr_user("director")
+        with freeze_time("2027-03-13 04:00:00"):
+            self.env["his.hr.overtime.request"]._cron_his_escalate()
+        self.assertEqual(len(request.sudo().activity_ids.filtered(lambda a: a.user_id == director)), 1)
