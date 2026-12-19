@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Spec 6 : la salariee lit la sienne en auto-evaluation et une fois partagee ; l'evaluateur a
+         partir de son etape ; la RH tout sauf la sienne. Memes domaines sur chaque ligne (Odoo 19 ne
+         filtre pas la lecture d'un one2many par les regles). -->
+    <record id="rule_his_hr_evaluation_company" model="ir.rule">
+        <field name="name">Evaluation: own companies</field>
+        <field name="model_id" ref="model_his_hr_evaluation"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_his_hr_evaluation_user" model="ir.rule">
+        <field name="name">Evaluation: own evaluation, or as evaluator</field>
+        <field name="model_id" ref="model_his_hr_evaluation"/>
+        <field name="domain_force">['|', '&amp;', ('employee_id.user_id', '=', user.id), ('state', 'in', ('self', 'shared', 'done')), '&amp;', ('evaluator_id', '=', user.id), ('state', 'not in', ('draft', 'self'))]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="rule_his_hr_evaluation_hr" model="ir.rule">
+        <field name="name">Evaluation: Talent, HR Manager and Director, not their own</field>
+        <field name="model_id" ref="model_his_hr_evaluation"/>
+        <field name="domain_force">[('employee_id.user_id', '!=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_talent')), (4, ref('his_hr_dossier.group_hr_director'))]"/>
+    </record>
+    <record id="rule_his_hr_evaluation_admin" model="ir.rule">
+        <field name="name">Evaluation: HR Administration, shared and done, not their own</field>
+        <field name="model_id" ref="model_his_hr_evaluation"/>
+        <field name="domain_force">[('employee_id.user_id', '!=', user.id), ('state', 'in', ('shared', 'done'))]</field>
+        <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_admin'))]"/>
+    </record>
+    <record id="rule_his_hr_evaluation_line_company" model="ir.rule">
+        <field name="name">Evaluation Line: own companies</field>
+        <field name="model_id" ref="model_his_hr_evaluation_line"/>
+        <field name="domain_force">[('evaluation_id.company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_his_hr_evaluation_line_user" model="ir.rule">
+        <field name="name">Evaluation Line: own evaluation, or as evaluator</field>
+        <field name="model_id" ref="model_his_hr_evaluation_line"/>
+        <field name="domain_force">['|', '&amp;', ('evaluation_id.employee_id.user_id', '=', user.id), ('evaluation_id.state', 'in', ('self', 'shared', 'done')), '&amp;', ('evaluation_id.evaluator_id', '=', user.id), ('evaluation_id.state', 'not in', ('draft', 'self'))]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="rule_his_hr_evaluation_line_hr" model="ir.rule">
+        <field name="name">Evaluation Line: Talent, HR Manager and Director, not their own</field>
+        <field name="model_id" ref="model_his_hr_evaluation_line"/>
+        <field name="domain_force">[('evaluation_id.employee_id.user_id', '!=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_talent')), (4, ref('his_hr_dossier.group_hr_director'))]"/>
+    </record>
+    <record id="rule_his_hr_evaluation_line_admin" model="ir.rule">
+        <field name="name">Evaluation Line: HR Administration, shared and done, not their own</field>
+        <field name="model_id" ref="model_his_hr_evaluation_line"/>
+        <field name="domain_force">[('evaluation_id.employee_id.user_id', '!=', user.id), ('evaluation_id.state', 'in', ('shared', 'done'))]</field>
+        <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_admin'))]"/>
+    </record>
+    <record id="rule_his_hr_evaluation_objective_company" model="ir.rule">
+        <field name="name">Evaluation Objective: own companies</field>
+        <field name="model_id" ref="model_his_hr_evaluation_objective"/>
+        <field name="domain_force">[('evaluation_id.company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_his_hr_evaluation_objective_user" model="ir.rule">
+        <field name="name">Evaluation Objective: own evaluation, or as evaluator</field>
+        <field name="model_id" ref="model_his_hr_evaluation_objective"/>
+        <field name="domain_force">['|', '&amp;', ('evaluation_id.employee_id.user_id', '=', user.id), ('evaluation_id.state', 'in', ('self', 'shared', 'done')), '&amp;', ('evaluation_id.evaluator_id', '=', user.id), ('evaluation_id.state', 'not in', ('draft', 'self'))]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="rule_his_hr_evaluation_objective_hr" model="ir.rule">
+        <field name="name">Evaluation Objective: Talent, HR Manager and Director, not their own</field>
+        <field name="model_id" ref="model_his_hr_evaluation_objective"/>
+        <field name="domain_force">[('evaluation_id.employee_id.user_id', '!=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_talent')), (4, ref('his_hr_dossier.group_hr_director'))]"/>
+    </record>
+    <record id="rule_his_hr_evaluation_objective_admin" model="ir.rule">
+        <field name="name">Evaluation Objective: HR Administration, shared and done, not their own</field>
+        <field name="model_id" ref="model_his_hr_evaluation_objective"/>
+        <field name="domain_force">[('evaluation_id.employee_id.user_id', '!=', user.id), ('evaluation_id.state', 'in', ('shared', 'done'))]</field>
+        <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_admin'))]"/>
+    </record>
+    <record id="rule_his_hr_evaluation_recommendation_company" model="ir.rule">
+        <field name="name">Evaluation Recommendation: own companies</field>
+        <field name="model_id" ref="model_his_hr_evaluation_recommendation"/>
+        <field name="domain_force">[('evaluation_id.company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_his_hr_evaluation_recommendation_user" model="ir.rule">
+        <field name="name">Evaluation Recommendation: own evaluation, or as evaluator</field>
+        <field name="model_id" ref="model_his_hr_evaluation_recommendation"/>
+        <field name="domain_force">['|', '&amp;', ('evaluation_id.employee_id.user_id', '=', user.id), ('evaluation_id.state', 'in', ('self', 'shared', 'done')), '&amp;', ('evaluation_id.evaluator_id', '=', user.id), ('evaluation_id.state', 'not in', ('draft', 'self'))]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="rule_his_hr_evaluation_recommendation_hr" model="ir.rule">
+        <field name="name">Evaluation Recommendation: Talent, HR Manager and Director, not their own</field>
+        <field name="model_id" ref="model_his_hr_evaluation_recommendation"/>
+        <field name="domain_force">[('evaluation_id.employee_id.user_id', '!=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_talent')), (4, ref('his_hr_dossier.group_hr_director'))]"/>
+    </record>
+    <record id="rule_his_hr_evaluation_recommendation_admin" model="ir.rule">
+        <field name="name">Evaluation Recommendation: HR Administration, shared and done, not their own</field>
+        <field name="model_id" ref="model_his_hr_evaluation_recommendation"/>
+        <field name="domain_force">[('evaluation_id.employee_id.user_id', '!=', user.id), ('evaluation_id.state', 'in', ('shared', 'done'))]</field>
+        <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_admin'))]"/>
+    </record>
+    <record id="rule_his_hr_evaluation_campaign_company" model="ir.rule">
+        <field name="name">Evaluation Campaign: own companies</field>
+        <field name="model_id" ref="model_his_hr_evaluation_campaign"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <!-- Partie confidentielle : l'evaluateur a partir de son etape, la RH sauf la sienne ; jamais la salariee. -->
+    <record id="rule_his_hr_evaluation_private_evaluator" model="ir.rule">
+        <field name="name">Evaluation Confidential Part: the evaluator</field>
+        <field name="model_id" ref="model_his_hr_evaluation_private"/>
+        <field name="domain_force">[('evaluation_id.evaluator_id', '=', user.id), ('evaluation_id.state', 'not in', ('draft', 'self'))]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="rule_his_hr_evaluation_private_hr" model="ir.rule">
+        <field name="name">Evaluation Confidential Part: HR, not their own</field>
+        <field name="model_id" ref="model_his_hr_evaluation_private"/>
+        <field name="domain_force">[('evaluation_id.employee_id.user_id', '!=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_talent')), (4, ref('his_hr_dossier.group_hr_director'))]"/>
+    </record>
+    <!-- Avis RH : la RH seule, sauf sur sa propre evaluation. -->
+    <record id="rule_his_hr_evaluation_review_hr" model="ir.rule">
+        <field name="name">Evaluation HR Review: HR, not their own</field>
+        <field name="model_id" ref="model_his_hr_evaluation_review"/>
+        <field name="domain_force">[('evaluation_id.employee_id.user_id', '!=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_talent')), (4, ref('his_hr_dossier.group_hr_director'))]"/>
+    </record>
+</odoo>

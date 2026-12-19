@@ -1,0 +1,15 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_campaign_user,access_campaign_user,model_his_hr_evaluation_campaign,base.group_user,1,0,0,0
+access_campaign_talent,access_campaign_talent,model_his_hr_evaluation_campaign,his_hr_dossier.group_hr_talent,1,1,1,0
+access_evaluation_user,access_evaluation_user,model_his_hr_evaluation,base.group_user,1,1,0,0
+access_evaluation_talent,access_evaluation_talent,model_his_hr_evaluation,his_hr_dossier.group_hr_talent,1,1,1,1
+access_criterion_user,access_criterion_user,model_his_hr_evaluation_criterion,base.group_user,1,0,0,0
+access_criterion_talent,access_criterion_talent,model_his_hr_evaluation_criterion,his_hr_dossier.group_hr_talent,1,1,1,1
+access_line_user,access_line_user,model_his_hr_evaluation_line,base.group_user,1,1,0,0
+access_objective_user,access_objective_user,model_his_hr_evaluation_objective,base.group_user,1,1,1,1
+access_recommendation_user,access_recommendation_user,model_his_hr_evaluation_recommendation,base.group_user,1,1,1,1
+access_private_user,access_private_user,model_his_hr_evaluation_private,base.group_user,1,1,0,0
+access_review_talent,access_review_talent,model_his_hr_evaluation_review,his_hr_dossier.group_hr_talent,1,1,0,0
+access_review_director,access_review_director,model_his_hr_evaluation_review,his_hr_dossier.group_hr_director,1,0,0,0
+access_return_talent,access_return_talent,model_his_hr_evaluation_return,his_hr_dossier.group_hr_talent,1,1,1,0
+access_campaign_director,access_campaign_director,model_his_hr_evaluation_campaign,his_hr_dossier.group_hr_director,1,0,0,0

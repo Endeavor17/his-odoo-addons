@@ -1,0 +1,17 @@
+{
+    "name": "HR Annual Evaluation - Groupe HIS-HTC-IRA",
+    "version": "19.0.1.0.0",
+    "category": "Human Resources",
+    "summary": "Yearly campaign: self-assessment, manager evaluation and recommendations, HR opinion, "
+    "validation routed to development actions, employee signature",
+    "author": "Groupe HIS-HTC-IRA",
+    "license": "LGPL-3",
+    "depends": ["his_hr_space"],
+    "data": [
+        "security/ir.model.access.csv",
+        "security/security.xml",
+        "data/criterion_data.xml",
+        "data/cron.xml",
+    ],
+    "installable": True,
+}
