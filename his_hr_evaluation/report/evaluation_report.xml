@@ -71,7 +71,7 @@
                     <ul><li t-foreach="next_obj" t-as="obj"><t t-out="obj.name"/><t t-if="obj.measure"> (<t t-out="obj.measure"/>)</t></li></ul>
                 </t>
 
-                <t t-if="doc.recommendation_ids">
+                <div t-if="doc.recommendation_ids" style="page-break-inside: avoid;">
                     <h4>Recommendations</h4>
                     <table class="table table-sm">
                         <thead><tr><th>Kind</th><th>Description</th><th>HR Decision</th></tr></thead>
@@ -81,7 +81,7 @@
                             </tr>
                         </tbody>
                     </table>
-                </t>
+                </div>
 
                 <h4>Employee's Position</h4>
                 <t t-if="doc.employee_agrees in ('agree', 'disagree')">

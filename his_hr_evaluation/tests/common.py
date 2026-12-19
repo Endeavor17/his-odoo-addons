@@ -67,7 +67,7 @@ class HisEvaluationCase(HisMobilityCase):
                 "campaign_id": campaign.id,
                 "employee_id": employee.id,
                 "evaluator_id": (evaluator or employee.parent_id.user_id or self.head_user).id,
-                "line_ids": [(0, 0, {"name": c.name, "criterion_id": c.id, "sequence": c.sequence}) for c in self.test_criteria],
+                "line_ids": [(0, 0, {"criterion_id": c.id, "sequence": c.sequence}) for c in self.test_criteria],
                 "objective_ids": [(0, 0, {"kind": "review", "name": "Close the books"})],
             }
         )

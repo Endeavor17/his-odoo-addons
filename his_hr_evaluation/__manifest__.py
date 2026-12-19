@@ -14,6 +14,10 @@
         "data/cron.xml",
         "report/evaluation_report.xml",
         "views/links_views.xml",
+        "views/his_hr_evaluation_views.xml",
+        "views/campaign_views.xml",
+        "views/side_views.xml",
+        "views/menus.xml",
     ],
     "installable": True,
 }

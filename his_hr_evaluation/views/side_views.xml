@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="his_hr_evaluation_private_view_form" model="ir.ui.view">
+        <field name="name">his.hr.evaluation.private.form</field>
+        <field name="model">his.hr.evaluation.private</field>
+        <field name="arch" type="xml">
+            <form class="o_his_ui" create="0" delete="0">
+                <sheet>
+                    <field name="his_can_edit" invisible="1"/>
+                    <div class="o_his_next o_his_callout">
+                        <div class="o_his_callout_head"><strong>Confidential</strong><span class="o_his_muted">Read by the evaluator and HR only, never by the employee.</span></div>
+                    </div>
+                    <group>
+                        <field name="evaluation_id" readonly="1"/>
+                        <field name="incentive" readonly="not his_can_edit"/>
+                        <field name="incentive_comment" readonly="not his_can_edit"/>
+                        <field name="renewal" readonly="not his_can_edit"/>
+                        <field name="renewal_comment" readonly="not his_can_edit"/>
+                        <field name="return_reasons" invisible="not return_reasons"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="his_hr_evaluation_review_view_form" model="ir.ui.view">
+        <field name="name">his.hr.evaluation.review.form</field>
+        <field name="model">his.hr.evaluation.review</field>
+        <field name="arch" type="xml">
+            <form class="o_his_ui" create="0" delete="0">
+                <sheet>
+                    <field name="his_can_edit" invisible="1"/>
+                    <div class="o_his_next o_his_callout">
+                        <div class="o_his_callout_head"><strong>HR review</strong><span class="o_his_muted">Read by HR only: neither the employee nor the evaluator sees it.</span></div>
+                    </div>
+                    <group>
+                        <field name="evaluation_id" readonly="1"/>
+                        <field name="opinion" readonly="not his_can_edit"/>
+                        <field name="recommendation_notes" readonly="not his_can_edit"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="his_hr_evaluation_return_view_form" model="ir.ui.view">
+        <field name="name">his.hr.evaluation.return.form</field>
+        <field name="model">his.hr.evaluation.return</field>
+        <field name="arch" type="xml">
+            <form string="Return to the Manager">
+                <field name="evaluation_id" invisible="1"/>
+                <p class="text-muted">The reason goes to the confidential part: the evaluator reads it, the employee never does.</p>
+                <field name="reason" placeholder="What should the manager change?"/>
+                <footer>
+                    <button name="action_confirm" type="object" string="Return" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="his_hr_evaluation_criterion_view_list" model="ir.ui.view">
+        <field name="name">his.hr.evaluation.criterion.list</field>
+        <field name="model">his.hr.evaluation.criterion</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" class="o_his_ui">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="description"/>
+                <field name="managers_only"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_his_hr_evaluation_criterion" model="ir.actions.act_window">
+        <field name="name">Evaluation Criteria</field>
+        <field name="res_model">his.hr.evaluation.criterion</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'active_test': False}</field>
+    </record>
+
+    <record id="res_config_settings_view_form_his_hr_evaluation" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.his_hr_evaluation</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="his_hr_dossier.res_config_settings_view_form_his_hr_dossier"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@name='his_hr_files_setting_container']" position="inside">
+                <setting id="his_hr_evaluation_settings" string="Annual evaluation (to validate)"
+                    help="Who is on the prepared list, and when HR is told about an unsigned evaluation">
+                    <div class="row"><label for="his_hr_evaluation_min_seniority_months" class="col-6"/><field name="his_hr_evaluation_min_seniority_months" class="col-6"/></div>
+                    <div class="row"><label for="his_hr_evaluation_sign_days" class="col-6"/><field name="his_hr_evaluation_sign_days" class="col-6"/></div>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+</odoo>

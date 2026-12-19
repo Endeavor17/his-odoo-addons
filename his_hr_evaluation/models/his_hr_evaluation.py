@@ -72,15 +72,30 @@ class HisHrEvaluation(models.Model):
 
     line_ids = fields.One2many("his.hr.evaluation.line", "evaluation_id", string="Criteria")
     objective_ids = fields.One2many("his.hr.evaluation.objective", "evaluation_id", string="Objectives")
+    # Deux listes a l'ecran : celle de l'an dernier (notee), celle de l'an prochain (ecrite par le responsable).
+    review_objective_ids = fields.One2many(
+        "his.hr.evaluation.objective", "evaluation_id", string="Last Year's Objectives", domain=[("kind", "=", "review")]
+    )
+    next_objective_ids = fields.One2many(
+        "his.hr.evaluation.objective",
+        "evaluation_id",
+        string="Next Year's Objectives",
+        domain=[("kind", "=", "next")],
+        context={"default_kind": "next"},
+    )
     recommendation_ids = fields.One2many(
         "his.hr.evaluation.recommendation", "evaluation_id", string="Recommendations"
+    )
+    # Meme liste pour l'avis RH et la lecture : ni ajout ni suppression (seul l'evaluateur en ajoute).
+    recommendation_review_ids = fields.One2many(
+        "his.hr.evaluation.recommendation", "evaluation_id", string="Recommendations (Review)"
     )
     private_id = fields.Many2one("his.hr.evaluation.private", string="Confidential Part", readonly=True)
     review_id = fields.Many2one("his.hr.evaluation.review", string="HR Review", readonly=True)
 
     # Fin : lecture et signature
     employee_agrees = fields.Selection(
-        [("agree", "I Agree"), ("disagree", "I Disagree"), ("not_stated", "Not Stated")],
+        [("agree", "I Agree"), ("disagree", "I Disagree")],
         string="Employee's Position",
     )
     employee_comment = fields.Text(string="Employee's Comment")
@@ -228,7 +243,7 @@ class HisHrEvaluation(models.Model):
                     "department_id": emp.department_id.id,
                     "job_id": emp.job_id.id,
                     "line_ids": [
-                        (0, 0, {"criterion_id": c.id, "name": c.name, "sequence": c.sequence}) for c in criteria
+                        (0, 0, {"criterion_id": c.id, "sequence": c.sequence}) for c in criteria
                     ],
                     "objective_ids": [
                         (0, 0, {"kind": "review", "name": o.name, "measure": o.measure})
@@ -265,6 +280,25 @@ class HisHrEvaluation(models.Model):
                 ev.evaluator_id._his_lang_env()._("Evaluate %s (annual evaluation)", ev.employee_id.name),
                 ev.campaign_id.manager_deadline,
             )
+
+    # --- Ouvertures ----------------------------------------------------------------
+
+    def _his_open_side(self, record):
+        self.ensure_one()
+        record.check_access("read")
+        return {
+            "type": "ir.actions.act_window",
+            "res_model": record._name,
+            "res_id": record.id,
+            "view_mode": "form",
+            "target": "new",
+        }
+
+    def action_open_private(self):
+        return self._his_open_side(self.private_id)
+
+    def action_open_review(self):
+        return self._his_open_side(self.review_id)
 
     # --- Les etapes -------------------------------------------------------------------
 
@@ -487,10 +521,8 @@ class HisHrEvaluation(models.Model):
         )
         if self.filtered(lambda ev: not ev.paper_scan):
             raise UserError(self.env._("Attach the scan of the signed paper first."))
-        for ev in self.sudo():
-            if not ev.employee_agrees:
-                ev.employee_agrees = "not_stated"
-            ev._his_finish()
+        # Sur papier, l'accord et le commentaire sont sur le scan : le champ reste vide.
+        self.sudo()._his_finish()
         return True
 
     def _his_finish(self):

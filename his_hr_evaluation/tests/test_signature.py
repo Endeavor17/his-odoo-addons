@@ -77,7 +77,7 @@ class TestEvaluationSignature(HisEvaluationCase):
             self._as(ev, self.employee_user).action_signed_on_paper()
         admin.action_signed_on_paper()
         self.assertEqual(ev.state, "done")
-        self.assertEqual(ev.employee_agrees, "not_stated")
+        self.assertFalse(ev.employee_agrees, "on paper, the position is on the scan")
         self.assertTrue(self.env["hr.resume.line"].search([("employee_id", "=", self.employee.id), ("name", "like", "2027")]))
 
     def test_cron_unsigned(self):

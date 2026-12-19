@@ -118,3 +118,34 @@ class HisHrEvaluationCampaign(models.Model):
                 )
             campaign.state = "closed"
         return True
+
+    # --- Ouvertures ----------------------------------------------------------------
+
+    def _his_evaluations_action(self, view_mode="list,form,pivot", context=None):
+        self.ensure_one()
+        action = self.env["ir.actions.act_window"]._for_xml_id("his_hr_evaluation.action_his_hr_evaluation")
+        modes = view_mode.split(",")
+        action.update(
+            {
+                "domain": [("campaign_id", "=", self.id)],
+                "view_mode": view_mode,
+                "views": [(False, mode) for mode in modes],
+                "context": dict(context or {}, default_campaign_id=self.id, search_default_not_cancelled=1),
+                "name": self.name,
+            }
+        )
+        return action
+
+    def action_open_evaluations(self):
+        return self._his_evaluations_action()
+
+    def action_open_by_department(self):
+        # Cote a cote : les notes par departement (spec 3, but 8).
+        return self._his_evaluations_action(
+            "pivot,list,form", {"pivot_row_groupby": ["department_id"], "pivot_column_groupby": ["overall_rating"]}
+        )
+
+    def action_open_by_evaluator(self):
+        return self._his_evaluations_action(
+            "pivot,list,form", {"pivot_row_groupby": ["evaluator_id"], "pivot_column_groupby": ["overall_rating"]}
+        )

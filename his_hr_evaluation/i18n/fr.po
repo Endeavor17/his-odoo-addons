@@ -1,0 +1,1879 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* his_hr_evaluation
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20260926\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-19 20:59+0000\n"
+"PO-Revision-Date: 2026-12-19 20:59+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: his_hr_evaluation
+#. odoo-python
+#: code:addons/his_hr_evaluation/models/his_hr_evaluation.py:0
+msgid "%s disagrees with the annual evaluation: follow up"
+msgstr "%s conteste l'évaluation annuelle : à suivre"
+
+#. module: his_hr_evaluation
+#: model:ir.actions.report,print_report_name:his_hr_evaluation.action_report_annual_evaluation
+msgid "'Annual Evaluation - %s' % object.name"
+msgstr "'Évaluation annuelle - %s' % object.name"
+
+#. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.report_annual_evaluation
+msgid "<em>Self-assessment not submitted by the deadline.</em>"
+msgstr "<em>Auto-évaluation non remise dans le délai.</em>"
+
+#. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_view_form
+msgid ""
+"<span class=\"o_his_muted\">Self-assessment not submitted by the "
+"deadline.</span>"
+msgstr ""
+"<span class=\"o_his_muted\">Auto-évaluation non remise dans le délai.</span>"
+
+#. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_campaign_view_form
+msgid "<span class=\"o_stat_text\">By Department</span>"
+msgstr "<span class=\"o_stat_text\">Par département</span>"
+
+#. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_campaign_view_form
+msgid "<span class=\"o_stat_text\">By Evaluator</span>"
+msgstr "<span class=\"o_stat_text\">Par évaluateur</span>"
+
+#. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_campaign_view_form
+msgid "<span class=\"o_stat_text\">Evaluations</span>"
+msgstr "<span class=\"o_stat_text\">Évaluations</span>"
+
+#. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.report_annual_evaluation
+msgid "<strong>Areas to Improve: </strong>"
+msgstr "<strong>Axes de progrès : </strong>"
+
+#. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_campaign_view_form
+msgid ""
+"<strong>Before launching</strong><span class=\"o_his_muted\">Prepare the "
+"list, open the evaluations and cancel those who should not be evaluated "
+"(function accounts, recent arrivals), then launch.</span>"
+msgstr ""
+"<strong>Avant le lancement</strong><span class=\"o_his_muted\">Préparez la "
+"liste, ouvrez les évaluations et annulez celles des personnes à ne pas "
+"évaluer (comptes de fonction, arrivées récentes), puis lancez.</span>"
+
+#. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.report_annual_evaluation
+msgid "<strong>Career Wish: </strong>"
+msgstr "<strong>Souhait d'évolution : </strong>"
+
+#. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_private_view_form
+msgid ""
+"<strong>Confidential</strong><span class=\"o_his_muted\">Read by the "
+"evaluator and HR only, never by the employee.</span>"
+msgstr ""
+"<strong>Confidentiel</strong><span class=\"o_his_muted\">Lu par l'évaluateur"
+" et la RH seulement, jamais par la personne évaluée.</span>"
+
+#. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.report_annual_evaluation
+msgid "<strong>Department</strong>"
+msgstr "<strong>Département</strong>"
+
+#. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.report_annual_evaluation
+msgid "<strong>Difficulties Met: </strong>"
+msgstr "<strong>Difficultés rencontrées : </strong>"
+
+#. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.report_annual_evaluation
+msgid "<strong>Employee</strong>"
+msgstr "<strong>Salarié(e)</strong>"
+
+#. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.report_annual_evaluation
+msgid "<strong>Evaluator</strong>"
+msgstr "<strong>Évaluateur</strong>"
+
+#. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_review_view_form
+msgid ""
+"<strong>HR review</strong><span class=\"o_his_muted\">Read by HR only: "
+"neither the employee nor the evaluator sees it.</span>"
+msgstr ""
+"<strong>Avis RH</strong><span class=\"o_his_muted\">Lu par la RH seulement :"
+" ni la personne évaluée ni l'évaluateur ne le voient.</span>"
+
+#. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_view_form
+msgid ""
+"<strong>HR's opinion</strong><span class=\"o_his_muted\">Keep or not each "
+"recommendation, write HR's opinion in the HR review, then send for "
+"validation.</span>"
+msgstr ""
+"<strong>Avis de la RH</strong><span class=\"o_his_muted\">Retenez ou non "
+"chaque recommandation, écrivez l'avis RH dans l'avis RH, puis envoyez en "
+"validation.</span>"
+
+#. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.report_annual_evaluation
+msgid "<strong>Interview Date</strong>"
+msgstr "<strong>Date de l'entretien</strong>"
+
+#. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.report_annual_evaluation
+msgid "<strong>Job Position</strong>"
+msgstr "<strong>Poste</strong>"
+
+#. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.report_annual_evaluation
+msgid "<strong>My Achievements: </strong>"
+msgstr "<strong>Mes réalisations : </strong>"
+
+#. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.report_annual_evaluation
+msgid "<strong>Overall Rating: </strong>"
+msgstr "<strong>Appréciation globale : </strong>"
+
+#. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.report_annual_evaluation
+msgid "<strong>Period</strong>"
+msgstr "<strong>Période</strong>"
+
+#. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_view_form
+msgid ""
+"<strong>Read and sign</strong><span class=\"o_his_muted\">Say whether you "
+"agree, add a comment if you wish, then sign.</span>"
+msgstr ""
+"<strong>Lire et signer</strong><span class=\"o_his_muted\">Dites si vous "
+"êtes d'accord, ajoutez un commentaire si vous le souhaitez, puis "
+"signez.</span>"
+
+#. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.report_annual_evaluation
+msgid "<strong>Strengths: </strong>"
+msgstr "<strong>Points forts : </strong>"
+
+#. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.report_annual_evaluation
+msgid "<strong>Training I Would Like: </strong>"
+msgstr "<strong>Formations souhaitées : </strong>"
+
+#. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_view_form
+msgid ""
+"<strong>Your evaluation</strong><span class=\"o_his_muted\">Hold the "
+"interview, rate each criterion, set next year's objectives and your "
+"recommendations. The confidential part is never shown to the "
+"employee.</span>"
+msgstr ""
+"<strong>Votre évaluation</strong><span class=\"o_his_muted\">Menez "
+"l'entretien, notez chaque critère, fixez les objectifs de l'an prochain et "
+"vos recommandations. La partie confidentielle n'est jamais montrée à la "
+"personne évaluée.</span>"
+
+#. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_view_form
+msgid ""
+"<strong>Your self-assessment</strong><span class=\"o_his_muted\">Rate each "
+"criterion and last year's objectives, write your part, then send it. Your "
+"manager reads it before your interview.</span>"
+msgstr ""
+"<strong>Votre auto-évaluation</strong><span class=\"o_his_muted\">Notez "
+"chaque critère et les objectifs de l'an dernier, rédigez votre partie, puis "
+"envoyez-la. Votre responsable la lit avant votre entretien.</span>"
+
+#. module: his_hr_evaluation
+#. odoo-python
+#: code:addons/his_hr_evaluation/models/his_hr_evaluation.py:0
+msgid "A validated evaluation cannot be cancelled."
+msgstr "Une évaluation validée ne peut pas être annulée."
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__career_comment
+msgid "About My Career Wish"
+msgstr "À propos de mon souhait d'évolution"
+
+#. module: his_hr_evaluation
+#: model:his.hr.evaluation.criterion,description:his_hr_evaluation.criterion_quality
+msgid "Accuracy, care and result of the work delivered."
+msgstr "Exactitude, soin et résultat du travail rendu."
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__message_needaction
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_campaign__message_needaction
+msgid "Action Needed"
+msgstr "Action requise"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_criterion__active
+msgid "Active"
+msgstr "Actif"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__activity_ids
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_campaign__activity_ids
+msgid "Activities"
+msgstr "Activités"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__activity_exception_decoration
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_campaign__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr "Activité exception décoration"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__activity_state
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_campaign__activity_state
+msgid "Activity State"
+msgstr "Statut de l'activité"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__activity_type_icon
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_campaign__activity_type_icon
+msgid "Activity Type Icon"
+msgstr "Icône de type d’activité"
+
+#. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_campaign_view_form
+msgid "Add Missing Employees"
+msgstr "Ajouter les salariés manquants"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,help:his_hr_evaluation.field_his_hr_evaluation_criterion__managers_only
+msgid "Added only for employees who manage at least one person."
+msgstr ""
+"Ajouté seulement pour les salariés qui encadrent au moins une personne."
+
+#. module: his_hr_evaluation
+#: model:ir.actions.report,name:his_hr_evaluation.action_report_annual_evaluation
+#: model:ir.model,name:his_hr_evaluation.model_his_hr_evaluation
+#: model:ir.model.fields.selection,name:his_hr_evaluation.selection__his_hr_development_action__origin__evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.report_annual_evaluation
+msgid "Annual Evaluation"
+msgstr "Évaluation annuelle"
+
+#. module: his_hr_evaluation
+#. odoo-python
+#: code:addons/his_hr_evaluation/models/his_hr_evaluation_campaign.py:0
+msgid "Annual Evaluation %s"
+msgstr "Évaluation annuelle %s"
+
+#. module: his_hr_evaluation
+#: model:ir.model,name:his_hr_evaluation.model_his_hr_evaluation_campaign
+msgid "Annual Evaluation Campaign"
+msgstr "Campagne d'évaluation annuelle"
+
+#. module: his_hr_evaluation
+#: model:ir.actions.act_window,name:his_hr_evaluation.action_his_hr_evaluation
+#: model:ir.ui.menu,name:his_hr_evaluation.menu_his_evaluation_root
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_view_pivot
+msgid "Annual Evaluations"
+msgstr "Évaluations annuelles"
+
+#. module: his_hr_evaluation
+#. odoo-python
+#: code:addons/his_hr_evaluation/models/mail_activity.py:0
+msgid "Annual evaluation"
+msgstr "Évaluation annuelle"
+
+#. module: his_hr_evaluation
+#. odoo-python
+#: code:addons/his_hr_evaluation/models/his_hr_evaluation.py:0
+msgid "Annual evaluation %s"
+msgstr "Évaluation annuelle %s"
+
+#. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.res_config_settings_view_form_his_hr_evaluation
+msgid "Annual evaluation (to validate)"
+msgstr "Évaluation annuelle (à valider)"
+
+#. module: his_hr_evaluation
+#: model:ir.actions.server,name:his_hr_evaluation.cron_his_hr_evaluation_ir_actions_server
+msgid "Annual evaluation: deadlines and reminders"
+msgstr "Évaluation annuelle : délais et rappels"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__improvements
+msgid "Areas to Improve"
+msgstr "Axes de progrès"
+
+#. module: his_hr_evaluation
+#. odoo-python
+#: code:addons/his_hr_evaluation/models/his_hr_evaluation.py:0
+msgid "Attach the scan of the signed paper first."
+msgstr "Joignez d'abord le scan du document papier signé."
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__message_attachment_count
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_campaign__message_attachment_count
+msgid "Attachment Count"
+msgstr "Compteur de pièce jointe"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__campaign_id
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_campaign_view_form
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_view_search
+msgid "Campaign"
+msgstr "Campagne"
+
+#. module: his_hr_evaluation
+#: model:ir.ui.menu,name:his_hr_evaluation.menu_his_evaluation_campaign
+msgid "Campaigns"
+msgstr "Campagnes"
+
+#. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_return_view_form
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_view_form
+msgid "Cancel"
+msgstr "Annuler"
+
+#. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_view_form
+msgid "Cancel this evaluation?"
+msgstr "Annuler cette évaluation ?"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_campaign__count_cancelled
+#: model:ir.model.fields.selection,name:his_hr_evaluation.selection__his_hr_evaluation__state__cancelled
+msgid "Cancelled"
+msgstr "Annulé"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__career_wish
+msgid "Career Wish"
+msgstr "Souhait d'évolution"
+
+#. module: his_hr_evaluation
+#. odoo-python
+#: code:addons/his_hr_evaluation/models/his_hr_evaluation_lines.py:0
+msgid "Choose the training theme of %s."
+msgstr "Choisissez le thème de formation de %s."
+
+#. module: his_hr_evaluation
+#: model:his.hr.evaluation.criterion,description:his_hr_evaluation.criterion_communication
+msgid "Clear, courteous and timely exchanges, written and spoken."
+msgstr "Échanges clairs, courtois et à temps, à l'écrit comme à l'oral."
+
+#. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_campaign_view_form
+msgid "Close"
+msgstr "Clôturer"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields.selection,name:his_hr_evaluation.selection__his_hr_evaluation_campaign__state__closed
+msgid "Closed"
+msgstr "Clôturé"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields.selection,name:his_hr_evaluation.selection__his_hr_evaluation_recommendation__kind__coaching
+msgid "Coaching"
+msgstr "Coaching"
+
+#. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.report_annual_evaluation
+msgid "Comment:"
+msgstr "Commentaire :"
+
+#. module: his_hr_evaluation
+#: model:his.hr.evaluation.criterion,description:his_hr_evaluation.criterion_reliability
+msgid "Commitments kept, deadlines met, presence."
+msgstr "Engagements tenus, délais respectés, présence."
+
+#. module: his_hr_evaluation
+#: model:his.hr.evaluation.criterion,name:his_hr_evaluation.criterion_communication
+msgid "Communication"
+msgstr "Communication"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__company_id
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_campaign__company_id
+msgid "Company"
+msgstr "Société"
+
+#. module: his_hr_evaluation
+#. odoo-python
+#: code:addons/his_hr_evaluation/models/his_hr_evaluation.py:0
+msgid ""
+"Complete the evaluation of %s (returned by HR: see the confidential part)"
+msgstr ""
+"Complétez l'évaluation de %s (renvoyée par la RH : voir la partie "
+"confidentielle)"
+
+#. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_view_form
+msgid "Confidential"
+msgstr "Confidentiel"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__private_id
+msgid "Confidential Part"
+msgstr "Partie confidentielle"
+
+#. module: his_hr_evaluation
+#. odoo-python
+#: code:addons/his_hr_evaluation/models/his_hr_evaluation_side.py:0
+msgid "Confidential part"
+msgstr "Partie confidentielle"
+
+#. module: his_hr_evaluation
+#: model:ir.model,name:his_hr_evaluation.model_res_config_settings
+msgid "Config Settings"
+msgstr "Paramètres de configuration"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_private__renewal
+msgid "Contract Renewal"
+msgstr "Renouvellement du contrat"
+
+#. module: his_hr_evaluation
+#: model:ir.model,name:his_hr_evaluation.model_his_hr_contract_review
+msgid "Contract Review"
+msgstr "Revue de contrat"
+
+#. module: his_hr_evaluation
+#: model:his.hr.evaluation.criterion,description:his_hr_evaluation.criterion_teamwork
+msgid "Cooperation with colleagues and other departments."
+msgstr "Coopération avec les collègues et les autres services."
+
+#. module: his_hr_evaluation
+#: model_terms:ir.actions.act_window,help:his_hr_evaluation.action_his_hr_evaluation_campaign
+msgid "Create the year's evaluation campaign"
+msgstr "Créez la campagne d'évaluation de l'année"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__create_uid
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_campaign__create_uid
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_criterion__create_uid
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_line__create_uid
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_objective__create_uid
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_private__create_uid
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_recommendation__create_uid
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_return__create_uid
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_review__create_uid
+msgid "Created by"
+msgstr "Créé par"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__create_date
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_campaign__create_date
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_criterion__create_date
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_line__create_date
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_objective__create_date
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_private__create_date
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_recommendation__create_date
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_return__create_date
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_review__create_date
+msgid "Created on"
+msgstr "Créé le"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__line_ids
+#: model:ir.ui.menu,name:his_hr_evaluation.menu_his_evaluation_criterion
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_view_form
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.report_annual_evaluation
+msgid "Criteria"
+msgstr "Critères"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_line__criterion_id
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_line__name
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.report_annual_evaluation
+msgid "Criterion"
+msgstr "Critère"
+
+#. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.report_annual_evaluation
+msgid "Date and signature of the employee:"
+msgstr "Date et signature de la personne évaluée :"
+
+#. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_campaign_view_form
+msgid "Deadlines"
+msgstr "Échéances"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__department_id
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_view_search
+msgid "Department"
+msgstr "Département"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_criterion__description
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_recommendation__name
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.report_annual_evaluation
+msgid "Description"
+msgstr "Description"
+
+#. module: his_hr_evaluation
+#: model:ir.model,name:his_hr_evaluation.model_his_hr_development_action
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_recommendation__action_id
+msgid "Development Action"
+msgstr "Action de développement"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__difficulties
+msgid "Difficulties Met"
+msgstr "Difficultés rencontrées"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_contract_review__display_name
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_development_action__display_name
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__display_name
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_campaign__display_name
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_criterion__display_name
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_line__display_name
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_objective__display_name
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_private__display_name
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_recommendation__display_name
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_return__display_name
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_review__display_name
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_mobility_request__display_name
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_res_config_settings__display_name
+msgid "Display Name"
+msgstr "Intitulé"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields.selection,name:his_hr_evaluation.selection__his_hr_contract_review__his_evaluation_renewal__end
+#: model:ir.model.fields.selection,name:his_hr_evaluation.selection__his_hr_evaluation_private__renewal__end
+msgid "Do Not Renew"
+msgstr "Ne pas renouveler"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_campaign__count_done
+#: model:ir.model.fields.selection,name:his_hr_evaluation.selection__his_hr_evaluation__state__done
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_view_search
+msgid "Done"
+msgstr "Terminé"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields.selection,name:his_hr_evaluation.selection__his_hr_evaluation_campaign__state__draft
+msgid "Draft"
+msgstr "Brouillon"
+
+#. module: his_hr_evaluation
+#: model_terms:ir.actions.act_window,help:his_hr_evaluation.action_his_hr_evaluation_team
+msgid ""
+"Each evaluation of your team appears here once the employee has sent the "
+"self-assessment."
+msgstr ""
+"Chaque évaluation de votre équipe apparaît ici dès que la personne a envoyé "
+"son auto-évaluation."
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__employee_id
+msgid "Employee"
+msgstr "Employé"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__employee_comment
+msgid "Employee's Comment"
+msgstr "Commentaire de la personne évaluée"
+
+#. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_view_form
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.report_annual_evaluation
+msgid "Employee's Part"
+msgstr "Partie de la personne évaluée"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__employee_agrees
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.report_annual_evaluation
+msgid "Employee's Position"
+msgstr "Position de la personne évaluée"
+
+#. module: his_hr_evaluation
+#. odoo-python
+#: code:addons/his_hr_evaluation/models/his_hr_evaluation.py:0
+msgid "Evaluate %s (annual evaluation)"
+msgstr "Évaluez %s (évaluation annuelle)"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_line__evaluation_id
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_objective__evaluation_id
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_private__evaluation_id
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_recommendation__evaluation_id
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_return__evaluation_id
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_review__evaluation_id
+msgid "Evaluation"
+msgstr "Évaluation"
+
+#. module: his_hr_evaluation
+#: model:ir.actions.act_window,name:his_hr_evaluation.action_his_hr_evaluation_campaign
+msgid "Evaluation Campaigns"
+msgstr "Campagnes d'évaluation"
+
+#. module: his_hr_evaluation
+#: model:ir.model,name:his_hr_evaluation.model_his_hr_evaluation_private
+msgid "Evaluation Confidential Part"
+msgstr "Partie confidentielle de l'évaluation"
+
+#. module: his_hr_evaluation
+#: model:ir.actions.act_window,name:his_hr_evaluation.action_his_hr_evaluation_criterion
+msgid "Evaluation Criteria"
+msgstr "Critères d'évaluation"
+
+#. module: his_hr_evaluation
+#: model:ir.model,name:his_hr_evaluation.model_his_hr_evaluation_criterion
+msgid "Evaluation Criterion"
+msgstr "Critère d'évaluation"
+
+#. module: his_hr_evaluation
+#: model:ir.model,name:his_hr_evaluation.model_his_hr_evaluation_line
+msgid "Evaluation Criterion Line"
+msgstr "Ligne de critère d'évaluation"
+
+#. module: his_hr_evaluation
+#: model:ir.model,name:his_hr_evaluation.model_his_hr_evaluation_review
+msgid "Evaluation HR Review"
+msgstr "Avis RH de l'évaluation"
+
+#. module: his_hr_evaluation
+#: model:ir.model,name:his_hr_evaluation.model_his_hr_evaluation_objective
+msgid "Evaluation Objective"
+msgstr "Objectif d'évaluation"
+
+#. module: his_hr_evaluation
+#: model:ir.model,name:his_hr_evaluation.model_his_hr_evaluation_recommendation
+msgid "Evaluation Recommendation"
+msgstr "Recommandation d'évaluation"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_res_config_settings__his_hr_evaluation_sign_days
+msgid "Evaluation: days to sign before HR is told"
+msgstr "Évaluation : jours pour signer avant d'avertir la RH"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_res_config_settings__his_hr_evaluation_min_seniority_months
+msgid "Evaluation: minimum seniority (months)"
+msgstr "Évaluation : ancienneté minimale (mois)"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_campaign__evaluation_ids
+#: model:ir.ui.menu,name:his_hr_evaluation.menu_his_evaluation_all
+msgid "Evaluations"
+msgstr "Évaluations"
+
+#. module: his_hr_evaluation
+#: model_terms:ir.actions.act_window,help:his_hr_evaluation.action_his_hr_evaluation
+msgid "Evaluations are created by preparing an annual campaign."
+msgstr "Les évaluations sont créées en préparant une campagne annuelle."
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__evaluator_id
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_view_search
+msgid "Evaluator"
+msgstr "Évaluateur"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_contract_review__his_evaluation_renewal
+msgid "Evaluator's Renewal Recommendation"
+msgstr "Recommandation de l'évaluateur sur le renouvellement"
+
+#. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_campaign_view_form
+msgid "Every employee on the list receives the self-assessment. Launch?"
+msgstr "Chaque salarié de la liste reçoit l'auto-évaluation. Lancer ?"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields.selection,name:his_hr_evaluation.selection__his_hr_contract_review__his_evaluation_rating__4
+#: model:ir.model.fields.selection,name:his_hr_evaluation.selection__his_hr_evaluation__overall_rating__4
+#: model:ir.model.fields.selection,name:his_hr_evaluation.selection__his_hr_evaluation_line__manager_rating__4
+#: model:ir.model.fields.selection,name:his_hr_evaluation.selection__his_hr_evaluation_line__self_rating__4
+#: model:ir.model.fields.selection,name:his_hr_evaluation.selection__his_hr_evaluation_objective__manager_rating__4
+#: model:ir.model.fields.selection,name:his_hr_evaluation.selection__his_hr_evaluation_objective__self_rating__4
+#: model:ir.model.fields.selection,name:his_hr_evaluation.selection__his_hr_mobility_request__his_evaluation_rating__4
+msgid "Exceeds Expectations"
+msgstr "Dépasse les attentes"
+
+#. module: his_hr_evaluation
+#. odoo-python
+#: code:addons/his_hr_evaluation/models/his_hr_evaluation.py:0
+msgid "Fill in your annual evaluation (self-assessment)"
+msgstr "Remplissez votre évaluation annuelle (auto-évaluation)"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields.selection,name:his_hr_evaluation.selection__his_hr_evaluation_private__incentive__financial
+msgid "Financial Incentive"
+msgstr "Motivation financière"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__message_follower_ids
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_campaign__message_follower_ids
+msgid "Followers"
+msgstr "Abonnés"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__message_partner_ids
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_campaign__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "Abonnés (Partenaires)"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,help:his_hr_evaluation.field_his_hr_evaluation__activity_type_icon
+#: model:ir.model.fields,help:his_hr_evaluation.field_his_hr_evaluation_campaign__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr "Icône Font Awesome par ex fa-tasks"
+
+#. module: his_hr_evaluation
+#. odoo-python
+#: code:addons/his_hr_evaluation/models/his_hr_evaluation.py:0
+msgid "Get the annual evaluation of %s signed on paper"
+msgstr "Faites signer sur papier l'évaluation annuelle de %s"
+
+#. module: his_hr_evaluation
+#. odoo-python
+#: code:addons/his_hr_evaluation/models/his_hr_evaluation.py:0
+msgid "Give HR's opinion on the evaluation of %s"
+msgstr "Donnez l'avis de la RH sur l'évaluation de %s"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_recommendation__hr_status
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.report_annual_evaluation
+msgid "HR Decision"
+msgstr "Décision RH"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_campaign__count_hr
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_review__opinion
+#: model:ir.model.fields.selection,name:his_hr_evaluation.selection__his_hr_evaluation__state__hr
+msgid "HR Opinion"
+msgstr "Avis RH"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_campaign__hr_deadline
+msgid "HR Opinion Deadline"
+msgstr "Date limite de l'avis RH"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__review_id
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_view_form
+msgid "HR Review"
+msgstr "Avis RH"
+
+#. module: his_hr_evaluation
+#. odoo-python
+#: code:addons/his_hr_evaluation/models/his_hr_evaluation_lines.py:0
+msgid "HR decides on a recommendation after the manager has sent it."
+msgstr "La RH statue sur une recommandation après l'envoi par le responsable."
+
+#. module: his_hr_evaluation
+#. odoo-python
+#: code:addons/his_hr_evaluation/models/his_hr_evaluation_side.py:0
+msgid "HR review"
+msgstr "Avis RH"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__has_message
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_campaign__has_message
+msgid "Has Message"
+msgstr "A un message"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_private__his_can_edit
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_review__his_can_edit
+msgid "His Can Edit"
+msgstr "Peut modifier"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__his_can_validate
+msgid "His Can Validate"
+msgstr "Peut valider"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__his_is_employee
+msgid "His Is Employee"
+msgstr "Est la personne évaluée"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__his_is_evaluator
+msgid "His Is Evaluator"
+msgstr "Est l'évaluateur"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__his_is_hr
+msgid "His Is Hr"
+msgstr "Tâche RH"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__his_is_hr_admin
+msgid "His Is Hr Admin"
+msgstr "Est l'administration RH"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields.selection,name:his_hr_evaluation.selection__his_hr_evaluation__employee_agrees__agree
+msgid "I Agree"
+msgstr "Je suis d'accord"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields.selection,name:his_hr_evaluation.selection__his_hr_evaluation__employee_agrees__disagree
+msgid "I Disagree"
+msgstr "Je ne suis pas d'accord"
+
+#. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_view_search
+msgid "I Evaluate"
+msgstr "J'évalue"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_contract_review__id
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_development_action__id
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__id
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_campaign__id
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_criterion__id
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_line__id
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_objective__id
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_private__id
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_recommendation__id
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_return__id
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_review__id
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_mobility_request__id
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_res_config_settings__id
+msgid "ID"
+msgstr "ID"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__activity_exception_icon
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_campaign__activity_exception_icon
+msgid "Icon"
+msgstr "Icône"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,help:his_hr_evaluation.field_his_hr_evaluation__activity_exception_icon
+#: model:ir.model.fields,help:his_hr_evaluation.field_his_hr_evaluation_campaign__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr "Icône pour indiquer une activité d'exception."
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,help:his_hr_evaluation.field_his_hr_evaluation__message_needaction
+#: model:ir.model.fields,help:his_hr_evaluation.field_his_hr_evaluation_campaign__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "Si coché de nouveaux messages requièrent votre attention."
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,help:his_hr_evaluation.field_his_hr_evaluation__message_has_error
+#: model:ir.model.fields,help:his_hr_evaluation.field_his_hr_evaluation__message_has_sms_error
+#: model:ir.model.fields,help:his_hr_evaluation.field_his_hr_evaluation_campaign__message_has_error
+#: model:ir.model.fields,help:his_hr_evaluation.field_his_hr_evaluation_campaign__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "Si coché, des messages n'ont pas pu être livré."
+
+#. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_view_search
+msgid "In Progress"
+msgstr "En cours"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_private__incentive
+msgid "Incentive"
+msgstr "Motivation"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_private__incentive_comment
+msgid "Incentive Comment"
+msgstr "Commentaire sur la motivation"
+
+#. module: his_hr_evaluation
+#: model:his.hr.evaluation.criterion,name:his_hr_evaluation.criterion_initiative
+msgid "Initiative"
+msgstr "Initiative"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields.selection,name:his_hr_evaluation.selection__his_hr_contract_review__his_evaluation_rating__1
+#: model:ir.model.fields.selection,name:his_hr_evaluation.selection__his_hr_evaluation__overall_rating__1
+#: model:ir.model.fields.selection,name:his_hr_evaluation.selection__his_hr_evaluation_line__manager_rating__1
+#: model:ir.model.fields.selection,name:his_hr_evaluation.selection__his_hr_evaluation_line__self_rating__1
+#: model:ir.model.fields.selection,name:his_hr_evaluation.selection__his_hr_evaluation_objective__manager_rating__1
+#: model:ir.model.fields.selection,name:his_hr_evaluation.selection__his_hr_evaluation_objective__self_rating__1
+#: model:ir.model.fields.selection,name:his_hr_evaluation.selection__his_hr_mobility_request__his_evaluation_rating__1
+msgid "Insufficient"
+msgstr "Insuffisant"
+
+#. module: his_hr_evaluation
+#: model:ir.model,name:his_hr_evaluation.model_his_hr_mobility_request
+msgid "Internal Mobility Request"
+msgstr "Demande de mobilité interne"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__interview_date
+msgid "Interview Date"
+msgstr "Date de l'entretien"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__message_is_follower
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_campaign__message_is_follower
+msgid "Is Follower"
+msgstr "Est abonné"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields.selection,name:his_hr_evaluation.selection__his_hr_evaluation__career_wish__job_change
+msgid "Job Change"
+msgstr "Changement de poste"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__job_id
+msgid "Job Position"
+msgstr "Poste"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields.selection,name:his_hr_evaluation.selection__his_hr_evaluation_recommendation__hr_status__kept
+msgid "Kept"
+msgstr "Retenue"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_objective__kind
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_recommendation__kind
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.report_annual_evaluation
+msgid "Kind"
+msgstr "Type"
+
+#. module: his_hr_evaluation
+#: model:his.hr.evaluation.criterion,description:his_hr_evaluation.criterion_mastery
+msgid "Knowledge and skills the position requires."
+msgstr "Connaissances et compétences qu'exige le poste."
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__write_uid
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_campaign__write_uid
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_criterion__write_uid
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_line__write_uid
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_objective__write_uid
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_private__write_uid
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_recommendation__write_uid
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_return__write_uid
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_review__write_uid
+msgid "Last Updated by"
+msgstr "Mis à jour par"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__write_date
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_campaign__write_date
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_criterion__write_date
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_line__write_date
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_objective__write_date
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_private__write_date
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_recommendation__write_date
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_return__write_date
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_review__write_date
+msgid "Last Updated on"
+msgstr "Mis à jour le"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields.selection,name:his_hr_evaluation.selection__his_hr_evaluation_objective__kind__review
+msgid "Last Year's Objective"
+msgstr "Objectif de l'an dernier"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__review_objective_ids
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_view_form
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.report_annual_evaluation
+msgid "Last Year's Objectives"
+msgstr "Objectifs de l'an dernier"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__late_notified
+msgid "Late Notified"
+msgstr "Retard signalé"
+
+#. module: his_hr_evaluation
+#. odoo-python
+#: code:addons/his_hr_evaluation/models/his_hr_evaluation.py:0
+msgid "Late annual evaluation: %s"
+msgstr "Évaluation annuelle en retard : %s"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_contract_review__his_evaluation_id
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_mobility_request__his_evaluation_id
+msgid "Latest Evaluation"
+msgstr "Dernière évaluation"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_contract_review__his_evaluation_rating
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_mobility_request__his_evaluation_rating
+msgid "Latest Overall Rating"
+msgstr "Dernière appréciation globale"
+
+#. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_campaign_view_form
+msgid "Launch"
+msgstr "Lancer"
+
+#. module: his_hr_evaluation
+#. odoo-python
+#: code:addons/his_hr_evaluation/models/his_hr_evaluation.py:0
+msgid "Launch the campaign first."
+msgstr "Lancez d'abord la campagne."
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_campaign__manager_deadline
+msgid "Manager Deadline"
+msgstr "Date limite du responsable"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_campaign__count_manager
+#: model:ir.model.fields.selection,name:his_hr_evaluation.selection__his_hr_evaluation__state__manager
+msgid "Manager Evaluation"
+msgstr "Évaluation de la responsable"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_line__manager_comment
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_objective__comment
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.report_annual_evaluation
+msgid "Manager's Comment"
+msgstr "Commentaire du responsable"
+
+#. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_view_form
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.report_annual_evaluation
+msgid "Manager's Evaluation"
+msgstr "Évaluation du responsable"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_line__manager_rating
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_objective__manager_rating
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.report_annual_evaluation
+msgid "Manager's Rating"
+msgstr "Note du responsable"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_criterion__managers_only
+msgid "Managers Only"
+msgstr "Responsables seulement"
+
+#. module: his_hr_evaluation
+#: model:his.hr.evaluation.criterion,name:his_hr_evaluation.criterion_mastery
+msgid "Mastery of the Job"
+msgstr "Maîtrise du poste"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_objective__measure
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.report_annual_evaluation
+msgid "Measure of Success"
+msgstr "Mesure de réussite"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields.selection,name:his_hr_evaluation.selection__his_hr_contract_review__his_evaluation_rating__3
+#: model:ir.model.fields.selection,name:his_hr_evaluation.selection__his_hr_evaluation__overall_rating__3
+#: model:ir.model.fields.selection,name:his_hr_evaluation.selection__his_hr_evaluation_line__manager_rating__3
+#: model:ir.model.fields.selection,name:his_hr_evaluation.selection__his_hr_evaluation_line__self_rating__3
+#: model:ir.model.fields.selection,name:his_hr_evaluation.selection__his_hr_evaluation_objective__manager_rating__3
+#: model:ir.model.fields.selection,name:his_hr_evaluation.selection__his_hr_evaluation_objective__self_rating__3
+#: model:ir.model.fields.selection,name:his_hr_evaluation.selection__his_hr_mobility_request__his_evaluation_rating__3
+msgid "Meets Expectations"
+msgstr "Conforme aux attentes"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields.selection,name:his_hr_evaluation.selection__his_hr_evaluation_recommendation__kind__mentoring
+msgid "Mentoring"
+msgstr "Mentorat"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__message_has_error
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_campaign__message_has_error
+msgid "Message Delivery error"
+msgstr "Erreur lors de livraison du message"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__message_ids
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_campaign__message_ids
+msgid "Messages"
+msgstr "Messages"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields.selection,name:his_hr_evaluation.selection__his_hr_evaluation_recommendation__kind__mobility
+msgid "Mobility"
+msgstr "Mobilité"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__achievements
+msgid "My Achievements"
+msgstr "Mes réalisations"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__my_activity_date_deadline
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_campaign__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr "Échéance de mon activité"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_line__self_comment
+msgid "My Comment"
+msgstr "Mon commentaire"
+
+#. module: his_hr_evaluation
+#: model:ir.actions.act_window,name:his_hr_evaluation.action_his_hr_evaluation_mine
+#: model:ir.ui.menu,name:his_hr_evaluation.menu_his_evaluation_mine
+msgid "My Evaluations"
+msgstr "Mes évaluations"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_line__self_rating
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_objective__self_rating
+msgid "My Rating"
+msgstr "Ma note"
+
+#. module: his_hr_evaluation
+#: model:ir.actions.act_window,name:his_hr_evaluation.action_his_hr_evaluation_team
+#: model:ir.ui.menu,name:his_hr_evaluation.menu_his_evaluation_team
+msgid "My Team's Evaluations"
+msgstr "Évaluations de mon équipe"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__name
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_campaign__name
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_criterion__name
+msgid "Name"
+msgstr "Nom"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields.selection,name:his_hr_evaluation.selection__his_hr_contract_review__his_evaluation_rating__2
+#: model:ir.model.fields.selection,name:his_hr_evaluation.selection__his_hr_evaluation__overall_rating__2
+#: model:ir.model.fields.selection,name:his_hr_evaluation.selection__his_hr_evaluation_line__manager_rating__2
+#: model:ir.model.fields.selection,name:his_hr_evaluation.selection__his_hr_evaluation_line__self_rating__2
+#: model:ir.model.fields.selection,name:his_hr_evaluation.selection__his_hr_evaluation_objective__manager_rating__2
+#: model:ir.model.fields.selection,name:his_hr_evaluation.selection__his_hr_evaluation_objective__self_rating__2
+#: model:ir.model.fields.selection,name:his_hr_evaluation.selection__his_hr_mobility_request__his_evaluation_rating__2
+msgid "Needs Improvement"
+msgstr "À améliorer"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__activity_calendar_event_id
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_campaign__activity_calendar_event_id
+msgid "Next Activity Calendar Event"
+msgstr "Activité suivante de l’événement du calendrier"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__activity_date_deadline
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_campaign__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr "Échéance de la prochaine activité"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__activity_summary
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_campaign__activity_summary
+msgid "Next Activity Summary"
+msgstr "Résumé de la prochaine activité"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__activity_type_id
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_campaign__activity_type_id
+msgid "Next Activity Type"
+msgstr "Type de la prochaine activité"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields.selection,name:his_hr_evaluation.selection__his_hr_evaluation_objective__kind__next
+msgid "Next Year's Objective"
+msgstr "Objectif de l'an prochain"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__next_objective_ids
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_view_form
+msgid "Next Year's Objectives"
+msgstr "Objectifs de l'an prochain"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields.selection,name:his_hr_evaluation.selection__his_hr_contract_review__his_evaluation_renewal__none
+#: model:ir.model.fields.selection,name:his_hr_evaluation.selection__his_hr_evaluation_private__renewal__none
+msgid "No Opinion"
+msgstr "Sans avis"
+
+#. module: his_hr_evaluation
+#: model_terms:ir.actions.act_window,help:his_hr_evaluation.action_his_hr_evaluation_mine
+msgid "No evaluation to show"
+msgstr "Aucune évaluation à afficher"
+
+#. module: his_hr_evaluation
+#: model_terms:ir.actions.act_window,help:his_hr_evaluation.action_his_hr_evaluation
+msgid "No evaluation yet"
+msgstr "Aucune évaluation pour l'instant"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields.selection,name:his_hr_evaluation.selection__his_hr_evaluation_private__incentive__none
+msgid "None"
+msgstr "Aucun"
+
+#. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_view_search
+msgid "Not Cancelled"
+msgstr "Non annulées"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields.selection,name:his_hr_evaluation.selection__his_hr_evaluation_recommendation__hr_status__dropped
+msgid "Not Kept"
+msgstr "Non retenue"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_review__recommendation_notes
+msgid "Notes on the Recommendations"
+msgstr "Notes sur les recommandations"
+
+#. module: his_hr_evaluation
+#: model_terms:ir.actions.act_window,help:his_hr_evaluation.action_his_hr_evaluation_team
+msgid "Nothing to evaluate"
+msgstr "Rien à évaluer"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__message_needaction_counter
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_campaign__message_needaction_counter
+msgid "Number of Actions"
+msgstr "Nombre d'activités"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__message_has_error_counter
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_campaign__message_has_error_counter
+msgid "Number of errors"
+msgstr "Nombre d'erreurs"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,help:his_hr_evaluation.field_his_hr_evaluation__message_needaction_counter
+#: model:ir.model.fields,help:his_hr_evaluation.field_his_hr_evaluation_campaign__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "Nombre de messages nécessitant une action"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,help:his_hr_evaluation.field_his_hr_evaluation__message_has_error_counter
+#: model:ir.model.fields,help:his_hr_evaluation.field_his_hr_evaluation_campaign__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "Nombre de messages avec erreur de livraison"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_objective__name
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.report_annual_evaluation
+msgid "Objective"
+msgstr "Objectif"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__objective_ids
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_view_form
+msgid "Objectives"
+msgstr "Objectifs"
+
+#. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.report_annual_evaluation
+msgid "Objectives for Next Year"
+msgstr "Objectifs pour l'an prochain"
+
+#. module: his_hr_evaluation
+#: model:ir.model.constraint,message:his_hr_evaluation.constraint_his_hr_evaluation_review_evaluation_uniq
+msgid "One HR review per evaluation."
+msgstr "Un seul avis RH par évaluation."
+
+#. module: his_hr_evaluation
+#: model:ir.model.constraint,message:his_hr_evaluation.constraint_his_hr_evaluation_campaign_company_year_uniq
+msgid "One campaign per company and year."
+msgstr "Une seule campagne par société et par année."
+
+#. module: his_hr_evaluation
+#: model:ir.model.constraint,message:his_hr_evaluation.constraint_his_hr_evaluation_private_evaluation_uniq
+msgid "One confidential part per evaluation."
+msgstr "Une seule partie confidentielle par évaluation."
+
+#. module: his_hr_evaluation
+#: model:ir.model.constraint,message:his_hr_evaluation.constraint_his_hr_evaluation_employee_campaign_uniq
+msgid "One evaluation per employee and campaign."
+msgstr "Une seule évaluation par salarié et par campagne."
+
+#. module: his_hr_evaluation
+#. odoo-python
+#: code:addons/his_hr_evaluation/models/his_hr_evaluation.py:0
+msgid "Only HR Administration records a paper signature."
+msgstr "Seule l'administration RH enregistre une signature sur papier."
+
+#. module: his_hr_evaluation
+#. odoo-python
+#: code:addons/his_hr_evaluation/models/his_hr_evaluation.py:0
+msgid "Only HR adds an employee to a campaign."
+msgstr "Seule la RH ajoute un salarié à une campagne."
+
+#. module: his_hr_evaluation
+#. odoo-python
+#: code:addons/his_hr_evaluation/models/his_hr_evaluation.py:0
+msgid "Only HR cancels an evaluation, never its own."
+msgstr "Seule la RH annule une évaluation, jamais la sienne."
+
+#. module: his_hr_evaluation
+#. odoo-python
+#: code:addons/his_hr_evaluation/models/his_hr_evaluation.py:0
+msgid "Only HR removes an employee from a campaign, before launch."
+msgstr "Seule la RH retire un salarié d'une campagne, avant le lancement."
+
+#. module: his_hr_evaluation
+#. odoo-python
+#: code:addons/his_hr_evaluation/models/his_hr_evaluation.py:0
+msgid "Only HR returns an evaluation to the manager, never its own."
+msgstr "Seule la RH renvoie une évaluation au responsable, jamais la sienne."
+
+#. module: his_hr_evaluation
+#. odoo-python
+#: code:addons/his_hr_evaluation/models/his_hr_evaluation_campaign.py:0
+msgid "Only HR runs an evaluation campaign."
+msgstr "Seule la RH conduit une campagne d'évaluation."
+
+#. module: his_hr_evaluation
+#. odoo-python
+#: code:addons/his_hr_evaluation/models/his_hr_evaluation.py:0
+msgid "Only HR sends an evaluation for validation, never its own."
+msgstr "Seule la RH envoie une évaluation en validation, jamais la sienne."
+
+#. module: his_hr_evaluation
+#. odoo-python
+#: code:addons/his_hr_evaluation/models/his_hr_evaluation.py:0
+msgid "Only HR starts an evaluation."
+msgstr "Seule la RH démarre une évaluation."
+
+#. module: his_hr_evaluation
+#. odoo-python
+#: code:addons/his_hr_evaluation/models/his_hr_evaluation.py:0
+msgid "Only evaluations waiting for validation can be validated."
+msgstr ""
+"Seules les évaluations en attente de validation peuvent être validées."
+
+#. module: his_hr_evaluation
+#. odoo-python
+#: code:addons/his_hr_evaluation/models/his_hr_evaluation.py:0
+msgid ""
+"Only the HR Manager or the Director validates, never their own evaluation."
+msgstr ""
+"Seuls la Responsable RH ou le Directeur valident, jamais leur propre "
+"évaluation."
+
+#. module: his_hr_evaluation
+#. odoo-python
+#: code:addons/his_hr_evaluation/models/his_hr_evaluation.py:0
+msgid ""
+"Only the employee sends her self-assessment, during the self-assessment."
+msgstr ""
+"Seule la personne évaluée envoie son auto-évaluation, pendant l'auto-"
+"évaluation."
+
+#. module: his_hr_evaluation
+#. odoo-python
+#: code:addons/his_hr_evaluation/models/his_hr_evaluation.py:0
+msgid "Only the employee signs her evaluation, once it is shared."
+msgstr "Seule la personne évaluée signe son évaluation, une fois partagée."
+
+#. module: his_hr_evaluation
+#. odoo-python
+#: code:addons/his_hr_evaluation/models/his_hr_evaluation.py:0
+msgid "Only the evaluator sends the evaluation, at the manager's step."
+msgstr "Seul l'évaluateur envoie l'évaluation, à l'étape du responsable."
+
+#. module: his_hr_evaluation
+#: model:his.hr.evaluation.criterion,description:his_hr_evaluation.criterion_management
+msgid "Organises, supports and develops the team."
+msgstr "Organise, accompagne et fait progresser l'équipe."
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_development_action__origin
+msgid "Origin"
+msgstr "Origine"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields.selection,name:his_hr_evaluation.selection__his_hr_evaluation_recommendation__kind__other
+msgid "Other"
+msgstr "Autre"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__overall_rating
+msgid "Overall Rating"
+msgstr "Appréciation globale"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__paper_scan_name
+msgid "Paper Scan Name"
+msgstr "Nom du scan papier"
+
+#. module: his_hr_evaluation
+#: model:his.hr.evaluation.criterion,name:his_hr_evaluation.criterion_management
+msgid "People Management"
+msgstr "Encadrement d'équipe"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_campaign__period_start
+msgid "Period From"
+msgstr "Période du"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_campaign__period_end
+msgid "Period To"
+msgstr "Période au"
+
+#. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_campaign_view_form
+msgid "Prepare the List"
+msgstr "Préparer la liste"
+
+#. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_view_form
+msgid "Print"
+msgstr "Imprimer"
+
+#. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_campaign_view_form
+msgid "Progress"
+msgstr "Avancement"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields.selection,name:his_hr_evaluation.selection__his_hr_evaluation__career_wish__promotion
+msgid "Promotion"
+msgstr "Promotion"
+
+#. module: his_hr_evaluation
+#: model:his.hr.evaluation.criterion,description:his_hr_evaluation.criterion_initiative
+msgid "Proposes improvements and acts without waiting to be asked."
+msgstr "Propose des améliorations et agit sans attendre qu'on le lui demande."
+
+#. module: his_hr_evaluation
+#: model:his.hr.evaluation.criterion,name:his_hr_evaluation.criterion_quality
+msgid "Quality of Work"
+msgstr "Qualité du travail"
+
+#. module: his_hr_evaluation
+#. odoo-python
+#: code:addons/his_hr_evaluation/models/his_hr_evaluation.py:0
+msgid "Rate every criterion and last year's objectives before sending."
+msgstr ""
+"Notez chaque critère et les objectifs de l'an dernier avant d'envoyer."
+
+#. module: his_hr_evaluation
+#. odoo-python
+#: code:addons/his_hr_evaluation/models/his_hr_evaluation.py:0
+msgid ""
+"Rate every criterion and last year's objectives, give the overall rating and"
+" the interview date before sending."
+msgstr ""
+"Notez chaque critère et les objectifs de l'an dernier, donnez l'appréciation"
+" globale et la date de l'entretien avant d'envoyer."
+
+#. module: his_hr_evaluation
+#. odoo-python
+#: code:addons/his_hr_evaluation/models/his_hr_evaluation.py:0
+msgid "Read and sign your annual evaluation"
+msgstr "Lisez et signez votre évaluation annuelle"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_return__reason
+msgid "Reason"
+msgstr "Motif"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields.selection,name:his_hr_evaluation.selection__his_hr_evaluation_private__incentive__recognition
+msgid "Recognition"
+msgstr "Reconnaissance"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__recommendation_ids
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_view_form
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.report_annual_evaluation
+msgid "Recommendations"
+msgstr "Recommandations"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__recommendation_review_ids
+msgid "Recommendations (Review)"
+msgstr "Recommandations (avis)"
+
+#. module: his_hr_evaluation
+#: model:his.hr.evaluation.criterion,name:his_hr_evaluation.criterion_reliability
+msgid "Reliability and Deadlines"
+msgstr "Fiabilité et respect des délais"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields.selection,name:his_hr_evaluation.selection__his_hr_contract_review__his_evaluation_renewal__renew
+#: model:ir.model.fields.selection,name:his_hr_evaluation.selection__his_hr_evaluation_private__renewal__renew
+msgid "Renew"
+msgstr "Renouveler"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_private__renewal_comment
+msgid "Renewal Comment"
+msgstr "Commentaire sur le renouvellement"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__activity_user_id
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_campaign__activity_user_id
+msgid "Responsible User"
+msgstr "Responsable"
+
+#. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_return_view_form
+msgid "Return"
+msgstr "Retour"
+
+#. module: his_hr_evaluation
+#: model:ir.model,name:his_hr_evaluation.model_his_hr_evaluation_return
+msgid "Return an Evaluation to the Manager"
+msgstr "Renvoyer une évaluation au responsable"
+
+#. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_return_view_form
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_view_form
+msgid "Return to the Manager"
+msgstr "Renvoyer au responsable"
+
+#. module: his_hr_evaluation
+#. odoo-python
+#: code:addons/his_hr_evaluation/models/his_hr_evaluation.py:0
+msgid "Returned to the evaluator."
+msgstr "Renvoyée à l'évaluateur."
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_private__return_reasons
+msgid "Returns to the Manager"
+msgstr "Renvois au responsable"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields.selection,name:his_hr_evaluation.selection__his_hr_evaluation_campaign__state__running
+msgid "Running"
+msgstr "En cours"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__message_has_sms_error
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_campaign__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "Erreur d'envoi SMS"
+
+#. module: his_hr_evaluation
+#. odoo-python
+#: code:addons/his_hr_evaluation/models/his_hr_evaluation.py:0
+msgid "Say for each recommendation whether HR keeps it."
+msgstr "Indiquez pour chaque recommandation si la RH la retient."
+
+#. module: his_hr_evaluation
+#. odoo-python
+#: code:addons/his_hr_evaluation/models/his_hr_evaluation.py:0
+msgid "Say whether you agree with the evaluation before signing."
+msgstr "Indiquez si vous êtes d'accord avec l'évaluation avant de signer."
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_campaign__count_self
+#: model:ir.model.fields.selection,name:his_hr_evaluation.selection__his_hr_evaluation__state__self
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.report_annual_evaluation
+msgid "Self-Assessment"
+msgstr "Auto-évaluation"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_campaign__self_deadline
+msgid "Self-Assessment Deadline"
+msgstr "Date limite de l'auto-évaluation"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__self_skipped
+msgid "Self-Assessment Not Submitted"
+msgstr "Auto-évaluation non remise"
+
+#. module: his_hr_evaluation
+#. odoo-python
+#: code:addons/his_hr_evaluation/models/his_hr_evaluation.py:0
+msgid "Self-assessment not submitted by the deadline."
+msgstr "Auto-évaluation non remise dans le délai."
+
+#. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_view_form
+msgid "Send My Self-Assessment"
+msgstr "Envoyer mon auto-évaluation"
+
+#. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_view_form
+msgid "Send for Validation"
+msgstr "Envoyer en validation"
+
+#. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_view_form
+msgid "Send to HR"
+msgstr "Envoyer à la RH"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_criterion__sequence
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_line__sequence
+msgid "Sequence"
+msgstr "Séquence"
+
+#. module: his_hr_evaluation
+#: model_terms:ir.actions.act_window,help:his_hr_evaluation.action_his_hr_evaluation_campaign
+msgid ""
+"Set the period and the deadlines, prepare the list of employees, then "
+"launch."
+msgstr ""
+"Fixez la période et les dates limites, préparez la liste des salariés, puis "
+"lancez."
+
+#. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_view_form
+msgid "Sign"
+msgstr "Signer"
+
+#. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_view_form
+msgid "Signature"
+msgstr "Signature"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__signed_by_id
+msgid "Signed By"
+msgstr "Signée par"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__signed_pdf
+msgid "Signed Evaluation"
+msgstr "Évaluation signée"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__signed_on
+msgid "Signed On"
+msgstr "Signé le"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__paper_scan
+msgid "Signed Paper (Scan)"
+msgstr "Papier signé (scan)"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__signed_pdf_name
+msgid "Signed Pdf Name"
+msgstr "Nom du PDF signé"
+
+#. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.report_annual_evaluation
+msgid "Signed in Odoo by"
+msgstr "Signée dans Odoo par"
+
+#. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_view_form
+msgid "Signed on Paper"
+msgstr "Signée sur papier"
+
+#. module: his_hr_evaluation
+#. odoo-python
+#: code:addons/his_hr_evaluation/models/his_hr_evaluation_campaign.py:0
+msgid ""
+"Some evaluations are still in progress: finish or cancel them before "
+"closing."
+msgstr ""
+"Des évaluations sont encore en cours : terminez-les ou annulez-les avant de "
+"clore."
+
+#. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_view_form
+msgid "Start"
+msgstr "Début"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__state
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_campaign__state
+msgid "State"
+msgstr "État"
+
+#. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_view_search
+msgid "Status"
+msgstr "État"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,help:his_hr_evaluation.field_his_hr_evaluation__activity_state
+#: model:ir.model.fields,help:his_hr_evaluation.field_his_hr_evaluation_campaign__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+"Statut basé sur les activités\n"
+"En retard : La date d'échéance est déjà dépassée\n"
+"Aujourd'hui : L'activité est planifiée pour aujourd'hui\n"
+"Planifiées : activités futures."
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields.selection,name:his_hr_evaluation.selection__his_hr_evaluation__career_wish__stay
+msgid "Stay in My Job"
+msgstr "Rester à mon poste"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__strengths
+msgid "Strengths"
+msgstr "Points forts"
+
+#. module: his_hr_evaluation
+#: model:his.hr.evaluation.criterion,name:his_hr_evaluation.criterion_teamwork
+msgid "Teamwork"
+msgstr "Travail en équipe"
+
+#. module: his_hr_evaluation
+#. odoo-python
+#: code:addons/his_hr_evaluation/models/his_hr_evaluation.py:0
+msgid "The annual evaluation is validated."
+msgstr "L'évaluation annuelle est validée."
+
+#. module: his_hr_evaluation
+#. odoo-python
+#: code:addons/his_hr_evaluation/models/his_hr_evaluation_lines.py:0
+msgid "The criteria are set when the campaign is launched."
+msgstr "Les critères sont posés au lancement de la campagne."
+
+#. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_return_view_form
+msgid ""
+"The reason goes to the confidential part: the evaluator reads it, the "
+"employee never does."
+msgstr ""
+"Le motif va dans la partie confidentielle : l'évaluateur le lit, la personne"
+" évaluée jamais."
+
+#. module: his_hr_evaluation
+#. odoo-python
+#: code:addons/his_hr_evaluation/models/his_hr_evaluation_campaign.py:0
+msgid "This campaign is closed."
+msgstr "Cette campagne est close."
+
+#. module: his_hr_evaluation
+#. odoo-python
+#: code:addons/his_hr_evaluation/models/his_hr_evaluation_side.py:0
+msgid "This part is created with the evaluation."
+msgstr "Cette partie est créée avec l'évaluation."
+
+#. module: his_hr_evaluation
+#. odoo-python
+#: code:addons/his_hr_evaluation/models/common.py:0
+#: code:addons/his_hr_evaluation/models/his_hr_evaluation_lines.py:0
+msgid ""
+"This part of the annual evaluation is not yours to change at this step."
+msgstr ""
+"Cette partie de l'évaluation annuelle ne vous revient pas à cette étape."
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_campaign__count_draft
+#: model:ir.model.fields.selection,name:his_hr_evaluation.selection__his_hr_evaluation__state__draft
+msgid "To Launch"
+msgstr "À lancer"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_campaign__count_shared
+#: model:ir.model.fields.selection,name:his_hr_evaluation.selection__his_hr_evaluation__state__shared
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_view_search
+msgid "To Sign"
+msgstr "À signer"
+
+#. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_view_search
+msgid "To Validate"
+msgstr "À valider"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields.selection,name:his_hr_evaluation.selection__his_hr_evaluation_recommendation__kind__training
+msgid "Training"
+msgstr "Formation"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__training_wish
+msgid "Training I Would Like"
+msgstr "Formations souhaitées"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_recommendation__theme_id
+msgid "Training Theme"
+msgstr "Thème de formation"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields.selection,name:his_hr_evaluation.selection__his_hr_evaluation__career_wish__transfer
+msgid "Transfer"
+msgstr "Mutation"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,help:his_hr_evaluation.field_his_hr_evaluation__activity_exception_decoration
+#: model:ir.model.fields,help:his_hr_evaluation.field_his_hr_evaluation_campaign__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr "Type d'activité d'exception enregistrée."
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__unsigned_notified
+msgid "Unsigned Notified"
+msgstr "Non-signature signalée"
+
+#. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_view_form
+msgid "Validate"
+msgstr "Valider"
+
+#. module: his_hr_evaluation
+#. odoo-python
+#: code:addons/his_hr_evaluation/models/his_hr_evaluation.py:0
+msgid "Validate the evaluation of %s"
+msgstr "Validez l'évaluation de %s"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__validated_by_id
+msgid "Validated By"
+msgstr "Validée par"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__validated_on
+msgid "Validated On"
+msgstr "Validée le"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_campaign__count_validation
+#: model:ir.model.fields.selection,name:his_hr_evaluation.selection__his_hr_evaluation__state__validation
+msgid "Validation"
+msgstr "Validation"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__website_message_ids
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_campaign__website_message_ids
+msgid "Website Messages"
+msgstr "Messages du sites web"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,help:his_hr_evaluation.field_his_hr_evaluation__website_message_ids
+#: model:ir.model.fields,help:his_hr_evaluation.field_his_hr_evaluation_campaign__website_message_ids
+msgid "Website communication history"
+msgstr "Historique de la communication du site web"
+
+#. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_return_view_form
+msgid "What should the manager change?"
+msgstr "Que doit changer le responsable ?"
+
+#. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.res_config_settings_view_form_his_hr_evaluation
+msgid ""
+"Who is on the prepared list, and when HR is told about an unsigned "
+"evaluation"
+msgstr ""
+"Qui figure sur la liste préparée, et quand la RH est avertie d'une "
+"évaluation non signée"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__year
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_campaign__year
+msgid "Year"
+msgstr "Année"
+
+#. module: his_hr_evaluation
+#: model_terms:ir.actions.act_window,help:his_hr_evaluation.action_his_hr_evaluation_mine
+msgid ""
+"Your annual evaluation appears here during your self-assessment, then once "
+"it is validated."
+msgstr ""
+"Votre évaluation annuelle apparaît ici pendant votre auto-évaluation, puis "
+"une fois validée."
+
+#. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.report_annual_evaluation
+msgid "[ ] I agree    [ ] I disagree"
+msgstr "[ ] Je suis d'accord    [ ] Je ne suis pas d'accord"
+
+#. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.report_annual_evaluation
+msgid "on"
+msgstr "le"

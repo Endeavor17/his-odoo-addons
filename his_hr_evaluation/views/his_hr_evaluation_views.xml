@@ -1,0 +1,263 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Une seule fiche pour tous : chaque colonne et chaque bouton s'ouvre a qui
+         en a le droit, a son etape (le serveur verifie de toute facon). -->
+    <record id="his_hr_evaluation_view_form" model="ir.ui.view">
+        <field name="name">his.hr.evaluation.form</field>
+        <field name="model">his.hr.evaluation</field>
+        <field name="arch" type="xml">
+            <form class="o_his_ui" create="0">
+                <header>
+                    <button name="action_start" type="object" string="Start" class="btn-primary"
+                            invisible="state != 'draft' or not his_is_hr"/>
+                    <button name="action_submit_self" type="object" string="Send My Self-Assessment" class="btn-primary"
+                            invisible="state != 'self' or not his_is_employee"/>
+                    <button name="action_submit_manager" type="object" string="Send to HR" class="btn-primary"
+                            invisible="state != 'manager' or not his_is_evaluator"/>
+                    <button name="action_send_validation" type="object" string="Send for Validation" class="btn-primary"
+                            invisible="state != 'hr' or not his_is_hr"/>
+                    <button name="action_validate" type="object" string="Validate" class="btn-primary"
+                            invisible="state != 'validation' or not his_can_validate"/>
+                    <button name="action_open_return" type="object" string="Return to the Manager"
+                            invisible="state not in ('hr', 'validation') or not his_is_hr"/>
+                    <button name="action_sign" type="object" string="Sign" class="btn-primary"
+                            invisible="state != 'shared' or not his_is_employee"/>
+                    <button name="action_signed_on_paper" type="object" string="Signed on Paper"
+                            invisible="state != 'shared' or not his_is_hr_admin"/>
+                    <button name="action_print" type="object" string="Print"
+                            invisible="state not in ('shared', 'done')"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                            invisible="state not in ('draft', 'self', 'manager', 'hr', 'validation') or not his_is_hr"
+                            confirm="Cancel this evaluation?"/>
+                    <field name="state" widget="statusbar" statusbar_visible="self,manager,hr,validation,shared,done"/>
+                </header>
+                <sheet>
+                    <field name="his_is_employee" invisible="1"/>
+                    <field name="his_is_evaluator" invisible="1"/>
+                    <field name="his_is_hr" invisible="1"/>
+                    <field name="his_can_validate" invisible="1"/>
+                    <field name="his_is_hr_admin" invisible="1"/>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_private" type="object" class="oe_stat_button" icon="fa-lock"
+                                string="Confidential" invisible="state in ('draft', 'self') or not (his_is_evaluator or his_is_hr or his_can_validate)"/>
+                        <button name="action_open_review" type="object" class="oe_stat_button" icon="fa-comments-o"
+                                string="HR Review" invisible="not (his_is_hr or his_can_validate)"/>
+                    </div>
+                    <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
+
+                    <!-- Ce qui est attendu de la personne connectee, en tete de fiche. -->
+                    <div class="o_his_next o_his_callout" invisible="state != 'self' or not his_is_employee">
+                        <div class="o_his_callout_head"><strong>Your self-assessment</strong><span class="o_his_muted">Rate each criterion and last year's objectives, write your part, then send it. Your manager reads it before your interview.</span></div>
+                    </div>
+                    <div class="o_his_next o_his_callout" invisible="state != 'manager' or not his_is_evaluator">
+                        <div class="o_his_callout_head"><strong>Your evaluation</strong><span class="o_his_muted">Hold the interview, rate each criterion, set next year's objectives and your recommendations. The confidential part is never shown to the employee.</span></div>
+                    </div>
+                    <div class="o_his_next o_his_callout" invisible="state != 'hr' or not his_is_hr">
+                        <div class="o_his_callout_head"><strong>HR's opinion</strong><span class="o_his_muted">Keep or not each recommendation, write HR's opinion in the HR review, then send for validation.</span></div>
+                    </div>
+                    <div class="o_his_next o_his_callout" invisible="state != 'shared' or not his_is_employee">
+                        <div class="o_his_callout_head"><strong>Read and sign</strong><span class="o_his_muted">Say whether you agree, add a comment if you wish, then sign.</span></div>
+                    </div>
+                    <div class="o_his_next o_his_callout" invisible="not self_skipped">
+                        <span class="o_his_muted">Self-assessment not submitted by the deadline.</span>
+                        <field name="self_skipped" invisible="1"/>
+                    </div>
+
+                    <group>
+                        <group>
+                            <field name="employee_id" readonly="1"/>
+                            <field name="job_id"/>
+                            <field name="department_id"/>
+                            <field name="campaign_id"/>
+                        </group>
+                        <group>
+                            <field name="evaluator_id" readonly="not his_is_hr or state not in ('draft', 'self', 'manager')"
+                                   options="{'no_create': True}"/>
+                            <field name="interview_date" readonly="state != 'manager' or not his_is_evaluator"
+                                   invisible="state in ('draft', 'self')"/>
+                            <field name="overall_rating" readonly="state != 'manager' or not his_is_evaluator"
+                                   invisible="state in ('draft', 'self')"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Criteria" name="criteria">
+                            <field name="line_ids" nolabel="1">
+                                <list editable="bottom" create="0" delete="0">
+                                    <field name="name"/>
+                                    <field name="self_rating" readonly="parent.state != 'self' or not parent.his_is_employee"/>
+                                    <field name="self_comment" readonly="parent.state != 'self' or not parent.his_is_employee"/>
+                                    <field name="manager_rating" readonly="parent.state != 'manager' or not parent.his_is_evaluator"
+                                           column_invisible="parent.state in ('draft', 'self')"/>
+                                    <field name="manager_comment" readonly="parent.state != 'manager' or not parent.his_is_evaluator"
+                                           column_invisible="parent.state in ('draft', 'self')"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Objectives" name="objectives">
+                            <separator string="Last Year's Objectives"/>
+                            <field name="review_objective_ids" nolabel="1">
+                                <list editable="bottom" create="0" delete="0">
+                                    <field name="name" readonly="1"/>
+                                    <field name="measure" readonly="1"/>
+                                    <field name="self_rating" readonly="parent.state != 'self' or not parent.his_is_employee"/>
+                                    <field name="manager_rating" readonly="parent.state != 'manager' or not parent.his_is_evaluator"
+                                           column_invisible="parent.state in ('draft', 'self')"/>
+                                    <field name="comment" readonly="parent.state != 'manager' or not parent.his_is_evaluator"
+                                           column_invisible="parent.state in ('draft', 'self')"/>
+                                </list>
+                            </field>
+                            <separator string="Next Year's Objectives" invisible="state in ('draft', 'self')"/>
+                            <field name="next_objective_ids" nolabel="1" invisible="state in ('draft', 'self')"
+                                   readonly="state != 'manager' or not his_is_evaluator">
+                                <list editable="bottom">
+                                    <field name="kind" column_invisible="1"/>
+                                    <field name="name"/>
+                                    <field name="measure"/>
+                                    <field name="comment"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Employee's Part" name="employee">
+                            <group>
+                                <field name="achievements" readonly="state != 'self' or not his_is_employee"/>
+                                <field name="difficulties" readonly="state != 'self' or not his_is_employee"/>
+                                <field name="career_wish" readonly="state != 'self' or not his_is_employee"/>
+                                <field name="career_comment" readonly="state != 'self' or not his_is_employee"/>
+                                <field name="training_wish" readonly="state != 'self' or not his_is_employee"/>
+                            </group>
+                        </page>
+                        <page string="Manager's Evaluation" name="manager" invisible="state in ('draft', 'self')">
+                            <group>
+                                <field name="strengths" readonly="state != 'manager' or not his_is_evaluator"/>
+                                <field name="improvements" readonly="state != 'manager' or not his_is_evaluator"/>
+                            </group>
+                        </page>
+                        <page string="Recommendations" name="recommendations" invisible="state in ('draft', 'self')">
+                            <!-- L'evaluateur ajoute et retire ; ensuite, la RH ne fait que retenir ou non. -->
+                            <field name="recommendation_ids" nolabel="1" invisible="state != 'manager' or not his_is_evaluator">
+                                <list editable="bottom">
+                                    <field name="kind"/>
+                                    <field name="name"/>
+                                    <field name="theme_id" required="kind == 'training'" options="{'no_create': True}"/>
+                                </list>
+                            </field>
+                            <field name="recommendation_review_ids" nolabel="1" invisible="state == 'manager' and his_is_evaluator"
+                                   readonly="not ((state == 'hr' and his_is_hr) or (state == 'validation' and his_can_validate))">
+                                <list editable="bottom" create="0" delete="0">
+                                    <field name="kind" readonly="1"/>
+                                    <field name="name" readonly="1"/>
+                                    <field name="theme_id" readonly="1"/>
+                                    <field name="hr_status" column_invisible="parent.state == 'manager'"/>
+                                    <field name="action_id" column_invisible="parent.state not in ('shared', 'done')"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Signature" name="signature" invisible="state not in ('shared', 'done')">
+                            <group>
+                                <field name="employee_agrees" widget="radio" readonly="state != 'shared' or not his_is_employee"/>
+                                <field name="employee_comment" readonly="state != 'shared' or not his_is_employee"/>
+                                <field name="signed_on"/>
+                                <field name="signed_by_id"/>
+                                <field name="signed_pdf" filename="signed_pdf_name" invisible="not signed_pdf"/>
+                                <field name="signed_pdf_name" invisible="1"/>
+                                <field name="paper_scan" filename="paper_scan_name"
+                                       invisible="not paper_scan and not his_is_hr_admin"
+                                       readonly="state != 'shared' or not his_is_hr_admin"/>
+                                <field name="paper_scan_name" invisible="1"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="his_hr_evaluation_view_list" model="ir.ui.view">
+        <field name="name">his.hr.evaluation.list</field>
+        <field name="model">his.hr.evaluation</field>
+        <field name="arch" type="xml">
+            <list class="o_his_ui" create="0">
+                <field name="employee_id"/>
+                <field name="department_id"/>
+                <field name="job_id" optional="hide"/>
+                <field name="evaluator_id"/>
+                <field name="year" options="{'format': false}"/>
+                <field name="overall_rating"/>
+                <field name="state" widget="badge"
+                       decoration-info="state in ('self', 'manager', 'hr', 'validation')"
+                       decoration-warning="state == 'shared'" decoration-success="state == 'done'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="his_hr_evaluation_view_pivot" model="ir.ui.view">
+        <field name="name">his.hr.evaluation.pivot</field>
+        <field name="model">his.hr.evaluation</field>
+        <field name="arch" type="xml">
+            <pivot string="Annual Evaluations" sample="1">
+                <field name="department_id" type="row"/>
+                <field name="overall_rating" type="col"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="his_hr_evaluation_view_search" model="ir.ui.view">
+        <field name="name">his.hr.evaluation.search</field>
+        <field name="model">his.hr.evaluation</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="employee_id"/>
+                <field name="department_id"/>
+                <field name="evaluator_id"/>
+                <field name="campaign_id"/>
+                <filter name="to_evaluate" string="I Evaluate" domain="[('evaluator_id', '=', uid)]"/>
+                <separator/>
+                <filter name="in_progress" string="In Progress" domain="[('state', 'in', ('self', 'manager', 'hr', 'validation'))]"/>
+                <filter name="to_validate" string="To Validate" domain="[('state', '=', 'validation')]"/>
+                <filter name="to_sign" string="To Sign" domain="[('state', '=', 'shared')]"/>
+                <filter name="done" string="Done" domain="[('state', '=', 'done')]"/>
+                <filter name="not_cancelled" string="Not Cancelled" domain="[('state', '!=', 'cancelled')]"/>
+                <group>
+                    <filter name="group_department" string="Department" context="{'group_by': 'department_id'}"/>
+                    <filter name="group_evaluator" string="Evaluator" context="{'group_by': 'evaluator_id'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_campaign" string="Campaign" context="{'group_by': 'campaign_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_his_hr_evaluation" model="ir.actions.act_window">
+        <field name="name">Annual Evaluations</field>
+        <field name="res_model">his.hr.evaluation</field>
+        <field name="view_mode">list,form,pivot</field>
+        <field name="context">{'search_default_not_cancelled': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No evaluation yet</p>
+            <p>Evaluations are created by preparing an annual campaign.</p>
+        </field>
+    </record>
+
+    <record id="action_his_hr_evaluation_team" model="ir.actions.act_window">
+        <field name="name">My Team's Evaluations</field>
+        <field name="res_model">his.hr.evaluation</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('evaluator_id', '=', uid)]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing to evaluate</p>
+            <p>Each evaluation of your team appears here once the employee has sent the self-assessment.</p>
+        </field>
+    </record>
+
+    <record id="action_his_hr_evaluation_mine" model="ir.actions.act_window">
+        <field name="name">My Evaluations</field>
+        <field name="res_model">his.hr.evaluation</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('employee_id.user_id', '=', uid)]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No evaluation to show</p>
+            <p>Your annual evaluation appears here during your self-assessment, then once it is validated.</p>
+        </field>
+    </record>
+</odoo>

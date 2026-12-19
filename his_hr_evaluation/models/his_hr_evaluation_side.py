@@ -27,8 +27,15 @@ class HisHrEvaluationPrivate(models.Model):
     )
     renewal_comment = fields.Text(string="Renewal Comment")
     return_reasons = fields.Text(string="Returns to the Manager", readonly=True)
+    his_can_edit = fields.Boolean(compute="_compute_his_can_edit")
 
     _evaluation_uniq = models.Constraint("unique(evaluation_id)", "One confidential part per evaluation.")
+
+    @api.depends_context("uid")
+    def _compute_his_can_edit(self):
+        for rec in self:
+            ev = rec.sudo().evaluation_id
+            rec.his_can_edit = _is_evaluator(rec.env, ev) and ev.state == "manager"
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -59,8 +66,23 @@ class HisHrEvaluationReview(models.Model):
     evaluation_id = fields.Many2one("his.hr.evaluation", required=True, index=True, ondelete="cascade")
     opinion = fields.Text(string="HR Opinion")
     recommendation_notes = fields.Text(string="Notes on the Recommendations")
+    his_can_edit = fields.Boolean(compute="_compute_his_can_edit")
 
     _evaluation_uniq = models.Constraint("unique(evaluation_id)", "One HR review per evaluation.")
+
+    def _his_allowed(self):
+        ev = self.sudo().evaluation_id
+        env = self.env
+        if (_his_is_hr_on(env, ev) and ev.state == "hr") or (
+            env.user.has_group(HEAD) and not _is_own(env, ev) and ev.state == "validation"
+        ):
+            return {"opinion", "recommendation_notes"}
+        return set()
+
+    @api.depends_context("uid")
+    def _compute_his_can_edit(self):
+        for rec in self:
+            rec.his_can_edit = bool(rec._his_allowed())
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -68,16 +90,7 @@ class HisHrEvaluationReview(models.Model):
         return super().create(vals_list)
 
     def write(self, vals):
-        def allowed(rec):
-            ev = rec.sudo().evaluation_id
-            env = rec.env
-            if (_his_is_hr_on(env, ev) and ev.state == "hr") or (
-                env.user.has_group(HEAD) and not _is_own(env, ev) and ev.state == "validation"
-            ):
-                return {"opinion", "recommendation_notes"}
-            return set()
-
-        _his_guard(self, vals, allowed)
+        _his_guard(self, vals, lambda rec: rec._his_allowed())
         return super().write(vals)
 
     def _compute_display_name(self):

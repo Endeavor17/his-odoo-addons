@@ -49,8 +49,9 @@ class HisHrEvaluationLine(models.Model):
     _order = "sequence, id"
 
     evaluation_id = fields.Many2one("his.hr.evaluation", required=True, index=True, ondelete="cascade")
-    criterion_id = fields.Many2one("his.hr.evaluation.criterion", readonly=True)
-    name = fields.Char(string="Criterion", required=True, readonly=True)
+    criterion_id = fields.Many2one("his.hr.evaluation.criterion", required=True, readonly=True, ondelete="restrict")
+    # Le libelle suit le critere, dans la langue de qui lit.
+    name = fields.Char(string="Criterion", related="criterion_id.name")
     sequence = fields.Integer(readonly=True)
     self_rating = fields.Selection(RATINGS, string="My Rating")
     self_comment = fields.Text(string="My Comment")

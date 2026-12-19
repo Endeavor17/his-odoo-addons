@@ -72,8 +72,13 @@ class TestEvaluationAccess(HisEvaluationCase):
     def test_payroll_training_read_nothing(self):
         self._evaluation("done")
         self._evaluation("manager", employee=self.other_emp)
+        # Sans droit d'acces au modele (AccessError) ou sans fiche lisible : rien dans les deux cas.
         for user in (self.payroll_user, self.training_user, self.it_user):
-            self.assertEqual(self._as(self.Evaluation, user).search_count([]), 0, user.name)
+            try:
+                count = self._as(self.Evaluation, user).search_count([])
+            except AccessError:
+                count = 0
+            self.assertEqual(count, 0, user.name)
 
     def test_admin_reads_shared_done_only(self):
         ev = self._evaluation("validation")
