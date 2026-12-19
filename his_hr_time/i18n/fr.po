@@ -2121,3 +2121,15 @@ msgstr "Heures faites"
 #: code:addons/his_hr_time/models/his_hr_overtime_week.py:0
 msgid "You cannot decide on your own overtime: another person does it."
 msgstr "Vous ne pouvez pas décider de vos propres heures supplémentaires : une autre personne le fait."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_overtime_week.py:0
+msgid "%(done)s week(s) validated; %(left)s left open (a deviation to answer, or decided by another person)."
+msgstr "%(done)s semaine(s) validée(s) ; %(left)s restent ouvertes (un écart à traiter, ou validées par une autre personne)."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_overtime_week.py:0
+msgid "Settle the attendance anomalies of the week first."
+msgstr "Réglez d'abord les anomalies de pointage de la semaine."

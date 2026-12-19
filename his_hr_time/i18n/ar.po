@@ -2124,3 +2124,15 @@ msgstr "الساعات المنجزة"
 #: code:addons/his_hr_time/models/his_hr_overtime_week.py:0
 msgid "You cannot decide on your own overtime: another person does it."
 msgstr "لا يمكنك البتّ في ساعاتك الإضافية: يفعل ذلك شخص آخر."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_overtime_week.py:0
+msgid "%(done)s week(s) validated; %(left)s left open (a deviation to answer, or decided by another person)."
+msgstr "تمت المصادقة على %(done)s أسبوع؛ وبقي %(left)s مفتوحًا (فارق ينتظر الرد، أو يصادق عليه شخص آخر)."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_overtime_week.py:0
+msgid "Settle the attendance anomalies of the week first."
+msgstr "سوِّ أولًا مخالفات الحضور الخاصة بالأسبوع."

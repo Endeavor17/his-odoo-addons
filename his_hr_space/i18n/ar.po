@@ -728,3 +728,9 @@ msgstr "<span invisible=\"department_id\">بدون قسم</span>"
 #: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_results_view_form
 msgid "No team answered that month."
 msgstr "لم يُجب أي فريق في ذلك الشهر."
+
+#. module: his_hr_space
+#. odoo-python
+#: code:addons/his_hr_space/models/mail_activity.py:0
+msgid "Overtime week"
+msgstr "أسبوع الساعات الإضافية"

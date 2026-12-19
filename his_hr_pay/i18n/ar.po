@@ -1117,3 +1117,9 @@ msgstr "أسبوع الساعات الإضافية"
 #: code:addons/his_hr_pay/models/his_hr_pay_sheet.py:0
 msgid "Week of %s not validated"
 msgstr "أسبوع %s غير مُصادَق عليه"
+
+#. module: his_hr_pay
+#. odoo-python
+#: code:addons/his_hr_pay/models/his_hr_pay_lock.py:0
+msgid "Its payroll month is locked."
+msgstr "شهر الأجور الخاص به مُقفل."
