@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_his_evaluation_root" name="Annual Evaluations" parent="his_hr_dossier.menu_hr_files_talents" sequence="15"
+              groups="his_hr_dossier.group_hr_talent,his_hr_dossier.group_hr_director,his_hr_dossier.group_hr_admin"/>
+    <menuitem id="menu_his_evaluation_campaign" name="Campaigns" parent="menu_his_evaluation_root" sequence="10"
+              action="action_his_hr_evaluation_campaign" groups="his_hr_dossier.group_hr_talent,his_hr_dossier.group_hr_director"/>
+    <menuitem id="menu_his_evaluation_all" name="Evaluations" parent="menu_his_evaluation_root" sequence="20"
+              action="action_his_hr_evaluation"/>
+    <menuitem id="menu_his_evaluation_criterion" name="Criteria" parent="menu_his_evaluation_root" sequence="30"
+              action="action_his_hr_evaluation_criterion" groups="his_hr_dossier.group_hr_talent"/>
+    <menuitem id="menu_his_evaluation_team" name="My Team's Evaluations" parent="his_hr_dossier.menu_hr_files_talents" sequence="6"
+              action="action_his_hr_evaluation_team" groups="his_hr_dossier.group_hr_team_manager"/>
+    <menuitem id="menu_his_evaluation_mine" name="My Evaluations" parent="his_hr_space.menu_his_space_root" sequence="30"
+              action="action_his_hr_evaluation_mine"/>
+</odoo>

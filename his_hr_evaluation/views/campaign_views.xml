@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="his_hr_evaluation_campaign_view_form" model="ir.ui.view">
+        <field name="name">his.hr.evaluation.campaign.form</field>
+        <field name="model">his.hr.evaluation.campaign</field>
+        <field name="arch" type="xml">
+            <form class="o_his_ui">
+                <header>
+                    <button name="action_prepare" type="object" string="Prepare the List" class="btn-primary"
+                            invisible="state != 'draft'" groups="his_hr_dossier.group_hr_talent"/>
+                    <button name="action_launch" type="object" string="Launch" class="btn-primary"
+                            invisible="state != 'draft' or not count_draft" groups="his_hr_dossier.group_hr_talent"
+                            confirm="Every employee on the list receives the self-assessment. Launch?"/>
+                    <button name="action_prepare" type="object" string="Add Missing Employees"
+                            invisible="state != 'running'" groups="his_hr_dossier.group_hr_talent"/>
+                    <button name="action_open_add" type="object" string="Add Employees"
+                            invisible="state == 'closed'" groups="his_hr_dossier.group_hr_talent"/>
+                    <button name="action_close" type="object" string="Close"
+                            invisible="state != 'running'" groups="his_hr_dossier.group_hr_talent"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_evaluations" type="object" class="oe_stat_button" icon="fa-list">
+                            <div class="o_stat_info"><span class="o_stat_text">Evaluations</span></div>
+                        </button>
+                        <button name="action_open_by_department" type="object" class="oe_stat_button" icon="fa-th">
+                            <div class="o_stat_info"><span class="o_stat_text">By Department</span></div>
+                        </button>
+                        <button name="action_open_by_evaluator" type="object" class="oe_stat_button" icon="fa-user">
+                            <div class="o_stat_info"><span class="o_stat_text">By Evaluator</span></div>
+                        </button>
+                    </div>
+                    <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
+                    <div class="o_his_next o_his_callout" invisible="state != 'draft'">
+                        <div class="o_his_callout_head"><strong>Before launching</strong><span class="o_his_muted">Prepare the list, open the evaluations and cancel those who should not be evaluated (function accounts, recent arrivals), then launch.</span></div>
+                    </div>
+                    <group>
+                        <group string="Campaign">
+                            <field name="year" readonly="state != 'draft'" options="{'enable_formatting': false}"/>
+                            <field name="company_id" readonly="state != 'draft'" groups="base.group_multi_company"/>
+                            <field name="period_start" readonly="state != 'draft'"/>
+                            <field name="period_end" readonly="state != 'draft'"/>
+                        </group>
+                        <group string="Deadlines">
+                            <field name="self_deadline" readonly="state == 'closed'"/>
+                            <field name="manager_deadline" readonly="state == 'closed'"/>
+                            <field name="hr_deadline" readonly="state == 'closed'"/>
+                        </group>
+                    </group>
+                    <group string="Progress">
+                        <group>
+                            <field name="count_draft"/>
+                            <field name="count_self"/>
+                            <field name="count_manager"/>
+                            <field name="count_hr"/>
+                        </group>
+                        <group>
+                            <field name="count_validation"/>
+                            <field name="count_shared"/>
+                            <field name="count_done"/>
+                            <field name="count_cancelled"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="his_hr_evaluation_campaign_view_list" model="ir.ui.view">
+        <field name="name">his.hr.evaluation.campaign.list</field>
+        <field name="model">his.hr.evaluation.campaign</field>
+        <field name="arch" type="xml">
+            <list class="o_his_ui">
+                <field name="name"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="self_deadline"/>
+                <field name="manager_deadline"/>
+                <field name="count_done"/>
+                <field name="state" widget="badge" decoration-info="state == 'running'" decoration-success="state == 'closed'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_his_hr_evaluation_campaign" model="ir.actions.act_window">
+        <field name="name">Evaluation Campaigns</field>
+        <field name="res_model">his.hr.evaluation.campaign</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create the year's evaluation campaign</p>
+            <p>Set the period and the deadlines, prepare the list of employees, then launch.</p>
+        </field>
+    </record>
+</odoo>

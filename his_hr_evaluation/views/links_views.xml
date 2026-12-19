@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="his_hr_mobility_request_view_form_evaluation" model="ir.ui.view">
+        <field name="name">his.hr.mobility.request.form.evaluation</field>
+        <field name="model">his.hr.mobility.request</field>
+        <field name="inherit_id" ref="his_hr_mobility.his_hr_mobility_request_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='matching_score']" position="after">
+                <field name="his_evaluation_id" groups="his_hr_dossier.group_hr_talent,his_hr_dossier.group_hr_director"/>
+                <field name="his_evaluation_rating" groups="his_hr_dossier.group_hr_talent,his_hr_dossier.group_hr_director"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="his_hr_contract_review_view_form_evaluation" model="ir.ui.view">
+        <field name="name">his.hr.contract.review.form.evaluation</field>
+        <field name="model">his.hr.contract.review</field>
+        <field name="inherit_id" ref="his_hr_lifecycle.his_hr_contract_review_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='hr_evaluation']" position="before">
+                <field name="his_evaluation_id" groups="his_hr_dossier.group_hr_head"/>
+                <field name="his_evaluation_rating" groups="his_hr_dossier.group_hr_head"/>
+                <field name="his_evaluation_renewal" groups="his_hr_dossier.group_hr_head"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
