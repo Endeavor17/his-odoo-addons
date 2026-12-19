@@ -305,3 +305,57 @@ class TestSheetOvertimeWeeks(HisPayCase):
         line.sudo().with_context(his_overtime_recompute=True).write({"manual_duration": 3, "his_recovered_hours": 0})
         sheet.with_user(self.head_user).action_reopen("correction")
         self.assertEqual((line.manual_duration, line.his_recovered_hours), (2, 1))
+
+    def _credit(self, origin, paid, day=date(2027, 2, 10)):
+        credit = (
+            self.env["hr.leave.allocation"]
+            .sudo()
+            .create(
+                {
+                    "name": "Recovery",
+                    "employee_id": self.employee.id,
+                    "holiday_status_id": self.env.ref("his_hr_time.leave_type_recovery").id,
+                    "number_of_days": 1,
+                    "date_from": date(2027, 1, 10),
+                    "date_to": date(2027, 2, 9),
+                    "his_origin": origin,
+                }
+            )
+        )
+        if credit.state != "validate":
+            credit.action_approve()
+        credit.write({"his_paid_hours": paid, "his_paid_date": day, "his_derogation": "paid"})
+        return credit
+
+    def test_unused_recovery_paid_by_origin(self):
+        self._credit("overtime", 3)
+        self._credit("rest_day", 2)
+        self._credit("overtime", 5, day=date(2027, 3, 2))
+        quantities = self._quantities(self._sheet())
+        self.assertEqual(quantities[self.item("recovery_unused_overtime")], 3)
+        self.assertEqual(quantities[self.item("recovery_unused_rest")], 2)
+
+    def test_recovery_leave_counts_as_worked(self):
+        credit = self._credit("overtime", 0)
+        credit.write({"date_to": date(2027, 2, 28), "his_derogation": False})
+        credit._his_create_leave(date(2027, 2, 10), 4)
+        sheet = self._sheet()
+        self.assertNotIn("leave_no_item", sheet.issue_ids.mapped("kind"))
+        self.assertEqual(self._quantities(sheet)[self.item("worked_days")], 20)
+
+    def test_only_paid_recovery_credits_reach_the_sheet(self):
+        credit = self._credit("overtime", 3)
+        credit.sudo().his_derogation = False
+        self.assertNotIn(self.item("recovery_unused_overtime"), self._quantities(self._sheet()))
+
+    def test_recovery_paid_into_a_locked_month_refused(self):
+        self._locked()
+        credit = self._credit("overtime", 0)
+        credit.sudo().write({"his_derogation": "asked", "his_paid_hours": 0, "his_paid_date": False})
+        wizard = (
+            self.env["his.hr.recovery.derogation"]
+            .with_user(self.director_user)
+            .create({"allocation_id": credit.id, "decision": "pay"})
+        )
+        with freeze_time("2027-02-26 10:00:00"), self.assertRaisesRegex(UserError, "locked"):
+            wizard.action_confirm()

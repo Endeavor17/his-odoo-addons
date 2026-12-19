@@ -39,3 +39,6 @@ access_ot_week_manager,overtime week manager,model_his_hr_overtime_week,his_hr_d
 access_ot_week_attendance,overtime week attendance,model_his_hr_overtime_week,his_hr_dossier.group_hr_attendance,1,0,0,0
 access_ot_week_admin,overtime week admin,model_his_hr_overtime_week,his_hr_dossier.group_hr_admin,1,1,0,0
 access_ot_week_director,overtime week director,model_his_hr_overtime_week,his_hr_dossier.group_hr_director,1,1,0,0
+access_recovery_plan_manager,recovery plan manager,model_his_hr_recovery_plan,his_hr_dossier.group_hr_team_manager,1,1,1,0
+access_recovery_plan_admin,recovery plan admin,model_his_hr_recovery_plan,his_hr_dossier.group_hr_admin,1,1,1,0
+access_recovery_derogation_director,recovery derogation director,model_his_hr_recovery_derogation,his_hr_dossier.group_hr_director,1,1,1,0

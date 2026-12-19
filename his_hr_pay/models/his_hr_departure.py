@@ -1,4 +1,3 @@
-from dateutil.relativedelta import relativedelta
 from odoo import api, fields, models
 from odoo.tools.float_utils import float_round
 
@@ -59,14 +58,18 @@ class HisHrDeparture(models.Model):
             balance = sum(allocations.mapped("number_of_days")) - taken + accrued
             dep.leave_balance_days = float_round(balance * 2, 0, rounding_method="HALF-UP") / 2
 
-            last_exported = (
-                self.env["his.hr.pay.sheet"]
+            # Heures supplementaires a recuperer et pas encore prises (02c) ; les heures payees
+            # partent avec la feuille du mois.
+            recovery_credits = (
+                self.env["hr.leave.allocation"]
                 .sudo()
-                .search([("company_id", "=", emp.company_id.id), ("exported", "=", True)], order="month desc", limit=1)
+                .search(
+                    [
+                        ("employee_id", "=", emp.id),
+                        ("holiday_status_id", "=", self.env.ref("his_hr_time.leave_type_recovery").id),
+                        ("state", "=", "validate"),
+                        ("date_from", "<=", day),
+                    ]
+                )
             )
-            domain = [("employee_id", "=", emp.id), ("status", "=", "approved"), ("date", "<=", day)]
-            if last_exported:
-                domain.append(("date", ">", last_exported.month + relativedelta(months=1, days=-1)))
-            dep.overtime_hours = sum(
-                self.env["hr.attendance.overtime.line"].sudo().search(domain).mapped("manual_duration")
-            )
+            dep.overtime_hours = sum(recovery_credits.mapped("his_remaining_hours"))

@@ -245,3 +245,13 @@ class HisHrOvertimeWeek(models.Model):
         if self._his_locked_days():
             return _("Its payroll month is locked.")
         return super()._his_blocked()
+
+
+class HrLeaveAllocation(models.Model):
+    _inherit = "hr.leave.allocation"
+
+    def _his_check_paid_month(self, day):
+        # Payer dans un mois verrouille : les heures n'iraient sur aucune feuille.
+        for credit in self.sudo():
+            self.env["his.hr.pay.sheet"]._his_check_pay_lock(credit.employee_id.company_id, day, day)
+        return super()._his_check_paid_month(day)

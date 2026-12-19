@@ -76,6 +76,16 @@ supplémentaires ; ce module y amène les tourniquets ZKTeco et le contrôle quo
     (jours ouvrés) sont prises sur les heures à 150 % et ne sont pas payées ; un écart justifié est
     toujours payé ; un jour de repos ou férié travaillé est payé à son taux **et** crédité en repos
     (art. 36, à valider). La récupération elle-même : TO-BE 02c.
+  - **Récupération** (TO-BE 02c ; Pointage > Soldes de récupération). À la validation de la semaine,
+    les heures à récupérer deviennent un **crédit** (type « Récupération en repos », en heures) : à
+    planifier sous 15 jours, à prendre sous 30 jours. Si la demande portait une date, l'absence est
+    posée et validée tout de suite (au plus les heures du jour) ; une date déjà passée revient à la
+    responsable. Sinon la responsable (ou la RH) fixe le jour avec le salarié, en une saisie : l'absence
+    est validée directement. Le salarié ne la demande jamais lui-même ; il est prévenu la veille.
+    Relance de la responsable à J+7 sans date. Au-delà de 30 jours, ou sur demande de la responsable,
+    la **direction** décide par écrit : report daté, jour imposé, ou paiement des heures restantes
+    (éléments « Récupération non prise » de la feuille du mois, selon l'origine : heures
+    supplémentaires ou jour de repos travaillé).
   - **Motif répété** : un même motif dans un même service chaque mois des 3 derniers mois donne une
     alerte à la direction (revoir les effectifs).
   - Rapports : vues tableau croisé et graphique des demandes (service, motif, mois).
@@ -107,6 +117,9 @@ supplémentaires ; ce module y amène les tourniquets ZKTeco et le contrôle quo
 | Remonter à la direction une demande non tranchée, N heures avant | 4 h | lean.md point 4 |
 | Motif répété : alerte après N mois de suite | 3 | TO-BE 02a Δ7 |
 | La responsable traite un écart sous N heures | 48 h | TO-BE 02b Δ2-Δ3 |
+| Planifier une récupération sous N jours | 15 | TO-BE 02c Δ2, politique §2.2 |
+| Prendre une récupération sous N jours (ensuite la direction) | 30 | TO-BE 02c Δ5, politique |
+| Relancer la responsable sans date après N jours | 7 | TO-BE 02c Δ3 |
 | Validation automatique des semaines sans écart | non (la RH valide) | lean.md point 6 |
 | Barème : 40 h par semaine, +50 % | | Loi 90-11 art. 22 et 31 |
 | Barème : jours de repos et fériés ×2, tolérance 15 min | | à fixer par la RH |

@@ -223,6 +223,8 @@ msgstr "Anomalie de pointage de %(name)s le %(day)s : à justifier"
 
 #. module: his_hr_time
 #: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_anomaly_justify_view_form
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_recovery_derogation_view_form
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_recovery_plan_view_form
 msgid "Cancel"
 msgstr "Annuler"
 
@@ -280,6 +282,8 @@ msgstr "Paramètres de configuration"
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__create_uid
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_reason__create_uid
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_week__create_uid
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_recovery_derogation__create_uid
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_recovery_plan__create_uid
 msgid "Created by"
 msgstr "Créé par"
 
@@ -294,12 +298,15 @@ msgstr "Créé par"
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__create_date
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_reason__create_date
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_week__create_date
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_recovery_derogation__create_date
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_recovery_plan__create_date
 msgid "Created on"
 msgstr "Créé le"
 
 #. module: his_hr_time
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__date
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__date
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_recovery_derogation__date
 msgid "Date"
 msgstr "Date"
 
@@ -342,6 +349,10 @@ msgstr "Sens"
 #: model:ir.model.fields,field_description:his_hr_time.field_resource_calendar_leaves__display_name
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_reason__display_name
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_week__display_name
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_recovery_derogation__display_name
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_recovery_plan__display_name
+#: model:ir.model.fields,field_description:his_hr_time.field_hr_leave_allocation__display_name
+#: model:ir.model.fields,field_description:his_hr_time.field_hr_leave_type__display_name
 msgid "Display Name"
 msgstr "Nom affiché"
 
@@ -377,6 +388,8 @@ msgstr "Urgence : un travail que personne n'a pu approuver à l'avance, saisi ap
 #: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_time_alert_view_search
 #: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_time_anomaly_view_search
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_week__employee_id
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_recovery_derogation__employee_id
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_recovery_plan__employee_id
 msgid "Employee"
 msgstr "Employé"
 
@@ -520,6 +533,10 @@ msgstr "A un message"
 #: model:ir.model.fields,field_description:his_hr_time.field_resource_calendar_leaves__id
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_reason__id
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_week__id
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_recovery_derogation__id
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_recovery_plan__id
+#: model:ir.model.fields,field_description:his_hr_time.field_hr_leave_allocation__id
+#: model:ir.model.fields,field_description:his_hr_time.field_hr_leave_type__id
 msgid "ID"
 msgstr "ID"
 
@@ -663,6 +680,8 @@ msgstr "Dernier pointage"
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__write_uid
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_reason__write_uid
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_week__write_uid
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_recovery_derogation__write_uid
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_recovery_plan__write_uid
 msgid "Last Updated by"
 msgstr "Dernière mise à jour par"
 
@@ -677,6 +696,8 @@ msgstr "Dernière mise à jour par"
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__write_date
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_reason__write_date
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_week__write_date
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_recovery_derogation__write_date
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_recovery_plan__write_date
 msgid "Last Updated on"
 msgstr "Dernière mise à jour le"
 
@@ -911,6 +932,8 @@ msgstr "Des heures supplémentaires prévues à l'avance ne peuvent pas être pa
 #. module: his_hr_time
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_absence_reason__paid
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__paid
+#: model:ir.model.fields.selection,name:his_hr_time.selection__hr_leave_allocation__his_derogation__paid
+#: model_terms:ir.ui.view,arch_db:his_hr_time.hr_leave_allocation_view_search_recovery
 msgid "Paid"
 msgstr "Payée"
 
@@ -1323,6 +1346,7 @@ msgstr "Identifiant ZK"
 #: code:addons/his_hr_time/models/his_hr_overtime_request.py:0
 #: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_overtime_request_view_graph
 #: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_overtime_request_view_pivot
+#: model:ir.model.fields.selection,name:his_hr_time.selection__hr_leave_allocation__his_origin__overtime
 msgid "Overtime"
 msgstr "Heures supplémentaires"
 
@@ -1367,6 +1391,8 @@ msgstr "Quand le pointage relève un retard, un départ anticipé ou un pointage
 #. module: his_hr_time
 #: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_overtime_request_view_list
 #: model_terms:ir.ui.view,arch_db:his_hr_time.hr_attendance_overtime_line_view_list_director
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_recovery_derogation__hours
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_recovery_plan__hours
 msgid "Hours"
 msgstr "Heures"
 
@@ -1538,6 +1564,7 @@ msgstr "Refusé"
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_week__department_id
 #: model:ir.model.fields,field_description:his_hr_time.field_hr_attendance_overtime_line__his_department_id
 #: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_overtime_week_view_search
+#: model_terms:ir.ui.view,arch_db:his_hr_time.hr_leave_allocation_view_search_recovery
 msgid "Department"
 msgstr "Service"
 
@@ -1729,6 +1756,7 @@ msgstr "Date de récupération"
 
 #. module: his_hr_time
 #: model:ir.model.fields.selection,name:his_hr_time.selection__his_hr_overtime_request__counterpart__recovery
+#: model:hr.leave.type,name:his_hr_time.leave_type_recovery
 msgid "Recovery Time Off"
 msgstr "Récupération en repos"
 
@@ -1981,6 +2009,7 @@ msgstr "Seul le responsable du salarié, puis la RH, traite cet écart."
 #. odoo-python
 #: code:addons/his_hr_time/models/his_hr_overtime_week.py:0
 #: model:ir.model,name:his_hr_time.model_his_hr_overtime_week
+#: model:ir.model.fields,field_description:his_hr_time.field_hr_leave_allocation__his_week_id
 msgid "Overtime Week"
 msgstr "Semaine d'heures supplémentaires"
 
@@ -2139,3 +2168,330 @@ msgstr "Réglez d'abord les anomalies de pointage de la semaine."
 #: code:addons/his_hr_time/models/his_hr_overtime_week.py:0
 msgid "%(reason)s (%(week)s)"
 msgstr "%(reason)s (%(week)s)"
+
+#. module: his_hr_time
+#: model_terms:ir.ui.view,arch_db:his_hr_time.hr_leave_allocation_view_list_recovery
+msgid "Ask Derogation"
+msgstr "Demander une dérogation"
+
+#. module: his_hr_time
+#: model:ir.model.fields.selection,name:his_hr_time.selection__hr_leave_allocation__his_derogation__asked
+msgid "Asked"
+msgstr "Demandée"
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/wizards/his_hr_recovery.py:0
+msgid "Choose a day from today on."
+msgstr "Choisissez un jour à partir d'aujourd'hui."
+
+#. module: his_hr_time
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_recovery_derogation_view_form
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_recovery_plan_view_form
+msgid "Confirm"
+msgstr "Confirmer"
+
+#. module: his_hr_time
+#: model:ir.model.fields.selection,name:his_hr_time.selection__hr_leave_allocation__his_derogation__imposed
+msgid "Date Imposed"
+msgstr "Date imposée"
+
+#. module: his_hr_time
+#: model_terms:ir.ui.view,arch_db:his_hr_time.hr_leave_allocation_view_list_recovery
+msgid "Decide"
+msgstr "Décider"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_hr_leave_allocation__his_derogation
+msgid "Derogation"
+msgstr "Dérogation"
+
+#. module: his_hr_time
+#: model_terms:ir.ui.view,arch_db:his_hr_time.hr_leave_allocation_view_search_recovery
+msgid "Derogation Asked"
+msgstr "Dérogation demandée"
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/wizards/his_hr_recovery.py:0
+msgid "Derogation decided: %s"
+msgstr "Dérogation décidée : %s"
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/hr_leave_allocation.py:0
+msgid "Fix the recovery days of %(name)s (%(hours)s h, by %(date)s)"
+msgstr "Fixer les jours de récupération de %(name)s (%(hours)s h, avant le %(date)s)"
+
+#. module: his_hr_time
+#: model:ir.actions.server,name:his_hr_time.ir_cron_recovery_ir_actions_server
+msgid "HR Files: recovery reminders and derogations"
+msgstr "Dossiers RH : relances et dérogations de récupération"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_hr_leave_allocation__his_reminded
+msgid "Manager Reminded"
+msgstr "Responsable relancé"
+
+#. module: his_hr_time
+#: model_terms:ir.ui.view,arch_db:his_hr_time.hr_leave_allocation_view_list_recovery
+msgid "Hours Credited"
+msgstr "Heures créditées"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_hr_leave_allocation__his_remaining_hours
+msgid "Hours Left"
+msgstr "Heures restantes"
+
+#. module: his_hr_time
+#: model:ir.model.fields.selection,name:his_hr_time.selection__his_hr_recovery_derogation__decision__impose
+msgid "Impose a Day"
+msgstr "Imposer un jour"
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/wizards/his_hr_recovery.py:0
+msgid "No derogation was asked for this recovery."
+msgstr "Aucune dérogation n'a été demandée pour cette récupération."
+
+#. module: his_hr_time
+#: model_terms:ir.actions.act_window,help:his_hr_time.action_his_recovery_balances
+msgid "No recovery to plan"
+msgstr "Aucune récupération à planifier"
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/hr_leave_allocation.py:0
+msgid "Nothing is scheduled on %s: choose a working day."
+msgstr "Rien n'est prévu le %s : choisissez un jour travaillé."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/hr_leave_allocation.py:0
+msgid "Only %s hours are left to recover."
+msgstr "Il ne reste que %s heures à récupérer."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/hr_leave_allocation.py:0
+msgid "Only the employee's manager or HR plans this recovery."
+msgstr "Seul le responsable du salarié ou la RH planifie cette récupération."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/wizards/his_hr_recovery.py:0
+msgid "Only the executive director decides a recovery derogation."
+msgstr "Seule la direction décide d'une dérogation de récupération."
+
+#. module: his_hr_time
+#: model_terms:ir.ui.view,arch_db:his_hr_time.hr_leave_allocation_view_search_recovery
+msgid "Origin"
+msgstr "Origine"
+
+#. module: his_hr_time
+#: model_terms:ir.actions.act_window,help:his_hr_time.action_his_recovery_balances
+msgid "Overtime to recover is credited here when its week is validated. The manager fixes the day with the employee within 15 days; after 30 days, the executive director decides: postpone, impose a day or pay."
+msgstr "Les heures supplémentaires à récupérer sont créditées ici à la validation de leur semaine. Le responsable fixe le jour avec le salarié sous 15 jours ; au-delà de 30 jours, la direction décide : reporter, imposer un jour ou payer."
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_hr_leave_allocation__his_paid_hours
+msgid "Paid Hours"
+msgstr "Heures payées"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_hr_leave_allocation__his_paid_date
+msgid "Paid On"
+msgstr "Payées le"
+
+#. module: his_hr_time
+#: model:ir.model.fields.selection,name:his_hr_time.selection__his_hr_recovery_derogation__decision__pay
+msgid "Pay the Hours Left"
+msgstr "Payer les heures restantes"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_hr_leave_allocation__his_plan_by
+msgid "Plan By"
+msgstr "À planifier avant"
+
+#. module: his_hr_time
+#: model:ir.model,name:his_hr_time.model_his_hr_recovery_plan
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_recovery_plan_view_form
+msgid "Plan a Recovery Day"
+msgstr "Planifier un jour de récupération"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_res_config_settings__his_hr_recovery_plan_days
+msgid "Plan a recovery within (days)"
+msgstr "Planifier une récupération sous (jours)"
+
+#. module: his_hr_time
+#: model:ir.model.fields.selection,name:his_hr_time.selection__his_hr_recovery_derogation__decision__postpone
+msgid "Postpone to a Date"
+msgstr "Reporter à une date"
+
+#. module: his_hr_time
+#: model:ir.model.fields.selection,name:his_hr_time.selection__hr_leave_allocation__his_derogation__postponed
+msgid "Postponed"
+msgstr "Reportée"
+
+#. module: his_hr_time
+#: model:ir.actions.act_window,name:his_hr_time.action_his_recovery_balances
+#: model:ir.ui.menu,name:his_hr_time.menu_his_recovery_balances
+msgid "Recovery Balances"
+msgstr "Soldes de récupération"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_recovery_derogation__allocation_id
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_recovery_plan__allocation_id
+#: model:ir.model.fields,field_description:his_hr_time.field_hr_leave__his_allocation_id
+msgid "Recovery Credit"
+msgstr "Crédit de récupération"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_hr_leave_allocation__his_leave_ids
+msgid "Recovery Days"
+msgstr "Jours de récupération"
+
+#. module: his_hr_time
+#: model:ir.model,name:his_hr_time.model_his_hr_recovery_derogation
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_recovery_derogation_view_form
+msgid "Recovery Derogation"
+msgstr "Dérogation de récupération"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_hr_leave_allocation__his_origin
+msgid "Recovery Origin"
+msgstr "Origine de la récupération"
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/hr_leave_allocation.py:0
+msgid "Recovery of %(name)s cannot be taken in time (%(hours)s h): postpone, impose a date or pay"
+msgstr "La récupération de %(name)s ne peut être prise à temps (%(hours)s h) : reporter, imposer une date ou payer"
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/hr_leave_allocation.py:0
+msgid "Recovery of the week of %s"
+msgstr "Récupération de la semaine du %s"
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/hr_leave_allocation.py:0
+msgid "Recovery time off tomorrow"
+msgstr "Récupération demain"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_res_config_settings__his_hr_recovery_reminder_days
+msgid "Remind the manager without a recovery date after (days)"
+msgstr "Relancer le responsable sans date de récupération après (jours)"
+
+#. module: his_hr_time
+#: model:ir.model.fields.selection,name:his_hr_time.selection__hr_leave_allocation__his_origin__rest_day
+msgid "Rest Day Worked"
+msgstr "Jour de repos travaillé"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_hr_leave_type__his_manager_only
+msgid "Set by Manager or HR Only"
+msgstr "Posé par le responsable ou la RH seulement"
+
+#. module: his_hr_time
+#: model_terms:ir.ui.view,arch_db:his_hr_time.hr_leave_allocation_view_list_recovery
+msgid "Take By"
+msgstr "À prendre avant"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_res_config_settings__his_hr_recovery_take_days
+msgid "Take a recovery within (days, then the director decides)"
+msgstr "Prendre une récupération sous (jours, ensuite la direction décide)"
+
+#. module: his_hr_time
+#: model:ir.model.fields,help:his_hr_time.field_hr_leave_type__his_manager_only
+msgid "The employee never requests it: the manager or HR sets the day."
+msgstr "Le salarié ne la demande jamais : le responsable ou la RH fixe le jour."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/hr_leave_allocation.py:0
+msgid "The recovery date of %s could not be kept: fix another day"
+msgstr "La date de récupération de %s n'a pas pu être gardée : fixez un autre jour"
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/hr_leave_allocation.py:0
+msgid "The recovery must be taken by %s: ask the executive director for a derogation."
+msgstr "La récupération doit être prise avant le %s : demandez une dérogation à la direction."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/hr_leave_allocation.py:0
+msgid "There is nothing left to decide on this recovery."
+msgstr "Il n'y a plus rien à décider sur cette récupération."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/hr_leave_allocation.py:0
+msgid "This time off is set by the manager or HR, not requested."
+msgstr "Cette absence est posée par le responsable ou la RH, elle ne se demande pas."
+
+#. module: his_hr_time
+#: model:ir.model,name:his_hr_time.model_hr_leave_allocation
+msgid "Time Off Allocation"
+msgstr "Allocation de congés"
+
+#. module: his_hr_time
+#: model:ir.model,name:his_hr_time.model_hr_leave_type
+msgid "Time Off Type"
+msgstr "Type d'absence"
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/wizards/his_hr_recovery.py:0
+msgid "You cannot decide on your own recovery."
+msgstr "Vous ne pouvez pas décider de votre propre récupération."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/hr_leave_allocation.py:0
+msgid "Your manager sets your recovery days."
+msgstr "Votre responsable fixe vos jours de récupération."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/hr_leave_allocation.py:0
+msgid "Give the number of hours to recover."
+msgstr "Indiquez le nombre d'heures à récupérer."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/hr_leave_allocation.py:0
+msgid "Recovery credits come from validated overtime weeks; they are not edited by hand."
+msgstr "Les crédits de récupération viennent des semaines d'heures supplémentaires validées ; ils ne se modifient pas à la main."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/wizards/his_hr_recovery.py:0
+msgid "These hours were already paid once: postpone or impose a day for the rest."
+msgstr "Ces heures ont déjà été payées une fois : reportez ou imposez un jour pour le reste."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/hr_leave_allocation.py:0
+msgid "This is not a recovery credit."
+msgstr "Ce n'est pas un crédit de récupération."
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_recovery_plan__date
+msgid "Day"
+msgstr "Jour"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_recovery_derogation__decision
+msgid "Decision"
+msgstr "Décision"
+
+#. module: his_hr_time
+#: model_terms:ir.ui.view,arch_db:his_hr_time.hr_leave_allocation_view_list_recovery
+msgid "Plan"
+msgstr "Planifier"

@@ -19,6 +19,8 @@ mois, puis range les bulletins que PC Paie produit.
     est signalé, ses jours restent retirés des jours travaillés ;
   - absences acceptées (élément du motif), absences injustifiées ou refusées (en demi-journées) ;
   - minutes de retard et de départ anticipé injustifiées ou refusées ;
+  - récupération non prise payée sur décision de la direction (TO-BE 02c), par origine ; une
+    récupération prise compte comme travaillée ;
   - heures supplémentaires approuvées et payées, par taux, **moins les heures récupérées en repos**
     (posées à la validation de la semaine, TO-BE 02b ; une règle « à récupérer » n'y va pas) ;
   - jours travaillés = jours ouvrés de l'horaire (jours fériés et hors contrat exclus) − jours ouvrés
@@ -50,7 +52,8 @@ mois, puis range les bulletins que PC Paie produit.
   bulletin du mois.
 - **Départ** : le solde de congé (attributions annuelles valables à la date d'effet − congés pris +
   droit acquis de l'année de référence en cours, à la demi-journée) et les heures supplémentaires
-  non payées (approuvées depuis le dernier mois exporté jusqu'à la date d'effet) sont calculés ;
+  non récupérées (heures restantes des crédits de récupération, TO-BE 02c ; les heures payées partent
+  avec la feuille du mois) sont calculés ;
   la RH peut les corriger (tracé).
 
 ## Valeurs à valider
