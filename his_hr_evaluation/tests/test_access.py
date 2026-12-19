@@ -144,8 +144,10 @@ class TestEvaluationAccess(HisEvaluationCase):
 
     def test_hr_writes_kept_only(self):
         ev = self._evaluation("manager")
-        rec = self.env["his.hr.evaluation.recommendation"].sudo().create(
-            {"evaluation_id": ev.id, "kind": "coaching", "name": "Public speaking"}
+        rec = (
+            self.env["his.hr.evaluation.recommendation"]
+            .sudo()
+            .create({"evaluation_id": ev.id, "kind": "coaching", "name": "Public speaking"})
         )
         ev.sudo().state = "hr"
         self._as(rec, self.talent_user).hr_status = "kept"

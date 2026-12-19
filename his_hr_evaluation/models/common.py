@@ -47,7 +47,6 @@ def _is_evaluator(env, ev):
     return ev.sudo().evaluator_id == env.user
 
 
-
 def _his_guard(records, keys, allowed):
     """Refuse l'ecriture (hors sudo) si un champ de `keys` n'est pas dans
     `allowed(rec)` pour chaque fiche. Les etats bougent par les boutons, en sudo."""
@@ -58,6 +57,4 @@ def _his_guard(records, keys, allowed):
     keys = set(keys)
     for rec in records:
         if keys - set(allowed(rec)):
-            raise AccessError(
-                records.env._("This part of the annual evaluation is not yours to change at this step.")
-            )
+            raise AccessError(records.env._("This part of the annual evaluation is not yours to change at this step."))

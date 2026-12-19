@@ -1,5 +1,4 @@
 from dateutil.relativedelta import relativedelta
-
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
 
@@ -55,8 +54,10 @@ class HisHrEvaluationCampaign(models.Model):
 
     def _compute_counts(self):
         # En sudo : l'evaluateur suit l'avancement sans lire les auto-evaluations.
-        groups = self.env["his.hr.evaluation"].sudo()._read_group(
-            [("campaign_id", "in", self.ids)], ["campaign_id", "state"], ["__count"]
+        groups = (
+            self.env["his.hr.evaluation"]
+            .sudo()
+            ._read_group([("campaign_id", "in", self.ids)], ["campaign_id", "state"], ["__count"])
         )
         counts = {(c.id, s): n for c, s, n in groups}
         for campaign in self:

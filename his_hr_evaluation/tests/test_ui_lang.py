@@ -1,7 +1,6 @@
 import os
 
 import polib
-
 from odoo.modules.module import get_module_path
 from odoo.tests import tagged
 from odoo.tools.translate import TranslationModuleReader

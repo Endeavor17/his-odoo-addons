@@ -59,9 +59,11 @@ class TestEvaluationSignature(HisEvaluationCase):
     def test_pdf_hides_confidential(self):
         ev = self._shared()
         ev.sudo().write({"employee_agrees": "agree", "employee_comment": "Fair and useful."})
-        html = self.env["ir.actions.report"]._render_qweb_html("his_hr_evaluation.report_annual_evaluation", ev.ids)[
-            0
-        ].decode()
+        html = (
+            self.env["ir.actions.report"]
+            ._render_qweb_html("his_hr_evaluation.report_annual_evaluation", ev.ids)[0]
+            .decode()
+        )
         self.assertIn("Fair and useful.", html)
         self.assertIn("Public speaking", html)
         self.assertNotIn("Confidential renewal note", html)
@@ -78,7 +80,9 @@ class TestEvaluationSignature(HisEvaluationCase):
         admin.action_signed_on_paper()
         self.assertEqual(ev.state, "done")
         self.assertFalse(ev.employee_agrees, "on paper, the position is on the scan")
-        self.assertTrue(self.env["hr.resume.line"].search([("employee_id", "=", self.employee.id), ("name", "like", "2027")]))
+        self.assertTrue(
+            self.env["hr.resume.line"].search([("employee_id", "=", self.employee.id), ("name", "like", "2027")])
+        )
 
     def test_cron_unsigned(self):
         ev = self._shared()

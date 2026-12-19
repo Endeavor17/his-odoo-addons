@@ -27,8 +27,10 @@ class TestEvaluationLinks(HisEvaluationCase):
 
     def test_contract_review_renewal(self):
         self._done()
-        review = self.env["his.hr.contract.review"].sudo().create(
-            {"employee_id": self.employee.id, "kind": "contract_end", "due_date": "2027-04-30"}
+        review = (
+            self.env["his.hr.contract.review"]
+            .sudo()
+            .create({"employee_id": self.employee.id, "kind": "contract_end", "due_date": "2027-04-30"})
         )
         head = self._as(review, self.head_user)
         self.assertEqual(head.his_evaluation_rating, "3")
@@ -42,8 +44,10 @@ class TestEvaluationLinks(HisEvaluationCase):
             {"name": "Tarik Talent", "user_id": self.talent_user.id, "parent_id": self.manager_emp.id}
         )
         self._done(employee=talent_emp)
-        req = self.env["his.hr.mobility.request"].sudo().create(
-            {"employee_id": talent_emp.id, "kind": "transfer", "target_department_id": self.dept_b.id}
+        req = (
+            self.env["his.hr.mobility.request"]
+            .sudo()
+            .create({"employee_id": talent_emp.id, "kind": "transfer", "target_department_id": self.dept_b.id})
         )
         self.assertFalse(self._as(req, self.talent_user).his_evaluation_id)
         self.assertTrue(self._as(req, self.director_user).his_evaluation_id)

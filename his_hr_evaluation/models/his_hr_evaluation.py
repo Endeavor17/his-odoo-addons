@@ -1,8 +1,7 @@
-from dateutil.relativedelta import relativedelta
-from markupsafe import Markup
-
 import base64
 
+from dateutil.relativedelta import relativedelta
+from markupsafe import Markup
 from odoo import api, fields, models
 from odoo.addons.his_hr_dossier.models.lang import his_lang
 from odoo.exceptions import AccessError, UserError
@@ -74,7 +73,10 @@ class HisHrEvaluation(models.Model):
     objective_ids = fields.One2many("his.hr.evaluation.objective", "evaluation_id", string="Objectives")
     # Deux listes a l'ecran : celle de l'an dernier (notee), celle de l'an prochain (ecrite par le responsable).
     review_objective_ids = fields.One2many(
-        "his.hr.evaluation.objective", "evaluation_id", string="Last Year's Objectives", domain=[("kind", "=", "review")]
+        "his.hr.evaluation.objective",
+        "evaluation_id",
+        string="Last Year's Objectives",
+        domain=[("kind", "=", "review")],
     )
     next_objective_ids = fields.One2many(
         "his.hr.evaluation.objective",
@@ -83,9 +85,7 @@ class HisHrEvaluation(models.Model):
         domain=[("kind", "=", "next")],
         context={"default_kind": "next"},
     )
-    recommendation_ids = fields.One2many(
-        "his.hr.evaluation.recommendation", "evaluation_id", string="Recommendations"
-    )
+    recommendation_ids = fields.One2many("his.hr.evaluation.recommendation", "evaluation_id", string="Recommendations")
     # Meme liste pour l'avis RH et la lecture : ni ajout ni suppression (seul l'evaluateur en ajoute).
     recommendation_review_ids = fields.One2many(
         "his.hr.evaluation.recommendation", "evaluation_id", string="Recommendations (Review)"
@@ -242,9 +242,7 @@ class HisHrEvaluation(models.Model):
                     "evaluator_id": ev.evaluator_id.id or ev._his_default_evaluator().id,
                     "department_id": emp.department_id.id,
                     "job_id": emp.job_id.id,
-                    "line_ids": [
-                        (0, 0, {"criterion_id": c.id, "sequence": c.sequence}) for c in criteria
-                    ],
+                    "line_ids": [(0, 0, {"criterion_id": c.id, "sequence": c.sequence}) for c in criteria],
                     "objective_ids": [
                         (0, 0, {"kind": "review", "name": o.name, "measure": o.measure})
                         for o in previous.objective_ids.filtered(lambda o: o.kind == "next")
@@ -502,8 +500,8 @@ class HisHrEvaluation(models.Model):
             lang = his_lang(self.env, emp.user_id.lang, emp.work_contact_id.lang)
             ev.write({"signed_on": fields.Datetime.now(), "signed_by_id": self.env.uid})
             # Rendu apres la date de signature, pour qu'elle figure sur le document.
-            pdf, _fmt = self.env["ir.actions.report"].sudo().with_context(lang=lang)._render_qweb_pdf(
-                self.REPORT, ev.ids
+            pdf, _fmt = (
+                self.env["ir.actions.report"].sudo().with_context(lang=lang)._render_qweb_pdf(self.REPORT, ev.ids)
             )
             ev.write({"signed_pdf": base64.b64encode(pdf), "signed_pdf_name": "%s.pdf" % ev.name})
             ev._his_finish()
@@ -545,7 +543,9 @@ class HisHrEvaluation(models.Model):
         Ev = self.sudo()
         late_self = Ev.search([("state", "=", "self"), ("campaign_id.self_deadline", "<", today)])
         for ev in late_self:
-            ev.message_post(body=self.env._("Self-assessment not submitted by the deadline."), subtype_xmlid="mail.mt_note")
+            ev.message_post(
+                body=self.env._("Self-assessment not submitted by the deadline."), subtype_xmlid="mail.mt_note"
+            )
         late_self._his_to_manager(skipped=True)
         for ev in Ev.search(
             [("state", "=", "manager"), ("campaign_id.manager_deadline", "<", today), ("late_notified", "=", False)]

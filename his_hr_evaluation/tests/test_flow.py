@@ -1,7 +1,6 @@
 from datetime import date
 
 from dateutil.relativedelta import relativedelta
-
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
 
@@ -75,8 +74,10 @@ class TestEvaluationFlow(HisEvaluationCase):
 
     def test_return_to_manager(self):
         ev = self._manager_done(self._self_done(self._start()))
-        wizard = self.env["his.hr.evaluation.return"].with_user(self.talent_user).create(
-            {"evaluation_id": ev.id, "reason": "Ratings do not match the comments"}
+        wizard = (
+            self.env["his.hr.evaluation.return"]
+            .with_user(self.talent_user)
+            .create({"evaluation_id": ev.id, "reason": "Ratings do not match the comments"})
         )
         wizard.action_confirm()
         self.assertEqual(ev.state, "manager")
@@ -113,7 +114,9 @@ class TestEvaluationFlow(HisEvaluationCase):
         recs = {r.kind: r for r in ev.recommendation_ids}
         self.assertFalse(recs["other"].action_id)
         owners = {k: recs[k].action_id.owner_id for k in ("training", "coaching", "mobility")}
-        self.assertEqual(owners, {"training": self.training_user, "coaching": self.manager_user, "mobility": self.talent_user})
+        self.assertEqual(
+            owners, {"training": self.training_user, "coaching": self.manager_user, "mobility": self.talent_user}
+        )
         for kind in ("training", "coaching", "mobility"):
             action = recs[kind].action_id
             self.assertEqual(action.origin, "evaluation")
