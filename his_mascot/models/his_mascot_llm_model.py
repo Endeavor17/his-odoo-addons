@@ -4,6 +4,8 @@ import logging
 from odoo import api, fields, models
 from odoo.tools.misc import format_datetime
 
+from ..tools import llm
+
 REASONS = [
     ("timeout", "No reply in time"),
     ("overloaded", "Overloaded"),
@@ -14,6 +16,7 @@ REASONS = [
 ]
 _logger = logging.getLogger(__name__)
 
+LIST_TIMEOUT = 10
 MARK_FIELDS = {"down_until": False, "down_since": False, "down_reason": False, "missing": False}
 
 
@@ -112,3 +115,18 @@ class HisMascotLlmModel(models.Model):
                     WHERE id IN (SELECT id FROM his_mascot_llm_model WHERE id = ANY(%s) FOR UPDATE SKIP LOCKED)""",
                 [list(ids)],
             )
+
+    @api.model
+    def _cron_check_models(self):
+        """Toutes les heures : un modele retire du catalogue du fournisseur est saute jusqu'a son retour. Rien ne
+        change si la liste n'a pas pu etre lue : un fournisseur sans /models n'est jamais puni."""
+        config = self.env["his.mascot.pipeline"]._llm_config()
+        if not config:
+            return
+        listed = llm.list_models(config["base_url"], config["api_key"], LIST_TIMEOUT)
+        if listed is None:
+            return
+        for record in self.sudo().search([]):
+            missing = record.name not in listed
+            if record.missing != missing:
+                record.write({"missing": missing})

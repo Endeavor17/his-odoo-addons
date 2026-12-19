@@ -2,6 +2,7 @@
 import importlib.util
 import os
 from datetime import timedelta
+from unittest.mock import patch
 
 from psycopg2 import IntegrityError
 
@@ -16,6 +17,7 @@ from .common import enable_llm
 
 QWEN = "qwen/qwen4-35b-a3b"
 MINIMAX = "minimaxai/minimax-m3.1-flash"
+LIST = "odoo.addons.his_mascot.tools.llm.list_models"
 
 
 def _migration():
@@ -134,3 +136,34 @@ class TestLlmModels(TransactionCase):
         _migration().migrate(self.env.cr, "19.0.2.0.0")
         self.env.invalidate_all()
         self.assertEqual(self.Model._usable().mapped("name"), [QWEN, MINIMAX])
+
+    def test_cron_marks_missing(self):
+        enable_llm(self.env)
+        with patch(LIST, return_value={QWEN, "someone/else"}) as listed:
+            self.Model._cron_check_models()
+        self.assertEqual(listed.call_args.args, ("http://llm.invalid/v1", "test-key", 10))
+        self.assertEqual((self.qwen.missing, self.minimax.missing), (False, True))
+        self.assertEqual(self.Model._usable().mapped("name"), [QWEN])
+        with patch(LIST, return_value={QWEN, MINIMAX}):
+            self.Model._cron_check_models()
+        self.assertEqual((self.qwen.missing, self.minimax.missing), (False, False))
+
+    def test_cron_ignores_a_failed_check(self):
+        enable_llm(self.env)
+        self.minimax.missing = True
+        with patch(LIST, return_value=None):
+            self.Model._cron_check_models()
+        # un fournisseur sans /models, ou en panne, ne punit ni ne gracie personne
+        self.assertEqual((self.qwen.missing, self.minimax.missing), (False, True))
+
+    def test_cron_off_does_nothing(self):
+        enable_llm(self.env)
+        self.icp.set_param("his_mascot.llm_enabled", False)
+        with patch(LIST) as listed:
+            self.Model._cron_check_models()
+        listed.assert_not_called()
+
+    def test_cron_record(self):
+        cron = self.env.ref("his_mascot.ir_cron_check_models")
+        self.assertEqual((cron.interval_number, cron.interval_type, cron.active), (1, "hours", True))
+        self.assertEqual(cron.code.strip(), "model._cron_check_models()")

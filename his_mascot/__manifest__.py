@@ -19,6 +19,7 @@ business data; messages are never logged or stored. Backend only. See README.md.
         "data/his_mascot_tour_step_data.xml",
         "data/his_mascot_helper_data.xml",
         "data/his_mascot_llm_model_data.xml",
+        "data/ir_cron_data.xml",
         "views/his_mascot_badword_views.xml",
         "views/his_mascot_answer_views.xml",
         "views/his_mascot_tour_step_views.xml",
