@@ -204,6 +204,8 @@ Executive Director, to revise staffing.
 
 ### 5.2 PR 2: execution and counterpart (02b)
 
+*Section 10 (points 1-3, 8, 9) refines this section and wins where they differ.*
+
 - **Weekly matching** (Δ1) keeps the existing pre-approval logic, but covered lines are
   marked **matched** instead of approved: approval moves to the weekly validation.
 - **Deviation** (Δ2): overtime not covered by an approved request (no request, more than
@@ -227,6 +229,8 @@ Executive Director, to revise staffing.
 - The departure record's overtime balance reads the Recovery balance.
 
 ### 5.3 PR 3: recovery (02c)
+
+*Section 10 (points 4-6) refines this section.*
 
 - A **Recovery** leave type (HIS, in hours, half days allowed), no employee self-request:
   only the manager or HR create recovery leaves for an employee.
