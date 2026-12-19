@@ -20,15 +20,28 @@ class TestDeparture(HisPayCase):
         accrued = self.employee._his_entitlement(date(2026, 7, 1), date(2027, 3, 31))
         self.assertEqual(departure.leave_balance_days, round((10 - 3 + accrued) * 2) / 2)
 
-    def test_overtime_since_last_export(self):
-        self._overtime(date(2027, 2, 10), 2)
-        self._overtime(date(2027, 3, 3), 3)
-        self._overtime(date(2027, 3, 3), 1, status="to_approve")
-        departure = self._departure()
-        self.assertEqual(departure.overtime_hours, 5)
-        self._exported()
-        departure.effective_date = date(2027, 3, 30)
-        self.assertEqual(departure.overtime_hours, 3)
+    def test_overtime_balance_is_recovery_left(self):
+        recovery = self.env.ref("his_hr_time.leave_type_recovery")
+        credit = (
+            self.env["hr.leave.allocation"]
+            .sudo()
+            .create(
+                {
+                    "name": "Recovery",
+                    "employee_id": self.employee.id,
+                    "holiday_status_id": recovery.id,
+                    "number_of_days": 5 / self.employee._get_hours_per_day(date(2027, 3, 1)),
+                    "date_from": date(2027, 3, 1),
+                    "date_to": date(2027, 4, 30),
+                    "his_origin": "overtime",
+                }
+            )
+        )
+        if credit.state != "validate":
+            credit.action_approve()
+        credit.his_paid_hours = 2
+        self._overtime(date(2027, 3, 3), 4)  # payee par la feuille, pas un solde de recuperation
+        self.assertAlmostEqual(self._departure().overtime_hours, 3, places=2)
 
     def test_hr_can_correct_balance(self):
         departure = self._departure()

@@ -11,6 +11,7 @@ from . import (
     hr_attendance_overtime_line,
     hr_employee,
     hr_leave,
+    hr_leave_allocation,
     hr_version,
     res_config_settings,
     resource_calendar,

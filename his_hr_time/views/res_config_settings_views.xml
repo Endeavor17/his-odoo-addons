@@ -21,6 +21,9 @@
                     <div class="row"><label for="his_hr_overtime_recurring_months" class="col-6"/><field name="his_hr_overtime_recurring_months" class="col-6"/></div>
                     <div class="row"><label for="his_hr_overtime_deviation_hours" class="col-6"/><field name="his_hr_overtime_deviation_hours" class="col-6"/></div>
                     <div class="row"><label for="his_hr_overtime_auto_validate" class="col-6"/><field name="his_hr_overtime_auto_validate" class="col-6"/></div>
+                    <div class="row"><label for="his_hr_recovery_plan_days" class="col-6"/><field name="his_hr_recovery_plan_days" class="col-6"/></div>
+                    <div class="row"><label for="his_hr_recovery_take_days" class="col-6"/><field name="his_hr_recovery_take_days" class="col-6"/></div>
+                    <div class="row"><label for="his_hr_recovery_reminder_days" class="col-6"/><field name="his_hr_recovery_reminder_days" class="col-6"/></div>
                 </setting>
             </xpath>
         </field>

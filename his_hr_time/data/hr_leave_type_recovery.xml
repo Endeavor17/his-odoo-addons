@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Recuperation des heures supplementaires (TO-BE 02c) : creditee a la validation de la
+         semaine, posee par la responsable ou la RH (jamais demandee par le salarie), sans validation. -->
+    <data noupdate="1">
+        <record id="leave_type_recovery" model="hr.leave.type">
+            <field name="name">Recovery Time Off</field>
+            <field name="sequence">30</field>
+            <field name="company_id" eval="False"/>
+            <field name="requires_allocation" eval="True"/>
+            <field name="employee_requests" eval="False"/>
+            <field name="allocation_validation_type">no_validation</field>
+            <field name="leave_validation_type">no_validation</field>
+            <field name="request_unit">hour</field>
+            <field name="his_manager_only" eval="True"/>
+        </record>
+    </data>
+</odoo>

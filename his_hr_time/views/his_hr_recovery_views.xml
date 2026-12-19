@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="hr_leave_allocation_view_list_recovery" model="ir.ui.view">
+        <field name="name">hr.leave.allocation.list.recovery</field>
+        <field name="model">hr.leave.allocation</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <list create="0" delete="0" edit="0" class="o_his_ui"
+                decoration-danger="his_derogation == 'asked'" decoration-muted="his_remaining_hours == 0">
+                <field name="employee_id"/>
+                <field name="department_id" optional="show"/>
+                <field name="his_origin"/>
+                <field name="number_of_hours_display" string="Hours Credited"/>
+                <field name="his_remaining_hours"/>
+                <field name="his_plan_by"/>
+                <field name="date_to" string="Take By"/>
+                <field name="his_derogation" widget="badge" optional="show"/>
+                <field name="his_paid_hours" optional="hide"/>
+                <button name="action_his_plan" type="object" string="Plan" icon="fa-calendar"
+                    invisible="his_remaining_hours == 0 or his_derogation == 'asked'"/>
+                <button name="action_his_ask_derogation" type="object" string="Ask Derogation"
+                    invisible="his_remaining_hours == 0 or his_derogation == 'asked'"/>
+                <button name="action_his_decide" type="object" string="Decide" class="btn-primary"
+                    invisible="his_derogation != 'asked'" groups="his_hr_dossier.group_hr_director"/>
+            </list>
+        </field>
+    </record>
+    <record id="hr_leave_allocation_view_search_recovery" model="ir.ui.view">
+        <field name="name">hr.leave.allocation.search.recovery</field>
+        <field name="model">hr.leave.allocation</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="employee_id"/>
+                <field name="department_id"/>
+                <filter name="derogation" string="Derogation Asked" domain="[('his_derogation', '=', 'asked')]"/>
+                <filter name="paid" string="Paid" domain="[('his_derogation', '=', 'paid')]"/>
+                <group>
+                    <filter name="group_department" string="Department" context="{'group_by': 'department_id'}"/>
+                    <filter name="group_origin" string="Origin" context="{'group_by': 'his_origin'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_his_recovery_balances" model="ir.actions.act_window">
+        <field name="name">Recovery Balances</field>
+        <field name="res_model">hr.leave.allocation</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="hr_leave_allocation_view_list_recovery"/>
+        <field name="search_view_id" ref="hr_leave_allocation_view_search_recovery"/>
+        <field name="domain" eval="[('holiday_status_id', '=', ref('leave_type_recovery')), ('state', '=', 'validate')]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_empty_folder">No recovery to plan</p>
+            <p>Overtime to recover is credited here when its week is validated. The manager fixes the day with the employee within 15 days; after 30 days, the executive director decides: postpone, impose a day or pay.</p>
+        </field>
+    </record>
+
+    <record id="his_hr_recovery_plan_view_form" model="ir.ui.view">
+        <field name="name">his.hr.recovery.plan.form</field>
+        <field name="model">his.hr.recovery.plan</field>
+        <field name="arch" type="xml">
+            <form string="Plan a Recovery Day">
+                <group>
+                    <field name="allocation_id" invisible="1"/>
+                    <field name="employee_id"/>
+                    <field name="date"/>
+                    <field name="hours" widget="float_time"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Confirm" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="his_hr_recovery_derogation_view_form" model="ir.ui.view">
+        <field name="name">his.hr.recovery.derogation.form</field>
+        <field name="model">his.hr.recovery.derogation</field>
+        <field name="arch" type="xml">
+            <form string="Recovery Derogation">
+                <group>
+                    <field name="allocation_id" invisible="1"/>
+                    <field name="employee_id"/>
+                    <field name="decision" widget="radio"/>
+                    <field name="date" invisible="decision == 'pay'" required="decision != 'pay'"/>
+                    <field name="hours" widget="float_time" invisible="decision != 'impose'"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Confirm" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

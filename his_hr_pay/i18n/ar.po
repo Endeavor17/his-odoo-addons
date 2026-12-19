@@ -1123,3 +1123,13 @@ msgstr "أسبوع %s غير مُصادَق عليه"
 #: code:addons/his_hr_pay/models/his_hr_pay_lock.py:0
 msgid "Its payroll month is locked."
 msgstr "شهر الأجور الخاص به مُقفل."
+
+#. module: his_hr_pay
+#: model:his.hr.pay.item,name:his_hr_pay.item_recovery_unused_overtime
+msgid "Unused recovery (overtime)"
+msgstr "استرجاع غير مأخوذ (ساعات إضافية)"
+
+#. module: his_hr_pay
+#: model:his.hr.pay.item,name:his_hr_pay.item_recovery_unused_rest
+msgid "Unused rest-day compensation"
+msgstr "راحة تعويضية غير مأخوذة (يوم راحة)"

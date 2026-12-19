@@ -1126,3 +1126,13 @@ msgstr "Semaine du %s non validée"
 #: code:addons/his_hr_pay/models/his_hr_pay_lock.py:0
 msgid "Its payroll month is locked."
 msgstr "Son mois de paie est verrouillé."
+
+#. module: his_hr_pay
+#: model:his.hr.pay.item,name:his_hr_pay.item_recovery_unused_overtime
+msgid "Unused recovery (overtime)"
+msgstr "Récupération non prise (heures supplémentaires)"
+
+#. module: his_hr_pay
+#: model:his.hr.pay.item,name:his_hr_pay.item_recovery_unused_rest
+msgid "Unused rest-day compensation"
+msgstr "Repos compensateur non pris (jour de repos)"

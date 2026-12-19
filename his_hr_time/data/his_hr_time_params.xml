@@ -46,6 +46,18 @@
             <field name="key">his_hr.overtime_deviation_hours</field>
             <field name="value">48</field>
         </record>
+        <record id="param_recovery_plan_days" model="ir.config_parameter">
+            <field name="key">his_hr.recovery_plan_days</field>
+            <field name="value">15</field>
+        </record>
+        <record id="param_recovery_take_days" model="ir.config_parameter">
+            <field name="key">his_hr.recovery_take_days</field>
+            <field name="value">30</field>
+        </record>
+        <record id="param_recovery_reminder_days" model="ir.config_parameter">
+            <field name="key">his_hr.recovery_reminder_days</field>
+            <field name="value">7</field>
+        </record>
         <record id="param_overtime_recurring_months" model="ir.config_parameter">
             <field name="key">his_hr.overtime_recurring_months</field>
             <field name="value">3</field>

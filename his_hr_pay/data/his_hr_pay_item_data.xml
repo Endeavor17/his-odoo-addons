@@ -88,6 +88,18 @@
             <field name="overtime_rate">2.0</field>
             <field name="sequence">51</field>
         </record>
+        <record id="item_recovery_unused_overtime" model="his.hr.pay.item">
+            <field name="code">RECOT</field>
+            <field name="name">Unused recovery (overtime)</field>
+            <field name="unit">hours</field>
+            <field name="sequence">52</field>
+        </record>
+        <record id="item_recovery_unused_rest" model="his.hr.pay.item">
+            <field name="code">RECRD</field>
+            <field name="name">Unused rest-day compensation</field>
+            <field name="unit">hours</field>
+            <field name="sequence">53</field>
+        </record>
     </data>
     <!-- Liens poses sur des enregistrements d'autres modules (forcecreate="0" : jamais recrees s'ils ont ete supprimes). -->
     <data noupdate="1">

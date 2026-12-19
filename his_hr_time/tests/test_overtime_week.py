@@ -15,7 +15,9 @@ MONDAY_AFTER_A = "2027-03-15 06:00:00"
 MONDAY_AFTER_B = "2027-03-22 06:00:00"
 
 
-class TestOvertimeWeek(HisTimeCase):
+class OvertimeWeekCase(HisTimeCase):
+    """Le monde des semaines : demandes, pointages, passage du lundi."""
+
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -66,6 +68,8 @@ class TestOvertimeWeek(HisTimeCase):
             ]
         )
 
+
+class TestOvertimeWeek(OvertimeWeekCase):
     # --- Rapprochement et ecarts (Δ1-Δ3) ------------------------------------
 
     def test_lines_wait_for_the_week(self):

@@ -55,3 +55,16 @@ class ResConfigSettings(models.TransientModel):
         string="Validate overtime weeks without deviation automatically (otherwise HR validates each week)",
         config_parameter="his_hr.overtime_auto_validate",
     )
+    his_hr_recovery_plan_days = fields.Integer(
+        string="Plan a recovery within (days)", config_parameter="his_hr.recovery_plan_days", default=15
+    )
+    his_hr_recovery_take_days = fields.Integer(
+        string="Take a recovery within (days, then the director decides)",
+        config_parameter="his_hr.recovery_take_days",
+        default=30,
+    )
+    his_hr_recovery_reminder_days = fields.Integer(
+        string="Remind the manager without a recovery date after (days)",
+        config_parameter="his_hr.recovery_reminder_days",
+        default=7,
+    )

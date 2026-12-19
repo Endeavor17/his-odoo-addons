@@ -66,6 +66,21 @@ class HrEmployee(models.Model):
             count, workdays = count - half, workdays - half
         return max(0.0, count), max(0.0, workdays)
 
+    def _his_unused_recovery(self, first, last, quantities):
+        """Recuperation non prise, payee sur decision de la direction (02c Δ5-Δ6), par origine."""
+        ref = self.env.ref
+        items = {
+            "overtime": ref("his_hr_pay.item_recovery_unused_overtime"),
+            "rest_day": ref("his_hr_pay.item_recovery_unused_rest"),
+        }
+        for credit in (
+            self.env["hr.leave.allocation"]
+            .sudo()
+            .search([("employee_id", "=", self.id), ("his_paid_date", ">=", first), ("his_paid_date", "<=", last)])
+        ):
+            if credit.his_origin in items and float_compare(credit.his_paid_hours, 0, 2) > 0:
+                quantities[items[credit.his_origin]] += credit.his_paid_hours
+
     def _his_pay_quantities(self, first, last):
         """Quantites du mois par element de paie, et les taux d'heures
         supplementaires sans element (a signaler)."""
@@ -76,6 +91,7 @@ class HrEmployee(models.Model):
         leave_days = absence_days = 0.0
         unitemised = self.env["hr.leave"]
 
+        recovery = ref("his_hr_time.leave_type_recovery")
         for leave in (
             self.env["hr.leave"]
             .sudo()
@@ -85,6 +101,8 @@ class HrEmployee(models.Model):
                     ("state", "=", "validate"),
                     ("request_date_from", "<=", last),
                     ("request_date_to", ">=", first),
+                    # Une recuperation est du travail deja fait : comptee comme travaillee (02c).
+                    ("holiday_status_id", "!=", recovery.id),
                 ]
             )
         ):
@@ -143,6 +161,8 @@ class HrEmployee(models.Model):
                 quantities[item] += paid
             else:
                 missing_rates.add(line.amount_rate)
+
+        self._his_unused_recovery(first, last, quantities)
 
         version = emp._get_version(last)
         start = max(first, version.contract_date_start or first)
