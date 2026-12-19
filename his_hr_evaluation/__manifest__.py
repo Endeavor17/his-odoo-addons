@@ -13,6 +13,7 @@
         "data/criterion_data.xml",
         "data/cron.xml",
         "report/evaluation_report.xml",
+        "views/links_views.xml",
     ],
     "installable": True,
 }
