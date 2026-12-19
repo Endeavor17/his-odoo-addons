@@ -5,11 +5,16 @@
         <field name="model">his.hr.overtime.request</field>
         <field name="arch" type="xml">
             <list decoration-warning="kind == 'emergency'" decoration-muted="state == 'refused'" class="o_his_ui">
-                <field name="date"/>
+                <field name="planned_start"/>
                 <field name="employee_id"/>
+                <field name="department_id" optional="hide"/>
+                <field name="reason_id"/>
                 <field name="hours" string="Hours" options="{'digits': [4, 2]}"/>
                 <field name="kind"/>
-                <field name="requested_by_id" optional="show"/>
+                <field name="counterpart"/>
+                <field name="consent" optional="show"/>
+                <field name="requested_by_id" optional="hide"/>
+                <field name="to_regularise" optional="show"/>
                 <field name="state" widget="badge"/>
             </list>
         </field>
@@ -24,22 +29,47 @@
                         invisible="state != 'waiting'" groups="his_hr_dossier.group_hr_head,his_hr_dossier.group_hr_director"/>
                     <button name="action_his_refuse" type="object" string="Refuse"
                         invisible="state != 'waiting'" groups="his_hr_dossier.group_hr_head,his_hr_dossier.group_hr_director"/>
+                    <button name="action_his_regularise" type="object" string="Regularise" class="btn-primary"
+                        invisible="not to_regularise" groups="his_hr_dossier.group_hr_head,his_hr_dossier.group_hr_director"/>
+                    <button name="action_his_refuse_emergency" type="object" string="Refuse (hours kept)"
+                        invisible="not to_regularise" groups="his_hr_dossier.group_hr_head,his_hr_dossier.group_hr_director"
+                        confirm="The hours were worked on the manager's order and stay due. Refuse the emergency anyway?"/>
+                    <button name="action_his_agree" type="object" string="Agree to Recover" class="btn-primary"
+                        invisible="state != 'approved' or counterpart != 'recovery' or consent"/>
+                    <button name="action_his_decline" type="object" string="Decline (Be Paid)"
+                        invisible="state != 'approved' or counterpart != 'recovery' or consent"/>
                     <field name="state" widget="statusbar" invisible="not state"/>
                 </header>
                 <sheet>
+                    <div class="alert alert-warning" role="alert" invisible="not over_cap">
+                        This emergency goes beyond the daily or weekly caps.
+                    </div>
                     <group>
                         <group>
                             <field name="employee_id" readonly="state" options="{'no_create': True}"/>
                             <field name="kind" readonly="state"/>
                             <field name="date" readonly="state"/>
+                            <field name="time_start" widget="float_time" readonly="state"/>
                             <!-- En heures decimales : « 00:00 » se lisait comme une heure de la journee. -->
                             <field name="hours" string="Hours to Work" options="{'digits': [4, 2]}" readonly="state"/>
+                            <field name="reason_id" required="1" readonly="state" options="{'no_create': True, 'no_open': True}"/>
                         </group>
                         <group>
+                            <field name="counterpart" readonly="state"/>
+                            <field name="recovery_date" invisible="counterpart != 'recovery'" readonly="state"/>
+                            <field name="consent" invisible="not consent"/>
+                            <field name="consent_paper" invisible="not consent_paper"/>
+                            <field name="regularisation" invisible="not regularisation"/>
                             <field name="requested_by_id" invisible="not id"/>
+                            <field name="over_cap" invisible="1"/>
+                            <field name="to_regularise" invisible="1"/>
                         </group>
                     </group>
-                    <field name="reason" placeholder="Why the work is needed"/>
+                    <field name="reason" placeholder="Details, if needed"/>
+                    <group invisible="state != 'waiting' and not refusal_reason">
+                        <field name="refusal_reason" readonly="state != 'waiting'"
+                            groups="his_hr_dossier.group_hr_head,his_hr_dossier.group_hr_director"/>
+                    </group>
                 </sheet>
                 <chatter/>
             </form>
@@ -51,11 +81,42 @@
         <field name="arch" type="xml">
             <search>
                 <field name="employee_id"/>
+                <field name="department_id"/>
+                <field name="reason_id"/>
                 <filter name="waiting" string="Waiting for a Decision" domain="[('state', '=', 'waiting')]"/>
+                <filter name="to_regularise" string="Emergencies to Regularise" domain="[('to_regularise', '=', True)]"/>
                 <filter name="emergency" string="Emergencies" domain="[('kind', '=', 'emergency')]"/>
+                <filter name="recovery" string="Recovery" domain="[('counterpart', '=', 'recovery')]"/>
                 <separator/>
                 <filter name="date" date="date"/>
+                <group>
+                    <filter name="group_department" string="Department" context="{'group_by': 'department_id'}"/>
+                    <filter name="group_reason" string="Reason" context="{'group_by': 'reason_id'}"/>
+                    <filter name="group_month" string="Month" context="{'group_by': 'date:month'}"/>
+                </group>
             </search>
+        </field>
+    </record>
+    <record id="his_hr_overtime_request_view_pivot" model="ir.ui.view">
+        <field name="name">his.hr.overtime.request.pivot</field>
+        <field name="model">his.hr.overtime.request</field>
+        <field name="arch" type="xml">
+            <pivot string="Overtime" sample="1">
+                <field name="department_id" type="row"/>
+                <field name="date" interval="month" type="col"/>
+                <field name="hours" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="his_hr_overtime_request_view_graph" model="ir.ui.view">
+        <field name="name">his.hr.overtime.request.graph</field>
+        <field name="model">his.hr.overtime.request</field>
+        <field name="arch" type="xml">
+            <graph string="Overtime" type="bar" sample="1">
+                <field name="date" interval="month"/>
+                <field name="reason_id"/>
+                <field name="hours" type="measure"/>
+            </graph>
         </field>
     </record>
     <!-- Les heures faites par l'agent de pointage : la direction les approuve (elle n'a pas l'application Presences). -->
@@ -88,10 +149,38 @@
     <record id="action_his_hr_overtime_request" model="ir.actions.act_window">
         <field name="name">Overtime Requests</field>
         <field name="res_model">his.hr.overtime.request</field>
-        <field name="view_mode">list,form</field>
+        <field name="view_mode">list,form,pivot,graph</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_empty_folder">No overtime request</p>
-            <p>Ask for overtime before it is worked: the request states the date, the planned hours and the reason, and goes to approval.</p>
+            <p>Ask for overtime at least 24 hours before it is worked: date, start, hours, reason, paid or recovered. The HR Manager decides. An emergency is the manager's order, regularised by HR the next morning.</p>
         </field>
+    </record>
+    <record id="action_his_hr_overtime_request_mine" model="ir.actions.act_window">
+        <field name="name">My Overtime</field>
+        <field name="res_model">his.hr.overtime.request</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('employee_id.user_id', '=', uid)]</field>
+        <field name="context">{'create': 0}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_empty_folder">No overtime</p>
+            <p>The overtime your manager asks of you appears here. When it is to be recovered, agree or decline: declined, it is paid.</p>
+        </field>
+    </record>
+    <record id="his_hr_overtime_reason_view_list" model="ir.ui.view">
+        <field name="name">his.hr.overtime.reason.list</field>
+        <field name="model">his.hr.overtime.reason</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" class="o_his_ui">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_his_hr_overtime_reason" model="ir.actions.act_window">
+        <field name="name">Overtime Reasons</field>
+        <field name="res_model">his.hr.overtime.reason</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'active_test': False}</field>
     </record>
 </odoo>

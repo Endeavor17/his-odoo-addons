@@ -20,7 +20,29 @@ class ResConfigSettings(models.TransientModel):
     his_hr_threshold_late_count = fields.Integer(
         string="Alert above late arrivals a month (0 = off)", config_parameter="his_hr.threshold_late_count"
     )
-    his_hr_overtime_hr_threshold_hours = fields.Integer(
-        string="HR Manager approves overtime above (hours a month, 0 = never)",
-        config_parameter="his_hr.overtime_hr_threshold_hours",
+    his_hr_overtime_notice_hours = fields.Integer(
+        string="Request overtime at least (hours before it starts)",
+        config_parameter="his_hr.overtime_notice_hours",
+        default=24,
+    )
+    his_hr_overtime_daily_max_hours = fields.Integer(
+        string="Working day at most (hours, overtime included)",
+        config_parameter="his_hr.overtime_daily_max_hours",
+        default=12,
+    )
+    his_hr_overtime_weekly_max_hours = fields.Integer(
+        string="Overtime at most (hours a week)", config_parameter="his_hr.overtime_weekly_max_hours", default=8
+    )
+    his_hr_overtime_monthly_max_hours = fields.Integer(
+        string="Overtime at most (hours a month, 0 = no cap)", config_parameter="his_hr.overtime_monthly_max_hours"
+    )
+    his_hr_overtime_decision_lead_hours = fields.Integer(
+        string="Escalate an undecided request (hours before it starts)",
+        config_parameter="his_hr.overtime_decision_lead_hours",
+        default=4,
+    )
+    his_hr_overtime_recurring_months = fields.Integer(
+        string="Alert when a reason recurs (months in a row)",
+        config_parameter="his_hr.overtime_recurring_months",
+        default=3,
     )

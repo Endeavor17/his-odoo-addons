@@ -8,6 +8,8 @@
                 <field name="date"/>
                 <field name="kind"/>
                 <field name="employee_id"/>
+                <field name="department_id" optional="show"/>
+                <field name="overtime_reason_id" optional="show"/>
                 <field name="value"/>
                 <field name="threshold"/>
                 <field name="activity_ids" widget="list_activity" optional="show"/>
@@ -24,6 +26,8 @@
                         <field name="kind"/>
                         <field name="date"/>
                         <field name="employee_id" invisible="not employee_id"/>
+                        <field name="department_id" invisible="not department_id"/>
+                        <field name="overtime_reason_id" invisible="not overtime_reason_id"/>
                         <field name="value" invisible="not employee_id"/>
                         <field name="threshold" invisible="not employee_id"/>
                     </group>

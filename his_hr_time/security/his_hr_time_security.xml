@@ -24,6 +24,9 @@
         <field name="model_id" ref="model_his_hr_time_anomaly"/>
         <field name="domain_force">[('employee_id.user_id', '=', user.id)]</field>
         <field name="groups" eval="[(4, ref('his_hr_leave.group_hr_employee'))]"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
     </record>
     <record id="rule_anomaly_team" model="ir.rule">
         <field name="name">Attendance anomaly: the manager's team</field>
@@ -45,10 +48,12 @@
         <field name="domain_force" eval="&quot;[('employee_id.user_id.all_group_ids', 'in', [%s])]&quot; % ref('his_hr_dossier.group_hr_attendance')"/>
         <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_director'))]"/>
     </record>
+    <!-- La direction decide des demandes de la Responsable RH et de celles qui la concernent, recoit
+         les escalades et lit les rapports (02a Δ5, Δ7) : elle lit toutes les demandes. -->
     <record id="rule_overtime_director" model="ir.rule">
-        <field name="name">Overtime request: the attendance officer's, for the executive director</field>
+        <field name="name">Overtime request: all, for the executive director</field>
         <field name="model_id" ref="model_his_hr_overtime_request"/>
-        <field name="domain_force" eval="&quot;[('employee_id.user_id.all_group_ids', 'in', [%s])]&quot; % ref('his_hr_dossier.group_hr_attendance')"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
         <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_director'))]"/>
     </record>
 
@@ -96,5 +101,22 @@
         <field name="model_id" ref="model_his_hr_time_alert"/>
         <field name="domain_force">[(1, '=', 1)]</field>
         <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_attendance')), (4, ref('his_hr_dossier.group_hr_admin'))]"/>
+    </record>
+    <!-- Le salarie lit ses propres demandes (et y donne son accord a la recuperation). -->
+    <record id="rule_overtime_own" model="ir.rule">
+        <field name="name">Overtime request: the employee's own</field>
+        <field name="model_id" ref="model_his_hr_overtime_request"/>
+        <field name="domain_force">[('employee_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('his_hr_leave.group_hr_employee'))]"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <!-- La direction voit les motifs d'heures supplementaires qui reviennent (02a Δ7). -->
+    <record id="rule_alert_director" model="ir.rule">
+        <field name="name">Attendance alert: recurring overtime reasons, for the executive director</field>
+        <field name="model_id" ref="model_his_hr_time_alert"/>
+        <field name="domain_force">[('kind', '=', 'recurring_reason')]</field>
+        <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_director'))]"/>
     </record>
 </odoo>

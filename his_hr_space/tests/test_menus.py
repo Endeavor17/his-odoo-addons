@@ -55,6 +55,7 @@ class TestMenusSixEntrees(HisSpaceCase):
                     "his_hr_leave.menu_his_my_documents",
                     "his_hr_mobility.menu_his_mobility_request",
                     "his_hr_time.menu_his_my_anomalies",
+                    "his_hr_time.menu_his_my_overtime",
                     "his_hr_training.menu_his_team_training",
                     "his_hr_training.menu_his_training_need",
                 ]
