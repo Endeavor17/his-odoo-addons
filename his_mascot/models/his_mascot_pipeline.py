@@ -1,6 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 import logging
 import re
+import time
 
 from odoo import api, models
 from odoo.tools.translate import LazyTranslate
@@ -37,6 +38,13 @@ _LINKISH = re.compile(r"http|www\.|<|\]\(", re.IGNORECASE)
 _DIGITS = re.compile("[0-9\u0660-\u0669\u06f0-\u06f9]")
 _SENTENCE_END = re.compile(r"[.!?\u061f\u3002](?=\s|$)")
 DEFAULT_BASE_URL = "https://integrate.api.nvidia.com/v1"
+# un modele qui ne repond pas est saute 15 minutes ; une panne de tout le fournisseur, 1 minute
+MODEL_DOWN_MINUTES = 15
+PROVIDER_DOWN_MINUTES = 1
+# budget d'une question : le delai du modele + 4 s pour un second essai, qui n'a lieu qu'avec 2 s ou plus
+BUDGET_EXTRA = 4
+MIN_SECOND_ATTEMPT = 2
+MAX_ATTEMPTS = 2
 # (parametre, defaut) des reglages entiers du modele
 INT_PARAMS = {
     "timeout": ("llm_timeout", 8),
@@ -45,6 +53,10 @@ INT_PARAMS = {
     "daily": ("llm_daily_cap", 500),
     "concurrent": ("llm_max_concurrent", 2),
 }
+
+
+def _clock():
+    return time.monotonic()
 
 
 def url_allowed(url):
@@ -120,15 +132,16 @@ class HisMascotPipeline(models.AbstractModel):
             return None
         offered = {helper.name: helper for helper in self.env["his.mascot.helper"]._offered(self.env.user)}
         tools = [llm.tool_spec(h.name, h.description, h.parameters) for h in offered.values()]
-        models_ = self.env["his.mascot.llm.model"]._usable()
-        if not models_:
+        Model = self.env["his.mascot.llm.model"]
+        usable = Model._usable()
+        # tous en panne : rien ne part, et ni place ni limite n'est consommee
+        if not usable:
             return None
         if not self._acquire_slot(config["concurrent"]):
             return None
         if not self.env["his.mascot.usage"]._reserve(config["hourly"], config["daily"]):
             return None
-        payload = llm.build_payload(self._system_prompt(), text, models_[0].name, config["max_tokens"], tools)
-        result, _failure = llm.complete(config["base_url"], config["api_key"], payload, config["timeout"])
+        result = self._call_models(usable, config, text, tools)
         if not result:
             return None
         if "tool" in result:
@@ -147,6 +160,33 @@ class HisMascotPipeline(models.AbstractModel):
             return card
         text = _checked_reply(result.get("text"), self.env["his.mascot.badword"])
         return {"kind": "chat", "text": text} if text else None
+
+    @api.model
+    def _call_models(self, usable, config, text, tools):
+        """Le premier modele qui repond, au plus deux essais dans le budget. Marque ceux qui echouent."""
+        Model = self.env["his.mascot.llm.model"]
+        timeout = config["timeout"]
+        end = _clock() + timeout + BUDGET_EXTRA
+        system_prompt = self._system_prompt()
+        for attempt, model in enumerate(usable[:MAX_ATTEMPTS]):
+            left = end - _clock()
+            if attempt and left < MIN_SECOND_ATTEMPT:
+                return None
+            given = min(timeout, left)
+            payload = llm.build_payload(system_prompt, text, model.name, config["max_tokens"], tools)
+            result, failure = llm.complete(config["base_url"], config["api_key"], payload, given)
+            if failure is None:
+                if model.down_until or model.down_since:
+                    Model._clear(model.ids)
+                return result
+            if failure in llm.PROVIDER_LEVEL:
+                # la cle, la limite ou le reseau : le modele suivant echouerait pareil
+                Model._mark(Model.sudo().search([]).ids, failure, PROVIDER_DOWN_MINUTES)
+                return None
+            # un second essai trop court ne prouve pas qu'un modele sain est en panne
+            if not (failure == "timeout" and given < timeout):
+                Model._mark(model.ids, failure, MODEL_DOWN_MINUTES)
+        return None
 
     @api.model
     def _llm_config(self):

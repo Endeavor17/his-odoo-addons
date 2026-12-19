@@ -6,6 +6,7 @@ from . import (
     test_llm_models,
     test_llm_pipeline,
     test_llm_settings,
+    test_llm_switching,
     test_module,
     test_pipeline,
     test_settings,

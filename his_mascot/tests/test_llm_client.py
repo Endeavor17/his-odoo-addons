@@ -193,6 +193,7 @@ class TestLlmClient(BaseCase):
             (requests.ConnectionError(), "unreachable"),
             (requests.exceptions.SSLError(), "unreachable"),
             (requests.ReadTimeout(), "timeout"),
+            (requests.Timeout(), "timeout"),
         ):
             with patch(POST, side_effect=exc):
                 self.assertEqual(llm.complete("http://llm.invalid/v1", "k", {}, 8), (None, code), exc)

@@ -11,6 +11,7 @@ from ..models.his_mascot_pipeline import LOCK_KEY
 from ..tools import llm
 from .common import enable_llm
 from .test_llm_client import answer, tool_call
+from .test_llm_switching import _reset_marks
 
 POST = "odoo.addons.his_mascot.tools.llm.requests.post"
 
@@ -38,6 +39,8 @@ class TestLlmPipeline(TransactionCase):
         with self.registry.cursor() as cr:
             cr.execute("DELETE FROM his_mascot_usage WHERE id > %s", [self.max_usage])
             cr.execute("DELETE FROM his_mascot_helper_count WHERE id > %s", [self.max_count])
+        # un modele en panne est marque dans sa propre transaction aussi
+        _reset_marks(self.registry)
         super().tearDown()
 
     def _max_id(self, table):
@@ -78,13 +81,6 @@ class TestLlmPipeline(TransactionCase):
         icp = self.env["ir.config_parameter"].sudo()
         icp.set_param("his_mascot.llm_enabled", False)
         reply, post = self._ask("où est ma demande", answer({"content": "Hello"}))
-        self.assertEqual(reply["kind"], "fallback")
-        post.assert_not_called()
-        enable_llm(self.env, [self.user])
-        with self.env.cr.savepoint(flush=False) as savepoint:
-            self.env["his.mascot.llm.model"].search([]).unlink()  # liste vide = modele eteint
-            reply, post = self._ask("où est ma demande", answer({"content": "Hello"}))
-            savepoint.rollback()
         self.assertEqual(reply["kind"], "fallback")
         post.assert_not_called()
         enable_llm(self.env)  # un groupe pilote dont la personne n'est pas
@@ -211,8 +207,20 @@ class TestLlmPipeline(TransactionCase):
     def test_nothing_logged(self):
         with self.assertNoLogs("odoo.addons.his_mascot", level="DEBUG"):
             self._ask("ça va mon ami secret ?", answer({"content": "Bien."}))
-            with self._reserved(), patch(POST, side_effect=requests.Timeout()):
-                self.assertEqual(self.pipe._reply("ça va mon ami secret ?")["kind"], "fallback")
+        # une panne ne journalise que le nom du modele et le motif
+        with (
+            self.assertLogs("odoo.addons.his_mascot", level="DEBUG") as logs,
+            self._reserved(),
+            patch(POST, side_effect=requests.Timeout()),
+        ):
+            self.assertEqual(self.pipe._reply("ça va mon ami secret ?")["kind"], "fallback")
+        self.assertEqual(
+            [record.getMessage() for record in logs.records],
+            [
+                "Mascot model ['qwen/qwen4-35b-a3b'] marked down: timeout",
+                "Mascot model ['minimaxai/minimax-m3.1-flash'] marked down: timeout",
+            ],
+        )
         with (
             patch.object(type(HELPERS["find_menu"]), "run", side_effect=ValueError("ami secret")),
             self.assertLogs("odoo.addons.his_mascot", level="DEBUG") as logs,

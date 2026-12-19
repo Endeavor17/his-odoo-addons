@@ -1,4 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
+import logging
+
 from odoo import api, fields, models
 from odoo.tools.misc import format_datetime
 
@@ -10,6 +12,8 @@ REASONS = [
     ("key_refused", "Key refused"),
     ("unreachable", "Provider unreachable"),
 ]
+_logger = logging.getLogger(__name__)
+
 MARK_FIELDS = {"down_until": False, "down_since": False, "down_reason": False, "missing": False}
 
 
@@ -75,3 +79,36 @@ class HisMascotLlmModel(models.Model):
     @api.model
     def _clear_marks(self):
         self.sudo().search([]).write(MARK_FIELDS)
+
+    @api.model
+    def _mark(self, ids, reason, minutes):
+        """Saute ces modeles pendant `minutes`, dans une transaction a part validee tout de suite : la marque tient
+        meme si la requete echoue, et une personne sans droits peut la poser. Une ligne verrouillee (un admin qui
+        enregistre, la tache horaire) est sautee, jamais attendue : une marque manquee ne coute rien. Ni write_uid
+        ni write_date : la marque ne dit pas qui a pose la question."""
+        with self.env.registry.cursor() as cr:
+            cr.execute(
+                """WITH t AS (SELECT (now() AT TIME ZONE 'UTC') + make_interval(mins => %(minutes)s) AS until)
+                   UPDATE his_mascot_llm_model m
+                      SET down_reason = CASE WHEN m.down_until > t.until THEN m.down_reason ELSE %(reason)s END,
+                          down_until = GREATEST(m.down_until, t.until),
+                          down_since = COALESCE(m.down_since, now() AT TIME ZONE 'UTC')
+                     FROM t
+                    WHERE m.id IN (SELECT id FROM his_mascot_llm_model WHERE id = ANY(%(ids)s) FOR UPDATE SKIP LOCKED)
+                RETURNING m.name""",
+                {"minutes": minutes, "reason": reason, "ids": list(ids)},
+            )
+            names = sorted(row[0] for row in cr.fetchall())
+        if names:
+            # le nom du modele et le motif seulement : ni le message, ni la reponse
+            _logger.info("Mascot model %s marked down: %s", names, reason)
+
+    @api.model
+    def _clear(self, ids):
+        """Le modele a repondu : il remarche. Meme transaction a part, memes lignes verrouillees sautees."""
+        with self.env.registry.cursor() as cr:
+            cr.execute(
+                """UPDATE his_mascot_llm_model SET down_until = NULL, down_since = NULL, down_reason = NULL
+                    WHERE id IN (SELECT id FROM his_mascot_llm_model WHERE id = ANY(%s) FOR UPDATE SKIP LOCKED)""",
+                [list(ids)],
+            )

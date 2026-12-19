@@ -103,9 +103,12 @@ def complete(base_url, api_key, payload, timeout):
             stream=True,
             allow_redirects=False,
         )
-    except requests.ReadTimeout:
+    # ConnectTimeout est aussi un Timeout : a tester d'abord
+    except requests.ConnectTimeout:
+        return None, "unreachable"
+    except requests.Timeout:
         return None, "timeout"
-    # ConnectTimeout, erreur DNS ou TLS : tout le fournisseur, pas un modele
+    # erreur de connexion, DNS ou TLS : tout le fournisseur, pas un modele
     except (requests.RequestException, ValueError, OSError):
         return None, "unreachable"
     try:
