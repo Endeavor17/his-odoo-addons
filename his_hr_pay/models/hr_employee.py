@@ -76,7 +76,16 @@ class HrEmployee(models.Model):
         for credit in (
             self.env["hr.leave.allocation"]
             .sudo()
-            .search([("employee_id", "=", self.id), ("his_paid_date", ">=", first), ("his_paid_date", "<=", last)])
+            .search(
+                [
+                    ("employee_id", "=", self.id),
+                    ("holiday_status_id", "=", ref("his_hr_time.leave_type_recovery").id),
+                    ("state", "=", "validate"),
+                    ("his_derogation", "=", "paid"),
+                    ("his_paid_date", ">=", first),
+                    ("his_paid_date", "<=", last),
+                ]
+            )
         ):
             if credit.his_origin in items and float_compare(credit.his_paid_hours, 0, 2) > 0:
                 quantities[items[credit.his_origin]] += credit.his_paid_hours

@@ -199,3 +199,95 @@ class TestRecovery(OvertimeWeekCase):
                 self.env["his.hr.recovery.derogation"].with_user(user).create(
                     {"allocation_id": credit.id, "decision": "pay"}
                 ).action_confirm()
+
+    # --- Revue : portes natives de hr_holidays ------------------------------------
+
+    def test_employee_cannot_create_own_credit(self):
+        Allocation = self.Allocation.with_user(self.employee_user)
+        with self.assertRaises(AccessError):
+            Allocation.create(
+                {
+                    "name": "Mine",
+                    "employee_id": self.employee.id,
+                    "holiday_status_id": self.recovery_type.id,
+                    "number_of_days": 3,
+                    "his_origin": "overtime",
+                    "his_paid_hours": 24,
+                    "his_paid_date": date(2027, 3, 10),
+                }
+            )
+
+    def test_manager_cannot_edit_a_credit(self):
+        self._validated_b()
+        credit = self._credits()
+        for vals in ({"number_of_days": 5}, {"date_to": date(2027, 6, 30)}, {"his_paid_hours": 4}):
+            with self.subTest(vals), self.assertRaises(AccessError), self.cr.savepoint():
+                credit.with_user(self.manager_user).write(vals)
+
+    def test_leave_cannot_become_recovery(self):
+        unpaid = self.env.ref("his_hr_leave.leave_type_unpaid")
+        self._validated_b()
+        leave = (
+            self.env["hr.leave"]
+            .with_user(self.employee_user)
+            .create(
+                {
+                    "employee_id": self.employee.id,
+                    "holiday_status_id": unpaid.id,
+                    "request_date_from": date(2027, 3, 29),
+                    "request_date_to": date(2027, 3, 29),
+                }
+            )
+        )
+        with self.assertRaises(AccessError):
+            leave.with_user(self.employee_user).write({"holiday_status_id": self.recovery_type.id})
+        with self.assertRaises(AccessError):
+            self.env["hr.leave"].with_user(self.employee_user).with_context(
+                leave_fast_create=True, default_holiday_status_id=self.recovery_type.id
+            ).create(
+                {
+                    "employee_id": self.employee.id,
+                    "request_date_from": date(2027, 3, 30),
+                    "request_date_to": date(2027, 3, 30),
+                }
+            )
+
+    def test_recovery_day_not_edited_by_hand(self):
+        self._validated_b(recovery_date=date(2027, 3, 24))
+        leave = self._recovery_leaves()
+        with self.assertRaises(AccessError):
+            leave.with_user(self.manager_user).write({"request_hour_to": 16})
+        cancel = self.env["hr.holidays.cancel.leave"].with_user(self.employee_user).create({"leave_id": leave.id})
+        with self.assertRaises(AccessError):
+            cancel.action_cancel_leave()
+
+    def test_director_sees_the_credits(self):
+        self._validated_b()
+        self.env.invalidate_all()
+        self.assertIn(self._credits(), self.Allocation.with_user(self.director_user).search([]))
+
+    def test_second_payment_refused(self):
+        self._validated_b()
+        credit = self._credits()
+        credit.with_user(self.manager_user).action_his_ask_derogation()
+        with freeze_time("2027-04-22 06:00:00"):
+            self._decide(credit, decision="pay")
+            credit.sudo().his_derogation = "asked"
+            with self.assertRaises(UserError):
+                self._decide(credit, decision="pay")
+
+    def test_plan_only_a_recovery_credit_with_positive_hours(self):
+        self._validated_b()
+        annual = self.Allocation.sudo().create(
+            {
+                "name": "Annual",
+                "employee_id": self.employee.id,
+                "holiday_status_id": self.env.ref("his_hr_leave.leave_type_annual").id,
+                "number_of_days": 5,
+            }
+        )
+        with freeze_time(VALIDATION_B):
+            with self.assertRaises(UserError):
+                self._plan(annual, date(2027, 3, 29), 2)
+            with self.assertRaises(UserError):
+                self._plan(self._credits(), date(2027, 3, 29), 0)

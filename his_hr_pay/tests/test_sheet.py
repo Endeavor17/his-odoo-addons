@@ -342,3 +342,20 @@ class TestSheetOvertimeWeeks(HisPayCase):
         sheet = self._sheet()
         self.assertNotIn("leave_no_item", sheet.issue_ids.mapped("kind"))
         self.assertEqual(self._quantities(sheet)[self.item("worked_days")], 20)
+
+    def test_only_paid_recovery_credits_reach_the_sheet(self):
+        credit = self._credit("overtime", 3)
+        credit.sudo().his_derogation = False
+        self.assertNotIn(self.item("recovery_unused_overtime"), self._quantities(self._sheet()))
+
+    def test_recovery_paid_into_a_locked_month_refused(self):
+        self._locked()
+        credit = self._credit("overtime", 0)
+        credit.sudo().write({"his_derogation": "asked", "his_paid_hours": 0, "his_paid_date": False})
+        wizard = (
+            self.env["his.hr.recovery.derogation"]
+            .with_user(self.director_user)
+            .create({"allocation_id": credit.id, "decision": "pay"})
+        )
+        with freeze_time("2027-02-26 10:00:00"), self.assertRaisesRegex(UserError, "locked"):
+            wizard.action_confirm()

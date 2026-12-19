@@ -2458,3 +2458,27 @@ msgstr "لا يمكنك البتّ في استرجاعك."
 #: code:addons/his_hr_time/models/hr_leave_allocation.py:0
 msgid "Your manager sets your recovery days."
 msgstr "يحدد مسؤولك أيام استرجاعك."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/hr_leave_allocation.py:0
+msgid "Give the number of hours to recover."
+msgstr "حدّد عدد الساعات المراد استرجاعها."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/hr_leave_allocation.py:0
+msgid "Recovery credits come from validated overtime weeks; they are not edited by hand."
+msgstr "أرصدة الاسترجاع تأتي من أسابيع الساعات الإضافية المصادق عليها؛ ولا تُعدَّل يدويًا."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/wizards/his_hr_recovery.py:0
+msgid "These hours were already paid once: postpone or impose a day for the rest."
+msgstr "دُفعت هذه الساعات مرة من قبل: أجّل أو افرض يومًا للباقي."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/hr_leave_allocation.py:0
+msgid "This is not a recovery credit."
+msgstr "هذا ليس رصيد استرجاع."

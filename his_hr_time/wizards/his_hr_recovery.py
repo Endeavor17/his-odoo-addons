@@ -46,6 +46,7 @@ class HisHrRecoveryDerogation(models.TransientModel):
         self.ensure_one()
         if not self.env.su and not self.env.user.has_group(GROUP_DIRECTOR):
             raise AccessError(_("Only the executive director decides a recovery derogation."))
+        self.allocation_id._his_check_recovery()
         credit = self.allocation_id.sudo()
         if credit.employee_id.user_id == self.env.user:
             raise AccessError(_("You cannot decide on your own recovery."))
@@ -53,6 +54,9 @@ class HisHrRecoveryDerogation(models.TransientModel):
             raise UserError(_("No derogation was asked for this recovery."))
         today = fields.Date.context_today(self)
         if self.decision == "pay":
+            if credit.his_paid_hours:
+                raise UserError(_("These hours were already paid once: postpone or impose a day for the rest."))
+            self.allocation_id._his_check_paid_month(today)
             credit.write(
                 {"his_paid_hours": credit.his_remaining_hours, "his_paid_date": today, "his_derogation": "paid"}
             )

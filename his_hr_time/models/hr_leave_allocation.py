@@ -15,20 +15,56 @@ class HrLeaveType(models.Model):
     )
 
 
+def _his_manager_only(env, records, type_id=None):
+    """Vrai si l'un des enregistrements, ou le type vise, est un type pose par la responsable ou la RH."""
+    types = records.sudo().holiday_status_id | env["hr.leave.type"].sudo().browse(type_id or [])
+    return bool(types.filtered("his_manager_only"))
+
+
 class HrLeave(models.Model):
+    """Une recuperation ne se demande pas, ne se modifie pas et ne s'annule pas a la
+    main : la responsable ou la RH la pose (assistant), la direction l'impose."""
+
     _inherit = "hr.leave"
 
     his_allocation_id = fields.Many2one("hr.leave.allocation", string="Recovery Credit", readonly=True, index=True)
 
+    def _his_refuse_manual(self, type_id=None):
+        if not self.env.su and _his_manager_only(self.env, self, type_id):
+            raise AccessError(_("This time off is set by the manager or HR, not requested."))
+
     @api.model_create_multi
     def create(self, vals_list):
-        if not self.env.su:
-            types = self.env["hr.leave.type"].browse(
-                [v.get("holiday_status_id") for v in vals_list if v.get("holiday_status_id")]
-            )
-            if types.filtered("his_manager_only"):
-                raise AccessError(_("This time off is set by the manager or HR, not requested."))
-        return super().create(vals_list)
+        for vals in vals_list:
+            self._his_refuse_manual(vals.get("holiday_status_id") or self.env.context.get("default_holiday_status_id"))
+        leaves = super().create(vals_list)
+        leaves._his_refuse_manual()
+        return leaves
+
+    def write(self, vals):
+        self._his_refuse_manual(vals.get("holiday_status_id"))
+        return super().write(vals)
+
+    def unlink(self):
+        self._his_refuse_manual()
+        return super().unlink()
+
+    def _action_user_cancel(self, reason=None):
+        # L'annulation par le salarie passe en sudo dans le coeur : un jour impose par la direction reste.
+        self._his_refuse_manual()
+        return super()._action_user_cancel(reason)
+
+
+# Poses par le systeme et les assistants seulement.
+HIS_CREDIT_FIELDS = {
+    "his_week_id",
+    "his_origin",
+    "his_plan_by",
+    "his_reminded",
+    "his_derogation",
+    "his_paid_hours",
+    "his_paid_date",
+}
 
 
 class HrLeaveAllocation(models.Model):
@@ -55,6 +91,44 @@ class HrLeaveAllocation(models.Model):
     his_leave_ids = fields.One2many("hr.leave", "his_allocation_id", string="Recovery Days")
     his_remaining_hours = fields.Float(string="Hours Left", compute="_compute_his_remaining_hours")
 
+    # --- Un credit ne se cree ni ne se modifie a la main (sinon des heures payees sans la direction).
+
+    def _his_refuse_manual(self, vals=None):
+        if self.env.su:
+            return
+        vals = vals or {}
+        if HIS_CREDIT_FIELDS & vals.keys() or _his_manager_only(self.env, self, vals.get("holiday_status_id")):
+            raise AccessError(_("Recovery credits come from validated overtime weeks; they are not edited by hand."))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            self._his_refuse_manual(
+                {
+                    **vals,
+                    "holiday_status_id": vals.get("holiday_status_id")
+                    or self.env.context.get("default_holiday_status_id"),
+                }
+            )
+        credits = super().create(vals_list)
+        credits._his_refuse_manual()
+        return credits
+
+    def write(self, vals):
+        self._his_refuse_manual(vals)
+        return super().write(vals)
+
+    def unlink(self):
+        self._his_refuse_manual()
+        return super().unlink()
+
+    def _his_check_recovery(self):
+        if self.sudo().filtered(lambda c: not c.holiday_status_id.his_manager_only):
+            raise UserError(_("This is not a recovery credit."))
+
+    def _his_check_paid_month(self, day):
+        """Point d'accroche : la paie refuse un paiement date d'un mois verrouille."""
+
     @api.depends("number_of_hours_display", "his_paid_hours", "his_leave_ids.number_of_hours", "his_leave_ids.state")
     def _compute_his_remaining_hours(self):
         for credit in self:
@@ -71,6 +145,7 @@ class HrLeaveAllocation(models.Model):
 
     def _his_check_planner(self):
         """La responsable du salarie ou l'administration RH ; jamais le salarie lui-meme."""
+        self._his_check_recovery()
         if self.env.su:
             return
         user = self.env.user
@@ -94,7 +169,10 @@ class HrLeaveAllocation(models.Model):
         """Une absence « Recuperation » validee ce jour-la, depuis la premiere heure de
         l'horaire, au plus les heures prevues ce jour et le solde."""
         self.ensure_one()
+        self._his_check_recovery()
         credit = self.sudo()
+        if hours <= 0:
+            raise UserError(_("Give the number of hours to recover."))
         if day > credit.date_to:
             raise UserError(
                 _("The recovery must be taken by %s: ask the executive director for a derogation.", credit.date_to)
