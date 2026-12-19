@@ -91,11 +91,9 @@ class TestLlmSettings(HttpCase):
     def test_llm_config_none_cases(self):
         enable_llm(self.env)
         config = self.pipe._llm_config()
-        self.assertEqual(config["model"], "test-model")
+        self.assertNotIn("model", config)
         self.assertEqual((config["timeout"], config["max_tokens"], config["concurrent"]), (8, 300, 2))
         self.assertEqual((config["hourly"], config["daily"]), (20, 500))
-        self.icp.set_param("his_mascot.llm_model", " ")
-        self.assertIsNone(self.pipe._llm_config())
         enable_llm(self.env, base_url=" ")
         self.assertIsNone(self.pipe._llm_config())
         enable_llm(self.env, base_url="javascript:alert(1)")
@@ -109,13 +107,10 @@ class TestLlmSettings(HttpCase):
         self.icp.set_param("his_mascot.llm_base_url", False)
         self.assertEqual(self.pipe._llm_config()["base_url"], "https://integrate.api.nvidia.com/v1")
 
-    def test_default_model(self):
-        # le modele mesure le 2026-12-18 ; le defaut n'allume rien : interrupteur et groupe pilote restent vides
+    def test_no_model_field(self):
+        # un seul modele dans les reglages : remplace par la liste his.mascot.llm.model
+        self.assertNotIn("his_mascot_llm_model", self.env["res.config.settings"]._fields)
         enable_llm(self.env)
-        self.icp.set_param("his_mascot.llm_model", False)
-        self.assertEqual(self.pipe._llm_config()["model"], "minimaxai/minimax-m3.1-flash")
-        settings = self.env["res.config.settings"].create({})
-        self.assertEqual(settings.his_mascot_llm_model, "minimaxai/minimax-m3.1-flash")
         self.icp.set_param("his_mascot.llm_enabled", False)
         self.assertIsNone(self.pipe._llm_config())
 

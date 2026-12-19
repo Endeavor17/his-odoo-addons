@@ -36,15 +36,31 @@ The model is off by default.
 5. A text reply is refused if it holds a link, a tag, a listed word or any digit, and is labelled
    "Chat, not from the ERP".
 
-**Settings > General Settings > Mascot > Language model** (system admins only): switch, endpoint, model, API key
-(write-only: the form never shows it back; "Remove key" deletes it), model (default `minimaxai/minimax-m3.1-flash`:
-on 2026-12-18 it routed 9 of 10 questions right within 2.5 s; Kimi K3.1 Pro answered none within 8 s), who may use it (empty = nobody), deadline
+**Settings > General Settings > Mascot > Language model** (system admins only): switch, endpoint, API key
+(write-only: the form never shows it back; "Remove key" deletes it), who may use it (empty = nobody), deadline
 (8 s), reply length, limits (20 messages per person per hour, 500 per day for everyone, 2 calls at the same time),
-the persona text, and the **Helpers** list (switch one off or keep it for some groups).
+the persona text, the **Models** list and the **Helpers** list (switch one off or keep it for some groups).
+
+**Models: a short ordered list, with automatic switching** (spec `docs/superpowers/specs/2026-12-19-his-mascot-model-list-design.md`).
+Only listed models ever receive a message; an empty list turns the model off. Default list: `qwen/qwen4-35b-a3b`,
+then `minimaxai/minimax-m3.1-flash` (on 2026-12-19 NVIDIA's free MiniMax stopped answering while Qwen 4 answered in
+1-5 s). Each question uses the first model not marked down:
+- no reply in time, "overloaded" (5xx) or a refused request: that model is skipped **15 minutes**, and the same
+  question tries the next model (two at most; budget = deadline + 4 s, a second try needs 2 s left; a short second
+  try that runs out of time marks nothing);
+- too many requests (429), key refused (401/403) or provider unreachable: **every** model is skipped **1 minute**,
+  no second try (the next model would fail the same way);
+- every model down: the scripted answers, then the fallback, at once, with no call and no limit spent;
+- an hourly task reads the provider's `/models` and skips listed models it no longer offers (nothing changes if the
+  list cannot be read, so a provider without `/models` is never punished);
+- the Models list shows "Working", "Down since 19/12 10:42: No reply in time", "Retrying (...)" or "Not in the
+  provider's list"; saving a new key, endpoint or switch clears every mark, and renaming a row clears its own.
+Marks hold a model name, times and a reason code: no text, no person (written without `write_uid`). The log line is
+`Mascot model [<names>] marked down: <reason>`.
 
 | Provider | Endpoint | Model (example) | Key |
 |---|---|---|---|
-| NVIDIA hosted (default) | `https://integrate.api.nvidia.com/v1` | `minimaxai/minimax-m3.1-flash` (default) | NVIDIA API key |
+| NVIDIA hosted (default) | `https://integrate.api.nvidia.com/v1` | `qwen/qwen4-35b-a3b`, `minimaxai/minimax-m3.1-flash` (default list) | NVIDIA API key |
 | vLLM (self-hosted) | `http://<host>:8000/v1` | the served model name | empty, or the server's key |
 | Ollama (self-hosted) | `http://<host>:11434/v1` | `llama3.1` | empty |
 

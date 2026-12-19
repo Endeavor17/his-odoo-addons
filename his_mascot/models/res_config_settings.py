@@ -2,7 +2,7 @@
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
-from .his_mascot_pipeline import DEFAULT_BASE_URL, DEFAULT_MODEL, url_allowed
+from .his_mascot_pipeline import DEFAULT_BASE_URL, url_allowed
 
 KEY_PARAM = "his_mascot.llm_api_key"
 
@@ -31,9 +31,6 @@ class ResConfigSettings(models.TransientModel):
         config_parameter="his_mascot.llm_base_url",
         default=DEFAULT_BASE_URL,
         groups="base.group_system",
-    )
-    his_mascot_llm_model = fields.Char(
-        "Model", config_parameter="his_mascot.llm_model", default=DEFAULT_MODEL, groups="base.group_system"
     )
     # Pas un champ config_parameter : get_values ne le remplit jamais, la cle ne revient pas au navigateur.
     his_mascot_llm_api_key = fields.Char("API key", groups="base.group_system")
@@ -87,11 +84,17 @@ class ResConfigSettings(models.TransientModel):
                 raise ValidationError(self.env._("The endpoint must start with http:// or https://."))
 
     def set_values(self):
+        icp = self.env["ir.config_parameter"].sudo()
+        before = (bool(icp.get_param("his_mascot.llm_enabled")), icp.get_param("his_mascot.llm_base_url") or "")
         res = super().set_values()
         key = (self.his_mascot_llm_api_key or "").strip()
         if key:
             # champ vide = garder la cle deja enregistree
-            self.env["ir.config_parameter"].sudo().set_param(KEY_PARAM, key)
+            icp.set_param(KEY_PARAM, key)
+        after = (bool(icp.get_param("his_mascot.llm_enabled")), icp.get_param("his_mascot.llm_base_url") or "")
+        if key or before != after:
+            # la cle ou l'adresse corrigee : un admin ne doit pas voir « en panne » jusqu'a 15 minutes
+            self.env["his.mascot.llm.model"]._clear_marks()
         if self.his_mascot_llm_api_key:
             # la table temporaire des reglages ne garde pas la cle jusqu'au nettoyage
             self.env.cr.execute(
@@ -104,4 +107,5 @@ class ResConfigSettings(models.TransientModel):
         # sans sudo : une methode publique, appelable en RPC sur un enregistrement vide ; les parametres
         # systeme ne s'ouvrent qu'aux administrateurs, qui seuls peuvent donc retirer la cle
         self.env["ir.config_parameter"].set_param(KEY_PARAM, False)
+        self.env["his.mascot.llm.model"]._clear_marks()
         return {"type": "ir.actions.client", "tag": "reload"}

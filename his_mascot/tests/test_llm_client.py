@@ -14,6 +14,7 @@ from odoo.tests import BaseCase, common, tagged
 from ..tools import llm
 
 POST = "odoo.addons.his_mascot.tools.llm.requests.post"
+GET = "odoo.addons.his_mascot.tools.llm.requests.get"
 
 
 class FakeResponse:
@@ -42,9 +43,14 @@ def tool_call(name, arguments):
 @tagged("post_install", "-at_install")
 class TestLlmClient(BaseCase):
     def _complete(self, response, key="k", timeout=8):
+        """(resultat, appel) ; le motif d'echec est verifie par _failure."""
         with patch(POST, return_value=response) as post:
-            result = llm.complete("http://llm.invalid/v1/", key, {"model": "m"}, timeout)
+            result, _failure = llm.complete("http://llm.invalid/v1/", key, {"model": "m"}, timeout)
         return result, post
+
+    def _failure(self, response, timeout=8):
+        with patch(POST, return_value=response):
+            return llm.complete("http://llm.invalid/v1/", "k", {"model": "m"}, timeout)
 
     def test_payload_exact(self):
         TOOL = llm.tool_spec("find_menu", "Find a screen", {"type": "object", "properties": {}})
@@ -117,7 +123,7 @@ class TestLlmClient(BaseCase):
     def test_complete_errors(self):
         for exc in (requests.Timeout(), requests.ConnectionError()):
             with patch(POST, side_effect=exc):
-                self.assertIsNone(llm.complete("http://llm.invalid/v1", "k", {}, 8))
+                self.assertIsNone(llm.complete("http://llm.invalid/v1", "k", {}, 8)[0])
         for status in (301, 401, 429, 500):
             response = answer({"content": "Hi"})
             response.status_code = status
@@ -173,8 +179,63 @@ class TestLlmClient(BaseCase):
         try:
             start = time.monotonic()
             with patch.object(requests.sessions.Session, "send", common._super_send):
-                self.assertIsNone(llm.complete(f"http://127.0.0.1:{listener.getsockname()[1]}/v1", "", {}, 0.5))
+                self.assertEqual(
+                    llm.complete(f"http://127.0.0.1:{listener.getsockname()[1]}/v1", "", {}, 0.5), (None, "timeout")
+                )
             self.assertLess(time.monotonic() - start, 1.5)
         finally:
             stop.set()
             listener.close()
+
+    def test_complete_failure_codes(self):
+        for exc, code in (
+            (requests.ConnectTimeout(), "unreachable"),
+            (requests.ConnectionError(), "unreachable"),
+            (requests.exceptions.SSLError(), "unreachable"),
+            (requests.ReadTimeout(), "timeout"),
+            (requests.Timeout(), "timeout"),
+        ):
+            with patch(POST, side_effect=exc):
+                self.assertEqual(llm.complete("http://llm.invalid/v1", "k", {}, 8), (None, code), exc)
+        for status, code in (
+            (429, "rate_limited"),
+            (401, "key_refused"),
+            (403, "key_refused"),
+            (503, "overloaded"),
+            (500, "overloaded"),
+            (404, "refused"),
+            (400, "refused"),
+            (302, "refused"),
+        ):
+            self.assertEqual(self._failure(FakeResponse(status=status)), (None, code), status)
+        self.assertEqual(self._failure(answer({"content": "Hi"})), ({"text": "Hi"}, None))
+        # en vie : la reponse est vide ou illisible, mais elle est arrivee en entier
+        self.assertEqual(self._failure(answer({"content": "  "})), (None, None))
+        self.assertEqual(self._failure(FakeResponse(body=b"{not json")), (None, None))
+        self.assertEqual(self._failure(FakeResponse(body=b" " * (llm.MAX_BODY + 1))), (None, "timeout"))
+
+    def test_list_models(self):
+        good = FakeResponse(body=json.dumps({"data": [{"id": "a/b"}, {"id": "c/d"}]}).encode())
+        with patch(GET, return_value=good) as get:
+            self.assertEqual(llm.list_models("http://llm.invalid/v1/", "k", 10), {"a/b", "c/d"})
+        self.assertEqual(get.call_args.args[0], "http://llm.invalid/v1/models")
+        self.assertIs(get.call_args.kwargs["allow_redirects"], False)
+        self.assertEqual(get.call_args.kwargs["headers"], {"Authorization": "Bearer k"})
+        self.assertTrue(good.closed)
+        with patch(GET, return_value=FakeResponse(body=b'{"data": [{"id": "a/b"}]}')) as get:
+            llm.list_models("http://llm.invalid/v1", "", 10)
+        self.assertEqual(get.call_args.kwargs["headers"], {})
+        for bad in (
+            FakeResponse(status=404),
+            FakeResponse(body=b"nope"),
+            FakeResponse(body=b'{"data": "x"}'),
+            FakeResponse(body=b'{"data": []}'),
+            FakeResponse(body=b'{"data": [{"id": 3}]}'),
+            FakeResponse(body=b'{"data": [{"id": ""}]}'),
+            FakeResponse(body=b'{"data": [{"id": []}]}'),
+            FakeResponse(body=b" " * (llm.MAX_LIST_BODY + 1)),
+        ):
+            with patch(GET, return_value=bad):
+                self.assertIsNone(llm.list_models("http://llm.invalid/v1", "k", 10))
+        with patch(GET, side_effect=requests.ConnectionError()):
+            self.assertIsNone(llm.list_models("http://llm.invalid/v1", "k", 10))
