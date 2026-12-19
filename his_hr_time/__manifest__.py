@@ -1,6 +1,6 @@
 {
     "name": "HR Time - Groupe HIS-HTC-IRA",
-    "version": "19.0.1.3.0",
+    "version": "19.0.1.4.0",
     "category": "Human Resources",
     "summary": "Turnstile punches, daily attendance anomalies, overtime approved in advance, monthly thresholds",
     "author": "Groupe HIS-HTC-IRA",
@@ -26,6 +26,7 @@
         "views/his_hr_shift_change_views.xml",
         "views/his_hr_time_alert_views.xml",
         "views/hr_employee_views.xml",
+        "views/hr_attendance_views.xml",
         "views/res_config_settings_views.xml",
         "views/menus.xml",
     ],

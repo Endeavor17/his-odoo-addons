@@ -1517,8 +1517,8 @@ msgstr "Accord sur papier"
 
 #. module: his_hr_time
 #: model:ir.model.fields,field_description:his_hr_time.field_res_config_settings__his_hr_overtime_recurring_months
-msgid "Alert when a reason recurs (months in a row)"
-msgstr "Alerter quand un motif revient (mois de suite)"
+msgid "Alert when a reason recurs (months in a row, 0 = off)"
+msgstr "Alerter quand un motif revient (mois de suite, 0 = désactivé)"
 
 
 #. module: his_hr_time
@@ -1597,8 +1597,8 @@ msgstr "Urgence : l'ordre du responsable pour un travail qui ne peut attendre ; 
 
 #. module: his_hr_time
 #: model:ir.model.fields,field_description:his_hr_time.field_res_config_settings__his_hr_overtime_decision_lead_hours
-msgid "Escalate an undecided request (hours before it starts)"
-msgstr "Remonter une demande non tranchée (heures avant le début)"
+msgid "Escalate an undecided request (hours before it starts, 0 = when it starts)"
+msgstr "Remonter une demande non tranchée (heures avant le début, 0 = au début)"
 
 #. module: his_hr_time
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__escalated
@@ -1803,8 +1803,8 @@ msgstr "Remplacement d'un collègue absent"
 
 #. module: his_hr_time
 #: model:ir.model.fields,field_description:his_hr_time.field_res_config_settings__his_hr_overtime_notice_hours
-msgid "Request overtime at least (hours before it starts)"
-msgstr "Demander les heures supplémentaires au moins (heures avant le début)"
+msgid "Request overtime at least (hours before it starts, 0 = no notice)"
+msgstr "Demander les heures supplémentaires au moins (heures avant le début, 0 = sans délai)"
 
 #. module: his_hr_time
 #: model:his.hr.overtime.reason,name:his_hr_time.overtime_reason_peak
@@ -2495,3 +2495,58 @@ msgstr "Décision"
 #: model_terms:ir.ui.view,arch_db:his_hr_time.hr_leave_allocation_view_list_recovery
 msgid "Plan"
 msgstr "Planifier"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__his_can_consent
+msgid "Can Agree"
+msgstr "Peut donner son accord"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__his_can_withdraw
+msgid "Can Withdraw"
+msgstr "Peut retirer"
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/hr_leave_allocation.py:0
+msgid "On %(day)s the time off would count %(counted)s h instead of %(placed)s h (the schedule of that day differs from the usual one): choose another day."
+msgstr "Le %(day)s, l'absence compterait %(counted)s h au lieu de %(placed)s h (l'horaire de ce jour diffère de l'horaire habituel) : choisissez un autre jour."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_overtime_request.py:0
+msgid "Only requests waiting for a decision can be withdrawn."
+msgstr "Seules les demandes en attente de décision peuvent être retirées."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_overtime_request.py:0
+msgid "Only the person who made the request withdraws it."
+msgstr "Seule la personne qui a fait la demande peut la retirer."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/wizards/his_hr_recovery.py:0
+msgid "Postpone to a date after the current deadline (%s)."
+msgstr "Reportez à une date après l'échéance actuelle (%s)."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_overtime_week.py:0
+msgid "The explanation is closed once the deviation is decided."
+msgstr "L'explication est close une fois l'écart tranché."
+
+#. module: his_hr_time
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_overtime_request_view_form
+msgid "Withdraw"
+msgstr "Retirer"
+
+#. module: his_hr_time
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_overtime_request_view_form
+msgid "Withdraw this request? Nobody will decide on it."
+msgstr "Retirer cette demande ? Personne ne la tranchera."
+
+#. module: his_hr_time
+#: model:ir.model.fields.selection,name:his_hr_time.selection__his_hr_overtime_request__state__withdrawn
+msgid "Withdrawn"
+msgstr "Retirée"

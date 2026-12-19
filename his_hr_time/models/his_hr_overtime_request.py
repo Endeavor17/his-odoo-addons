@@ -57,7 +57,12 @@ class HisHrOvertimeRequest(models.Model):
     )
     recovery_date = fields.Date(help="Optional: the day the hours will be recovered, if already known.")
     state = fields.Selection(
-        [("waiting", "Waiting for a Decision"), ("approved", "Approved"), ("refused", "Refused")],
+        [
+            ("waiting", "Waiting for a Decision"),
+            ("approved", "Approved"),
+            ("refused", "Refused"),
+            ("withdrawn", "Withdrawn"),
+        ],
         readonly=True,
         tracking=True,
         index=True,
@@ -73,6 +78,8 @@ class HisHrOvertimeRequest(models.Model):
     consent = fields.Selection([("agreed", "Agreed"), ("declined", "Declined")], readonly=True, tracking=True)
     consent_paper = fields.Boolean(string="Agreement on Paper", readonly=True)
     his_recovers = fields.Boolean(string="Recovered as Time Off", compute="_compute_his_recovers", store=True)
+    his_can_consent = fields.Boolean(string="Can Agree", compute="_compute_his_can_consent")
+    his_can_withdraw = fields.Boolean(string="Can Withdraw", compute="_compute_his_can_consent")
 
     _his_hours_positive = models.Constraint("CHECK(hours > 0)", "Planned hours must be positive.")
 
@@ -96,6 +103,17 @@ class HisHrOvertimeRequest(models.Model):
     def _compute_his_recovers(self):
         for rec in self:
             rec.his_recovers = rec.counterpart == "recovery" and rec.consent == "agreed"
+
+    @api.depends_context("uid")
+    @api.depends("state", "counterpart", "consent", "employee_id")
+    def _compute_his_can_consent(self):
+        for request in self:
+            try:
+                request.with_env(self.env)._his_check_consent()
+                request.his_can_consent = True
+            except (UserError, AccessError):
+                request.his_can_consent = False
+            request.his_can_withdraw = request.state == "waiting" and request.requested_by_id == self.env.user
 
     @api.constrains("date", "kind", "time_start")
     def _check_his_dates(self):
@@ -257,7 +275,7 @@ class HisHrOvertimeRequest(models.Model):
                 summary = lang._("Emergency overtime of %s: regularise or refuse", request.employee_id.name)
                 if messages:
                     summary += " " + lang._("(over the caps)")
-                request._his_schedule(decider, summary, fields.Date.context_today(self) + timedelta(days=1))
+                request._his_schedule(decider, summary, request._his_next_working_day())
                 request._his_notify_employee()
         requests.filtered(lambda r: r.state == "approved")._his_apply()
         return requests
@@ -288,6 +306,17 @@ class HisHrOvertimeRequest(models.Model):
         Week = self.env["his.hr.overtime.week"]
         for request in self.sudo():
             Week._his_refresh_for(request.employee_id, request.date)
+
+    def _his_next_working_day(self):
+        """Le prochain jour travaille de la societe apres aujourd'hui (un vendredi : le lundi)."""
+        day = fields.Date.context_today(self) + timedelta(days=1)
+        calendar = self.sudo().employee_id.company_id.resource_calendar_id
+        # shortcut: jours feries ignores, on regarde seulement les jours de la semaine de l'horaire.
+        for _i in range(7):
+            if not calendar or calendar._works_on_date(day):
+                break
+            day += timedelta(days=1)
+        return day
 
     def _his_notify_employee(self):
         """Le salarie est prevenu ; s'il doit recuperer, il donne son accord
@@ -336,6 +365,16 @@ class HisHrOvertimeRequest(models.Model):
                 partner_ids=request.requested_by_id.partner_id.ids,
                 subtype_xmlid="mail.mt_note",
             )
+
+    def action_his_withdraw(self):
+        """La personne qui a fait la demande la retire tant que personne n'a decide."""
+        for request in self.sudo():
+            if request.requested_by_id != self.env.user and not self.env.su:
+                raise AccessError(_("Only the person who made the request withdraws it."))
+            if request.state != "waiting":
+                raise UserError(_("Only requests waiting for a decision can be withdrawn."))
+        self.sudo().write({"state": "withdrawn"})
+        self._his_done()
 
     def _his_check_emergency(self):
         self._his_check_decider()
