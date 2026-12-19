@@ -57,13 +57,22 @@ class HisHrRecoveryDerogation(models.TransientModel):
             if credit.his_paid_hours:
                 raise UserError(_("These hours were already paid once: postpone or impose a day for the rest."))
             self.allocation_id._his_check_paid_month(today)
+            credit._his_lock()
+            # Le credit s'arrete au jour du paiement : le tableau de bord ne montre plus ces heures ensuite.
             credit.write(
-                {"his_paid_hours": credit.his_remaining_hours, "his_paid_date": today, "his_derogation": "paid"}
+                {
+                    "date_to": min(credit.date_to, today),
+                    "his_paid_hours": credit.his_remaining_hours,
+                    "his_paid_date": today,
+                    "his_derogation": "paid",
+                }
             )
         else:
             if not self.date or self.date < today:
                 raise UserError(_("Choose a day from today on."))
             if self.decision == "postpone":
+                if self.date <= credit.date_to:
+                    raise UserError(_("Postpone to a date after the current deadline (%s).", credit.date_to))
                 credit.write({"date_to": self.date, "his_derogation": "postponed", "his_reminded": False})
             else:
                 if self.date > credit.date_to:

@@ -1,8 +1,24 @@
 from odoo import fields, models
 
+# Reglages ou 0 a un sens (pas de delai, escalade au debut, alerte coupee) : Odoo efface un
+# entier a 0, et le defaut revenait.
+HIS_ZERO_ALLOWED = (
+    "his_hr_overtime_notice_hours",
+    "his_hr_overtime_decision_lead_hours",
+    "his_hr_overtime_recurring_months",
+)
+
 
 class ResConfigSettings(models.TransientModel):
     _inherit = "res.config.settings"
+
+    def set_values(self):
+        res = super().set_values()
+        params = self.env["ir.config_parameter"].sudo()
+        for name in HIS_ZERO_ALLOWED:
+            if self[name] == 0:
+                params.set_param(self._fields[name].config_parameter, "0")
+        return res
 
     his_hr_late_tolerance_minutes = fields.Integer(
         string="Lateness tolerance (minutes)", config_parameter="his_hr.late_tolerance_minutes", default=10
@@ -21,7 +37,7 @@ class ResConfigSettings(models.TransientModel):
         string="Alert above late arrivals a month (0 = off)", config_parameter="his_hr.threshold_late_count"
     )
     his_hr_overtime_notice_hours = fields.Integer(
-        string="Request overtime at least (hours before it starts)",
+        string="Request overtime at least (hours before it starts, 0 = no notice)",
         config_parameter="his_hr.overtime_notice_hours",
         default=24,
     )
@@ -37,12 +53,12 @@ class ResConfigSettings(models.TransientModel):
         string="Overtime at most (hours a month, 0 = no cap)", config_parameter="his_hr.overtime_monthly_max_hours"
     )
     his_hr_overtime_decision_lead_hours = fields.Integer(
-        string="Escalate an undecided request (hours before it starts)",
+        string="Escalate an undecided request (hours before it starts, 0 = when it starts)",
         config_parameter="his_hr.overtime_decision_lead_hours",
         default=4,
     )
     his_hr_overtime_recurring_months = fields.Integer(
-        string="Alert when a reason recurs (months in a row)",
+        string="Alert when a reason recurs (months in a row, 0 = off)",
         config_parameter="his_hr.overtime_recurring_months",
         default=3,
     )

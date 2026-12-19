@@ -264,8 +264,14 @@ class HisHrOvertimeWeek(models.Model):
         self.sudo().activity_ids.unlink()
 
     def write(self, vals):
-        if not self.env.su and set(vals) - {"deviation_comment"}:
-            raise AccessError(_("Use the buttons."))
+        if not self.env.su:
+            if set(vals) - {"deviation_comment"}:
+                raise AccessError(_("Use the buttons."))
+            # L'explication tient avec la decision : elle ne se reecrit plus apres.
+            if "deviation_comment" in vals and self.filtered(
+                lambda w: w.state != "open" or w.deviation_state not in ("to_answer", "escalated")
+            ):
+                raise AccessError(_("The explanation is closed once the deviation is decided."))
         return super().write(vals)
 
     # --- Validation (Δ4) et contrepartie (Δ5-Δ7) ------------------------------

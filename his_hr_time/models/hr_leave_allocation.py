@@ -126,6 +126,13 @@ class HrLeaveAllocation(models.Model):
         if self.sudo().filtered(lambda c: not c.holiday_status_id.his_manager_only):
             raise UserError(_("This is not a recovery credit."))
 
+    def _his_lock(self):
+        """Une ecriture sur la ligne du credit : deux decisions en meme temps (pose et
+        date imposee) ne prennent pas les memes heures, la seconde est rejouee apres la premiere."""
+        self.env.cr.execute(
+            "UPDATE hr_leave_allocation SET write_date = (now() at time zone 'UTC') WHERE id IN %s", [tuple(self.ids)]
+        )
+
     def _his_check_paid_month(self, day):
         """Point d'accroche : la paie refuse un paiement date d'un mois verrouille."""
 
@@ -170,6 +177,7 @@ class HrLeaveAllocation(models.Model):
         l'horaire, au plus les heures prevues ce jour et le solde."""
         self.ensure_one()
         self._his_check_recovery()
+        self._his_lock()
         credit = self.sudo()
         if hours <= 0:
             raise UserError(_("Give the number of hours to recover."))
@@ -194,7 +202,7 @@ class HrLeaveAllocation(models.Model):
             left -= min(left, span)
             if left <= 0.005:
                 break
-        return (
+        leave = (
             self.env["hr.leave"]
             .sudo()
             .create(
@@ -210,6 +218,20 @@ class HrLeaveAllocation(models.Model):
                 }
             )
         )
+        # L'absence se compte sur l'horaire habituel : un jour d'horaire change (poste
+        # echange) ne compterait pas les heures posees, et le solde serait faux.
+        placed = hours - max(left, 0.0)
+        if abs(leave.number_of_hours - placed) > 0.01:
+            raise UserError(
+                _(
+                    "On %(day)s the time off would count %(counted)s h instead of %(placed)s h (the schedule"
+                    " of that day differs from the usual one): choose another day.",
+                    day=day,
+                    counted=round(leave.number_of_hours, 2),
+                    placed=round(placed, 2),
+                )
+            )
+        return leave
 
     # --- Credits (crees a la validation d'une semaine) ----------------------------
 

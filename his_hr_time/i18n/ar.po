@@ -1520,8 +1520,8 @@ msgstr "موافقة ورقية"
 
 #. module: his_hr_time
 #: model:ir.model.fields,field_description:his_hr_time.field_res_config_settings__his_hr_overtime_recurring_months
-msgid "Alert when a reason recurs (months in a row)"
-msgstr "تنبيه عند تكرار السبب (أشهر متتالية)"
+msgid "Alert when a reason recurs (months in a row, 0 = off)"
+msgstr "تنبيه عند تكرار السبب (أشهر متتالية، 0 = معطّل)"
 
 
 #. module: his_hr_time
@@ -1600,8 +1600,8 @@ msgstr "حالة طارئة: أمر المسؤول لعمل لا يحتمل ال
 
 #. module: his_hr_time
 #: model:ir.model.fields,field_description:his_hr_time.field_res_config_settings__his_hr_overtime_decision_lead_hours
-msgid "Escalate an undecided request (hours before it starts)"
-msgstr "تصعيد طلب لم يُبتّ فيه (ساعات قبل البداية)"
+msgid "Escalate an undecided request (hours before it starts, 0 = when it starts)"
+msgstr "تصعيد طلب لم يُبتّ فيه (ساعات قبل البداية، 0 = عند البداية)"
 
 #. module: his_hr_time
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__escalated
@@ -1806,8 +1806,8 @@ msgstr "تعويض زميل غائب"
 
 #. module: his_hr_time
 #: model:ir.model.fields,field_description:his_hr_time.field_res_config_settings__his_hr_overtime_notice_hours
-msgid "Request overtime at least (hours before it starts)"
-msgstr "طلب الساعات الإضافية على الأقل (ساعات قبل البداية)"
+msgid "Request overtime at least (hours before it starts, 0 = no notice)"
+msgstr "طلب الساعات الإضافية على الأقل (ساعات قبل البداية، 0 = دون مهلة)"
 
 #. module: his_hr_time
 #: model:his.hr.overtime.reason,name:his_hr_time.overtime_reason_peak
@@ -2498,3 +2498,58 @@ msgstr "القرار"
 #: model_terms:ir.ui.view,arch_db:his_hr_time.hr_leave_allocation_view_list_recovery
 msgid "Plan"
 msgstr "تخطيط"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__his_can_consent
+msgid "Can Agree"
+msgstr "يمكنه الموافقة"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__his_can_withdraw
+msgid "Can Withdraw"
+msgstr "يمكنه السحب"
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/hr_leave_allocation.py:0
+msgid "On %(day)s the time off would count %(counted)s h instead of %(placed)s h (the schedule of that day differs from the usual one): choose another day."
+msgstr "في %(day)s سيُحتسب الغياب %(counted)s ساعة بدلاً من %(placed)s ساعة (توقيت ذلك اليوم يختلف عن التوقيت المعتاد): اختر يوماً آخر."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_overtime_request.py:0
+msgid "Only requests waiting for a decision can be withdrawn."
+msgstr "لا يمكن سحب إلا الطلبات التي تنتظر قراراً."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_overtime_request.py:0
+msgid "Only the person who made the request withdraws it."
+msgstr "وحده من قدّم الطلب يمكنه سحبه."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/wizards/his_hr_recovery.py:0
+msgid "Postpone to a date after the current deadline (%s)."
+msgstr "أجّل إلى تاريخ بعد الأجل الحالي (%s)."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_overtime_week.py:0
+msgid "The explanation is closed once the deviation is decided."
+msgstr "يُغلق التبرير بمجرد البت في الفارق."
+
+#. module: his_hr_time
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_overtime_request_view_form
+msgid "Withdraw"
+msgstr "سحب"
+
+#. module: his_hr_time
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_overtime_request_view_form
+msgid "Withdraw this request? Nobody will decide on it."
+msgstr "سحب هذا الطلب؟ لن يبتّ فيه أحد."
+
+#. module: his_hr_time
+#: model:ir.model.fields.selection,name:his_hr_time.selection__his_hr_overtime_request__state__withdrawn
+msgid "Withdrawn"
+msgstr "مسحوب"

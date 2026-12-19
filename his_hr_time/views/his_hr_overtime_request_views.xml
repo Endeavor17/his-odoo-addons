@@ -4,7 +4,7 @@
         <field name="name">his.hr.overtime.request.list</field>
         <field name="model">his.hr.overtime.request</field>
         <field name="arch" type="xml">
-            <list decoration-warning="kind == 'emergency'" decoration-muted="state == 'refused'" class="o_his_ui">
+            <list decoration-warning="kind == 'emergency'" decoration-muted="state in ('refused', 'withdrawn')" class="o_his_ui">
                 <field name="planned_start"/>
                 <field name="employee_id"/>
                 <field name="department_id" optional="hide"/>
@@ -35,10 +35,15 @@
                         invisible="not to_regularise" groups="his_hr_dossier.group_hr_head,his_hr_dossier.group_hr_director"
                         confirm="The hours were worked on the manager's order and stay due. Refuse the emergency anyway?"/>
                     <button name="action_his_agree" type="object" string="Agree to Recover" class="btn-primary"
-                        invisible="state != 'approved' or counterpart != 'recovery' or consent"/>
+                        invisible="not his_can_consent"/>
                     <button name="action_his_decline" type="object" string="Decline (Be Paid)"
-                        invisible="state != 'approved' or counterpart != 'recovery' or consent"/>
-                    <field name="state" widget="statusbar" invisible="not state"/>
+                        invisible="not his_can_consent"/>
+                    <button name="action_his_withdraw" type="object" string="Withdraw"
+                        invisible="not his_can_withdraw"
+                        confirm="Withdraw this request? Nobody will decide on it."/>
+                    <field name="his_can_consent" invisible="1"/>
+                    <field name="his_can_withdraw" invisible="1"/>
+                    <field name="state" widget="statusbar" statusbar_visible="waiting,approved" invisible="not state"/>
                 </header>
                 <sheet>
                     <div class="alert alert-warning" role="alert" invisible="not over_cap">

@@ -5,7 +5,25 @@ modules, deployment, current state and known gaps. **Keep it current**: update
 the "State" and "Open items" sections in the same PR as the work that changes
 them.
 
-- Last updated: **2026-12-19**: **Overtime for all of HIS (TO-BE 02a/02b/02c) + turnstile relay** (spec
+- Last updated: **2026-12-19 (evening)**: **Overtime follow-ups** (`his_hr_time` 19.0.1.4.0, branch
+  `fix/hr-overtime-minors`), the review minors that should not reach production: the person who made a request
+  withdraws it while it waits (state Withdrawn, out of the caps); Agree/Decline only shown to who can answer;
+  the native Approve/Refuse overtime buttons of the Attendance app hidden (only the weekly validation approves);
+  the deviation explanation frozen once decided; emergencies to regularise by the next working day of the company
+  schedule (a Friday gives Monday; public holidays not counted); notice, escalation lead and recurring-alert
+  settings can be 0; a recovery day refused when the schedule of that day would count other hours than planned
+  (changed shift); a credit locked while a day is set or paid (two decisions at once: the second is replayed);
+  "Postpone" only to a later date; paying before the deadline ends the credit that day. **Left as they are**
+  (cosmetic or one-off, from the review ledger): the employee's notice is posted in the approver's language with an
+  ISO date; a regularise to-do of another HR Manager may stay; requests waiting on staging escalated on the first
+  run; no bounds on the start time typed in; orphan parameter `his_hr.overtime_hr_threshold_hours` in the
+  database; the manager's deviation to-do stays after escalation and there is no reminder at the 48 h expiry; weeks
+  validated before 19.0.1.3.0 have no recovery credit (staging test data); a partly planned credit gets no day-7
+  reminder and the plan wizard clears all its to-dos; the director's message omits date and hours; no pivot of
+  recovery balances and no credit form with the buttons (to-dos open the native allocation form).
+  **To decide later (user, 2026-12-19)**: the HR Files tile has no page of its own, so it opens on its first
+  visible entry (Employees > All Employees for HR staff); proposed: open it on the HR to-do list.
+- 2026-12-19: **Overtime for all of HIS (TO-BE 02a/02b/02c) + turnstile relay** (spec
   `docs/superpowers/specs/2026-12-19-hr-overtime-design.md`, section 10 = decisions taken while the user was away;
   plan `docs/superpowers/plans/2026-12-19-hr-overtime.md`). Four PRs: #170 `tools/zk_relay` (runs ON the
   ZKBioSecurity server, reads its database read-only, pushes to `his.hr.punch.his_import_rows` over JSON-2;
@@ -15,14 +33,14 @@ them.
   director for the HR Manager's and the attendance officer's own, emergencies regularised next morning, employee
   consent to recover, recurring-reason alert); #172 overtime weeks (deviation to the manager 48 h, weekly HR
   validation is the only way lines get approved, recovered hours out of pay, art. 36 rest days paid and credited);
-  this PR: recovery credits (`Recovery Time Off`, plan 15 d / take 30 d, the director's derogation: postpone,
+  #173 recovery credits (`Recovery Time Off`, plan 15 d / take 30 d, the director's derogation: postpone,
   impose a day or pay; RECOT/RECRD pay items). Every open value is a setting "to validate". **Open, the user's**:
   policy §2.3 reason list (placeholders seeded), legal points (refused emergency keeps its hours, rejected
   deviations, art. 36 double counterpart, 24 h/month cap), DRH decision lead time, direction/RH out of the circuit,
   ZK personnel IDs for every tracked employee. The maintenance/hygiene clock is untouched (never a pay source).
-  **On staging 2026-12-19**: #171 (`fb35f28`, rolled-back smoke 15/15) and #172 (`fc92ab7`, smoke 10/10), auto
-  `-u`, 0 errors; smoke scripts in `.superpowers/sdd/2026-12-19-hr-overtime/staging/` (git-ignored, overtime
-  worktree). Weeks validated on staging before this PR get no recovery credit (test data). Prod not done.
+  **On staging 2026-12-19**: #171 (`fb35f28`, rolled-back smoke 15/15), #172 (`fc92ab7`, smoke 10/10) and #173
+  (`d84acfa`, smoke 14/14), auto `-u`, 0 errors; smoke scripts in
+  `.superpowers/sdd/2026-12-19-hr-overtime/staging/` (git-ignored, overtime worktree). Prod not done.
 - 2026-12-19: **`his_mascot` model list** (19.0.2.1.0, spec
   `docs/superpowers/specs/2026-12-19-his-mascot-model-list-design.md`, plan
   `docs/superpowers/plans/2026-12-19-his-mascot-model-list.md`). The user turned the model on on staging (key, pilot
