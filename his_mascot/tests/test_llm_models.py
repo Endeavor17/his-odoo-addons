@@ -4,13 +4,12 @@ import os
 from datetime import timedelta
 from unittest.mock import patch
 
-from psycopg2 import IntegrityError
-
 from odoo import fields
 from odoo.exceptions import AccessError
 from odoo.modules.module import get_module_path
 from odoo.tests import TransactionCase, new_test_user, tagged
 from odoo.tools import mute_logger
+from psycopg2 import IntegrityError
 
 from ..tools import llm
 from .common import enable_llm
@@ -42,7 +41,11 @@ class TestLlmModels(TransactionCase):
     def _mark(self, record, minutes=5, reason="timeout"):
         now = fields.Datetime.now()
         record.write(
-            {"down_until": now + timedelta(minutes=minutes), "down_since": now - timedelta(hours=1), "down_reason": reason}
+            {
+                "down_until": now + timedelta(minutes=minutes),
+                "down_since": now - timedelta(hours=1),
+                "down_reason": reason,
+            }
         )
 
     def test_reasons_match_the_client(self):

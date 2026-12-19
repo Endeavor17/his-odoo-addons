@@ -45,6 +45,11 @@ msgid "A link must start with / or https://."
 msgstr "يجب أن يبدأ الرابط بـ / أو https://."
 
 #. module: his_mascot
+#: model:ir.model.constraint,message:his_mascot.constraint_his_mascot_llm_model_name_unique
+msgid "A model is listed only once."
+msgstr "لا يُدرج النموذج إلا مرة واحدة."
+
+#. module: his_mascot
 #: model:ir.model.fields,help:his_mascot.field_his_mascot_answer__link_url
 msgid "A page of this site (starting with /) or an https:// address."
 msgstr "صفحة من هذا الموقع (تبدأ بـ /) أو عنوان https://."
@@ -206,6 +211,7 @@ msgstr "العدد"
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_badword__create_uid
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_helper__create_uid
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_helper_count__create_uid
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_llm_model__create_uid
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_tour_step__create_uid
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_usage__create_uid
 msgid "Created by"
@@ -216,6 +222,7 @@ msgstr "أنشئ بواسطة"
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_badword__create_date
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_helper__create_date
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_helper_count__create_date
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_llm_model__create_date
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_tour_step__create_date
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_usage__create_date
 msgid "Created on"
@@ -251,6 +258,7 @@ msgstr "المناقشة"
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_badword__display_name
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_helper__display_name
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_helper_count__display_name
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_llm_model__display_name
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_pipeline__display_name
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_tour_step__display_name
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_usage__display_name
@@ -282,6 +290,12 @@ msgid "Done"
 msgstr "تم"
 
 #. module: his_mascot
+#. odoo-python
+#: code:addons/his_mascot/models/his_mascot_llm_model.py:0
+msgid "Down since %(since)s: %(reason)s"
+msgstr "متوقف منذ %(since)s: %(reason)s"
+
+#. module: his_mascot
 #. odoo-javascript
 #: code:addons/his_mascot/static/src/guide/guide_dialog.xml:0
 msgid "Download"
@@ -301,6 +315,11 @@ msgstr "فارغ: الجميع."
 #: model:ir.model.fields,field_description:his_mascot.field_res_config_settings__his_mascot_llm_base_url
 msgid "Endpoint"
 msgstr "عنوان الخدمة"
+
+#. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_llm_model__down_since
+msgid "Failing since"
+msgstr "متعثر منذ"
 
 #. module: his_mascot
 #: model:ir.model.fields.selection,name:his_mascot.selection__his_mascot_answer__kind__fallback
@@ -433,6 +452,7 @@ msgstr "لم أجد شاشة لهذا بين الشاشات التي يمكنك 
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_badword__id
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_helper__id
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_helper_count__id
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_llm_model__id
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_pipeline__id
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_tour_step__id
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_usage__id
@@ -447,6 +467,11 @@ msgstr "المعرف"
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_helper__name
 msgid "Key"
 msgstr "المفتاح"
+
+#. module: his_mascot
+#: model:ir.model.fields.selection,name:his_mascot.selection__his_mascot_llm_model__down_reason__key_refused
+msgid "Key refused"
+msgstr "المفتاح مرفوض"
 
 #. module: his_mascot
 #: model:ir.model.fields,field_description:his_mascot.field_res_config_settings__his_mascot_llm_key_set
@@ -479,6 +504,7 @@ msgstr "نموذج اللغة"
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_badword__write_uid
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_helper__write_uid
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_helper_count__write_uid
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_llm_model__write_uid
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_tour_step__write_uid
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_usage__write_uid
 msgid "Last Updated by"
@@ -489,6 +515,7 @@ msgstr "آخر تحديث بواسطة"
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_badword__write_date
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_helper__write_date
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_helper_count__write_date
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_llm_model__write_date
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_tour_step__write_date
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_usage__write_date
 msgid "Last Updated on"
@@ -551,6 +578,11 @@ msgid "Mascot helper use per day"
 msgstr "استعمال مساعدات التميمة يوميًا"
 
 #. module: his_mascot
+#: model:ir.model,name:his_mascot.model_his_mascot_llm_model
+msgid "Mascot language model"
+msgstr "نموذج اللغة للتميمة"
+
+#. module: his_mascot
 #: model:ir.model,name:his_mascot.model_his_mascot_pipeline
 msgid "Mascot message pipeline"
 msgstr "معالجة رسائل التميمة"
@@ -574,6 +606,11 @@ msgstr "تمت رؤية ترحيب التميمة"
 #: model:ir.model,name:his_mascot.model_his_mascot_badword
 msgid "Mascot word list"
 msgstr "قائمة كلمات التميمة"
+
+#. module: his_mascot
+#: model:ir.actions.server,name:his_mascot.ir_cron_check_models_ir_actions_server
+msgid "Mascot: check the provider's model list"
+msgstr "التميمة: التحقق من قائمة نماذج المزوّد"
 
 #. module: his_mascot
 #: model:ir.model.fields,field_description:his_mascot.field_res_config_settings__his_mascot_fallback_message
@@ -617,7 +654,7 @@ msgid "Mobility"
 msgstr "التنقل"
 
 #. module: his_mascot
-#: model:ir.model.fields,field_description:his_mascot.field_res_config_settings__his_mascot_llm_model
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_llm_model__name
 msgid "Model"
 msgstr "النموذج"
 
@@ -631,6 +668,13 @@ msgstr "شخصية النموذج"
 #: model:ir.ui.menu,name:his_mascot.menu_his_mascot_usage
 msgid "Model use"
 msgstr "استعمال النموذج"
+
+#. module: his_mascot
+#: model:ir.actions.act_window,name:his_mascot.his_mascot_llm_model_action
+#: model:ir.ui.menu,name:his_mascot.menu_his_mascot_llm_model
+#: model_terms:ir.ui.view,arch_db:his_mascot.res_config_settings_view_form_his_mascot
+msgid "Models"
+msgstr "النماذج"
 
 #. module: his_mascot
 #. odoo-python
@@ -672,6 +716,11 @@ msgid "Next"
 msgstr "التالي"
 
 #. module: his_mascot
+#: model:ir.model.fields.selection,name:his_mascot.selection__his_mascot_llm_model__down_reason__timeout
+msgid "No reply in time"
+msgstr "لا رد في الوقت المحدد"
+
+#. module: his_mascot
 #. odoo-javascript
 #: code:addons/his_mascot/static/src/tour/greeting.js:0
 msgid "No thanks"
@@ -681,6 +730,13 @@ msgstr "لا، شكرًا"
 #: model_terms:ir.ui.view,arch_db:his_mascot.res_config_settings_view_form_his_mascot
 msgid "Nobody until a group is chosen"
 msgstr "لا أحد ما لم تُختَر مجموعة"
+
+#. module: his_mascot
+#. odoo-python
+#: code:addons/his_mascot/models/his_mascot_llm_model.py:0
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_llm_model__missing
+msgid "Not in the provider's list"
+msgstr "غير موجود في قائمة المزوّد"
 
 #. module: his_mascot
 #. odoo-python
@@ -758,6 +814,11 @@ msgid "Open the guide"
 msgstr "فتح الدليل"
 
 #. module: his_mascot
+#: model:ir.model.fields.selection,name:his_mascot.selection__his_mascot_llm_model__down_reason__overloaded
+msgid "Overloaded"
+msgstr "مُحمّل فوق طاقته"
+
+#. module: his_mascot
 #: model:ir.model.fields,field_description:his_mascot.field_res_config_settings__his_mascot_persona
 msgid "Persona"
 msgstr "الشخصية"
@@ -786,6 +847,21 @@ msgid "Position"
 msgstr "الموضع"
 
 #. module: his_mascot
+#: model:ir.model.fields.selection,name:his_mascot.selection__his_mascot_llm_model__down_reason__unreachable
+msgid "Provider unreachable"
+msgstr "تعذّر الوصول إلى المزوّد"
+
+#. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_llm_model__down_reason
+msgid "Reason"
+msgstr "السبب"
+
+#. module: his_mascot
+#: model:ir.model.fields.selection,name:his_mascot.selection__his_mascot_llm_model__down_reason__refused
+msgid "Refused the request"
+msgstr "رفض الطلب"
+
+#. module: his_mascot
 #: model_terms:ir.ui.view,arch_db:his_mascot.res_config_settings_view_form_his_mascot
 msgid "Remove key"
 msgstr "إزالة المفتاح"
@@ -806,6 +882,12 @@ msgstr "طول الرد (رموز)"
 #: code:addons/his_mascot/helpers/space.py:0
 msgid "Requests pending"
 msgstr "الطلبات قيد الانتظار"
+
+#. module: his_mascot
+#. odoo-python
+#: code:addons/his_mascot/models/his_mascot_llm_model.py:0
+msgid "Retrying (failing since %(since)s: %(reason)s)"
+msgstr "إعادة المحاولة (متعثر منذ %(since)s: %(reason)s)"
 
 #. module: his_mascot
 #. odoo-python
@@ -832,9 +914,15 @@ msgstr "إرسال"
 #. module: his_mascot
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_answer__sequence
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_helper__sequence
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_llm_model__sequence
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_tour_step__sequence
 msgid "Sequence"
 msgstr "التسلسل"
+
+#. module: his_mascot
+#: model:ir.model.fields,help:his_mascot.field_his_mascot_llm_model__missing
+msgid "Set by the hourly check of the provider's model list."
+msgstr "يُحدَّد عبر الفحص الساعي لقائمة نماذج المزوّد."
 
 #. module: his_mascot
 #. odoo-javascript
@@ -883,9 +971,19 @@ msgid ""
 msgstr "يظهر عندما لا يطابق أي رد معدّ مسبقًا. ترجمه بزر اللغة."
 
 #. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_llm_model__down_until
+msgid "Skipped until"
+msgstr "متجاوَز حتى"
+
+#. module: his_mascot
 #: model:ir.model.fields,help:his_mascot.field_his_mascot_usage__bucket
 msgid "Start of the hour, UTC."
 msgstr "بداية الساعة، بالتوقيت العالمي."
+
+#. module: his_mascot
+#: model:ir.model.fields,field_description:his_mascot.field_his_mascot_llm_model__status
+msgid "Status"
+msgstr "الحالة"
 
 #. module: his_mascot
 #: model_terms:ir.ui.view,arch_db:his_mascot.his_mascot_helper_view_search
@@ -915,6 +1013,11 @@ msgid "The endpoint must start with http:// or https://."
 msgstr "يجب أن يبدأ عنوان الخدمة بـ http:// أو https://."
 
 #. module: his_mascot
+#: model_terms:ir.ui.view,arch_db:his_mascot.res_config_settings_view_form_his_mascot
+msgid "The first working model of the list answers."
+msgstr "يجيب أول نموذج يعمل في القائمة."
+
+#. module: his_mascot
 #: model:his.mascot.tour.step,name:his_mascot.step_guide
 msgid "The guide"
 msgstr "الدليل"
@@ -936,6 +1039,20 @@ msgstr ""
 "تره، فلم يُنشر أي دليل بعد."
 
 #. module: his_mascot
+#: model_terms:ir.actions.act_window,help:his_mascot.his_mascot_llm_model_action
+msgid ""
+"The models Zellij may use, in order. The first working one answers; a model "
+"that fails is skipped for a while and tried again later."
+msgstr ""
+"النماذج التي يمكن لزليج استخدامها، بالترتيب. يجيب أول نموذج يعمل؛ ويُتجاوَز "
+"النموذج المتعثر لبعض الوقت ثم تُعاد تجربته."
+
+#. module: his_mascot
+#: model:ir.model.fields,help:his_mascot.field_his_mascot_llm_model__name
+msgid "The provider's model id, e.g. qwen/qwen4-35b-a3b."
+msgstr "معرّف النموذج لدى المزوّد، مثل qwen/qwen4-35b-a3b."
+
+#. module: his_mascot
 #: model:his.mascot.tour.step,body:his_mascot.step_apps
 msgid ""
 "This button opens the menu of every application you can use. It is your "
@@ -953,6 +1070,11 @@ msgstr "العنوان"
 #: code:addons/his_mascot/helpers/space.py:0
 msgid "To do"
 msgstr "للإنجاز"
+
+#. module: his_mascot
+#: model:ir.model.fields.selection,name:his_mascot.selection__his_mascot_llm_model__down_reason__rate_limited
+msgid "Too many requests"
+msgstr "طلبات كثيرة جدًا"
 
 #. module: his_mascot
 #: model_terms:ir.ui.view,arch_db:his_mascot.his_mascot_helper_count_view_list
@@ -1049,6 +1171,12 @@ msgstr "قائمة الكلمات"
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_badword__name
 msgid "Word or phrase"
 msgstr "كلمة أو عبارة"
+
+#. module: his_mascot
+#. odoo-python
+#: code:addons/his_mascot/models/his_mascot_llm_model.py:0
+msgid "Working"
+msgstr "يعمل"
 
 #. module: his_mascot
 #. odoo-javascript

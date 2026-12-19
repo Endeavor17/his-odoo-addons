@@ -5,7 +5,17 @@ modules, deployment, current state and known gaps. **Keep it current**: update
 the "State" and "Open items" sections in the same PR as the work that changes
 them.
 
-- Last updated: **2026-12-18 (night)**: **`his_mascot` V3** (19.0.2.0.0, spec
+- Last updated: **2026-12-19**: **`his_mascot` model list** (19.0.2.1.0, spec
+  `docs/superpowers/specs/2026-12-19-his-mascot-model-list-design.md`, plan
+  `docs/superpowers/plans/2026-12-19-his-mascot-model-list.md`). The user turned the model on on staging (key, pilot
+  group) and got only the fallback: NVIDIA's free MiniMax M3.1 Flash gave no reply at all in 25-30 s while Qwen 4
+  answered the same key in under a second. The single "Model" setting becomes a short ordered list (Settings >
+  Mascot > Models; default Qwen 4, then MiniMax; the stored model moves first on upgrade). A failing model is
+  skipped 15 minutes and the question tries the next one (two at most, about 12 s worst typical wait); a 429, a
+  refused key or an unreachable provider skips every model 1 minute; an hourly task skips models the provider no
+  longer lists; each row shows its status. Staging's Model setting was switched to Qwen 4 by hand on 2026-12-19
+  before this change.
+- 2026-12-18 (night): **`his_mascot` V3** (19.0.2.0.0, spec
   `docs/superpowers/specs/2026-12-18-his-mascot-v3-design.md`, plan `docs/superpowers/plans/2026-12-18-his-mascot-v3.md`).
   Zellij helps with the ERP: an OpenAI-compatible model (plain `requests`, `tools/llm.py`, no new package) only
   picks one of five read-only helpers (`find_menu`, `my_leave`, `my_todo`, `my_requests`, `open_my_space`); Odoo

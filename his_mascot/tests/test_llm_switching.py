@@ -31,7 +31,10 @@ class TestLlmMarks(TransactionCase):
     def setUpClass(cls):
         super().setUpClass()
         cls.Model = cls.env["his.mascot.llm.model"]
-        cls.ids = {QWEN: cls.env.ref("his_mascot.llm_model_qwen").id, MINIMAX: cls.env.ref("his_mascot.llm_model_minimax").id}
+        cls.ids = {
+            QWEN: cls.env.ref("his_mascot.llm_model_qwen").id,
+            MINIMAX: cls.env.ref("his_mascot.llm_model_minimax").id,
+        }
 
     def tearDown(self):
         _reset_marks(self.registry)

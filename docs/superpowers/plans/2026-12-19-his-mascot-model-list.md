@@ -61,18 +61,29 @@ Each line is pinned by a test in the task that owns the code (Tasks 2, 3, 4).
 ```python
 def test_complete_failure_codes(self):
     cases = [
-        (requests.ConnectTimeout(), "unreachable"), (requests.ConnectionError(), "unreachable"),
-        (requests.exceptions.SSLError(), "unreachable"), (requests.ReadTimeout(), "timeout"),
+        (requests.ConnectTimeout(), "unreachable"),
+        (requests.ConnectionError(), "unreachable"),
+        (requests.exceptions.SSLError(), "unreachable"),
+        (requests.ReadTimeout(), "timeout"),
     ]
     for exc, code in cases:
         with patch(POST, side_effect=exc):
             self.assertEqual(llm.complete("http://llm.invalid/v1", "k", {}, 8), (None, code))
-    for status, code in ((429, "rate_limited"), (401, "key_refused"), (403, "key_refused"), (503, "overloaded"),
-                         (500, "overloaded"), (404, "refused"), (400, "refused"), (302, "refused")):
+    for status, code in (
+        (429, "rate_limited"),
+        (401, "key_refused"),
+        (403, "key_refused"),
+        (503, "overloaded"),
+        (500, "overloaded"),
+        (404, "refused"),
+        (400, "refused"),
+        (302, "refused"),
+    ):
         self.assertEqual(self._complete(FakeResponse(status=status))[0], (None, code))
-    self.assertEqual(self._complete(answer({"content": "  "}))[0], (None, None))   # alive, empty
+    self.assertEqual(self._complete(answer({"content": "  "}))[0], (None, None))  # alive, empty
     self.assertEqual(self._complete(FakeResponse(body=b"x" * (llm.MAX_BODY + 1)))[0], (None, "timeout"))
-    self.assertEqual(self._complete(FakeResponse(body=b"{not json"))[0], (None, None))   # whole body read: alive
+    self.assertEqual(self._complete(FakeResponse(body=b"{not json"))[0], (None, None))  # whole body read: alive
+
 
 def test_list_models(self):
     good = FakeResponse(body=json.dumps({"data": [{"id": "a/b"}, {"id": "c/d"}]}).encode())
@@ -80,9 +91,14 @@ def test_list_models(self):
         self.assertEqual(llm.list_models("http://llm.invalid/v1/", "k", 10), {"a/b", "c/d"})
     self.assertEqual(get.call_args.args[0], "http://llm.invalid/v1/models")
     self.assertFalse(get.call_args.kwargs["allow_redirects"])
-    for bad in (FakeResponse(status=404), FakeResponse(body=b"nope"), FakeResponse(body=b'{"data": "x"}'),
-                FakeResponse(body=b'{"data": []}'), FakeResponse(body=b'{"data": [{"id": 3}]}'),
-                FakeResponse(body=b" " * (llm.MAX_LIST_BODY + 1))):
+    for bad in (
+        FakeResponse(status=404),
+        FakeResponse(body=b"nope"),
+        FakeResponse(body=b'{"data": "x"}'),
+        FakeResponse(body=b'{"data": []}'),
+        FakeResponse(body=b'{"data": [{"id": 3}]}'),
+        FakeResponse(body=b" " * (llm.MAX_LIST_BODY + 1)),
+    ):
         with patch(GET, return_value=bad):
             self.assertIsNone(llm.list_models("http://llm.invalid/v1", "k", 10))
     with patch(GET, side_effect=requests.ConnectionError()):
