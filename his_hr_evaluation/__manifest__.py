@@ -12,6 +12,7 @@
         "security/security.xml",
         "data/criterion_data.xml",
         "data/cron.xml",
+        "report/evaluation_report.xml",
     ],
     "installable": True,
 }

@@ -10,54 +10,6 @@ from .common import DEADLINES, HisEvaluationCase
 
 @tagged("post_install", "-at_install")
 class TestEvaluationFlow(HisEvaluationCase):
-    def _start(self, employee=None):
-        employee = employee or self.employee
-        campaign = self.Campaign.sudo().search([("year", "=", 2027)]) or self._campaign()
-        ev = self.Evaluation.sudo().search([("campaign_id", "=", campaign.id), ("employee_id", "=", employee.id)])
-        if not ev:
-            ev = self.Evaluation.sudo().create({"campaign_id": campaign.id, "employee_id": employee.id})
-        campaign.state = "running"
-        ev._his_start()
-        return ev
-
-    def _self_done(self, ev, user=None):
-        user = user or self.employee_user
-        mine = self._as(ev, user)
-        for line in mine.line_ids:
-            line.self_rating = "3"
-        for obj in mine.objective_ids:
-            obj.self_rating = "3"
-        mine.action_submit_self()
-        return ev
-
-    def _manager_done(self, ev, recs=()):
-        evaluator = ev.sudo().evaluator_id
-        mgr = self._as(ev, evaluator)
-        for line in mgr.line_ids:
-            line.manager_rating = "3"
-        for obj in mgr.objective_ids:
-            obj.manager_rating = "3"
-        mgr.write({"overall_rating": "3", "interview_date": date(2027, 3, 25)})
-        Rec = self.env["his.hr.evaluation.recommendation"].with_user(evaluator)
-        for kind, name in recs:
-            vals = {"evaluation_id": ev.id, "kind": kind, "name": name}
-            if kind == "training":
-                vals["theme_id"] = self.theme.id
-            Rec.create(vals)
-        mgr.action_submit_manager()
-        return ev
-
-    def _hr_done(self, ev, status="kept"):
-        talent = self._as(ev, self.talent_user)
-        for rec in talent.recommendation_ids:
-            rec.hr_status = status
-        talent.review_id.opinion = "Fair evaluation."
-        talent.action_send_validation()
-        return ev
-
-    def _acts(self, ev, user):
-        return ev.sudo().activity_ids.filtered(lambda a: a.user_id == user)
-
     def test_submit_self_requires_ratings(self):
         ev = self._start()
         with self.assertRaises(UserError):

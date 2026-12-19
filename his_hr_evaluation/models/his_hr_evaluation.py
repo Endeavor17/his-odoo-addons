@@ -1,7 +1,10 @@
 from dateutil.relativedelta import relativedelta
 from markupsafe import Markup
 
+import base64
+
 from odoo import api, fields, models
+from odoo.addons.his_hr_dossier.models.lang import his_lang
 from odoo.exceptions import AccessError, UserError
 
 from .common import (
@@ -446,6 +449,62 @@ class HisHrEvaluation(models.Model):
             ev.state = "cancelled"
         return True
 
+    # --- Lecture et signature -----------------------------------------------------------
+
+    REPORT = "his_hr_evaluation.report_annual_evaluation"
+
+    def action_print(self):
+        return self.env.ref("his_hr_evaluation.action_report_annual_evaluation").report_action(self)
+
+    def action_sign(self):
+        self._his_refuse(
+            lambda ev: _is_own(self.env, ev) and ev.state == "shared",
+            self.env._("Only the employee signs her evaluation, once it is shared."),
+        )
+        if self.filtered(lambda ev: ev.employee_agrees not in ("agree", "disagree")):
+            raise UserError(self.env._("Say whether you agree with the evaluation before signing."))
+        for ev in self.sudo():
+            emp = ev.employee_id
+            lang = his_lang(self.env, emp.user_id.lang, emp.work_contact_id.lang)
+            ev.write({"signed_on": fields.Datetime.now(), "signed_by_id": self.env.uid})
+            # Rendu apres la date de signature, pour qu'elle figure sur le document.
+            pdf, _fmt = self.env["ir.actions.report"].sudo().with_context(lang=lang)._render_qweb_pdf(
+                self.REPORT, ev.ids
+            )
+            ev.write({"signed_pdf": base64.b64encode(pdf), "signed_pdf_name": "%s.pdf" % ev.name})
+            ev._his_finish()
+            if ev.employee_agrees == "disagree":
+                head = ev._his_holder("head")
+                ev._his_activity(
+                    head, head._his_lang_env()._("%s disagrees with the annual evaluation: follow up", emp.name)
+                )
+        return True
+
+    def action_signed_on_paper(self):
+        self._his_refuse(
+            lambda ev: _his_is_hr_admin_on(self.env, ev) and ev.state == "shared",
+            self.env._("Only HR Administration records a paper signature."),
+        )
+        if self.filtered(lambda ev: not ev.paper_scan):
+            raise UserError(self.env._("Attach the scan of the signed paper first."))
+        for ev in self.sudo():
+            if not ev.employee_agrees:
+                ev.employee_agrees = "not_stated"
+            ev._his_finish()
+        return True
+
+    def _his_finish(self):
+        """Signee : terminee, et une ligne neutre au CV interne, lu par tout le
+        personnel (aucune note, comme la revue de contrat)."""
+        for ev in self.sudo():
+            ev._his_close_activities()
+            ev.state = "done"
+            user = ev.employee_id.user_id
+            label = (user._his_lang_env() if user else self.env)._("Annual evaluation %s", ev.year)
+            self.env["hr.resume.line"].sudo().create(
+                {"employee_id": ev.employee_id.id, "name": label, "date_start": fields.Date.context_today(self)}
+            )
+
     # --- Tache planifiee ----------------------------------------------------------------
 
     @api.model
@@ -462,3 +521,11 @@ class HisHrEvaluation(models.Model):
             head = ev._his_holder("head")
             ev._his_activity(head, head._his_lang_env()._("Late annual evaluation: %s", ev.employee_id.name))
             ev.late_notified = True
+        days = int(self.env["ir.config_parameter"].sudo().get_param("his_hr.evaluation_sign_days", 10) or 10)
+        Ev.search(
+            [
+                ("state", "=", "shared"),
+                ("unsigned_notified", "=", False),
+                ("validated_on", "<=", today - relativedelta(days=days)),
+            ]
+        )._his_ask_paper()

@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Ce que la salariee peut lire, rien de plus : ni la partie confidentielle, ni l'avis RH (spec 5.4). -->
+    <record id="action_report_annual_evaluation" model="ir.actions.report">
+        <field name="name">Annual Evaluation</field>
+        <field name="model">his.hr.evaluation</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">his_hr_evaluation.report_annual_evaluation</field>
+        <field name="report_file">his_hr_evaluation.report_annual_evaluation</field>
+        <field name="print_report_name">'Annual Evaluation - %s' % object.name</field>
+        <field name="binding_model_id" eval="False"/>
+    </record>
+
+    <template id="report_annual_evaluation">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="doc"><t t-call="web.external_layout">
+            <div class="page">
+                <t t-set="emp" t-value="doc.employee_id.sudo()"/>
+                <h2>Annual Evaluation <t t-out="doc.year"/></h2>
+                <table class="table table-sm table-borderless">
+                    <tr><td><strong>Employee</strong></td><td t-out="emp.name"/>
+                        <td><strong>Job Position</strong></td><td t-out="doc.job_id.name or emp.job_title or ''"/></tr>
+                    <tr><td><strong>Department</strong></td><td t-out="doc.department_id.name or ''"/>
+                        <td><strong>Evaluator</strong></td><td t-out="doc.evaluator_id.name"/></tr>
+                    <tr><td><strong>Period</strong></td>
+                        <td><span t-field="doc.campaign_id.period_start"/> - <span t-field="doc.campaign_id.period_end"/></td>
+                        <td><strong>Interview Date</strong></td><td><span t-field="doc.interview_date"/></td></tr>
+                </table>
+
+                <h4>Criteria</h4>
+                <table class="table table-sm">
+                    <thead><tr><th>Criterion</th><th>Self-Assessment</th><th>Manager's Rating</th><th>Manager's Comment</th></tr></thead>
+                    <tbody>
+                        <tr t-foreach="doc.line_ids" t-as="line">
+                            <td t-out="line.name"/>
+                            <td><span t-field="line.self_rating"/></td>
+                            <td><span t-field="line.manager_rating"/></td>
+                            <td t-out="line.manager_comment or ''"/>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <t t-set="reviewed" t-value="doc.objective_ids.filtered(lambda o: o.kind == 'review')"/>
+                <t t-if="reviewed">
+                    <h4>Last Year's Objectives</h4>
+                    <table class="table table-sm">
+                        <thead><tr><th>Objective</th><th>Measure of Success</th><th>Self-Assessment</th><th>Manager's Rating</th></tr></thead>
+                        <tbody>
+                            <tr t-foreach="reviewed" t-as="obj">
+                                <td t-out="obj.name"/><td t-out="obj.measure or ''"/>
+                                <td><span t-field="obj.self_rating"/></td><td><span t-field="obj.manager_rating"/></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </t>
+
+                <h4>Employee's Part</h4>
+                <p t-if="doc.self_skipped"><em>Self-assessment not submitted by the deadline.</em></p>
+                <p><strong>My Achievements: </strong><t t-out="doc.achievements or ''"/></p>
+                <p><strong>Difficulties Met: </strong><t t-out="doc.difficulties or ''"/></p>
+                <p><strong>Career Wish: </strong><span t-field="doc.career_wish"/> <t t-out="doc.career_comment or ''"/></p>
+                <p><strong>Training I Would Like: </strong><t t-out="doc.training_wish or ''"/></p>
+
+                <h4>Manager's Evaluation</h4>
+                <p><strong>Overall Rating: </strong><span t-field="doc.overall_rating"/></p>
+                <p><strong>Strengths: </strong><t t-out="doc.strengths or ''"/></p>
+                <p><strong>Areas to Improve: </strong><t t-out="doc.improvements or ''"/></p>
+
+                <t t-set="next_obj" t-value="doc.objective_ids.filtered(lambda o: o.kind == 'next')"/>
+                <t t-if="next_obj">
+                    <h4>Objectives for Next Year</h4>
+                    <ul><li t-foreach="next_obj" t-as="obj"><t t-out="obj.name"/><t t-if="obj.measure"> (<t t-out="obj.measure"/>)</t></li></ul>
+                </t>
+
+                <t t-if="doc.recommendation_ids">
+                    <h4>Recommendations</h4>
+                    <table class="table table-sm">
+                        <thead><tr><th>Kind</th><th>Description</th><th>HR Decision</th></tr></thead>
+                        <tbody>
+                            <tr t-foreach="doc.recommendation_ids" t-as="rec">
+                                <td><span t-field="rec.kind"/></td><td t-out="rec.name"/><td><span t-field="rec.hr_status"/></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </t>
+
+                <h4>Employee's Position</h4>
+                <t t-if="doc.employee_agrees in ('agree', 'disagree')">
+                    <p><span t-field="doc.employee_agrees"/></p>
+                    <p t-out="doc.employee_comment or ''"/>
+                </t>
+                <t t-else="">
+                    <p>[ ] I agree    [ ] I disagree</p>
+                    <p>Comment:</p>
+                    <div style="height: 6em; border: 1px solid #999;"/>
+                </t>
+                <p t-if="doc.signed_on">Signed in Odoo by <t t-out="doc.signed_by_id.name"/> on <span t-field="doc.signed_on"/>.</p>
+                <p t-else="">Date and signature of the employee:</p>
+            </div>
+        </t></t></t>
+    </template>
+</odoo>
