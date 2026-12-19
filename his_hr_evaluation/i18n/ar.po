@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0-20260926\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 20:59+0000\n"
-"PO-Revision-Date: 2026-12-19 20:59+0000\n"
+"POT-Creation-Date: 2026-12-19 21:15+0000\n"
+"PO-Revision-Date: 2026-12-19 21:15+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ar\n"
@@ -243,9 +243,31 @@ msgid "Activity Type Icon"
 msgstr "أيقونة نوع النشاط"
 
 #. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_add_view_form
+msgid "Add"
+msgstr "إضافة"
+
+#. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_add_view_form
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_campaign_view_form
+msgid "Add Employees"
+msgstr "إضافة موظفين"
+
+#. module: his_hr_evaluation
+#: model:ir.model,name:his_hr_evaluation.model_his_hr_evaluation_add
+msgid "Add Employees to an Evaluation Campaign"
+msgstr "إضافة موظفين إلى حملة تقييم"
+
+#. module: his_hr_evaluation
 #: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_campaign_view_form
 msgid "Add Missing Employees"
 msgstr "إضافة الموظفين غير المدرجين"
+
+#. module: his_hr_evaluation
+#. odoo-python
+#: code:addons/his_hr_evaluation/models/his_hr_evaluation_side.py:0
+msgid "Add only employees of the campaign's company."
+msgstr "أضف فقط موظفي شركة الحملة."
 
 #. module: his_hr_evaluation
 #: model:ir.model.fields,help:his_hr_evaluation.field_his_hr_evaluation_criterion__managers_only
@@ -319,6 +341,7 @@ msgstr "عدد المرفقات"
 
 #. module: his_hr_evaluation
 #: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__campaign_id
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_add__campaign_id
 #: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_campaign_view_form
 #: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_view_search
 msgid "Campaign"
@@ -330,6 +353,7 @@ msgid "Campaigns"
 msgstr "الحملات"
 
 #. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_add_view_form
 #: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_return_view_form
 #: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_view_form
 msgid "Cancel"
@@ -350,6 +374,12 @@ msgstr "ملغى"
 #: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__career_wish
 msgid "Career Wish"
 msgstr "الرغبة المهنية"
+
+#. module: his_hr_evaluation
+#. odoo-python
+#: code:addons/his_hr_evaluation/models/his_hr_evaluation.py:0
+msgid "Choose an evaluator other than the employee."
+msgstr "اختر مقيِّمًا غير الموظف نفسه."
 
 #. module: his_hr_evaluation
 #. odoo-python
@@ -394,6 +424,7 @@ msgstr "التواصل"
 
 #. module: his_hr_evaluation
 #: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__company_id
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_add__company_id
 #: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_campaign__company_id
 msgid "Company"
 msgstr "الشركة"
@@ -448,6 +479,7 @@ msgstr "أنشئ حملة تقييم السنة"
 
 #. module: his_hr_evaluation
 #: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__create_uid
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_add__create_uid
 #: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_campaign__create_uid
 #: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_criterion__create_uid
 #: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_line__create_uid
@@ -461,6 +493,7 @@ msgstr "أنشئ بواسطة"
 
 #. module: his_hr_evaluation
 #: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__create_date
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_add__create_date
 #: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_campaign__create_date
 #: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_criterion__create_date
 #: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_line__create_date
@@ -525,6 +558,7 @@ msgstr "الصعوبات التي واجهتها"
 #: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_contract_review__display_name
 #: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_development_action__display_name
 #: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__display_name
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_add__display_name
 #: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_campaign__display_name
 #: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_criterion__display_name
 #: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_line__display_name
@@ -584,6 +618,11 @@ msgstr "جزء الموظف"
 #: model_terms:ir.ui.view,arch_db:his_hr_evaluation.report_annual_evaluation
 msgid "Employee's Position"
 msgstr "موقف الموظف"
+
+#. module: his_hr_evaluation
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_add__employee_ids
+msgid "Employees"
+msgstr "الموظفون"
 
 #. module: his_hr_evaluation
 #. odoo-python
@@ -719,6 +758,15 @@ msgid "Font awesome icon e.g. fa-tasks"
 msgstr "أيقونة Font awesome مثل fa-tasks"
 
 #. module: his_hr_evaluation
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_add_view_form
+msgid ""
+"For someone the prepared list left out (recent arrival, probation). Once the"
+" campaign is running, the evaluation starts at once."
+msgstr ""
+"لشخص لم تشمله القائمة المحضَّرة (وافد جديد، فترة تجربة). إذا كانت الحملة "
+"جارية، يبدأ التقييم فورًا."
+
+#. module: his_hr_evaluation
 #. odoo-python
 #: code:addons/his_hr_evaluation/models/his_hr_evaluation.py:0
 msgid "Get the annual evaluation of %s signed on paper"
@@ -822,6 +870,7 @@ msgstr "أقيّمهم"
 #: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_contract_review__id
 #: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_development_action__id
 #: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__id
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_add__id
 #: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_campaign__id
 #: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_criterion__id
 #: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_line__id
@@ -937,6 +986,7 @@ msgstr "المعارف والمهارات التي يتطلبها المنصب."
 
 #. module: his_hr_evaluation
 #: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__write_uid
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_add__write_uid
 #: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_campaign__write_uid
 #: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_criterion__write_uid
 #: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_line__write_uid
@@ -950,6 +1000,7 @@ msgstr "آخر تحديث بواسطة"
 
 #. module: his_hr_evaluation
 #: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation__write_date
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_add__write_date
 #: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_campaign__write_date
 #: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_criterion__write_date
 #: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_line__write_date
@@ -1285,6 +1336,7 @@ msgstr "إدارة الموارد البشرية وحدها تسجّل التو�
 #. module: his_hr_evaluation
 #. odoo-python
 #: code:addons/his_hr_evaluation/models/his_hr_evaluation.py:0
+#: code:addons/his_hr_evaluation/models/his_hr_evaluation_side.py:0
 msgid "Only HR adds an employee to a campaign."
 msgstr "الموارد البشرية وحدها تضيف موظفًا إلى حملة."
 
@@ -1720,6 +1772,7 @@ msgstr ""
 #. module: his_hr_evaluation
 #. odoo-python
 #: code:addons/his_hr_evaluation/models/his_hr_evaluation_campaign.py:0
+#: code:addons/his_hr_evaluation/models/his_hr_evaluation_side.py:0
 msgid "This campaign is closed."
 msgstr "هذه الحملة مغلقة."
 
@@ -1788,6 +1841,7 @@ msgstr "تم الإبلاغ عن عدم التوقيع"
 
 #. module: his_hr_evaluation
 #: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_view_form
+#: model_terms:ir.ui.view,arch_db:his_hr_evaluation.his_hr_evaluation_view_list
 msgid "Validate"
 msgstr "مصادقة"
 

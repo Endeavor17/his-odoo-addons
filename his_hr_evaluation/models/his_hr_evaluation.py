@@ -4,12 +4,15 @@ from dateutil.relativedelta import relativedelta
 from markupsafe import Markup
 from odoo import api, fields, models
 from odoo.addons.his_hr_dossier.models.lang import his_lang
-from odoo.exceptions import AccessError, UserError
+from odoo.exceptions import AccessError, UserError, ValidationError
 
 from .common import (
+    ADMIN,
+    HEAD,
     OPEN_STATES,
     RATINGS,
     STATES,
+    TALENT,
     _his_can_validate,
     _his_guard,
     _his_is_hr_admin_on,
@@ -24,6 +27,16 @@ MANAGER_FIELDS = {"interview_date", "overall_rating", "strengths", "improvements
 FINAL_FIELDS = {"employee_agrees", "employee_comment"}
 PAPER_FIELDS = {"paper_scan", "paper_scan_name"}
 HR_CREATE_FIELDS = {"campaign_id", "employee_id", "evaluator_id"}
+# Le client web enregistre les lignes par la fiche parente : chaque modele de ligne
+# verifie lui-meme creation, ecriture et suppression (relecture finale, C1).
+LINE_KEYS = {
+    "line_ids",
+    "objective_ids",
+    "review_objective_ids",
+    "next_objective_ids",
+    "recommendation_ids",
+    "recommendation_review_ids",
+}
 
 
 class HisHrEvaluation(models.Model):
@@ -170,13 +183,22 @@ class HisHrEvaluation(models.Model):
         return evaluations
 
     def write(self, vals):
-        _his_guard(self, vals, lambda ev: ev._his_allowed())
+        _his_guard(self, set(vals) - LINE_KEYS, lambda ev: ev._his_allowed())
         old = {ev.id: ev.sudo().evaluator_id for ev in self} if "evaluator_id" in vals else {}
         res = super().write(vals)
         for ev in self.sudo().filtered(lambda e: e.id in old and e.evaluator_id != old[e.id]):
-            # L'ancien evaluateur perd l'acces : sa tache passe au nouveau.
+            # L'ancien evaluateur perd l'acces : sa tache passe au nouveau, et il ne suit plus la fiche.
             ev.activity_ids.filtered(lambda a, u=old[ev.id]: a.user_id == u).write({"user_id": ev.evaluator_id.id})
+            ev.message_unsubscribe(partner_ids=old[ev.id].partner_id.ids)
         return res
+
+    @api.constrains("evaluator_id", "state")
+    def _check_evaluator(self):
+        for ev in self:
+            if ev.state in ("draft", "cancelled"):
+                continue
+            if not ev.evaluator_id or (ev.employee_id.user_id and ev.evaluator_id == ev.employee_id.user_id):
+                raise ValidationError(self.env._("Choose an evaluator other than the employee."))
 
     @api.ondelete(at_uninstall=False)
     def _unlink_only_draft_by_hr(self):
@@ -262,6 +284,7 @@ class HisHrEvaluation(models.Model):
                 ev._his_to_manager()
 
     def action_start(self):
+        self.check_access("read")
         if not all(_his_is_hr_on(self.env, ev) for ev in self):
             raise AccessError(self.env._("Only HR starts an evaluation."))
         self._his_start()
@@ -272,6 +295,8 @@ class HisHrEvaluation(models.Model):
         la fiche jusqu'au partage), celle de l'evaluateur s'ouvre."""
         for ev in self.sudo():
             ev._his_close_activities()
+            # Elle ne lit plus la fiche jusqu'au partage : elle ne recoit pas non plus ses messages.
+            ev.message_unsubscribe(partner_ids=ev.employee_id.user_id.partner_id.ids)
             ev.write({"state": "manager", "self_skipped": skipped})
             ev._his_activity(
                 ev.evaluator_id,
@@ -303,19 +328,33 @@ class HisHrEvaluation(models.Model):
     def _his_holder(self, role):
         return (self.employee_id.sudo().company_id or self.env.company)._his_hr_user(role)
 
+    def _his_pick(self, roles, group=None):
+        """Le premier titulaire des roles qui n'est pas la personne evaluee ; sinon un
+        autre membre du groupe ; sinon le Directeur. Jamais de tache a la personne
+        evaluee sur sa propre fiche (relecture finale, I6)."""
+        self.ensure_one()
+        own = self.employee_id.sudo().user_id
+        for role in roles:
+            user = self._his_holder(role)
+            if user != own:
+                return user
+        if group:
+            others = self.env.ref(group).sudo().all_user_ids.filtered(lambda u: u.active and u != own)
+            if others:
+                return others.sorted("id")[0]
+        return self._his_holder("director")
+
     def _his_opinion_user(self):
         """Talent donne l'avis ; sur l'evaluation du titulaire Talent, la Responsable RH."""
-        self.ensure_one()
-        user = self._his_holder("talent")
-        return self._his_holder("head") if user == self.employee_id.sudo().user_id else user
+        return self._his_pick(("talent", "head"), TALENT)
 
     def _his_validator_user(self):
         """La Responsable RH valide ; sur sa propre evaluation, le Directeur."""
-        self.ensure_one()
-        user = self._his_holder("head")
-        return self._his_holder("director") if user == self.employee_id.sudo().user_id else user
+        return self._his_pick(("head", "director"), HEAD)
 
     def _his_refuse(self, test, message):
+        # Un bouton appele par son id ne verifie pas l'acces : la fiche doit etre lisible (autre societe).
+        self.check_access("read")
         for ev in self:
             if not (self.env.su or test(ev)):
                 raise AccessError(message)
@@ -331,7 +370,9 @@ class HisHrEvaluation(models.Model):
             ):
                 raise UserError(self.env._("Rate every criterion and last year's objectives before sending."))
         self._his_to_manager()
-        return True
+        # Elle ne lit plus la fiche jusqu'au partage : retour a sa liste, pas un rechargement refuse.
+        action = self.env["ir.actions.act_window"]._for_xml_id("his_hr_evaluation.action_his_hr_evaluation_mine")
+        return dict(action, target="main")
 
     def action_submit_manager(self):
         self._his_refuse(
@@ -426,6 +467,7 @@ class HisHrEvaluation(models.Model):
             ev.write({"state": "shared", "validated_by_id": self.env.uid, "validated_on": today})
             emp_user = ev.employee_id.user_id
             if emp_user.active:
+                ev.message_subscribe(partner_ids=emp_user.partner_id.ids)
                 ev._his_activity(
                     emp_user,
                     emp_user._his_lang_env()._("Read and sign your annual evaluation"),
@@ -442,7 +484,7 @@ class HisHrEvaluation(models.Model):
 
     def _his_ask_paper(self):
         for ev in self.sudo():
-            admin = ev._his_holder("admin")
+            admin = ev._his_pick(("admin", "head", "director"), ADMIN)
             ev._his_activity(
                 admin, admin._his_lang_env()._("Get the annual evaluation of %s signed on paper", ev.employee_id.name)
             )
@@ -506,7 +548,7 @@ class HisHrEvaluation(models.Model):
             ev.write({"signed_pdf": base64.b64encode(pdf), "signed_pdf_name": "%s.pdf" % ev.name})
             ev._his_finish()
             if ev.employee_agrees == "disagree":
-                head = ev._his_holder("head")
+                head = ev._his_pick(("head", "director"), HEAD)
                 ev._his_activity(
                     head, head._his_lang_env()._("%s disagrees with the annual evaluation: follow up", emp.name)
                 )
@@ -550,7 +592,7 @@ class HisHrEvaluation(models.Model):
         for ev in Ev.search(
             [("state", "=", "manager"), ("campaign_id.manager_deadline", "<", today), ("late_notified", "=", False)]
         ):
-            head = ev._his_holder("head")
+            head = ev._his_pick(("head", "director"), HEAD)
             ev._his_activity(head, head._his_lang_env()._("Late annual evaluation: %s", ev.employee_id.name))
             ev.late_notified = True
         days = int(self.env["ir.config_parameter"].sudo().get_param("his_hr.evaluation_sign_days", 10) or 10)

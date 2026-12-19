@@ -137,6 +137,16 @@ class HisHrEvaluationCampaign(models.Model):
         )
         return action
 
+    def action_open_add(self):
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "res_model": "his.hr.evaluation.add",
+            "view_mode": "form",
+            "target": "new",
+            "context": {"default_campaign_id": self.id},
+        }
+
     def action_open_evaluations(self):
         return self._his_evaluations_action()
 

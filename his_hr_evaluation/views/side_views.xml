@@ -59,6 +59,23 @@
         </field>
     </record>
 
+    <record id="his_hr_evaluation_add_view_form" model="ir.ui.view">
+        <field name="name">his.hr.evaluation.add.form</field>
+        <field name="model">his.hr.evaluation.add</field>
+        <field name="arch" type="xml">
+            <form string="Add Employees">
+                <field name="campaign_id" invisible="1"/>
+                <field name="company_id" invisible="1"/>
+                <p class="text-muted">For someone the prepared list left out (recent arrival, probation). Once the campaign is running, the evaluation starts at once.</p>
+                <field name="employee_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                <footer>
+                    <button name="action_confirm" type="object" string="Add" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
     <record id="his_hr_evaluation_criterion_view_list" model="ir.ui.view">
         <field name="name">his.hr.evaluation.criterion.list</field>
         <field name="model">his.hr.evaluation.criterion</field>

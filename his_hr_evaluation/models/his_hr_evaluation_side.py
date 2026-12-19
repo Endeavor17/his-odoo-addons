@@ -1,5 +1,5 @@
 from odoo import api, fields, models
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, UserError
 
 from .common import HEAD, _his_guard, _his_is_hr_on, _is_evaluator, _is_own
 
@@ -110,4 +110,35 @@ class HisHrEvaluationReturn(models.TransientModel):
     def action_confirm(self):
         self.ensure_one()
         self.evaluation_id.action_return_to_manager(self.reason)
+        return {"type": "ir.actions.act_window_close"}
+
+
+class HisHrEvaluationAdd(models.TransientModel):
+    """Ajout a la main (spec 5.1) : une arrivee recente, une personne en essai..."""
+
+    _name = "his.hr.evaluation.add"
+    _description = "Add Employees to an Evaluation Campaign"
+
+    campaign_id = fields.Many2one("his.hr.evaluation.campaign", required=True)
+    company_id = fields.Many2one(related="campaign_id.company_id")
+    employee_ids = fields.Many2many(
+        "hr.employee", string="Employees", required=True, domain="[('company_id', '=', company_id)]"
+    )
+
+    def action_confirm(self):
+        self.ensure_one()
+        campaign = self.campaign_id
+        campaign.check_access("read")
+        if not self.env.user.has_group("his_hr_dossier.group_hr_talent"):
+            raise AccessError(self.env._("Only HR adds an employee to a campaign."))
+        if campaign.state == "closed":
+            raise UserError(self.env._("This campaign is closed."))
+        if self.employee_ids.filtered(lambda e: e.company_id != campaign.company_id):
+            raise UserError(self.env._("Add only employees of the campaign's company."))
+        listed = campaign.sudo().evaluation_ids.employee_id
+        new = self.env["his.hr.evaluation"].create(
+            [{"campaign_id": campaign.id, "employee_id": emp.id} for emp in self.employee_ids - listed]
+        )
+        if campaign.state == "running":
+            new.action_start()
         return {"type": "ir.actions.act_window_close"}

@@ -178,6 +178,11 @@
         <field name="model">his.hr.evaluation</field>
         <field name="arch" type="xml">
             <list class="o_his_ui" create="0">
+                <header>
+                    <!-- Validation de plusieurs fiches a la fois (spec 5.4) : le serveur refuse tout si une seule ne peut l'etre. -->
+                    <button name="action_validate" type="object" string="Validate"
+                            groups="his_hr_dossier.group_hr_head,his_hr_dossier.group_hr_director"/>
+                </header>
                 <field name="employee_id"/>
                 <field name="department_id"/>
                 <field name="job_id" optional="hide"/>

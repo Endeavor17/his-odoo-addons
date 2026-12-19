@@ -13,6 +13,8 @@
                             confirm="Every employee on the list receives the self-assessment. Launch?"/>
                     <button name="action_prepare" type="object" string="Add Missing Employees"
                             invisible="state != 'running'" groups="his_hr_dossier.group_hr_talent"/>
+                    <button name="action_open_add" type="object" string="Add Employees"
+                            invisible="state == 'closed'" groups="his_hr_dossier.group_hr_talent"/>
                     <button name="action_close" type="object" string="Close"
                             invisible="state != 'running'" groups="his_hr_dossier.group_hr_talent"/>
                     <field name="state" widget="statusbar"/>
