@@ -60,7 +60,7 @@ class HisHrDeparture(models.Model):
 
             # Heures supplementaires a recuperer et pas encore prises (02c) ; les heures payees
             # partent avec la feuille du mois.
-            credits = (
+            recovery_credits = (
                 self.env["hr.leave.allocation"]
                 .sudo()
                 .search(
@@ -72,4 +72,4 @@ class HisHrDeparture(models.Model):
                     ]
                 )
             )
-            dep.overtime_hours = sum(credits.mapped("his_remaining_hours"))
+            dep.overtime_hours = sum(recovery_credits.mapped("his_remaining_hours"))

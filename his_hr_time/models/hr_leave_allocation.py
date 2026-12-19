@@ -110,9 +110,9 @@ class HrLeaveAllocation(models.Model):
                     or self.env.context.get("default_holiday_status_id"),
                 }
             )
-        credits = super().create(vals_list)
-        credits._his_refuse_manual()
-        return credits
+        recovery_credits = super().create(vals_list)
+        recovery_credits._his_refuse_manual()
+        return recovery_credits
 
     def write(self, vals):
         self._his_refuse_manual(vals)
@@ -242,7 +242,7 @@ class HrLeaveAllocation(models.Model):
         today = fields.Date.context_today(self)
         reminder = self.env["hr.leave"]._his_param("recovery_reminder_days", 7)
         rtype = self.env.ref("his_hr_time.leave_type_recovery")
-        credits = (
+        recovery_credits = (
             self.sudo()
             .search(
                 [
@@ -253,7 +253,7 @@ class HrLeaveAllocation(models.Model):
             )
             .filtered(lambda c: c.his_remaining_hours > 0.005)
         )
-        for credit in credits:
+        for credit in recovery_credits:
             if credit.date_to and credit.date_to < today:
                 credit._his_ask_derogation()
             elif (
