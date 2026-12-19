@@ -2169,6 +2169,7 @@ msgstr "Réglez d'abord les anomalies de pointage de la semaine."
 msgid "%(reason)s (%(week)s)"
 msgstr "%(reason)s (%(week)s)"
 
+#. module: his_hr_time
 #: model_terms:ir.ui.view,arch_db:his_hr_time.hr_leave_allocation_view_list_recovery
 msgid "Ask Derogation"
 msgstr "Demander une dérogation"
