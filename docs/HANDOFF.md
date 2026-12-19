@@ -21,6 +21,8 @@ them.
   validated before 19.0.1.3.0 have no recovery credit (staging test data); a partly planned credit gets no day-7
   reminder and the plan wizard clears all its to-dos; the director's message omits date and hours; no pivot of
   recovery balances and no credit form with the buttons (to-dos open the native allocation form).
+  **To decide later (user, 2026-12-19)**: the HR Files tile has no page of its own, so it opens on its first
+  visible entry (Employees > All Employees for HR staff); proposed: open it on the HR to-do list.
 - 2026-12-19: **Overtime for all of HIS (TO-BE 02a/02b/02c) + turnstile relay** (spec
   `docs/superpowers/specs/2026-12-19-hr-overtime-design.md`, section 10 = decisions taken while the user was away;
   plan `docs/superpowers/plans/2026-12-19-hr-overtime.md`). Four PRs: #170 `tools/zk_relay` (runs ON the
