@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="his_hr_overtime_week_view_list" model="ir.ui.view">
+        <field name="name">his.hr.overtime.week.list</field>
+        <field name="model">his.hr.overtime.week</field>
+        <field name="arch" type="xml">
+            <list create="0" delete="0" class="o_his_ui" decoration-danger="deviation_state in ('to_answer', 'escalated')"
+                decoration-muted="state == 'validated'">
+                <header>
+                    <button name="action_his_validate" type="object" string="Validate the Weeks" class="btn-primary"
+                        groups="his_hr_dossier.group_hr_head,his_hr_dossier.group_hr_director"/>
+                </header>
+                <field name="week_start"/>
+                <field name="employee_id"/>
+                <field name="department_id" optional="show"/>
+                <field name="approved_hours" string="Approved"/>
+                <field name="worked_hours" string="Worked"/>
+                <field name="deviation_hours" string="Deviation"/>
+                <field name="deviation_state" widget="badge"/>
+                <field name="recovery_hours" optional="hide"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+    <record id="his_hr_overtime_week_view_form" model="ir.ui.view">
+        <field name="name">his.hr.overtime.week.form</field>
+        <field name="model">his.hr.overtime.week</field>
+        <field name="arch" type="xml">
+            <form create="0" delete="0" class="o_his_ui">
+                <header>
+                    <button name="action_his_justify" type="object" string="Justify" class="btn-primary"
+                        invisible="deviation_state not in ('to_answer', 'escalated')"/>
+                    <button name="action_his_reject" type="object" string="Reject"
+                        invisible="deviation_state not in ('to_answer', 'escalated')"
+                        confirm="The hours beyond the approved requests will not be overtime. Reject?"/>
+                    <button name="action_his_validate" type="object" string="Validate the Week" class="btn-primary"
+                        invisible="state != 'open' or deviation_state in ('to_answer', 'escalated')"
+                        groups="his_hr_dossier.group_hr_head,his_hr_dossier.group_hr_director"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="employee_id"/>
+                            <field name="week_start"/>
+                            <field name="approved_hours"/>
+                            <field name="worked_hours"/>
+                            <field name="deviation_hours"/>
+                        </group>
+                        <group>
+                            <field name="deviation_state"/>
+                            <field name="deviation_deadline" invisible="deviation_state != 'to_answer'"/>
+                            <field name="allowed_hours" invisible="state != 'validated'"/>
+                            <field name="recovery_hours" invisible="state != 'validated'"/>
+                            <field name="rest_credit_hours" invisible="state != 'validated'"/>
+                        </group>
+                    </group>
+                    <field name="deviation_comment" placeholder="Why were these hours worked without approval?"
+                        readonly="deviation_state not in ('to_answer', 'escalated')"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="his_hr_overtime_week_view_search" model="ir.ui.view">
+        <field name="name">his.hr.overtime.week.search</field>
+        <field name="model">his.hr.overtime.week</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="employee_id"/>
+                <field name="department_id"/>
+                <filter name="to_validate" string="To Validate" domain="[('state', '=', 'open')]"/>
+                <filter name="deviations" string="Deviations to Answer"
+                    domain="[('deviation_state', 'in', ('to_answer', 'escalated'))]"/>
+                <separator/>
+                <filter name="week_start" date="week_start"/>
+                <group>
+                    <filter name="group_week" string="Week" context="{'group_by': 'week_start:week'}"/>
+                    <filter name="group_department" string="Department" context="{'group_by': 'department_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_his_hr_overtime_week" model="ir.actions.act_window">
+        <field name="name">Overtime Weeks</field>
+        <field name="res_model">his.hr.overtime.week</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_to_validate': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_empty_folder">No overtime week to validate</p>
+            <p>Every Monday, the overtime of the past week is matched with the approved requests. The manager justifies or rejects what goes beyond them (48 hours), then the HR Manager validates the weeks in one go.</p>
+        </field>
+    </record>
+    <record id="hr_attendance_overtime_line_view_pivot_his" model="ir.ui.view">
+        <field name="name">hr.attendance.overtime.line.pivot.his</field>
+        <field name="model">hr.attendance.overtime.line</field>
+        <field name="arch" type="xml">
+            <pivot string="Overtime Worked" sample="1">
+                <field name="his_department_id" type="row"/>
+                <field name="date" interval="month" type="col"/>
+                <field name="manual_duration" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+</odoo>

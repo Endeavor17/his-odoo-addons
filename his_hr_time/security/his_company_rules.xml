@@ -26,4 +26,9 @@
         <field name="model_id" ref="model_his_hr_punch"/>
         <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
     </record>
+    <record id="rule_his_hr_overtime_week_company" model="ir.rule">
+        <field name="name">Overtime weeks: own companies</field>
+        <field name="model_id" ref="model_his_hr_overtime_week"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
 </odoo>

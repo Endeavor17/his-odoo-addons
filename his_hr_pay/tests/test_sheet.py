@@ -237,3 +237,36 @@ class TestSheet(HisPayCase):
         self._locked()
         with self.assertRaisesRegex(UserError, "is locked"):
             line.with_user(self.attendance_user).with_context(his_overtime_recompute=True).write({"duration": 40})
+
+
+class TestSheetOvertimeWeeks(HisPayCase):
+    """La semaine d'heures supplementaires (TO-BE 02b) vue de la paie."""
+
+    def test_recovered_hours_not_paid(self):
+        line = self._overtime(date(2027, 2, 5), 4)
+        line.sudo().his_recovered_hours = 3
+        self.assertEqual(self._quantities(self._sheet())[self.item("overtime_150")], 1)
+
+    def test_fully_recovered_line_not_on_sheet(self):
+        line = self._overtime(date(2027, 2, 5), 4)
+        line.sudo().his_recovered_hours = 4
+        self.assertNotIn(self.item("overtime_150"), self._quantities(self._sheet()))
+
+    def test_open_week_flagged_on_sheet(self):
+        self.env["his.hr.overtime.week"].sudo().create(
+            {"employee_id": self.employee.id, "week_start": date(2027, 2, 8)}
+        )
+        issues = self._sheet().issue_ids.filtered(lambda i: i.kind == "overtime")
+        self.assertIn("2027-02-08", " ".join(issues.mapped("description")))
+
+    def test_validate_week_in_locked_month_refused(self):
+        self._overtime(date(2027, 2, 13), 2, rate=2.0, status="to_approve")
+        week = (
+            self.env["his.hr.overtime.week"]
+            .sudo()
+            .create({"employee_id": self.employee.id, "week_start": date(2027, 2, 8)})
+        )
+        self._locked()
+        with self.assertRaisesRegex(UserError, "locked"):
+            week.with_user(self.head_user).action_his_validate()
+        self.assertEqual(week.state, "open")

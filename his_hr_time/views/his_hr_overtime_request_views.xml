@@ -130,8 +130,6 @@
                 <field name="employee_id"/>
                 <field name="duration" string="Hours"/>
                 <field name="status" widget="badge"/>
-                <button name="action_approve" type="object" string="Approve" invisible="status == 'approved'"/>
-                <button name="action_refuse" type="object" string="Refuse" invisible="status == 'refused'"/>
             </list>
         </field>
     </record>
@@ -140,10 +138,9 @@
         <field name="res_model">hr.attendance.overtime.line</field>
         <field name="view_mode">list</field>
         <field name="view_id" ref="hr_attendance_overtime_line_view_list_director"/>
-        <field name="domain">[('status', '=', 'to_approve')]</field>
         <field name="help" type="html">
-            <p class="o_view_nocontent_empty_folder">No overtime to decide</p>
-            <p>The overtime worked by the attendance officer and the HR Manager appears here for your decision.</p>
+            <p class="o_view_nocontent_empty_folder">No overtime</p>
+            <p>The overtime worked by the attendance officer appears here. You decide on it by validating their week (Overtime Weeks).</p>
         </field>
     </record>
     <record id="action_his_hr_overtime_request" model="ir.actions.act_window">

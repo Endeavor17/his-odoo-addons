@@ -111,22 +111,13 @@ class TestOvertime(HisTimeCase):
         with self.assertRaises(AccessError):
             request.with_user(self.manager_user).write({"state": "approved"})
 
-    def test_head_approves_then_matching(self):
+    def test_head_approves(self):
         request = self._approved()
         self.assertEqual(request.state, "approved")
         self.assertFalse(request.sudo().activity_ids.filtered(lambda a: a.user_id == self.head_user))
-        self._work_saturday()
-        lines = self._lines()
-        self.assertAlmostEqual(sum(lines.mapped("duration")), 4, places=2)
-        self.assertEqual(set(lines.mapped("status")), {"approved"})
 
     def test_waiting_request_does_not_approve_lines(self):
         self._request()
-        self._work_saturday()
-        self.assertEqual(set(self._lines().mapped("status")), {"to_approve"})
-
-    def test_overtime_beyond_request_waits(self):
-        self._approved(hours=2)
         self._work_saturday()
         self.assertEqual(set(self._lines().mapped("status")), {"to_approve"})
 
@@ -141,10 +132,6 @@ class TestOvertime(HisTimeCase):
     def test_emergency_regularised_by_head(self):
         yesterday = fields.Date.today() - timedelta(days=1)
         request = self._request(day=yesterday, hours=3, kind="emergency")
-        line = self.env["hr.attendance.overtime.line"].create(
-            {"employee_id": self.employee.id, "date": yesterday, "duration": 3}
-        )
-        self.assertEqual(line.status, "approved")
         request.with_user(self.head_user).action_his_regularise()
         self.assertFalse(request.to_regularise)
         self.assertEqual(request.regularisation, "regularised")
@@ -155,10 +142,6 @@ class TestOvertime(HisTimeCase):
         request.with_user(self.head_user).action_his_refuse_emergency()
         self.assertEqual(request.state, "approved")
         self.assertEqual(request.regularisation, "refused")
-        line = self.env["hr.attendance.overtime.line"].create(
-            {"employee_id": self.employee.id, "date": yesterday, "duration": 3}
-        )
-        self.assertEqual(line.status, "approved")
         self.assertIn(self.manager_user, request.sudo().activity_ids.user_id)
 
     def test_head_submitted_request_goes_to_director(self):
@@ -204,23 +187,6 @@ class TestOvertime(HisTimeCase):
             with self.assertRaises(AccessError):
                 request.with_user(self.manager_user).write(vals)
         self.assertEqual(request.requested_by_id, self.manager_user)
-
-    def test_weekday_overtime_beyond_40_hours_preapproved(self):
-        # Semaine du 15 mars : 9 h par jour (pause deduite), 45 h ; la regle des
-        # 40 h date l'excedent en fin de semaine.
-        self._approved(day=TUESDAY_NEXT, hours=4)
-        self._approved(day=TUESDAY_NEXT + timedelta(days=1), hours=1)
-        for day in range(15, 20):
-            self._punch("2027-03-%02d 08:00:00" % day, "2027-03-%02d 18:00:00" % day)
-        lines = self.env["hr.attendance.overtime.line"].search(
-            [
-                ("employee_id", "=", self.employee.id),
-                ("date", ">=", date(2027, 3, 15)),
-                ("date", "<=", date(2027, 3, 21)),
-            ]
-        )
-        self.assertTrue(lines)
-        self.assertEqual(set(lines.mapped("status")), {"approved"})
 
     # --- Salarie : notification et accord (Δ6) ------------------------------
 

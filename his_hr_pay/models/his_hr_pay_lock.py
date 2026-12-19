@@ -160,8 +160,8 @@ class HrAttendanceOvertimeLine(models.Model):
     def write(self, vals):
         if _recomputing(self.env):
             return super().write(vals)
-        if self.env.su and set(vals) <= {"status"}:
-            # Pre-approbation (systeme) : jamais sur un mois verrouille.
+        if self.env.su and set(vals) <= {"status", "manual_duration", "his_recovered_hours"}:
+            # Decision d'une semaine rejouee par le systeme : jamais sur un mois verrouille.
             return super(HrAttendanceOvertimeLine, self - self._his_locked_lines()).write(vals)
         self._his_pay_lock()
         return super().write(vals)
@@ -222,3 +222,12 @@ class HisHrTimeAnomaly(models.Model):
         if not pool:
             return self.browse()
         return super()._his_match_day(work_date, pool, alert)
+
+
+class HisHrOvertimeWeek(models.Model):
+    _inherit = "his.hr.overtime.week"
+
+    def _his_check_pay_lock(self):
+        # Valider une semaine d'un mois verrouille changerait ce que la feuille a lu.
+        _check(self, lambda week: (week.week_start, week.week_start + timedelta(days=6)))
+        return super()._his_check_pay_lock()

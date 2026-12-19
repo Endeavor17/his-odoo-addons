@@ -65,6 +65,7 @@ msgstr "مقبولة"
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_shift_change__message_needaction
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__message_needaction
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__message_needaction
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_week__message_needaction
 msgid "Action Needed"
 msgstr "إجراء مطلوب"
 
@@ -78,6 +79,7 @@ msgstr "نشط"
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__activity_ids
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__activity_ids
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__activity_ids
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_week__activity_ids
 msgid "Activities"
 msgstr "الأنشطة"
 
@@ -85,6 +87,7 @@ msgstr "الأنشطة"
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__activity_exception_decoration
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__activity_exception_decoration
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__activity_exception_decoration
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_week__activity_exception_decoration
 msgid "Activity Exception Decoration"
 msgstr "زخرفة استثناء النشاط"
 
@@ -92,6 +95,7 @@ msgstr "زخرفة استثناء النشاط"
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__activity_state
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__activity_state
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__activity_state
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_week__activity_state
 msgid "Activity State"
 msgstr "حالة النشاط"
 
@@ -99,6 +103,7 @@ msgstr "حالة النشاط"
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__activity_type_icon
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__activity_type_icon
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__activity_type_icon
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_week__activity_type_icon
 msgid "Activity Type Icon"
 msgstr "أيقونة نوع النشاط"
 
@@ -164,6 +169,7 @@ msgstr "موافقة"
 
 #. module: his_hr_time
 #: model:ir.model.fields.selection,name:his_hr_time.selection__his_hr_overtime_request__state__approved
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_overtime_week_view_list
 msgid "Approved"
 msgstr "مقبول"
 
@@ -172,6 +178,7 @@ msgstr "مقبول"
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_shift_change__message_attachment_count
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__message_attachment_count
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__message_attachment_count
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_week__message_attachment_count
 msgid "Attachment Count"
 msgstr "عدد المرفقات"
 
@@ -252,6 +259,7 @@ msgstr "الأعمدة %(cols)s غير موجودة في الملف. أعمدت�
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_shift_change__company_id
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__company_id
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__company_id
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_week__company_id
 msgid "Company"
 msgstr "الشركة"
 
@@ -270,6 +278,7 @@ msgstr "إعدادات التهيئة"
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__create_uid
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__create_uid
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_reason__create_uid
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_week__create_uid
 msgid "Created by"
 msgstr "أنشئ بواسطة"
 
@@ -283,6 +292,7 @@ msgstr "أنشئ بواسطة"
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__create_date
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__create_date
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_reason__create_date
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_week__create_date
 msgid "Created on"
 msgstr "أنشئ في"
 
@@ -330,6 +340,7 @@ msgstr "الاتجاه"
 #: model:ir.model.fields,field_description:his_hr_time.field_resource_calendar__display_name
 #: model:ir.model.fields,field_description:his_hr_time.field_resource_calendar_leaves__display_name
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_reason__display_name
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_week__display_name
 msgid "Display Name"
 msgstr "الاسم المعروض"
 
@@ -364,6 +375,7 @@ msgstr "حالة طارئة: عمل لم يكن بالإمكان الموافق�
 #: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_punch_view_search
 #: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_time_alert_view_search
 #: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_time_anomaly_view_search
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_week__employee_id
 msgid "Employee"
 msgstr "الموظف"
 
@@ -391,6 +403,7 @@ msgstr "البداية المتوقعة"
 #. module: his_hr_time
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_anomaly_justify__note
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__note
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_week__deviation_comment
 msgid "Explanation"
 msgstr "التوضيح"
 
@@ -420,6 +433,7 @@ msgstr "أول تسجيل"
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_shift_change__message_follower_ids
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__message_follower_ids
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__message_follower_ids
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_week__message_follower_ids
 msgid "Followers"
 msgstr "المتابعون"
 
@@ -428,6 +442,7 @@ msgstr "المتابعون"
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_shift_change__message_partner_ids
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__message_partner_ids
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__message_partner_ids
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_week__message_partner_ids
 msgid "Followers (Partners)"
 msgstr "المتابعون (الشركاء)"
 
@@ -435,6 +450,7 @@ msgstr "المتابعون (الشركاء)"
 #: model:ir.model.fields,help:his_hr_time.field_his_hr_overtime_request__activity_type_icon
 #: model:ir.model.fields,help:his_hr_time.field_his_hr_time_alert__activity_type_icon
 #: model:ir.model.fields,help:his_hr_time.field_his_hr_time_anomaly__activity_type_icon
+#: model:ir.model.fields,help:his_hr_time.field_his_hr_overtime_week__activity_type_icon
 msgid "Font awesome icon e.g. fa-tasks"
 msgstr "أيقونة Font awesome مثل fa-tasks"
 
@@ -480,6 +496,7 @@ msgstr "توافق مسؤولة الموارد البشرية على الساع�
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_shift_change__has_message
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__has_message
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__has_message
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_week__has_message
 msgid "Has Message"
 msgstr "توجد رسالة"
 
@@ -501,6 +518,7 @@ msgstr "توجد رسالة"
 #: model:ir.model.fields,field_description:his_hr_time.field_resource_calendar__id
 #: model:ir.model.fields,field_description:his_hr_time.field_resource_calendar_leaves__id
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_reason__id
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_week__id
 msgid "ID"
 msgstr "المعرّف"
 
@@ -508,6 +526,7 @@ msgstr "المعرّف"
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__activity_exception_icon
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__activity_exception_icon
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__activity_exception_icon
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_week__activity_exception_icon
 msgid "Icon"
 msgstr "الأيقونة"
 
@@ -515,6 +534,7 @@ msgstr "الأيقونة"
 #: model:ir.model.fields,help:his_hr_time.field_his_hr_overtime_request__activity_exception_icon
 #: model:ir.model.fields,help:his_hr_time.field_his_hr_time_alert__activity_exception_icon
 #: model:ir.model.fields,help:his_hr_time.field_his_hr_time_anomaly__activity_exception_icon
+#: model:ir.model.fields,help:his_hr_time.field_his_hr_overtime_week__activity_exception_icon
 msgid "Icon to indicate an exception activity."
 msgstr "أيقونة تدل على نشاط استثنائي."
 
@@ -523,6 +543,7 @@ msgstr "أيقونة تدل على نشاط استثنائي."
 #: model:ir.model.fields,help:his_hr_time.field_his_hr_shift_change__message_needaction
 #: model:ir.model.fields,help:his_hr_time.field_his_hr_time_alert__message_needaction
 #: model:ir.model.fields,help:his_hr_time.field_his_hr_time_anomaly__message_needaction
+#: model:ir.model.fields,help:his_hr_time.field_his_hr_overtime_week__message_needaction
 msgid "If checked, new messages require your attention."
 msgstr "إذا كان مؤشرًا، فالرسائل الجديدة تتطلب انتباهك."
 
@@ -535,6 +556,8 @@ msgstr "إذا كان مؤشرًا، فالرسائل الجديدة تتطلب 
 #: model:ir.model.fields,help:his_hr_time.field_his_hr_time_alert__message_has_sms_error
 #: model:ir.model.fields,help:his_hr_time.field_his_hr_time_anomaly__message_has_error
 #: model:ir.model.fields,help:his_hr_time.field_his_hr_time_anomaly__message_has_sms_error
+#: model:ir.model.fields,help:his_hr_time.field_his_hr_overtime_week__message_has_error
+#: model:ir.model.fields,help:his_hr_time.field_his_hr_overtime_week__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
 msgstr "إذا كان مؤشرًا، فبعض الرسائل بها خطأ في التسليم."
 
@@ -564,6 +587,7 @@ msgstr "دخول"
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_shift_change__message_is_follower
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__message_is_follower
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__message_is_follower
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_week__message_is_follower
 msgid "Is Follower"
 msgstr "متابع"
 
@@ -591,6 +615,7 @@ msgstr "تبرير %s للقبول أو الرفض"
 
 #. module: his_hr_time
 #: model:ir.model.fields.selection,name:his_hr_time.selection__his_hr_time_anomaly__state__justified
+#: model:ir.model.fields.selection,name:his_hr_time.selection__his_hr_overtime_week__deviation_state__justified
 msgid "Justified"
 msgstr "مبرر"
 
@@ -603,6 +628,7 @@ msgstr "برّره"
 #. odoo-python
 #: code:addons/his_hr_time/models/his_hr_time_anomaly.py:0
 #: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_time_anomaly_view_form
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_overtime_week_view_form
 msgid "Justify"
 msgstr "تبرير"
 
@@ -635,6 +661,7 @@ msgstr "آخر تسجيل"
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__write_uid
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__write_uid
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_reason__write_uid
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_week__write_uid
 msgid "Last Updated by"
 msgstr "آخر تحديث بواسطة"
 
@@ -648,6 +675,7 @@ msgstr "آخر تحديث بواسطة"
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__write_date
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__write_date
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_reason__write_date
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_week__write_date
 msgid "Last Updated on"
 msgstr "آخر تحديث في"
 
@@ -681,6 +709,7 @@ msgstr "موعد طبي"
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_shift_change__message_has_error
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__message_has_error
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__message_has_error
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_week__message_has_error
 msgid "Message Delivery error"
 msgstr "خطأ في تسليم الرسالة"
 
@@ -689,6 +718,7 @@ msgstr "خطأ في تسليم الرسالة"
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_shift_change__message_ids
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__message_ids
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__message_ids
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_week__message_ids
 msgid "Messages"
 msgstr "الرسائل"
 
@@ -711,6 +741,7 @@ msgstr "تسجيل ناقص"
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__my_activity_date_deadline
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__my_activity_date_deadline
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__my_activity_date_deadline
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_week__my_activity_date_deadline
 msgid "My Activity Deadline"
 msgstr "أجل نشاطي"
 
@@ -730,6 +761,7 @@ msgstr "الاسم"
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__activity_calendar_event_id
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__activity_calendar_event_id
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__activity_calendar_event_id
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_week__activity_calendar_event_id
 msgid "Next Activity Calendar Event"
 msgstr "حدث الرزنامة للنشاط التالي"
 
@@ -737,6 +769,7 @@ msgstr "حدث الرزنامة للنشاط التالي"
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__activity_date_deadline
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__activity_date_deadline
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__activity_date_deadline
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_week__activity_date_deadline
 msgid "Next Activity Deadline"
 msgstr "أجل النشاط التالي"
 
@@ -744,6 +777,7 @@ msgstr "أجل النشاط التالي"
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__activity_summary
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__activity_summary
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__activity_summary
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_week__activity_summary
 msgid "Next Activity Summary"
 msgstr "ملخص النشاط التالي"
 
@@ -751,6 +785,7 @@ msgstr "ملخص النشاط التالي"
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__activity_type_id
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__activity_type_id
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__activity_type_id
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_week__activity_type_id
 msgid "Next Activity Type"
 msgstr "نوع النشاط التالي"
 
@@ -775,6 +810,7 @@ msgstr "إشعار الموظفين والمسؤولين بالانحرافات"
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_shift_change__message_needaction_counter
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__message_needaction_counter
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__message_needaction_counter
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_week__message_needaction_counter
 msgid "Number of Actions"
 msgstr "عدد الإجراءات"
 
@@ -783,6 +819,7 @@ msgstr "عدد الإجراءات"
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_shift_change__message_has_error_counter
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__message_has_error_counter
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__message_has_error_counter
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_week__message_has_error_counter
 msgid "Number of errors"
 msgstr "عدد الأخطاء"
 
@@ -791,6 +828,7 @@ msgstr "عدد الأخطاء"
 #: model:ir.model.fields,help:his_hr_time.field_his_hr_shift_change__message_needaction_counter
 #: model:ir.model.fields,help:his_hr_time.field_his_hr_time_alert__message_needaction_counter
 #: model:ir.model.fields,help:his_hr_time.field_his_hr_time_anomaly__message_needaction_counter
+#: model:ir.model.fields,help:his_hr_time.field_his_hr_overtime_week__message_needaction_counter
 msgid "Number of messages requiring action"
 msgstr "عدد الرسائل التي تتطلب إجراءً"
 
@@ -799,6 +837,7 @@ msgstr "عدد الرسائل التي تتطلب إجراءً"
 #: model:ir.model.fields,help:his_hr_time.field_his_hr_shift_change__message_has_error_counter
 #: model:ir.model.fields,help:his_hr_time.field_his_hr_time_alert__message_has_error_counter
 #: model:ir.model.fields,help:his_hr_time.field_his_hr_time_anomaly__message_has_error_counter
+#: model:ir.model.fields,help:his_hr_time.field_his_hr_overtime_week__message_has_error_counter
 msgid "Number of messages with delivery error"
 msgstr "عدد الرسائل التي بها خطأ في التسليم"
 
@@ -968,6 +1007,7 @@ msgstr "وقت عمل المورد"
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__activity_user_id
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__activity_user_id
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__activity_user_id
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_week__activity_user_id
 msgid "Responsible User"
 msgstr "المستخدم المسؤول"
 
@@ -987,6 +1027,7 @@ msgstr "مجموعة القواعد"
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_shift_change__message_has_sms_error
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__message_has_sms_error
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__message_has_sms_error
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_week__message_has_sms_error
 msgid "SMS Delivery error"
 msgstr "خطأ في تسليم الرسائل القصيرة"
 
@@ -1027,6 +1068,7 @@ msgstr "تغييرات المناوبة"
 #. module: his_hr_time
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__state
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__state
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_week__state
 msgid "State"
 msgstr "الحالة"
 
@@ -1187,6 +1229,7 @@ msgstr "البوابات الدوارة"
 #: model:ir.model.fields,help:his_hr_time.field_his_hr_overtime_request__activity_exception_decoration
 #: model:ir.model.fields,help:his_hr_time.field_his_hr_time_alert__activity_exception_decoration
 #: model:ir.model.fields,help:his_hr_time.field_his_hr_time_anomaly__activity_exception_decoration
+#: model:ir.model.fields,help:his_hr_time.field_his_hr_overtime_week__activity_exception_decoration
 msgid "Type of the exception activity on record."
 msgstr "نوع النشاط الاستثنائي في السجل."
 
@@ -1223,6 +1266,7 @@ msgstr "في انتظار القرار"
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_shift_change__website_message_ids
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__website_message_ids
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_anomaly__website_message_ids
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_week__website_message_ids
 msgid "Website Messages"
 msgstr "رسائل الموقع"
 
@@ -1231,6 +1275,7 @@ msgstr "رسائل الموقع"
 #: model:ir.model.fields,help:his_hr_time.field_his_hr_shift_change__website_message_ids
 #: model:ir.model.fields,help:his_hr_time.field_his_hr_time_alert__website_message_ids
 #: model:ir.model.fields,help:his_hr_time.field_his_hr_time_anomaly__website_message_ids
+#: model:ir.model.fields,help:his_hr_time.field_his_hr_overtime_week__website_message_ids
 msgid "Website communication history"
 msgstr "سجل التواصل عبر الموقع"
 
@@ -1372,6 +1417,7 @@ msgstr "ساعات إضافية لـ %s: قبول أو رفض"
 #. module: his_hr_time
 #: model:ir.actions.act_window,name:his_hr_time.action_his_hr_overtime_line_director
 #: model:ir.ui.menu,name:his_hr_time.menu_his_hr_overtime_line_director
+#: model_terms:ir.ui.view,arch_db:his_hr_time.hr_attendance_overtime_line_view_pivot_his
 msgid "Overtime Worked"
 msgstr "الساعات الإضافية المنجزة"
 
@@ -1492,6 +1538,9 @@ msgstr "مرفوض"
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_request__department_id
 #: model:ir.model.fields,field_description:his_hr_time.field_his_hr_time_alert__department_id
 #: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_overtime_request_view_search
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_week__department_id
+#: model:ir.model.fields,field_description:his_hr_time.field_hr_attendance_overtime_line__his_department_id
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_overtime_week_view_search
 msgid "Department"
 msgstr "المصلحة"
 
@@ -1788,6 +1837,7 @@ msgstr "تصليح أو تنظيف عاجل"
 #. module: his_hr_time
 #. odoo-python
 #: code:addons/his_hr_time/models/his_hr_overtime_request.py:0
+#: code:addons/his_hr_time/models/his_hr_overtime_week.py:0
 msgid "Use the buttons."
 msgstr "استعمل الأزرار."
 
@@ -1804,6 +1854,7 @@ msgstr "اكتب سبب الرفض أولًا."
 
 #. module: his_hr_time
 #: model_terms:ir.actions.act_window,help:his_hr_time.action_his_hr_overtime_request_mine
+#: model_terms:ir.actions.act_window,help:his_hr_time.action_his_hr_overtime_line_director
 msgid "No overtime"
 msgstr "لا توجد ساعات إضافية"
 
@@ -1824,3 +1875,252 @@ msgstr "لا يكتب سبب الرفض إلا من يتخذ القرار."
 #: code:addons/his_hr_time/models/his_hr_overtime_request.py:0
 msgid "The executive director only writes the reason for a refusal."
 msgstr "لا تكتب المديرية إلا سبب الرفض."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_overtime_week.py:0
+msgid "%(name)s worked %(hours)s h of overtime nobody approved: justify or reject"
+msgstr "أنجز %(name)s %(hours)s سا إضافية لم يوافق عليها أحد: برّر أو ارفض"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_week__allowed_hours
+msgid "Allowed Hours"
+msgstr "الساعات المعتمدة"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_week__approved_hours
+msgid "Approved Hours"
+msgstr "الساعات الموافق عليها"
+
+#. module: his_hr_time
+#: model:ir.model.fields,help:his_hr_time.field_hr_attendance_overtime_line__his_recovered_hours
+msgid "Approved hours given back as time off instead of being paid."
+msgstr "ساعات موافق عليها تُعوَّض راحةً بدل الدفع."
+
+#. module: his_hr_time
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_overtime_week_view_list
+msgid "Deviation"
+msgstr "الفارق"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_week__deviation_deadline
+msgid "Deviation Deadline"
+msgstr "أجل الرد على الفارق"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_week__deviation_hours
+msgid "Deviation Hours"
+msgstr "ساعات الفارق"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_week__deviation_state
+msgid "Deviation State"
+msgstr "حالة الفارق"
+
+#. module: his_hr_time
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_overtime_week_view_search
+msgid "Deviations to Answer"
+msgstr "فوارق تنتظر الرد"
+
+#. module: his_hr_time
+#: model_terms:ir.actions.act_window,help:his_hr_time.action_his_hr_overtime_week
+msgid "Every Monday, the overtime of the past week is matched with the approved requests. The manager justifies or rejects what goes beyond them (48 hours), then the HR Manager validates the weeks in one go."
+msgstr "كل يوم اثنين، تُقارن الساعات الإضافية للأسبوع الماضي بالطلبات الموافق عليها. يبرّر المسؤول ما يتجاوزها أو يرفضه (48 ساعة)، ثم تصادق مسؤولة الموارد البشرية على الأسابيع دفعة واحدة."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_overtime_week.py:0
+msgid "Explain the overtime first."
+msgstr "اشرح الساعات الإضافية أولًا."
+
+#. module: his_hr_time
+#: model:ir.actions.server,name:his_hr_time.ir_cron_overtime_weeks_ir_actions_server
+msgid "HR Files: overtime weeks (matching, deviations, automatic validation)"
+msgstr "ملفات الموارد البشرية: أسابيع الساعات الإضافية (المقارنة، الفوارق، المصادقة الآلية)"
+
+#. module: his_hr_time
+#: model:ir.actions.server,name:his_hr_time.ir_cron_overtime_deviation_deadline_ir_actions_server
+msgid "HR Files: unanswered overtime deviations go to HR"
+msgstr "ملفات الموارد البشرية: الفوارق دون رد تُحال إلى الموارد البشرية"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_week__recovery_hours
+msgid "Hours to Recover"
+msgstr "ساعات للاسترجاع"
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_overtime_week.py:0
+msgid "Justify or reject the deviation before validating the week."
+msgstr "برّر الفارق أو ارفضه قبل المصادقة على الأسبوع."
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_res_config_settings__his_hr_overtime_deviation_hours
+msgid "Manager answers an overtime deviation within (hours)"
+msgstr "يرد المسؤول على فارق الساعات الإضافية خلال (ساعات)"
+
+#. module: his_hr_time
+#: model:ir.model.fields.selection,name:his_hr_time.selection__his_hr_overtime_week__deviation_state__none
+msgid "No Deviation"
+msgstr "لا فارق"
+
+#. module: his_hr_time
+#: model_terms:ir.actions.act_window,help:his_hr_time.action_his_hr_overtime_week
+msgid "No overtime week to validate"
+msgstr "لا يوجد أسبوع ساعات إضافية للمصادقة"
+
+#. module: his_hr_time
+#: model:ir.model.constraint,message:his_hr_time.constraint_his_hr_overtime_week_his_unique
+msgid "One overtime week per person and week."
+msgstr "أسبوع ساعات إضافية واحد لكل شخص ولكل أسبوع."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_overtime_week.py:0
+msgid "Only the employee's manager, then HR, answers this deviation."
+msgstr "لا يرد على هذا الفارق إلا مسؤول الموظف ثم الموارد البشرية."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_overtime_week.py:0
+#: model:ir.model,name:his_hr_time.model_his_hr_overtime_week
+msgid "Overtime Week"
+msgstr "أسبوع الساعات الإضافية"
+
+#. module: his_hr_time
+#: model:ir.actions.act_window,name:his_hr_time.action_his_hr_overtime_week
+#: model:ir.ui.menu,name:his_hr_time.menu_his_hr_overtime_week
+msgid "Overtime Weeks"
+msgstr "أسابيع الساعات الإضافية"
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/hr_attendance_overtime_line.py:0
+msgid "Overtime is approved by validating its week (Attendance > Overtime Weeks)."
+msgstr "تتم الموافقة على الساعات الإضافية بالمصادقة على أسبوعها (الحضور > أسابيع الساعات الإضافية)."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_overtime_week.py:0
+msgid "Overtime of %s not approved in advance and unanswered: justify or reject"
+msgstr "ساعات إضافية لـ %s غير موافق عليها مسبقًا ودون رد: برّر أو ارفض"
+
+#. module: his_hr_time
+#: model:ir.model.fields,help:his_hr_time.field_his_hr_overtime_week__deviation_hours
+msgid "Overtime worked beyond the approved requests."
+msgstr "ساعات إضافية أُنجزت بما يتجاوز الطلبات الموافق عليها."
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_hr_attendance_overtime_line__his_recovered_hours
+msgid "Recovered Hours"
+msgstr "الساعات المسترجعة"
+
+#. module: his_hr_time
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_overtime_week_view_form
+msgid "Reject"
+msgstr "رفض"
+
+#. module: his_hr_time
+#: model:ir.model.fields.selection,name:his_hr_time.selection__his_hr_overtime_week__deviation_state__rejected
+msgid "Rejected"
+msgstr "مرفوض"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_week__rest_credit_hours
+msgid "Rest Days Worked (Credited)"
+msgstr "أيام راحة عُمل فيها (مُضافة للرصيد)"
+
+#. module: his_hr_time
+#: model:ir.model.fields.selection,name:his_hr_time.selection__his_hr_overtime_week__deviation_state__escalated
+msgid "Sent to HR"
+msgstr "أُحيل إلى الموارد البشرية"
+
+#. module: his_hr_time
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_overtime_week_view_form
+msgid "The hours beyond the approved requests will not be overtime. Reject?"
+msgstr "لن تُعدّ الساعات التي تتجاوز الطلبات الموافق عليها ساعات إضافية. هل ترفض؟"
+
+#. module: his_hr_time
+#: model_terms:ir.actions.act_window,help:his_hr_time.action_his_hr_overtime_line_director
+msgid "The overtime worked by the attendance officer appears here. You decide on it by validating their week (Overtime Weeks)."
+msgstr "تظهر هنا الساعات الإضافية لعون المراقبة. تبتّ فيها بالمصادقة على أسبوعه (أسابيع الساعات الإضافية)."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_overtime_week.py:0
+msgid "There is no deviation to answer on this week."
+msgstr "لا يوجد فارق للرد عليه في هذا الأسبوع."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_overtime_week.py:0
+msgid "This overtime week is validated by another person."
+msgstr "يصادق على أسبوع الساعات الإضافية هذا شخص آخر."
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_overtime_week.py:0
+msgid "This week is already validated."
+msgstr "تمت المصادقة على هذا الأسبوع."
+
+#. module: his_hr_time
+#: model:ir.model.fields.selection,name:his_hr_time.selection__his_hr_overtime_week__deviation_state__to_answer
+msgid "To Answer"
+msgstr "للرد"
+
+#. module: his_hr_time
+#: model:ir.model.fields.selection,name:his_hr_time.selection__his_hr_overtime_week__state__open
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_overtime_week_view_search
+msgid "To Validate"
+msgstr "للمصادقة"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_res_config_settings__his_hr_overtime_auto_validate
+msgid "Validate overtime weeks without deviation automatically (otherwise HR validates each week)"
+msgstr "المصادقة آليًا على الأسابيع دون فارق (وإلا تصادق الموارد البشرية على كل أسبوع)"
+
+#. module: his_hr_time
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_overtime_week_view_form
+msgid "Validate the Week"
+msgstr "المصادقة على الأسبوع"
+
+#. module: his_hr_time
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_overtime_week_view_list
+msgid "Validate the Weeks"
+msgstr "المصادقة على الأسابيع"
+
+#. module: his_hr_time
+#: model:ir.model.fields.selection,name:his_hr_time.selection__his_hr_overtime_week__state__validated
+msgid "Validated"
+msgstr "مُصادَق عليه"
+
+#. module: his_hr_time
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_overtime_week_view_search
+msgid "Week"
+msgstr "الأسبوع"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_week__week_start
+msgid "Week of"
+msgstr "أسبوع"
+
+#. module: his_hr_time
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_overtime_week_view_form
+msgid "Why were these hours worked without approval?"
+msgstr "لماذا أُنجزت هذه الساعات دون موافقة؟"
+
+#. module: his_hr_time
+#: model_terms:ir.ui.view,arch_db:his_hr_time.his_hr_overtime_week_view_list
+msgid "Worked"
+msgstr "منجزة"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_overtime_week__worked_hours
+msgid "Worked Hours"
+msgstr "الساعات المنجزة"
+
+#. module: his_hr_time
+#. odoo-python
+#: code:addons/his_hr_time/models/his_hr_overtime_week.py:0
+msgid "You cannot decide on your own overtime: another person does it."
+msgstr "لا يمكنك البتّ في ساعاتك الإضافية: يفعل ذلك شخص آخر."

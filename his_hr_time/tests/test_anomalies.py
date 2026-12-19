@@ -374,15 +374,14 @@ class TestAnomalies(HisTimeCase):
         for name, way in ways.items():
             with self.subTest(name), self.assertRaises(AccessError), self.cr.savepoint():
                 way()
-        other.with_user(me).action_approve()
-        self.assertEqual(other.status, "approved")
+        # Plus personne n'approuve une ligne a la main : la semaine se valide (02b Δ4).
+        with self.assertRaises(AccessError):
+            other.with_user(me).action_approve()
 
-    def test_director_approves_the_officers_overtime(self):
+    def test_director_sees_the_officers_overtime(self):
         mine, other = self._line(self.attendance_user.employee_id), self._line(self.employee)
         Line = self.env["hr.attendance.overtime.line"].with_user(self.director_user)
         self.assertEqual(Line.search([("id", "in", (mine | other).ids)]), mine)
-        mine.with_user(self.director_user).action_approve()
-        self.assertEqual(mine.status, "approved")
 
     def test_correcting_an_attendance_still_recomputes_overtime(self):
         Attendance = self.env["hr.attendance"].with_user(self.head_user)

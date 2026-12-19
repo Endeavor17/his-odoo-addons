@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from dateutil.relativedelta import relativedelta
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
@@ -157,6 +159,19 @@ class HisHrPaySheet(models.Model):
             )
         ):
             add("overtime", line.employee_id, "%s: %.2f h" % (line.date, line.duration))
+        for week in (
+            self.env["his.hr.overtime.week"]
+            .sudo()
+            .search(
+                [
+                    ("employee_id", "in", employees.ids),
+                    ("state", "=", "open"),
+                    ("week_start", "<=", last),
+                    ("week_start", ">=", first - timedelta(days=6)),
+                ]
+            )
+        ):
+            add("overtime", week.employee_id, _("Week of %s not validated", week.week_start))
         for leave in (
             self.env["hr.leave"]
             .sudo()
