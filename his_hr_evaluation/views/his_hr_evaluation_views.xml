@@ -187,7 +187,7 @@
                 <field name="department_id"/>
                 <field name="job_id" optional="hide"/>
                 <field name="evaluator_id"/>
-                <field name="year" options="{'format': false}"/>
+                <field name="year" options="{'enable_formatting': false}"/>
                 <field name="overall_rating"/>
                 <field name="state" widget="badge"
                        decoration-info="state in ('self', 'manager', 'hr', 'validation')"

@@ -37,7 +37,7 @@
                     </div>
                     <group>
                         <group string="Campaign">
-                            <field name="year" readonly="state != 'draft'" options="{'format': false}"/>
+                            <field name="year" readonly="state != 'draft'" options="{'enable_formatting': false}"/>
                             <field name="company_id" readonly="state != 'draft'" groups="base.group_multi_company"/>
                             <field name="period_start" readonly="state != 'draft'"/>
                             <field name="period_end" readonly="state != 'draft'"/>
