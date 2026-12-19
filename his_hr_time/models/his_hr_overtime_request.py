@@ -283,17 +283,11 @@ class HisHrOvertimeRequest(models.Model):
         return res
 
     def _his_apply(self):
-        # Sans la cle du recalcul, que l'appelant aurait pu poser : elle ouvrirait un mois verrouille.
-        Line = self.env["hr.attendance.overtime.line"].sudo().with_context(his_overtime_recompute=False)
-        for request in self:
-            monday = request.date - timedelta(days=request.date.weekday())
-            Line.search(
-                [
-                    ("employee_id", "=", request.employee_id.id),
-                    ("date", ">=", monday),
-                    ("date", "<=", monday + timedelta(days=6)),
-                ]
-            )._his_apply_preapproval()
+        """Une demande approuvee (ou changee) : l'ecart de sa semaine se recalcule.
+        Les heures ne s'approuvent qu'a la validation de la semaine (02b)."""
+        Week = self.env["his.hr.overtime.week"]
+        for request in self.sudo():
+            Week._his_refresh_for(request.employee_id, request.date)
 
     def _his_notify_employee(self):
         """Le salarie est prevenu ; s'il doit recuperer, il donne son accord

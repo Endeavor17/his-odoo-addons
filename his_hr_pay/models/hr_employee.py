@@ -136,8 +136,11 @@ class HrEmployee(models.Model):
             )
         ):
             item = items.filtered(lambda i, line=line: float_compare(i.overtime_rate, line.amount_rate, 2) == 0)[:1]
+            paid = line.manual_duration - line.his_recovered_hours  # le reste est recupere en repos (02b)
+            if float_compare(paid, 0, 2) <= 0:
+                continue
             if item:
-                quantities[item] += line.manual_duration
+                quantities[item] += paid
             else:
                 missing_rates.add(line.amount_rate)
 

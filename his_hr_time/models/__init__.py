@@ -2,6 +2,7 @@ from . import (
     his_hr_absence_reason,
     his_hr_overtime_reason,
     his_hr_overtime_request,
+    his_hr_overtime_week,
     his_hr_punch,
     his_hr_shift_change,
     his_hr_time_alert,

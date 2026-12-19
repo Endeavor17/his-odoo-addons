@@ -46,3 +46,12 @@ class ResConfigSettings(models.TransientModel):
         config_parameter="his_hr.overtime_recurring_months",
         default=3,
     )
+    his_hr_overtime_deviation_hours = fields.Integer(
+        string="Manager answers an overtime deviation within (hours)",
+        config_parameter="his_hr.overtime_deviation_hours",
+        default=48,
+    )
+    his_hr_overtime_auto_validate = fields.Boolean(
+        string="Validate overtime weeks without deviation automatically (otherwise HR validates each week)",
+        config_parameter="his_hr.overtime_auto_validate",
+    )

@@ -19,6 +19,8 @@
                     <div class="row"><label for="his_hr_overtime_monthly_max_hours" class="col-6"/><field name="his_hr_overtime_monthly_max_hours" class="col-6"/></div>
                     <div class="row"><label for="his_hr_overtime_decision_lead_hours" class="col-6"/><field name="his_hr_overtime_decision_lead_hours" class="col-6"/></div>
                     <div class="row"><label for="his_hr_overtime_recurring_months" class="col-6"/><field name="his_hr_overtime_recurring_months" class="col-6"/></div>
+                    <div class="row"><label for="his_hr_overtime_deviation_hours" class="col-6"/><field name="his_hr_overtime_deviation_hours" class="col-6"/></div>
+                    <div class="row"><label for="his_hr_overtime_auto_validate" class="col-6"/><field name="his_hr_overtime_auto_validate" class="col-6"/></div>
                 </setting>
             </xpath>
         </field>

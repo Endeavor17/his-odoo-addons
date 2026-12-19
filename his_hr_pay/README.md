@@ -19,13 +19,14 @@ mois, puis range les bulletins que PC Paie produit.
     est signalé, ses jours restent retirés des jours travaillés ;
   - absences acceptées (élément du motif), absences injustifiées ou refusées (en demi-journées) ;
   - minutes de retard et de départ anticipé injustifiées ou refusées ;
-  - heures supplémentaires approuvées et payées, par taux (une règle « à récupérer » n'y va pas) ;
+  - heures supplémentaires approuvées et payées, par taux, **moins les heures récupérées en repos**
+    (posées à la validation de la semaine, TO-BE 02b ; une règle « à récupérer » n'y va pas) ;
   - jours travaillés = jours ouvrés de l'horaire (jours fériés et hors contrat exclus) − jours ouvrés
     couverts par les congés − absences.
   Salariés concernés : sous contrat dans le mois (sans date de début : sous contrat) et « Sur la
   feuille de paie » (coché par défaut ; à décocher pour les vacataires).
 - **Contrôle par exception** : l'onglet « À vérifier » liste les anomalies à justifier ou à
-  trancher, les heures supplémentaires à approuver, les congés en attente, les pointages sans
+  trancher, les heures supplémentaires à approuver et les semaines d'heures supplémentaires non validées, les congés en attente, les pointages sans
   salarié, les salariés sans horaire, les taux d'heures supplémentaires et les types de congé sans
   élément. Tant qu'il en
   reste, le verrou demande un motif écrit (gardé dans le fil).

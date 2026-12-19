@@ -8,7 +8,7 @@
 
 from datetime import timedelta
 
-from odoo import api, models
+from odoo import _, api, models
 
 # Champs d'un conge qui en changent le decompte sur la paie.
 _LEAVE_DECISION = {
@@ -160,8 +160,8 @@ class HrAttendanceOvertimeLine(models.Model):
     def write(self, vals):
         if _recomputing(self.env):
             return super().write(vals)
-        if self.env.su and set(vals) <= {"status"}:
-            # Pre-approbation (systeme) : jamais sur un mois verrouille.
+        if self.env.su and set(vals) <= {"status", "manual_duration", "his_recovered_hours"}:
+            # Decision d'une semaine rejouee par le systeme : jamais sur un mois verrouille.
             return super(HrAttendanceOvertimeLine, self - self._his_locked_lines()).write(vals)
         self._his_pay_lock()
         return super().write(vals)
@@ -222,3 +222,26 @@ class HisHrTimeAnomaly(models.Model):
         if not pool:
             return self.browse()
         return super()._his_match_day(work_date, pool, alert)
+
+
+class HisHrOvertimeWeek(models.Model):
+    _inherit = "his.hr.overtime.week"
+
+    def _his_locked_days(self):
+        """Les jours des lignes de la semaine qui tombent dans un mois verrouille."""
+        self.ensure_one()
+        return {d for d in self._his_lines().mapped("date") if _locked(self.employee_id.company_id, d)}
+
+    def _his_check_pay_lock(self):
+        # Valider une semaine changerait ce que la feuille verrouillee a lu, ligne par ligne :
+        # une semaine a cheval dont les heures tombent dans le mois ouvert se valide.
+        Sheet = self.env["his.hr.pay.sheet"]
+        for week in self.sudo():
+            for day in sorted(week._his_locked_days()):
+                Sheet.with_env(self.env)._his_check_pay_lock(week.employee_id.company_id, day, day)
+        return super()._his_check_pay_lock()
+
+    def _his_blocked(self):
+        if self._his_locked_days():
+            return _("Its payroll month is locked.")
+        return super()._his_blocked()

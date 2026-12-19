@@ -59,8 +59,23 @@ supplémentaires ; ce module y amène les tourniquets ZKTeco et le contrôle quo
   - **Le salarié est prévenu** à l'approbation (Congés > Mes heures supplémentaires). S'il doit
     récupérer, il **accepte ou refuse** ; refusée, la contrepartie devient payée. Sans compte Odoo, la
     responsable saisit son accord sur papier.
-  - Les heures supplémentaires d'une semaine sont approuvées d'office si les demandes **approuvées** de
-    la semaine les couvrent (15 min de tolérance) ; sinon l'agent de pointage tranche.
+  - **Semaine d'heures supplémentaires** (TO-BE 02b ; Pointage > Semaines d'heures supplémentaires).
+    Chaque lundi, les heures de la semaine passée (lundi-dimanche) sont rapprochées des demandes
+    **approuvées**. Ce qui les dépasse (15 min de tolérance) est un **écart** : la responsable le
+    justifie (avec une explication) ou le rejette sous 48 h ; sans réponse, il passe à la Responsable
+    RH. Les heures approuvées mais pas faites ne sont pas un écart. Un pointage manquant reste une
+    anomalie de pointage (l'agent corrige la présence, les heures apparaissent ensuite).
+  - **La Responsable RH valide les semaines** en une fois (la direction pour elle-même et l'agent de
+    pointage). Seule la validation approuve les heures : jusqu'aux heures approuvées (plus l'écart s'il
+    est justifié), dans l'ordre des jours ; une ligne à cheval est approuvée pour sa part couverte, le
+    reste refusé. Un écart rejeté n'enlève jamais les heures approuvées. Plus personne n'approuve une
+    ligne à la main. La décision se rejoue quand le cœur recrée les lignes (présence corrigée) ; un
+    mois de paie verrouillé refuse la validation. Réglage : validation automatique des semaines sans
+    écart à trancher (coupée par défaut).
+  - **Contrepartie** à la validation : les heures des demandes à récupérer **acceptées** par le salarié
+    (jours ouvrés) sont prises sur les heures à 150 % et ne sont pas payées ; un écart justifié est
+    toujours payé ; un jour de repos ou férié travaillé est payé à son taux **et** crédité en repos
+    (art. 36, à valider). La récupération elle-même : TO-BE 02c.
   - **Motif répété** : un même motif dans un même service chaque mois des 3 derniers mois donne une
     alerte à la direction (revoir les effectifs).
   - Rapports : vues tableau croisé et graphique des demandes (service, motif, mois).
@@ -91,6 +106,8 @@ supplémentaires ; ce module y amène les tourniquets ZKTeco et le contrôle quo
 | Heures sup. au plus par mois | 0 (sans plafond) | lean.md point 1 : 24 h à retirer ou justifier |
 | Remonter à la direction une demande non tranchée, N heures avant | 4 h | lean.md point 4 |
 | Motif répété : alerte après N mois de suite | 3 | TO-BE 02a Δ7 |
+| La responsable traite un écart sous N heures | 48 h | TO-BE 02b Δ2-Δ3 |
+| Validation automatique des semaines sans écart | non (la RH valide) | lean.md point 6 |
 | Barème : 40 h par semaine, +50 % | | Loi 90-11 art. 22 et 31 |
 | Barème : jours de repos et fériés ×2, tolérance 15 min | | à fixer par la RH |
 
@@ -98,8 +115,8 @@ supplémentaires ; ce module y amène les tourniquets ZKTeco et le contrôle quo
 
 - Le délai des urgences et des changements d'horaire est compté en jours calendaires (celui des
   anomalies en jours ouvrés).
-- Une demande d'heures supplémentaires vaut pour une personne ; l'approbation d'office se fait par
-  semaine, tout ou rien (au-delà, l'agent de pointage tranche).
+- Une demande d'heures supplémentaires vaut pour une personne ; une semaine validée ne se rouvre pas
+  (des heures arrivées après coup au-delà du retenu sont refusées).
 - La règle native des 40 h compte la semaine du lundi au dimanche (semaine algérienne : dimanche-
   jeudi) ; un échange d'horaire un jour de repos produit des heures à ×2 à approuver.
 - Un réglage mis à 0 (tolérance, délai) revient à sa valeur par défaut (Odoo efface le paramètre).

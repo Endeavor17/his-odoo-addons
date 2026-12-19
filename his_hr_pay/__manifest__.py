@@ -1,6 +1,6 @@
 {
     "name": "HR Pay - Groupe HIS-HTC-IRA",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.1.0",
     "category": "Human Resources",
     "summary": "Monthly pay sheet checked by exception, locked, exported to PC Paie; payslips; departure balances",
     "author": "Groupe HIS-HTC-IRA",

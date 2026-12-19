@@ -12,6 +12,8 @@
         action="action_his_hr_time_anomaly" sequence="10"/>
     <menuitem id="menu_his_hr_overtime_request" name="Overtime Requests" parent="menu_his_hr_time"
         action="action_his_hr_overtime_request" sequence="20"/>
+    <menuitem id="menu_his_hr_overtime_week" name="Overtime Weeks" parent="menu_his_hr_time"
+        action="action_his_hr_overtime_week" sequence="22"/>
     <menuitem id="menu_his_hr_overtime_line_director" name="Overtime Worked" parent="menu_his_hr_time"
         action="action_his_hr_overtime_line_director" sequence="25" groups="his_hr_dossier.group_hr_director"/>
     <menuitem id="menu_his_hr_shift_change" name="Shift Changes" parent="menu_his_hr_time"

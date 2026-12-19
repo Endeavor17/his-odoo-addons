@@ -42,6 +42,10 @@
             <field name="key">his_hr.overtime_decision_lead_hours</field>
             <field name="value">4</field>
         </record>
+        <record id="param_overtime_deviation_hours" model="ir.config_parameter">
+            <field name="key">his_hr.overtime_deviation_hours</field>
+            <field name="value">48</field>
+        </record>
         <record id="param_overtime_recurring_months" model="ir.config_parameter">
             <field name="key">his_hr.overtime_recurring_months</field>
             <field name="value">3</field>
