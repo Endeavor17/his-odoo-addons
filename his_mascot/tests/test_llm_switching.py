@@ -79,6 +79,16 @@ class TestLlmMarks(TransactionCase):
         self.Model._clear([self.ids[QWEN]])
         self.assertEqual(self._row(QWEN)[:3], (None, None, None))
 
+    def test_an_answer_clears_provider_marks_everywhere(self):
+        # un 200 prouve que la cle, la limite et le reseau vont bien : la ligne jamais essayee ne reste pas « en echec »
+        self.Model._mark(list(self.ids.values()), "rate_limited", 1)
+        self.Model._clear([self.ids[QWEN]])
+        self.assertIsNone(self._row(MINIMAX)[2])
+        # une panne propre a un modele reste
+        self.Model._mark([self.ids[MINIMAX]], "timeout", 15)
+        self.Model._clear([self.ids[QWEN]])
+        self.assertEqual(self._row(MINIMAX)[2], "timeout")
+
     def test_locked_row_is_skipped(self):
         # un admin enregistre la liste pendant qu'une question echoue : la question n'attend pas
         locker = self.registry.cursor()

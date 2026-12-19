@@ -232,6 +232,7 @@ class TestLlmClient(BaseCase):
             FakeResponse(body=b'{"data": []}'),
             FakeResponse(body=b'{"data": [{"id": 3}]}'),
             FakeResponse(body=b'{"data": [{"id": ""}]}'),
+            FakeResponse(body=b'{"data": [{"id": []}]}'),
             FakeResponse(body=b" " * (llm.MAX_LIST_BODY + 1)),
         ):
             with patch(GET, return_value=bad):

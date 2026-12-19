@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo noupdate="1">
-    <!-- 2026-12-19 : MiniMax ne repondait plus sur l'offre gratuite de NVIDIA, Qwen 4 si -->
-    <record id="llm_model_qwen" model="his.mascot.llm.model">
+    <!-- 2026-12-19 : MiniMax ne repondait plus sur l'offre gratuite de NVIDIA, Qwen 4 si.
+         forcecreate=0 : un modele supprime par un admin ne revient pas a la mise a jour (la migration
+         19.0.2.1.0 cree ces lignes sur une base qui vient de la V3). -->
+    <record id="llm_model_qwen" model="his.mascot.llm.model" forcecreate="0">
         <field name="sequence">10</field>
         <field name="name">qwen/qwen4-35b-a3b</field>
     </record>
-    <record id="llm_model_minimax" model="his.mascot.llm.model">
+    <record id="llm_model_minimax" model="his.mascot.llm.model" forcecreate="0">
         <field name="sequence">20</field>
         <field name="name">minimaxai/minimax-m3.1-flash</field>
     </record>

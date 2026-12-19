@@ -151,10 +151,10 @@ def list_models(base_url, api_key, timeout):
         models = data.get("data") if isinstance(data, dict) else None
         if not isinstance(models, list):
             return None
-        ids = {m.get("id") for m in models if isinstance(m, dict)}
+        ids = [m.get("id") for m in models if isinstance(m, dict)]
         if not ids or not all(isinstance(i, str) and i for i in ids):
             return None
-        return ids
+        return set(ids)
     except (requests.RequestException, ValueError, OSError, RecursionError):
         return None
     finally:

@@ -107,4 +107,5 @@ class ResConfigSettings(models.TransientModel):
         # sans sudo : une methode publique, appelable en RPC sur un enregistrement vide ; les parametres
         # systeme ne s'ouvrent qu'aux administrateurs, qui seuls peuvent donc retirer la cle
         self.env["ir.config_parameter"].set_param(KEY_PARAM, False)
+        self.env["his.mascot.llm.model"]._clear_marks()
         return {"type": "ir.actions.client", "tag": "reload"}

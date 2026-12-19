@@ -111,9 +111,12 @@ class HisMascotLlmModel(models.Model):
         """Le modele a repondu : il remarche. Meme transaction a part, memes lignes verrouillees sautees."""
         with self.env.registry.cursor() as cr:
             cr.execute(
+                # une reponse prouve aussi que la cle, la limite et le reseau vont bien : les marques du fournisseur
+                # tombent partout, sinon une ligne jamais essayee resterait « en echec » des jours
                 """UPDATE his_mascot_llm_model SET down_until = NULL, down_since = NULL, down_reason = NULL
-                    WHERE id IN (SELECT id FROM his_mascot_llm_model WHERE id = ANY(%s) FOR UPDATE SKIP LOCKED)""",
-                [list(ids)],
+                    WHERE id IN (SELECT id FROM his_mascot_llm_model
+                                  WHERE id = ANY(%s) OR down_reason = ANY(%s) FOR UPDATE SKIP LOCKED)""",
+                [list(ids), list(llm.PROVIDER_LEVEL)],
             )
 
     @api.model

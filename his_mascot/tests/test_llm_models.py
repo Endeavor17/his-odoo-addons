@@ -8,7 +8,7 @@ from odoo import fields
 from odoo.exceptions import AccessError
 from odoo.modules.module import get_module_path
 from odoo.tests import TransactionCase, new_test_user, tagged
-from odoo.tools import mute_logger
+from odoo.tools import convert_file, mute_logger
 from psycopg2 import IntegrityError
 
 from ..tools import llm
@@ -170,3 +170,23 @@ class TestLlmModels(TransactionCase):
         cron = self.env.ref("his_mascot.ir_cron_check_models")
         self.assertEqual((cron.interval_number, cron.interval_type, cron.active), (1, "hours", True))
         self.assertEqual(cron.code.strip(), "model._cron_check_models()")
+
+    def test_deleted_default_stays_deleted(self):
+        # staging met a jour le module a chaque demarrage : un modele retire par un admin ne doit pas revenir
+        self.minimax.unlink()
+        convert_file(self.env, "his_mascot", "data/his_mascot_llm_model_data.xml", {}, mode="update")
+        self.assertFalse(self.Model.search_count([("name", "=", MINIMAX)]))
+
+    def test_migration_creates_the_defaults(self):
+        # a la mise a jour depuis 19.0.2.0.0 la table est neuve et le fichier de donnees ne cree rien
+        self.Model.search([]).unlink()
+        self.icp.set_param("his_mascot.llm_model", "other/model")
+        _migration().migrate(self.env.cr, "19.0.2.0.0")
+        self.env.invalidate_all()
+        self.assertEqual(self.Model._usable().mapped("name"), ["other/model", QWEN, MINIMAX])
+        self.assertEqual(self.env.ref("his_mascot.llm_model_qwen").name, QWEN)
+
+    def test_remove_key_clears_marks(self):
+        self._mark(self.qwen)
+        self.env["res.config.settings"].create({}).action_his_mascot_clear_llm_key()
+        self.assertFalse(self.qwen.down_until)
