@@ -127,7 +127,7 @@ class HisMascotPipeline(models.AbstractModel):
         if not self.env["his.mascot.usage"]._reserve(config["hourly"], config["daily"]):
             return None
         payload = llm.build_payload(self._system_prompt(), text, config["model"], config["max_tokens"], tools)
-        result = llm.complete(config["base_url"], config["api_key"], payload, config["timeout"])
+        result, _failure = llm.complete(config["base_url"], config["api_key"], payload, config["timeout"])
         if not result:
             return None
         if "tool" in result:
