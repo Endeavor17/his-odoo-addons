@@ -198,6 +198,7 @@ msgstr "Description"
 #: model:ir.model.fields,field_description:his_hr_pay.field_hr_leave_type__display_name
 #: model:ir.model.fields,field_description:his_hr_pay.field_hr_version__display_name
 #: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_overtime_week__display_name
+#: model:ir.model.fields,field_description:his_hr_pay.field_hr_leave_allocation__display_name
 msgid "Display Name"
 msgstr "Nom affiché"
 
@@ -329,6 +330,7 @@ msgstr "Heures"
 #: model:ir.model.fields,field_description:his_hr_pay.field_hr_leave_type__id
 #: model:ir.model.fields,field_description:his_hr_pay.field_hr_version__id
 #: model:ir.model.fields,field_description:his_hr_pay.field_his_hr_overtime_week__id
+#: model:ir.model.fields,field_description:his_hr_pay.field_hr_leave_allocation__id
 msgid "ID"
 msgstr "ID"
 
@@ -1136,3 +1138,8 @@ msgstr "Récupération non prise (heures supplémentaires)"
 #: model:his.hr.pay.item,name:his_hr_pay.item_recovery_unused_rest
 msgid "Unused rest-day compensation"
 msgstr "Repos compensateur non pris (jour de repos)"
+
+#. module: his_hr_pay
+#: model:ir.model,name:his_hr_pay.model_hr_leave_allocation
+msgid "Time Off Allocation"
+msgstr "Allocation de congés"

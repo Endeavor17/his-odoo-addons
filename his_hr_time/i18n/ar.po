@@ -2483,3 +2483,18 @@ msgstr "دُفعت هذه الساعات مرة من قبل: أجّل أو اف�
 #: code:addons/his_hr_time/models/hr_leave_allocation.py:0
 msgid "This is not a recovery credit."
 msgstr "هذا ليس رصيد استرجاع."
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_recovery_plan__date
+msgid "Day"
+msgstr "اليوم"
+
+#. module: his_hr_time
+#: model:ir.model.fields,field_description:his_hr_time.field_his_hr_recovery_derogation__decision
+msgid "Decision"
+msgstr "القرار"
+
+#. module: his_hr_time
+#: model_terms:ir.ui.view,arch_db:his_hr_time.hr_leave_allocation_view_list_recovery
+msgid "Plan"
+msgstr "تخطيط"
