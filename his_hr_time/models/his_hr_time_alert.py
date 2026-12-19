@@ -179,7 +179,7 @@ class HisHrTimeAlert(models.Model):
                 "mail.mail_activity_data_todo",
                 user_id=director.id,
                 summary=director._his_lang_env()._(
-                    "%(department)s: overtime for « %(reason)s » every month for %(months)s months, review staffing",
+                    '%(department)s: overtime for "%(reason)s" every month for %(months)s months, review staffing',
                     department=department.name,
                     reason=reason.name,
                     months=months,

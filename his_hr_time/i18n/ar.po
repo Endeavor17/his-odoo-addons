@@ -1410,7 +1410,7 @@ msgstr "لا يمكنك تغيير مناوبتك الخاصة: يتولى ذل�
 #. module: his_hr_time
 #. odoo-python
 #: code:addons/his_hr_time/models/his_hr_time_alert.py:0
-msgid "%(department)s: overtime for « %(reason)s » every month for %(months)s months, review staffing"
+msgid "%(department)s: overtime for \"%(reason)s\" every month for %(months)s months, review staffing"
 msgstr "%(department)s: ساعات إضافية بسبب « %(reason)s » كل شهر منذ %(months)s أشهر، يجب مراجعة التعداد"
 
 #. module: his_hr_time

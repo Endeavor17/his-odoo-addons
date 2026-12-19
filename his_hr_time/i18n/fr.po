@@ -1407,7 +1407,7 @@ msgstr "Vous ne pouvez pas modifier votre propre poste : un autre agent ou votre
 #. module: his_hr_time
 #. odoo-python
 #: code:addons/his_hr_time/models/his_hr_time_alert.py:0
-msgid "%(department)s: overtime for « %(reason)s » every month for %(months)s months, review staffing"
+msgid "%(department)s: overtime for \"%(reason)s\" every month for %(months)s months, review staffing"
 msgstr "%(department)s : heures supplémentaires pour « %(reason)s » chaque mois depuis %(months)s mois, revoir les effectifs"
 
 #. module: his_hr_time
