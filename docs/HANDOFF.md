@@ -20,7 +20,9 @@ them.
   policy §2.3 reason list (placeholders seeded), legal points (refused emergency keeps its hours, rejected
   deviations, art. 36 double counterpart, 24 h/month cap), DRH decision lead time, direction/RH out of the circuit,
   ZK personnel IDs for every tracked employee. The maintenance/hygiene clock is untouched (never a pay source).
-  Prod not done.
+  **On staging 2026-12-19**: #171 (`fb35f28`, rolled-back smoke 15/15) and #172 (`fc92ab7`, smoke 10/10), auto
+  `-u`, 0 errors; smoke scripts in `.superpowers/sdd/2026-12-19-hr-overtime/staging/` (git-ignored, overtime
+  worktree). Weeks validated on staging before this PR get no recovery credit (test data). Prod not done.
 - 2026-12-19: **`his_mascot` model list** (19.0.2.1.0, spec
   `docs/superpowers/specs/2026-12-19-his-mascot-model-list-design.md`, plan
   `docs/superpowers/plans/2026-12-19-his-mascot-model-list.md`). The user turned the model on on staging (key, pilot
