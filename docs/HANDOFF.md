@@ -5,7 +5,18 @@ modules, deployment, current state and known gaps. **Keep it current**: update
 the "State" and "Open items" sections in the same PR as the work that changes
 them.
 
-- Last updated: **2026-12-19**: **Overtime for all of HIS (TO-BE 02a/02b/02c) + turnstile relay** (spec
+- Last updated: **2026-12-19**: **Annual evaluation, `his_hr_evaluation`** (spec
+  `docs/superpowers/specs/2026-12-19-hr-annual-evaluation-design.md`, section 10 = calls made while the user was
+  away; plan `docs/superpowers/plans/2026-12-19-hr-annual-evaluation.md`). Built from Akram's notes on the Wave 2
+  drawings (`~/HR Processes/Wave 2/Akram/`): yearly campaign (HR prepares the list, cancels who should not be
+  evaluated, launches), self-assessment, manager's evaluation (criteria, objectives, recommendations, confidential
+  part on incentive and contract renewal), HR opinion (Talent, HR-only review), validation (HR Manager, the Director
+  for the HR Manager's own), kept recommendations become development actions, employee signs in Odoo or on paper,
+  neutral CV line. Mobility requests and contract reviews show the latest evaluation. **Next: GPEC (W2-08)**, which
+  reads the confidential part; then the mobility changes (managers consulted one after the other, amendment or new
+  contract, People Review window if HR confirms) and one grouped reminder to the Director on job requests. Prod not
+  done. Open for HR: criteria list, the 4-level scale, 3-month seniority and 10-day signature settings.
+- 2026-12-19: **Overtime for all of HIS (TO-BE 02a/02b/02c) + turnstile relay** (spec
   `docs/superpowers/specs/2026-12-19-hr-overtime-design.md`, section 10 = decisions taken while the user was away;
   plan `docs/superpowers/plans/2026-12-19-hr-overtime.md`). Four PRs: #170 `tools/zk_relay` (runs ON the
   ZKBioSecurity server, reads its database read-only, pushes to `his.hr.punch.his_import_rows` over JSON-2;
@@ -202,7 +213,7 @@ module table is **stale**: it predates purchases, finance, HR, hygiene and roles
 | Access | `his_access_base`, `his_role_catalogue`, `his_control` (read-only Internal Controller) |
 | CRM / admission | `his_crm_pipeline` (replaces GoHighLevel), `his_crm_identity_bridge`, `his_admission` |
 | Academic HR (Wave 3) | `his_academic_base` (catalogue: semesters, specialties, groups, modules), `his_hr_academic` (being built, see §5), `his_hr_academic_jobs` (teaching calls on the website `/jobs`; the only academic module that pulls in `website`). Campus+ and InSite were removed on 2026-12-11 (`docs/decisions/2026-12-11-academic-hr-scope.md`) |
-| HR (Waves 1–2 + redesign) | `his_hr_dossier`, `his_hr_lifecycle`, `his_hr_recruitment`, `his_hr_leave`, `his_hr_time`, `his_hr_pay`, `his_hr_training`, `his_hr_mobility`, `his_hr_qvp`, `his_hr_space` |
+| HR (Waves 1–2 + redesign) | `his_hr_dossier`, `his_hr_lifecycle`, `his_hr_recruitment`, `his_hr_leave`, `his_hr_time`, `his_hr_pay`, `his_hr_training`, `his_hr_mobility`, `his_hr_qvp`, `his_hr_space`, `his_hr_evaluation` |
 | POS (3 tills: Cafeteria, Restaurant, Copy Center) | `his_pos_ui`, `his_pos_copy_center`, `his_pos_menu`, `his_pos_numbering`, `his_pos_partner_scope`, `his_pos_tva` (9 % VAT included), `his_pos_finance`, `his_pos_dashboard` |
 | Meals | `his_meal_management` (cards, prepaid plans, credits at the till) |
 | Stock / purchasing | `his_stock_mdm` (catalogue governance), `his_purchase`, `his_purchase_finance`, `his_patrimoine` (fixed assets) |
