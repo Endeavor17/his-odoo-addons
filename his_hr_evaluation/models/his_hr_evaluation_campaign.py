@@ -1,6 +1,16 @@
-from odoo import api, fields, models
+from dateutil.relativedelta import relativedelta
 
-from .common import STATES
+from odoo import api, fields, models
+from odoo.exceptions import AccessError, UserError
+
+from .common import OPEN_STATES, STATES, TALENT
+
+
+def _param_int(env, key, default):
+    try:
+        return int(env["ir.config_parameter"].sudo().get_param(key, default))
+    except (TypeError, ValueError):
+        return default
 
 
 class HisHrEvaluationCampaign(models.Model):
@@ -52,3 +62,59 @@ class HisHrEvaluationCampaign(models.Model):
         for campaign in self:
             for state, _label in STATES:
                 campaign["count_%s" % state] = counts.get((campaign.id, state), 0)
+
+    # --- Preparer, lancer, clore --------------------------------------------------
+
+    def _his_check_hr(self):
+        if not (self.env.su or self.env.user.has_group(TALENT)):
+            raise AccessError(self.env._("Only HR runs an evaluation campaign."))
+
+    def _his_eligible(self):
+        """Salaries actifs de la societe, anciens d'au moins N mois a la fin de la
+        periode (date inconnue : retenue, la RH retire), hors periode d'essai."""
+        self.ensure_one()
+        months = _param_int(self.env, "his_hr.evaluation_min_seniority_months", 3)
+        cutoff = self.period_end - relativedelta(months=months)
+        today = fields.Date.context_today(self)
+        employees = self.env["hr.employee"].sudo().search([("company_id", "=", self.company_id.id)])
+        eligible = self.env["hr.employee"]
+        for emp in employees:
+            first = emp._get_first_contract_date()
+            if first and first > cutoff:
+                continue
+            trial_end = emp.current_version_id.trial_date_end
+            if trial_end and trial_end >= today:
+                continue
+            eligible |= emp
+        return eligible
+
+    def action_prepare(self):
+        self._his_check_hr()
+        for campaign in self.sudo():
+            if campaign.state == "closed":
+                raise UserError(self.env._("This campaign is closed."))
+            listed = campaign.evaluation_ids.employee_id
+            missing = campaign._his_eligible() - listed
+            self.env["his.hr.evaluation"].sudo().create(
+                [{"campaign_id": campaign.id, "employee_id": emp.id} for emp in missing]
+            )
+        return True
+
+    def action_launch(self):
+        self._his_check_hr()
+        for campaign in self.sudo():
+            if campaign.state == "closed":
+                raise UserError(self.env._("This campaign is closed."))
+            campaign.state = "running"
+            campaign.evaluation_ids.filtered(lambda e: e.state == "draft")._his_start()
+        return True
+
+    def action_close(self):
+        self._his_check_hr()
+        for campaign in self.sudo():
+            if campaign.evaluation_ids.filtered(lambda e: e.state in OPEN_STATES):
+                raise UserError(
+                    self.env._("Some evaluations are still in progress: finish or cancel them before closing.")
+                )
+            campaign.state = "closed"
+        return True

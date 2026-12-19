@@ -1,5 +1,5 @@
 from odoo import api, fields, models
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, UserError
 
 from .common import (
     RATINGS,
@@ -158,3 +158,98 @@ class HisHrEvaluation(models.Model):
         for ev in self:
             if ev.state != "draft" or not _his_is_hr_on(self.env, ev):
                 raise AccessError(self.env._("Only HR removes an employee from a campaign, before launch."))
+
+    # --- Lancement ----------------------------------------------------------------
+
+    def _his_default_evaluator(self):
+        """Le compte du responsable ; sinon (ou si c'est elle) la Responsable RH ;
+        si c'est elle, le Directeur (spec 5.3)."""
+        self.ensure_one()
+        emp = self.employee_id.sudo()
+        company = emp.company_id or self.env.company
+        own = emp.user_id
+        user = emp.parent_id.user_id.filtered("active")
+        if not user or user == own:
+            user = company._his_hr_user("head")
+        if user == own:
+            user = company._his_hr_user("director")
+        return user
+
+    def _his_activity(self, user, summary, deadline=None):
+        """Une tache, dans la langue de la personne."""
+        self.ensure_one()
+        return self.sudo().activity_schedule(
+            "mail.mail_activity_data_todo",
+            date_deadline=deadline or fields.Date.context_today(self),
+            summary=summary,
+            user_id=user.id,
+        )
+
+    def _his_close_activities(self):
+        self.sudo().activity_ids.action_feedback()
+
+    def _his_start(self):
+        """Lance des evaluations au brouillon : evaluateur, criteres, objectifs de
+        l'an dernier, parties confidentielle et RH, premiere tache."""
+        Criterion = self.env["his.hr.evaluation.criterion"].sudo()
+        for ev in self.sudo():
+            if ev.state != "draft":
+                continue
+            if ev.campaign_id.state != "running":
+                raise UserError(self.env._("Launch the campaign first."))
+            emp = ev.employee_id
+            criteria = Criterion.search([])
+            if not emp.child_ids:
+                criteria = criteria.filtered(lambda c: not c.managers_only)
+            previous = ev.search(
+                [
+                    ("employee_id", "=", emp.id),
+                    ("state", "in", ("shared", "done")),
+                    ("year", "<", ev.year),
+                ],
+                order="year desc",
+                limit=1,
+            )
+            ev.write(
+                {
+                    "evaluator_id": ev.evaluator_id.id or ev._his_default_evaluator().id,
+                    "department_id": emp.department_id.id,
+                    "job_id": emp.job_id.id,
+                    "line_ids": [
+                        (0, 0, {"criterion_id": c.id, "name": c.name, "sequence": c.sequence}) for c in criteria
+                    ],
+                    "objective_ids": [
+                        (0, 0, {"kind": "review", "name": o.name, "measure": o.measure})
+                        for o in previous.objective_ids.filtered(lambda o: o.kind == "next")
+                    ],
+                }
+            )
+            ev.private_id = ev.env["his.hr.evaluation.private"].create({"evaluation_id": ev.id})
+            ev.review_id = ev.env["his.hr.evaluation.review"].create({"evaluation_id": ev.id})
+            if emp.user_id.active:
+                ev.state = "self"
+                ev._his_activity(
+                    emp.user_id,
+                    emp.user_id._his_lang_env()._("Fill in your annual evaluation (self-assessment)"),
+                    ev.campaign_id.self_deadline,
+                )
+            else:
+                ev._his_to_manager()
+
+    def action_start(self):
+        if not all(_his_is_hr_on(self.env, ev) for ev in self):
+            raise AccessError(self.env._("Only HR starts an evaluation."))
+        self._his_start()
+        return True
+
+    def _his_to_manager(self, skipped=False):
+        """Passe a l'evaluateur : la tache de la salariee se ferme (elle ne lit plus
+        la fiche jusqu'au partage), celle de l'evaluateur s'ouvre."""
+        for ev in self.sudo():
+            ev._his_close_activities()
+            ev.write({"state": "manager", "self_skipped": skipped})
+            ev._his_activity(
+                ev.evaluator_id,
+                ev.evaluator_id._his_lang_env()._("Evaluate %s (annual evaluation)", ev.employee_id.name),
+                ev.campaign_id.manager_deadline,
+            )

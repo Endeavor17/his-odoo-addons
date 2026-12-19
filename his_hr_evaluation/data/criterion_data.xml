@@ -1,3 +1,40 @@
 <?xml version="1.0" encoding="utf-8"?>
-<odoo>
+<odoo noupdate="1">
+    <!-- Criteres de depart (a valider par la RH, qui tient la liste). -->
+    <record id="criterion_quality" model="his.hr.evaluation.criterion">
+        <field name="name">Quality of Work</field>
+        <field name="description">Accuracy, care and result of the work delivered.</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="criterion_reliability" model="his.hr.evaluation.criterion">
+        <field name="name">Reliability and Deadlines</field>
+        <field name="description">Commitments kept, deadlines met, presence.</field>
+        <field name="sequence">20</field>
+    </record>
+    <record id="criterion_teamwork" model="his.hr.evaluation.criterion">
+        <field name="name">Teamwork</field>
+        <field name="description">Cooperation with colleagues and other departments.</field>
+        <field name="sequence">30</field>
+    </record>
+    <record id="criterion_communication" model="his.hr.evaluation.criterion">
+        <field name="name">Communication</field>
+        <field name="description">Clear, courteous and timely exchanges, written and spoken.</field>
+        <field name="sequence">40</field>
+    </record>
+    <record id="criterion_initiative" model="his.hr.evaluation.criterion">
+        <field name="name">Initiative</field>
+        <field name="description">Proposes improvements and acts without waiting to be asked.</field>
+        <field name="sequence">50</field>
+    </record>
+    <record id="criterion_mastery" model="his.hr.evaluation.criterion">
+        <field name="name">Mastery of the Job</field>
+        <field name="description">Knowledge and skills the position requires.</field>
+        <field name="sequence">60</field>
+    </record>
+    <record id="criterion_management" model="his.hr.evaluation.criterion">
+        <field name="name">People Management</field>
+        <field name="description">Organises, supports and develops the team.</field>
+        <field name="sequence">70</field>
+        <field name="managers_only" eval="True"/>
+    </record>
 </odoo>
