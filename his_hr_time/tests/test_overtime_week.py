@@ -163,8 +163,18 @@ class TestOvertimeWeek(HisTimeCase):
         self._request()
         self._work_saturday(until=14)
         self._run_weeks()
-        with self.assertRaises(UserError):
-            self._week().with_user(self.head_user).action_his_validate()
+        result = self._week().with_user(self.head_user).action_his_validate()
+        self.assertEqual(result["tag"], "display_notification")
+        self.assertEqual(self._week().state, "open")
+
+    def test_bulk_validation_skips_weeks_not_ready(self):
+        self._request()
+        self._work_saturday()
+        self._punch("2027-03-13 08:00:00", "2027-03-13 11:00:00", pid="1002")  # l'enseignant, sans demande
+        self._run_weeks()
+        weeks = self._week() | self._week(self.teacher)
+        weeks.with_user(self.head_user).action_his_validate()
+        self.assertEqual(weeks.mapped("state"), ["validated", "open"])
 
     def test_rejected_deviation_keeps_approved_hours(self):
         self._request()
@@ -276,3 +286,56 @@ class TestOvertimeWeek(HisTimeCase):
         with freeze_time(MONDAY_AFTER_A):
             self.Week._cron_his_auto_validate()
         self.assertEqual(self._week().state, "open")
+
+    # --- Revue : heures arrivees apres coup, lignes du systeme, semaines anciennes ----
+
+    def test_late_punches_keep_approved_hours(self):
+        self._request()
+        self._run_weeks()
+        self._week().with_user(self.head_user).action_his_validate()
+        self.assertEqual(self._week().allowed_hours, 4)
+        self._work_saturday()
+        lines = self._lines()
+        self.assertEqual(set(lines.mapped("status")), {"approved"})
+        self.assertAlmostEqual(sum(lines.mapped("manual_duration")), 4, places=2)
+
+    def test_open_anomaly_blocks_validation(self):
+        self._request()
+        self._work_saturday()
+        self._run_weeks()
+        self.Anomaly.sudo().create(
+            {"employee_id": self.employee.id, "work_date": date(2027, 3, 10), "kind": "missing_punch", "minutes": 0}
+        )
+        with self.assertRaisesRegex(UserError, "anomal"):
+            self._week().with_user(self.head_user).action_his_validate()
+
+    def test_lines_belong_to_the_system(self):
+        self._request()
+        self._work_saturday()
+        line = self._lines()[:1]
+        Line = self.env["hr.attendance.overtime.line"]
+        for user in (self.attendance_user, self.director_user):
+            with self.subTest(user.name), self.assertRaises(AccessError), self.cr.savepoint():
+                Line.with_user(user).create(
+                    {"employee_id": self.employee.id, "date": SATURDAY, "duration": 2, "status": "approved"}
+                )
+        for vals in ({"duration": 9}, {"amount_rate": 3.0}):
+            with self.subTest(vals), self.assertRaises(AccessError), self.cr.savepoint():
+                line.with_user(self.attendance_user).write(vals)
+
+    def test_validation_refreshes_a_stale_week(self):
+        self._request()
+        self._work_saturday()
+        self._run_weeks()
+        self.assertEqual(self._week().deviation_state, "none")
+        self._punch("2027-03-13 14:00:00")  # sortie plus tardive, importee apres le passage du lundi
+        self._week().with_user(self.head_user).action_his_validate()
+        self.assertEqual((self._week().state, self._week().deviation_state), ("open", "to_answer"))
+        self.assertIn(self.manager_user, self._week().activity_ids.user_id)
+
+    def test_old_unapproved_lines_get_a_week(self):
+        self.env["hr.attendance.overtime.line"].sudo().create(
+            {"employee_id": self.employee.id, "date": date(2027, 1, 9), "duration": 2, "amount_rate": 2.0}
+        )
+        self._run_weeks()
+        self.assertTrue(self._week(monday=date(2027, 1, 4)))

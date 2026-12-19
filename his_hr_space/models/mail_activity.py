@@ -10,6 +10,7 @@ HR_KINDS = {
     "hr.leave.allocation": _lt("Allocation"),
     "his.hr.time.anomaly": _lt("Attendance"),
     "his.hr.overtime.request": _lt("Overtime"),
+    "his.hr.overtime.week": _lt("Overtime week"),
     "his.hr.time.alert": _lt("Attendance alert"),
     "event.registration": _lt("Training"),
     "event.event": _lt("Training session"),

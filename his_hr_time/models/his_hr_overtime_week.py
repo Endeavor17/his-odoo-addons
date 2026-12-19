@@ -135,6 +135,18 @@ class HisHrOvertimeWeek(models.Model):
             existing = self.sudo().search([("week_start", "=", monday), ("employee_id", "in", employees.ids)])
             new = employees - existing.employee_id
             weeks |= existing | self.sudo().create([{"employee_id": e.id, "week_start": monday} for e in new])
+        # Plus anciennes : des heures encore a approuver sans semaine (correction tardive, mois rouvert).
+        oldest = last_monday - timedelta(weeks=HIS_CATCH_UP_WEEKS - 1)
+        pending = (
+            self.env["hr.attendance.overtime.line"]
+            .sudo()
+            .search([("status", "=", "to_approve"), ("date", "<", oldest)])
+        )
+        for employee, monday in {
+            (line.employee_id, line.date - timedelta(days=line.date.weekday())) for line in pending
+        }:
+            week = self.sudo().search([("employee_id", "=", employee.id), ("week_start", "=", monday)])
+            weeks |= week or self.sudo().create({"employee_id": employee.id, "week_start": monday})
         weeks.filtered(lambda w: w.state == "open")._his_refresh_deviation()
         return weeks
 
@@ -197,8 +209,30 @@ class HisHrOvertimeWeek(models.Model):
                 ("week_start", "<=", today - timedelta(days=7)),
             ]
         )
+        weeks._his_refresh_deviation()
+        weeks = weeks.filtered(
+            lambda w: w.deviation_state in ("none", "justified", "rejected") and not w._his_blocked()
+        )
         weeks.action_his_validate()
         return weeks
+
+    def _his_blocked(self):
+        """Ce qui empeche de valider la semaine maintenant (anomalies non tranchees ;
+        la paie ajoute les mois verrouilles) ; vide si rien."""
+        self.ensure_one()
+        anomalies = (
+            self.env["his.hr.time.anomaly"]
+            .sudo()
+            .search_count(
+                [
+                    ("employee_id", "=", self.employee_id.id),
+                    ("work_date", ">=", self.week_start),
+                    ("work_date", "<=", self.week_start + timedelta(days=6)),
+                    ("state", "in", ("open", "justified")),
+                ]
+            )
+        )
+        return _("Settle the attendance anomalies of the week first.") if anomalies else ""
 
     # --- Ecart (Δ2, Δ3) ---------------------------------------------------------
 
@@ -240,20 +274,50 @@ class HisHrOvertimeWeek(models.Model):
         """Point d'accroche : la paie refuse la validation d'une semaine d'un mois verrouille."""
 
     def action_his_validate(self):
+        """Valide les semaines pretes ; celles dont un ecart attend la responsable (y
+        compris un ecart apparu depuis le passage du lundi) restent ouvertes et sont
+        signalees. Dans une selection, les semaines qu'une autre personne valide sont laissees."""
+        weeks = self
         if not self.env.su:
-            for week in self:
-                if not week._his_is_decider():
-                    raise AccessError(_("This overtime week is validated by another person."))
-            self.sudo().employee_id.with_env(self.env)._his_check_time_decision()
-        if self.filtered(lambda w: w.state != "open"):
+            mine = weeks.filtered(lambda w: w._his_is_decider() and w.sudo().employee_id.user_id != self.env.user)
+            if not mine or (len(weeks) == 1 and weeks != mine):
+                raise AccessError(_("This overtime week is validated by another person."))
+            weeks = mine
+            weeks.sudo().employee_id.with_env(self.env)._his_check_time_decision()
+        if weeks.filtered(lambda w: w.state != "open"):
             raise UserError(_("This week is already validated."))
-        if self.filtered(lambda w: w.deviation_state in ("to_answer", "escalated")):
-            raise UserError(_("Justify or reject the deviation before validating the week."))
+        # Des heures arrivees depuis le passage du lundi : l'ecart se recalcule d'abord.
+        weeks._his_refresh_deviation()
+        waiting = weeks.filtered(lambda w: w.deviation_state in ("to_answer", "escalated"))
+        weeks -= waiting
+        for week in weeks:
+            blocked = week._his_blocked()
+            if blocked:
+                raise UserError("%s (%s)" % (blocked, week.display_name))
+        weeks._his_validate()
+        if waiting or len(weeks) < len(self):
+            return {
+                "type": "ir.actions.client",
+                "tag": "display_notification",
+                "params": {
+                    "type": "warning",
+                    "message": _(
+                        "%(done)s week(s) validated; %(left)s left open (a deviation to answer, or decided by another person).",
+                        done=len(weeks),
+                        left=len(self) - len(weeks),
+                    ),
+                    "next": {"type": "ir.actions.client", "tag": "soft_reload"},
+                },
+            }
+        return True
+
+    def _his_validate(self):
         self._his_check_pay_lock()
         for week in self.sudo():
             excess = week.worked_hours - week.approved_hours
             if excess <= HIS_PREAPPROVAL_TOLERANCE_HOURS:
-                allowed = week.worked_hours
+                # Les heures approuvees restent acquises meme si leurs pointages arrivent apres.
+                allowed = max(week.worked_hours, week.approved_hours)
             else:
                 allowed = week.approved_hours + (excess if week.deviation_state == "justified" else 0.0)
             covered = week._his_fill(allowed)

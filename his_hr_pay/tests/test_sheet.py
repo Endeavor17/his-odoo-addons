@@ -2,6 +2,7 @@ from datetime import date
 
 from odoo.addons.his_hr_time.tests.common import utc
 from odoo.exceptions import AccessError, UserError
+from odoo.tests.common import freeze_time
 
 from .common import FEB, MAR, HisPayCase
 
@@ -264,9 +265,43 @@ class TestSheetOvertimeWeeks(HisPayCase):
         week = (
             self.env["his.hr.overtime.week"]
             .sudo()
-            .create({"employee_id": self.employee.id, "week_start": date(2027, 2, 8)})
+            .create({"employee_id": self.employee.id, "week_start": date(2027, 2, 8), "deviation_state": "rejected"})
         )
         self._locked()
         with self.assertRaisesRegex(UserError, "locked"):
             week.with_user(self.head_user).action_his_validate()
         self.assertEqual(week.state, "open")
+
+    def _week(self, monday=date(2027, 2, 8)):
+        return self.env["his.hr.overtime.week"].sudo().create({"employee_id": self.employee.id, "week_start": monday})
+
+    def test_auto_validation_skips_locked_weeks(self):
+        self.env["ir.config_parameter"].sudo().set_param("his_hr.overtime_auto_validate", "True")
+        self._overtime(date(2027, 2, 13), 2, rate=2.0, status="to_approve")
+        week = self._week()
+        week.sudo().deviation_state = "rejected"
+        self._locked()
+        self.env["his.hr.overtime.week"]._cron_his_auto_validate()
+        self.assertEqual(week.state, "open")
+
+    def test_week_spanning_a_locked_month_validates_when_its_lines_are_after(self):
+        # Semaine du lundi 29 mars au dimanche 4 avril : l'excedent des 40 h est date du dimanche.
+        self._overtime(date(2027, 4, 4), 2, status="to_approve")
+        week = self._week(monday=date(2027, 3, 29))
+        week.sudo().deviation_state = "rejected"
+        with freeze_time("2027-04-05 10:00:00"):
+            self._locked(MAR)
+            week.with_user(self.head_user).action_his_validate()
+        self.assertEqual(week.state, "validated")
+
+    def test_reopen_reapplies_week_decisions(self):
+        line = self._overtime(date(2027, 2, 13), 3, rate=1.5, status="to_approve")
+        week = self._week()
+        week.sudo().write({"state": "validated", "allowed_hours": 2, "recovery_hours": 1})
+        week._his_apply_to_lines()
+        self.assertEqual((line.manual_duration, line.his_recovered_hours), (2, 1))
+        sheet = self._locked()
+        # Le coeur recree la ligne pendant le verrou : seul le statut est garde.
+        line.sudo().with_context(his_overtime_recompute=True).write({"manual_duration": 3, "his_recovered_hours": 0})
+        sheet.with_user(self.head_user).action_reopen("correction")
+        self.assertEqual((line.manual_duration, line.his_recovered_hours), (2, 1))
