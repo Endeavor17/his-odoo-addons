@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_job_sheet_emp,access_job_sheet_emp,model_his_hr_job_sheet,his_hr_leave.group_hr_employee,1,0,0,0
+access_job_sheet_hr,access_job_sheet_hr,model_his_hr_job_sheet,hr.group_hr_user,1,0,0,0
+access_job_sheet_mgr,access_job_sheet_mgr,model_his_hr_job_sheet,his_hr_dossier.group_hr_team_manager,1,1,1,0
+access_job_sheet_talent,access_job_sheet_talent,model_his_hr_job_sheet,his_hr_dossier.group_hr_talent,1,1,1,1
+access_job_sheet_dir,access_job_sheet_dir,model_his_hr_job_sheet,his_hr_dossier.group_hr_director,1,0,0,0
+access_job_sheet_refuse_talent,access_job_sheet_refuse_talent,model_his_hr_job_sheet_refuse,his_hr_dossier.group_hr_talent,1,1,1,1

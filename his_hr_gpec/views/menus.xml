@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_his_job_sheet_hr" name="Job Sheets" parent="his_hr_dossier.menu_hr_files_talents" sequence="17"
+              action="action_his_job_sheet" groups="his_hr_dossier.group_hr_talent,his_hr_dossier.group_hr_director"/>
+    <menuitem id="menu_his_job_sheet_mine" name="Job Sheets" parent="his_hr_space.menu_his_space_root" sequence="35"
+              action="action_his_job_sheet"/>
+</odoo>

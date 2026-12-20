@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="his_hr_job_sheet_refuse_view_form" model="ir.ui.view">
+        <field name="name">his.hr.job.sheet.refuse.form</field>
+        <field name="model">his.hr.job.sheet.refuse</field>
+        <field name="arch" type="xml">
+            <form string="Refuse the Change">
+                <field name="sheet_id" invisible="1"/>
+                <field name="reason" placeholder="Why is this change not kept?"/>
+                <footer>
+                    <button name="action_confirm" type="object" string="Refuse" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_his_job_sheet_refuse" model="ir.actions.act_window">
+        <field name="name">Refuse the Change</field>
+        <field name="res_model">his.hr.job.sheet.refuse</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <record id="his_hr_job_sheet_view_form" model="ir.ui.view">
+        <field name="name">his.hr.job.sheet.form</field>
+        <field name="model">his.hr.job.sheet</field>
+        <field name="arch" type="xml">
+            <form class="o_his_ui">
+                <header>
+                    <field name="his_can_edit" invisible="1"/>
+                    <field name="his_is_talent" invisible="1"/>
+                    <button name="action_submit" type="object" string="Submit to HR" class="btn-primary" invisible="state != 'draft' or his_is_talent"/>
+                    <button name="action_validate" type="object" string="Validate" class="btn-primary" invisible="state not in ('draft', 'proposed') or not his_is_talent"/>
+                    <button name="%(action_his_job_sheet_refuse)d" type="action" string="Refuse" invisible="state != 'proposed' or not his_is_talent" context="{'default_sheet_id': id}"/>
+                    <button name="action_his_propose_from_job" type="object" string="Propose a Change" invisible="state != 'current'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,proposed,current"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="job_id" readonly="id" options="{'no_create': True}"/></h1>
+                        <span class="o_his_muted">Version <field name="version" class="oe_inline"/> · <field name="holder_count" class="oe_inline"/> holder(s)</span>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="department_id"/>
+                            <field name="autonomy" readonly="not his_can_edit"/>
+                        </group>
+                        <group>
+                            <field name="proposed_by_id" invisible="not proposed_by_id"/>
+                            <field name="decided_by_id" invisible="not decided_by_id"/>
+                            <field name="decided_on" invisible="not decided_on"/>
+                        </group>
+                    </group>
+                    <group string="Missions"><field name="missions" nolabel="1" colspan="2" readonly="not his_can_edit"/></group>
+                    <group string="KPIs"><field name="kpis" nolabel="1" colspan="2" readonly="not his_can_edit"/></group>
+                    <group>
+                        <field name="scope" readonly="not his_can_edit"/>
+                        <field name="career_prospects" readonly="not his_can_edit"/>
+                        <field name="development_path" readonly="not his_can_edit"/>
+                    </group>
+                    <group invisible="state not in ('draft', 'proposed', 'refused') and not reason">
+                        <field name="reason" readonly="not his_can_edit" placeholder="Why should this job change?"/>
+                        <field name="refusal_reason" invisible="not refusal_reason"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="his_hr_job_sheet_view_list" model="ir.ui.view">
+        <field name="name">his.hr.job.sheet.list</field>
+        <field name="model">his.hr.job.sheet</field>
+        <field name="arch" type="xml">
+            <list class="o_his_ui">
+                <field name="department_id"/>
+                <field name="job_id"/>
+                <field name="version"/>
+                <field name="autonomy" optional="show"/>
+                <field name="holder_count"/>
+                <field name="proposed_by_id" optional="hide"/>
+                <field name="decided_on" optional="show"/>
+                <field name="state" widget="badge" decoration-success="state == 'current'" decoration-info="state == 'proposed'" decoration-muted="state in ('superseded', 'refused')"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="his_hr_job_sheet_view_search" model="ir.ui.view">
+        <field name="name">his.hr.job.sheet.search</field>
+        <field name="model">his.hr.job.sheet</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="job_id"/>
+                <field name="department_id"/>
+                <filter name="current" string="Current" domain="[('state', '=', 'current')]"/>
+                <filter name="proposed" string="To Validate" domain="[('state', '=', 'proposed')]"/>
+                <filter name="mine" string="My Proposals" domain="[('proposed_by_id', '=', uid)]"/>
+                <group>
+                    <filter name="by_department" string="Department" context="{'group_by': 'department_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_his_job_sheet" model="ir.actions.act_window">
+        <field name="name">Job Sheets</field>
+        <field name="res_model">his.hr.job.sheet</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_current': 1, 'search_default_by_department': 1}</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">No job sheet yet</p><p>Each job gets missions, KPIs, scope, autonomy level and career prospects. Managers propose changes, Talent validates them; every version is kept.</p></field>
+    </record>
+
+    <record id="hr_job_view_form_his_gpec" model="ir.ui.view">
+        <field name="name">hr.job.form.his.gpec</field>
+        <field name="model">hr.job</field>
+        <field name="inherit_id" ref="hr.view_hr_job_form"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_his_job_sheets" type="object" class="oe_stat_button" icon="fa-file-text-o"
+                        groups="his_hr_dossier.group_hr_talent,his_hr_dossier.group_hr_director">
+                    <field name="his_sheet_count" widget="statinfo" string="Job Sheets"/>
+                </button>
+            </div>
+        </field>
+    </record>
+</odoo>
