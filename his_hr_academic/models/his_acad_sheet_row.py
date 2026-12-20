@@ -7,46 +7,47 @@ import re
 import pytz
 from odoo import fields
 
-ROW_WIDTH = 365  # A..NA
+ROW_WIDTH = 125  # A..DU
 
-# Colonnes par departement : (module, deja enseigne, annees, dans la specialite, langue) x 3 emplacements.
-# MI confirme par la ligne reelle du 2026-12-20 ; les autres suivent l'ordre du formulaire.
+# L'onglet suit l'ordre du formulaire (relie au formulaire Google depuis le 2026-12-20) : carte verifiee
+# sur 10 reponses de test placees par Google lui-meme (214 cellules, chaque departement et Campus+).
+# Departement : (module, deja enseigne, dans la specialite, [langue], annees) x 3 emplacements.
 DEPT_BLOCKS = {
     "MI": {
-        "module": ("N", "AW", "CF"),
-        "taught": ("AU", "CD", "DN"),
-        "years": ("AV", "CE", "DO"),
-        "inspec": ("ME", "MF", "MG"),
-        "lang": ("MV", "MW", "MX"),
+        "module": ("O", "T", "Y"),
+        "taught": ("P", "U", "Z"),
+        "inspec": ("Q", "V", "AA"),
+        "lang": ("R", "W", "AB"),
+        "years": ("S", "X", "AC"),
     },
     "ST": {
-        "module": ("DP", "DS", "DV"),
-        "taught": ("DQ", "DT", "DW"),
-        "years": ("DR", "DU", "DX"),
-        "inspec": ("MH", "MI", "MJ"),
+        "module": ("AD", "AH", "AL"),
+        "taught": ("AE", "AI", "AM"),
+        "inspec": ("AF", "AJ", "AN"),
+        "years": ("AG", "AK", "AO"),
     },
     "SEGC": {
-        "module": ("DY", "MT", "MU"),
-        "taught": ("FV", "HT", "JQ"),
-        "years": ("FW", "HU", "JR"),
-        "inspec": ("MK", "ML", "MM"),
-        "lang": ("MY", "MZ", "NA"),
+        "module": ("AP", "AU", "AZ"),
+        "taught": ("AQ", "AV", "BA"),
+        "inspec": ("AR", "AW", "BB"),
+        "lang": ("AS", "AX", "BC"),
+        "years": ("AT", "AY", "BD"),
     },
     "SHS": {
-        "module": ("JS", "JV", "JY"),
-        "taught": ("JT", "JW", "JZ"),
-        "years": ("JU", "JX", "KA"),
-        "inspec": ("MN", "MO", "MP"),
+        "module": ("BE", "BI", "BM"),
+        "taught": ("BF", "BJ", "BN"),
+        "inspec": ("BG", "BK", "BO"),
+        "years": ("BH", "BL", "BP"),
     },
     "DSP": {
-        "module": ("KB", "KE", "KH"),
-        "taught": ("KC", "KF", "KI"),
-        "years": ("KD", "KG", "KJ"),
-        "inspec": ("MQ", "MR", "MS"),
+        "module": ("BQ", "BU", "BY"),
+        "taught": ("BR", "BV", "BZ"),
+        "inspec": ("BS", "BW", "CA"),
+        "years": ("BT", "BX", "CB"),
     },
 }
 # Campus+ : premiere colonne du bloc ; emplacement = (module, deja enseigne, specialite, annees) x 2.
-CAMPUS_BLOCKS = {"MI": "KM", "SHS": "KU", "SEGC": "LC", "DSP": "LK"}
+CAMPUS_BLOCKS = {"MI": "CE", "SHS": "CM", "SEGC": "CU", "DSP": "DC"}
 
 YES_NO_AR = {"yes": "نعم", "no": "لا"}
 CONTINUE_AR = {"yes": "نعم، يمكنني الالتزام لسداسي آخر", "no": "عفوا، لا يمكنني الالتزام في هذا السداسي"}
@@ -146,7 +147,7 @@ def _as_text(value):
 
 
 def renewal_row(renewal):
-    """The 365 cells of one renewal answer (empty string = empty cell)."""
+    """The 125 cells of one renewal answer (empty string = empty cell)."""
     renewal = renewal.sudo()
     env = renewal.env
     row = [""] * ROW_WIDTH
@@ -162,21 +163,21 @@ def renewal_row(renewal):
     put("D", person.email)
     put("E", renewal.his_acad_phone)
     put("F", RANK_AR.get(renewal.his_acad_grade) or _rank_label(env, renewal.his_acad_grade))
-    put("G", renewal.his_acad_university_id.name or renewal.his_acad_university_other)
-    typed = () if renewal.his_acad_university_id else (col("G"),)
-    put("H", renewal.his_acad_specialization)
+    put("G", renewal.his_acad_university_id.name)
+    put("H", renewal.his_acad_university_other)
+    put("I", renewal.his_acad_specialization)
     years = renewal.his_acad_years_teaching
-    put("I", NO_EXPERIENCE_AR if not years else str(years))
-    put("J", CONTINUE_AR.get(renewal.continue_wish))
+    put("J", NO_EXPERIENCE_AR if not years else str(years))
+    put("K", CONTINUE_AR.get(renewal.continue_wish))
     if renewal.continue_wish != "yes":
-        return _protect(row, typed)
-    put("K", HOURS_UNKNOWN_AR if renewal.hours_unknown else str(renewal.weekly_hours or ""))
+        return _protect(row)
+    put("L", HOURS_UNKNOWN_AR if renewal.hours_unknown else str(renewal.weekly_hours or ""))
     if renewal.days_unknown:
-        put("L", DAYS_UNKNOWN_AR)
+        put("M", DAYS_UNKNOWN_AR)
     else:
         days = set(renewal.daypart_ids.mapped("weekday"))
-        put("L", ", ".join(DAYS_AR[d] for d in DAYS_AR if d in days))
-    put("M", DEPT_AR.get(renewal.faculty_id.code) or renewal.faculty_id.name)
+        put("M", ", ".join(DAYS_AR[d] for d in DAYS_AR if d in days))
+    put("N", DEPT_AR.get(renewal.faculty_id.code) or renewal.faculty_id.name)
     wishes = renewal.wish_ids.sorted("sequence")
     slots = {}
     for wish in wishes.filtered(lambda w: not w.online):
@@ -192,11 +193,11 @@ def renewal_row(renewal):
         if "lang" in block:
             put(block["lang"][slot], LANG_AR.get(wish.language))
     if renewal.his_acad_campus != "yes":
-        put("KK", YES_NO_AR.get(renewal.his_acad_campus))
-        return _protect(row, typed)
+        put("CC", YES_NO_AR.get(renewal.his_acad_campus))
+        return _protect(row)
     online = wishes.filtered("online")
-    put("KK", YES_NO_AR["yes"])
-    put("KL", DEPT_AR.get(online[:1].module_id.faculty_id.code))
+    put("CC", YES_NO_AR["yes"])
+    put("CD", DEPT_AR.get(online[:1].module_id.faculty_id.code))
     campus_slots = {}
     for wish in online:
         code = wish.module_id.faculty_id.code
@@ -210,28 +211,27 @@ def renewal_row(renewal):
         row[first + 1] = YES_NO_AR.get(wish.taught_before) or ""
         row[first + 2] = YES_NO_AR.get(wish.in_specialty) or ""
         row[first + 3] = _years(wish.years_taught)
-    put("LS", FLIPPED_AR.get(renewal.his_acad_flipped_level))
-    put("LT", renewal.his_acad_flipped_definition)
-    put("LU", YES_NO_AR.get(renewal.his_acad_redesigned))
-    put("LV", renewal.his_acad_digital_concerns)
-    put("LW", renewal.his_acad_digital_handling)
-    put("LX", YES_NO_AR.get(renewal.his_acad_recorded_before))
-    put("LY", YES_NO_AR.get(renewal.his_acad_recording_ok))
-    put("LZ", LEVEL_AR.get(renewal.his_acad_level_ar))
-    put("MA", LEVEL_AR.get(renewal.his_acad_level_fr))
-    put("MB", LEVEL_AR.get(renewal.his_acad_level_en))
+    put("DK", FLIPPED_AR.get(renewal.his_acad_flipped_level))
+    put("DL", renewal.his_acad_flipped_definition)
+    put("DM", YES_NO_AR.get(renewal.his_acad_redesigned))
+    put("DN", renewal.his_acad_digital_concerns)
+    put("DO", renewal.his_acad_digital_handling)
+    put("DP", YES_NO_AR.get(renewal.his_acad_recorded_before))
+    put("DQ", YES_NO_AR.get(renewal.his_acad_recording_ok))
+    put("DR", LEVEL_AR.get(renewal.his_acad_level_ar))
+    put("DS", LEVEL_AR.get(renewal.his_acad_level_fr))
+    put("DT", LEVEL_AR.get(renewal.his_acad_level_en))
     tool_text = {env.ref(xmlid, raise_if_not_found=False): text for xmlid, text in TOOL_AR.items()}
-    put("MC", ", ".join(tool_text.get(tool) or tool.name for tool in renewal.his_acad_tool_ids.sorted("sequence")))
-    return _protect(row, typed)
+    put("DU", ", ".join(tool_text.get(tool) or tool.name for tool in renewal.his_acad_tool_ids.sorted("sequence")))
+    return _protect(row)
 
 
 # Cellules tapees par l'enseignant : toujours du texte (« 50% », « TRUE », « (0555) » resteraient
 # sinon des nombres ou des booleens sous USER_ENTERED).
-TYPED = {col(c) for c in ("B", "E", "H", "LT", "LV", "LW")}
+TYPED = {col(c) for c in ("B", "E", "H", "I", "DL", "DN", "DO")}
 
 
-def _protect(row, typed=()):
-    typed = TYPED | set(typed)
+def _protect(row):
     return row[:1] + [
-        ("'" + value if value else value) if i in typed else _as_text(value) for i, value in enumerate(row[1:], 1)
+        ("'" + value if value else value) if i in TYPED else _as_text(value) for i, value in enumerate(row[1:], 1)
     ]

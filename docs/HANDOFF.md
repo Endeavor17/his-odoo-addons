@@ -507,10 +507,10 @@ Credentials are never kept in this repo. Ask the Director.
   whole teachers' Google Form (profile for every answer; department, modules and Campus+ on yes; profile
   prefilled from the person and the latest application; profile/Campus+ shared with the application form
   through `his.acad.profile.mixin`). Each saved answer queues its row (`his.acad.sheet.row`, 365 cells built
-  in `his_acad_sheet_row.py` with the form's own Arabic strings) when the next semester has a **Renewal Sheet
+  in `his_acad_sheet_row.py` with the form's own Arabic strings; **since the tab was rebuilt and linked to the
+  form the same day: 125 columns A..DU, map verified on 10 Google-placed test answers**) when the next semester has a **Renewal Sheet
   Tab** (admin sets it; Spring 2027 = `SPRING 27 I RENEW ENGAGEMENT (Form)`); n8n W7 appends it to that tab
-  of FACULTY AFFAIRS 26-27 (user approval 2026-12-20, this tab only). Column map: MI confirmed by data, other
-  departments inferred from the form order (one-line fix if Faculty Affairs find a value misplaced). A
+  of FACULTY AFFAIRS 26-27 (user approval 2026-12-20, this tab only). A
   changed answer appends a second row (latest wins). Test rows written on 2026-12-20 are to be deleted by
   Faculty Affairs; 11 test answers ("TEST ODOO MAP ...") were also sent to the Google Form itself and are
   in its Responses tab (owner of the form to delete).

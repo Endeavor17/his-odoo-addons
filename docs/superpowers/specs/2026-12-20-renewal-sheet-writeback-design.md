@@ -35,7 +35,16 @@ User decisions (2026-12-20):
   column the tab does not have.
 - No change to the tab's structure (no added column).
 
-## The tab (read 2026-12-20, header only + the one existing row's answer kinds)
+## Update 2026-12-20 afternoon: the tab was rebuilt
+
+Faculty Affairs rebuilt the tab and linked it to the Google Form: it now has **125 columns (A..DU)** in the
+form's current order, and the "other university" text has its own column (H). The map below was replaced
+by the one in `his_acad_sheet_row.py`, **verified on 10 test answers placed by Google itself** (214 cells:
+every department block, every Campus+ block, profile, availability and the general Campus+ questions).
+Google Forms and W7 both append to this tab. The table below is the first (365-column) layout, kept for
+history.
+
+## The tab (read 2026-12-20 morning, header only + the one existing row's answer kinds)
 
 365 columns (A..NA). Built like a Google Forms response sheet: questions in form order, questions added
 later appended at the end, old grid columns (`… [option]`) left in place and never written.

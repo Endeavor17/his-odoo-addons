@@ -212,7 +212,7 @@ class TestRenewalSheetRow(RenewalMixin, ContractMixin, InterviewMixin, HisAcadCa
     def test_full_yes_row(self):
         renewal = self._answer(**self._campus())
         row = renewal._his_sheet_row()
-        self.assertEqual(len(row), 365)
+        self.assertEqual(len(row), 125)
         self.assertRegex(row[col("A")], r"^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$")
         person = renewal.person_id.sudo()
         expected = {
@@ -222,49 +222,49 @@ class TestRenewalSheetRow(RenewalMixin, ContractMixin, InterviewMixin, HisAcadCa
             "E": "'0550000009",  # a leading zero kept: Sheets would read a number
             "F": 'استاذ محاضر "أ" (MCA)',
             "G": self.env.ref("his_hr_academic.university_001").name,
-            "H": "'Algebra",
-            "I": "6",
-            "J": "نعم، يمكنني الالتزام لسداسي آخر",
-            "K": "6",
-            "L": "السبت, الأحد",
-            "M": "MI قسم رياضيات وإعلام آلي (فرنسي و انجليزي)",
+            "I": "'Algebra",
+            "J": "6",
+            "K": "نعم، يمكنني الالتزام لسداسي آخر",
+            "L": "6",
+            "M": "السبت, الأحد",
+            "N": "MI قسم رياضيات وإعلام آلي (فرنسي و انجليزي)",
             # MI: two wishes, in rank order; the level comes from the module's course group
-            "N": f"L3-{self.mod_a.name}",
-            "AU": "نعم",
-            "AV": "أكثر من 10 سنوات",
-            "ME": "لا",
-            "MV": "اللغة الفرنسية و الانجليزية معا",
-            "AW": self.mod_b.name,
-            "CD": "لا",
-            "CE": "0",
-            "MF": "نعم",
-            "MW": "اللغة الانجليزية",
-            "CF": "",
+            "O": f"L3-{self.mod_a.name}",
+            "P": "نعم",
+            "S": "أكثر من 10 سنوات",
+            "Q": "لا",
+            "R": "اللغة الفرنسية و الانجليزية معا",
+            "T": self.mod_b.name,
+            "U": "لا",
+            "X": "0",
+            "V": "نعم",
+            "W": "اللغة الانجليزية",
+            "Y": "",
             # SEGC wish goes to the SEGC block
-            "DY": f"M1-{self.mod_eco.name}",
-            "FV": "نعم",
-            "FW": "3",
-            "MK": "نعم",
-            "MY": "اللغة العربية",
+            "AP": f"M1-{self.mod_eco.name}",
+            "AQ": "نعم",
+            "AT": "3",
+            "AR": "نعم",
+            "AS": "اللغة العربية",
             # Campus+
-            "KK": "نعم",
-            "KL": "MI قسم رياضيات وإعلام آلي (فرنسي و انجليزي)",
-            "KM": f"L2-{self.online.name}",
-            "KN": "لا",
-            "KO": "نعم",
-            "KP": "2",
-            "KQ": "",
-            "LS": "لدي معرفة جيدة",
-            "LT": "'Course before class",
-            "LU": "لا",
-            "LV": "'Network",
-            "LW": "'Videos",
-            "LX": "نعم",
-            "LY": "نعم",
-            "LZ": "بطلاقة",
-            "MA": "أساسي",
-            "MB": "غيرر محدد",
-            "MC": "LEARNING MANAGEMENT SYSTEMS (MOODLE), INTERACTIVE QUIZZES (KAHOOT / QUIZIZZ/ BLOOKET)",
+            "CC": "نعم",
+            "CD": "MI قسم رياضيات وإعلام آلي (فرنسي و انجليزي)",
+            "CE": f"L2-{self.online.name}",
+            "CF": "لا",
+            "CG": "نعم",
+            "CH": "2",
+            "CI": "",
+            "DK": "لدي معرفة جيدة",
+            "DL": "'Course before class",
+            "DM": "لا",
+            "DN": "'Network",
+            "DO": "'Videos",
+            "DP": "نعم",
+            "DQ": "نعم",
+            "DR": "بطلاقة",
+            "DS": "أساسي",
+            "DT": "غيرر محدد",
+            "DU": "LEARNING MANAGEMENT SYSTEMS (MOODLE), INTERACTIVE QUIZZES (KAHOOT / QUIZIZZ/ BLOOKET)",
         }
         for letters, value in expected.items():
             with self.subTest(column=letters):
@@ -278,26 +278,26 @@ class TestRenewalSheetRow(RenewalMixin, ContractMixin, InterviewMixin, HisAcadCa
         )
         row = renewal._his_sheet_row()
         self.assertEqual(row[col("B")], '\'=HYPERLINK("http://x","y")')
-        self.assertEqual((row[col("H")], row[col("G")]), ("'+33 maths", "'@uni"))
+        self.assertEqual((row[col("I")], row[col("H")]), ("'+33 maths", "'@uni"))
         renewal = self._answer(specialization="50%", university_other="TRUE", university_id=0)
         row = renewal._his_sheet_row()
-        self.assertEqual((row[col("H")], row[col("G")]), ("'50%", "'TRUE"), "typed text is never coerced")
-        self.assertEqual(row[col("K")], "6", "plain numbers stay numbers")
+        self.assertEqual((row[col("I")], row[col("H")]), ("'50%", "'TRUE"), "typed text is never coerced")
+        self.assertEqual(row[col("L")], "6", "plain numbers stay numbers")
 
     def test_row_does_not_depend_on_the_teacher_language(self):
         self.env["res.lang"]._activate_lang("fr_FR")
         renewal = self._answer()
         self.mod_a.with_context(lang="fr_FR").name = "Nom traduit"
         self.assertEqual(
-            renewal.with_context(lang="fr_FR")._his_sheet_row()[col("N")],
-            renewal.with_context(lang="en_US")._his_sheet_row()[col("N")],
+            renewal.with_context(lang="fr_FR")._his_sheet_row()[col("O")],
+            renewal.with_context(lang="en_US")._his_sheet_row()[col("O")],
         )
 
     def test_no_row_has_the_profile_only(self):
         renewal = self._answer(continue_wish="no")
         row = renewal._his_sheet_row()
-        self.assertEqual(row[col("J")], "عفوا، لا يمكنني الالتزام في هذا السداسي")
-        self.assertEqual({i for i, v in enumerate(row) if v}, {col(c) for c in "ABCDEFGHIJ"})
+        self.assertEqual(row[col("K")], "عفوا، لا يمكنني الالتزام في هذا السداسي")
+        self.assertEqual({i for i, v in enumerate(row) if v}, {col(c) for c in "ABCDEFGIJK"})
 
     def test_cant_say_yet_and_other_values(self):
         renewal = self._answer(
@@ -311,14 +311,14 @@ class TestRenewalSheetRow(RenewalMixin, ContractMixin, InterviewMixin, HisAcadCa
             wishes=wishes(self.mod_st),
         )
         row = renewal._his_sheet_row()
-        self.assertEqual(row[col("K")], "لا أستطيع تحديد ذلك في الوقت الحالي")
-        self.assertEqual(row[col("L")], "لا أستطيع تحديد اليوم، فالأمر متعلق ببرنامجي الزمني في الجامعة الأصلية")
-        self.assertEqual(row[col("I")], "لاتوجد لدي خبرة في التعليم")
-        self.assertEqual(row[col("G")], "'Université de Lyon")
+        self.assertEqual(row[col("L")], "لا أستطيع تحديد ذلك في الوقت الحالي")
+        self.assertEqual(row[col("M")], "لا أستطيع تحديد اليوم، فالأمر متعلق ببرنامجي الزمني في الجامعة الأصلية")
+        self.assertEqual(row[col("J")], "لاتوجد لدي خبرة في التعليم")
+        self.assertEqual(row[col("H")], "'Université de Lyon")
         self.assertEqual(row[col("F")], "أستاذ معيد / مستخلف / متربص / مؤقت")
         # ST block, no language column for ST; a module without course is written by its name
         self.assertEqual(
-            (row[col("DP")], row[col("DQ")], row[col("DR")], row[col("MH")]), (self.mod_st.name, "نعم", "1", "نعم")
+            (row[col("AD")], row[col("AE")], row[col("AG")], row[col("AF")]), (self.mod_st.name, "نعم", "1", "نعم")
         )
 
 
@@ -392,7 +392,7 @@ class TestRenewalSheetQueue(RenewalMixin, ContractMixin, InterviewMixin, HisAcad
         lines = Row.with_user(self.users["integration"]).pending()
         self.assertEqual(len(lines), 1)
         line = lines[0]
-        self.assertEqual((line["tab"], len(line["values"]), line["email"]), (TAB, 365, renewal.person_id.email))
+        self.assertEqual((line["tab"], len(line["values"]), line["email"]), (TAB, 125, renewal.person_id.email))
         # Sheets serial of the timestamp (days since 1899-12-30), to the second.
         self.assertGreater(line["serial"], 46000)
         Row.with_user(self.users["integration"]).confirm([line["id"]])
