@@ -59,3 +59,23 @@ class HisGpecCase(HisEvaluationCase):
 
     def _emp_of(self, user):
         return self.env["hr.employee"].sudo().search([("user_id", "=", user.id)], limit=1)
+
+    def _fill(self, gpec, potential="medium"):
+        for review in gpec.sudo().review_ids:
+            review.potential = potential
+
+    def _sheet(self, gpec, dept=None, kind="department"):
+        return gpec.sudo().sheet_ids.filtered(lambda s: s.kind == kind and (not dept or s.department_id == dept))
+
+    def _to_step(self, sheet, step):
+        """Fait avancer une fiche par ses boutons, avec les bons acteurs."""
+        talent = self.director_user if sheet.director_run else self.talent_user
+        head = self.director_user if sheet.director_run else self.head_user
+        if sheet.state == "prepare" and step != "prepare":
+            self._as(sheet, talent).action_ready()
+        if sheet.state == "calibration" and step not in ("prepare", "calibration"):
+            sheet.sudo().calibration_date = "2027-05-10"
+            self._as(sheet, talent).action_submit()
+        if sheet.state == "validation" and step in ("decision", "done"):
+            self._as(sheet, head).action_validate()
+        return sheet

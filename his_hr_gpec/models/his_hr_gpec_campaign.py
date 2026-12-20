@@ -159,8 +159,8 @@ class HisHrGpecCampaign(models.Model):
             raise AccessError(self.env._("Only HR or the Director refreshes the GPEC table."))
 
     def _his_build_table(self):
-        """Rebatit le tableau (Tache 4)."""
-        self.env["his.hr.gpec.table.line"]._his_build(self)
+        """Rebatit les lignes des fiches pas encore decidees : une fiche decidee garde sa photo."""
+        self.env["his.hr.gpec.table.line"]._his_build(self.sheet_ids.filtered(lambda s: s.state != "done"))
 
     def action_close(self):
         self._his_check_hr()

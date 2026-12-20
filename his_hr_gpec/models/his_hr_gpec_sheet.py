@@ -119,6 +119,110 @@ class HisHrGpecSheet(models.Model):
             if not sheet._his_can(step):
                 raise AccessError(message)
 
+    # --- Parcours (spec 6.4) ---------------------------------------------------------
+
+    def action_ready(self):
+        self._his_check("prepare", ("prepare",), _("Only the person preparing the sheet sends it to calibration."))
+        for sheet in self:
+            todo = sheet.sudo().review_ids.filtered(lambda r: not (r.potential and r.category_id))
+            if todo:
+                raise UserError(
+                    _("Set the potential and the category of: %s", ", ".join(todo.employee_id.mapped("name")))
+                )
+        for sheet in self.sudo():
+            sheet._his_close_tasks()
+            sheet.state = "calibration"
+            user = sheet.manager_user_id or sheet._his_actor("prepare")
+            sheet._his_task(
+                user,
+                user._his_lang_env()._("GPEC calibration meeting for %s", sheet.name),
+                sheet.campaign_id.calibration_deadline,
+            )
+        return True
+
+    def action_submit(self):
+        self._his_check("prepare", ("calibration",), _("Only the person preparing the sheet submits it."))
+        for sheet in self:
+            if not sheet.calibration_date:
+                raise UserError(_("Enter the date of the calibration meeting of %s first.", sheet.name))
+        for sheet in self.sudo():
+            sheet._his_close_tasks()
+            sheet.state = "validation"
+            user = sheet._his_actor("validate")
+            sheet._his_task(
+                user,
+                user._his_lang_env()._("GPEC: validate %s", sheet.name),
+                sheet.campaign_id.validation_deadline,
+            )
+        return True
+
+    def action_validate(self):
+        # Tout verifier avant d'ecrire : un lot refuse ne laisse rien a moitie fait.
+        self._his_check("validate", ("validation",), _("Only the HR Manager validates a GPEC sheet."))
+        for sheet in self.sudo():
+            sheet._his_close_tasks()
+            sheet.state = "decision"
+            user = sheet._his_actor("decide")
+            sheet._his_task(
+                user,
+                user._his_lang_env()._("GPEC: decide for %s", sheet.name),
+                sheet.campaign_id.decision_deadline,
+            )
+        self.env["his.hr.gpec.table.line"].sudo()._his_build(self.sudo())
+        return True
+
+    def action_return(self, reason):
+        self._his_check("validate", ("validation",), _("Only the HR Manager returns a GPEC sheet."))
+        for sheet in self.sudo():
+            sheet._his_close_tasks()
+            stamp = "%s: %s" % (fields.Date.today(), reason)
+            sheet.write(
+                {
+                    "state": "calibration",
+                    "return_reasons": "\n".join(filter(None, [sheet.return_reasons, stamp])),
+                }
+            )
+            sheet.message_post(body=_("Returned to calibration."))
+            user = sheet._his_actor("prepare")
+            sheet._his_task(
+                user,
+                user._his_lang_env()._("GPEC: %s returned to calibration", sheet.name),
+                sheet.campaign_id.validation_deadline,
+            )
+        return True
+
+    def action_open_return(self):
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "res_model": "his.hr.gpec.sheet.return",
+            "view_mode": "form",
+            "target": "new",
+            "context": {"default_sheet_id": self.id},
+        }
+
+    # --- Gardes ---------------------------------------------------------------------
+
+    def write(self, vals):
+        if not self.env.su:
+            for sheet in self:
+                if set(vals) - {"calibration_date", "calibration_notes"} or not (
+                    sheet.state in ("prepare", "calibration") and sheet._his_can("prepare")
+                ):
+                    raise AccessError(_("This GPEC sheet is not yours to change at this step."))
+        return super().write(vals)
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        if not self.env.su:
+            raise AccessError(_("GPEC sheets are created by preparing the campaign."))
+        return super().create(vals_list)
+
+    def unlink(self):
+        if not self.env.su:
+            raise AccessError(_("A GPEC sheet is removed with its campaign."))
+        return super().unlink()
+
     def action_open_reviews(self):
         self.ensure_one()
         action = self.env["ir.actions.act_window"]._for_xml_id("his_hr_gpec.action_his_gpec_review")
@@ -175,3 +279,16 @@ class HisHrGpecDecision(models.Model):
     def unlink(self):
         self._his_guard()
         return super().unlink()
+
+
+class HisHrGpecSheetReturn(models.TransientModel):
+    _name = "his.hr.gpec.sheet.return"
+    _description = "Return a GPEC Sheet to Calibration"
+
+    sheet_id = fields.Many2one("his.hr.gpec.sheet", required=True)
+    reason = fields.Text(required=True)
+
+    def action_confirm(self):
+        self.ensure_one()
+        self.sheet_id.action_return(self.reason)
+        return {"type": "ir.actions.act_window_close"}
