@@ -2,7 +2,8 @@ from odoo import http
 from odoo.addons.his_hr_dossier.models.lang import his_lang
 from odoo.http import request
 
-from ..models.hr_applicant import CAMPUS_FIELDS, FORM_STATES, MAX_ONLINE_WISHES, MAX_WISHES
+from ..models.his_acad_profile import CAMPUS_FIELDS, MAX_ONLINE_WISHES
+from ..models.hr_applicant import FORM_STATES, MAX_WISHES
 
 
 def to_int(value, default=0):

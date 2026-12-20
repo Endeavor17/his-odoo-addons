@@ -2,6 +2,7 @@ from . import (  # isort: skip
     his_acad_step,  # the steps mixin first: other models inherit it
     his_acad_daypart,
     his_acad_university,
+    his_acad_profile,
     his_academic_semester,
     his_academic_course,
     his_person,
