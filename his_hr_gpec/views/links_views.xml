@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="his_hr_mobility_request_view_form_gpec" model="ir.ui.view">
+        <field name="name">his.hr.mobility.request.form.gpec</field>
+        <field name="model">his.hr.mobility.request</field>
+        <field name="inherit_id" ref="his_hr_evaluation.his_hr_mobility_request_view_form_evaluation"/>
+        <field name="arch" type="xml">
+            <field name="his_evaluation_rating" position="after">
+                <field name="his_gpec_category_id" groups="his_hr_dossier.group_hr_talent,his_hr_dossier.group_hr_director"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="his_hr_contract_review_view_form_gpec" model="ir.ui.view">
+        <field name="name">his.hr.contract.review.form.gpec</field>
+        <field name="model">his.hr.contract.review</field>
+        <field name="inherit_id" ref="his_hr_evaluation.his_hr_contract_review_view_form_evaluation"/>
+        <field name="arch" type="xml">
+            <field name="his_evaluation_renewal" position="after">
+                <field name="his_gpec_non_renewal" groups="his_hr_dossier.group_hr_head" invisible="not his_gpec_non_renewal"/>
+                <field name="his_gpec_year" groups="his_hr_dossier.group_hr_head" invisible="not his_gpec_non_renewal" options="{'enable_formatting': false}"/>
+            </field>
+        </field>
+    </record>
+</odoo>
