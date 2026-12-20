@@ -64,9 +64,8 @@ class HisHrGpecSheet(models.Model):
     def _his_can(self, step):
         """step : 'prepare' (remplir, calibrer, soumettre), 'validate', 'decide'."""
         self.ensure_one()
+        # Pas de raccourci sudo : les gardes lisent la fiche en sudo, l'utilisateur reste le vrai.
         user = self.env.user
-        if self.env.su:
-            return True
         if self.director_run:
             return user.has_group(DIRECTOR)
         if step == "prepare":

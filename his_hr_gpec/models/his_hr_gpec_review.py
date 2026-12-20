@@ -60,14 +60,7 @@ class HisHrGpecReview(models.Model):
     proposed_category_id = fields.Many2one(
         "his.hr.gpec.category", string="Proposed Category", compute="_compute_proposed_category", store=True
     )
-    category_id = fields.Many2one(
-        "his.hr.gpec.category",
-        string="Category",
-        compute="_compute_category",
-        store=True,
-        readonly=False,
-        tracking=True,
-    )
+    category_id = fields.Many2one("his.hr.gpec.category", string="Category", tracking=True)
     category_color = fields.Integer(related="category_id.color")
     category_comment = fields.Text(string="Why Another Category")
     opinion = fields.Text(string="Talent's Opinion", groups=HR_READ)
@@ -124,12 +117,7 @@ class HisHrGpecReview(models.Model):
         for rec in self:
             rec.proposed_category_id = Grid._his_category(rec.performance, rec.potential)
 
-    @api.depends("proposed_category_id")
-    def _compute_category(self):
-        for rec in self:
-            rec.category_id = rec.proposed_category_id
-
-    @api.constrains("category_id", "proposed_category_id", "category_comment")
+    @api.constrains("category_id", "category_comment")
     def _check_category_comment(self):
         for rec in self:
             if (
@@ -262,7 +250,12 @@ class HisHrGpecReview(models.Model):
             for rec in self:
                 if set(vals) - TALENT_FIELDS or not _can_fill(self.env, rec):
                     raise AccessError(_("This GPEC review is not yours to change at this step."))
-        return super().write(vals)
+        res = super().write(vals)
+        # La grille propose la categorie (Δ4) ; une categorie choisie dans le meme appel l'emporte.
+        if {"potential", "performance"} & vals.keys() and "category_id" not in vals:
+            for rec in self:
+                rec.sudo().category_id = rec.proposed_category_id
+        return res
 
     def unlink(self):
         if not self.env.su:
