@@ -21,6 +21,7 @@
                 <field name="his_flp_current" groups="his_hr_academic.group_acad_hr,base.group_system"/>
                 <field name="his_acad_attendance_tab" groups="his_hr_academic.group_acad_hr,base.group_system"/>
                 <field name="his_acad_catalogue_tab" groups="his_hr_academic.group_acad_hr,base.group_system"/>
+                <field name="his_acad_renewal_tab" groups="his_hr_academic.group_acad_hr,base.group_system"/>
                 <field name="his_acad_assignments_ready"/>
             </field>
         </field>

@@ -1,0 +1,301 @@
+{
+  "name": "HIS academic - W7 renewal answers to the Faculty Affairs sheet",
+  "nodes": [
+    {
+      "id": "w7-trigger",
+      "name": "Every 15 minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "w7-pending",
+      "name": "Pending renewal rows",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Odoo - svc_n8n_academic"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "parameters": {
+        "method": "POST",
+        "url": "https://miniodoo.his.edu.dz/json/2/his.acad.sheet.row/pending",
+        "options": {},
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Odoo-Database",
+              "value": "his_dev"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ limit: 50 }) }}"
+      }
+    },
+    {
+      "id": "w7-read",
+      "name": "Read timestamps and e-mails",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ],
+      "credentials": {
+        "googleApi": {
+          "name": "Google - HIS academic (HTTP, Sheets)"
+        }
+      },
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "parameters": {
+        "method": "GET",
+        "url": "=https://sheets.googleapis.com/v4/spreadsheets/SET-THE-FACULTY-AFFAIRS-SHEET-ID/values/{{ encodeURIComponent(\"'\" + $json.tab + \"'!A:D\") }}",
+        "options": {},
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "valueRenderOption",
+              "value": "UNFORMATTED_VALUE"
+            },
+            {
+              "name": "dateTimeRenderOption",
+              "value": "SERIAL_NUMBER"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "w7-code",
+      "name": "Drop rows already written",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// W7: append the queued renewal answers to the Faculty Affairs renewal tab, once each.\n// Odoo builds every cell (his_acad_sheet_row.py); this node only drops the rows a previous run\n// already appended but could not confirm (same timestamp serial, to the second, and e-mail).\n// One tab per run (the Read node read that tab); rows of another tab wait for the next run.\nconst tab = $('Pending renewal rows').first().json.tab;\nif (!/RENEW ENGAGEMENT \\(Form\\)$/.test(tab)) throw new Error('Refused: W7 writes only to a renewal tab, got ' + tab);\nconst pending = $('Pending renewal rows').all().map(i => i.json).filter(r => r.tab === tab);\nconst values = $('Read timestamps and e-mails').first().json.values || [];\nconst key = (serial, email) => Math.round(Number(serial) * 86400) + '|' + String(email || '').trim().toLowerCase();\nconst seen = new Set(values.slice(1).map(r => key(r[0], r[3])));\nconst toWrite = pending.filter(r => !seen.has(key(r.serial, r.email)));\nreturn [{ json: {\n  tab,\n  values: toWrite.map(r => r.values),\n  write_ids: toWrite.map(r => r.id),\n  already_ids: pending.filter(r => seen.has(key(r.serial, r.email))).map(r => r.id),\n} }];"
+      }
+    },
+    {
+      "id": "w7-if",
+      "name": "Anything to append?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.values.length }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "w7-append",
+      "name": "Append to the renewal tab",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        -100
+      ],
+      "credentials": {
+        "googleApi": {
+          "name": "Google - HIS academic (HTTP, Sheets)"
+        }
+      },
+      "parameters": {
+        "method": "POST",
+        "url": "=https://sheets.googleapis.com/v4/spreadsheets/SET-THE-FACULTY-AFFAIRS-SHEET-ID/values/{{ encodeURIComponent(\"'\" + $json.tab + \"'!A1\") }}:append",
+        "options": {},
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "valueInputOption",
+              "value": "USER_ENTERED"
+            },
+            {
+              "name": "insertDataOption",
+              "value": "INSERT_ROWS"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ values: $json.values }) }}"
+      }
+    },
+    {
+      "id": "w7-confirm",
+      "name": "Confirm to Odoo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1320,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Odoo - svc_n8n_academic"
+        }
+      },
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "parameters": {
+        "method": "POST",
+        "url": "https://miniodoo.his.edu.dz/json/2/his.acad.sheet.row/confirm",
+        "options": {},
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Odoo-Database",
+              "value": "his_dev"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ done_ids: [...$('Drop rows already written').first().json.write_ids, ...$('Drop rows already written').first().json.already_ids] }) }}"
+      }
+    }
+  ],
+  "connections": {
+    "Every 15 minutes": {
+      "main": [
+        [
+          {
+            "node": "Pending renewal rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pending renewal rows": {
+      "main": [
+        [
+          {
+            "node": "Read timestamps and e-mails",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read timestamps and e-mails": {
+      "main": [
+        [
+          {
+            "node": "Drop rows already written",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Drop rows already written": {
+      "main": [
+        [
+          {
+            "node": "Anything to append?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anything to append?": {
+      "main": [
+        [
+          {
+            "node": "Append to the renewal tab",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Confirm to Odoo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append to the renewal tab": {
+      "main": [
+        [
+          {
+            "node": "Confirm to Odoo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "executionTimeout": 600
+  }
+}

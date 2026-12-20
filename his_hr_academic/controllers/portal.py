@@ -5,8 +5,7 @@ from odoo.addons.portal.controllers.portal import CustomerPortal
 from odoo.http import request
 
 from ..models.his_acad_import import _faculty_affairs_user
-from ..models.hr_applicant import MAX_WISHES
-from .application import grouped_modules, wish_dicts, wishes_from_post
+from .application import HisAcadApplication
 
 MAX_PIECE = 5 * 1024 * 1024
 # The file is checked by its first bytes AND its extension; it is stored under our own name.
@@ -108,15 +107,7 @@ class TeacherPortal(CustomerPortal):
         self._his_teacher_lang()
         renewal = renewal.with_context(lang=request.env.lang)  # read before the language was known
         if values is None:
-            values = {
-                "continue_wish": renewal.continue_wish,
-                "wishes": wish_dicts(renewal.wish_ids)[:MAX_WISHES],
-                "daypart_ids": renewal.daypart_ids.ids,
-                "days_unknown": renewal.days_unknown,
-                "weekly_hours": renewal.weekly_hours or "",
-                "hours_unknown": renewal.hours_unknown,
-                "comment": renewal.comment or "",
-            }
+            values = renewal._his_survey_values()
         page = self._prepare_portal_layout_values()
         page.update(
             {
@@ -126,12 +117,9 @@ class TeacherPortal(CustomerPortal):
                 "v": values,
                 "errors": list(errors),
                 "saved": saved,
-                "ranks": range(1, MAX_WISHES + 1),
-                "module_groups": grouped_modules(
-                    request.env["his.academic.module"].sudo().search([], order="faculty_id, code")
-                ),
-                "wish_langs": request.env["his.acad.wish"]._fields["language"]._description_selection(request.env),
-                "dayparts": request.env["his.acad.daypart"].sudo().search([]),
+                # Les listes du formulaire partage (profil, modules, Campus+).
+                **HisAcadApplication()._form_choices(),
+                "grades": request.env["his.acad.renewal"]._selection_his_acad_grade(),
             }
         )
         return request.render("his_hr_academic.portal_renewal", page)
@@ -157,12 +145,9 @@ class TeacherPortal(CustomerPortal):
     )
     def his_renewal_answer(self, renewal_id, **post):
         renewal = self._his_own_renewal(renewal_id)
-        form = request.httprequest.form
         values = {
+            **HisAcadApplication()._values_from_post(post),
             "continue_wish": post.get("continue_wish"),
-            "wishes": wishes_from_post(post, "", MAX_WISHES),
-            "daypart_ids": [d for d in (self._his_int(x) for x in form.getlist("daypart_ids")) if d],
-            "days_unknown": bool(post.get("days_unknown")),
             "weekly_hours": self._his_int(post.get("weekly_hours")),
             "hours_unknown": bool(post.get("hours_unknown")),
             "comment": post.get("comment") or "",

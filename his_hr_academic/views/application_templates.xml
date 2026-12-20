@@ -6,56 +6,9 @@
          universities, wish_langs, lang_names, flipped_levels, lang_levels, tools. -->
     <template id="application_form" name="Academic Application Form">
         <div t-if="errors" class="alert alert-warning his-acad-errors">Please check the highlighted answers.</div>
-        <section class="his-acad-block">
-            <h2>Your profile</h2>
-            <div t-att-class="'mb-3 his-acad-error his-acad-error-name_ar' if 'name_ar' in errors else 'mb-3'">
-                <label class="form-label" for="name_ar">Full name in Arabic</label>
-                <input class="form-control" type="text" name="name_ar" id="name_ar" dir="rtl" maxlength="128" required="required" t-att-value="v['name_ar']"/>
-            </div>
-            <div t-att-class="'mb-3 his-acad-error his-acad-error-phone' if 'phone' in errors else 'mb-3'">
-                <label class="form-label" for="phone">Phone</label>
-                <input class="form-control" type="tel" name="phone" id="phone" maxlength="40" required="required" t-att-value="v['phone']"/>
-            </div>
-            <div t-att-class="'mb-3 his-acad-error his-acad-error-grade' if 'grade' in errors else 'mb-3'">
-                <label class="form-label" for="grade">Academic rank</label>
-                <select class="form-select" name="grade" id="grade" required="required">
-                    <option value="">-</option>
-                    <option t-foreach="grades" t-as="grade" t-att-value="grade[0]" t-att-selected="grade[0] == v['grade']" t-out="grade[1]"/>
-                </select>
-            </div>
-            <div t-att-class="'mb-3 his-acad-error his-acad-error-degree' if 'degree' in errors else 'mb-3'">
-                <label class="form-label" for="degree">Highest degree</label>
-                <select class="form-select" name="degree" id="degree" required="required">
-                    <option value="">-</option>
-                    <option t-foreach="degrees" t-as="degree" t-att-value="degree[0]" t-att-selected="degree[0] == v['degree']" t-out="degree[1]"/>
-                </select>
-            </div>
-            <div t-att-class="'mb-3 his-acad-error his-acad-error-university' if 'university' in errors else 'mb-3'">
-                <label class="form-label" for="university_id">Your university or research institution</label>
-                <select class="form-select" name="university_id" id="university_id" required="required">
-                    <option value="">-</option>
-                    <option t-foreach="universities" t-as="uni" t-att-value="uni.id" t-att-selected="uni.id == v['university_id']" t-out="uni.name"/>
-                    <option value="other" t-att-selected="not v['university_id'] and (v['university_other'] or v['university_pick'] == 'other')">Other (not in the list)</option>
-                </select>
-                <label class="form-label mt-2" for="university_other">If it is not in the list, write its name</label>
-                <input class="form-control" type="text" name="university_other" id="university_other" maxlength="256" t-att-value="v['university_other']"/>
-            </div>
-            <div t-att-class="'mb-3 his-acad-error his-acad-error-specialization' if 'specialization' in errors else 'mb-3'">
-                <label class="form-label" for="specialization">Your exact specialization</label>
-                <input class="form-control" type="text" name="specialization" id="specialization" maxlength="256" required="required" t-att-value="v['specialization']"/>
-            </div>
-            <div class="mb-3">
-                <label class="form-label" for="specialty_id">Specialty (optional)</label>
-                <select class="form-select" name="specialty_id" id="specialty_id">
-                    <option value="">-</option>
-                    <option t-foreach="specialties" t-as="spec" t-att-value="spec.id" t-att-selected="spec.id == v['specialty_id']" t-out="spec.name"/>
-                </select>
-            </div>
-            <div t-att-class="'mb-3 his-acad-error his-acad-error-years' if 'years' in errors else 'mb-3'">
-                <label class="form-label" for="years_teaching">Years of university teaching (0 if none)</label>
-                <input class="form-control" type="number" min="0" max="60" name="years_teaching" id="years_teaching" required="required" t-att-value="'' if v['years_teaching'] in (None, '') else str(v['years_teaching'])"/>
-            </div>
-        </section>
+        <t t-call="his_hr_academic.profile_fields">
+            <t t-set="show_degree" t-value="True"/>
+        </t>
         <section class="his-acad-block">
             <h2>Your availability</h2>
             <div t-att-class="'mb-3 his-acad-error his-acad-error-hours' if 'hours' in errors else 'mb-3'">
@@ -100,6 +53,73 @@
             <label class="form-label mt-2" for="wishes_text">Other modules or subjects (optional)</label>
             <textarea class="form-control" name="wishes_text" id="wishes_text" rows="2" maxlength="2000" t-out="v['wishes_text']"/>
         </section>
+        <t t-call="his_hr_academic.campus_fields"/>
+        <section t-att-class="'his-acad-block his-acad-error his-acad-error-consent' if 'consent' in errors else 'his-acad-block'">
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="consent" id="consent" t-att-checked="v['consent']"/>
+                <label class="form-check-label" for="consent">I confirm that my answers are accurate and I agree that HIS keeps my application in its CV pool to contact me about teaching needs (Law 18-07). I can ask for its deletion at any time.</label>
+            </div>
+        </section>
+    </template>
+
+    <!-- Profil du formulaire des enseignants : candidature (show_degree : diplome et specialite du
+         referentiel) et sondage de renouvellement. Attend v, errors, grades, universities. -->
+    <template id="profile_fields" name="Teacher Form Profile">
+        <section class="his-acad-block">
+            <h2>Your profile</h2>
+            <div t-att-class="'mb-3 his-acad-error his-acad-error-name_ar' if 'name_ar' in errors else 'mb-3'">
+                <label class="form-label" for="name_ar">Full name in Arabic</label>
+                <input class="form-control" type="text" name="name_ar" id="name_ar" dir="rtl" maxlength="128" required="required" t-att-value="v['name_ar']"/>
+            </div>
+            <div t-att-class="'mb-3 his-acad-error his-acad-error-phone' if 'phone' in errors else 'mb-3'">
+                <label class="form-label" for="phone">Phone</label>
+                <input class="form-control" type="tel" name="phone" id="phone" maxlength="40" required="required" t-att-value="v['phone']"/>
+            </div>
+            <div t-att-class="'mb-3 his-acad-error his-acad-error-grade' if 'grade' in errors else 'mb-3'">
+                <label class="form-label" for="grade">Academic rank</label>
+                <select class="form-select" name="grade" id="grade" required="required">
+                    <option value="">-</option>
+                    <option t-foreach="grades" t-as="grade" t-att-value="grade[0]" t-att-selected="grade[0] == v['grade']" t-out="grade[1]"/>
+                </select>
+            </div>
+            <div t-if="show_degree" t-att-class="'mb-3 his-acad-error his-acad-error-degree' if 'degree' in errors else 'mb-3'">
+                <label class="form-label" for="degree">Highest degree</label>
+                <select class="form-select" name="degree" id="degree" required="required">
+                    <option value="">-</option>
+                    <option t-foreach="degrees" t-as="degree" t-att-value="degree[0]" t-att-selected="degree[0] == v['degree']" t-out="degree[1]"/>
+                </select>
+            </div>
+            <div t-att-class="'mb-3 his-acad-error his-acad-error-university' if 'university' in errors else 'mb-3'">
+                <label class="form-label" for="university_id">Your university or research institution</label>
+                <select class="form-select" name="university_id" id="university_id" required="required">
+                    <option value="">-</option>
+                    <option t-foreach="universities" t-as="uni" t-att-value="uni.id" t-att-selected="uni.id == v['university_id']" t-out="uni.name"/>
+                    <option value="other" t-att-selected="not v['university_id'] and (v['university_other'] or v['university_pick'] == 'other')">Other (not in the list)</option>
+                </select>
+                <label class="form-label mt-2" for="university_other">If it is not in the list, write its name</label>
+                <input class="form-control" type="text" name="university_other" id="university_other" maxlength="256" t-att-value="v['university_other']"/>
+            </div>
+            <div t-att-class="'mb-3 his-acad-error his-acad-error-specialization' if 'specialization' in errors else 'mb-3'">
+                <label class="form-label" for="specialization">Your exact specialization</label>
+                <input class="form-control" type="text" name="specialization" id="specialization" maxlength="256" required="required" t-att-value="v['specialization']"/>
+            </div>
+            <div t-if="show_degree" class="mb-3">
+                <label class="form-label" for="specialty_id">Specialty (optional)</label>
+                <select class="form-select" name="specialty_id" id="specialty_id">
+                    <option value="">-</option>
+                    <option t-foreach="specialties" t-as="spec" t-att-value="spec.id" t-att-selected="spec.id == v['specialty_id']" t-out="spec.name"/>
+                </select>
+            </div>
+            <div t-att-class="'mb-3 his-acad-error his-acad-error-years' if 'years' in errors else 'mb-3'">
+                <label class="form-label" for="years_teaching">Years of university teaching (0 if none)</label>
+                <input class="form-control" type="number" min="0" max="60" name="years_teaching" id="years_teaching" required="required" t-att-value="'' if v['years_teaching'] in (None, '') else str(v['years_teaching'])"/>
+            </div>
+        </section>
+    </template>
+
+    <!-- Partie Campus+ (facultative) : candidature et renouvellement. Attend v, errors, online_groups,
+         online_ranks, wish_langs, flipped_levels, lang_levels, lang_names, tools. -->
+    <template id="campus_fields" name="Teacher Form Campus+">
         <section t-if="online_groups" t-att-class="'his-acad-block his-acad-error his-acad-error-campus' if 'campus' in errors else 'his-acad-block'">
             <h2>Teaching online on Campus+</h2>
             <p class="text-muted">Campus+ is the HIS digital learning platform (digital and flipped courses). If you answer yes, every question of this part is required.</p>
@@ -169,12 +189,6 @@
                         </div>
                     </div>
                 </div>
-            </div>
-        </section>
-        <section t-att-class="'his-acad-block his-acad-error his-acad-error-consent' if 'consent' in errors else 'his-acad-block'">
-            <div class="form-check">
-                <input class="form-check-input" type="checkbox" name="consent" id="consent" t-att-checked="v['consent']"/>
-                <label class="form-check-label" for="consent">I confirm that my answers are accurate and I agree that HIS keeps my application in its CV pool to contact me about teaching needs (Law 18-07). I can ask for its deletion at any time.</label>
             </div>
         </section>
     </template>

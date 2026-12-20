@@ -5,6 +5,9 @@ from odoo.addons.his_hr_dossier.models.lang import his_lang
 from odoo.exceptions import AccessError, UserError
 
 from .his_acad_need import check_group
+from .his_acad_profile import CAMPUS_FIELDS, MAX_ONLINE_WISHES
+from .his_acad_sheet_row import renewal_row
+from .his_acad_wish import wish_dicts
 from .hr_applicant import MAX_WISHES
 
 RENEWAL_STATES = [
@@ -31,7 +34,7 @@ class HisAcadRenewal(models.Model):
     collaboration."""
 
     _name = "his.acad.renewal"
-    _inherit = ["mail.thread", "mail.activity.mixin", "his.acad.steps.mixin"]
+    _inherit = ["mail.thread", "mail.activity.mixin", "his.acad.steps.mixin", "his.acad.profile.mixin"]
     _description = "Teacher Renewal"
     _order = "id desc"
 
@@ -52,6 +55,14 @@ class HisAcadRenewal(models.Model):
     weekly_hours = fields.Integer(string="Weekly Hours Available", readonly=True)
     hours_unknown = fields.Boolean(string="Hours Not Known Yet", readonly=True)
     days_unknown = fields.Boolean(string="Days Not Known Yet", readonly=True)
+    # Le formulaire Google des enseignants en entier (profil toujours, departement et Campus+ sur « oui »).
+    his_acad_phone = fields.Char(string="Phone", readonly=True)
+    his_acad_grade = fields.Selection("_selection_his_acad_grade", string="Academic Rank", readonly=True)
+    faculty_id = fields.Many2one("his.faculty", string="Department", readonly=True)
+    online_wish_ids = fields.One2many(
+        "his.acad.wish", "renewal_id", domain=[("online", "=", True)], string="Online Modules", readonly=True
+    )
+    answered_at = fields.Datetime(string="Answered At", readonly=True)
     comment = fields.Text(readonly=True)
     answered_on = fields.Date(readonly=True)
     reminded = fields.Boolean(readonly=True, copy=False)
@@ -117,6 +128,67 @@ class HisAcadRenewal(models.Model):
         today = today or self._his_today()
         return self.state in OPEN_STATES and bool(self.deadline) and today <= self.deadline
 
+    @api.model
+    def _selection_his_acad_grade(self):
+        return self.env["his.person"]._fields["rang_academique"]._description_selection(self.env)
+
+    def _his_survey_values(self):
+        """What the survey shows: the saved answer, else what HIS already knows of the teacher
+        (person record, then the latest academic application) for the profile."""
+        self.ensure_one()
+        renewal = self.sudo()
+        wishes = renewal.wish_ids
+        values = {
+            "continue_wish": renewal.continue_wish,
+            "wishes": wish_dicts(wishes.filtered(lambda w: not w.online))[:MAX_WISHES],
+            "online_wishes": wish_dicts(wishes.filtered("online"))[:MAX_ONLINE_WISHES],
+            "daypart_ids": renewal.daypart_ids.ids,
+            "days_unknown": renewal.days_unknown,
+            "weekly_hours": renewal.weekly_hours or "",
+            "hours_unknown": renewal.hours_unknown,
+            "comment": renewal.comment or "",
+            "name_ar": renewal.his_acad_name_ar or "",
+            "phone": renewal.his_acad_phone or "",
+            "grade": renewal.his_acad_grade,
+            "university_id": renewal.his_acad_university_id.id,
+            "university_pick": "",
+            "university_other": renewal.his_acad_university_other or "",
+            "specialization": renewal.his_acad_specialization or "",
+            "years_teaching": renewal.his_acad_years_teaching if renewal.his_acad_specialization else "",
+            "faculty_id": renewal.faculty_id.id,
+            "campus": renewal.his_acad_campus,
+            **{key: renewal[field] for key, field in CAMPUS_FIELDS.items()},
+            "tool_ids": renewal.his_acad_tool_ids.ids,
+        }
+        if renewal.answered_at:
+            return values
+        person = renewal.person_id
+        app = (
+            self.env["hr.applicant"]
+            .sudo()
+            .with_context(active_test=False)
+            .search(
+                [("his_staff_person_id", "=", person.id), ("his_acad_specialization", "!=", False)],
+                order="his_acad_form_on desc, id desc",
+                limit=1,
+            )
+        )
+        values.update(
+            name_ar=person.nom_arabe or app.his_acad_name_ar or "",
+            phone=person.phone or "",
+            grade=person.rang_academique or app.his_acad_grade,
+            specialization=app.his_acad_specialization or person.specialite or "",
+            university_id=app.his_acad_university_id.id,
+            university_other=app.his_acad_university_other or "",
+            years_teaching=app.his_acad_years_teaching if app else "",
+        )
+        return values
+
+    def _his_sheet_row(self):
+        """The answer as a row of the Faculty Affairs renewal tab (365 cells)."""
+        self.ensure_one()
+        return renewal_row(self)
+
     def _his_portal_answer(self, values, today=None):
         """10.1: the teacher's answer from the portal (called in sudo by the controller after the
         ownership check). Returns the errors; nothing is stored when there is one."""
@@ -124,9 +196,24 @@ class HisAcadRenewal(models.Model):
         if not self._his_can_answer(today):
             return [_("The survey is closed.")]
         errors = []
+        if (
+            self._his_acad_profile_errors(values)
+            or not (values.get("phone") or "").strip()
+            or values.get("grade") not in dict(self._selection_his_acad_grade())
+        ):
+            errors.append(
+                _(
+                    "Answer every question of your profile (name in Arabic, phone, rank, university, specialization, years of teaching)."
+                )
+            )
         wish = values.get("continue_wish")
         if wish not in ("yes", "no"):
             errors.append(_("Say whether you wish to continue."))
+        faculty = self._his_acad_active("his.faculty", [values.get("faculty_id") or 0])
+        if wish == "yes" and not faculty:
+            errors.append(_("Choose the department you wish to teach in."))
+        if wish == "yes" and self._his_acad_campus_error(values):
+            errors.append(_("Answer every question of the Campus+ part, or say that you are not interested."))
         hours = int(values.get("weekly_hours") or 0)
         hours_unknown = wish == "yes" and bool(values.get("hours_unknown"))
         wishes = self.env["his.acad.wish"]._his_clean(values.get("wishes"), MAX_WISHES) if wish == "yes" else []
@@ -139,21 +226,29 @@ class HisAcadRenewal(models.Model):
         if errors:
             return errors
         dayparts = self.env["his.acad.daypart"].sudo().browse(values.get("daypart_ids") or []).exists()
+        # Un « non » ne garde ni module ni Campus+ (revue 7.3 I2) : seul le profil reste.
+        campus_vals, online = self._his_acad_campus_vals(values if wish == "yes" else {"campus": False})
         self.sudo().write(
             {
                 "continue_wish": wish,
-                # Un « non » ne garde aucun module (revue 7.3 I2).
-                "wish_ids": [(5, 0, 0), *wishes],
+                **self._his_acad_profile_vals(values),
+                "his_acad_phone": values["phone"].strip()[:40],
+                "his_acad_grade": values["grade"],
+                "faculty_id": faculty.id if wish == "yes" else False,
+                **campus_vals,
+                "wish_ids": [(5, 0, 0), *wishes, *online],
                 "daypart_ids": [(6, 0, dayparts.ids)],
                 "days_unknown": bool(values.get("days_unknown")),
                 "weekly_hours": hours if wish == "yes" and not hours_unknown else 0,
                 "hours_unknown": hours_unknown,
                 "comment": (values.get("comment") or "")[:2000] or False,
                 "answered_on": today or self._his_today(),
+                "answered_at": fields.Datetime.now(),
                 "state": "answered",
             }
         )
         self.sudo()._his_log("Survey answered")
+        self.env["his.acad.sheet.row"]._his_queue(self.sudo())
         return []
 
     # --- 10.2 / 11.1 : decision du responsable pedagogique (R7-6) -------------------------

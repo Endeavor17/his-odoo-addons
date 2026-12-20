@@ -1,12 +1,18 @@
 from datetime import timedelta
 
 from odoo import _, api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 
 from .his_acad_need import check_group
 
 # Ce qui pilote la paie et le renouvellement : les Affaires professorales.
-STEERING = {"renewal_deadline", "his_flp_current", "his_acad_attendance_tab", "his_acad_catalogue_tab"}
+STEERING = {
+    "renewal_deadline",
+    "his_flp_current",
+    "his_acad_attendance_tab",
+    "his_acad_catalogue_tab",
+    "his_acad_renewal_tab",
+}
 
 
 class HisAcademicSemester(models.Model):
@@ -23,6 +29,24 @@ class HisAcademicSemester(models.Model):
         copy=False,
         help="Tab name of the Registrar sheet, e.g. FALL 26 I COURSES TRACKING.",
     )
+    # Onglet du classeur des Affaires professorales qui recoit les reponses de renouvellement
+    # pour ce semestre (W7) ; vide = rien n'est envoye.
+    his_acad_renewal_tab = fields.Char(
+        string="Renewal Sheet Tab",
+        copy=False,
+        help="Tab of the Faculty Affairs sheet that receives the renewal answers for this semester, "
+        "e.g. SPRING 27 I RENEW ENGAGEMENT (Form).",
+    )
+
+    @api.constrains("his_acad_renewal_tab")
+    def _check_his_acad_renewal_tab(self):
+        # W7 n'ecrit que dans un onglet de renouvellement : une faute de frappe est refusee ici.
+        for semester in self.filtered("his_acad_renewal_tab"):
+            if not semester.his_acad_renewal_tab.strip().endswith("RENEW ENGAGEMENT (Form)"):
+                raise ValidationError(
+                    _("The Renewal Sheet Tab must be a renewal tab, ending with 'RENEW ENGAGEMENT (Form)'.")
+                )
+
     his_acad_assignments_ready = fields.Boolean(
         string="Assignments Ready",
         compute="_compute_his_acad_assignments_ready",

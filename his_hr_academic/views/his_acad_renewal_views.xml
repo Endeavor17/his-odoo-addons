@@ -53,6 +53,8 @@
                             <field name="hours_unknown" invisible="not hours_unknown"/>
                             <field name="days_unknown" invisible="not days_unknown"/>
                             <field name="answered_on"/>
+                            <field name="answered_at" invisible="1"/>
+                            <field name="his_acad_campus" invisible="1"/>
                             <field name="condition" invisible="not condition"/>
                             <field name="sheet_id" invisible="not sheet_id"/>
                             <field name="archive_box" invisible="state not in ('ended', 'collected', 'archived')"
@@ -69,11 +71,49 @@
                                     <field name="in_specialty"/>
                                     <field name="language"/>
                                     <field name="years_taught" invisible="not language"/>
+                                    <field name="online"/>
                                 </list>
                             </field>
                             <group>
+                                <field name="faculty_id" invisible="not faculty_id"/>
                                 <field name="daypart_ids" widget="many2many_tags"/>
                                 <field name="comment"/>
+                            </group>
+                        </page>
+                        <page name="profile" string="Profile" invisible="not answered_at">
+                            <group>
+                                <group>
+                                    <field readonly="1" name="his_acad_name_ar"/>
+                                    <field readonly="1" name="his_acad_phone"/>
+                                    <field readonly="1" name="his_acad_grade"/>
+                                </group>
+                                <group>
+                                    <field readonly="1" name="his_acad_university_id" invisible="his_acad_university_other"/>
+                                    <field readonly="1" name="his_acad_university_other" invisible="not his_acad_university_other"/>
+                                    <field readonly="1" name="his_acad_specialization"/>
+                                    <field readonly="1" name="his_acad_years_teaching"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page name="campus" string="Campus+" invisible="his_acad_campus != 'yes'">
+                            <group>
+                                <group>
+                                    <field readonly="1" name="his_acad_flipped_level"/>
+                                    <field readonly="1" name="his_acad_redesigned"/>
+                                    <field readonly="1" name="his_acad_recorded_before"/>
+                                    <field readonly="1" name="his_acad_recording_ok"/>
+                                </group>
+                                <group>
+                                    <field readonly="1" name="his_acad_level_ar"/>
+                                    <field readonly="1" name="his_acad_level_fr"/>
+                                    <field readonly="1" name="his_acad_level_en"/>
+                                    <field readonly="1" name="his_acad_tool_ids" widget="many2many_tags"/>
+                                </group>
+                            </group>
+                            <group>
+                                <field readonly="1" name="his_acad_flipped_definition"/>
+                                <field readonly="1" name="his_acad_digital_concerns"/>
+                                <field readonly="1" name="his_acad_digital_handling"/>
                             </group>
                         </page>
                         <page name="remarks" string="Remarks">
