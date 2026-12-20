@@ -78,7 +78,7 @@
                                 <field name="eval_renewal_comment"/>
                                 <field name="eval_hr_opinion"/>
                             </group>
-                            <field name="open_action_ids">
+                            <field name="open_action_ids" groups="his_hr_dossier.group_hr_talent">
                                 <list>
                                     <field name="kind"/>
                                     <field name="name"/>
@@ -158,7 +158,7 @@
                 <field name="sheet_id" optional="show"/>
                 <field name="job_id"/>
                 <field name="headcount" sum="Total"/>
-                <field name="planned_next" sum="Total"/>
+                <field name="planned_next"/>
                 <field name="departures" sum="Total"/>
                 <field name="dep_departure" optional="hide"/>
                 <field name="dep_non_renewal" optional="hide"/>
@@ -182,7 +182,6 @@
             <pivot string="GPEC Table">
                 <field name="sheet_id" type="row"/>
                 <field name="headcount" type="measure"/>
-                <field name="planned_next" type="measure"/>
                 <field name="departures" type="measure"/>
                 <field name="gaps" type="measure"/>
             </pivot>

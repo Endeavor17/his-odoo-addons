@@ -72,8 +72,9 @@ class TestRouting(HisGpecCase):
 
     def test_route_incentive_task(self):
         self._decide()
-        acts = self.sheet.sudo().activity_ids.filtered(lambda a: a.user_id == self.head_user)
-        self.assertTrue(any("incentive" in (a.summary or "").lower() for a in acts))
+        acts = self._line("financial").sudo().activity_ids
+        self.assertEqual(acts.user_id, self.head_user)
+        self.assertIn("incentive", acts.summary.lower())
 
     def test_route_non_renewal(self):
         self._decide()
@@ -122,6 +123,4 @@ class TestRouting(HisGpecCase):
         self.sheet.sudo()._his_route()
         self.assertEqual(self.env["his.hr.development.action"].sudo().search_count([("origin", "=", "gpec")]), 3)
         self.assertEqual(self.recruit.plan_line_id.planned, 2)
-        self.assertEqual(
-            len(self.sheet.sudo().activity_ids.filtered(lambda a: "incentive" in (a.summary or "").lower())), 1
-        )
+        self.assertEqual(len(self._line("financial").sudo().activity_ids), 1)

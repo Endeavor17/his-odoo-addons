@@ -2,7 +2,7 @@ from dateutil.relativedelta import relativedelta
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
 
-from .common import DECISION_KINDS, DIRECTOR, HEAD, SHEET_KINDS, SHEET_STATES, TALENT
+from .common import DECISION_KINDS, DIRECTOR, HEAD, HR_READ, SHEET_KINDS, SHEET_STATES, TALENT
 
 
 class HisHrGpecSheet(models.Model):
@@ -25,7 +25,7 @@ class HisHrGpecSheet(models.Model):
     state = fields.Selection(SHEET_STATES, default="prepare", required=True, readonly=True, tracking=True)
     calibration_date = fields.Date(string="Calibration Meeting")
     calibration_notes = fields.Text(string="Calibration Minutes")
-    return_reasons = fields.Text(string="Returns to Calibration", readonly=True)
+    return_reasons = fields.Text(string="Returns to Calibration", readonly=True, groups=HR_READ)
     review_ids = fields.One2many("his.hr.gpec.review", "sheet_id", string="Reviews")
     decision_ids = fields.One2many("his.hr.gpec.decision", "sheet_id", string="Department Decisions")
     table_line_ids = fields.One2many("his.hr.gpec.table.line", "sheet_id", string="GPEC Table")
@@ -272,12 +272,14 @@ class HisHrGpecSheet(models.Model):
                     else self._his_holder_not(("head",), emp)
                 )
                 label = dict(line._fields["kind"]._description_selection(user._his_lang_env())).get(line.kind)
-                self._his_task(
-                    user,
-                    user._his_lang_env()._(
+                # Sur la ligne (que le responsable ne lit pas), pas sur la fiche du departement.
+                line.activity_schedule(
+                    "mail.mail_activity_data_todo",
+                    summary=user._his_lang_env()._(
                         "Apply the incentive decided for %(employee)s: %(kind)s", employee=emp.name, kind=label
                     ),
-                    due,
+                    user_id=user.id,
+                    date_deadline=due,
                 )
                 line.activity_done = True
             elif line.kind == "non_renewal":
@@ -299,9 +301,11 @@ class HisHrGpecSheet(models.Model):
     # --- Gardes ---------------------------------------------------------------------
 
     def write(self, vals):
-        if not self.env.su:
+        # Les decisions s'enregistrent par le parent (client web) : chacune se garde elle-meme.
+        keys = set(vals) - {"decision_ids"}
+        if not self.env.su and keys:
             for sheet in self:
-                if set(vals) - {"calibration_date", "calibration_notes"} or not (
+                if keys - {"calibration_date", "calibration_notes"} or not (
                     sheet.state in ("prepare", "calibration") and sheet._his_can("prepare")
                 ):
                     raise AccessError(_("This GPEC sheet is not yours to change at this step."))

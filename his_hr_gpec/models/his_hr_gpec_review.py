@@ -2,8 +2,9 @@ from odoo import _, api, fields, models
 from odoo.addons.his_hr_evaluation.models.common import RATINGS
 from odoo.exceptions import AccessError, UserError, ValidationError
 
-from .common import ACTION_KINDS, HR_READ, POTENTIALS
+from .common import ACTION_KINDS, HR_READ, POTENTIALS, TALENT
 
+FILL_KEYS = {"kind", "name", "theme_id"}
 TALENT_FIELDS = {
     "potential",
     "category_id",
@@ -97,14 +98,18 @@ class HisHrGpecReview(models.Model):
     eval_renewal_comment = fields.Text(compute="_compute_eval", groups=HR_READ, string="Renewal Comment")
     eval_hr_opinion = fields.Text(compute="_compute_eval", groups=HR_READ, string="HR Opinion on the Evaluation")
     open_action_ids = fields.Many2many(
-        "his.hr.development.action", compute="_compute_eval", groups=HR_READ, string="Open Development Actions"
+        "his.hr.development.action",
+        compute="_compute_open_actions",
+        compute_sudo=True,
+        groups=TALENT,
+        string="Open Development Actions",
     )
     previous_category_id = fields.Many2one(
-        "his.hr.gpec.category", compute="_compute_eval", groups=HR_READ, string="Last Year's Category"
+        "his.hr.gpec.category", compute="_compute_previous", groups=HR_READ, string="Last Year's Category"
     )
 
     action_ids = fields.One2many("his.hr.gpec.action", "review_id", string="Proposed Actions")
-    non_renewal_approved = fields.Boolean(readonly=True, copy=False)
+    non_renewal_approved = fields.Boolean(readonly=True, copy=False, groups=HR_READ)
     his_can_fill = fields.Boolean(compute="_compute_his_can")
     his_can_decide = fields.Boolean(compute="_compute_his_can")
 
@@ -137,10 +142,25 @@ class HisHrGpecReview(models.Model):
             answer = rec.test_answer_id
             rec.test_score = answer.scoring_percentage if answer and answer.state == "done" else 0.0
 
+    def _compute_open_actions(self):
+        Action = self.env["his.hr.development.action"]
+        for rec in self:
+            rec.open_action_ids = Action.search([("employee_id", "=", rec.employee_id.id), ("state", "=", "open")])
+
+    @api.depends_context("uid")
+    def _compute_previous(self):
+        # Sous les regles du lecteur : jamais une categorie tiree d'une fiche du Directeur pour la RH.
+        Review = self.env["his.hr.gpec.review"]
+        for rec in self:
+            previous = Review.search(
+                [("employee_id", "=", rec.employee_id.id), ("year", "<", rec.year), ("category_id", "!=", False)],
+                order="year desc",
+                limit=1,
+            )
+            rec.previous_category_id = previous.category_id
+
     @api.depends_context("uid")
     def _compute_eval(self):
-        Review = self.env["his.hr.gpec.review"].sudo()
-        Action = self.env["his.hr.development.action"].sudo()
         for rec in self:
             ev = rec.sudo().evaluation_id
             private = ev.private_id
@@ -149,13 +169,6 @@ class HisHrGpecReview(models.Model):
             rec.eval_renewal = private.renewal
             rec.eval_renewal_comment = private.renewal_comment
             rec.eval_hr_opinion = ev.review_id.opinion
-            rec.open_action_ids = Action.search([("employee_id", "=", rec.employee_id.id), ("state", "=", "open")])
-            previous = Review.search(
-                [("employee_id", "=", rec.employee_id.id), ("year", "<", rec.year), ("category_id", "!=", False)],
-                order="year desc",
-                limit=1,
-            )
-            rec.previous_category_id = previous.category_id
 
     @api.depends_context("uid")
     @api.depends("sheet_id.state")
@@ -196,17 +209,21 @@ class HisHrGpecReview(models.Model):
     @api.model
     def _his_create_from(self, sheet, ev):
         emp = ev.employee_id.sudo()
-        review = self.sudo().create(
-            {
-                "campaign_id": sheet.campaign_id.id,
-                "sheet_id": sheet.id,
-                "employee_id": emp.id,
-                "department_id": emp.department_id.id,
-                "job_id": emp.job_id.id,
-                "evaluation_id": ev.id,
-                "performance": ev.overall_rating,
-                "career_wish": ev.career_wish,
-            }
+        review = (
+            self.sudo()
+            .with_context(mail_create_nosubscribe=True)
+            .create(
+                {
+                    "campaign_id": sheet.campaign_id.id,
+                    "sheet_id": sheet.id,
+                    "employee_id": emp.id,
+                    "department_id": emp.department_id.id,
+                    "job_id": emp.job_id.id,
+                    "evaluation_id": ev.id,
+                    "performance": ev.overall_rating,
+                    "career_wish": ev.career_wish,
+                }
+            )
         )
         review._his_store_gaps()
         private = ev.sudo().private_id
@@ -249,9 +266,11 @@ class HisHrGpecReview(models.Model):
         return super().create(vals_list)
 
     def write(self, vals):
-        if not self.env.su:
+        # Le client web enregistre les lignes par le parent : chaque ligne se garde elle-meme.
+        keys = set(vals) - {"action_ids"}
+        if not self.env.su and keys:
             for rec in self:
-                if set(vals) - TALENT_FIELDS or not _can_fill(self.env, rec):
+                if keys - TALENT_FIELDS or not _can_fill(self.env, rec):
                     raise AccessError(_("This GPEC review is not yours to change at this step."))
         res = super().write(vals)
         # La grille propose la categorie (Δ4) ; une categorie choisie dans le meme appel l'emporte.
@@ -293,6 +312,7 @@ class HisHrGpecAction(models.Model):
     non-renouvellement), decidee par le Directeur."""
 
     _name = "his.hr.gpec.action"
+    _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = "GPEC Proposed Action"
     _order = "review_id, id"
 
@@ -318,24 +338,28 @@ class HisHrGpecAction(models.Model):
                     _("%s's contract has no end date: there is nothing not to renew.", rec.employee_id.name)
                 )
 
-    def _his_allowed(self, vals):
-        review = self.sudo().review_id
-        if set(vals) <= {"decision"}:
+    def _his_allowed(self, vals, review=None):
+        review = (review or self.review_id).sudo()
+        keys = set(vals)
+        if keys and keys <= {"decision"}:
             return (
                 review.sheet_id.state == "decision"
                 and review.sheet_id._his_can("decide")
                 and not _is_own(self.env, review)
             )
-        return "decision" not in vals and _can_fill(self.env, review)
+        return keys <= FILL_KEYS and _can_fill(self.env, review)
 
     @api.model_create_multi
     def create(self, vals_list):
-        recs = super().create(vals_list)
         if not self.env.su:
-            for rec in recs:
-                if not rec._his_allowed({"kind"}):
+            Review = self.env["his.hr.gpec.review"]
+            for vals in vals_list:
+                review_id = vals.get("review_id") or self.env.context.get("default_review_id")
+                # Le client envoie aussi les champs vides de la liste : seules les valeurs posees comptent.
+                given = {k for k, v in vals.items() if v and k != "review_id"}
+                if not review_id or not self._his_allowed(given, Review.browse(review_id)):
                     raise AccessError(_("Actions are proposed while preparing or calibrating the review."))
-        return recs
+        return super().create(vals_list)
 
     def write(self, vals):
         if not self.env.su:
@@ -348,5 +372,9 @@ class HisHrGpecAction(models.Model):
     def _unlink_while_preparing(self):
         if not self.env.su:
             for rec in self:
-                if not rec._his_allowed({"kind"}):
-                    raise AccessError(_("Actions are removed while preparing or calibrating the review."))
+                if rec.from_evaluation or not rec._his_allowed({"kind"}):
+                    raise AccessError(
+                        _(
+                            "Actions are removed while preparing or calibrating the review; the Director rejects those from the evaluation."
+                        )
+                    )

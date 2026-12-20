@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0-20260926\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 09:00+0000\n"
-"PO-Revision-Date: 2026-12-20 09:00+0000\n"
+"POT-Creation-Date: 2026-12-20 09:27+0000\n"
+"PO-Revision-Date: 2026-12-20 09:27+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ar\n"
@@ -97,6 +97,7 @@ msgid "A validated job sheet is kept in the history."
 msgstr "تبقى بطاقة الوظيفة المعتمدة في السجل."
 
 #. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_action__message_needaction
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__message_needaction
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__message_needaction
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__message_needaction
@@ -113,8 +114,12 @@ msgstr "تُقترح الإجراءات أثناء إعداد المراجعة �
 #. module: his_hr_gpec
 #. odoo-python
 #: code:addons/his_hr_gpec/models/his_hr_gpec_review.py:0
-msgid "Actions are removed while preparing or calibrating the review."
-msgstr "تُحذف الإجراءات أثناء إعداد المراجعة أو معايرتها."
+msgid ""
+"Actions are removed while preparing or calibrating the review; the Director "
+"rejects those from the evaluation."
+msgstr ""
+"تُحذف الإجراءات أثناء الإعداد أو المعايرة؛ أما الواردة من التقييم فيرفضها "
+"المدير."
 
 #. module: his_hr_gpec
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_category__active
@@ -122,6 +127,7 @@ msgid "Active"
 msgstr "نشط"
 
 #. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_action__activity_ids
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__activity_ids
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__activity_ids
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet__activity_ids
@@ -134,6 +140,7 @@ msgid "Activity Done"
 msgstr "تم إنشاء المهمة"
 
 #. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_action__activity_exception_decoration
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__activity_exception_decoration
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__activity_exception_decoration
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet__activity_exception_decoration
@@ -141,6 +148,7 @@ msgid "Activity Exception Decoration"
 msgstr "زخرفة استثناء النشاط"
 
 #. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_action__activity_state
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__activity_state
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__activity_state
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet__activity_state
@@ -148,6 +156,7 @@ msgid "Activity State"
 msgstr "حالة النشاط"
 
 #. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_action__activity_type_icon
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__activity_type_icon
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__activity_type_icon
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet__activity_type_icon
@@ -188,6 +197,7 @@ msgid "At Risk"
 msgstr "في خطر"
 
 #. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_action__message_attachment_count
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__message_attachment_count
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__message_attachment_count
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__message_attachment_count
@@ -611,6 +621,7 @@ msgid "Financial Incentive"
 msgstr "حافز مالي"
 
 #. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_action__message_follower_ids
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__message_follower_ids
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__message_follower_ids
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__message_follower_ids
@@ -619,6 +630,7 @@ msgid "Followers"
 msgstr "المتابعون"
 
 #. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_action__message_partner_ids
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__message_partner_ids
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__message_partner_ids
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__message_partner_ids
@@ -627,6 +639,7 @@ msgid "Followers (Partners)"
 msgstr "المتابعون (الشركاء)"
 
 #. module: his_hr_gpec
+#: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_action__activity_type_icon
 #: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_campaign__activity_type_icon
 #: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_sheet__activity_type_icon
 #: model:ir.model.fields,help:his_hr_gpec.field_his_hr_job_sheet__activity_type_icon
@@ -811,6 +824,7 @@ msgid "HR Team"
 msgstr "فريق الموارد البشرية"
 
 #. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_action__has_message
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__has_message
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__has_message
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__has_message
@@ -909,6 +923,7 @@ msgid "ID"
 msgstr "المعرّف"
 
 #. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_action__activity_exception_icon
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__activity_exception_icon
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__activity_exception_icon
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet__activity_exception_icon
@@ -916,6 +931,7 @@ msgid "Icon"
 msgstr "الأيقونة"
 
 #. module: his_hr_gpec
+#: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_action__activity_exception_icon
 #: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_campaign__activity_exception_icon
 #: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_sheet__activity_exception_icon
 #: model:ir.model.fields,help:his_hr_gpec.field_his_hr_job_sheet__activity_exception_icon
@@ -923,6 +939,7 @@ msgid "Icon to indicate an exception activity."
 msgstr "أيقونة تدل على نشاط استثنائي."
 
 #. module: his_hr_gpec
+#: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_action__message_needaction
 #: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_campaign__message_needaction
 #: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_review__message_needaction
 #: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_sheet__message_needaction
@@ -931,6 +948,8 @@ msgid "If checked, new messages require your attention."
 msgstr "إذا كان مؤشرًا، فالرسائل الجديدة تتطلب انتباهك."
 
 #. module: his_hr_gpec
+#: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_action__message_has_error
+#: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_action__message_has_sms_error
 #: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_campaign__message_has_error
 #: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_campaign__message_has_sms_error
 #: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_review__message_has_error
@@ -979,6 +998,7 @@ msgid "Internal Mobility Request"
 msgstr "طلب التنقل الداخلي"
 
 #. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_action__message_is_follower
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__message_is_follower
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__message_is_follower
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__message_is_follower
@@ -1141,6 +1161,7 @@ msgid "Mentoring"
 msgstr "التوجيه"
 
 #. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_action__message_has_error
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__message_has_error
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__message_has_error
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__message_has_error
@@ -1149,6 +1170,7 @@ msgid "Message Delivery error"
 msgstr "خطأ في تسليم الرسالة"
 
 #. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_action__message_ids
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__message_ids
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__message_ids
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__message_ids
@@ -1173,6 +1195,7 @@ msgid "Mobility"
 msgstr "التنقل"
 
 #. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_action__my_activity_date_deadline
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__my_activity_date_deadline
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__my_activity_date_deadline
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet__my_activity_date_deadline
@@ -1204,6 +1227,7 @@ msgid "Needs Improvement"
 msgstr "يحتاج إلى تحسين"
 
 #. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_action__activity_calendar_event_id
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__activity_calendar_event_id
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__activity_calendar_event_id
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet__activity_calendar_event_id
@@ -1211,6 +1235,7 @@ msgid "Next Activity Calendar Event"
 msgstr "حدث الرزنامة للنشاط التالي"
 
 #. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_action__activity_date_deadline
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__activity_date_deadline
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__activity_date_deadline
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet__activity_date_deadline
@@ -1218,6 +1243,7 @@ msgid "Next Activity Deadline"
 msgstr "أجل النشاط التالي"
 
 #. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_action__activity_summary
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__activity_summary
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__activity_summary
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet__activity_summary
@@ -1225,6 +1251,7 @@ msgid "Next Activity Summary"
 msgstr "ملخص النشاط التالي"
 
 #. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_action__activity_type_id
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__activity_type_id
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__activity_type_id
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet__activity_type_id
@@ -1284,11 +1311,18 @@ msgid "None"
 msgstr "لا شيء"
 
 #. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_gpec_campaign.py:0
+msgid "Not added, their sheet is past calibration: %s"
+msgstr "لم تتم إضافتهم، تجاوزت ورقتهم مرحلة المعايرة: %s"
+
+#. module: his_hr_gpec
 #: model_terms:ir.actions.act_window,help:his_hr_gpec.action_his_gpec_sheet_team
 msgid "Nothing to calibrate yet"
 msgstr "لا شيء للمعايرة بعد"
 
 #. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_action__message_needaction_counter
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__message_needaction_counter
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__message_needaction_counter
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__message_needaction_counter
@@ -1297,6 +1331,7 @@ msgid "Number of Actions"
 msgstr "عدد الإجراءات"
 
 #. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_action__message_has_error_counter
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__message_has_error_counter
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__message_has_error_counter
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__message_has_error_counter
@@ -1305,6 +1340,7 @@ msgid "Number of errors"
 msgstr "عدد الأخطاء"
 
 #. module: his_hr_gpec
+#: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_action__message_needaction_counter
 #: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_campaign__message_needaction_counter
 #: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_review__message_needaction_counter
 #: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_sheet__message_needaction_counter
@@ -1313,6 +1349,7 @@ msgid "Number of messages requiring action"
 msgstr "عدد الرسائل التي تتطلب إجراءً"
 
 #. module: his_hr_gpec
+#: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_action__message_has_error_counter
 #: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_campaign__message_has_error_counter
 #: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_review__message_has_error_counter
 #: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_sheet__message_has_error_counter
@@ -1642,6 +1679,7 @@ msgid "Reorganisation"
 msgstr "إعادة التنظيم"
 
 #. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_action__activity_user_id
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__activity_user_id
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__activity_user_id
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet__activity_user_id
@@ -1729,6 +1767,7 @@ msgid "Running"
 msgstr "جارية"
 
 #. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_action__message_has_sms_error
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__message_has_sms_error
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__message_has_sms_error
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__message_has_sms_error
@@ -1813,6 +1852,7 @@ msgid "State"
 msgstr "الحالة"
 
 #. module: his_hr_gpec
+#: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_action__activity_state
 #: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_campaign__activity_state
 #: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_sheet__activity_state
 #: model:ir.model.fields,help:his_hr_gpec.field_his_hr_job_sheet__activity_state
@@ -1921,6 +1961,14 @@ msgstr "العدد 1 على الأقل."
 
 #. module: his_hr_gpec
 #. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_gpec_campaign.py:0
+msgid ""
+"The state moves by its buttons; the year and the evaluation are set while in"
+" draft."
+msgstr "تتغير الحالة بأزرارها؛ وتُحدَّد السنة والتقييم في مرحلة المسودة."
+
+#. module: his_hr_gpec
+#. odoo-python
 #: code:addons/his_hr_gpec/models/his_hr_gpec_review.py:0
 msgid "This GPEC review is not yours to change at this step."
 msgstr "لا يحق لك تعديل مراجعة التخطيط هذه في هذه المرحلة."
@@ -1997,6 +2045,7 @@ msgid "Transfer"
 msgstr "النقل"
 
 #. module: his_hr_gpec
+#: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_action__activity_exception_decoration
 #: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_campaign__activity_exception_decoration
 #: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_sheet__activity_exception_decoration
 #: model:ir.model.fields,help:his_hr_gpec.field_his_hr_job_sheet__activity_exception_decoration
@@ -2026,6 +2075,7 @@ msgid "Version"
 msgstr "النسخة"
 
 #. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_action__website_message_ids
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__website_message_ids
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__website_message_ids
 #: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__website_message_ids
@@ -2034,6 +2084,7 @@ msgid "Website Messages"
 msgstr "رسائل الموقع"
 
 #. module: his_hr_gpec
+#: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_action__website_message_ids
 #: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_campaign__website_message_ids
 #: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_review__website_message_ids
 #: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_sheet__website_message_ids

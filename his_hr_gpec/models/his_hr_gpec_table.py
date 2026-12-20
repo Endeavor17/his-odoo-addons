@@ -36,7 +36,9 @@ class HisHrGpecTableLine(models.Model):
         today = fields.Date.context_today(self)
         horizon = today + relativedelta(months=12)
         age = _param_int(self.env, "his_hr.gpec_retirement_age", 60)
-        columns = {self.env.ref("his_hr_gpec.%s" % xid).id: col for xid, col in CATEGORY_COLUMNS.items()}
+        # Une categorie livree peut avoir ete supprimee par la RH : ses revues vont dans « autre ».
+        refs = {xid: self.env.ref("his_hr_gpec.%s" % xid, raise_if_not_found=False) for xid in CATEGORY_COLUMNS}
+        columns = {ref.id: CATEGORY_COLUMNS[xid] for xid, ref in refs.items() if ref}
         Employee = self.env["hr.employee"].sudo()
         for campaign in sheets.campaign_id:
             placement = campaign._his_assign()

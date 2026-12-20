@@ -72,6 +72,20 @@ class HisHrGpecCampaign(models.Model):
         if not (self.env.su or self.env.user.has_group(TALENT)):
             raise AccessError(self.env._("Only HR runs a GPEC campaign."))
 
+    def write(self, vals):
+        if not self.env.su:
+            allowed = {"calibration_deadline", "validation_deadline", "decision_deadline"}
+            for campaign in self:
+                if campaign.state == "draft":
+                    allowed = allowed | {"year", "company_id", "evaluation_campaign_id"}
+                if set(vals) - allowed:
+                    raise AccessError(
+                        self.env._(
+                            "The state moves by its buttons; the year and the evaluation are set while in draft."
+                        )
+                    )
+        return super().write(vals)
+
     # --- Placement (spec 6.1) ------------------------------------------------------
 
     def _his_employees(self):
@@ -91,12 +105,18 @@ class HisHrGpecCampaign(models.Model):
         responsable d'un departement par le departement parent (ou « Direction »)."""
         self.ensure_one()
         result = {}
+        Department = self.env["hr.department"].sudo()
         for emp in self._his_employees():
             dept = emp.department_id
+            managed = Department.search([("manager_id", "=", emp.id)], order="id")
             if emp.user_id and emp.user_id.has_group(TALENT):
                 result[emp.id] = ("hr", False)
-            elif dept and dept.manager_id == emp:
-                result[emp.id] = ("department", dept.parent_id.id) if dept.parent_id else ("management", False)
+            elif managed:
+                # Remonter tant que le parent est aussi dirige par la personne : jamais sur une fiche qu'elle calibre.
+                top = dept if dept in managed else managed[0]
+                while top.parent_id and top.parent_id.manager_id == emp:
+                    top = top.parent_id
+                result[emp.id] = ("department", top.parent_id.id) if top.parent_id else ("management", False)
             elif not dept:
                 result[emp.id] = ("none", False)
             else:
@@ -109,9 +129,12 @@ class HisHrGpecCampaign(models.Model):
         sheet = Sheet.search(
             [("campaign_id", "=", self.id), ("kind", "=", kind), ("department_id", "=", dept_id)], limit=1
         )
+        dept = self.env["hr.department"].sudo().browse(dept_id)
+        if sheet and kind == "department" and sheet.state == "prepare":
+            sheet.manager_user_id = dept.manager_id.user_id
         if not sheet:
-            dept = self.env["hr.department"].sudo().browse(dept_id)
-            sheet = Sheet.create(
+            # Personne ne suit la fiche du seul fait d'avoir prepare la campagne.
+            sheet = Sheet.with_context(mail_create_nosubscribe=True).create(
                 {
                     "campaign_id": self.id,
                     "kind": kind,
@@ -133,11 +156,21 @@ class HisHrGpecCampaign(models.Model):
             )
             by_employee = {ev.employee_id.id: ev for ev in evaluations}
             listed = set(campaign.review_ids.employee_id.ids)
+            skipped = []
             for emp_id, (kind, dept_id) in campaign._his_assign().items():
                 sheet = campaign._his_sheet_for(kind, dept_id)
                 ev = by_employee.get(emp_id)
-                if ev and emp_id not in listed:
-                    self.env["his.hr.gpec.review"].sudo()._his_create_from(sheet, ev)
+                if not ev or emp_id in listed:
+                    continue
+                # Une fiche deja validee ne recoit plus de revue : elle ne serait ni calibree ni decidee.
+                if sheet.state not in ("prepare", "calibration"):
+                    skipped.append(ev.employee_id.name)
+                    continue
+                self.env["his.hr.gpec.review"].sudo()._his_create_from(sheet, ev)
+            if skipped:
+                campaign.message_post(
+                    body=self.env._("Not added, their sheet is past calibration: %s", ", ".join(sorted(skipped)))
+                )
             if campaign.state == "running":
                 campaign.sheet_ids.filtered(lambda s: not s.activity_ids and s.state == "prepare")._his_task_prepare()
         return True

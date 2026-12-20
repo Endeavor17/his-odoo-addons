@@ -13,10 +13,10 @@ class HisHrTrainingNeed(models.Model):
     source = fields.Selection(selection_add=[("gpec", "GPEC")], ondelete={"gpec": "set default"})
 
 
-def _latest_review(env, employee, domain):
-    """Derniere revue GPEC de la personne (en sudo) ; vide quand la personne se lit elle-meme."""
+def _latest_review(env, employee, domain, sudo=True):
+    """Derniere revue GPEC de la personne ; vide quand la personne se lit elle-meme."""
     employee = employee.sudo()
-    Review = env["his.hr.gpec.review"].sudo()
+    Review = env["his.hr.gpec.review"].sudo(sudo)
     if not employee or (employee.user_id and employee.user_id == env.user):
         return Review
     return Review.search([("employee_id", "=", employee.id), *domain], order="year desc", limit=1)
@@ -36,9 +36,10 @@ class HisHrContractReview(models.Model):
     @api.depends_context("uid")
     def _compute_his_gpec(self):
         for review in self:
-            gpec = _latest_review(self.env, review.employee_id, [("non_renewal_approved", "=", True)])
-            review.his_gpec_non_renewal = bool(gpec)
-            review.his_gpec_year = gpec.year
+            # La derniere revue decidee fait foi : un ancien « ne pas renouveler » ne revient pas.
+            gpec = _latest_review(self.env, review.employee_id, [("sheet_id.state", "=", "done")])
+            review.his_gpec_non_renewal = gpec.non_renewal_approved
+            review.his_gpec_year = gpec.year if gpec.non_renewal_approved else 0
 
 
 class HisHrMobilityRequest(models.Model):
@@ -56,7 +57,7 @@ class HisHrMobilityRequest(models.Model):
     def _compute_his_gpec(self):
         for req in self:
             req.his_gpec_category_id = _latest_review(
-                self.env, req.employee_id, [("sheet_id.state", "=", "done"), ("category_id", "!=", False)]
+                self.env, req.employee_id, [("sheet_id.state", "=", "done"), ("category_id", "!=", False)], sudo=False
             ).category_id
 
 

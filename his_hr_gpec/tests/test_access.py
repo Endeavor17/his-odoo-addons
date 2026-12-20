@@ -50,7 +50,7 @@ class TestAccess(HisGpecCase):
         self.assertEqual(self._count(self.receiving_user, "his.hr.gpec.review"), 0)
         mine = self._as(self.review, self.manager_user)
         self.assertEqual(mine.potential, "high")
-        for field in ("opinion", "test_score", "eval_renewal", "open_action_ids"):
+        for field in ("opinion", "test_score", "eval_renewal", "open_action_ids", "previous_category_id"):
             with self.assertRaises(AccessError):
                 mine.read([field])
         self.assertEqual(
@@ -85,7 +85,10 @@ class TestAccess(HisGpecCase):
             self.assertEqual(self._count(user, "his.hr.gpec.action", [("review_id", "in", hidden.ids)]), 0)
             self.assertEqual(self._count(user, "his.hr.gpec.review", [("sheet_id.director_run", "=", False)]), 1)
         self.assertEqual(self._count(self.director_user, "his.hr.gpec.review", blind), 2)
-        self.assertEqual(self._count(self.director_user, "his.hr.gpec.table.line", [("id", "in", lines.ids)]), 2)
+        self.assertEqual(
+            self._count(self.director_user, "his.hr.gpec.table.line", [("id", "in", lines.ids)]), len(lines)
+        )
+        self.assertTrue(lines)
 
     def test_hr_not_own_review(self):
         talent_emp = self.env["hr.employee"].create({"name": "Tarik", "user_id": self.talent_user.id})

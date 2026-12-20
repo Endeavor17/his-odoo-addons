@@ -93,7 +93,8 @@ class HisHrJobSheet(models.Model):
             return CONTENT | {"reason"}
         if self.state in ("superseded", "refused"):
             return set()
-        if self.env.user.has_group(TALENT):
+        # La version en vigueur n'est jamais reecrite : on en propose une nouvelle.
+        if self.state in ("draft", "proposed") and self.env.user.has_group(TALENT):
             return CONTENT | {"reason"}
         if self.state == "draft" and self.proposed_by_id == self.env.user:
             return CONTENT | {"reason"}
@@ -124,7 +125,8 @@ class HisHrJobSheet(models.Model):
     @api.ondelete(at_uninstall=False)
     def _unlink_only_drafts_by_talent(self):
         if not self.env.su and (
-            not self.env.user.has_group(TALENT) or self.filtered(lambda s: s.state in ("current", "superseded"))
+            not self.env.user.has_group(TALENT)
+            or self.filtered(lambda s: s.state in ("current", "superseded", "refused"))
         ):
             raise AccessError(self.env._("A validated job sheet is kept in the history."))
 
