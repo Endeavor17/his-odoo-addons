@@ -1,0 +1,452 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Revue d'un salarie -->
+    <record id="his_hr_gpec_review_view_form" model="ir.ui.view">
+        <field name="name">his.hr.gpec.review.form</field>
+        <field name="model">his.hr.gpec.review</field>
+        <field name="arch" type="xml">
+            <form class="o_his_ui" create="0" delete="0">
+                <header>
+                    <field name="his_can_fill" invisible="1"/>
+                    <field name="his_can_decide" invisible="1"/>
+                    <button name="action_refresh_gaps" type="object" string="Refresh Skill Gaps" invisible="not his_can_fill"/>
+                    <field name="sheet_state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="employee_id" readonly="1"/></h1>
+                        <span class="o_his_muted"><field name="job_id" class="oe_inline" readonly="1"/> · <field name="department_id" class="oe_inline" readonly="1"/></span>
+                    </div>
+                    <group>
+                        <group string="Performance and Potential">
+                            <field name="performance" readonly="1"/>
+                            <field name="career_wish" readonly="1"/>
+                            <field name="potential" readonly="not his_can_fill" widget="radio" options="{'horizontal': true}"/>
+                            <field name="proposed_category_id" readonly="1"/>
+                            <field name="category_id" readonly="not his_can_fill" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="category_comment" readonly="not his_can_fill" invisible="category_id == proposed_category_id" required="category_id and proposed_category_id and category_id != proposed_category_id"/>
+                        </group>
+                        <group string="Context">
+                            <field name="sheet_id" readonly="1"/>
+                            <field name="evaluation_id" readonly="1" groups="his_hr_dossier.group_hr_talent,his_hr_dossier.group_hr_director"/>
+                            <field name="previous_category_id" groups="his_hr_dossier.group_hr_talent,his_hr_dossier.group_hr_director"/>
+                            <field name="gap_state" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Talent's Opinion" groups="his_hr_dossier.group_hr_talent,his_hr_dossier.group_hr_director">
+                        <field name="opinion" nolabel="1" colspan="2" readonly="not his_can_fill" placeholder="After the evaluation and the test: what should happen for this person?"/>
+                    </group>
+                    <notebook>
+                        <page string="Proposed Actions" name="actions">
+                            <field name="action_ids" readonly="not (his_can_fill or his_can_decide)" context="{'default_review_id': id}">
+                                <list editable="bottom" class="o_his_ui" create="parent.his_can_fill" delete="parent.his_can_fill">
+                                    <field name="kind" readonly="parent.his_can_decide"/>
+                                    <field name="name" readonly="parent.his_can_decide"/>
+                                    <field name="theme_id" readonly="parent.his_can_decide" required="kind == 'training'" options="{'no_create': True}"/>
+                                    <field name="from_evaluation" readonly="1" optional="show"/>
+                                    <field name="decision" readonly="not parent.his_can_decide" widget="badge" decoration-success="decision == 'approved'" decoration-danger="decision == 'rejected'"/>
+                                    <field name="development_action_id" readonly="1" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Skills" name="skills">
+                            <group>
+                                <field name="gap_state" readonly="1"/>
+                                <field name="matching_score" readonly="1"/>
+                                <field name="gap_skill_ids" widget="many2many_tags" readonly="1"/>
+                            </group>
+                        </page>
+                        <page string="Level Test" name="test" groups="his_hr_dossier.group_hr_talent,his_hr_dossier.group_hr_director">
+                            <group>
+                                <field name="test_needed" readonly="not his_can_fill"/>
+                                <field name="survey_id" readonly="not his_can_fill" invisible="not test_needed or test_in_person" options="{'no_create': True}"/>
+                                <field name="test_answer_id" invisible="not test_answer_id"/>
+                                <field name="test_score" invisible="not test_answer_id"/>
+                                <field name="test_in_person" readonly="not his_can_fill" invisible="not test_needed"/>
+                                <field name="test_result" readonly="not his_can_fill" invisible="not test_in_person"/>
+                            </group>
+                            <button name="action_send_test" type="object" string="Send the Level Test" class="btn-secondary" invisible="not his_can_fill or not survey_id or test_in_person"/>
+                        </page>
+                        <page string="Evaluation" name="evaluation" groups="his_hr_dossier.group_hr_talent,his_hr_dossier.group_hr_director">
+                            <div class="o_his_next o_his_callout">
+                                <div class="o_his_callout_head"><strong>Confidential</strong><span class="o_his_muted">The evaluator's recommendations and HR's opinion: never shown to the employee or to the manager here.</span></div>
+                            </div>
+                            <group>
+                                <field name="eval_incentive"/>
+                                <field name="eval_incentive_comment"/>
+                                <field name="eval_renewal"/>
+                                <field name="eval_renewal_comment"/>
+                                <field name="eval_hr_opinion"/>
+                            </group>
+                            <field name="open_action_ids" groups="his_hr_dossier.group_hr_talent">
+                                <list>
+                                    <field name="kind"/>
+                                    <field name="name"/>
+                                    <field name="owner_id"/>
+                                    <field name="due_date"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="his_hr_gpec_review_view_list" model="ir.ui.view">
+        <field name="name">his.hr.gpec.review.list</field>
+        <field name="model">his.hr.gpec.review</field>
+        <field name="arch" type="xml">
+            <list class="o_his_ui" create="0">
+                <field name="sheet_id"/>
+                <field name="employee_id"/>
+                <field name="job_id" optional="show"/>
+                <field name="performance"/>
+                <field name="potential"/>
+                <field name="category_id" widget="badge"/>
+                <field name="gap_state" optional="show"/>
+                <field name="sheet_state" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="his_hr_gpec_review_view_pivot" model="ir.ui.view">
+        <field name="name">his.hr.gpec.review.pivot</field>
+        <field name="model">his.hr.gpec.review</field>
+        <field name="arch" type="xml">
+            <pivot string="GPEC Grid" sample="1">
+                <field name="performance" type="row"/>
+                <field name="potential" type="col"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="his_hr_gpec_review_view_search" model="ir.ui.view">
+        <field name="name">his.hr.gpec.review.search</field>
+        <field name="model">his.hr.gpec.review</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="employee_id"/>
+                <field name="sheet_id"/>
+                <field name="campaign_id"/>
+                <field name="category_id"/>
+                <filter name="gap" string="Skill Gap" domain="[('gap_state', '=', 'gap')]"/>
+                <filter name="no_potential" string="Potential Missing" domain="[('potential', '=', False)]"/>
+                <group>
+                    <filter name="by_sheet" string="Department" context="{'group_by': 'sheet_id'}"/>
+                    <filter name="by_category" string="Category" context="{'group_by': 'category_id'}"/>
+                    <filter name="by_campaign" string="Campaign" context="{'group_by': 'campaign_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_his_gpec_review" model="ir.actions.act_window">
+        <field name="name">GPEC Reviews</field>
+        <field name="res_model">his.hr.gpec.review</field>
+        <field name="view_mode">list,form,pivot</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">No GPEC review</p><p>Reviews are created by preparing a GPEC campaign, from the validated annual evaluations.</p></field>
+    </record>
+
+    <!-- Tableau GPEC -->
+    <record id="his_hr_gpec_table_line_view_list" model="ir.ui.view">
+        <field name="name">his.hr.gpec.table.line.list</field>
+        <field name="model">his.hr.gpec.table.line</field>
+        <field name="arch" type="xml">
+            <list class="o_his_ui" create="0" delete="0" edit="0">
+                <field name="sheet_id" optional="show"/>
+                <field name="job_id"/>
+                <field name="headcount" sum="Total"/>
+                <field name="planned_next"/>
+                <field name="departures" sum="Total"/>
+                <field name="dep_departure" optional="hide"/>
+                <field name="dep_non_renewal" optional="hide"/>
+                <field name="dep_retirement" optional="hide"/>
+                <field name="gaps" sum="Total"/>
+                <field name="cat_star" sum="Total"/>
+                <field name="cat_high_potential" sum="Total"/>
+                <field name="cat_solid" sum="Total"/>
+                <field name="cat_to_develop" sum="Total"/>
+                <field name="cat_at_risk" sum="Total"/>
+                <field name="cat_other" optional="hide"/>
+                <field name="open_requests" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="his_hr_gpec_table_line_view_pivot" model="ir.ui.view">
+        <field name="name">his.hr.gpec.table.line.pivot</field>
+        <field name="model">his.hr.gpec.table.line</field>
+        <field name="arch" type="xml">
+            <pivot string="GPEC Table">
+                <field name="sheet_id" type="row"/>
+                <field name="headcount" type="measure"/>
+                <field name="departures" type="measure"/>
+                <field name="gaps" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="his_hr_gpec_table_line_view_search" model="ir.ui.view">
+        <field name="name">his.hr.gpec.table.line.search</field>
+        <field name="model">his.hr.gpec.table.line</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="sheet_id"/>
+                <field name="job_id"/>
+                <field name="campaign_id"/>
+                <group>
+                    <filter name="by_sheet" string="Department" context="{'group_by': 'sheet_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_his_gpec_table" model="ir.actions.act_window">
+        <field name="name">GPEC Table</field>
+        <field name="res_model">his.hr.gpec.table.line</field>
+        <field name="view_mode">list,pivot</field>
+        <field name="context">{'search_default_by_sheet': 1}</field>
+    </record>
+
+    <!-- Fiche de departement -->
+    <record id="his_hr_gpec_sheet_return_view_form" model="ir.ui.view">
+        <field name="name">his.hr.gpec.sheet.return.form</field>
+        <field name="model">his.hr.gpec.sheet.return</field>
+        <field name="arch" type="xml">
+            <form string="Return to Calibration">
+                <field name="sheet_id" invisible="1"/>
+                <field name="reason" placeholder="What should be looked at again?"/>
+                <footer>
+                    <button name="action_confirm" type="object" string="Return" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="his_hr_gpec_sheet_view_form" model="ir.ui.view">
+        <field name="name">his.hr.gpec.sheet.form</field>
+        <field name="model">his.hr.gpec.sheet</field>
+        <field name="arch" type="xml">
+            <form class="o_his_ui" create="0" delete="0">
+                <header>
+                    <field name="his_can_prepare" invisible="1"/>
+                    <field name="his_can_validate" invisible="1"/>
+                    <field name="his_can_decide" invisible="1"/>
+                    <button name="action_ready" type="object" string="Ready for Calibration" class="btn-primary" invisible="state != 'prepare' or not his_can_prepare"/>
+                    <button name="action_submit" type="object" string="Submit for Validation" class="btn-primary" invisible="state != 'calibration' or not his_can_prepare"/>
+                    <button name="action_validate" type="object" string="Validate" class="btn-primary" invisible="not his_can_validate"/>
+                    <button name="action_open_return" type="object" string="Return to Calibration" invisible="not his_can_validate"/>
+                    <button name="action_approve_all" type="object" string="Approve Remaining Actions" invisible="not his_can_decide"/>
+                    <button name="action_decide" type="object" string="Decide" class="btn-primary" invisible="not his_can_decide"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_reviews" type="object" class="oe_stat_button" icon="fa-users">
+                            <field name="review_count" widget="statinfo" string="Reviews"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                        <span class="o_his_muted"><field name="campaign_id" class="oe_inline" readonly="1"/></span>
+                    </div>
+                    <div class="o_his_next o_his_callout" invisible="not director_run">
+                        <div class="o_his_callout_head"><strong>Run by the Director</strong><span class="o_his_muted">HR staff and department managers are reviewed here, out of their own team's sheet.</span></div>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="director_run" invisible="1"/>
+                            <field name="manager_user_id" invisible="not manager_user_id"/>
+                            <field name="calibration_date" readonly="not his_can_prepare"/>
+                        </group>
+                        <group>
+                            <field name="decided_by_id" invisible="not decided_by_id"/>
+                            <field name="decided_on" invisible="not decided_on"/>
+                        </group>
+                    </group>
+                    <group string="Calibration Minutes">
+                        <field name="calibration_notes" nolabel="1" colspan="2" readonly="not his_can_prepare" placeholder="Decisions of the meeting, about the team: no personal remark about the manager"/>
+                        <field name="return_reasons" invisible="not return_reasons" groups="his_hr_dossier.group_hr_talent,his_hr_dossier.group_hr_director"/>
+                    </group>
+                    <notebook>
+                        <page string="GPEC Table" name="table" groups="his_hr_dossier.group_hr_talent,his_hr_dossier.group_hr_director">
+                            <field name="table_line_ids" readonly="1">
+                                <list>
+                                    <field name="job_id"/>
+                                    <field name="headcount"/>
+                                    <field name="planned_next"/>
+                                    <field name="departures"/>
+                                    <field name="gaps"/>
+                                    <field name="cat_star"/>
+                                    <field name="cat_high_potential"/>
+                                    <field name="cat_solid"/>
+                                    <field name="cat_to_develop"/>
+                                    <field name="cat_at_risk"/>
+                                    <field name="open_requests"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Department Decisions" name="decisions">
+                            <field name="decision_ids" readonly="not his_can_decide" context="{'default_sheet_id': id}">
+                                <list editable="bottom">
+                                    <field name="kind"/>
+                                    <field name="name"/>
+                                    <field name="job_id" required="kind == 'recruitment'" options="{'no_create': True}"/>
+                                    <field name="theme_id" required="kind == 'training'" options="{'no_create': True}"/>
+                                    <field name="headcount"/>
+                                    <field name="routed" readonly="1" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="his_hr_gpec_sheet_view_list" model="ir.ui.view">
+        <field name="name">his.hr.gpec.sheet.list</field>
+        <field name="model">his.hr.gpec.sheet</field>
+        <field name="arch" type="xml">
+            <list class="o_his_ui" create="0">
+                <field name="campaign_id" optional="hide"/>
+                <field name="name"/>
+                <field name="kind" optional="show"/>
+                <field name="manager_user_id" optional="show"/>
+                <field name="review_count"/>
+                <field name="calibration_date" optional="show"/>
+                <field name="state" widget="badge" decoration-info="state in ('prepare', 'calibration')" decoration-warning="state in ('validation', 'decision')" decoration-success="state == 'done'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="his_hr_gpec_sheet_view_search" model="ir.ui.view">
+        <field name="name">his.hr.gpec.sheet.search</field>
+        <field name="model">his.hr.gpec.sheet</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="campaign_id"/>
+                <filter name="to_validate" string="To Validate" domain="[('state', '=', 'validation')]"/>
+                <filter name="to_decide" string="To Decide" domain="[('state', '=', 'decision')]"/>
+                <group>
+                    <filter name="by_state" string="Step" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_his_gpec_sheet" model="ir.actions.act_window">
+        <field name="name">GPEC Departments</field>
+        <field name="res_model">his.hr.gpec.sheet</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_his_gpec_sheet_team" model="ir.actions.act_window">
+        <field name="name">My Team's GPEC</field>
+        <field name="res_model">his.hr.gpec.sheet</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('manager_user_id', '=', uid)]</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Nothing to calibrate yet</p><p>Your department's GPEC sheet appears here when HR invites you to the calibration meeting.</p></field>
+    </record>
+
+    <!-- Campagne -->
+    <record id="his_hr_gpec_campaign_view_form" model="ir.ui.view">
+        <field name="name">his.hr.gpec.campaign.form</field>
+        <field name="model">his.hr.gpec.campaign</field>
+        <field name="arch" type="xml">
+            <form class="o_his_ui">
+                <header>
+                    <button name="action_prepare" type="object" string="Prepare" class="btn-primary" invisible="state == 'closed'" groups="his_hr_dossier.group_hr_talent"/>
+                    <button name="action_launch" type="object" string="Launch" class="btn-primary" invisible="state != 'draft'" groups="his_hr_dossier.group_hr_talent"/>
+                    <button name="action_refresh_table" type="object" string="Refresh Table" invisible="state != 'running'"/>
+                    <button name="action_close" type="object" string="Close" invisible="state != 'running'" groups="his_hr_dossier.group_hr_talent"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_reviews" type="object" class="oe_stat_button" icon="fa-users">
+                            <field name="review_count" widget="statinfo" string="Reviews"/>
+                        </button>
+                        <button name="action_open_ninebox" type="object" class="oe_stat_button" icon="fa-th" string="Performance × Potential"/>
+                        <button name="action_open_by_category" type="object" class="oe_stat_button" icon="fa-columns" string="Departments × Categories"/>
+                    </div>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="year" options="{'enable_formatting': false}" readonly="state != 'draft'"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/>
+                            <field name="evaluation_campaign_id" readonly="state != 'draft'" options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="calibration_deadline"/>
+                            <field name="validation_deadline"/>
+                            <field name="decision_deadline"/>
+                        </group>
+                    </group>
+                    <group string="Department Sheets">
+                        <group>
+                            <field name="sheet_count_prepare"/>
+                            <field name="sheet_count_calibration"/>
+                            <field name="sheet_count_validation"/>
+                        </group>
+                        <group>
+                            <field name="sheet_count_decision"/>
+                            <field name="sheet_count_done"/>
+                        </group>
+                    </group>
+                    <field name="sheet_ids" readonly="1">
+                        <list>
+                            <field name="name"/>
+                            <field name="manager_user_id"/>
+                            <field name="review_count"/>
+                            <field name="state" widget="badge"/>
+                        </list>
+                    </field>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="his_hr_gpec_campaign_view_list" model="ir.ui.view">
+        <field name="name">his.hr.gpec.campaign.list</field>
+        <field name="model">his.hr.gpec.campaign</field>
+        <field name="arch" type="xml">
+            <list class="o_his_ui">
+                <field name="name"/>
+                <field name="year" options="{'enable_formatting': false}"/>
+                <field name="evaluation_campaign_id"/>
+                <field name="review_count"/>
+                <field name="decision_deadline"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_his_gpec_campaign" model="ir.actions.act_window">
+        <field name="name">GPEC Campaigns</field>
+        <field name="res_model">his.hr.gpec.campaign</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">No GPEC campaign yet</p><p>Once the annual evaluations are validated, create the year's campaign, prepare it and launch it: each department gets its sheet.</p></field>
+    </record>
+
+    <!-- Bouton GPEC sur la fiche salarie -->
+    <record id="hr_employee_view_form_his_gpec" model="ir.ui.view">
+        <field name="name">hr.employee.form.his.gpec</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_his_gpec_reviews" type="object" class="oe_stat_button" icon="fa-line-chart"
+                        groups="his_hr_dossier.group_hr_talent,his_hr_dossier.group_hr_director" invisible="not his_gpec_review_count">
+                    <field name="his_gpec_review_count" widget="statinfo" string="GPEC"/>
+                </button>
+            </div>
+        </field>
+    </record>
+</odoo>

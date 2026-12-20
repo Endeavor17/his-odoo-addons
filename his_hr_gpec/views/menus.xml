@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_his_gpec_root" name="GPEC" parent="his_hr_dossier.menu_hr_files_talents" sequence="16"
+              groups="his_hr_dossier.group_hr_talent,his_hr_dossier.group_hr_director"/>
+    <menuitem id="menu_his_gpec_campaign" name="Campaigns" parent="menu_his_gpec_root" sequence="10" action="action_his_gpec_campaign"/>
+    <menuitem id="menu_his_gpec_sheet" name="Departments" parent="menu_his_gpec_root" sequence="20" action="action_his_gpec_sheet"/>
+    <menuitem id="menu_his_gpec_review" name="Reviews" parent="menu_his_gpec_root" sequence="30" action="action_his_gpec_review"/>
+    <menuitem id="menu_his_gpec_table" name="GPEC Table" parent="menu_his_gpec_root" sequence="40" action="action_his_gpec_table"/>
+    <menuitem id="menu_his_gpec_category" name="Categories" parent="menu_his_gpec_root" sequence="80" action="action_his_gpec_category"
+              groups="his_hr_dossier.group_hr_head"/>
+    <menuitem id="menu_his_gpec_grid" name="Grid" parent="menu_his_gpec_root" sequence="90" action="action_his_gpec_grid"
+              groups="his_hr_dossier.group_hr_head"/>
+    <menuitem id="menu_his_job_sheet_hr" name="Job Sheets" parent="his_hr_dossier.menu_hr_files_talents" sequence="17"
+              action="action_his_job_sheet" groups="his_hr_dossier.group_hr_talent,his_hr_dossier.group_hr_director"/>
+    <menuitem id="menu_his_gpec_team" name="My Team's GPEC" parent="his_hr_dossier.menu_hr_files_talents" sequence="7"
+              action="action_his_gpec_sheet_team" groups="his_hr_dossier.group_hr_team_manager"/>
+    <menuitem id="menu_his_job_sheet_mine" name="Job Sheets" parent="his_hr_space.menu_his_space_root" sequence="35"
+              action="action_his_job_sheet"/>
+</odoo>

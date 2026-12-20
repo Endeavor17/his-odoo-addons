@@ -1,0 +1,2157 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* his_hr_gpec
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20260926\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-20 09:27+0000\n"
+"PO-Revision-Date: 2026-12-20 09:27+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_job_sheet.py:0
+msgid "%(job)s - version %(v)s"
+msgstr "%(job)s - الإصدار %(v)s"
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_gpec_sheet.py:0
+msgid "%(sheet)s is not at this step."
+msgstr "%(sheet)s ليست في هذه المرحلة."
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_gpec_review.py:0
+msgid "%s has neither an account nor a work email: record an in-person test."
+msgstr "ليس لدى %s حساب ولا بريد مهني: سجِّل اختبارًا حضوريًا."
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_gpec_review.py:0
+msgid "%s's contract has no end date: there is nothing not to renew."
+msgstr "عقد %s بلا تاريخ نهاية: لا يوجد ما يُرفض تجديده."
+
+#. module: his_hr_gpec
+#: model_terms:ir.ui.view,arch_db:his_hr_gpec.his_hr_gpec_review_view_form
+msgid ""
+"<strong>Confidential</strong><span class=\"o_his_muted\">The evaluator's "
+"recommendations and HR's opinion: never shown to the employee or to the "
+"manager here.</span>"
+msgstr ""
+"<strong>سري</strong><span class=\"o_his_muted\">توصيات المقيِّم ورأي الموارد"
+" البشرية: لا تُعرض هنا أبدًا على الموظف ولا على المسؤول.</span>"
+
+#. module: his_hr_gpec
+#: model_terms:ir.ui.view,arch_db:his_hr_gpec.his_hr_gpec_sheet_view_form
+msgid ""
+"<strong>Run by the Director</strong><span class=\"o_his_muted\">HR staff and"
+" department managers are reviewed here, out of their own team's "
+"sheet.</span>"
+msgstr ""
+"<strong>يديرها المدير</strong><span class=\"o_his_muted\">تُراجَع هنا ملفات "
+"فريق الموارد البشرية ومسؤولي الأقسام، خارج ورقة فريقهم.</span>"
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_gpec_review.py:0
+msgid "A GPEC review is removed with its campaign."
+msgstr "تُحذف مراجعة التخطيط مع حملتها."
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_gpec_sheet.py:0
+msgid "A GPEC sheet is removed with its campaign."
+msgstr "تُحذف ورقة التخطيط مع حملتها."
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_job_sheet.py:0
+msgid "A manager proposes a change from the current job sheet."
+msgstr "يقترح المسؤول تعديلًا انطلاقًا من بطاقة الوظيفة السارية."
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_gpec_sheet.py:0
+msgid "A recruitment decision names the job."
+msgstr "قرار التوظيف يحدِّد الوظيفة."
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_gpec_sheet.py:0
+msgid "A training decision names the theme."
+msgstr "قرار التكوين يحدِّد الموضوع."
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_job_sheet.py:0
+msgid "A validated job sheet is kept in the history."
+msgstr "تبقى بطاقة الوظيفة المعتمدة في السجل."
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_action__message_needaction
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__message_needaction
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__message_needaction
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__message_needaction
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet__message_needaction
+msgid "Action Needed"
+msgstr "إجراء مطلوب"
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_gpec_review.py:0
+msgid "Actions are proposed while preparing or calibrating the review."
+msgstr "تُقترح الإجراءات أثناء إعداد المراجعة أو معايرتها."
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_gpec_review.py:0
+msgid ""
+"Actions are removed while preparing or calibrating the review; the Director "
+"rejects those from the evaluation."
+msgstr ""
+"تُحذف الإجراءات أثناء الإعداد أو المعايرة؛ أما الواردة من التقييم فيرفضها "
+"المدير."
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_category__active
+msgid "Active"
+msgstr "نشط"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_action__activity_ids
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__activity_ids
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__activity_ids
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet__activity_ids
+msgid "Activities"
+msgstr "الأنشطة"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_action__activity_done
+msgid "Activity Done"
+msgstr "تم إنشاء المهمة"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_action__activity_exception_decoration
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__activity_exception_decoration
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__activity_exception_decoration
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr "زخرفة استثناء النشاط"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_action__activity_state
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__activity_state
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__activity_state
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet__activity_state
+msgid "Activity State"
+msgstr "حالة النشاط"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_action__activity_type_icon
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__activity_type_icon
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__activity_type_icon
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet__activity_type_icon
+msgid "Activity Type Icon"
+msgstr "أيقونة نوع النشاط"
+
+#. module: his_hr_gpec
+#: model_terms:ir.ui.view,arch_db:his_hr_gpec.his_hr_gpec_review_view_form
+msgid "After the evaluation and the test: what should happen for this person?"
+msgstr "بعد التقييم والاختبار: ما الذي ينبغي لهذا الشخص؟"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__evaluation_campaign_id
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__evaluation_id
+msgid "Annual Evaluation"
+msgstr "التقييم السنوي"
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_gpec_sheet.py:0
+msgid "Apply the incentive decided for %(employee)s: %(kind)s"
+msgstr "تطبيق التحفيز المقرَّر لـ %(employee)s: %(kind)s"
+
+#. module: his_hr_gpec
+#: model_terms:ir.ui.view,arch_db:his_hr_gpec.his_hr_gpec_sheet_view_form
+msgid "Approve Remaining Actions"
+msgstr "الموافقة على الإجراءات المتبقية"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields.selection,name:his_hr_gpec.selection__his_hr_gpec_action__decision__approved
+msgid "Approved"
+msgstr "مقبول"
+
+#. module: his_hr_gpec
+#: model:his.hr.gpec.category,name:his_hr_gpec.category_at_risk
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_table_line__cat_at_risk
+msgid "At Risk"
+msgstr "في خطر"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_action__message_attachment_count
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__message_attachment_count
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__message_attachment_count
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__message_attachment_count
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet__message_attachment_count
+msgid "Attachment Count"
+msgstr "عدد المرفقات"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields.selection,name:his_hr_gpec.selection__his_hr_job_sheet__autonomy__own_tasks
+msgid "Autonomous on Own Tasks"
+msgstr "مستقل في مهامه"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields.selection,name:his_hr_gpec.selection__his_hr_job_sheet__autonomy__coordinates
+msgid "Autonomous, Coordinates Others"
+msgstr "مستقل ويُنسِّق عمل الآخرين"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet__autonomy
+msgid "Autonomy Level"
+msgstr "مستوى الاستقلالية"
+
+#. module: his_hr_gpec
+#: model:his.hr.gpec.category,description:his_hr_gpec.category_to_develop
+msgid "Below expectations today but can progress."
+msgstr "دون التوقعات حاليًا لكنه قادر على التقدم."
+
+#. module: his_hr_gpec
+#: model:his.hr.gpec.category,description:his_hr_gpec.category_at_risk
+msgid "Below expectations with limited progress so far."
+msgstr "دون التوقعات مع تقدم محدود حتى الآن."
+
+#. module: his_hr_gpec
+#: model:ir.model.fields.selection,name:his_hr_gpec.selection__his_hr_gpec_sheet__state__calibration
+msgid "Calibration"
+msgstr "المعايرة"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__calibration_deadline
+msgid "Calibration Done By"
+msgstr "انتهاء المعايرة في"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__calibration_date
+msgid "Calibration Meeting"
+msgstr "اجتماع المعايرة"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__calibration_notes
+#: model_terms:ir.ui.view,arch_db:his_hr_gpec.his_hr_gpec_sheet_view_form
+msgid "Calibration Minutes"
+msgstr "محضر المعايرة"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__campaign_id
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__campaign_id
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_table_line__campaign_id
+#: model_terms:ir.ui.view,arch_db:his_hr_gpec.his_hr_gpec_review_view_search
+msgid "Campaign"
+msgstr "الحملة"
+
+#. module: his_hr_gpec
+#: model:ir.ui.menu,name:his_hr_gpec.menu_his_gpec_campaign
+msgid "Campaigns"
+msgstr "الحملات"
+
+#. module: his_hr_gpec
+#: model_terms:ir.ui.view,arch_db:his_hr_gpec.his_hr_gpec_sheet_return_view_form
+#: model_terms:ir.ui.view,arch_db:his_hr_gpec.his_hr_job_sheet_refuse_view_form
+msgid "Cancel"
+msgstr "إلغاء"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet__career_prospects
+msgid "Career Prospects"
+msgstr "آفاق التطور المهني"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__career_wish
+msgid "Career Wish"
+msgstr "الرغبة المهنية"
+
+#. module: his_hr_gpec
+#: model:ir.ui.menu,name:his_hr_gpec.menu_his_gpec_category
+msgid "Categories"
+msgstr "الفئات"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_grid__category_id
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__category_id
+#: model_terms:ir.ui.view,arch_db:his_hr_gpec.his_hr_gpec_review_view_search
+msgid "Category"
+msgstr "الفئة"
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_gpec_campaign.py:0
+msgid "Choose an annual evaluation of the same company."
+msgstr "اختر تقييمًا سنويًا للشركة نفسها."
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_gpec_review.py:0
+msgid "Choose the level test (a survey) first."
+msgstr "اختر أولًا اختبار المستوى (استبيان)."
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_gpec_review.py:0
+msgid "Choose the training theme of %s."
+msgstr "اختر موضوع التكوين لـ %s."
+
+#. module: his_hr_gpec
+#: model_terms:ir.ui.view,arch_db:his_hr_gpec.his_hr_gpec_campaign_view_form
+msgid "Close"
+msgstr "إغلاق"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields.selection,name:his_hr_gpec.selection__his_hr_gpec_campaign__state__closed
+msgid "Closed"
+msgstr "مغلق"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields.selection,name:his_hr_gpec.selection__his_hr_gpec_action__kind__coaching
+#: model:ir.model.fields.selection,name:his_hr_gpec.selection__his_hr_gpec_decision__kind__coaching
+msgid "Coaching"
+msgstr "المرافقة"
+
+#. module: his_hr_gpec
+#: model:his.hr.gpec.category,suggested_followup:his_hr_gpec.category_to_develop
+msgid "Coaching, targeted training, follow-up in 6 months."
+msgstr "توجيه، تكوين موجَّه، متابعة بعد 6 أشهر."
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_category__color
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__category_color
+msgid "Color"
+msgstr "اللون"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_action__company_id
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__company_id
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_decision__company_id
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__company_id
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__company_id
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_table_line__company_id
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet__company_id
+msgid "Company"
+msgstr "الشركة"
+
+#. module: his_hr_gpec
+#: model_terms:ir.ui.view,arch_db:his_hr_gpec.his_hr_gpec_review_view_form
+msgid "Context"
+msgstr "السياق"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields.selection,name:his_hr_gpec.selection__his_hr_gpec_action__kind__non_renewal
+msgid "Contract Non-Renewal"
+msgstr "عدم تجديد العقد"
+
+#. module: his_hr_gpec
+#: model:ir.model,name:his_hr_gpec.model_his_hr_contract_review
+msgid "Contract Review"
+msgstr "مراجعة العقد"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_action__create_uid
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__create_uid
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_category__create_uid
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_decision__create_uid
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_grid__create_uid
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__create_uid
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__create_uid
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet_return__create_uid
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_table_line__create_uid
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet__create_uid
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet_refuse__create_uid
+msgid "Created by"
+msgstr "أنشئ بواسطة"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_action__create_date
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__create_date
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_category__create_date
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_decision__create_date
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_grid__create_date
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__create_date
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__create_date
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet_return__create_date
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_table_line__create_date
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet__create_date
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet_refuse__create_date
+msgid "Created on"
+msgstr "أنشئ في"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields.selection,name:his_hr_gpec.selection__his_hr_job_sheet__state__current
+#: model_terms:ir.ui.view,arch_db:his_hr_gpec.his_hr_job_sheet_view_search
+msgid "Current"
+msgstr "سارية"
+
+#. module: his_hr_gpec
+#: model_terms:ir.ui.view,arch_db:his_hr_gpec.his_hr_gpec_sheet_view_form
+msgid "Decide"
+msgstr "البتّ"
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_gpec_sheet.py:0
+msgid "Decide every proposed action first (%s left)."
+msgstr "قرِّر أولًا في كل إجراء مقترح (متبقٍّ: %s)."
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__decided_by_id
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet__decided_by_id
+msgid "Decided By"
+msgstr "قرّره"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__decided_on
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet__decided_on
+msgid "Decided On"
+msgstr "تاريخ القرار"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__decision_deadline
+msgid "Decisions By"
+msgstr "القرارات في"
+
+#. module: his_hr_gpec
+#: model_terms:ir.ui.view,arch_db:his_hr_gpec.his_hr_gpec_sheet_view_form
+msgid ""
+"Decisions of the meeting, about the team: no personal remark about the "
+"manager"
+msgstr "قرارات الاجتماع حول الفريق: دون أي ملاحظة شخصية عن المسؤول"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__department_id
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__department_id
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet__department_id
+#: model:ir.model.fields.selection,name:his_hr_gpec.selection__his_hr_gpec_sheet__kind__department
+#: model_terms:ir.ui.view,arch_db:his_hr_gpec.his_hr_gpec_review_view_search
+#: model_terms:ir.ui.view,arch_db:his_hr_gpec.his_hr_gpec_table_line_view_search
+#: model_terms:ir.ui.view,arch_db:his_hr_gpec.his_hr_job_sheet_view_search
+msgid "Department"
+msgstr "القسم"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__decision_ids
+#: model_terms:ir.ui.view,arch_db:his_hr_gpec.his_hr_gpec_sheet_view_form
+msgid "Department Decisions"
+msgstr "قرارات القسم"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__manager_user_id
+msgid "Department Manager"
+msgstr "مسؤول القسم"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__sheet_ids
+#: model_terms:ir.ui.view,arch_db:his_hr_gpec.his_hr_gpec_campaign_view_form
+msgid "Department Sheets"
+msgstr "أوراق الأقسام"
+
+#. module: his_hr_gpec
+#: model:ir.ui.menu,name:his_hr_gpec.menu_his_gpec_sheet
+msgid "Departments"
+msgstr "الأقسام"
+
+#. module: his_hr_gpec
+#: model_terms:ir.ui.view,arch_db:his_hr_gpec.his_hr_gpec_campaign_view_form
+msgid "Departments × Categories"
+msgstr "الأقسام × الفئات"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_table_line__dep_departure
+msgid "Departures Filed"
+msgstr "مغادرات مسجَّلة"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_action__name
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_category__description
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_decision__name
+msgid "Description"
+msgstr "الوصف"
+
+#. module: his_hr_gpec
+#: model:ir.model,name:his_hr_gpec.model_his_hr_development_action
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_action__development_action_id
+msgid "Development Action"
+msgstr "إجراء تطوير"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet__development_path
+msgid "Development Path"
+msgstr "مسار التطوير"
+
+#. module: his_hr_gpec
+#: model:his.hr.gpec.category,suggested_followup:his_hr_gpec.category_high_potential
+msgid "Development plan towards a broader role, mentoring."
+msgstr "خطة تطوير نحو دور أوسع، إرشاد."
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_action__decision
+#: model:ir.model.fields.selection,name:his_hr_gpec.selection__his_hr_gpec_sheet__state__decision
+msgid "Director's Decision"
+msgstr "قرار المدير"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_contract_review__display_name
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_development_action__display_name
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_action__display_name
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__display_name
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_category__display_name
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_decision__display_name
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_grid__display_name
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__display_name
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__display_name
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet_return__display_name
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_table_line__display_name
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet__display_name
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet_refuse__display_name
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_mobility_request__display_name
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_training_need__display_name
+#: model:ir.model.fields,field_description:his_hr_gpec.field_hr_employee__display_name
+#: model:ir.model.fields,field_description:his_hr_gpec.field_hr_job__display_name
+msgid "Display Name"
+msgstr "الاسم المعروض"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields.selection,name:his_hr_gpec.selection__his_hr_gpec_review__eval_renewal__end
+msgid "Do Not Renew"
+msgstr "عدم التجديد"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__sheet_count_done
+#: model:ir.model.fields.selection,name:his_hr_gpec.selection__his_hr_gpec_sheet__state__done
+msgid "Done"
+msgstr "منجز"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields.selection,name:his_hr_gpec.selection__his_hr_gpec_campaign__state__draft
+#: model:ir.model.fields.selection,name:his_hr_gpec.selection__his_hr_job_sheet__state__draft
+msgid "Draft"
+msgstr "مسودة"
+
+#. module: his_hr_gpec
+#: model_terms:ir.actions.act_window,help:his_hr_gpec.action_his_job_sheet
+msgid ""
+"Each job gets missions, KPIs, scope, autonomy level and career prospects. "
+"Managers propose changes, Talent validates them; every version is kept."
+msgstr ""
+"لكل وظيفة مهامها ومؤشراتها ونطاقها ومستوى استقلاليتها وآفاقها. يقترح "
+"المسؤولون التعديلات ويعتمدها قسم المواهب؛ وتُحفظ كل نسخة."
+
+#. module: his_hr_gpec
+#: model:ir.model,name:his_hr_gpec.model_hr_employee
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_action__employee_id
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__employee_id
+msgid "Employee"
+msgstr "الموظف"
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_gpec_sheet.py:0
+msgid "Enter the date of the calibration meeting of %s first."
+msgstr "أدخل أولًا تاريخ اجتماع معايرة %s."
+
+#. module: his_hr_gpec
+#: model_terms:ir.ui.view,arch_db:his_hr_gpec.his_hr_gpec_review_view_form
+msgid "Evaluation"
+msgstr "التقييم"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__eval_incentive
+msgid "Evaluator's Incentive Recommendation"
+msgstr "توصية المقيِّم بشأن التحفيز"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__eval_renewal
+msgid "Evaluator's Renewal Recommendation"
+msgstr "توصية المقيِّم بشأن التجديد"
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_gpec_campaign.py:0
+msgid "Every department sheet must be decided before closing."
+msgstr "يجب البتُّ في كل ورقة قسم قبل الإغلاق."
+
+#. module: his_hr_gpec
+#: model:ir.model.fields.selection,name:his_hr_gpec.selection__his_hr_gpec_grid__performance__4
+#: model:ir.model.fields.selection,name:his_hr_gpec.selection__his_hr_gpec_review__performance__4
+msgid "Exceeds Expectations"
+msgstr "يفوق التوقعات"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields.selection,name:his_hr_gpec.selection__his_hr_job_sheet__autonomy__supervised
+msgid "Executes under Supervision"
+msgstr "ينفِّذ تحت الإشراف"
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_gpec_review.py:0
+msgid "Explain why %s gets another category than the grid's."
+msgstr "اشرح لماذا يحصل %s على فئة غير فئة الشبكة."
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_gpec_sheet.py:0
+msgid ""
+"File the job request for %(job)s (%(n)s, planned by the Director) when the "
+"yearly window opens"
+msgstr ""
+"أودِع طلب الوظيفة لـ %(job)s (%(n)s، مقرَّر من المدير) عند فتح الفترة "
+"السنوية"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields.selection,name:his_hr_gpec.selection__his_hr_gpec_action__kind__financial
+#: model:ir.model.fields.selection,name:his_hr_gpec.selection__his_hr_gpec_review__eval_incentive__financial
+msgid "Financial Incentive"
+msgstr "حافز مالي"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_action__message_follower_ids
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__message_follower_ids
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__message_follower_ids
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__message_follower_ids
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet__message_follower_ids
+msgid "Followers"
+msgstr "المتابعون"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_action__message_partner_ids
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__message_partner_ids
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__message_partner_ids
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__message_partner_ids
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "المتابعون (الشركاء)"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_action__activity_type_icon
+#: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_campaign__activity_type_icon
+#: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_sheet__activity_type_icon
+#: model:ir.model.fields,help:his_hr_gpec.field_his_hr_job_sheet__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr "أيقونة Font awesome مثل fa-tasks"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_action__from_evaluation
+msgid "From Evaluation"
+msgstr "من التقييم"
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/mail_activity.py:0
+#: model:ir.model.fields.selection,name:his_hr_gpec.selection__his_hr_development_action__origin__gpec
+#: model:ir.model.fields.selection,name:his_hr_gpec.selection__his_hr_training_need__source__gpec
+#: model:ir.ui.menu,name:his_hr_gpec.menu_his_gpec_root
+#: model_terms:ir.ui.view,arch_db:his_hr_gpec.hr_employee_view_form_his_gpec
+msgid "GPEC"
+msgstr "تخطيط الوظائف والكفاءات"
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_gpec_campaign.py:0
+msgid "GPEC %s"
+msgstr "تخطيط الوظائف والكفاءات %s"
+
+#. module: his_hr_gpec
+#: model:ir.model,name:his_hr_gpec.model_his_hr_gpec_campaign
+msgid "GPEC Campaign"
+msgstr "حملة تخطيط الوظائف والكفاءات"
+
+#. module: his_hr_gpec
+#: model:ir.actions.act_window,name:his_hr_gpec.action_his_gpec_campaign
+msgid "GPEC Campaigns"
+msgstr "حملات تخطيط الوظائف والكفاءات"
+
+#. module: his_hr_gpec
+#: model:ir.actions.act_window,name:his_hr_gpec.action_his_gpec_category
+msgid "GPEC Categories"
+msgstr "فئات التخطيط"
+
+#. module: his_hr_gpec
+#: model:ir.model,name:his_hr_gpec.model_his_hr_gpec_category
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_mobility_request__his_gpec_category_id
+msgid "GPEC Category"
+msgstr "فئة التخطيط"
+
+#. module: his_hr_gpec
+#: model:ir.model,name:his_hr_gpec.model_his_hr_gpec_decision
+msgid "GPEC Department Decision"
+msgstr "قرار تخطيط للقسم"
+
+#. module: his_hr_gpec
+#: model:ir.model,name:his_hr_gpec.model_his_hr_gpec_sheet
+msgid "GPEC Department Sheet"
+msgstr "ورقة تخطيط القسم"
+
+#. module: his_hr_gpec
+#: model:ir.actions.act_window,name:his_hr_gpec.action_his_gpec_sheet
+msgid "GPEC Departments"
+msgstr "أقسام التخطيط"
+
+#. module: his_hr_gpec
+#: model_terms:ir.ui.view,arch_db:his_hr_gpec.his_hr_gpec_review_view_pivot
+msgid "GPEC Grid"
+msgstr "شبكة التخطيط"
+
+#. module: his_hr_gpec
+#: model:ir.model,name:his_hr_gpec.model_his_hr_gpec_grid
+msgid "GPEC Grid Cell"
+msgstr "خانة شبكة التخطيط"
+
+#. module: his_hr_gpec
+#: model:ir.model,name:his_hr_gpec.model_his_hr_gpec_action
+msgid "GPEC Proposed Action"
+msgstr "إجراء تخطيط مقترح"
+
+#. module: his_hr_gpec
+#: model:ir.model,name:his_hr_gpec.model_his_hr_gpec_review
+msgid "GPEC Review"
+msgstr "مراجعة التخطيط"
+
+#. module: his_hr_gpec
+#: model:ir.actions.act_window,name:his_hr_gpec.action_his_gpec_review
+msgid "GPEC Reviews"
+msgstr "مراجعات التخطيط"
+
+#. module: his_hr_gpec
+#: model:ir.actions.act_window,name:his_hr_gpec.action_his_gpec_table
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__table_line_ids
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__table_line_ids
+#: model:ir.ui.menu,name:his_hr_gpec.menu_his_gpec_table
+#: model_terms:ir.ui.view,arch_db:his_hr_gpec.his_hr_gpec_sheet_view_form
+#: model_terms:ir.ui.view,arch_db:his_hr_gpec.his_hr_gpec_table_line_view_pivot
+msgid "GPEC Table"
+msgstr "جدول التخطيط"
+
+#. module: his_hr_gpec
+#: model:ir.model,name:his_hr_gpec.model_his_hr_gpec_table_line
+msgid "GPEC Table Line"
+msgstr "سطر جدول التخطيط"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_contract_review__his_gpec_year
+msgid "GPEC Year"
+msgstr "سنة التخطيط"
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_gpec_sheet.py:0
+msgid "GPEC calibration meeting for %s"
+msgstr "اجتماع معايرة التخطيط لـ %s"
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_gpec_sheet.py:0
+msgid "GPEC decision for %(sheet)s: %(name)s"
+msgstr "قرار تخطيط لـ %(sheet)s: %(name)s"
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_gpec_review.py:0
+msgid "GPEC reviews are created by preparing the campaign."
+msgstr "تُنشأ مراجعات التخطيط بإعداد الحملة."
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_gpec_sheet.py:0
+msgid "GPEC sheets are created by preparing the campaign."
+msgstr "تُنشأ أوراق التخطيط بإعداد الحملة."
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_gpec_sheet.py:0
+msgid "GPEC: %s returned to calibration"
+msgstr "التخطيط: أُعيدت %s إلى المعايرة"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_contract_review__his_gpec_non_renewal
+msgid "GPEC: Do Not Renew"
+msgstr "التخطيط: عدم التجديد"
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_gpec_sheet.py:0
+msgid "GPEC: decide for %s"
+msgstr "التخطيط: البتُّ لـ %s"
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_gpec_sheet.py:0
+msgid "GPEC: prepare the reviews of %s"
+msgstr "التخطيط: إعداد مراجعات %s"
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_gpec_sheet.py:0
+msgid "GPEC: validate %s"
+msgstr "التخطيط: اعتماد %s"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields.selection,name:his_hr_gpec.selection__his_hr_gpec_review__gap_state__gap
+msgid "Gap"
+msgstr "فارق"
+
+#. module: his_hr_gpec
+#: model:ir.ui.menu,name:his_hr_gpec.menu_his_gpec_grid
+msgid "Grid"
+msgstr "الشبكة"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__eval_hr_opinion
+msgid "HR Opinion on the Evaluation"
+msgstr "رأي الموارد البشرية في التقييم"
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_gpec_sheet.py:0
+#: model:ir.model.fields.selection,name:his_hr_gpec.selection__his_hr_gpec_sheet__kind__hr
+msgid "HR Team"
+msgstr "فريق الموارد البشرية"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_action__has_message
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__has_message
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__has_message
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__has_message
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet__has_message
+msgid "Has Message"
+msgstr "توجد رسالة"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_decision__headcount
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_table_line__headcount
+msgid "Headcount"
+msgstr "التعداد"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_decision__plan_line_id
+msgid "Headcount Plan Line"
+msgstr "سطر خطة التعداد"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields.selection,name:his_hr_gpec.selection__his_hr_gpec_grid__potential__high
+#: model:ir.model.fields.selection,name:his_hr_gpec.selection__his_hr_gpec_review__potential__high
+msgid "High"
+msgstr "مرتفعة"
+
+#. module: his_hr_gpec
+#: model:his.hr.gpec.category,name:his_hr_gpec.category_high_potential
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_table_line__cat_high_potential
+msgid "High Potential"
+msgstr "إمكانات عالية"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__his_can_decide
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__his_can_decide
+msgid "His Can Decide"
+msgstr "يمكنه البت"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet__his_can_edit
+msgid "His Can Edit"
+msgstr "يمكنه التعديل"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__his_can_fill
+msgid "His Can Fill"
+msgstr "يمكنه التعبئة"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__his_can_prepare
+msgid "His Can Prepare"
+msgstr "يمكنه الإعداد"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__his_can_validate
+msgid "His Can Validate"
+msgstr "يمكنه المصادقة"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_hr_employee__his_gpec_review_count
+msgid "His Gpec Review Count"
+msgstr "عدد مراجعات التخطيط"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet__his_is_talent
+msgid "His Is Talent"
+msgstr "استقطاب الكفاءات"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_hr_job__his_sheet_count
+msgid "His Sheet Count"
+msgstr "عدد بطاقات الوظيفة"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet__holder_count
+msgid "Holder Count"
+msgstr "عدد الشاغلين"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_contract_review__id
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_development_action__id
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_action__id
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__id
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_category__id
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_decision__id
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_grid__id
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__id
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__id
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet_return__id
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_table_line__id
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet__id
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet_refuse__id
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_mobility_request__id
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_training_need__id
+#: model:ir.model.fields,field_description:his_hr_gpec.field_hr_employee__id
+#: model:ir.model.fields,field_description:his_hr_gpec.field_hr_job__id
+msgid "ID"
+msgstr "المعرّف"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_action__activity_exception_icon
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__activity_exception_icon
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__activity_exception_icon
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet__activity_exception_icon
+msgid "Icon"
+msgstr "الأيقونة"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_action__activity_exception_icon
+#: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_campaign__activity_exception_icon
+#: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_sheet__activity_exception_icon
+#: model:ir.model.fields,help:his_hr_gpec.field_his_hr_job_sheet__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr "أيقونة تدل على نشاط استثنائي."
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_action__message_needaction
+#: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_campaign__message_needaction
+#: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_review__message_needaction
+#: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_sheet__message_needaction
+#: model:ir.model.fields,help:his_hr_gpec.field_his_hr_job_sheet__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "إذا كان مؤشرًا، فالرسائل الجديدة تتطلب انتباهك."
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_action__message_has_error
+#: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_action__message_has_sms_error
+#: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_campaign__message_has_error
+#: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_campaign__message_has_sms_error
+#: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_review__message_has_error
+#: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_review__message_has_sms_error
+#: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_sheet__message_has_error
+#: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_sheet__message_has_sms_error
+#: model:ir.model.fields,help:his_hr_gpec.field_his_hr_job_sheet__message_has_error
+#: model:ir.model.fields,help:his_hr_gpec.field_his_hr_job_sheet__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "إذا كان مؤشرًا، فبعض الرسائل بها خطأ في التسليم."
+
+#. module: his_hr_gpec
+#: model:his.hr.gpec.category,suggested_followup:his_hr_gpec.category_at_risk
+msgid "Improvement plan with the manager; review the fit with the job."
+msgstr "خطة تحسين مع المسؤول؛ مراجعة الملاءمة مع الوظيفة."
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__sheet_count_calibration
+msgid "In Calibration"
+msgstr "قيد المعايرة"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__sheet_count_prepare
+msgid "In Preparation"
+msgstr "قيد الإعداد"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__eval_incentive_comment
+msgid "Incentive Comment"
+msgstr "تعليق على الحافز"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields.selection,name:his_hr_gpec.selection__his_hr_gpec_grid__performance__1
+#: model:ir.model.fields.selection,name:his_hr_gpec.selection__his_hr_gpec_review__performance__1
+msgid "Insufficient"
+msgstr "غير كافٍ"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields.selection,name:his_hr_gpec.selection__his_hr_gpec_action__kind__mobility
+msgid "Internal Mobility"
+msgstr "التنقل الداخلي"
+
+#. module: his_hr_gpec
+#: model:ir.model,name:his_hr_gpec.model_his_hr_mobility_request
+msgid "Internal Mobility Request"
+msgstr "طلب التنقل الداخلي"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_action__message_is_follower
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__message_is_follower
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__message_is_follower
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__message_is_follower
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet__message_is_follower
+msgid "Is Follower"
+msgstr "متابع"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields.selection,name:his_hr_gpec.selection__his_hr_gpec_review__career_wish__job_change
+msgid "Job Change"
+msgstr "تغيير المنصب"
+
+#. module: his_hr_gpec
+#: model:ir.model,name:his_hr_gpec.model_hr_job
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_decision__job_id
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__job_id
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_table_line__job_id
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet__job_id
+msgid "Job Position"
+msgstr "المنصب"
+
+#. module: his_hr_gpec
+#: model:ir.model,name:his_hr_gpec.model_his_hr_job_sheet
+#: model:ir.model.fields,field_description:his_hr_gpec.field_hr_job__his_sheet_id
+msgid "Job Sheet"
+msgstr "بطاقة الوظيفة"
+
+#. module: his_hr_gpec
+#: model:ir.actions.act_window,name:his_hr_gpec.action_his_job_sheet
+#: model:ir.ui.menu,name:his_hr_gpec.menu_his_job_sheet_hr
+#: model:ir.ui.menu,name:his_hr_gpec.menu_his_job_sheet_mine
+#: model_terms:ir.ui.view,arch_db:his_hr_gpec.hr_job_view_form_his_gpec
+msgid "Job Sheets"
+msgstr "بطاقات الوظائف"
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/mail_activity.py:0
+msgid "Job sheet"
+msgstr "بطاقة الوظيفة"
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_job_sheet.py:0
+msgid "Job sheet change proposed: %s"
+msgstr "اقتراح تعديل بطاقة الوظيفة: %s"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet__kpis
+#: model_terms:ir.ui.view,arch_db:his_hr_gpec.his_hr_job_sheet_view_form
+msgid "KPIs"
+msgstr "مؤشرات الأداء"
+
+#. module: his_hr_gpec
+#: model:his.hr.gpec.category,suggested_followup:his_hr_gpec.category_solid
+msgid "Keep engaged; training on the job's skills."
+msgstr "الحفاظ على الالتزام؛ تكوين في كفاءات الوظيفة."
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_action__kind
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_decision__kind
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__kind
+msgid "Kind"
+msgstr "النوع"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_action__write_uid
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__write_uid
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_category__write_uid
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_decision__write_uid
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_grid__write_uid
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__write_uid
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__write_uid
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet_return__write_uid
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_table_line__write_uid
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet__write_uid
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet_refuse__write_uid
+msgid "Last Updated by"
+msgstr "آخر تحديث بواسطة"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_action__write_date
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__write_date
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_category__write_date
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_decision__write_date
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_grid__write_date
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__write_date
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__write_date
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet_return__write_date
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_table_line__write_date
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet__write_date
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet_refuse__write_date
+msgid "Last Updated on"
+msgstr "آخر تحديث في"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__previous_category_id
+msgid "Last Year's Category"
+msgstr "فئة السنة الماضية"
+
+#. module: his_hr_gpec
+#: model_terms:ir.ui.view,arch_db:his_hr_gpec.his_hr_gpec_campaign_view_form
+msgid "Launch"
+msgstr "إطلاق"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_review__potential
+msgid "Learning speed, ambition, range of jobs the person could hold."
+msgstr "سرعة التعلم، الطموح، مجموعة الوظائف التي يمكن للشخص شغلها."
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__survey_id
+#: model_terms:ir.ui.view,arch_db:his_hr_gpec.his_hr_gpec_review_view_form
+msgid "Level Test"
+msgstr "اختبار المستوى"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__test_needed
+msgid "Level Test Needed"
+msgstr "اختبار المستوى مطلوب"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields.selection,name:his_hr_gpec.selection__his_hr_gpec_grid__potential__low
+#: model:ir.model.fields.selection,name:his_hr_gpec.selection__his_hr_gpec_review__potential__low
+msgid "Low"
+msgstr "منخفض"
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_gpec_sheet.py:0
+#: model:ir.model.fields.selection,name:his_hr_gpec.selection__his_hr_gpec_sheet__kind__management
+msgid "Management"
+msgstr "التسيير"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet__manager_user_ids
+msgid "Manager User"
+msgstr "المستخدم المسؤول"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__matching_score
+msgid "Matching Score (%)"
+msgstr "نسبة المطابقة (%)"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields.selection,name:his_hr_gpec.selection__his_hr_gpec_grid__potential__medium
+#: model:ir.model.fields.selection,name:his_hr_gpec.selection__his_hr_gpec_review__potential__medium
+msgid "Medium"
+msgstr "متوسط"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields.selection,name:his_hr_gpec.selection__his_hr_gpec_grid__performance__3
+#: model:ir.model.fields.selection,name:his_hr_gpec.selection__his_hr_gpec_review__performance__3
+msgid "Meets Expectations"
+msgstr "يلبّي التوقعات"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields.selection,name:his_hr_gpec.selection__his_hr_gpec_action__kind__mentoring
+msgid "Mentoring"
+msgstr "التوجيه"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_action__message_has_error
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__message_has_error
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__message_has_error
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__message_has_error
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet__message_has_error
+msgid "Message Delivery error"
+msgstr "خطأ في تسليم الرسالة"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_action__message_ids
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__message_ids
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__message_ids
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__message_ids
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet__message_ids
+msgid "Messages"
+msgstr "الرسائل"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__gap_skill_ids
+msgid "Missing or Below Level"
+msgstr "ناقصة أو دون المستوى"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet__missions
+#: model_terms:ir.ui.view,arch_db:his_hr_gpec.his_hr_job_sheet_view_form
+msgid "Missions"
+msgstr "المهام"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields.selection,name:his_hr_gpec.selection__his_hr_gpec_decision__kind__mobility
+msgid "Mobility"
+msgstr "التنقل"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_action__my_activity_date_deadline
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__my_activity_date_deadline
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__my_activity_date_deadline
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr "أجل نشاطي"
+
+#. module: his_hr_gpec
+#: model_terms:ir.ui.view,arch_db:his_hr_gpec.his_hr_job_sheet_view_search
+msgid "My Proposals"
+msgstr "اقتراحاتي"
+
+#. module: his_hr_gpec
+#: model:ir.actions.act_window,name:his_hr_gpec.action_his_gpec_sheet_team
+#: model:ir.ui.menu,name:his_hr_gpec.menu_his_gpec_team
+msgid "My Team's GPEC"
+msgstr "تخطيط فريقي"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__name
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_category__name
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__name
+msgid "Name"
+msgstr "الاسم"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields.selection,name:his_hr_gpec.selection__his_hr_gpec_grid__performance__2
+#: model:ir.model.fields.selection,name:his_hr_gpec.selection__his_hr_gpec_review__performance__2
+msgid "Needs Improvement"
+msgstr "يحتاج إلى تحسين"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_action__activity_calendar_event_id
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__activity_calendar_event_id
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__activity_calendar_event_id
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet__activity_calendar_event_id
+msgid "Next Activity Calendar Event"
+msgstr "حدث الرزنامة للنشاط التالي"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_action__activity_date_deadline
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__activity_date_deadline
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__activity_date_deadline
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr "أجل النشاط التالي"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_action__activity_summary
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__activity_summary
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__activity_summary
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet__activity_summary
+msgid "Next Activity Summary"
+msgstr "ملخص النشاط التالي"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_action__activity_type_id
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__activity_type_id
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__activity_type_id
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet__activity_type_id
+msgid "Next Activity Type"
+msgstr "نوع النشاط التالي"
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_gpec_sheet.py:0
+#: model:ir.model.fields.selection,name:his_hr_gpec.selection__his_hr_gpec_sheet__kind__none
+msgid "No Department"
+msgstr "بلا قسم"
+
+#. module: his_hr_gpec
+#: model_terms:ir.actions.act_window,help:his_hr_gpec.action_his_gpec_campaign
+msgid "No GPEC campaign yet"
+msgstr "لا توجد حملة تخطيط بعد"
+
+#. module: his_hr_gpec
+#: model_terms:ir.actions.act_window,help:his_hr_gpec.action_his_gpec_review
+msgid "No GPEC review"
+msgstr "لا توجد مراجعة تخطيط"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields.selection,name:his_hr_gpec.selection__his_hr_gpec_review__gap_state__ok
+msgid "No Gap"
+msgstr "لا فجوة"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields.selection,name:his_hr_gpec.selection__his_hr_gpec_review__eval_renewal__none
+msgid "No Opinion"
+msgstr "بدون رأي"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields.selection,name:his_hr_gpec.selection__his_hr_gpec_review__gap_state__unknown
+msgid "No Required Skills"
+msgstr "لا كفاءات مطلوبة"
+
+#. module: his_hr_gpec
+#: model_terms:ir.actions.act_window,help:his_hr_gpec.action_his_job_sheet
+msgid "No job sheet yet"
+msgstr "لا توجد بطاقة وظيفة بعد"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__non_renewal_approved
+msgid "Non Renewal Approved"
+msgstr "تمت الموافقة على عدم التجديد"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_table_line__dep_non_renewal
+msgid "Non-Renewals"
+msgstr "حالات عدم التجديد"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields.selection,name:his_hr_gpec.selection__his_hr_gpec_review__eval_incentive__none
+msgid "None"
+msgstr "لا شيء"
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_gpec_campaign.py:0
+msgid "Not added, their sheet is past calibration: %s"
+msgstr "لم تتم إضافتهم، تجاوزت ورقتهم مرحلة المعايرة: %s"
+
+#. module: his_hr_gpec
+#: model_terms:ir.actions.act_window,help:his_hr_gpec.action_his_gpec_sheet_team
+msgid "Nothing to calibrate yet"
+msgstr "لا شيء للمعايرة بعد"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_action__message_needaction_counter
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__message_needaction_counter
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__message_needaction_counter
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__message_needaction_counter
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet__message_needaction_counter
+msgid "Number of Actions"
+msgstr "عدد الإجراءات"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_action__message_has_error_counter
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__message_has_error_counter
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__message_has_error_counter
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__message_has_error_counter
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet__message_has_error_counter
+msgid "Number of errors"
+msgstr "عدد الأخطاء"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_action__message_needaction_counter
+#: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_campaign__message_needaction_counter
+#: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_review__message_needaction_counter
+#: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_sheet__message_needaction_counter
+#: model:ir.model.fields,help:his_hr_gpec.field_his_hr_job_sheet__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "عدد الرسائل التي تتطلب إجراءً"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_action__message_has_error_counter
+#: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_campaign__message_has_error_counter
+#: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_review__message_has_error_counter
+#: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_sheet__message_has_error_counter
+#: model:ir.model.fields,help:his_hr_gpec.field_his_hr_job_sheet__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "عدد الرسائل التي بها خطأ في التسليم"
+
+#. module: his_hr_gpec
+#: model_terms:ir.actions.act_window,help:his_hr_gpec.action_his_gpec_campaign
+msgid ""
+"Once the annual evaluations are validated, create the year's campaign, "
+"prepare it and launch it: each department gets its sheet."
+msgstr ""
+"بعد اعتماد التقييمات السنوية، أنشئ حملة السنة وأعِدَّها وأطلقها: يحصل كل قسم"
+" على ورقته."
+
+#. module: his_hr_gpec
+#: model:ir.model.constraint,message:his_hr_gpec.constraint_his_hr_gpec_campaign_company_year_uniq
+msgid "One GPEC campaign per company and year."
+msgstr "حملة تخطيط واحدة لكل شركة وسنة."
+
+#. module: his_hr_gpec
+#: model:ir.model.constraint,message:his_hr_gpec.constraint_his_hr_gpec_review_campaign_employee_uniq
+msgid "One GPEC review per employee and campaign."
+msgstr "مراجعة تخطيط واحدة لكل موظف وحملة."
+
+#. module: his_hr_gpec
+#: model:ir.model.constraint,message:his_hr_gpec.constraint_his_hr_gpec_grid_cell_uniq
+msgid "One category per cell of the grid."
+msgstr "فئة واحدة لكل خانة من الشبكة."
+
+#. module: his_hr_gpec
+#: model:ir.model.constraint,message:his_hr_gpec.constraint_his_hr_gpec_sheet_campaign_sheet_uniq
+msgid "One sheet per department and campaign."
+msgstr "ورقة واحدة لكل قسم وحملة."
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_gpec_campaign.py:0
+msgid "Only HR or the Director refreshes the GPEC table."
+msgstr "لا يُحدِّث جدول التخطيط إلا الموارد البشرية أو المدير."
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_gpec_campaign.py:0
+msgid "Only HR runs a GPEC campaign."
+msgstr "لا يدير حملة التخطيط إلا الموارد البشرية."
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_job_sheet.py:0
+msgid "Only Talent Acquisition validates a job sheet."
+msgstr "لا يعتمد بطاقة الوظيفة إلا قسم استقطاب المواهب."
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_gpec_campaign.py:0
+msgid "Only a draft campaign is launched."
+msgstr "لا تُطلق إلا حملة في حالة مسودة."
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_gpec_sheet.py:0
+msgid "Only the Director decides."
+msgstr "لا يبتُّ إلا المدير."
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_gpec_sheet.py:0
+msgid "Only the HR Manager returns a GPEC sheet."
+msgstr "لا يُعيد ورقة التخطيط إلا مسؤول الموارد البشرية."
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_gpec_sheet.py:0
+msgid "Only the HR Manager validates a GPEC sheet."
+msgstr "لا يعتمد ورقة التخطيط إلا مسؤول الموارد البشرية."
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_job_sheet.py:0
+msgid "Only the author submits a draft job sheet."
+msgstr "لا يُقدِّم مسودة بطاقة الوظيفة إلا كاتبها."
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_gpec_review.py:0
+msgid "Only the person preparing the review refreshes it."
+msgstr "لا يُحدِّث المراجعة إلا من يُعدُّها."
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_gpec_review.py:0
+msgid "Only the person preparing the review sends the level test."
+msgstr "لا يُرسل اختبار المستوى إلا من يُعدُّ المراجعة."
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_gpec_sheet.py:0
+msgid "Only the person preparing the sheet sends it to calibration."
+msgstr "لا يُرسل الورقة إلى المعايرة إلا من يُعدُّها."
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_gpec_sheet.py:0
+msgid "Only the person preparing the sheet submits it."
+msgstr "لا يُقدِّم الورقة إلا من يُعدُّها."
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__open_action_ids
+msgid "Open Development Actions"
+msgstr "إجراءات التطوير المفتوحة"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_table_line__open_requests
+msgid "Open Job Requests"
+msgstr "طلبات وظائف مفتوحة"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_development_action__origin
+msgid "Origin"
+msgstr "الأصل"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields.selection,name:his_hr_gpec.selection__his_hr_gpec_action__kind__other
+#: model:ir.model.fields.selection,name:his_hr_gpec.selection__his_hr_gpec_decision__kind__other
+msgid "Other"
+msgstr "أخرى"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_table_line__cat_other
+msgid "Other Category"
+msgstr "فئة أخرى"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_grid__performance
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__performance
+msgid "Performance"
+msgstr "الأداء"
+
+#. module: his_hr_gpec
+#: model_terms:ir.ui.view,arch_db:his_hr_gpec.his_hr_gpec_review_view_form
+msgid "Performance and Potential"
+msgstr "الأداء والإمكانات"
+
+#. module: his_hr_gpec
+#: model_terms:ir.ui.view,arch_db:his_hr_gpec.his_hr_gpec_campaign_view_form
+msgid "Performance × Potential"
+msgstr "الأداء × الإمكانات"
+
+#. module: his_hr_gpec
+#: model:ir.actions.act_window,name:his_hr_gpec.action_his_gpec_grid
+msgid "Performance × Potential Grid"
+msgstr "شبكة الأداء × الإمكانات"
+
+#. module: his_hr_gpec
+#: model:his.hr.gpec.category,description:his_hr_gpec.category_star
+msgid "Performs above expectations and can grow further."
+msgstr "يتجاوز التوقعات ويمكنه النمو أكثر."
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_table_line__departures
+msgid "Planned Departures"
+msgstr "المغادرات المتوقعة"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_table_line__planned_next
+msgid "Planned Next Year"
+msgstr "المتوقع للسنة القادمة"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_grid__potential
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__potential
+msgid "Potential"
+msgstr "الإمكانات"
+
+#. module: his_hr_gpec
+#: model_terms:ir.ui.view,arch_db:his_hr_gpec.his_hr_gpec_review_view_search
+msgid "Potential Missing"
+msgstr "الإمكانات غير محدَّدة"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields.selection,name:his_hr_gpec.selection__his_hr_gpec_sheet__state__prepare
+msgid "Preparation"
+msgstr "الإعداد"
+
+#. module: his_hr_gpec
+#: model_terms:ir.ui.view,arch_db:his_hr_gpec.his_hr_gpec_campaign_view_form
+msgid "Prepare"
+msgstr "إعداد"
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_gpec_campaign.py:0
+msgid "Prepare the campaign first."
+msgstr "أعِدَّ الحملة أولًا."
+
+#. module: his_hr_gpec
+#: model:ir.model.fields.selection,name:his_hr_gpec.selection__his_hr_gpec_review__career_wish__promotion
+msgid "Promotion"
+msgstr "الترقية"
+
+#. module: his_hr_gpec
+#: model_terms:ir.ui.view,arch_db:his_hr_gpec.his_hr_job_sheet_view_form
+msgid "Propose a Change"
+msgstr "اقتراح تعديل"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields.selection,name:his_hr_gpec.selection__his_hr_job_sheet__state__proposed
+msgid "Proposed"
+msgstr "مقترح"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__action_ids
+#: model_terms:ir.ui.view,arch_db:his_hr_gpec.his_hr_gpec_review_view_form
+msgid "Proposed Actions"
+msgstr "الإجراءات المقترحة"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet__proposed_by_id
+msgid "Proposed By"
+msgstr "اقترحه"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__proposed_category_id
+msgid "Proposed Category"
+msgstr "الفئة المقترحة"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet__proposed_on
+msgid "Proposed On"
+msgstr "تاريخ الاقتراح"
+
+#. module: his_hr_gpec
+#: model_terms:ir.ui.view,arch_db:his_hr_gpec.his_hr_gpec_sheet_view_form
+msgid "Ready for Calibration"
+msgstr "جاهزة للمعايرة"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet_return__reason
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet_refuse__reason
+msgid "Reason"
+msgstr "السبب"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet__reason
+msgid "Reason for the Change"
+msgstr "سبب التعديل"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields.selection,name:his_hr_gpec.selection__his_hr_gpec_action__kind__recognition
+#: model:ir.model.fields.selection,name:his_hr_gpec.selection__his_hr_gpec_review__eval_incentive__recognition
+msgid "Recognition"
+msgstr "تقدير معنوي"
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_gpec_review.py:0
+msgid "Recommended by the evaluator"
+msgstr "بتوصية من المقيِّم"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields.selection,name:his_hr_gpec.selection__his_hr_gpec_decision__kind__recruitment
+msgid "Recruitment"
+msgstr "التوظيف"
+
+#. module: his_hr_gpec
+#: model_terms:ir.ui.view,arch_db:his_hr_gpec.his_hr_gpec_review_view_form
+msgid "Refresh Skill Gaps"
+msgstr "تحديث فجوات الكفاءات"
+
+#. module: his_hr_gpec
+#: model_terms:ir.ui.view,arch_db:his_hr_gpec.his_hr_gpec_campaign_view_form
+msgid "Refresh Table"
+msgstr "تحديث الجدول"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet__refusal_reason
+msgid "Refusal Reason"
+msgstr "سبب الرفض"
+
+#. module: his_hr_gpec
+#: model_terms:ir.ui.view,arch_db:his_hr_gpec.his_hr_job_sheet_refuse_view_form
+#: model_terms:ir.ui.view,arch_db:his_hr_gpec.his_hr_job_sheet_view_form
+msgid "Refuse"
+msgstr "رفض"
+
+#. module: his_hr_gpec
+#: model:ir.model,name:his_hr_gpec.model_his_hr_job_sheet_refuse
+msgid "Refuse a Job Sheet Change"
+msgstr "رفض تعديل بطاقة الوظيفة"
+
+#. module: his_hr_gpec
+#: model:ir.actions.act_window,name:his_hr_gpec.action_his_job_sheet_refuse
+#: model_terms:ir.ui.view,arch_db:his_hr_gpec.his_hr_job_sheet_refuse_view_form
+msgid "Refuse the Change"
+msgstr "رفض التعديل"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields.selection,name:his_hr_gpec.selection__his_hr_job_sheet__state__refused
+msgid "Refused"
+msgstr "مرفوض"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields.selection,name:his_hr_gpec.selection__his_hr_gpec_action__decision__rejected
+msgid "Rejected"
+msgstr "مرفوضة"
+
+#. module: his_hr_gpec
+#: model:his.hr.gpec.category,description:his_hr_gpec.category_solid
+msgid "Reliable in the current job."
+msgstr "موثوق في وظيفته الحالية."
+
+#. module: his_hr_gpec
+#: model:ir.model.fields.selection,name:his_hr_gpec.selection__his_hr_gpec_review__eval_renewal__renew
+msgid "Renew"
+msgstr "تجديد"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__eval_renewal_comment
+msgid "Renewal Comment"
+msgstr "تعليق على التجديد"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields.selection,name:his_hr_gpec.selection__his_hr_gpec_decision__kind__reorganisation
+msgid "Reorganisation"
+msgstr "إعادة التنظيم"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_action__activity_user_id
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__activity_user_id
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__activity_user_id
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet__activity_user_id
+msgid "Responsible User"
+msgstr "المستخدم المسؤول"
+
+#. module: his_hr_gpec
+#: model:his.hr.gpec.category,suggested_followup:his_hr_gpec.category_star
+msgid "Retention plan, stretch assignments, succession."
+msgstr "خطة استبقاء، مهام موسَّعة، تعاقب وظيفي."
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_table_line__dep_retirement
+msgid "Retirements"
+msgstr "التقاعد"
+
+#. module: his_hr_gpec
+#: model_terms:ir.ui.view,arch_db:his_hr_gpec.his_hr_gpec_sheet_return_view_form
+msgid "Return"
+msgstr "إعادة"
+
+#. module: his_hr_gpec
+#: model:ir.model,name:his_hr_gpec.model_his_hr_gpec_sheet_return
+msgid "Return a GPEC Sheet to Calibration"
+msgstr "إعادة ورقة تخطيط إلى المعايرة"
+
+#. module: his_hr_gpec
+#: model_terms:ir.ui.view,arch_db:his_hr_gpec.his_hr_gpec_sheet_return_view_form
+#: model_terms:ir.ui.view,arch_db:his_hr_gpec.his_hr_gpec_sheet_view_form
+msgid "Return to Calibration"
+msgstr "إعادة إلى المعايرة"
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_gpec_sheet.py:0
+msgid "Returned to calibration."
+msgstr "أُعيدت إلى المعايرة."
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__return_reasons
+msgid "Returns to Calibration"
+msgstr "الإعادات إلى المعايرة"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_action__review_id
+msgid "Review"
+msgstr "المراجعة"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__review_count
+msgid "Review Count"
+msgstr "عدد المراجعات"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__review_count
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__review_ids
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__review_ids
+#: model:ir.ui.menu,name:his_hr_gpec.menu_his_gpec_review
+#: model_terms:ir.ui.view,arch_db:his_hr_gpec.his_hr_gpec_campaign_view_form
+#: model_terms:ir.ui.view,arch_db:his_hr_gpec.his_hr_gpec_sheet_view_form
+msgid "Reviews"
+msgstr "المراجعات"
+
+#. module: his_hr_gpec
+#: model_terms:ir.actions.act_window,help:his_hr_gpec.action_his_gpec_review
+msgid ""
+"Reviews are created by preparing a GPEC campaign, from the validated annual "
+"evaluations."
+msgstr ""
+"تُنشأ المراجعات بإعداد حملة تخطيط انطلاقًا من التقييمات السنوية المعتمدة."
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_decision__routed
+msgid "Routed"
+msgstr "أُحيلت"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__director_run
+msgid "Run by the Director"
+msgstr "يديرها المدير"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields.selection,name:his_hr_gpec.selection__his_hr_gpec_campaign__state__running
+msgid "Running"
+msgstr "جارية"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_action__message_has_sms_error
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__message_has_sms_error
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__message_has_sms_error
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__message_has_sms_error
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "خطأ في تسليم الرسائل القصيرة"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet__scope
+msgid "Scope of Responsibilities"
+msgstr "نطاق المسؤوليات"
+
+#. module: his_hr_gpec
+#: model_terms:ir.ui.view,arch_db:his_hr_gpec.his_hr_gpec_review_view_form
+msgid "Send the Level Test"
+msgstr "إرسال اختبار المستوى"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_category__sequence
+msgid "Sequence"
+msgstr "الترتيب"
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_gpec_sheet.py:0
+msgid "Set the potential and the category of: %s"
+msgstr "حدِّد الإمكانات والفئة لـ: %s"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields.selection,name:his_hr_gpec.selection__his_hr_job_sheet__autonomy__direction
+msgid "Sets Direction"
+msgstr "يحدِّد التوجهات"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_action__sheet_id
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_decision__sheet_id
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__sheet_id
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet_return__sheet_id
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_table_line__sheet_id
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet_refuse__sheet_id
+msgid "Sheet"
+msgstr "الورقة"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__gap_state
+#: model_terms:ir.ui.view,arch_db:his_hr_gpec.his_hr_gpec_review_view_search
+msgid "Skill Gap"
+msgstr "فجوة الكفاءة"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_table_line__gaps
+msgid "Skill Gaps"
+msgstr "فجوات الكفاءات"
+
+#. module: his_hr_gpec
+#: model_terms:ir.ui.view,arch_db:his_hr_gpec.his_hr_gpec_review_view_form
+msgid "Skills"
+msgstr "الكفاءات"
+
+#. module: his_hr_gpec
+#: model:his.hr.gpec.category,name:his_hr_gpec.category_solid
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_table_line__cat_solid
+msgid "Solid Contributor"
+msgstr "مساهم موثوق"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_training_need__source
+msgid "Source"
+msgstr "المصدر"
+
+#. module: his_hr_gpec
+#: model:his.hr.gpec.category,name:his_hr_gpec.category_star
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_table_line__cat_star
+msgid "Star"
+msgstr "نجم"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__state
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__state
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet__state
+msgid "State"
+msgstr "الحالة"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_action__activity_state
+#: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_campaign__activity_state
+#: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_sheet__activity_state
+#: model:ir.model.fields,help:his_hr_gpec.field_his_hr_job_sheet__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+"الحالة حسب الأنشطة\n"
+"متأخرة: تجاوز تاريخ الاستحقاق\n"
+"اليوم: تاريخ النشاط هو اليوم\n"
+"مخططة: أنشطة مستقبلية."
+
+#. module: his_hr_gpec
+#: model:ir.model.fields.selection,name:his_hr_gpec.selection__his_hr_gpec_review__career_wish__stay
+msgid "Stay in My Job"
+msgstr "البقاء في منصبي"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__sheet_state
+#: model_terms:ir.ui.view,arch_db:his_hr_gpec.his_hr_gpec_sheet_view_search
+msgid "Step"
+msgstr "المرحلة"
+
+#. module: his_hr_gpec
+#: model:his.hr.gpec.category,description:his_hr_gpec.category_high_potential
+msgid "Strong performer with room to grow."
+msgstr "أداء قوي مع هامش للنمو."
+
+#. module: his_hr_gpec
+#: model_terms:ir.ui.view,arch_db:his_hr_gpec.his_hr_gpec_sheet_view_form
+msgid "Submit for Validation"
+msgstr "تقديم للاعتماد"
+
+#. module: his_hr_gpec
+#: model_terms:ir.ui.view,arch_db:his_hr_gpec.his_hr_job_sheet_view_form
+msgid "Submit to HR"
+msgstr "تقديم إلى الموارد البشرية"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_category__suggested_followup
+msgid "Suggested Follow-up"
+msgstr "المتابعة المقترحة"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields.selection,name:his_hr_gpec.selection__his_hr_job_sheet__state__superseded
+msgid "Superseded"
+msgstr "مُستبدل"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__opinion
+#: model_terms:ir.ui.view,arch_db:his_hr_gpec.his_hr_gpec_review_view_form
+msgid "Talent's Opinion"
+msgstr "رأي قسم المواهب"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__test_answer_id
+msgid "Test Answer"
+msgstr "إجابة الاختبار"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__test_result
+msgid "Test Result"
+msgstr "نتيجة الاختبار"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__test_score
+msgid "Test Score"
+msgstr "درجة الاختبار"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__test_in_person
+msgid "Test Taken in Person"
+msgstr "اختبار حضوري"
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_gpec_sheet.py:0
+msgid "The Director writes the department decisions at the decision step."
+msgstr "يُدوِّن المدير قرارات القسم في مرحلة البتّ."
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_gpec_sheet.py:0
+msgid ""
+"The GPEC decisions for %s are final; the actions you own are in your team's "
+"development plans."
+msgstr ""
+"قرارات التخطيط لـ %s نهائية؛ الإجراءات المُسندة إليك موجودة في خطط تطوير "
+"فريقك."
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_gpec_review.py:0
+msgid ""
+"The evaluator recommends not renewing the contract, but the contract has no "
+"end date: %s"
+msgstr "يوصي المقيِّم بعدم تجديد العقد، لكن العقد بلا تاريخ نهاية: %s"
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_gpec_sheet.py:0
+msgid "The headcount is at least 1."
+msgstr "العدد 1 على الأقل."
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_gpec_campaign.py:0
+msgid ""
+"The state moves by its buttons; the year and the evaluation are set while in"
+" draft."
+msgstr "تتغير الحالة بأزرارها؛ وتُحدَّد السنة والتقييم في مرحلة المسودة."
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_gpec_review.py:0
+msgid "This GPEC review is not yours to change at this step."
+msgstr "لا يحق لك تعديل مراجعة التخطيط هذه في هذه المرحلة."
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_gpec_sheet.py:0
+msgid "This GPEC sheet is not yours to change at this step."
+msgstr "لا يحق لك تعديل ورقة التخطيط هذه في هذه المرحلة."
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_gpec_review.py:0
+msgid "This action is not yours to change at this step."
+msgstr "لا يحق لك تعديل هذا الإجراء في هذه المرحلة."
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_gpec_campaign.py:0
+msgid "This campaign is closed."
+msgstr "هذه الحملة مغلقة."
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_job_sheet.py:0
+msgid "This job sheet is not yours to change at this step."
+msgstr "لا يحق لك تعديل بطاقة الوظيفة هذه في هذه المرحلة."
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__sheet_count_decision
+#: model_terms:ir.ui.view,arch_db:his_hr_gpec.his_hr_gpec_sheet_view_search
+msgid "To Decide"
+msgstr "للبت"
+
+#. module: his_hr_gpec
+#: model:his.hr.gpec.category,name:his_hr_gpec.category_to_develop
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_table_line__cat_to_develop
+msgid "To Develop"
+msgstr "يحتاج إلى تطوير"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__sheet_count_validation
+#: model_terms:ir.ui.view,arch_db:his_hr_gpec.his_hr_gpec_sheet_view_search
+#: model_terms:ir.ui.view,arch_db:his_hr_gpec.his_hr_job_sheet_view_search
+msgid "To Validate"
+msgstr "للمصادقة"
+
+#. module: his_hr_gpec
+#: model_terms:ir.ui.view,arch_db:his_hr_gpec.his_hr_gpec_table_line_view_list
+msgid "Total"
+msgstr "المجموع"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields.selection,name:his_hr_gpec.selection__his_hr_gpec_action__kind__training
+#: model:ir.model.fields.selection,name:his_hr_gpec.selection__his_hr_gpec_decision__kind__training
+msgid "Training"
+msgstr "التكوين"
+
+#. module: his_hr_gpec
+#: model:ir.model,name:his_hr_gpec.model_his_hr_training_need
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_decision__training_need_id
+msgid "Training Need"
+msgstr "احتياج تكويني"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_action__theme_id
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_decision__theme_id
+msgid "Training Theme"
+msgstr "موضوع التكوين"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields.selection,name:his_hr_gpec.selection__his_hr_gpec_review__career_wish__transfer
+msgid "Transfer"
+msgstr "النقل"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_action__activity_exception_decoration
+#: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_campaign__activity_exception_decoration
+#: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_sheet__activity_exception_decoration
+#: model:ir.model.fields,help:his_hr_gpec.field_his_hr_job_sheet__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr "نوع النشاط الاستثنائي في السجل."
+
+#. module: his_hr_gpec
+#: model_terms:ir.ui.view,arch_db:his_hr_gpec.his_hr_gpec_sheet_view_form
+#: model_terms:ir.ui.view,arch_db:his_hr_gpec.his_hr_job_sheet_view_form
+msgid "Validate"
+msgstr "مصادقة"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields.selection,name:his_hr_gpec.selection__his_hr_gpec_sheet__state__validation
+msgid "Validation"
+msgstr "المصادقة"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__validation_deadline
+msgid "Validation By"
+msgstr "الاعتماد في"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet__version
+#: model_terms:ir.ui.view,arch_db:his_hr_gpec.his_hr_job_sheet_view_form
+msgid "Version"
+msgstr "النسخة"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_action__website_message_ids
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__website_message_ids
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__website_message_ids
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__website_message_ids
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_job_sheet__website_message_ids
+msgid "Website Messages"
+msgstr "رسائل الموقع"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_action__website_message_ids
+#: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_campaign__website_message_ids
+#: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_review__website_message_ids
+#: model:ir.model.fields,help:his_hr_gpec.field_his_hr_gpec_sheet__website_message_ids
+#: model:ir.model.fields,help:his_hr_gpec.field_his_hr_job_sheet__website_message_ids
+msgid "Website communication history"
+msgstr "سجل التواصل عبر الموقع"
+
+#. module: his_hr_gpec
+#: model_terms:ir.ui.view,arch_db:his_hr_gpec.his_hr_gpec_sheet_return_view_form
+msgid "What should be looked at again?"
+msgstr "ما الذي ينبغي مراجعته؟"
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__category_comment
+msgid "Why Another Category"
+msgstr "لماذا فئة أخرى"
+
+#. module: his_hr_gpec
+#: model_terms:ir.ui.view,arch_db:his_hr_gpec.his_hr_job_sheet_refuse_view_form
+msgid "Why is this change not kept?"
+msgstr "لماذا لم يُعتمد هذا التعديل؟"
+
+#. module: his_hr_gpec
+#: model_terms:ir.ui.view,arch_db:his_hr_gpec.his_hr_job_sheet_view_form
+msgid "Why should this job change?"
+msgstr "لماذا ينبغي تعديل هذه الوظيفة؟"
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_job_sheet.py:0
+msgid "Write the reason for the change first."
+msgstr "اكتب أولًا سبب التعديل."
+
+#. module: his_hr_gpec
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_campaign__year
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_review__year
+#: model:ir.model.fields,field_description:his_hr_gpec.field_his_hr_gpec_sheet__year
+msgid "Year"
+msgstr "السنة"
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_job_sheet.py:0
+msgid "You propose changes for your team's jobs only."
+msgstr "لا تقترح تعديلات إلا لوظائف فريقك."
+
+#. module: his_hr_gpec
+#: model_terms:ir.actions.act_window,help:his_hr_gpec.action_his_gpec_sheet_team
+msgid ""
+"Your department's GPEC sheet appears here when HR invites you to the "
+"calibration meeting."
+msgstr ""
+"تظهر هنا ورقة تخطيط قسمك عندما تدعوك الموارد البشرية إلى اجتماع المعايرة."
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_job_sheet.py:0
+msgid "Your job sheet change was not kept."
+msgstr "لم يُعتمد تعديلك لبطاقة الوظيفة."
+
+#. module: his_hr_gpec
+#. odoo-python
+#: code:addons/his_hr_gpec/models/his_hr_job_sheet.py:0
+msgid "Your job sheet change was validated."
+msgstr "تم اعتماد تعديلك لبطاقة الوظيفة."
+
+#. module: his_hr_gpec
+#: model_terms:ir.ui.view,arch_db:his_hr_gpec.his_hr_job_sheet_view_form
+msgid "holder(s)"
+msgstr "شاغل/شاغلون"

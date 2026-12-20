@@ -5,7 +5,23 @@ modules, deployment, current state and known gaps. **Keep it current**: update
 the "State" and "Open items" sections in the same PR as the work that changes
 them.
 
-- Last updated: **2026-12-19**: **Annual evaluation, `his_hr_evaluation`** (spec
+- Last updated: **2026-12-20**: **GPEC, `his_hr_gpec`** (spec `docs/superpowers/specs/2026-12-20-hr-gpec-design.md`,
+  section 11 = calls made while the user was away, design reviewed by Fable; plan
+  `docs/superpowers/plans/2026-12-20-hr-gpec.md`). Versioned job sheets (missions, KPIs, scope, autonomy, career
+  prospects; managers propose, Talent validates). Yearly GPEC campaign after the annual evaluation: one review per
+  employee with a validated evaluation (performance, potential, category from a performance x potential grid, skill
+  gaps, optional level test, Talent's opinion, proposed actions incl. the evaluation's confidential incentive and
+  "do not renew"), one sheet per department: preparation, calibration meeting with the department manager, batch
+  validation (HR Manager), Director's decisions. Department managers are reviewed on the parent department's sheet
+  (or "Management"), HR staff on "HR team"; both are run by the Director and HR cannot read them. A stored GPEC
+  table per sheet and job (headcount, next year's plan, planned departures incl. retirement age 60, skill gaps,
+  categories). Decisions go to development actions (training ones become training needs), department training
+  needs, next year's headcount plan (target = max(planned, holders) + N) and the contract review (non-renewal).
+  Nothing goes on the internal CV. Prod not done. **Open for HR**: the five categories and the grid, retirement age,
+  potential scale. **Next**: the mobility changes and the grouped reminder to the Director (both wait for HR's
+  policy answers).
+- 2026-12-19: **Annual evaluation, `his_hr_evaluation`** (merged PR #175, **installed on staging 2026-12-20**, smoke
+  13/13; spec
   `docs/superpowers/specs/2026-12-19-hr-annual-evaluation-design.md`, section 10 = calls made while the user was
   away; plan `docs/superpowers/plans/2026-12-19-hr-annual-evaluation.md`). Built from Akram's notes on the Wave 2
   drawings (`~/HR Processes/Wave 2/Akram/`): yearly campaign (HR prepares the list, cancels who should not be
@@ -231,7 +247,7 @@ module table is **stale**: it predates purchases, finance, HR, hygiene and roles
 | Access | `his_access_base`, `his_role_catalogue`, `his_control` (read-only Internal Controller) |
 | CRM / admission | `his_crm_pipeline` (replaces GoHighLevel), `his_crm_identity_bridge`, `his_admission` |
 | Academic HR (Wave 3) | `his_academic_base` (catalogue: semesters, specialties, groups, modules), `his_hr_academic` (being built, see §5), `his_hr_academic_jobs` (teaching calls on the website `/jobs`; the only academic module that pulls in `website`). Campus+ and InSite were removed on 2026-12-11 (`docs/decisions/2026-12-11-academic-hr-scope.md`) |
-| HR (Waves 1–2 + redesign) | `his_hr_dossier`, `his_hr_lifecycle`, `his_hr_recruitment`, `his_hr_leave`, `his_hr_time`, `his_hr_pay`, `his_hr_training`, `his_hr_mobility`, `his_hr_qvp`, `his_hr_space`, `his_hr_evaluation` |
+| HR (Waves 1–2 + redesign) | `his_hr_dossier`, `his_hr_lifecycle`, `his_hr_recruitment`, `his_hr_leave`, `his_hr_time`, `his_hr_pay`, `his_hr_training`, `his_hr_mobility`, `his_hr_qvp`, `his_hr_space`, `his_hr_evaluation`, `his_hr_gpec` |
 | POS (3 tills: Cafeteria, Restaurant, Copy Center) | `his_pos_ui`, `his_pos_copy_center`, `his_pos_menu`, `his_pos_numbering`, `his_pos_partner_scope`, `his_pos_tva` (9 % VAT included), `his_pos_finance`, `his_pos_dashboard` |
 | Meals | `his_meal_management` (cards, prepaid plans, credits at the till) |
 | Stock / purchasing | `his_stock_mdm` (catalogue governance), `his_purchase`, `his_purchase_finance`, `his_patrimoine` (fixed assets) |

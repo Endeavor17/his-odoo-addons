@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Fiches de poste (spec 5) : la version en vigueur est lue par tous ; les brouillons et
+         propositions par leur auteur et Talent ; l'historique par les responsables du poste. -->
+    <record id="rule_his_job_sheet_company" model="ir.rule">
+        <field name="name">Job Sheet: own companies</field>
+        <field name="model_id" ref="model_his_hr_job_sheet"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_his_job_sheet_user" model="ir.rule">
+        <field name="name">Job Sheet: current, own proposals, history of my team's jobs</field>
+        <field name="model_id" ref="model_his_hr_job_sheet"/>
+        <field name="domain_force">['|', '|', ('state', '=', 'current'), ('proposed_by_id', '=', user.id), '&amp;', ('manager_user_ids', 'in', user.id), ('state', 'in', ('superseded', 'refused'))]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="rule_his_job_sheet_hr" model="ir.rule">
+        <field name="name">Job Sheet: Talent and Director, all</field>
+        <field name="model_id" ref="model_his_hr_job_sheet"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_talent')), (4, ref('his_hr_dossier.group_hr_director'))]"/>
+    </record>
+    <!-- GPEC (spec 7). La RH ne lit jamais les fiches conduites par le Directeur (« Equipe RH »,
+         « Direction ») ni sa propre revue ; le responsable lit sa fiche a partir du calibrage, sans les
+         primes ni les non-renouvellements ; la salariee ne lit rien. Memes domaines sur les lignes
+         (Odoo 19 ne filtre pas la lecture d'un one2many par les regles). -->
+    <record id="rule_gpec_campaign_company" model="ir.rule">
+        <field name="name">GPEC Campaign: own companies</field>
+        <field name="model_id" ref="model_his_hr_gpec_campaign"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_gpec_sheet_company" model="ir.rule">
+        <field name="name">GPEC Sheet: own companies</field>
+        <field name="model_id" ref="model_his_hr_gpec_sheet"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_gpec_review_company" model="ir.rule">
+        <field name="name">GPEC Review: own companies</field>
+        <field name="model_id" ref="model_his_hr_gpec_review"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_gpec_action_company" model="ir.rule">
+        <field name="name">GPEC Action: own companies</field>
+        <field name="model_id" ref="model_his_hr_gpec_action"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_gpec_decision_company" model="ir.rule">
+        <field name="name">GPEC Decision: own companies</field>
+        <field name="model_id" ref="model_his_hr_gpec_decision"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_gpec_table_line_company" model="ir.rule">
+        <field name="name">GPEC Table: own companies</field>
+        <field name="model_id" ref="model_his_hr_gpec_table_line"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_gpec_campaign_hr" model="ir.rule">
+        <field name="name">GPEC Campaign: HR and Director</field>
+        <field name="model_id" ref="model_his_hr_gpec_campaign"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_talent')), (4, ref('his_hr_dossier.group_hr_director'))]"/>
+    </record>
+    <record id="rule_gpec_sheet_talent" model="ir.rule">
+        <field name="name">GPEC Sheet: Talent, not the Director's sheets</field>
+        <field name="model_id" ref="model_his_hr_gpec_sheet"/>
+        <field name="domain_force">[('director_run', '=', False)]</field>
+        <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_talent'))]"/>
+    </record>
+    <record id="rule_gpec_sheet_dir" model="ir.rule">
+        <field name="name">GPEC Sheet: Director, all</field>
+        <field name="model_id" ref="model_his_hr_gpec_sheet"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_director'))]"/>
+    </record>
+    <record id="rule_gpec_sheet_mgr" model="ir.rule">
+        <field name="name">GPEC Sheet: the department manager, from calibration</field>
+        <field name="model_id" ref="model_his_hr_gpec_sheet"/>
+        <field name="domain_force">[('manager_user_id', '=', user.id), ('state', '!=', 'prepare')]</field>
+        <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_team_manager'))]"/>
+    </record>
+    <record id="rule_gpec_review_talent" model="ir.rule">
+        <field name="name">GPEC Review: Talent, not the Director's sheets, not their own</field>
+        <field name="model_id" ref="model_his_hr_gpec_review"/>
+        <field name="domain_force">[('sheet_id.director_run', '=', False), ('employee_id.user_id', '!=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_talent'))]"/>
+    </record>
+    <record id="rule_gpec_review_dir" model="ir.rule">
+        <field name="name">GPEC Review: Director, not their own</field>
+        <field name="model_id" ref="model_his_hr_gpec_review"/>
+        <field name="domain_force">[('employee_id.user_id', '!=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_director'))]"/>
+    </record>
+    <record id="rule_gpec_review_mgr" model="ir.rule">
+        <field name="name">GPEC Review: the department manager, from calibration, not their own</field>
+        <field name="model_id" ref="model_his_hr_gpec_review"/>
+        <field name="domain_force">[('sheet_id.manager_user_id', '=', user.id), ('sheet_id.state', '!=', 'prepare'), ('employee_id.user_id', '!=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_team_manager'))]"/>
+    </record>
+    <record id="rule_gpec_action_talent" model="ir.rule">
+        <field name="name">GPEC Action: Talent, not the Director's sheets, not their own</field>
+        <field name="model_id" ref="model_his_hr_gpec_action"/>
+        <field name="domain_force">[('review_id.sheet_id.director_run', '=', False), ('review_id.employee_id.user_id', '!=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_talent'))]"/>
+    </record>
+    <record id="rule_gpec_action_dir" model="ir.rule">
+        <field name="name">GPEC Action: Director, not their own</field>
+        <field name="model_id" ref="model_his_hr_gpec_action"/>
+        <field name="domain_force">[('review_id.employee_id.user_id', '!=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_director'))]"/>
+    </record>
+    <record id="rule_gpec_action_mgr" model="ir.rule">
+        <field name="name">GPEC Action: the department manager, development kinds only</field>
+        <field name="model_id" ref="model_his_hr_gpec_action"/>
+        <field name="domain_force">[('review_id.sheet_id.manager_user_id', '=', user.id), ('review_id.sheet_id.state', '!=', 'prepare'), ('review_id.employee_id.user_id', '!=', user.id), ('kind', 'in', ('training', 'coaching', 'mentoring', 'mobility', 'other'))]</field>
+        <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_team_manager'))]"/>
+    </record>
+    <record id="rule_gpec_decision_talent" model="ir.rule">
+        <field name="name">GPEC Decision: Talent, not the Director's sheets</field>
+        <field name="model_id" ref="model_his_hr_gpec_decision"/>
+        <field name="domain_force">[('sheet_id.director_run', '=', False)]</field>
+        <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_talent'))]"/>
+    </record>
+    <record id="rule_gpec_decision_dir" model="ir.rule">
+        <field name="name">GPEC Decision: Director, all</field>
+        <field name="model_id" ref="model_his_hr_gpec_decision"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_director'))]"/>
+    </record>
+    <record id="rule_gpec_decision_mgr" model="ir.rule">
+        <field name="name">GPEC Decision: the department manager, once decided</field>
+        <field name="model_id" ref="model_his_hr_gpec_decision"/>
+        <field name="domain_force">[('sheet_id.manager_user_id', '=', user.id), ('sheet_id.state', '=', 'done')]</field>
+        <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_team_manager'))]"/>
+    </record>
+    <record id="rule_gpec_table_talent" model="ir.rule">
+        <field name="name">GPEC Table: Talent, not the Director's sheets</field>
+        <field name="model_id" ref="model_his_hr_gpec_table_line"/>
+        <field name="domain_force">[('sheet_id.director_run', '=', False)]</field>
+        <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_talent'))]"/>
+    </record>
+    <record id="rule_gpec_table_dir" model="ir.rule">
+        <field name="name">GPEC Table: Director, all</field>
+        <field name="model_id" ref="model_his_hr_gpec_table_line"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_director'))]"/>
+    </record>
+</odoo>
