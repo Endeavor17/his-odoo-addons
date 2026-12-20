@@ -172,16 +172,13 @@
                             </div>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label fw-bold">Modules you wish to teach, first choice first</label>
+                            <label class="form-label fw-bold">Modules you wish to teach, first choice first (up to three)</label>
                             <t t-foreach="ranks" t-as="rank">
-                                <select t-attf-name="module_#{rank}" class="form-select rounded-0 mb-1">
-                                    <option value="">-</option>
-                                    <t t-foreach="modules" t-as="module">
-                                        <option t-att-value="module.id"
-                                            t-att-selected="len(v['module_ids']) &gt;= rank and v['module_ids'][rank - 1] == module.id"
-                                            t-out="module.display_name"/>
-                                    </t>
-                                </select>
+                                <t t-call="his_hr_academic.wish_fields">
+                                    <t t-set="prefix" t-value="''"/>
+                                    <t t-set="w" t-value="v['wishes'][rank - 1] if len(v['wishes']) &gt;= rank else {}"/>
+                                    <t t-set="groups" t-value="module_groups"/>
+                                </t>
                             </t>
                         </div>
                         <div class="mb-3">
@@ -193,10 +190,18 @@
                                     <label class="form-check-label" t-att-for="'dp_%s' % part.id" t-out="part.name"/>
                                 </div>
                             </div>
+                            <div class="form-check mt-2">
+                                <input class="form-check-input" type="checkbox" name="days_unknown" id="days_unknown" t-att-checked="v['days_unknown']"/>
+                                <label class="form-check-label" for="days_unknown">I can't say yet: it depends on my timetable at my home university</label>
+                            </div>
                         </div>
                         <div class="mb-3">
                             <label class="form-label fw-bold" for="weekly_hours">Hours you can teach per week</label>
                             <input type="number" min="0" max="40" name="weekly_hours" id="weekly_hours" class="form-control rounded-0" t-att-value="v['weekly_hours']"/>
+                            <div class="form-check mt-2">
+                                <input class="form-check-input" type="checkbox" name="hours_unknown" id="hours_unknown" t-att-checked="v['hours_unknown']"/>
+                                <label class="form-check-label" for="hours_unknown">I can't say yet</label>
+                            </div>
                         </div>
                         <div class="mb-3">
                             <label class="form-label fw-bold" for="comment">Comment</label>

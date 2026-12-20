@@ -6,6 +6,7 @@ from odoo.http import request
 
 from ..models.his_acad_import import _faculty_affairs_user
 from ..models.hr_applicant import MAX_WISHES
+from .application import grouped_modules, wish_dicts, wishes_from_post
 
 MAX_PIECE = 5 * 1024 * 1024
 # The file is checked by its first bytes AND its extension; it is stored under our own name.
@@ -109,9 +110,11 @@ class TeacherPortal(CustomerPortal):
         if values is None:
             values = {
                 "continue_wish": renewal.continue_wish,
-                "module_ids": renewal.wish_ids.sorted("sequence").module_id.ids,
+                "wishes": wish_dicts(renewal.wish_ids)[:MAX_WISHES],
                 "daypart_ids": renewal.daypart_ids.ids,
+                "days_unknown": renewal.days_unknown,
                 "weekly_hours": renewal.weekly_hours or "",
+                "hours_unknown": renewal.hours_unknown,
                 "comment": renewal.comment or "",
             }
         page = self._prepare_portal_layout_values()
@@ -124,7 +127,10 @@ class TeacherPortal(CustomerPortal):
                 "errors": list(errors),
                 "saved": saved,
                 "ranks": range(1, MAX_WISHES + 1),
-                "modules": request.env["his.academic.module"].sudo().search([], order="faculty_id, code"),
+                "module_groups": grouped_modules(
+                    request.env["his.academic.module"].sudo().search([], order="faculty_id, code")
+                ),
+                "wish_langs": request.env["his.acad.wish"]._fields["language"]._description_selection(request.env),
                 "dayparts": request.env["his.acad.daypart"].sudo().search([]),
             }
         )
@@ -154,9 +160,11 @@ class TeacherPortal(CustomerPortal):
         form = request.httprequest.form
         values = {
             "continue_wish": post.get("continue_wish"),
-            "module_ids": [m for m in (self._his_int(post.get(f"module_{r}")) for r in range(1, MAX_WISHES + 1)) if m],
+            "wishes": wishes_from_post(post, "", MAX_WISHES),
             "daypart_ids": [d for d in (self._his_int(x) for x in form.getlist("daypart_ids")) if d],
+            "days_unknown": bool(post.get("days_unknown")),
             "weekly_hours": self._his_int(post.get("weekly_hours")),
+            "hours_unknown": bool(post.get("hours_unknown")),
             "comment": post.get("comment") or "",
         }
         errors = renewal._his_portal_answer(values)

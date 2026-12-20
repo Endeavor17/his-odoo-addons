@@ -49,7 +49,9 @@
                         </group>
                         <group>
                             <field name="continue_wish"/>
-                            <field name="weekly_hours" invisible="continue_wish != 'yes'"/>
+                            <field name="weekly_hours" invisible="continue_wish != 'yes' or hours_unknown"/>
+                            <field name="hours_unknown" invisible="not hours_unknown"/>
+                            <field name="days_unknown" invisible="not days_unknown"/>
                             <field name="answered_on"/>
                             <field name="condition" invisible="not condition"/>
                             <field name="sheet_id" invisible="not sheet_id"/>
@@ -63,6 +65,10 @@
                                 <list>
                                     <field name="sequence" string="Rank"/>
                                     <field name="module_id"/>
+                                    <field name="taught_before"/>
+                                    <field name="in_specialty"/>
+                                    <field name="language"/>
+                                    <field name="years_taught" invisible="not language"/>
                                 </list>
                             </field>
                             <group>

@@ -50,6 +50,8 @@ class HisAcadRenewal(models.Model):
     wish_ids = fields.One2many("his.acad.wish", "renewal_id", string="Wished Modules", readonly=True)
     daypart_ids = fields.Many2many("his.acad.daypart", string="Available Half-Days", readonly=True)
     weekly_hours = fields.Integer(string="Weekly Hours Available", readonly=True)
+    hours_unknown = fields.Boolean(string="Hours Not Known Yet", readonly=True)
+    days_unknown = fields.Boolean(string="Days Not Known Yet", readonly=True)
     comment = fields.Text(readonly=True)
     answered_on = fields.Date(readonly=True)
     reminded = fields.Boolean(readonly=True, copy=False)
@@ -125,30 +127,27 @@ class HisAcadRenewal(models.Model):
         wish = values.get("continue_wish")
         if wish not in ("yes", "no"):
             errors.append(_("Say whether you wish to continue."))
-        modules = []
-        for module_id in values.get("module_ids") or []:
-            if module_id not in modules:
-                modules.append(module_id)
-        modules = self.env["his.academic.module"].sudo().browse(modules[:MAX_WISHES]).exists().filtered("active")
         hours = int(values.get("weekly_hours") or 0)
-        if wish == "yes" and not modules:
-            errors.append(_("Choose at least one module."))
-        if wish == "yes" and not 0 < hours <= MAX_WEEKLY_HOURS:
-            errors.append(_("Give the weekly hours you can teach (1 to %s).", MAX_WEEKLY_HOURS))
+        hours_unknown = wish == "yes" and bool(values.get("hours_unknown"))
+        wishes = self.env["his.acad.wish"]._his_clean(values.get("wishes"), MAX_WISHES) if wish == "yes" else []
+        if wishes is None:
+            errors.append(_("Choose one to %s different modules and answer the questions under each.", MAX_WISHES))
+        if wish == "yes" and not hours_unknown and not 0 < hours <= MAX_WEEKLY_HOURS:
+            errors.append(
+                _("Give the weekly hours you can teach (1 to %s), or tick that you can't say yet.", MAX_WEEKLY_HOURS)
+            )
         if errors:
             return errors
         dayparts = self.env["his.acad.daypart"].sudo().browse(values.get("daypart_ids") or []).exists()
         self.sudo().write(
             {
                 "continue_wish": wish,
-                "wish_ids": [(5, 0, 0)]
-                + [
-                    (0, 0, {"sequence": rank, "module_id": m.id})
-                    for rank, m in enumerate(modules, 1)
-                    if wish == "yes"  # a "no" keeps no module (review 7.3 I2)
-                ],
+                # Un « non » ne garde aucun module (revue 7.3 I2).
+                "wish_ids": [(5, 0, 0), *wishes],
                 "daypart_ids": [(6, 0, dayparts.ids)],
-                "weekly_hours": hours if wish == "yes" else 0,
+                "days_unknown": bool(values.get("days_unknown")),
+                "weekly_hours": hours if wish == "yes" and not hours_unknown else 0,
+                "hours_unknown": hours_unknown,
                 "comment": (values.get("comment") or "")[:2000] or False,
                 "answered_on": today or self._his_today(),
                 "state": "answered",
