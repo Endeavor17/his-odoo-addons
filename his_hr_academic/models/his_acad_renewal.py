@@ -6,6 +6,7 @@ from odoo.exceptions import AccessError, UserError
 
 from .his_acad_need import check_group
 from .his_acad_profile import CAMPUS_FIELDS, MAX_ONLINE_WISHES
+from .his_acad_sheet_row import renewal_row
 from .his_acad_wish import wish_dicts
 from .hr_applicant import MAX_WISHES
 
@@ -182,6 +183,11 @@ class HisAcadRenewal(models.Model):
             years_teaching=app.his_acad_years_teaching if app else "",
         )
         return values
+
+    def _his_sheet_row(self):
+        """The answer as a row of the Faculty Affairs renewal tab (365 cells)."""
+        self.ensure_one()
+        return renewal_row(self)
 
     def _his_portal_answer(self, values, today=None):
         """10.1: the teacher's answer from the portal (called in sudo by the controller after the

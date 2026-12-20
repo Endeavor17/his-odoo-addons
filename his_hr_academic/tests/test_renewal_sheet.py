@@ -127,3 +127,174 @@ class TestRenewalProfile(RenewalMixin, ContractMixin, InterviewMixin, HisAcadCas
         # Once answered, the survey shows the answer.
         renewal._his_portal_answer({**profile(self.env), "continue_wish": "no"}, today=TODAY)
         self.assertEqual(renewal._his_survey_values()["name_ar"], "أستاذ التجديد")
+
+
+def col(letters):
+    """Index of a sheet column (A = 0)."""
+    n = 0
+    for ch in letters:
+        n = n * 26 + ord(ch) - 64
+    return n - 1
+
+
+@tagged("post_install", "-at_install")
+class TestRenewalSheetRow(RenewalMixin, ContractMixin, InterviewMixin, HisAcadCase):
+    """The row Odoo builds for the tab 'SPRING 27 I RENEW ENGAGEMENT (Form)' (spec table)."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls._renewal_setup()
+        cls._signed_teacher("Ligne Enseignant", "ligne@example.dz")
+        env = cls.env
+        Faculty = env["his.faculty"].with_context(active_test=False)
+        cls.st = Faculty.search([("code", "=", "ST")], limit=1) or Faculty.create({"code": "ST", "name": "ST"})
+        sem = env["his.academic.semester"].create(
+            {"academic_year": "2098-2099", "season": "spring", "date_start": "2099-02-01", "date_end": "2099-06-30"}
+        )
+        Group = env["his.academic.group"]
+        cls.mod_st = env["his.academic.module"].create(
+            {"code": "STX1", "name": "Signal theory", "faculty_id": cls.st.id}
+        )
+        cls.online = env["his.academic.module"].create({"code": "ONX1", "name": "Rédaction", "faculty_id": cls.mi.id})
+        for module, group, mode in (
+            (cls.mod_a, "L3-SI-G1-FR", "classroom"),
+            (cls.mod_eco, "M1-ECO-G1-AR", "classroom"),
+            (cls.online, "L2-MI-G1-FR", "digital"),
+        ):
+            env["his.academic.course"].create(
+                {
+                    "semester_id": sem.id,
+                    "group_id": Group.create({"name": group, "semester_id": sem.id}).id,
+                    "module_id": module.id,
+                    "mode": mode,
+                }
+            )
+        parts = env["his.acad.daypart"].search([("weekday", "in", ("sat", "sun"))])
+        cls.parts = parts
+        cls.tools = env.ref("his_hr_academic.tool_quiz") | env.ref("his_hr_academic.tool_lms")
+
+    def _answer(self, **kw):
+        self._open()
+        renewal = self._renewals()[0]
+        values = {
+            **profile(self.env),
+            "continue_wish": "yes",
+            "faculty_id": self.mi.id,
+            "wishes": wishes(self.mod_a, taught_before="yes", in_specialty="no", language="fr_en", years_taught=10)
+            + wishes(self.mod_b, taught_before="no", in_specialty="yes", language="en", years_taught=0)
+            + wishes(self.mod_eco, language="ar", years_taught=3),
+            "weekly_hours": 6,
+            "daypart_ids": self.parts.ids,
+            **kw,
+        }
+        self.assertEqual(renewal._his_portal_answer(values, today=TODAY), [])
+        return renewal
+
+    def _campus(self):
+        return {
+            "campus": "yes",
+            "online_wishes": wishes(self.online, taught_before="no", in_specialty="yes", years_taught=2),
+            "flipped_level": "good",
+            "flipped_definition": "Course before class",
+            "redesigned": "no",
+            "concerns": "Network",
+            "handling": "Videos",
+            "recorded_before": "yes",
+            "recording_ok": "yes",
+            "level_ar": "fluent",
+            "level_fr": "basic",
+            "level_en": "unspecified",
+            "tool_ids": self.tools.ids,
+        }
+
+    def test_full_yes_row(self):
+        renewal = self._answer(**self._campus())
+        row = renewal._his_sheet_row()
+        self.assertEqual(len(row), 365)
+        self.assertRegex(row[col("A")], r"^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$")
+        person = renewal.person_id.sudo()
+        expected = {
+            "B": "أستاذ التجديد",
+            "C": person.name,
+            "D": person.email,
+            "E": "0550000009",
+            "F": 'استاذ محاضر "أ" (MCA)',
+            "G": self.env.ref("his_hr_academic.university_001").name,
+            "H": "Algebra",
+            "I": "6",
+            "J": "نعم، يمكنني الالتزام لسداسي آخر",
+            "K": "6",
+            "L": "السبت, الأحد",
+            "M": "MI قسم رياضيات وإعلام آلي (فرنسي و انجليزي)",
+            # MI: two wishes, in rank order; the level comes from the module's course group
+            "N": f"L3-{self.mod_a.name}",
+            "AU": "نعم",
+            "AV": "أكثر من 10 سنوات",
+            "ME": "لا",
+            "MV": "اللغة الفرنسية و الانجليزية معا",
+            "AW": self.mod_b.name,
+            "CD": "لا",
+            "CE": "0",
+            "MF": "نعم",
+            "MW": "اللغة الانجليزية",
+            "CF": "",
+            # SEGC wish goes to the SEGC block
+            "DY": f"M1-{self.mod_eco.name}",
+            "FV": "نعم",
+            "FW": "3",
+            "MK": "نعم",
+            "MY": "اللغة العربية",
+            # Campus+
+            "KK": "نعم",
+            "KL": "MI قسم رياضيات وإعلام آلي (فرنسي و انجليزي)",
+            "KM": f"L2-{self.online.name}",
+            "KN": "لا",
+            "KO": "نعم",
+            "KP": "2",
+            "KQ": "",
+            "LS": "لدي معرفة جيدة",
+            "LT": "Course before class",
+            "LU": "لا",
+            "LV": "Network",
+            "LW": "Videos",
+            "LX": "نعم",
+            "LY": "نعم",
+            "LZ": "بطلاقة",
+            "MA": "أساسي",
+            "MB": "غيرر محدد",
+            "MC": "LEARNING MANAGEMENT SYSTEMS (MOODLE), INTERACTIVE QUIZZES (KAHOOT / QUIZIZZ/ BLOOKET)",
+        }
+        for letters, value in expected.items():
+            with self.subTest(column=letters):
+                self.assertEqual(row[col(letters)], value)
+        filled = {i for i, v in enumerate(row) if v}
+        self.assertEqual(filled - {col(c) for c in expected} - {col("A")}, set(), "nothing outside the map")
+
+    def test_no_row_has_the_profile_only(self):
+        renewal = self._answer(continue_wish="no")
+        row = renewal._his_sheet_row()
+        self.assertEqual(row[col("J")], "عفوا، لا يمكنني الالتزام في هذا السداسي")
+        self.assertEqual({i for i, v in enumerate(row) if v}, {col(c) for c in "ABCDEFGHIJ"})
+
+    def test_cant_say_yet_and_other_values(self):
+        renewal = self._answer(
+            hours_unknown=True,
+            daypart_ids=[],
+            days_unknown=True,
+            years_teaching=0,
+            university_id=0,
+            university_other="Université de Lyon",
+            grade="VAC",
+            wishes=wishes(self.mod_st),
+        )
+        row = renewal._his_sheet_row()
+        self.assertEqual(row[col("K")], "لا أستطيع تحديد ذلك في الوقت الحالي")
+        self.assertEqual(row[col("L")], "لا أستطيع تحديد اليوم، فالأمر متعلق ببرنامجي الزمني في الجامعة الأصلية")
+        self.assertEqual(row[col("I")], "لاتوجد لدي خبرة في التعليم")
+        self.assertEqual(row[col("G")], "Université de Lyon")
+        self.assertEqual(row[col("F")], "أستاذ معيد / مستخلف / متربص / مؤقت")
+        # ST block, no language column for ST; a module without course is written by its name
+        self.assertEqual(
+            (row[col("DP")], row[col("DQ")], row[col("DR")], row[col("MH")]), (self.mod_st.name, "نعم", "1", "نعم")
+        )
