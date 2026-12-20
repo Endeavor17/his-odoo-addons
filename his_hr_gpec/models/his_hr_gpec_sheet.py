@@ -1,3 +1,5 @@
+from dateutil.relativedelta import relativedelta
+
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
 
@@ -191,6 +193,96 @@ class HisHrGpecSheet(models.Model):
             )
         return True
 
+    # --- Decisions du Directeur et routage (spec 6.7) -------------------------------
+
+    def action_approve_all(self):
+        self._his_check("decide", ("decision",), _("Only the Director decides."))
+        self.sudo().review_ids.action_ids.filtered(lambda a: not a.decision).write({"decision": "approved"})
+        return True
+
+    def action_decide(self):
+        self._his_check("decide", ("decision",), _("Only the Director decides."))
+        for sheet in self.sudo():
+            undecided = sheet.review_ids.action_ids.filtered(lambda a: not a.decision)
+            if undecided:
+                raise UserError(
+                    _("Decide every proposed action first (%s left).", len(undecided))
+                )
+        for sheet in self.sudo():
+            sheet._his_close_tasks()
+            sheet._his_route()
+            sheet.write({"state": "done", "decided_by_id": self.env.uid, "decided_on": fields.Date.today()})
+            self.env["his.hr.gpec.table.line"]._his_build(sheet)
+            if sheet.manager_user_id:
+                lang = sheet.manager_user_id._his_lang_env()
+                sheet.message_post(
+                    body=lang._(
+                        "The GPEC decisions for %s are final; the actions you own are in your team's development plans.",
+                        sheet.name,
+                    ),
+                    partner_ids=sheet.manager_user_id.partner_id.ids,
+                )
+        return True
+
+    def _his_holder_not(self, roles, employee):
+        """Le premier titulaire des roles qui n'est pas la personne concernee, sinon le Directeur."""
+        own = employee.sudo().user_id
+        for role in roles:
+            user = self.company_id._his_hr_user(role)
+            if user and user != own:
+                return user
+        return self.company_id._his_hr_user("director")
+
+    def _his_route(self):
+        """Idempotent : chaque ligne garde ce qu'elle a cree (action, tache, routage)."""
+        self.ensure_one()
+        Action = self.env["his.hr.development.action"].sudo()
+        today = fields.Date.context_today(self)
+        due = today + relativedelta(months=3)
+        for line in self.review_ids.action_ids.filtered(lambda a: a.decision == "approved"):
+            emp = line.employee_id
+            if line.kind in ("training", "coaching", "mentoring", "mobility", "other"):
+                if line.development_action_id:
+                    continue
+                if line.kind == "training":
+                    owner = self._his_holder_not(("training", "talent", "head"), emp)
+                elif line.kind == "mobility":
+                    owner = self._his_holder_not(("talent", "head"), emp)
+                else:
+                    manager = emp.sudo().parent_id.user_id
+                    owner = manager if manager and manager != emp.user_id else self._his_holder_not(("talent", "head"), emp)
+                line.development_action_id = Action.create(
+                    {
+                        "employee_id": emp.id,
+                        "kind": line.kind,
+                        "name": line.name,
+                        "owner_id": owner.id,
+                        "due_date": due,
+                        "origin": "gpec",
+                        "theme_id": line.theme_id.id,
+                    }
+                )
+            elif line.kind in ("financial", "recognition"):
+                if line.activity_done:
+                    continue
+                user = (
+                    self._his_holder_not(("director",), emp)
+                    if self.director_run
+                    else self._his_holder_not(("head",), emp)
+                )
+                label = dict(line._fields["kind"]._description_selection(user._his_lang_env())).get(line.kind)
+                self._his_task(
+                    user,
+                    user._his_lang_env()._("Apply the incentive decided for %(employee)s: %(kind)s", employee=emp.name, kind=label),
+                    due,
+                )
+                line.activity_done = True
+            elif line.kind == "non_renewal":
+                line.review_id.non_renewal_approved = True
+        for decision in self.decision_ids.filtered(lambda d: not d.routed):
+            decision._his_route(today)
+        return True
+
     def action_open_return(self):
         self.ensure_one()
         return {
@@ -257,6 +349,53 @@ class HisHrGpecDecision(models.Model):
                 raise UserError(_("A training decision names the theme."))
             if rec.kind in ("recruitment", "training") and rec.headcount < 1:
                 raise UserError(_("The headcount is at least 1."))
+
+    def _his_route(self, today):
+        """Recrutement -> plan d'effectifs N+1 (cible totale) + tache de demande de poste ;
+        formation -> besoin du departement ; le reste -> tache a Talent (ou au Directeur)."""
+        self.ensure_one()
+        sheet = self.sheet_id
+        if self.kind == "recruitment":
+            Plan = self.env["his.hr.headcount.plan"].sudo()
+            year = sheet.campaign_id.year + 1
+            holders = self.env["hr.employee"].sudo().search_count([("job_id", "=", self.job_id.id)])
+            line = Plan.search([("job_id", "=", self.job_id.id), ("year", "=", year)], limit=1)
+            if line:
+                line.planned = max(line.planned, holders) + self.headcount
+            else:
+                line = Plan.create({"job_id": self.job_id.id, "year": year, "planned": holders + self.headcount})
+            self.plan_line_id = line
+            user = sheet.manager_user_id or sheet._his_actor("decide" if sheet.director_run else "prepare")
+            start = sheet.company_id.his_hr_request_window_start
+            deadline = start if start and start > today else today + relativedelta(days=30)
+            sheet._his_task(
+                user,
+                user._his_lang_env()._(
+                    "File the job request for %(job)s (%(n)s, planned by the Director) when the yearly window opens",
+                    job=self.job_id.name,
+                    n=self.headcount,
+                ),
+                deadline,
+            )
+        elif self.kind == "training":
+            self.training_need_id = (
+                self.env["his.hr.training.need"]
+                .sudo()
+                .create(
+                    {
+                        "name": self.name,
+                        "department_id": sheet.department_id.id,
+                        "headcount": self.headcount,
+                        "theme_id": self.theme_id.id,
+                        "source": "gpec",
+                        "company_id": sheet.company_id.id,
+                    }
+                )
+            )
+        else:
+            user = sheet._his_actor("decide" if sheet.director_run else "prepare")
+            sheet._his_task(user, user._his_lang_env()._("GPEC decision for %(sheet)s: %(name)s", sheet=sheet.name, name=self.name), today + relativedelta(days=30))
+        self.routed = True
 
     def _his_guard(self):
         if self.env.su:
