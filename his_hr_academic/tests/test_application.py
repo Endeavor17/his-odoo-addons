@@ -109,6 +109,33 @@ class TestApplication(AppMixin, HisAcadCase):
         for name in ("group_grade", "group_degree", "group_hours"):
             self.assertIn(f'name="{name}"', views["search"]["arch"])
 
+    def test_hr_screens_show_the_v2_answers(self):
+        views = self.env["hr.applicant"].get_views(
+            [
+                (self.env.ref("his_hr_academic.hr_applicant_view_list_his_academic").id, "list"),
+                (self.env.ref("his_hr_academic.hr_applicant_view_search_his_academic").id, "search"),
+                (self.env.ref("his_hr_academic.hr_applicant_view_form_his_academic").id, "form"),
+            ]
+        )["views"]
+        for field in ("his_acad_university_id", "his_acad_years_teaching"):
+            self.assertIn(f'name="{field}"', views["list"]["arch"])
+        for name in ("taught_before", "campus", "group_university", "his_acad_university_id"):
+            self.assertIn(f'name="{name}"', views["search"]["arch"])
+        for name in (
+            "his_acad_online_wish_ids",
+            'name="campus"',
+            "his_acad_name_ar",
+            "his_acad_tool_ids",
+            "years_taught",
+        ):
+            self.assertIn(name, views["form"]["arch"])
+        # The filters work on real data.
+        app = self._app()
+        app._his_acad_submit_form(self._values())
+        Applicant = self.env["hr.applicant"]
+        self.assertIn(app, Applicant.search([("his_acad_wish_ids.taught_before", "=", "yes")]))
+        self.assertNotIn(app, Applicant.search([("his_acad_campus", "=", "yes")]))
+
     def test_new_labels_translated(self):
         # A msgid already in the .po loads for a new field only through its "#:" reference.
         expected = {
