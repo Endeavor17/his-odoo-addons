@@ -62,6 +62,12 @@ msgid "Job Position"
 msgstr "Poste"
 
 #. module: his_hr_academic_jobs
+#. odoo-python
+#: code:addons/his_hr_academic_jobs/models/hr_job.py:0
+msgid "Only a job with an approved job request is published."
+msgstr "Seul un poste dont la demande est approuvée se publie."
+
+#. module: his_hr_academic_jobs
 #: model:ir.model.fields,field_description:his_hr_academic_jobs.field_hr_job__job_details
 msgid "Process Details"
 msgstr "Détails du processus"
@@ -111,9 +117,3 @@ msgstr ""
 "Votre candidature est enregistrée dans notre base de CV. Les Affaires "
 "professorales vous contacteront quand un besoin d'enseignement correspondra "
 "à votre profil."
-
-#. module: his_hr_academic_jobs
-#. odoo-python
-#: code:addons/his_hr_academic_jobs/models/hr_job.py:0
-msgid "Only a job with an approved job request is published."
-msgstr "Seul un poste dont la demande est approuvée se publie."

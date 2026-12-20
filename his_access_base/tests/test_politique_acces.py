@@ -28,6 +28,8 @@ NOTRE_PREFIXE = "his_"
 # plutot que l'oublier.
 REFERENCE_PARTAGEE = {
     "his.acad.daypart": "Demi-journees de la semaine d'enseignement : configuration, aucune donnee personnelle.",
+    "his.acad.digital.tool": "Outils numeriques du formulaire enseignant : liste fixe, aucune donnee personnelle.",
+    "his.acad.university": "Universites d'origine du formulaire enseignant : liste publique d'etablissements.",
     "his.domaine": "Bareme des domaines : lu pour afficher un score de candidature.",
     "his.specialite": "Catalogue des specialites : lu partout, ne nomme personne.",
     "his.document.type": "Types de pieces : configuration, aucune donnee personnelle.",
