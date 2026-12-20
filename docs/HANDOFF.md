@@ -500,7 +500,20 @@ Credentials are never kept in this repo. Ask the Director.
   only when a catalogue module has a digital or flipped course). The renewal survey asks the same per-module
   questions and "can't say yet"; it does NOT ask the profile or Campus+ questions (follow-up if HR wants to drop
   the Google Form for current teachers too). Languages taught = union of the wishes' languages. Old applicants
-  keep 6 wishes and empty new fields; the W6 import keeps 6 wishes.
+  keep 6 wishes and empty new fields; the W6 import keeps 6 wishes. **#177 merged and on staging
+  (2026-12-20, auto -u, rolled-back smoke 16/16).**
+  **Renewal answers to the Faculty Affairs sheet (2026-12-20, spec
+  `docs/superpowers/specs/2026-12-20-renewal-sheet-writeback-design.md`)**: the renewal survey now asks the
+  whole teachers' Google Form (profile for every answer; department, modules and Campus+ on yes; profile
+  prefilled from the person and the latest application; profile/Campus+ shared with the application form
+  through `his.acad.profile.mixin`). Each saved answer queues its row (`his.acad.sheet.row`, 365 cells built
+  in `his_acad_sheet_row.py` with the form's own Arabic strings) when the next semester has a **Renewal Sheet
+  Tab** (admin sets it; Spring 2027 = `SPRING 27 I RENEW ENGAGEMENT (Form)`); n8n W7 appends it to that tab
+  of FACULTY AFFAIRS 26-27 (user approval 2026-12-20, this tab only). Column map: MI confirmed by data, other
+  departments inferred from the form order (one-line fix if Faculty Affairs find a value misplaced). A
+  changed answer appends a second row (latest wins). Test rows written on 2026-12-20 are to be deleted by
+  Faculty Affairs; 11 test answers ("TEST ODOO MAP ...") were also sent to the Google Form itself and are
+  in its Responses tab (owner of the form to delete).
 - **Next planned work after that**: HR emails and PDFs. PDFs are to be built as LibreOffice
   templates on the engine of PR 3 (`report_py3o` + `his_report_templates`). Not started;
   it needs a spec first.
