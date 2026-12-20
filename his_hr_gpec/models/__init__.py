@@ -7,4 +7,5 @@ from . import (
     his_hr_gpec_table,
     his_hr_job_sheet,
     links,
+    mail_activity,
 )
