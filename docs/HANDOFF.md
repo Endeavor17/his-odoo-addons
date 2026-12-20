@@ -477,6 +477,14 @@ Credentials are never kept in this repo. Ask the Director.
   so the imported CV pool keeps them empty. The pool list shows them and groups by rank, degree and hours.
   Both pages carry an HIS header (photo `static/img/teaching_hero.jpg`, Unsplash, credited in the README).
   A mail to a teaching call's alias becomes an academic applicant with its CV and gets the form link (tested).
+  **Form v2 (2026-12-20, spec `docs/superpowers/specs/2026-12-20-acad-application-form-v2-design.md`)**: the
+  academics' Spring '27 Google Form ("HIS FACULTY | RENEWAL FORM") in Odoo. Website form: name in Arabic, home
+  university (108 + other), exact specialization, years of teaching, up to 3 modules each with taught before /
+  in the specialization / language / years, "can't say yet" for hours and days, optional Campus+ part (shown
+  only when a catalogue module has a digital or flipped course). The renewal survey asks the same per-module
+  questions and "can't say yet"; it does NOT ask the profile or Campus+ questions (follow-up if HR wants to drop
+  the Google Form for current teachers too). Languages taught = union of the wishes' languages. Old applicants
+  keep 6 wishes and empty new fields; the W6 import keeps 6 wishes.
 - **Next planned work after that**: HR emails and PDFs. PDFs are to be built as LibreOffice
   templates on the engine of PR 3 (`report_py3o` + `his_report_templates`). Not started;
   it needs a spec first.

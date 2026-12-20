@@ -6,7 +6,7 @@ from odoo.tests import tagged
 from .common import HisAcadCase
 from .test_contract import ContractMixin
 from .test_interview import InterviewMixin
-from .test_renewal import RenewalMixin
+from .test_renewal import RenewalMixin, wishes
 
 
 @tagged("post_install", "-at_install")
@@ -46,7 +46,7 @@ class TestRenewalDecision(RenewalMixin, ContractMixin, InterviewMixin, HisAcadCa
     def _answer(self, wish="yes"):
         values = {"continue_wish": wish}
         if wish == "yes":
-            values.update(module_ids=[self.mod_a.id, self.mod_b.id], weekly_hours=6)
+            values.update(wishes=wishes(self.mod_a, self.mod_b), weekly_hours=6)
         self.assertEqual(self.renewal._his_portal_answer(values, today=date(2027, 6, 1)), [])
 
     def _head(self):

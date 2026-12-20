@@ -17,6 +17,10 @@
                 <field name="his_acad_grade"/>
                 <field name="his_acad_degree" optional="show"/>
                 <field name="his_acad_weekly_hours" optional="show"/>
+                <field name="his_acad_university_id" optional="hide"/>
+                <!-- Vide pour une candidature d'avant le formulaire v2 : 0 y voudrait dire « aucune experience ». -->
+                <field name="his_acad_years_teaching" optional="show" invisible="not his_acad_specialization"/>
+                <field name="his_acad_specialization" column_invisible="True"/>
                 <field name="his_acad_state" widget="badge"
                     decoration-info="his_acad_state in ('cv_registered', 'form_sent', 'in_pool')"
                     decoration-warning="his_acad_state in ('shortlisted', 'interview_scheduled')"
@@ -36,9 +40,15 @@
                 <field name="email_from"/>
                 <field name="his_acad_faculty_id"/>
                 <field name="his_acad_wish_ids" string="Wished Module" filter_domain="[('his_acad_wish_ids.module_id', 'ilike', self)]"/>
+                <field name="his_acad_university_id"/>
+                <field name="his_acad_specialization"/>
                 <filter name="in_pool" string="In the CV Pool" domain="[('his_acad_state', '=', 'in_pool')]"/>
                 <filter name="running" string="In Progress"
                     domain="[('his_acad_state', 'in', ('shortlisted', 'interview_scheduled', 'validated'))]"/>
+                <separator/>
+                <filter name="taught_before" string="Taught a Wished Module Before"
+                    domain="[('his_acad_wish_ids.taught_before', '=', 'yes')]"/>
+                <filter name="campus" string="Interested in Campus+" domain="[('his_acad_campus', '=', 'yes')]"/>
                 <separator/>
                 <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
                 <filter name="group_state" string="Step" context="{'group_by': 'his_acad_state'}"/>
@@ -46,6 +56,7 @@
                 <filter name="group_grade" string="Academic Rank" context="{'group_by': 'his_acad_grade'}"/>
                 <filter name="group_degree" string="Highest Degree" context="{'group_by': 'his_acad_degree'}"/>
                 <filter name="group_hours" string="Weekly Hours" context="{'group_by': 'his_acad_weekly_hours'}"/>
+                <filter name="group_university" string="Home University" context="{'group_by': 'his_acad_university_id'}"/>
             </search>
         </field>
     </record>
@@ -94,11 +105,17 @@
                             <field name="his_acad_suggested_person_id" invisible="not his_acad_suggested_person_id"/>
                         </group>
                         <group string="Profile">
+                            <field name="his_acad_name_ar"/>
                             <field name="his_acad_faculty_id"/>
                             <field name="his_acad_specialty_id"/>
+                            <field name="his_acad_specialization"/>
                             <field name="his_acad_grade"/>
                             <field name="his_acad_degree"/>
+                            <field name="his_acad_university_id" invisible="his_acad_university_other"/>
+                            <field name="his_acad_university_other" invisible="not his_acad_university_other"/>
+                            <field name="his_acad_years_teaching" invisible="not his_acad_specialization"/>
                             <field name="his_acad_weekly_hours"/>
+                            <field name="his_acad_days_unknown" invisible="not his_acad_days_unknown"/>
                             <field name="his_acad_teach_ar"/>
                             <field name="his_acad_teach_fr"/>
                             <field name="his_acad_teach_en"/>
@@ -110,12 +127,49 @@
                                 <list editable="bottom">
                                     <field name="sequence" widget="handle"/>
                                     <field name="module_id"/>
+                                    <field name="taught_before"/>
+                                    <field name="in_specialty"/>
+                                    <field name="language"/>
+                                    <field name="years_taught" invisible="not language"/>
+                                    <field name="online"/>
                                 </list>
                             </field>
                             <field name="his_acad_wishes_text" placeholder="Wishes that match no module of the catalogue"/>
                         </page>
                         <page name="availability" string="Availability">
                             <field name="his_acad_daypart_ids" widget="many2many_checkboxes"/>
+                        </page>
+                        <page name="campus" string="Campus+" invisible="his_acad_campus != 'yes'">
+                            <group>
+                                <group>
+                                    <field name="his_acad_campus"/>
+                                    <field name="his_acad_flipped_level"/>
+                                    <field name="his_acad_redesigned"/>
+                                    <field name="his_acad_recorded_before"/>
+                                    <field name="his_acad_recording_ok"/>
+                                </group>
+                                <group>
+                                    <field name="his_acad_level_ar"/>
+                                    <field name="his_acad_level_fr"/>
+                                    <field name="his_acad_level_en"/>
+                                    <field name="his_acad_tool_ids" widget="many2many_tags"/>
+                                </group>
+                            </group>
+                            <field name="his_acad_online_wish_ids">
+                                <list>
+                                    <field name="sequence" string="Rank"/>
+                                    <field name="module_id"/>
+                                    <field name="taught_before"/>
+                                    <field name="in_specialty"/>
+                                    <field name="language"/>
+                                    <field name="years_taught"/>
+                                </list>
+                            </field>
+                            <group>
+                                <field name="his_acad_flipped_definition"/>
+                                <field name="his_acad_digital_concerns"/>
+                                <field name="his_acad_digital_handling"/>
+                            </group>
                         </page>
                         <page name="decisions" string="Decisions">
                             <field name="his_step_ids" readonly="1">

@@ -24,6 +24,15 @@ heures par semaine : ce sur quoi les Affaires professorales trient. La liste des
 du catalogue, à jour à chaque import du Registrar. Design :
 `docs/superpowers/specs/2026-12-13-teacher-application-intake-design.md`.
 
+Depuis la v2 (formulaire Google des enseignants du printemps 2027, design
+`docs/superpowers/specs/2026-12-20-acad-application-form-v2-design.md`) : nom en arabe,
+université d'origine (108 établissements de `data/his_acad_university_data.xml`, ou « autre »),
+spécialité exacte, années d'enseignement ; trois modules au plus, chacun avec quatre questions
+(déjà enseigné, dans la spécialité, langue, années) ; « je ne peux pas encore le dire » pour
+les heures et les jours ; partie Campus+ facultative, montrée seulement si un module du
+catalogue a un cours digital ou inversé. Le sondage de renouvellement pose les mêmes questions
+par module. L'import du vivier (W6) garde ses six vœux et laisse ces champs vides.
+
 Photo de l'en-tête (`static/img/teaching_hero.jpg`) : Vitaly Gariev, sur Unsplash
 (https://unsplash.com/photos/LscaHTQsmIY), licence Unsplash (usage commercial libre, sans
 attribution obligatoire). Logo : copie de `his_theme/static/img/his_logo_white.png`, ce module

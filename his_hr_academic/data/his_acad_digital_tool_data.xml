@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="tool_lms" model="his.acad.digital.tool"><field name="sequence">1</field><field name="name">Learning management systems (Moodle)</field></record>
+        <record id="tool_visio" model="his.acad.digital.tool"><field name="sequence">2</field><field name="name">Zoom / Teams / Google Meet</field></record>
+        <record id="tool_video" model="his.acad.digital.tool"><field name="sequence">3</field><field name="name">Lecture video recording</field></record>
+        <record id="tool_quiz" model="his.acad.digital.tool"><field name="sequence">4</field><field name="name">Interactive quizzes (Kahoot / Quizizz / Blooket)</field></record>
+        <record id="tool_ai" model="his.acad.digital.tool"><field name="sequence">5</field><field name="name">Artificial intelligence tools</field></record>
+        <record id="tool_other" model="his.acad.digital.tool"><field name="sequence">6</field><field name="name">Others</field></record>
+    </data>
+</odoo>

@@ -38,9 +38,17 @@ class TestJobs(HttpCase):
             "grade": "MCA",
             "degree": "doctorate",
             "hours": "6",
+            "name_ar": "أستاذ الويب",
+            "university_id": self.env.ref("his_hr_academic.university_001").id,
+            "specialization": "Networks",
+            "years_teaching": "3",
             "module_1": self.module.id,
+            "taught_1": "yes",
+            "inspec_1": "yes",
+            "lang_1": "fr",
+            "years_1": "2",
             "daypart_ids": self.daypart.id,
-            "teach_fr": "on",
+            "campus": "no",
             "consent": "on",
             **extra,
         }
@@ -95,6 +103,20 @@ class TestJobs(HttpCase):
         page = self._post(consent="")
         self.assertIn("his-acad-error-consent", page.text)
         self.assertFalse(self._apps())
+
+    def test_missing_arabic_name_creates_nothing(self):
+        page = self._post(name_ar="")
+        self.assertIn("his-acad-error-name_ar", page.text)
+        self.assertFalse(self._apps())
+
+    def test_post_stores_the_v2_answers(self):
+        self._post()
+        app = self._apps()
+        self.assertEqual(
+            (app.his_acad_name_ar, app.his_acad_specialization, app.his_acad_years_teaching),
+            ("أستاذ الويب", "Networks", 3),
+        )
+        self.assertEqual(app.his_acad_wish_ids.language, "fr")
 
     def test_missing_degree_creates_nothing(self):
         page = self._post(degree="")

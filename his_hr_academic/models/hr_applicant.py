@@ -5,6 +5,7 @@ from odoo.exceptions import AccessError, UserError
 
 from .his_acad_need import check_group
 from .his_acad_sheet import check_sheet_actor
+from .his_acad_wish import YES_NO
 
 ACAD_STATES = [
     ("cv_registered", "CV Registered"),
@@ -18,7 +19,9 @@ ACAD_STATES = [
 ]
 # Le formulaire se remplit (ou se corrige) tant que la candidature n'est pas retenue.
 FORM_STATES = ("cv_registered", "form_sent", "in_pool")
-MAX_WISHES = 6
+MAX_WISHES = 3
+MAX_ONLINE_WISHES = 2
+MAX_YEARS_TEACHING = 60
 DEGREES = [
     ("hdr", "University Habilitation (HDR)"),
     ("state_doctorate", "State Doctorate"),
@@ -32,7 +35,37 @@ DEGREES = [
     ("other", "Other"),
 ]
 # shortcut: a selection, not an integer; switch to an integer if HR needs "at least N hours"
-WEEKLY_HOURS = [(str(h), f"{h} h") for h in range(3, 13)] + [("no_limit", "No Limit")]
+WEEKLY_HOURS = [(str(h), f"{h} h") for h in range(3, 13)] + [("no_limit", "No Limit"), ("unknown", "Can't Say Yet")]
+FLIPPED_LEVELS = [
+    ("never", "Never heard of it"),
+    ("heard", "Only heard of it"),
+    ("superficial", "Superficial knowledge"),
+    ("limited", "Limited knowledge"),
+    ("good", "Good knowledge"),
+]
+LANG_LEVELS = [
+    ("unspecified", "Not specified"),
+    ("none", "I do not speak it"),
+    ("basic", "Basic"),
+    ("conversational", "Conversational"),
+    ("fluent", "Fluent"),
+]
+# Langues d'un voeu -> drapeaux « enseigne en » de la candidature.
+LANG_FLAGS = {"ar": ("ar",), "fr": ("fr",), "en": ("en",), "ar_en": ("ar", "en"), "fr_en": ("fr", "en")}
+# Reponses Campus+ : effacees quand le candidat n'est pas interesse.
+CAMPUS_FIELDS = {
+    "flipped_level": "his_acad_flipped_level",
+    "flipped_definition": "his_acad_flipped_definition",
+    "redesigned": "his_acad_redesigned",
+    "concerns": "his_acad_digital_concerns",
+    "handling": "his_acad_digital_handling",
+    "recorded_before": "his_acad_recorded_before",
+    "recording_ok": "his_acad_recording_ok",
+    "level_ar": "his_acad_level_ar",
+    "level_fr": "his_acad_level_fr",
+    "level_en": "his_acad_level_en",
+}
+CAMPUS_TEXTS = ("flipped_definition", "concerns", "handling")
 # Ecrits par les boutons (sudo) seulement, comme le deroule du personnel.
 ACAD_PROTECTED = {
     "his_acad_state",
@@ -71,6 +104,29 @@ class HrApplicant(models.Model):
     his_acad_teach_fr = fields.Boolean(string="Teaches in French")
     his_acad_teach_en = fields.Boolean(string="Teaches in English")
     his_acad_form_on = fields.Datetime(string="Form Received On", readonly=True, copy=False)
+    # --- Formulaire v2 (formulaire Google des enseignants, printemps 2027) ---
+    his_acad_name_ar = fields.Char(string="Name in Arabic")
+    # restrict : supprimer une universite choisie viderait la reponse du candidat ; l'archiver suffit.
+    his_acad_university_id = fields.Many2one("his.acad.university", string="Home University", ondelete="restrict")
+    his_acad_university_other = fields.Char(string="Other University", help="Not in the list.")
+    his_acad_specialization = fields.Char(string="Exact Specialization")
+    his_acad_years_teaching = fields.Integer(string="Years of University Teaching")
+    his_acad_days_unknown = fields.Boolean(string="Days Not Known Yet")
+    his_acad_online_wish_ids = fields.One2many(
+        "his.acad.wish", "applicant_id", domain=[("online", "=", True)], string="Online Modules", readonly=True
+    )
+    his_acad_campus = fields.Selection(YES_NO, string="Interested in Campus+")
+    his_acad_flipped_level = fields.Selection(FLIPPED_LEVELS, string="Knowledge of Flipped Learning")
+    his_acad_flipped_definition = fields.Text(string="Flipped Learning in Own Words")
+    his_acad_redesigned = fields.Selection(YES_NO, string="Redesigned a Course for Online Learning")
+    his_acad_digital_concerns = fields.Text(string="Concerns about Digital Platforms")
+    his_acad_digital_handling = fields.Text(string="How the Concerns Were Handled")
+    his_acad_recorded_before = fields.Selection(YES_NO, string="Appeared in Teaching Recordings")
+    his_acad_recording_ok = fields.Selection(YES_NO, string="Comfortable with Recordings")
+    his_acad_level_ar = fields.Selection(LANG_LEVELS, string="Arabic Level")
+    his_acad_level_fr = fields.Selection(LANG_LEVELS, string="French Level")
+    his_acad_level_en = fields.Selection(LANG_LEVELS, string="English Level")
+    his_acad_tool_ids = fields.Many2many("his.acad.digital.tool", string="Digital Tools Used")
     his_acad_grid_input_id = fields.Many2one("survey.user_input", string="Interview Grid", readonly=True, copy=False)
     his_acad_need_id = fields.Many2one("his.acad.need", string="Teaching Need", readonly=True, copy=False, index=True)
     # Les champs du personnel sont reserves a hr.group_hr_user : les groupes academiques les lisent ici.
@@ -168,19 +224,24 @@ class HrApplicant(models.Model):
 
     # --- 1.3 Formulaire de candidature (lien personnel ou /jobs) ------------------------
 
+    def _his_acad_online_modules(self):
+        """Modules taught online (a digital or flipped course): the Campus+ choices."""
+        # active_test force : le lien personnel lit la candidature en active_test=False.
+        Course = self.env["his.academic.course"].sudo().with_context(active_test=True)
+        courses = Course.search([("mode", "in", ("digital", "flipped"))])
+        return courses.module_id.filtered("active")
+
     def _his_acad_form_errors(self, values):
         errors = []
         # search, pas browse().exists() : un enregistrement archive n'est pas un choix.
         if not self._his_acad_active("his.faculty", [values.get("faculty_id") or 0]):
             errors.append("faculty")
-        modules = values.get("module_ids") or []
-        found = self._his_acad_active("his.academic.module", modules)
-        if not modules or len(modules) > MAX_WISHES or len(set(modules)) != len(modules) or len(found) != len(modules):
+        Wish = self.env["his.acad.wish"]
+        if Wish._his_clean(values.get("wishes"), MAX_WISHES) is None:
             errors.append("modules")
-        if not self._his_acad_active("his.acad.daypart", values.get("daypart_ids") or []):
+        dayparts = self._his_acad_active("his.acad.daypart", values.get("daypart_ids") or [])
+        if not (dayparts or values.get("days_unknown")):
             errors.append("dayparts")
-        if not any(values.get(k) for k in ("teach_ar", "teach_fr", "teach_en")):
-            errors.append("languages")
         if not values.get("consent"):
             errors.append("consent")
         if values.get("grade") not in dict(self._selection_his_acad_grade()):
@@ -189,7 +250,50 @@ class HrApplicant(models.Model):
             errors.append("degree")
         if values.get("hours") not in dict(WEEKLY_HOURS):
             errors.append("hours")
+        for key in ("name_ar", "phone", "specialization"):
+            if not (values.get(key) or "").strip():
+                errors.append(key)
+        university = self._his_acad_active("his.acad.university", [values.get("university_id") or 0])
+        if not (university or (values.get("university_other") or "").strip()):
+            errors.append("university")
+        years = values.get("years_teaching")
+        if not (isinstance(years, int) and 0 <= years <= MAX_YEARS_TEACHING):
+            errors.append("years")
+        if self._his_acad_campus_error(values):
+            errors.append("campus")
         return errors
+
+    def _his_acad_campus_error(self, values):
+        """True when the Campus+ part is wrong: unanswered while online modules exist, or "yes"
+        with a missing answer, a module not taught online or a classroom module again."""
+        online = self._his_acad_online_modules()
+        campus = values.get("campus")
+        if not online:
+            return False
+        if campus not in ("yes", "no"):
+            return True
+        if campus == "no":
+            return False
+        wishes = values.get("online_wishes") or []
+        ids = {w.get("module_id") for w in wishes}
+        if self.env["his.acad.wish"]._his_clean(wishes, MAX_ONLINE_WISHES, online=True) is None:
+            return True
+        if not ids <= set(online.ids) or ids & {w.get("module_id") for w in values.get("wishes") or []}:
+            return True
+        selections = {
+            "flipped_level": FLIPPED_LEVELS,
+            "redesigned": YES_NO,
+            "recorded_before": YES_NO,
+            "recording_ok": YES_NO,
+            "level_ar": LANG_LEVELS,
+            "level_fr": LANG_LEVELS,
+            "level_en": LANG_LEVELS,
+        }
+        if any(values.get(key) not in dict(choices) for key, choices in selections.items()):
+            return True
+        if not all((values.get(key) or "").strip() for key in CAMPUS_TEXTS):
+            return True
+        return not self._his_acad_active("his.acad.digital.tool", values.get("tool_ids") or [])
 
     def _his_acad_active(self, model, ids):
         ids = [i for i in ids if isinstance(i, int) and i > 0]
@@ -210,6 +314,20 @@ class HrApplicant(models.Model):
             return errors
         specialty = self._his_acad_active("his.academic.specialty", [values.get("specialty_id") or 0])
         dayparts = self._his_acad_active("his.acad.daypart", values["daypart_ids"])
+        university = self._his_acad_active("his.acad.university", [values.get("university_id") or 0])
+        Wish = self.env["his.acad.wish"]
+        wishes = Wish._his_clean(values["wishes"], MAX_WISHES)
+        campus = values.get("campus") == "yes" and bool(self._his_acad_online_modules())
+        online = Wish._his_clean(values.get("online_wishes"), MAX_ONLINE_WISHES, online=True) if campus else []
+        flags = {flag for _c, _i, vals in (*wishes, *online) for flag in LANG_FLAGS[vals["language"]]}
+        campus_vals = dict.fromkeys(CAMPUS_FIELDS.values(), False)
+        tools = self.env["his.acad.digital.tool"]
+        if campus:
+            campus_vals = {
+                field: values[key].strip()[:2000] if key in CAMPUS_TEXTS else values[key]
+                for key, field in CAMPUS_FIELDS.items()
+            }
+            tools = self._his_acad_active("his.acad.digital.tool", values["tool_ids"])
         app.write(
             {
                 "his_acad_faculty_id": values["faculty_id"],
@@ -217,17 +335,27 @@ class HrApplicant(models.Model):
                 "his_acad_grade": values["grade"],
                 "his_acad_degree": values["degree"],
                 "his_acad_weekly_hours": values["hours"],
-                "his_acad_wish_ids": [(5, 0, 0)]
-                + [(0, 0, {"sequence": rank, "module_id": mid}) for rank, mid in enumerate(values["module_ids"], 1)],
+                "his_acad_wish_ids": [(5, 0, 0), *wishes, *online],
                 "his_acad_wishes_text": (values.get("wishes_text") or "").strip()[:2000] or False,
                 "his_acad_daypart_ids": [(6, 0, dayparts.ids)],
-                "his_acad_teach_ar": bool(values.get("teach_ar")),
-                "his_acad_teach_fr": bool(values.get("teach_fr")),
-                "his_acad_teach_en": bool(values.get("teach_en")),
+                "his_acad_days_unknown": bool(values.get("days_unknown")),
+                "his_acad_teach_ar": "ar" in flags,
+                "his_acad_teach_fr": "fr" in flags,
+                "his_acad_teach_en": "en" in flags,
+                "his_acad_name_ar": values["name_ar"].strip()[:128],
+                "his_acad_university_id": university[:1].id,
+                "his_acad_university_other": False
+                if university
+                else (values.get("university_other") or "").strip()[:256],
+                "his_acad_specialization": values["specialization"].strip()[:256],
+                "his_acad_years_teaching": values["years_teaching"],
+                "his_acad_campus": values.get("campus") or False,
+                **campus_vals,
+                "his_acad_tool_ids": [(6, 0, tools.ids)],
                 "his_pool_consent": True,
                 "his_acad_form_on": fields.Datetime.now(),
                 "his_acad_state": "in_pool",
-                **({"partner_phone": values["phone"].strip()[:40]} if (values.get("phone") or "").strip() else {}),
+                "partner_phone": values["phone"].strip()[:40],
             }
         )
         app._his_link_person()

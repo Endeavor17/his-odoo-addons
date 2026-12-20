@@ -1,18 +1,48 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <!-- Corps du formulaire academique : partage par le lien personnel et par /jobs
-         (his_hr_academic_jobs). Attend v (valeurs), errors, ranks, faculties, specialties,
-         modules, grades, degrees, weekly_hours, dayparts. -->
+         (his_hr_academic_jobs). Attend v (valeurs), errors, ranks, online_ranks, faculties,
+         specialties, module_groups, online_groups, grades, degrees, weekly_hours, dayparts,
+         universities, wish_langs, lang_names, flipped_levels, lang_levels, tools. -->
     <template id="application_form" name="Academic Application Form">
         <div t-if="errors" class="alert alert-warning his-acad-errors">Please check the highlighted answers.</div>
         <section class="his-acad-block">
             <h2>Your profile</h2>
-            <div class="mb-3" t-att-class="'mb-3 his-acad-error his-acad-error-faculty' if 'faculty' in errors else 'mb-3'">
-                <label class="form-label" for="faculty_id">Department you wish to teach in</label>
-                <select class="form-select" name="faculty_id" id="faculty_id" required="required">
+            <div t-att-class="'mb-3 his-acad-error his-acad-error-name_ar' if 'name_ar' in errors else 'mb-3'">
+                <label class="form-label" for="name_ar">Full name in Arabic</label>
+                <input class="form-control" type="text" name="name_ar" id="name_ar" dir="rtl" maxlength="128" required="required" t-att-value="v['name_ar']"/>
+            </div>
+            <div t-att-class="'mb-3 his-acad-error his-acad-error-phone' if 'phone' in errors else 'mb-3'">
+                <label class="form-label" for="phone">Phone</label>
+                <input class="form-control" type="tel" name="phone" id="phone" maxlength="40" required="required" t-att-value="v['phone']"/>
+            </div>
+            <div t-att-class="'mb-3 his-acad-error his-acad-error-grade' if 'grade' in errors else 'mb-3'">
+                <label class="form-label" for="grade">Academic rank</label>
+                <select class="form-select" name="grade" id="grade" required="required">
                     <option value="">-</option>
-                    <option t-foreach="faculties" t-as="fac" t-att-value="fac.id" t-att-selected="fac.id == v['faculty_id']" t-out="fac.name"/>
+                    <option t-foreach="grades" t-as="grade" t-att-value="grade[0]" t-att-selected="grade[0] == v['grade']" t-out="grade[1]"/>
                 </select>
+            </div>
+            <div t-att-class="'mb-3 his-acad-error his-acad-error-degree' if 'degree' in errors else 'mb-3'">
+                <label class="form-label" for="degree">Highest degree</label>
+                <select class="form-select" name="degree" id="degree" required="required">
+                    <option value="">-</option>
+                    <option t-foreach="degrees" t-as="degree" t-att-value="degree[0]" t-att-selected="degree[0] == v['degree']" t-out="degree[1]"/>
+                </select>
+            </div>
+            <div t-att-class="'mb-3 his-acad-error his-acad-error-university' if 'university' in errors else 'mb-3'">
+                <label class="form-label" for="university_id">Your university or research institution</label>
+                <select class="form-select" name="university_id" id="university_id" required="required">
+                    <option value="">-</option>
+                    <option t-foreach="universities" t-as="uni" t-att-value="uni.id" t-att-selected="uni.id == v['university_id']" t-out="uni.name"/>
+                    <option value="other" t-att-selected="not v['university_id'] and (v['university_other'] or v['university_pick'] == 'other')">Other (not in the list)</option>
+                </select>
+                <label class="form-label mt-2" for="university_other">If it is not in the list, write its name</label>
+                <input class="form-control" type="text" name="university_other" id="university_other" maxlength="256" t-att-value="v['university_other']"/>
+            </div>
+            <div t-att-class="'mb-3 his-acad-error his-acad-error-specialization' if 'specialization' in errors else 'mb-3'">
+                <label class="form-label" for="specialization">Your exact specialization</label>
+                <input class="form-control" type="text" name="specialization" id="specialization" maxlength="256" required="required" t-att-value="v['specialization']"/>
             </div>
             <div class="mb-3">
                 <label class="form-label" for="specialty_id">Specialty (optional)</label>
@@ -21,62 +51,125 @@
                     <option t-foreach="specialties" t-as="spec" t-att-value="spec.id" t-att-selected="spec.id == v['specialty_id']" t-out="spec.name"/>
                 </select>
             </div>
-            <div class="mb-3" t-att-class="'mb-3 his-acad-error his-acad-error-grade' if 'grade' in errors else 'mb-3'">
-                <label class="form-label" for="grade">Academic rank</label>
-                <select class="form-select" name="grade" id="grade" required="required">
-                    <option value="">-</option>
-                    <option t-foreach="grades" t-as="grade" t-att-value="grade[0]" t-att-selected="grade[0] == v['grade']" t-out="grade[1]"/>
-                </select>
+            <div t-att-class="'mb-3 his-acad-error his-acad-error-years' if 'years' in errors else 'mb-3'">
+                <label class="form-label" for="years_teaching">Years of university teaching (0 if none)</label>
+                <input class="form-control" type="number" min="0" max="60" name="years_teaching" id="years_teaching" required="required" t-att-value="'' if v['years_teaching'] in (None, '') else str(v['years_teaching'])"/>
             </div>
-            <div class="mb-3" t-att-class="'mb-3 his-acad-error his-acad-error-degree' if 'degree' in errors else 'mb-3'">
-                <label class="form-label" for="degree">Highest degree</label>
-                <select class="form-select" name="degree" id="degree" required="required">
-                    <option value="">-</option>
-                    <option t-foreach="degrees" t-as="degree" t-att-value="degree[0]" t-att-selected="degree[0] == v['degree']" t-out="degree[1]"/>
-                </select>
-            </div>
-            <div class="mb-3" t-att-class="'mb-3 his-acad-error his-acad-error-hours' if 'hours' in errors else 'mb-3'">
-                <label class="form-label" for="hours">Weekly hours you can teach at HIS</label>
+        </section>
+        <section class="his-acad-block">
+            <h2>Your availability</h2>
+            <div t-att-class="'mb-3 his-acad-error his-acad-error-hours' if 'hours' in errors else 'mb-3'">
+                <label class="form-label" for="hours">Weekly hours you can teach at HIS, within the extra hours your home university allows</label>
                 <select class="form-select" name="hours" id="hours" required="required">
                     <option value="">-</option>
                     <option t-foreach="weekly_hours" t-as="hour" t-att-value="hour[0]" t-att-selected="hour[0] == v['hours']" t-out="hour[1]"/>
                 </select>
             </div>
-            <div class="mb-3">
-                <label class="form-label" for="phone">Phone</label>
-                <input class="form-control" type="tel" name="phone" id="phone" maxlength="40" t-att-value="v['phone']"/>
-            </div>
-        </section>
-        <section t-att-class="'his-acad-block his-acad-error his-acad-error-modules' if 'modules' in errors else 'his-acad-block'">
-            <h2>Modules you wish to teach</h2>
-            <p class="text-muted">Up to six, your first choice first.</p>
-            <div t-foreach="ranks" t-as="rank" class="his-acad-rank">
-                <label class="form-label" t-att-for="'module_%s' % rank">Choice <t t-out="rank"/></label>
-                <select class="form-select" t-att-name="'module_%s' % rank" t-att-id="'module_%s' % rank">
-                    <option value="">-</option>
-                    <option t-foreach="modules" t-as="mod" t-att-value="mod.id"
-                        t-att-selected="len(v['module_ids']) &gt;= rank and v['module_ids'][rank - 1] == mod.id"
-                        t-out="'%s – %s' % (mod.code, mod.name)"/>
-                </select>
-            </div>
-            <label class="form-label mt-2" for="wishes_text">Other modules or subjects (optional)</label>
-            <textarea class="form-control" name="wishes_text" id="wishes_text" rows="2" maxlength="2000" t-out="v['wishes_text']"/>
-        </section>
-        <section t-att-class="'his-acad-block his-acad-error his-acad-error-dayparts' if 'dayparts' in errors else 'his-acad-block'">
-            <h2>Your availability</h2>
-            <div class="his-acad-grid">
-                <div t-foreach="dayparts" t-as="part" class="form-check">
-                    <input class="form-check-input" type="checkbox" name="daypart_ids" t-att-value="part.id"
-                        t-att-id="'part_%s' % part.id" t-att-checked="part.id in v['daypart_ids']"/>
-                    <label class="form-check-label" t-att-for="'part_%s' % part.id" t-out="part.name"/>
+            <div t-att-class="'his-acad-error his-acad-error-dayparts' if 'dayparts' in errors else ''">
+                <p class="form-label">When can you teach at HIS?</p>
+                <div class="his-acad-grid">
+                    <div t-foreach="dayparts" t-as="part" class="form-check">
+                        <input class="form-check-input" type="checkbox" name="daypart_ids" t-att-value="part.id"
+                            t-att-id="'part_%s' % part.id" t-att-checked="part.id in v['daypart_ids']"/>
+                        <label class="form-check-label" t-att-for="'part_%s' % part.id" t-out="part.name"/>
+                    </div>
+                </div>
+                <div class="form-check mt-2">
+                    <input class="form-check-input" type="checkbox" name="days_unknown" id="days_unknown" t-att-checked="v['days_unknown']"/>
+                    <label class="form-check-label" for="days_unknown">I can't say yet: it depends on my timetable at my home university</label>
                 </div>
             </div>
         </section>
-        <section t-att-class="'his-acad-block his-acad-error his-acad-error-languages' if 'languages' in errors else 'his-acad-block'">
-            <h2>Languages you teach in</h2>
-            <div class="form-check"><input class="form-check-input" type="checkbox" name="teach_ar" id="teach_ar" t-att-checked="v['teach_ar']"/><label class="form-check-label" for="teach_ar">Arabic</label></div>
-            <div class="form-check"><input class="form-check-input" type="checkbox" name="teach_fr" id="teach_fr" t-att-checked="v['teach_fr']"/><label class="form-check-label" for="teach_fr">French</label></div>
-            <div class="form-check"><input class="form-check-input" type="checkbox" name="teach_en" id="teach_en" t-att-checked="v['teach_en']"/><label class="form-check-label" for="teach_en">English</label></div>
+        <section t-att-class="'his-acad-block his-acad-error his-acad-error-faculty' if 'faculty' in errors else 'his-acad-block'">
+            <h2>Department you wish to teach in</h2>
+            <select class="form-select" name="faculty_id" id="faculty_id" required="required" aria-label="Department you wish to teach in">
+                <option value="">-</option>
+                <option t-foreach="faculties" t-as="fac" t-att-value="fac.id" t-att-selected="fac.id == v['faculty_id']" t-out="fac.name"/>
+            </select>
+        </section>
+        <section t-att-class="'his-acad-block his-acad-error his-acad-error-modules' if 'modules' in errors else 'his-acad-block'">
+            <h2>Modules you wish to teach</h2>
+            <p class="text-muted">Up to three, your first choice first. Answer the questions under each module you choose.</p>
+            <t t-foreach="ranks" t-as="rank">
+                <t t-call="his_hr_academic.wish_fields">
+                    <t t-set="prefix" t-value="''"/>
+                    <t t-set="w" t-value="v['wishes'][rank - 1] if len(v['wishes']) &gt;= rank else {}"/>
+                    <t t-set="groups" t-value="module_groups"/>
+                </t>
+            </t>
+            <label class="form-label mt-2" for="wishes_text">Other modules or subjects (optional)</label>
+            <textarea class="form-control" name="wishes_text" id="wishes_text" rows="2" maxlength="2000" t-out="v['wishes_text']"/>
+        </section>
+        <section t-if="online_groups" t-att-class="'his-acad-block his-acad-error his-acad-error-campus' if 'campus' in errors else 'his-acad-block'">
+            <h2>Teaching online on Campus+</h2>
+            <p class="text-muted">Campus+ is the HIS digital learning platform (digital and flipped courses). If you answer yes, every question of this part is required.</p>
+            <t t-call="his_hr_academic.yes_no">
+                <t t-set="name" t-value="'campus'"/>
+                <t t-set="label">Are you interested in teaching on Campus+?</t>
+            </t>
+            <div class="his-acad-campus">
+                <h3>Online modules you wish to teach</h3>
+                <t t-foreach="online_ranks" t-as="rank">
+                    <t t-call="his_hr_academic.wish_fields">
+                        <t t-set="prefix" t-value="'o'"/>
+                        <t t-set="w" t-value="v['online_wishes'][rank - 1] if len(v['online_wishes']) &gt;= rank else {}"/>
+                        <t t-set="groups" t-value="online_groups"/>
+                    </t>
+                </t>
+                <div class="mb-3">
+                    <label class="form-label" for="flipped_level">Your knowledge of flipped learning</label>
+                    <select class="form-select" name="flipped_level" id="flipped_level">
+                        <option value="">-</option>
+                        <option t-foreach="flipped_levels" t-as="lvl" t-att-value="lvl[0]" t-att-selected="lvl[0] == v['flipped_level']" t-out="lvl[1]"/>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="flipped_definition">Flipped learning in your own words</label>
+                    <textarea class="form-control" name="flipped_definition" id="flipped_definition" rows="2" maxlength="2000" t-out="v['flipped_definition'] or ''"/>
+                </div>
+                <t t-call="his_hr_academic.yes_no">
+                    <t t-set="name" t-value="'redesigned'"/>
+                    <t t-set="label">Have you redesigned a course for online or blended learning?</t>
+                </t>
+                <div class="mb-3">
+                    <label class="form-label" for="concerns">Your main concerns about digital teaching platforms</label>
+                    <textarea class="form-control" name="concerns" id="concerns" rows="2" maxlength="2000" t-out="v['concerns'] or ''"/>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="handling">How did you handle them?</label>
+                    <textarea class="form-control" name="handling" id="handling" rows="2" maxlength="2000" t-out="v['handling'] or ''"/>
+                </div>
+                <t t-call="his_hr_academic.yes_no">
+                    <t t-set="name" t-value="'recorded_before'"/>
+                    <t t-set="label">Have you already appeared in teaching recordings?</t>
+                </t>
+                <t t-call="his_hr_academic.yes_no">
+                    <t t-set="name" t-value="'recording_ok'"/>
+                    <t t-set="label">Are you comfortable appearing in teaching recordings?</t>
+                </t>
+                <div class="mb-3">
+                    <p class="form-label">Your level in each language</p>
+                    <div class="his-acad-levels">
+                        <t t-foreach="[('level_ar', lang_names['ar']), ('level_fr', lang_names['fr']), ('level_en', lang_names['en'])]" t-as="row">
+                            <label class="form-label" t-att-for="row[0]" t-out="row[1]"/>
+                            <select class="form-select" t-att-name="row[0]" t-att-id="row[0]">
+                                <option value="">-</option>
+                                <option t-foreach="lang_levels" t-as="lvl" t-att-value="lvl[0]" t-att-selected="lvl[0] == v[row[0]]" t-out="lvl[1]"/>
+                            </select>
+                        </t>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <p class="form-label">Digital tools you have already used in your teaching</p>
+                    <div class="his-acad-grid">
+                        <div t-foreach="tools" t-as="tool" class="form-check">
+                            <input class="form-check-input" type="checkbox" name="tool_ids" t-att-value="tool.id"
+                                t-att-id="'tool_%s' % tool.id" t-att-checked="tool.id in v['tool_ids']"/>
+                            <label class="form-check-label" t-att-for="'tool_%s' % tool.id" t-out="tool.name"/>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </section>
         <section t-att-class="'his-acad-block his-acad-error his-acad-error-consent' if 'consent' in errors else 'his-acad-block'">
             <div class="form-check">
@@ -84,6 +177,74 @@
                 <label class="form-check-label" for="consent">I confirm that my answers are accurate and I agree that HIS keeps my application in its CV pool to contact me about teaching needs (Law 18-07). I can ask for its deletion at any time.</label>
             </div>
         </section>
+    </template>
+
+    <!-- Une question oui/non sans reponse cochee d'avance : un oubli est une erreur, pas un « non ».
+         Attend name, label (corps) et v. -->
+    <template id="yes_no" name="Academic Yes/No Question">
+        <fieldset class="mb-3">
+            <legend class="form-label fs-6" t-out="label"/>
+            <div class="form-check form-check-inline">
+                <input class="form-check-input" type="radio" t-att-name="name" t-att-id="'%s_yes' % name" value="yes" t-att-checked="v.get(name) == 'yes'"/>
+                <label class="form-check-label" t-att-for="'%s_yes' % name">Yes</label>
+            </div>
+            <div class="form-check form-check-inline">
+                <input class="form-check-input" type="radio" t-att-name="name" t-att-id="'%s_no' % name" value="no" t-att-checked="v.get(name) == 'no'"/>
+                <label class="form-check-label" t-att-for="'%s_no' % name">No</label>
+            </div>
+        </fieldset>
+    </template>
+
+    <!-- Un voeu et ses quatre questions (formulaire de candidature et sondage de renouvellement).
+         Attend prefix ('' en classe, 'o' en ligne), rank, w (dict), groups [(libelle, modules)],
+         wish_langs. -->
+    <template id="wish_fields" name="Wished Module Questions">
+        <div class="his-acad-wish">
+            <label class="form-label" t-att-for="'%smodule_%s' % (prefix, rank)">Choice <t t-out="rank"/></label>
+            <select class="form-select" t-att-name="'%smodule_%s' % (prefix, rank)" t-att-id="'%smodule_%s' % (prefix, rank)">
+                <option value="">-</option>
+                <optgroup t-foreach="groups" t-as="group" t-att-label="group[0]">
+                    <option t-foreach="group[1]" t-as="mod" t-att-value="mod.id" t-att-selected="mod.id == w.get('module_id')"
+                        t-out="'%s – %s' % (mod.code, mod.name)"/>
+                </optgroup>
+            </select>
+            <div class="his-acad-wish-details">
+                <t t-foreach="[('taught', 'taught_before'), ('inspec', 'in_specialty')]" t-as="q">
+                    <fieldset>
+                        <legend class="form-label fs-6">
+                            <t t-if="q[0] == 'taught'">Have you taught this module before?</t>
+                            <t t-else="">Is it in your exact specialization?</t>
+                        </legend>
+                        <t t-foreach="['yes', 'no']" t-as="answer">
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" t-att-name="'%s%s_%s' % (prefix, q[0], rank)" t-att-value="answer"
+                                    t-att-id="'%s%s_%s_%s' % (prefix, q[0], rank, answer)" t-att-checked="w.get(q[1]) == answer"/>
+                                <label class="form-check-label" t-att-for="'%s%s_%s_%s' % (prefix, q[0], rank, answer)">
+                                    <t t-if="answer == 'yes'">Yes</t><t t-else="">No</t>
+                                </label>
+                            </div>
+                        </t>
+                    </fieldset>
+                </t>
+                <div>
+                    <label class="form-label" t-att-for="'%slang_%s' % (prefix, rank)">Teaching language</label>
+                    <select class="form-select" t-att-name="'%slang_%s' % (prefix, rank)" t-att-id="'%slang_%s' % (prefix, rank)">
+                        <option value="">-</option>
+                        <option t-foreach="wish_langs" t-as="lang" t-att-value="lang[0]" t-att-selected="lang[0] == w.get('language')" t-out="lang[1]"/>
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label" t-att-for="'%syears_%s' % (prefix, rank)">Years teaching this module</label>
+                    <select class="form-select" t-att-name="'%syears_%s' % (prefix, rank)" t-att-id="'%syears_%s' % (prefix, rank)">
+                        <option value="">-</option>
+                        <t t-foreach="range(11)" t-as="year">
+                            <option t-if="year &lt; 10" t-att-value="str(year)" t-att-selected="year == w.get('years_taught')" t-out="year"/>
+                            <option t-else="" t-att-value="str(year)" t-att-selected="year == w.get('years_taught')">10 or more</option>
+                        </t>
+                    </select>
+                </div>
+            </div>
+        </div>
     </template>
 
     <template id="application_page" name="Academic Application Page">
@@ -152,7 +313,12 @@
             .his-acad .his-acad-error { border-top-color: #c0392b; }
             .his-acad .his-acad-error h2, .his-acad .his-acad-error .form-label, .his-acad .his-acad-error .form-check-label { color: #c0392b; }
             .his-acad .his-acad-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .25rem 1rem; }
-            .his-acad .his-acad-rank { margin-bottom: .5rem; }
+            .his-acad .his-acad-wish { border-inline-start: 3px solid #dde5e8; padding-inline-start: .75rem; margin-bottom: 1rem; }
+            .his-acad .his-acad-wish-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .25rem 1rem; margin-top: .5rem; }
+            .his-acad .his-acad-wish-details legend { margin-bottom: .1rem; }
+            .his-acad .his-acad-levels { display: grid; grid-template-columns: max-content 1fr; gap: .5rem 1rem; align-items: center; }
+            .his-acad h3 { color: var(--his-navy); font-size: 1rem; margin: 1rem 0 .5rem; }
+            @media (max-width: 575.98px) { .his-acad .his-acad-wish-details { grid-template-columns: 1fr; } }
             .his-acad .form-control, .his-acad .form-select, .his-acad .btn, .his-acad .alert { border-radius: 0; }
             .his-acad .form-check { padding-inline-start: 1.75rem; }
             .his-acad .form-check-input { float: inline-start; margin-inline-start: -1.75rem; }

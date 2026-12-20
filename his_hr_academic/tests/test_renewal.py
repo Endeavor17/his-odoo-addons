@@ -62,6 +62,13 @@ class RenewalMixin:
         return self.env["his.acad.renewal"].sudo().search([("semester_id", "=", self.semester.id)], order="id")
 
 
+def wishes(*modules, **kw):
+    return [
+        {"module_id": m.id, "taught_before": "yes", "in_specialty": "yes", "language": "fr", "years_taught": 1, **kw}
+        for m in modules
+    ]
+
+
 @tagged("post_install", "-at_install")
 class TestRenewal(RenewalMixin, ContractMixin, InterviewMixin, HisAcadCase):
     @classmethod
@@ -133,7 +140,7 @@ class TestRenewal(RenewalMixin, ContractMixin, InterviewMixin, HisAcadCase):
         errors = renewal._his_portal_answer(
             {
                 "continue_wish": "yes",
-                "module_ids": [self.mod_b.id, self.mod_a.id, self.mod_b.id],
+                "wishes": wishes(self.mod_b, self.mod_a),
                 "daypart_ids": self.env["his.acad.daypart"].search([], limit=2).ids,
                 "weekly_hours": 6,
                 "comment": "Plutot le matin",
@@ -187,7 +194,7 @@ class TestRenewal(RenewalMixin, ContractMixin, InterviewMixin, HisAcadCase):
         self._open()
         renewal = self._renewals()[0]
         renewal._his_portal_answer(
-            {"continue_wish": "yes", "module_ids": [self.mod_a.id], "weekly_hours": 4}, today=date(2027, 6, 1)
+            {"continue_wish": "yes", "wishes": wishes(self.mod_a), "weekly_hours": 4}, today=date(2027, 6, 1)
         )
         self.env["his.acad.remark"].with_user(self.users["quality"]).create(
             {"person_id": renewal.person_id.id, "body": "r"}
@@ -209,9 +216,37 @@ class TestRenewal(RenewalMixin, ContractMixin, InterviewMixin, HisAcadCase):
         self._open()
         renewal = self._renewals()[0]
         renewal._his_portal_answer(
-            {"continue_wish": "no", "module_ids": [self.mod_a.id], "weekly_hours": 5}, today=date(2027, 6, 1)
+            {"continue_wish": "no", "wishes": wishes(self.mod_a), "weekly_hours": 5, "hours_unknown": True},
+            today=date(2027, 6, 1),
         )
         self.assertEqual((renewal.wish_ids, renewal.weekly_hours), (self.env["his.acad.wish"], 0))
+        self.assertFalse(renewal.hours_unknown)
+
+    def test_answer_keeps_the_module_details(self):
+        self._open()
+        renewal = self._renewals()[0]
+        values = {"continue_wish": "yes", "wishes": wishes(self.mod_a, language="ar_en", years_taught=10)}
+        today = date(2027, 6, 1)
+        self.assertTrue(renewal._his_portal_answer(dict(values), today=today), "hours or can't say yet")
+        self.assertTrue(
+            renewal._his_portal_answer(
+                {**values, "wishes": wishes(self.mod_a, language=False), "weekly_hours": 4}, today=today
+            )
+        )
+        self.assertTrue(
+            renewal._his_portal_answer(
+                {**values, "wishes": wishes(self.mod_a, self.mod_a), "weekly_hours": 4}, today=today
+            )
+        )
+        self.assertEqual(renewal.state, "form_sent")
+        self.assertEqual(
+            renewal._his_portal_answer({**values, "hours_unknown": True, "days_unknown": True}, today=today), []
+        )
+        self.assertEqual(
+            (renewal.state, renewal.weekly_hours, renewal.hours_unknown, renewal.days_unknown),
+            ("answered", 0, True, True),
+        )
+        self.assertEqual((renewal.wish_ids.language, renewal.wish_ids.years_taught), ("ar_en", 10))
 
     def test_open_refused_after_deadline(self):
         with self.assertRaises(UserError):
@@ -302,8 +337,18 @@ class TestRenewalPortal(RenewalMixin, ContractMixin, InterviewMixin, HisAcadCase
                 "csrf_token": self._csrf(url),
                 "continue_wish": "yes",
                 "module_1": str(self.mod_b.id),
+                "taught_1": "yes",
+                "inspec_1": "no",
+                "lang_1": "en",
+                "years_1": "3",
                 "module_2": str(self.mod_a.id),
-                "weekly_hours": "6",
+                "taught_2": "no",
+                "inspec_2": "yes",
+                "lang_2": "fr",
+                "years_2": "0",
+                "weekly_hours": "",
+                "hours_unknown": "on",
+                "days_unknown": "on",
                 "comment": "ok",
             },
         )
@@ -311,6 +356,14 @@ class TestRenewalPortal(RenewalMixin, ContractMixin, InterviewMixin, HisAcadCase
         self.assertEqual(self.my_renewal.state, "answered")
         self.assertNotRegex(self.url_open("/my/teaching").text, re.compile(todo, re.S), "answered: nothing left to do")
         self.assertEqual(self.my_renewal.wish_ids.sorted("sequence").module_id, self.mod_b | self.mod_a)
+        first = self.my_renewal.wish_ids.sorted("sequence")[0]
+        self.assertEqual(
+            (first.taught_before, first.in_specialty, first.language, first.years_taught), ("yes", "no", "en", 3)
+        )
+        self.assertTrue(self.my_renewal.hours_unknown and self.my_renewal.days_unknown)
+        page = self.url_open(url).text
+        self.assertRegex(page, r'name="hours_unknown"[^>]*checked')
+        self.assertRegex(page, r'name="lang_1"')
 
     def test_renewal_opened_first_is_whole_in_the_teachers_language(self):
         # The link of the mail opens this page first: no language cookie yet.
