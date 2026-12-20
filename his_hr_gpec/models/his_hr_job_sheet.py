@@ -83,7 +83,9 @@ class HisHrJobSheet(models.Model):
     @api.model
     def _his_manager_job_ids(self, user):
         Employee = self.env["hr.employee"].sudo()
-        team = Employee.search(["|", ("parent_id.user_id", "=", user.id), ("department_id.manager_id.user_id", "=", user.id)])
+        team = Employee.search(
+            ["|", ("parent_id.user_id", "=", user.id), ("department_id.manager_id.user_id", "=", user.id)]
+        )
         return team.job_id
 
     def _his_allowed(self):
@@ -119,18 +121,20 @@ class HisHrJobSheet(models.Model):
                     raise AccessError(self.env._("This job sheet is not yours to change at this step."))
         return super().write(vals)
 
-    def unlink(self):
+    @api.ondelete(at_uninstall=False)
+    def _unlink_only_drafts_by_talent(self):
         if not self.env.su and (
             not self.env.user.has_group(TALENT) or self.filtered(lambda s: s.state in ("current", "superseded"))
         ):
             raise AccessError(self.env._("A validated job sheet is kept in the history."))
-        return super().unlink()
 
     # --- Parcours -------------------------------------------------------------------
 
     def _his_make_current(self):
         for rec in self:
-            older = self.sudo().search([("job_id", "=", rec.job_id.id), ("state", "=", "current"), ("id", "!=", rec.id)])
+            older = self.sudo().search(
+                [("job_id", "=", rec.job_id.id), ("state", "=", "current"), ("id", "!=", rec.id)]
+            )
             older.write({"state": "superseded"})
             rec.sudo().write({"state": "current", "decided_by_id": self.env.uid, "decided_on": fields.Date.today()})
 
@@ -159,7 +163,11 @@ class HisHrJobSheet(models.Model):
             if not (rec.reason or "").strip():
                 raise UserError(self.env._("Write the reason for the change first."))
             rec.sudo().write({"state": "proposed", "proposed_on": fields.Date.today()})
-            talent = rec.job_id.company_id._his_hr_user("talent") if rec.job_id.company_id else self.env.company._his_hr_user("talent")
+            talent = (
+                rec.job_id.company_id._his_hr_user("talent")
+                if rec.job_id.company_id
+                else self.env.company._his_hr_user("talent")
+            )
             rec.sudo().activity_schedule(
                 "mail.mail_activity_data_todo",
                 summary=talent._his_lang_env()._("Job sheet change proposed: %s", rec.job_id.name),
@@ -181,7 +189,12 @@ class HisHrJobSheet(models.Model):
         self._his_check_talent()
         for rec in self.filtered(lambda s: s.state == "proposed"):
             rec.sudo().write(
-                {"state": "refused", "refusal_reason": reason, "decided_by_id": self.env.uid, "decided_on": fields.Date.today()}
+                {
+                    "state": "refused",
+                    "refusal_reason": reason,
+                    "decided_by_id": self.env.uid,
+                    "decided_on": fields.Date.today(),
+                }
             )
             rec.sudo().activity_ids.unlink()
             rec._his_tell_proposer(self.env._("Your job sheet change was not kept."))
@@ -207,7 +220,9 @@ class HisHrJobSheetRefuse(models.TransientModel):
 class HrJob(models.Model):
     _inherit = "hr.job"
 
-    his_sheet_id = fields.Many2one("his.hr.job.sheet", string="Job Sheet", compute="_compute_his_sheet", compute_sudo=True)
+    his_sheet_id = fields.Many2one(
+        "his.hr.job.sheet", string="Job Sheet", compute="_compute_his_sheet", compute_sudo=True
+    )
     his_sheet_count = fields.Integer(compute="_compute_his_sheet", compute_sudo=True)
 
     def _compute_his_sheet(self):

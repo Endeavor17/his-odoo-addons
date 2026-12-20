@@ -1,5 +1,4 @@
 from dateutil.relativedelta import relativedelta
-
 from odoo import api, fields, models
 
 from .common import CATEGORY_COLUMNS, _param_int
@@ -55,14 +54,19 @@ class HisHrGpecTableLine(models.Model):
                     if not team:
                         continue
                     job_reviews = reviews.filtered(lambda r, t=team: r.employee_id in t)
-                    filed = self.env["his.hr.departure"].sudo().search(
-                        [
-                            ("employee_id", "in", team.ids),
-                            ("state", "!=", "cancelled"),
-                            ("effective_date", ">=", today),
-                            ("effective_date", "<=", horizon),
-                        ]
-                    ).employee_id
+                    filed = (
+                        self.env["his.hr.departure"]
+                        .sudo()
+                        .search(
+                            [
+                                ("employee_id", "in", team.ids),
+                                ("state", "!=", "cancelled"),
+                                ("effective_date", ">=", today),
+                                ("effective_date", "<=", horizon),
+                            ]
+                        )
+                        .employee_id
+                    )
                     ending = job_reviews.filtered(
                         lambda r, done=sheet.state == "done": any(
                             a.kind == "non_renewal" and (a.decision == "approved" if done else a.decision != "rejected")
@@ -96,7 +100,12 @@ class HisHrGpecTableLine(models.Model):
     def _his_planned(self, job, year):
         if not job:
             return 0
-        return self.env["his.hr.headcount.plan"].sudo().search([("job_id", "=", job.id), ("year", "=", year)], limit=1).planned
+        return (
+            self.env["his.hr.headcount.plan"]
+            .sudo()
+            .search([("job_id", "=", job.id), ("year", "=", year)], limit=1)
+            .planned
+        )
 
     @api.model
     def _his_open_requests(self, job):

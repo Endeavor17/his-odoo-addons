@@ -1,5 +1,4 @@
 from dateutil.relativedelta import relativedelta
-
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
 
@@ -57,7 +56,9 @@ class HisHrGpecSheet(models.Model):
             sheet.director_run = sheet.kind in ("management", "hr")
 
     def _compute_review_count(self):
-        counts = dict(self.env["his.hr.gpec.review"]._read_group([("sheet_id", "in", self.ids)], ["sheet_id"], ["__count"]))
+        counts = dict(
+            self.env["his.hr.gpec.review"]._read_group([("sheet_id", "in", self.ids)], ["sheet_id"], ["__count"])
+        )
         for sheet in self:
             sheet.review_count = counts.get(sheet, 0)
 
@@ -205,9 +206,7 @@ class HisHrGpecSheet(models.Model):
         for sheet in self.sudo():
             undecided = sheet.review_ids.action_ids.filtered(lambda a: not a.decision)
             if undecided:
-                raise UserError(
-                    _("Decide every proposed action first (%s left).", len(undecided))
-                )
+                raise UserError(_("Decide every proposed action first (%s left).", len(undecided)))
         for sheet in self.sudo():
             sheet._his_close_tasks()
             sheet._his_route()
@@ -250,7 +249,9 @@ class HisHrGpecSheet(models.Model):
                     owner = self._his_holder_not(("talent", "head"), emp)
                 else:
                     manager = emp.sudo().parent_id.user_id
-                    owner = manager if manager and manager != emp.user_id else self._his_holder_not(("talent", "head"), emp)
+                    owner = (
+                        manager if manager and manager != emp.user_id else self._his_holder_not(("talent", "head"), emp)
+                    )
                 line.development_action_id = Action.create(
                     {
                         "employee_id": emp.id,
@@ -273,7 +274,9 @@ class HisHrGpecSheet(models.Model):
                 label = dict(line._fields["kind"]._description_selection(user._his_lang_env())).get(line.kind)
                 self._his_task(
                     user,
-                    user._his_lang_env()._("Apply the incentive decided for %(employee)s: %(kind)s", employee=emp.name, kind=label),
+                    user._his_lang_env()._(
+                        "Apply the incentive decided for %(employee)s: %(kind)s", employee=emp.name, kind=label
+                    ),
                     due,
                 )
                 line.activity_done = True
@@ -310,10 +313,10 @@ class HisHrGpecSheet(models.Model):
             raise AccessError(_("GPEC sheets are created by preparing the campaign."))
         return super().create(vals_list)
 
-    def unlink(self):
+    @api.ondelete(at_uninstall=False)
+    def _unlink_never_by_hand(self):
         if not self.env.su:
             raise AccessError(_("A GPEC sheet is removed with its campaign."))
-        return super().unlink()
 
     def action_open_reviews(self):
         self.ensure_one()
@@ -394,7 +397,11 @@ class HisHrGpecDecision(models.Model):
             )
         else:
             user = sheet._his_actor("decide" if sheet.director_run else "prepare")
-            sheet._his_task(user, user._his_lang_env()._("GPEC decision for %(sheet)s: %(name)s", sheet=sheet.name, name=self.name), today + relativedelta(days=30))
+            sheet._his_task(
+                user,
+                user._his_lang_env()._("GPEC decision for %(sheet)s: %(name)s", sheet=sheet.name, name=self.name),
+                today + relativedelta(days=30),
+            )
         self.routed = True
 
     def _his_guard(self):

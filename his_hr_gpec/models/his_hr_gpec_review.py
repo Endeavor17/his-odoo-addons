@@ -1,7 +1,8 @@
 from odoo import _, api, fields, models
+from odoo.addons.his_hr_evaluation.models.common import RATINGS
 from odoo.exceptions import AccessError, UserError, ValidationError
 
-from .common import ACTION_KINDS, HR_READ, POTENTIALS, RATINGS
+from .common import ACTION_KINDS, HR_READ, POTENTIALS
 
 TALENT_FIELDS = {
     "potential",
@@ -75,7 +76,9 @@ class HisHrGpecReview(models.Model):
     gap_state = fields.Selection(
         [("gap", "Gap"), ("ok", "No Gap"), ("unknown", "No Required Skills")], string="Skill Gap", readonly=True
     )
-    gap_skill_ids = fields.Many2many("hr.skill", "his_gpec_review_gap_rel", string="Missing or Below Level", readonly=True)
+    gap_skill_ids = fields.Many2many(
+        "hr.skill", "his_gpec_review_gap_rel", string="Missing or Below Level", readonly=True
+    )
     matching_score = fields.Integer(string="Matching Score (%)", readonly=True)
 
     eval_incentive = fields.Selection(
@@ -257,10 +260,10 @@ class HisHrGpecReview(models.Model):
                 rec.sudo().category_id = rec.proposed_category_id
         return res
 
-    def unlink(self):
+    @api.ondelete(at_uninstall=False)
+    def _unlink_never_by_hand(self):
         if not self.env.su:
             raise AccessError(_("A GPEC review is removed with its campaign."))
-        return super().unlink()
 
     # --- Test de niveau (Δ3) --------------------------------------------------------
 
@@ -318,7 +321,11 @@ class HisHrGpecAction(models.Model):
     def _his_allowed(self, vals):
         review = self.sudo().review_id
         if set(vals) <= {"decision"}:
-            return review.sheet_id.state == "decision" and review.sheet_id._his_can("decide") and not _is_own(self.env, review)
+            return (
+                review.sheet_id.state == "decision"
+                and review.sheet_id._his_can("decide")
+                and not _is_own(self.env, review)
+            )
         return "decision" not in vals and _can_fill(self.env, review)
 
     @api.model_create_multi
@@ -337,9 +344,9 @@ class HisHrGpecAction(models.Model):
                     raise AccessError(_("This action is not yours to change at this step."))
         return super().write(vals)
 
-    def unlink(self):
+    @api.ondelete(at_uninstall=False)
+    def _unlink_while_preparing(self):
         if not self.env.su:
             for rec in self:
                 if not rec._his_allowed({"kind"}):
                     raise AccessError(_("Actions are removed while preparing or calibrating the review."))
-        return super().unlink()

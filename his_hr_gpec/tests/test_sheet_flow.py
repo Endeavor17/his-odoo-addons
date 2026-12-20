@@ -49,8 +49,10 @@ class TestSheetFlow(HisGpecCase):
     def test_return_to_calibration(self):
         self._fill(self.gpec)
         self._to_step(self.sheet, "validation")
-        wiz = self.env["his.hr.gpec.sheet.return"].with_user(self.head_user).create(
-            {"sheet_id": self.sheet.id, "reason": "Too many stars"}
+        wiz = (
+            self.env["his.hr.gpec.sheet.return"]
+            .with_user(self.head_user)
+            .create({"sheet_id": self.sheet.id, "reason": "Too many stars"})
         )
         wiz.action_confirm()
         self.assertEqual(self.sheet.state, "calibration")

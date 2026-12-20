@@ -3,7 +3,13 @@ from odoo.tests import tagged
 
 from .common import HisGpecCase
 
-MODELS = ("his.hr.gpec.campaign", "his.hr.gpec.sheet", "his.hr.gpec.review", "his.hr.gpec.action", "his.hr.gpec.table.line")
+MODELS = (
+    "his.hr.gpec.campaign",
+    "his.hr.gpec.sheet",
+    "his.hr.gpec.review",
+    "his.hr.gpec.action",
+    "his.hr.gpec.table.line",
+)
 
 
 @tagged("post_install", "-at_install")
@@ -38,7 +44,9 @@ class TestAccess(HisGpecCase):
         self.assertEqual(self._count(self.manager_user, "his.hr.gpec.review"), 0)
         self.sheet.state = "calibration"
         self.assertEqual(self._count(self.manager_user, "his.hr.gpec.review"), 1)
-        self.assertEqual(self._count(self.manager_user, "his.hr.gpec.review", [("employee_id", "=", self.manager_emp.id)]), 0)
+        self.assertEqual(
+            self._count(self.manager_user, "his.hr.gpec.review", [("employee_id", "=", self.manager_emp.id)]), 0
+        )
         self.assertEqual(self._count(self.receiving_user, "his.hr.gpec.review"), 0)
         mine = self._as(self.review, self.manager_user)
         self.assertEqual(mine.potential, "high")
@@ -81,8 +89,10 @@ class TestAccess(HisGpecCase):
 
     def test_hr_not_own_review(self):
         talent_emp = self.env["hr.employee"].create({"name": "Tarik", "user_id": self.talent_user.id})
-        forced = self.env["his.hr.gpec.review"].sudo().create(
-            {"campaign_id": self.gpec.id, "sheet_id": self.sheet.id, "employee_id": talent_emp.id}
+        forced = (
+            self.env["his.hr.gpec.review"]
+            .sudo()
+            .create({"campaign_id": self.gpec.id, "sheet_id": self.sheet.id, "employee_id": talent_emp.id})
         )
         self.assertEqual(self._count(self.talent_user, "his.hr.gpec.review", [("id", "=", forced.id)]), 0)
 

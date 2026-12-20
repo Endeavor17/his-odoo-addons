@@ -27,7 +27,13 @@ class TestRouting(HisGpecCase):
             {"sheet_id": self.sheet.id, "kind": "recruitment", "name": "One more analyst", "job_id": self.job_g.id}
         )
         self.train = Decision.create(
-            {"sheet_id": self.sheet.id, "kind": "training", "name": "Excel for all", "theme_id": self.theme.id, "headcount": 4}
+            {
+                "sheet_id": self.sheet.id,
+                "kind": "training",
+                "name": "Excel for all",
+                "theme_id": self.theme.id,
+                "headcount": 4,
+            }
         )
 
     def _line(self, kind):
@@ -92,7 +98,9 @@ class TestRouting(HisGpecCase):
     def test_route_department_training(self):
         self._decide()
         need = self.train.sudo().training_need_id
-        self.assertEqual((need.source, need.department_id, need.headcount, need.theme_id), ("gpec", self.dept_a, 4, self.theme))
+        self.assertEqual(
+            (need.source, need.department_id, need.headcount, need.theme_id), ("gpec", self.dept_a, 4, self.theme)
+        )
 
     def test_route_other_kinds_task_talent(self):
         self.env["his.hr.gpec.decision"].with_user(self.director_user).create(

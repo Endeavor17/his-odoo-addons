@@ -1,7 +1,6 @@
-from psycopg2 import IntegrityError
-
 from odoo.tests import tagged
 from odoo.tools import mute_logger
+from psycopg2 import IntegrityError
 
 from .common import HisGpecCase
 
@@ -38,7 +37,9 @@ class TestPrepare(HisGpecCase):
         self.dept_a.parent_id = self.dept_b
         self._ev(self.manager_emp)
         sheet = self._review(self._prepared(), self.manager_emp).sheet_id
-        self.assertEqual((sheet.kind, sheet.department_id, sheet.manager_user_id), ("department", self.dept_b, self.receiving_user))
+        self.assertEqual(
+            (sheet.kind, sheet.department_id, sheet.manager_user_id), ("department", self.dept_b, self.receiving_user)
+        )
 
     def test_hr_staff_in_hr_team(self):
         head_emp = self._emp_of(self.head_user)

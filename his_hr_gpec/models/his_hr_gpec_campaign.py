@@ -53,7 +53,9 @@ class HisHrGpecCampaign(models.Model):
         groups = Sheet._read_group([("campaign_id", "in", self.ids)], ["campaign_id", "state"], ["__count"])
         counts = {(c.id, s): n for c, s, n in groups}
         reviews = dict(
-            self.env["his.hr.gpec.review"].sudo()._read_group([("campaign_id", "in", self.ids)], ["campaign_id"], ["__count"])
+            self.env["his.hr.gpec.review"]
+            .sudo()
+            ._read_group([("campaign_id", "in", self.ids)], ["campaign_id"], ["__count"])
         )
         for campaign in self:
             for state, _label in SHEET_STATES:
@@ -124,8 +126,10 @@ class HisHrGpecCampaign(models.Model):
         for campaign in self.sudo():
             if campaign.state == "closed":
                 raise UserError(self.env._("This campaign is closed."))
-            evaluations = self.env["his.hr.evaluation"].sudo().search(
-                [("campaign_id", "=", campaign.evaluation_campaign_id.id), ("state", "in", ("shared", "done"))]
+            evaluations = (
+                self.env["his.hr.evaluation"]
+                .sudo()
+                .search([("campaign_id", "=", campaign.evaluation_campaign_id.id), ("state", "in", ("shared", "done"))])
             )
             by_employee = {ev.employee_id.id: ev for ev in evaluations}
             listed = set(campaign.review_ids.employee_id.ids)
@@ -155,7 +159,11 @@ class HisHrGpecCampaign(models.Model):
         return True
 
     def _his_check_hr_or_director(self):
-        if not (self.env.su or self.env.user.has_group(TALENT) or self.env.user.has_group("his_hr_dossier.group_hr_director")):
+        if not (
+            self.env.su
+            or self.env.user.has_group(TALENT)
+            or self.env.user.has_group("his_hr_dossier.group_hr_director")
+        ):
             raise AccessError(self.env._("Only HR or the Director refreshes the GPEC table."))
 
     def _his_build_table(self):
@@ -182,7 +190,11 @@ class HisHrGpecCampaign(models.Model):
         return self._his_reviews_action()
 
     def action_open_ninebox(self):
-        return self._his_reviews_action("pivot,list,form", {"pivot_row_groupby": ["performance"], "pivot_column_groupby": ["potential"]})
+        return self._his_reviews_action(
+            "pivot,list,form", {"pivot_row_groupby": ["performance"], "pivot_column_groupby": ["potential"]}
+        )
 
     def action_open_by_category(self):
-        return self._his_reviews_action("pivot,list,form", {"pivot_row_groupby": ["department_id"], "pivot_column_groupby": ["category_id"]})
+        return self._his_reviews_action(
+            "pivot,list,form", {"pivot_row_groupby": ["department_id"], "pivot_column_groupby": ["category_id"]}
+        )

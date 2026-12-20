@@ -47,7 +47,9 @@ class TestReview(HisGpecCase):
         review = self._sara()
         with self.assertRaises(UserError):
             review.action_send_test()
-        survey = self.env["survey.survey"].create({"title": "English level (gpec)", "scoring_type": "scoring_with_answers"})
+        survey = self.env["survey.survey"].create(
+            {"title": "English level (gpec)", "scoring_type": "scoring_with_answers"}
+        )
         review.survey_id = survey
         review.action_send_test()
         answer = review.test_answer_id
@@ -70,8 +72,17 @@ class TestReview(HisGpecCase):
         Action.create({"review_id": review.id, "kind": "training", "name": "Excel", "theme_id": self.theme.id})
 
     def test_open_actions_shown(self):
-        action = self.env["his.hr.development.action"].sudo().create(
-            {"employee_id": self.employee.id, "kind": "coaching", "name": "Coach (open)", "owner_id": self.manager_user.id}
+        action = (
+            self.env["his.hr.development.action"]
+            .sudo()
+            .create(
+                {
+                    "employee_id": self.employee.id,
+                    "kind": "coaching",
+                    "name": "Coach (open)",
+                    "owner_id": self.manager_user.id,
+                }
+            )
         )
         self.assertIn(action, self._sara().open_action_ids)
 
@@ -80,7 +91,12 @@ class TestReview(HisGpecCase):
         g26 = self._gpec(year=2026, evaluation_campaign_id=eval26.id)
         sheet26 = g26._his_sheet_for("department", self.dept_a.id)
         self.env["his.hr.gpec.review"].sudo().create(
-            {"campaign_id": g26.id, "sheet_id": sheet26.id, "employee_id": self.employee.id, "category_id": self.cat["solid"].id}
+            {
+                "campaign_id": g26.id,
+                "sheet_id": sheet26.id,
+                "employee_id": self.employee.id,
+                "category_id": self.cat["solid"].id,
+            }
         )
         self.assertEqual(self._sara().previous_category_id, self.cat["solid"])
 
@@ -94,8 +110,10 @@ class TestReview(HisGpecCase):
             review.write({"performance": "4"})
         with self.assertRaises(AccessError):
             self._as(review, self.director_user).write({"potential": "high"})
-        line = self.env["his.hr.gpec.action"].with_user(self.talent_user).create(
-            {"review_id": review.id, "kind": "coaching", "name": "Coach"}
+        line = (
+            self.env["his.hr.gpec.action"]
+            .with_user(self.talent_user)
+            .create({"review_id": review.id, "kind": "coaching", "name": "Coach"})
         )
         with self.assertRaises(AccessError):
             line.write({"decision": "approved"})

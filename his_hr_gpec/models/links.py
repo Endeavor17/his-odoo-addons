@@ -28,7 +28,9 @@ class HisHrContractReview(models.Model):
     his_gpec_non_renewal = fields.Boolean(
         string="GPEC: Do Not Renew", compute="_compute_his_gpec", groups="his_hr_dossier.group_hr_head"
     )
-    his_gpec_year = fields.Integer(string="GPEC Year", compute="_compute_his_gpec", groups="his_hr_dossier.group_hr_head")
+    his_gpec_year = fields.Integer(
+        string="GPEC Year", compute="_compute_his_gpec", groups="his_hr_dossier.group_hr_head"
+    )
 
     @api.depends("employee_id")
     @api.depends_context("uid")

@@ -20,8 +20,10 @@ class TestLinks(HisGpecCase):
 
     def test_contract_review_shows_non_renewal(self):
         self._decided()
-        cr = self.env["his.hr.contract.review"].sudo().create(
-            {"employee_id": self.employee.id, "kind": "contract_end", "due_date": "2027-04-30"}
+        cr = (
+            self.env["his.hr.contract.review"]
+            .sudo()
+            .create({"employee_id": self.employee.id, "kind": "contract_end", "due_date": "2027-04-30"})
         )
         head = self._as(cr, self.head_user)
         self.assertTrue(head.his_gpec_non_renewal)
@@ -39,8 +41,10 @@ class TestLinks(HisGpecCase):
     def test_empty_for_own(self):
         head_emp = self._emp_of(self.head_user)
         self._decided(head_emp)
-        cr = self.env["his.hr.contract.review"].sudo().create(
-            {"employee_id": head_emp.id, "kind": "contract_end", "due_date": "2027-04-30"}
+        cr = (
+            self.env["his.hr.contract.review"]
+            .sudo()
+            .create({"employee_id": head_emp.id, "kind": "contract_end", "due_date": "2027-04-30"})
         )
         self.assertFalse(self._as(cr, self.head_user).his_gpec_non_renewal)
 

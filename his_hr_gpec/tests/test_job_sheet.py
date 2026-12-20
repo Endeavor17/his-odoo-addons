@@ -41,8 +41,10 @@ class TestJobSheet(HisGpecCase):
         draft = self.Sheet.with_user(self.manager_user).his_propose(self.job_g)
         draft.write({"reason": "Why not"})
         draft.action_submit()
-        wiz = self.env["his.hr.job.sheet.refuse"].with_user(self.talent_user).create(
-            {"sheet_id": draft.id, "reason": "Not now"}
+        wiz = (
+            self.env["his.hr.job.sheet.refuse"]
+            .with_user(self.talent_user)
+            .create({"sheet_id": draft.id, "reason": "Not now"})
         )
         wiz.action_confirm()
         self.assertEqual((draft.state, draft.refusal_reason, first.state), ("refused", "Not now", "current"))

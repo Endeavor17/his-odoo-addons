@@ -13,7 +13,12 @@ class TestTable(HisGpecCase):
 
     def test_counts(self):
         second = self.env["hr.employee"].create(
-            {"name": "Nadia Second", "department_id": self.dept_a.id, "job_id": self.job_g.id, "birthday": date(1967, 9, 1)}
+            {
+                "name": "Nadia Second",
+                "department_id": self.dept_a.id,
+                "job_id": self.job_g.id,
+                "birthday": date(1967, 9, 1),
+            }
         )
         self.employee.department_id = self.dept_a
         self._give_skills(self.employee, a=60, b=30)
@@ -27,7 +32,15 @@ class TestTable(HisGpecCase):
         gpec.with_user(self.talent_user).action_refresh_table()
         line = self._line(gpec)
         self.assertEqual(
-            (line.headcount, line.planned_next, line.dep_departure, line.dep_retirement, line.departures, line.gaps, line.cat_star),
+            (
+                line.headcount,
+                line.planned_next,
+                line.dep_departure,
+                line.dep_retirement,
+                line.departures,
+                line.gaps,
+                line.cat_star,
+            ),
             (2, 3, 1, 1, 1, 1, 1),
         )
 
@@ -45,7 +58,9 @@ class TestTable(HisGpecCase):
         self.assertEqual(self._line(gpec).dep_non_renewal, 0)
 
     def test_gap_unknown_not_counted(self):
-        self.employee.job_id = self.env["hr.job"].create({"name": "No skills (gpec table)", "department_id": self.dept_a.id})
+        self.employee.job_id = self.env["hr.job"].create(
+            {"name": "No skills (gpec table)", "department_id": self.dept_a.id}
+        )
         self._ev(self.employee)
         gpec = self._prepared()
         gpec.with_user(self.talent_user).action_refresh_table()

@@ -1,6 +1,7 @@
 from odoo import api, fields, models
+from odoo.addons.his_hr_evaluation.models.common import RATINGS
 
-from .common import POTENTIALS, RATINGS
+from .common import POTENTIALS
 
 
 class HisHrGpecCategory(models.Model):
@@ -35,4 +36,6 @@ class HisHrGpecGrid(models.Model):
     def _his_category(self, performance, potential):
         if not (performance and potential):
             return self.env["his.hr.gpec.category"]
-        return self.sudo().search([("performance", "=", performance), ("potential", "=", potential)], limit=1).category_id
+        return (
+            self.sudo().search([("performance", "=", performance), ("potential", "=", potential)], limit=1).category_id
+        )
