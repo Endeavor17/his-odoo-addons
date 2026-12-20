@@ -6,7 +6,13 @@ from odoo.exceptions import UserError
 from .his_acad_need import check_group
 
 # Ce qui pilote la paie et le renouvellement : les Affaires professorales.
-STEERING = {"renewal_deadline", "his_flp_current", "his_acad_attendance_tab", "his_acad_catalogue_tab"}
+STEERING = {
+    "renewal_deadline",
+    "his_flp_current",
+    "his_acad_attendance_tab",
+    "his_acad_catalogue_tab",
+    "his_acad_renewal_tab",
+}
 
 
 class HisAcademicSemester(models.Model):
@@ -22,6 +28,14 @@ class HisAcademicSemester(models.Model):
         string="Registrar Attendance Tab",
         copy=False,
         help="Tab name of the Registrar sheet, e.g. FALL 26 I COURSES TRACKING.",
+    )
+    # Onglet du classeur des Affaires professorales qui recoit les reponses de renouvellement
+    # pour ce semestre (W7) ; vide = rien n'est envoye.
+    his_acad_renewal_tab = fields.Char(
+        string="Renewal Sheet Tab",
+        copy=False,
+        help="Tab of the Faculty Affairs sheet that receives the renewal answers for this semester, "
+        "e.g. SPRING 27 I RENEW ENGAGEMENT (Form).",
     )
     his_acad_assignments_ready = fields.Boolean(
         string="Assignments Ready",

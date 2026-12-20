@@ -19,6 +19,7 @@ from . import (  # isort: skip
     his_acad_batch,
     his_acad_wish,
     his_acad_writeback,
+    his_acad_sheet_queue,
     hr_applicant,
     his_hr_interview_slot,
     hr_job,

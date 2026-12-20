@@ -81,3 +81,5 @@ access_his_acad_university_user,his.acad.university.user,model_his_acad_universi
 access_his_acad_university_hr,his.acad.university.hr,model_his_acad_university,group_acad_hr,1,1,1,1
 access_his_acad_digital_tool_user,his.acad.digital.tool.user,model_his_acad_digital_tool,base.group_user,1,0,0,0
 access_his_acad_digital_tool_hr,his.acad.digital.tool.hr,model_his_acad_digital_tool,group_acad_hr,1,1,1,1
+access_his_acad_sheet_row_hr,his.acad.sheet.row.hr,model_his_acad_sheet_row,group_acad_hr,1,0,0,0
+access_his_acad_sheet_row_integration,his.acad.sheet.row.integration,model_his_acad_sheet_row,group_acad_integration,1,0,0,0

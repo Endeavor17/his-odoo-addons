@@ -1,5 +1,6 @@
 from datetime import date
 
+from odoo.exceptions import AccessError
 from odoo.tests import tagged
 
 from .common import HisAcadCase
@@ -298,3 +299,72 @@ class TestRenewalSheetRow(RenewalMixin, ContractMixin, InterviewMixin, HisAcadCa
         self.assertEqual(
             (row[col("DP")], row[col("DQ")], row[col("DR")], row[col("MH")]), (self.mod_st.name, "نعم", "1", "نعم")
         )
+
+
+TAB = "SPRING 27 I RENEW ENGAGEMENT (Form)"
+
+
+@tagged("post_install", "-at_install")
+class TestRenewalSheetQueue(RenewalMixin, ContractMixin, InterviewMixin, HisAcadCase):
+    """Each saved answer queues its row for n8n W7 (pending / confirm)."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls._renewal_setup()
+        cls._signed_teacher("File Enseignant", "file@example.dz")
+        cls.next_semester.his_acad_renewal_tab = TAB
+
+    def _no(self, renewal):
+        self.assertEqual(renewal._his_portal_answer({**profile(self.env), "continue_wish": "no"}, today=TODAY), [])
+
+    def _rows(self, renewal):
+        return self.env["his.acad.sheet.row"].sudo().search([("renewal_id", "=", renewal.id)], order="id")
+
+    def test_answer_queues_one_row_and_a_new_answer_supersedes_it(self):
+        self._open()
+        renewal = self._renewals()[0]
+        self._no(renewal)
+        first = self._rows(renewal)
+        self.assertEqual((len(first), first.state, first.tab), (1, "pending", TAB))
+        self.assertEqual(first.values, renewal._his_sheet_row())
+        self._no(renewal)
+        rows = self._rows(renewal)
+        self.assertEqual(rows.mapped("state"), ["superseded", "pending"])
+
+    def test_no_row_without_a_tab_on_the_next_semester(self):
+        self.next_semester.his_acad_renewal_tab = False
+        self._open()
+        renewal = self._renewals()[0]
+        self._no(renewal)
+        self.assertFalse(self._rows(renewal))
+
+    def test_pending_and_confirm_for_the_integration_account_only(self):
+        self._open()
+        renewal = self._renewals()[0]
+        self._no(renewal)
+        Row = self.env["his.acad.sheet.row"]
+        for key in ("hr", "pedagogy", "plain"):
+            user = self.plain if key == "plain" else self.users[key]
+            with self.assertRaises(AccessError):
+                Row.with_user(user).pending()
+        lines = Row.with_user(self.users["integration"]).pending()
+        self.assertEqual(len(lines), 1)
+        line = lines[0]
+        self.assertEqual((line["tab"], len(line["values"]), line["email"]), (TAB, 365, renewal.person_id.email))
+        # Sheets serial of the timestamp (days since 1899-12-30), to the second.
+        self.assertGreater(line["serial"], 46000)
+        Row.with_user(self.users["integration"]).confirm([line["id"]])
+        self.assertEqual(self._rows(renewal).state, "done")
+        self.assertFalse(Row.with_user(self.users["integration"]).pending())
+
+    def test_five_failures_raise_a_todo(self):
+        self._open()
+        renewal = self._renewals()[0]
+        self._no(renewal)
+        row = self._rows(renewal)
+        Row = self.env["his.acad.sheet.row"].with_user(self.users["integration"])
+        for _i in range(5):
+            Row.confirm([], {str(row.id): "Google said no"})
+        self.assertEqual((row.state, row.attempts), ("error", 5))
+        self.assertTrue(row.activity_ids)

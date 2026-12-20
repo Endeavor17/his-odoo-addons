@@ -74,4 +74,45 @@
     </record>
     <menuitem id="menu_acad_writeback" name="FLP Write-back" parent="menu_acad_config" sequence="60"
         action="action_his_acad_writeback" groups="group_acad_hr"/>
+    <record id="his_acad_sheet_row_view_list" model="ir.ui.view">
+        <field name="name">his.acad.sheet.row.list</field>
+        <field name="model">his.acad.sheet.row</field>
+        <field name="arch" type="xml">
+            <list class="o_his_ui" create="0" edit="0" delete="0"
+                decoration-danger="state == 'error'" decoration-muted="state == 'superseded'">
+                <field name="create_date" string="Queued On"/>
+                <field name="teacher_name"/>
+                <field name="tab"/>
+                <field name="state" widget="badge"/>
+                <field name="attempts"/>
+                <field name="last_error"/>
+            </list>
+        </field>
+    </record>
+    <record id="his_acad_sheet_row_view_form" model="ir.ui.view">
+        <field name="name">his.acad.sheet.row.form</field>
+        <field name="model">his.acad.sheet.row</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0" delete="0">
+                <header><field name="state" widget="statusbar" statusbar_visible="pending,done"/></header>
+                <sheet>
+                    <group>
+                        <field name="renewal_id"/>
+                        <field name="tab"/>
+                        <field name="email"/>
+                        <field name="attempts"/>
+                        <field name="last_error"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="action_his_acad_sheet_row" model="ir.actions.act_window">
+        <field name="name">Renewal Sheet Rows</field>
+        <field name="res_model">his.acad.sheet.row</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <menuitem id="menu_acad_sheet_row" name="Renewal Sheet Rows" parent="menu_acad_config" sequence="61"
+        action="action_his_acad_sheet_row" groups="group_acad_hr"/>
 </odoo>

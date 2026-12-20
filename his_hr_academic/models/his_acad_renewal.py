@@ -248,6 +248,7 @@ class HisAcadRenewal(models.Model):
             }
         )
         self.sudo()._his_log("Survey answered")
+        self.env["his.acad.sheet.row"]._his_queue(self.sudo())
         return []
 
     # --- 10.2 / 11.1 : decision du responsable pedagogique (R7-6) -------------------------
