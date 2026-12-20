@@ -34,6 +34,36 @@ class AppMixin:
             for m in modules
         ]
 
+    def _post_data(self, csrf, **kw):
+        """A complete POST of the form (classroom wishes 1 and 2, Campus+ no)."""
+        data = {
+            "csrf_token": csrf,
+            "faculty_id": self.faculty.id,
+            "grade": "MCB",
+            "degree": "magister",
+            "hours": "no_limit",
+            "name_ar": "أمينة أستاذة",
+            "university_id": self.env.ref("his_hr_academic.university_001").id,
+            "specialization": "Algebra",
+            "years_teaching": "4",
+            "module_1": self.modules[1].id,
+            "taught_1": "yes",
+            "inspec_1": "no",
+            "lang_1": "fr_en",
+            "years_1": "10",
+            "module_2": self.modules[0].id,
+            "taught_2": "no",
+            "inspec_2": "yes",
+            "lang_2": "fr",
+            "years_2": "0",
+            "daypart_ids": [p.id for p in self.parts],
+            "campus": "no",
+            "consent": "on",
+            "phone": "0550000002",
+        }
+        data.update(kw)
+        return {k: v for k, v in data.items() if v is not None}
+
     def _values(self, module_ids=None, **kw):
         modules = self.env["his.academic.module"].browse(self.modules[:3].ids if module_ids is None else module_ids)
         vals = {
@@ -208,26 +238,70 @@ class TestApplicationPage(AppMixin, HttpCase):
         self.assertIn(self.modules[0].name, page.text)
         self.assertIn('name="degree"', page.text)
         self.assertIn('name="hours"', page.text)
+        for name in ('name="name_ar"', 'name="university_id"', 'value="other"', 'name="lang_1"', "<optgroup"):
+            self.assertIn(name, page.text)
         csrf = re.search(r'name="csrf_token" value="([^"]+)"', page.text).group(1)
-        data = {
-            "csrf_token": csrf,
-            "faculty_id": self.faculty.id,
-            "grade": "MCB",
-            "degree": "magister",
-            "hours": "no_limit",
-            "module_1": self.modules[1].id,
-            "module_2": self.modules[0].id,
-            "daypart_ids": [p.id for p in self.parts],
-            "teach_fr": "on",
-            "consent": "on",
-            "phone": "0550000002",
-        }
+        data = self._post_data(csrf)
         done = self.url_open(url, data=data)
         self.assertEqual(done.status_code, 200)
         self.assertEqual(app.his_acad_state, "in_pool")
         self.assertEqual(app.his_acad_wish_ids.sorted("sequence").module_id, self.modules[1] | self.modules[0])
         self.assertIn("his-acad-done", done.text)
         self.assertEqual((app.his_acad_degree, app.his_acad_weekly_hours), ("magister", "no_limit"))
+        first = app.his_acad_wish_ids.sorted("sequence")[0]
+        self.assertEqual(
+            (first.taught_before, first.in_specialty, first.language, first.years_taught), ("yes", "no", "fr_en", 10)
+        )
+        self.assertEqual((app.his_acad_years_teaching, app.his_acad_campus), (4, "no"))
+
+    def test_campus_text_boxes_shown_on_a_blank_form(self):
+        sem = self.env["his.academic.semester"].create(
+            {"academic_year": "2098-2099", "season": "spring", "date_start": "2099-02-01", "date_end": "2099-06-30"}
+        )
+        group = self.env["his.academic.group"].create({"name": "V2-PAGE-G1", "semester_id": sem.id})
+        self.env["his.academic.course"].create(
+            {"semester_id": sem.id, "group_id": group.id, "module_id": self.modules[7].id, "mode": "flipped"}
+        )
+        page = self.url_open(f"/his/acad/application/{self._app().his_token}")
+        for name in ("flipped_definition", "concerns", "handling"):
+            self.assertIn(f'<textarea class="form-control" name="{name}"', page.text)
+
+    def test_error_keeps_every_answer(self):
+        app = self._app()
+        url = f"/his/acad/application/{app.his_token}"
+        csrf = re.search(r'name="csrf_token" value="([^"]+)"', self.url_open(url).text).group(1)
+        page = self.url_open(url, data=self._post_data(csrf, consent=None, days_unknown="on"))
+        self.assertIn("his-acad-error-consent", page.text)
+        self.assertRegex(page.text, r'name="taught_1" value="yes"[^>]*checked')
+        self.assertRegex(page.text, r'name="inspec_2" value="yes"[^>]*checked')
+        self.assertRegex(page.text, r'<option[^>]*value="fr_en"[^>]*selected')
+        self.assertRegex(page.text, r'name="days_unknown"[^>]*checked')
+        self.assertIn('value="Algebra"', page.text)
+        self.assertEqual(app.his_acad_state, "form_sent")
+
+    def test_other_university_by_post(self):
+        app = self._app()
+        url = f"/his/acad/application/{app.his_token}"
+        csrf = re.search(r'name="csrf_token" value="([^"]+)"', self.url_open(url).text).group(1)
+        missing = self.url_open(url, data=self._post_data(csrf, university_id="other"))
+        self.assertIn("his-acad-error-university", missing.text)
+        self.assertRegex(missing.text, r'<option[^>]*value="other"[^>]*selected')
+        self.url_open(url, data=self._post_data(csrf, university_id="other", university_other="Univ. Lyon 2"))
+        self.assertEqual((app.his_acad_state, app.his_acad_university_other), ("in_pool", "Univ. Lyon 2"))
+
+    def test_old_application_with_six_wishes_still_opens(self):
+        app = self._app()
+        app.sudo().write(
+            {
+                "his_acad_wish_ids": [
+                    (0, 0, {"sequence": r, "module_id": m.id}) for r, m in enumerate(self.modules[:6], 1)
+                ]
+            }
+        )
+        page = self.url_open(f"/his/acad/application/{app.his_token}")
+        self.assertEqual(page.status_code, 200)
+        self.assertIn('name="module_3"', page.text)
+        self.assertNotIn('name="module_4"', page.text)
 
     def test_saved_answers_shown_again(self):
         app = self._app()
@@ -242,7 +316,7 @@ class TestApplicationPage(AppMixin, HttpCase):
         csrf = re.search(r'name="csrf_token" value="([^"]+)"', self.url_open(url).text).group(1)
         page = self.url_open(
             url,
-            data={"csrf_token": csrf, "faculty_id": self.faculty.id, "module_1": self.modules[0].id, "teach_fr": "on"},
+            data={"csrf_token": csrf, "faculty_id": self.faculty.id, "module_1": self.modules[0].id},
         )
         self.assertIn("his-acad-error-consent", page.text)
         self.assertEqual(app.his_acad_state, "form_sent")
@@ -267,6 +341,7 @@ class TestApplicationPage(AppMixin, HttpCase):
         self.assertIn('dir="rtl"', page.text)
         action = re.search(r'<form method="post" action="([^"]+)"', page.text).group(1).replace("&amp;", "&")
         csrf = re.search(r'name="csrf_token" value="([^"]+)"', page.text).group(1)
+        self.assertIn('name="lang_1"', page.text)
         answer = self.url_open(action, data={"csrf_token": csrf, "faculty_id": self.faculty.id})
         self.assertIn('dir="rtl"', answer.text)
 
