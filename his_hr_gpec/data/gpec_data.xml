@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Grille performance x potentiel « a valider » (spec 6.2) : la Responsable RH la modifie. -->
+    <record id="category_star" model="his.hr.gpec.category">
+        <field name="name">Star</field>
+        <field name="sequence">10</field>
+        <field name="color">4</field>
+        <field name="description">Performs above expectations and can grow further.</field>
+        <field name="suggested_followup">Retention plan, stretch assignments, succession.</field>
+    </record>
+    <record id="category_high_potential" model="his.hr.gpec.category">
+        <field name="name">High Potential</field>
+        <field name="sequence">20</field>
+        <field name="color">10</field>
+        <field name="description">Strong performer with room to grow.</field>
+        <field name="suggested_followup">Development plan towards a broader role, mentoring.</field>
+    </record>
+    <record id="category_solid" model="his.hr.gpec.category">
+        <field name="name">Solid Contributor</field>
+        <field name="sequence">30</field>
+        <field name="color">3</field>
+        <field name="description">Reliable in the current job.</field>
+        <field name="suggested_followup">Keep engaged; training on the job's skills.</field>
+    </record>
+    <record id="category_to_develop" model="his.hr.gpec.category">
+        <field name="name">To Develop</field>
+        <field name="sequence">40</field>
+        <field name="color">2</field>
+        <field name="description">Below expectations today but can progress.</field>
+        <field name="suggested_followup">Coaching, targeted training, follow-up in 6 months.</field>
+    </record>
+    <record id="category_at_risk" model="his.hr.gpec.category">
+        <field name="name">At Risk</field>
+        <field name="sequence">50</field>
+        <field name="color">1</field>
+        <field name="description">Below expectations with limited progress so far.</field>
+        <field name="suggested_followup">Improvement plan with the manager; review the fit with the job.</field>
+    </record>
+    <record id="grid_4_low" model="his.hr.gpec.grid">
+        <field name="performance">4</field>
+        <field name="potential">low</field>
+        <field name="category_id" ref="category_solid"/>
+    </record>
+    <record id="grid_4_medium" model="his.hr.gpec.grid">
+        <field name="performance">4</field>
+        <field name="potential">medium</field>
+        <field name="category_id" ref="category_high_potential"/>
+    </record>
+    <record id="grid_4_high" model="his.hr.gpec.grid">
+        <field name="performance">4</field>
+        <field name="potential">high</field>
+        <field name="category_id" ref="category_star"/>
+    </record>
+    <record id="grid_3_low" model="his.hr.gpec.grid">
+        <field name="performance">3</field>
+        <field name="potential">low</field>
+        <field name="category_id" ref="category_solid"/>
+    </record>
+    <record id="grid_3_medium" model="his.hr.gpec.grid">
+        <field name="performance">3</field>
+        <field name="potential">medium</field>
+        <field name="category_id" ref="category_solid"/>
+    </record>
+    <record id="grid_3_high" model="his.hr.gpec.grid">
+        <field name="performance">3</field>
+        <field name="potential">high</field>
+        <field name="category_id" ref="category_high_potential"/>
+    </record>
+    <record id="grid_2_low" model="his.hr.gpec.grid">
+        <field name="performance">2</field>
+        <field name="potential">low</field>
+        <field name="category_id" ref="category_at_risk"/>
+    </record>
+    <record id="grid_2_medium" model="his.hr.gpec.grid">
+        <field name="performance">2</field>
+        <field name="potential">medium</field>
+        <field name="category_id" ref="category_to_develop"/>
+    </record>
+    <record id="grid_2_high" model="his.hr.gpec.grid">
+        <field name="performance">2</field>
+        <field name="potential">high</field>
+        <field name="category_id" ref="category_to_develop"/>
+    </record>
+    <record id="grid_1_low" model="his.hr.gpec.grid">
+        <field name="performance">1</field>
+        <field name="potential">low</field>
+        <field name="category_id" ref="category_at_risk"/>
+    </record>
+    <record id="grid_1_medium" model="his.hr.gpec.grid">
+        <field name="performance">1</field>
+        <field name="potential">medium</field>
+        <field name="category_id" ref="category_at_risk"/>
+    </record>
+    <record id="grid_1_high" model="his.hr.gpec.grid">
+        <field name="performance">1</field>
+        <field name="potential">high</field>
+        <field name="category_id" ref="category_to_develop"/>
+    </record>
+    <record id="param_retirement_age" model="ir.config_parameter">
+        <field name="key">his_hr.gpec_retirement_age</field>
+        <field name="value">60</field>
+    </record>
+</odoo>

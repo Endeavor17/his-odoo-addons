@@ -10,6 +10,7 @@
     "data": [
         "security/ir.model.access.csv",
         "security/security.xml",
+        "data/gpec_data.xml",
         "views/job_sheet_views.xml",
         "views/menus.xml",
     ],
