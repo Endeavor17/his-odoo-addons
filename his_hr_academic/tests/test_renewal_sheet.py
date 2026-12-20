@@ -1,6 +1,6 @@
 from datetime import date
 
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, ValidationError
 from odoo.tests import tagged
 
 from .common import HisAcadCase
@@ -216,13 +216,13 @@ class TestRenewalSheetRow(RenewalMixin, ContractMixin, InterviewMixin, HisAcadCa
         self.assertRegex(row[col("A")], r"^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$")
         person = renewal.person_id.sudo()
         expected = {
-            "B": "أستاذ التجديد",
+            "B": "'أستاذ التجديد",  # typed by the teacher: always plain text
             "C": person.name,
             "D": person.email,
             "E": "'0550000009",  # a leading zero kept: Sheets would read a number
             "F": 'استاذ محاضر "أ" (MCA)',
             "G": self.env.ref("his_hr_academic.university_001").name,
-            "H": "Algebra",
+            "H": "'Algebra",
             "I": "6",
             "J": "نعم، يمكنني الالتزام لسداسي آخر",
             "K": "6",
@@ -255,10 +255,10 @@ class TestRenewalSheetRow(RenewalMixin, ContractMixin, InterviewMixin, HisAcadCa
             "KP": "2",
             "KQ": "",
             "LS": "لدي معرفة جيدة",
-            "LT": "Course before class",
+            "LT": "'Course before class",
             "LU": "لا",
-            "LV": "Network",
-            "LW": "Videos",
+            "LV": "'Network",
+            "LW": "'Videos",
             "LX": "نعم",
             "LY": "نعم",
             "LZ": "بطلاقة",
@@ -279,7 +279,19 @@ class TestRenewalSheetRow(RenewalMixin, ContractMixin, InterviewMixin, HisAcadCa
         row = renewal._his_sheet_row()
         self.assertEqual(row[col("B")], '\'=HYPERLINK("http://x","y")')
         self.assertEqual((row[col("H")], row[col("G")]), ("'+33 maths", "'@uni"))
+        renewal = self._answer(specialization="50%", university_other="TRUE", university_id=0)
+        row = renewal._his_sheet_row()
+        self.assertEqual((row[col("H")], row[col("G")]), ("'50%", "'TRUE"), "typed text is never coerced")
         self.assertEqual(row[col("K")], "6", "plain numbers stay numbers")
+
+    def test_row_does_not_depend_on_the_teacher_language(self):
+        self.env["res.lang"]._activate_lang("fr_FR")
+        renewal = self._answer()
+        self.mod_a.with_context(lang="fr_FR").name = "Nom traduit"
+        self.assertEqual(
+            renewal.with_context(lang="fr_FR")._his_sheet_row()[col("N")],
+            renewal.with_context(lang="en_US")._his_sheet_row()[col("N")],
+        )
 
     def test_no_row_has_the_profile_only(self):
         renewal = self._answer(continue_wish="no")
@@ -302,7 +314,7 @@ class TestRenewalSheetRow(RenewalMixin, ContractMixin, InterviewMixin, HisAcadCa
         self.assertEqual(row[col("K")], "لا أستطيع تحديد ذلك في الوقت الحالي")
         self.assertEqual(row[col("L")], "لا أستطيع تحديد اليوم، فالأمر متعلق ببرنامجي الزمني في الجامعة الأصلية")
         self.assertEqual(row[col("I")], "لاتوجد لدي خبرة في التعليم")
-        self.assertEqual(row[col("G")], "Université de Lyon")
+        self.assertEqual(row[col("G")], "'Université de Lyon")
         self.assertEqual(row[col("F")], "أستاذ معيد / مستخلف / متربص / مؤقت")
         # ST block, no language column for ST; a module without course is written by its name
         self.assertEqual(
@@ -340,6 +352,26 @@ class TestRenewalSheetQueue(RenewalMixin, ContractMixin, InterviewMixin, HisAcad
         self._no(renewal)
         rows = self._rows(renewal)
         self.assertEqual(rows.mapped("state"), ["superseded", "pending"])
+
+    def test_serial_matches_cell_a_in_algiers_time(self):
+        self._open()
+        renewal = self._renewals()[0]
+        self._no(renewal)
+        renewal.sudo().answered_at = "2026-12-20 11:00:00"  # UTC = 12:00 in Algiers
+        row = self.env["his.acad.sheet.row"]._his_queue(renewal)
+        self.assertEqual((row.serial, row.values[0]), (46376.5, "2026-12-20 12:00:00"))
+
+    def test_teacher_does_not_follow_the_queue_line(self):
+        self._open()
+        renewal = self._renewals()[0]
+        user = renewal.person_id.partner_id.user_ids[:1]
+        renewal.with_user(user).sudo()._his_portal_answer({**profile(self.env), "continue_wish": "no"}, today=TODAY)
+        row = self._rows(renewal)
+        self.assertNotIn(renewal.person_id.partner_id, row.message_partner_ids)
+
+    def test_tab_must_be_a_renewal_tab(self):
+        with self.assertRaises(ValidationError):
+            self.next_semester.his_acad_renewal_tab = "DATA BASE CVs"
 
     def test_no_row_without_a_tab_on_the_next_semester(self):
         self.next_semester.his_acad_renewal_tab = False

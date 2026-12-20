@@ -6251,6 +6251,16 @@ msgstr "تسجل أسطر جدول FLP (مقاييس التعليم المعكو
 
 #. module: his_hr_academic
 #. odoo-python
+#: code:addons/his_hr_academic/models/his_academic_semester.py:0
+msgid ""
+"The Renewal Sheet Tab must be a renewal tab, ending with 'RENEW ENGAGEMENT "
+"(Form)'."
+msgstr ""
+"يجب أن تكون ورقة جدول التجديد ورقة تجديد، ينتهي اسمها بـ 'RENEW ENGAGEMENT "
+"(Form)'."
+
+#. module: his_hr_academic
+#. odoo-python
 #: code:addons/his_hr_academic/models/his_acad_pay.py:0
 msgid "The amount stays between 0 and the %(max)s DA of the contract."
 msgstr "يبقى المبلغ بين 0 و %(max)s دج المحددة في العقد."

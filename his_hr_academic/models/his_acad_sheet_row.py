@@ -163,12 +163,13 @@ def renewal_row(renewal):
     put("E", renewal.his_acad_phone)
     put("F", RANK_AR.get(renewal.his_acad_grade) or _rank_label(env, renewal.his_acad_grade))
     put("G", renewal.his_acad_university_id.name or renewal.his_acad_university_other)
+    typed = () if renewal.his_acad_university_id else (col("G"),)
     put("H", renewal.his_acad_specialization)
     years = renewal.his_acad_years_teaching
     put("I", NO_EXPERIENCE_AR if not years else str(years))
     put("J", CONTINUE_AR.get(renewal.continue_wish))
     if renewal.continue_wish != "yes":
-        return _protect(row)
+        return _protect(row, typed)
     put("K", HOURS_UNKNOWN_AR if renewal.hours_unknown else str(renewal.weekly_hours or ""))
     if renewal.days_unknown:
         put("L", DAYS_UNKNOWN_AR)
@@ -192,7 +193,7 @@ def renewal_row(renewal):
             put(block["lang"][slot], LANG_AR.get(wish.language))
     if renewal.his_acad_campus != "yes":
         put("KK", YES_NO_AR.get(renewal.his_acad_campus))
-        return _protect(row)
+        return _protect(row, typed)
     online = wishes.filtered("online")
     put("KK", YES_NO_AR["yes"])
     put("KL", DEPT_AR.get(online[:1].module_id.faculty_id.code))
@@ -221,8 +222,16 @@ def renewal_row(renewal):
     put("MB", LEVEL_AR.get(renewal.his_acad_level_en))
     tool_text = {env.ref(xmlid, raise_if_not_found=False): text for xmlid, text in TOOL_AR.items()}
     put("MC", ", ".join(tool_text.get(tool) or tool.name for tool in renewal.his_acad_tool_ids.sorted("sequence")))
-    return _protect(row)
+    return _protect(row, typed)
 
 
-def _protect(row):
-    return row[:1] + [_as_text(value) for value in row[1:]]
+# Cellules tapees par l'enseignant : toujours du texte (« 50% », « TRUE », « (0555) » resteraient
+# sinon des nombres ou des booleens sous USER_ENTERED).
+TYPED = {col(c) for c in ("B", "E", "H", "LT", "LV", "LW")}
+
+
+def _protect(row, typed=()):
+    typed = TYPED | set(typed)
+    return row[:1] + [
+        ("'" + value if value else value) if i in typed else _as_text(value) for i, value in enumerate(row[1:], 1)
+    ]

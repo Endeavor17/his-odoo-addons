@@ -6354,6 +6354,16 @@ msgstr ""
 
 #. module: his_hr_academic
 #. odoo-python
+#: code:addons/his_hr_academic/models/his_academic_semester.py:0
+msgid ""
+"The Renewal Sheet Tab must be a renewal tab, ending with 'RENEW ENGAGEMENT "
+"(Form)'."
+msgstr ""
+"L'onglet du classeur de renouvellement doit être un onglet de "
+"renouvellement, se terminant par « RENEW ENGAGEMENT (Form) »."
+
+#. module: his_hr_academic
+#. odoo-python
 #: code:addons/his_hr_academic/models/his_acad_pay.py:0
 msgid "The amount stays between 0 and the %(max)s DA of the contract."
 msgstr "Le montant reste entre 0 et les %(max)s DA du contrat."

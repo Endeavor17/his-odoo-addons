@@ -83,37 +83,37 @@
                         <page name="profile" string="Profile" invisible="not answered_at">
                             <group>
                                 <group>
-                                    <field name="his_acad_name_ar"/>
-                                    <field name="his_acad_phone"/>
-                                    <field name="his_acad_grade"/>
+                                    <field readonly="1" name="his_acad_name_ar"/>
+                                    <field readonly="1" name="his_acad_phone"/>
+                                    <field readonly="1" name="his_acad_grade"/>
                                 </group>
                                 <group>
-                                    <field name="his_acad_university_id" invisible="his_acad_university_other"/>
-                                    <field name="his_acad_university_other" invisible="not his_acad_university_other"/>
-                                    <field name="his_acad_specialization"/>
-                                    <field name="his_acad_years_teaching"/>
+                                    <field readonly="1" name="his_acad_university_id" invisible="his_acad_university_other"/>
+                                    <field readonly="1" name="his_acad_university_other" invisible="not his_acad_university_other"/>
+                                    <field readonly="1" name="his_acad_specialization"/>
+                                    <field readonly="1" name="his_acad_years_teaching"/>
                                 </group>
                             </group>
                         </page>
                         <page name="campus" string="Campus+" invisible="his_acad_campus != 'yes'">
                             <group>
                                 <group>
-                                    <field name="his_acad_flipped_level"/>
-                                    <field name="his_acad_redesigned"/>
-                                    <field name="his_acad_recorded_before"/>
-                                    <field name="his_acad_recording_ok"/>
+                                    <field readonly="1" name="his_acad_flipped_level"/>
+                                    <field readonly="1" name="his_acad_redesigned"/>
+                                    <field readonly="1" name="his_acad_recorded_before"/>
+                                    <field readonly="1" name="his_acad_recording_ok"/>
                                 </group>
                                 <group>
-                                    <field name="his_acad_level_ar"/>
-                                    <field name="his_acad_level_fr"/>
-                                    <field name="his_acad_level_en"/>
-                                    <field name="his_acad_tool_ids" widget="many2many_tags"/>
+                                    <field readonly="1" name="his_acad_level_ar"/>
+                                    <field readonly="1" name="his_acad_level_fr"/>
+                                    <field readonly="1" name="his_acad_level_en"/>
+                                    <field readonly="1" name="his_acad_tool_ids" widget="many2many_tags"/>
                                 </group>
                             </group>
                             <group>
-                                <field name="his_acad_flipped_definition"/>
-                                <field name="his_acad_digital_concerns"/>
-                                <field name="his_acad_digital_handling"/>
+                                <field readonly="1" name="his_acad_flipped_definition"/>
+                                <field readonly="1" name="his_acad_digital_concerns"/>
+                                <field readonly="1" name="his_acad_digital_handling"/>
                             </group>
                         </page>
                         <page name="remarks" string="Remarks">
