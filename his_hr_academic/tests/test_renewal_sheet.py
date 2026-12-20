@@ -219,7 +219,7 @@ class TestRenewalSheetRow(RenewalMixin, ContractMixin, InterviewMixin, HisAcadCa
             "B": "أستاذ التجديد",
             "C": person.name,
             "D": person.email,
-            "E": "0550000009",
+            "E": "'0550000009",  # a leading zero kept: Sheets would read a number
             "F": 'استاذ محاضر "أ" (MCA)',
             "G": self.env.ref("his_hr_academic.university_001").name,
             "H": "Algebra",
@@ -271,6 +271,15 @@ class TestRenewalSheetRow(RenewalMixin, ContractMixin, InterviewMixin, HisAcadCa
                 self.assertEqual(row[col(letters)], value)
         filled = {i for i, v in enumerate(row) if v}
         self.assertEqual(filled - {col(c) for c in expected} - {col("A")}, set(), "nothing outside the map")
+
+    def test_typed_text_never_becomes_a_formula(self):
+        renewal = self._answer(
+            name_ar='=HYPERLINK("http://x","y")', specialization="+33 maths", university_id=0, university_other="@uni"
+        )
+        row = renewal._his_sheet_row()
+        self.assertEqual(row[col("B")], '\'=HYPERLINK("http://x","y")')
+        self.assertEqual((row[col("H")], row[col("G")]), ("'+33 maths", "'@uni"))
+        self.assertEqual(row[col("K")], "6", "plain numbers stay numbers")
 
     def test_no_row_has_the_profile_only(self):
         renewal = self._answer(continue_wish="no")

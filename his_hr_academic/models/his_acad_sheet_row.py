@@ -137,6 +137,14 @@ def _module_text(module):
     return module.name
 
 
+def _as_text(value):
+    """W7 writes with USER_ENTERED (the timestamp becomes a date): a typed text starting like a
+    formula, or a number with a leading zero, gets the apostrophe that keeps it plain text."""
+    if value and (value[0] in "=+-@" or (value[0] == "0" and len(value) > 1 and value.isdigit())):
+        return "'" + value
+    return value
+
+
 def renewal_row(renewal):
     """The 365 cells of one renewal answer (empty string = empty cell)."""
     renewal = renewal.sudo()
@@ -148,7 +156,7 @@ def renewal_row(renewal):
 
     stamp = pytz.utc.localize(renewal.answered_at or fields.Datetime.now()).astimezone(pytz.timezone(SHEET_TZ))
     person = renewal.person_id
-    put("A", stamp.strftime("%Y-%m-%d %H:%M:%S"))
+    put("A", stamp.strftime("%Y-%m-%d %H:%M:%S"))  # the only cell left to USER_ENTERED parsing
     put("B", renewal.his_acad_name_ar)
     put("C", person.name)
     put("D", person.email)
@@ -160,7 +168,7 @@ def renewal_row(renewal):
     put("I", NO_EXPERIENCE_AR if not years else str(years))
     put("J", CONTINUE_AR.get(renewal.continue_wish))
     if renewal.continue_wish != "yes":
-        return row
+        return _protect(row)
     put("K", HOURS_UNKNOWN_AR if renewal.hours_unknown else str(renewal.weekly_hours or ""))
     if renewal.days_unknown:
         put("L", DAYS_UNKNOWN_AR)
@@ -184,7 +192,7 @@ def renewal_row(renewal):
             put(block["lang"][slot], LANG_AR.get(wish.language))
     if renewal.his_acad_campus != "yes":
         put("KK", YES_NO_AR.get(renewal.his_acad_campus))
-        return row
+        return _protect(row)
     online = wishes.filtered("online")
     put("KK", YES_NO_AR["yes"])
     put("KL", DEPT_AR.get(online[:1].module_id.faculty_id.code))
@@ -213,4 +221,8 @@ def renewal_row(renewal):
     put("MB", LEVEL_AR.get(renewal.his_acad_level_en))
     tool_text = {env.ref(xmlid, raise_if_not_found=False): text for xmlid, text in TOOL_AR.items()}
     put("MC", ", ".join(tool_text.get(tool) or tool.name for tool in renewal.his_acad_tool_ids.sorted("sequence")))
-    return row
+    return _protect(row)
+
+
+def _protect(row):
+    return row[:1] + [_as_text(value) for value in row[1:]]
