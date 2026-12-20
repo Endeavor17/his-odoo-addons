@@ -77,3 +77,7 @@ access_his_acad_drop_wizard_hr,his.acad.drop.wizard.hr,model_his_acad_drop_wizar
 access_his_acad_drop_wizard_pedagogy,his.acad.drop.wizard.pedagogy,model_his_acad_drop_wizard,group_acad_pedagogy,1,1,1,0
 access_his_acad_group_wizard_hr,his.acad.group.wizard.hr,model_his_acad_group_wizard,group_acad_hr,1,1,1,0
 access_his_acad_group_wizard_pedagogy,his.acad.group.wizard.pedagogy,model_his_acad_group_wizard,group_acad_pedagogy,1,1,1,0
+access_his_acad_university_user,his.acad.university.user,model_his_acad_university,base.group_user,1,0,0,0
+access_his_acad_university_hr,his.acad.university.hr,model_his_acad_university,group_acad_hr,1,1,1,1
+access_his_acad_digital_tool_user,his.acad.digital.tool.user,model_his_acad_digital_tool,base.group_user,1,0,0,0
+access_his_acad_digital_tool_hr,his.acad.digital.tool.hr,model_his_acad_digital_tool,group_acad_hr,1,1,1,1

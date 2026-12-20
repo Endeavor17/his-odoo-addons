@@ -18,6 +18,8 @@ SOURCES = [
     ("n8n_failure", "n8n failure"),
 ]
 STATES = [("received", "Received"), ("applied", "Applied"), ("review", "Needs Review"), ("error", "Error")]
+# La feuille du vivier garde ses six voeux (le formulaire web en demande trois).
+IMPORT_MAX_WISHES = 6
 
 
 # W6 (DATA BASE CVs) : libelles arabes du formulaire -> code de rang, dans l'ordre de test.
@@ -230,7 +232,6 @@ class HisAcadImport(models.Model):
         return found, rest
 
     def _his_cv_values(self, data):
-        from .hr_applicant import MAX_WISHES  # import circulaire au chargement
 
         dayparts = self.env["his.acad.daypart"].sudo()
         wanted = set()
@@ -249,7 +250,7 @@ class HisAcadImport(models.Model):
             for w in _cv(data, "HIS Modules (ranked)").split(" | ")
         ]
         modules, other_modules = self._his_cv_catalogue("his.academic.module", [w for w in wishes if w])
-        other_modules += modules[MAX_WISHES:].mapped("name")
+        other_modules += modules[IMPORT_MAX_WISHES:].mapped("name")
         faculty = self.env["his.faculty"].sudo().search([("code", "=", _cv(data, "Faculty"))], limit=1)
         langs = {code: _cv(data, column) in CV_FLUENT for column, code in CV_LANGS.items()}
         return {
@@ -260,7 +261,7 @@ class HisAcadImport(models.Model):
             "his_acad_specialty_id": specs[:1].id,
             "his_acad_grade": self._his_cv_rank(_cv(data, "Academic Rank")),
             "his_acad_wish_ids": [(5, 0, 0)]
-            + [(0, 0, {"sequence": rank, "module_id": m.id}) for rank, m in enumerate(modules[:MAX_WISHES], 1)],
+            + [(0, 0, {"sequence": rank, "module_id": m.id}) for rank, m in enumerate(modules[:IMPORT_MAX_WISHES], 1)],
             "his_acad_wishes_text": "\n".join(other_specs + other_modules)[:2000] or False,
             "his_acad_daypart_ids": [(6, 0, dayparts.ids)],
             "his_acad_teach_ar": langs["ar"],

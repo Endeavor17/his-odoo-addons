@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Etablissements de la liste du formulaire Google des enseignants (printemps 2027), noms tels quels. -->
+    <data noupdate="1">
+        <record id="university_001" model="his.acad.university"><field name="sequence">1</field><field name="name">المدرسة العليا التكنولوجيات الصناعية بعنابة سابقا-ق. ت. ع. ت.- عنابة</field></record>
+        <record id="university_002" model="his.acad.university"><field name="sequence">2</field><field name="name">مدرسة الدراسات العليا التجارية</field></record>
+        <record id="university_003" model="his.acad.university"><field name="sequence">3</field><field name="name">المدرسة الوطنية المتعددة التقنيات بوهران - موريس أودان</field></record>
+        <record id="university_004" model="his.acad.university"><field name="sequence">4</field><field name="name">المدرسة العليا المحاسبة والمالية بقسنطينة سابقا- ق. ت.ع.ا.ت.ع.ت – قسنطينة</field></record>
+        <record id="university_005" model="his.acad.university"><field name="sequence">5</field><field name="name">المدرسة العليا علوم التسير بعنابة سابقا- ق. ت.ع.ا.ت.ع.ت – عنابة</field></record>
+        <record id="university_006" model="his.acad.university"><field name="sequence">6</field><field name="name">المدرسة العليا في الهندسة الكهروبائية والطاقوية بوهران سابقا-ق. ت. ع. ت.- وھران</field></record>
+        <record id="university_007" model="his.acad.university"><field name="sequence">7</field><field name="name">المدرسة العليا في علوم التطبيقية بتلمسان سابقا- ق. ت. ع. ت.- تلمسان</field></record>
+        <record id="university_008" model="his.acad.university"><field name="sequence">8</field><field name="name">المدرسة العليا في علوم الغذاء والصناعات الغذائية الفلاحية بالجزائر سابقا- ق. ت. ع.ط.ح -الجزائر</field></record>
+        <record id="university_009" model="his.acad.university"><field name="sequence">9</field><field name="name">المدرسة العليا في علوم الفلآحة بمستغانم سابقا-ق. ت. ع.ط.ح. - مستغانم</field></record>
+        <record id="university_010" model="his.acad.university"><field name="sequence">10</field><field name="name">المدرسة العليا لإدارة الأعمال بتلمسان سابقا- ق. ت.ع.ا.ت.ع.ت – تلمسان</field></record>
+        <record id="university_011" model="his.acad.university"><field name="sequence">11</field><field name="name">المدرسة العليا للإعلام الآلي بسيدي بلعباس- 08 ماي 1945</field></record>
+        <record id="university_012" model="his.acad.university"><field name="sequence">12</field><field name="name">المدرسة العليا للإقتصاد بوهران سابقا- ق. ت.ع.ا.ت.ع.ت – وھران</field></record>
+        <record id="university_013" model="his.acad.university"><field name="sequence">13</field><field name="name">المدرسة العليا للتجارة- المجاهد مولود قاسم نايت بلقاسم</field></record>
+        <record id="university_014" model="his.acad.university"><field name="sequence">14</field><field name="name">المدرسة العليا للتسيير و الاقتصاد الرقمي</field></record>
+        <record id="university_015" model="his.acad.university"><field name="sequence">15</field><field name="name">المدرسة العليا للعلوم البيولوجية بوهران سابقا-ق. ت. ع.ط.ح. - وھران</field></record>
+        <record id="university_016" model="his.acad.university"><field name="sequence">16</field><field name="name">المدرسة العليا للعلوم التطبيقية - الجزائر سابقا- ق. ت. ع.ت -الجزائر</field></record>
+        <record id="university_017" model="his.acad.university"><field name="sequence">17</field><field name="name">المدرسة المتعددة العلوم للهندسة المعمارية والعمران-المجاهد حسين آيت أحمد</field></record>
+        <record id="university_018" model="his.acad.university"><field name="sequence">18</field><field name="name">المدرسة الوطنية العليا في البيوتكنولوجيا بقسنطينة - الشهيد توفيق خزندار</field></record>
+        <record id="university_019" model="his.acad.university"><field name="sequence">19</field><field name="name">المدرسة الوطنية العليا لعلوم البحر و تهيئة الساحل</field></record>
+        <record id="university_020" model="his.acad.university"><field name="sequence">20</field><field name="name">المدرسة الوطنية العليا للأشغال العمومية - فرانسيس جونسون-</field></record>
+        <record id="university_021" model="his.acad.university"><field name="sequence">21</field><field name="name">المدرسة الوطنية العليا للإحصاء والاقتصاد التطبيقي</field></record>
+        <record id="university_022" model="his.acad.university"><field name="sequence">22</field><field name="name">المدرسة الوطنية العليا للإعلام الآلي</field></record>
+        <record id="university_023" model="his.acad.university"><field name="sequence">23</field><field name="name">المدرسة الوطنية العليا للبيطرة-الشهيد الربيع بوشامة</field></record>
+        <record id="university_024" model="his.acad.university"><field name="sequence">24</field><field name="name">المدرسة الوطنية العليا للتكنولوجيا</field></record>
+        <record id="university_025" model="his.acad.university"><field name="sequence">25</field><field name="name">المدرسة الوطنية العليا للري-المجاهد عرباوي ‬عبد الله‎</field></record>
+        <record id="university_026" model="his.acad.university"><field name="sequence">26</field><field name="name">المدرسة الوطنية العليا للصحافة وعلوم الإعلام</field></record>
+        <record id="university_027" model="his.acad.university"><field name="sequence">27</field><field name="name">المدرسة الوطنية العليا للطاقات المتجددة والبيئة والتنمية المستدامة</field></record>
+        <record id="university_028" model="his.acad.university"><field name="sequence">28</field><field name="name">المدرسة الوطنية العليا للعلوم السياسية</field></record>
+        <record id="university_029" model="his.acad.university"><field name="sequence">29</field><field name="name">المدرسة الوطنية العليا للغابات - خنشلة</field></record>
+        <record id="university_030" model="his.acad.university"><field name="sequence">30</field><field name="name">المدرسة الوطنية العليا للفلاحة -المجاهد خالف عبد الله المدعو قاصدي مرباح</field></record>
+        <record id="university_031" model="his.acad.university"><field name="sequence">31</field><field name="name">المدرسة الوطنية العليا للمناجم والمعادن -المجاهد عمار العسكري</field></record>
+        <record id="university_032" model="his.acad.university"><field name="sequence">32</field><field name="name">المدرسة الوطنية العليا للمناجمنت</field></record>
+        <record id="university_033" model="his.acad.university"><field name="sequence">33</field><field name="name">المدرسة الوطنية المتعددة التقنيات</field></record>
+        <record id="university_034" model="his.acad.university"><field name="sequence">34</field><field name="name">المدرسة الوطنية المتعددة التقنيات بقسنطينة-المفكر مالك بن نبي</field></record>
+        <record id="university_035" model="his.acad.university"><field name="sequence">35</field><field name="name">المدرسة العليا للأساتذة بمستغانم</field></record>
+        <record id="university_036" model="his.acad.university"><field name="sequence">36</field><field name="name">المدرسة العليا للأساتذة بوهران</field></record>
+        <record id="university_037" model="his.acad.university"><field name="sequence">37</field><field name="name">المدرسة العليا لأساتذة التعليم التكنولوجي بسكيكدة</field></record>
+        <record id="university_038" model="his.acad.university"><field name="sequence">38</field><field name="name">المدرسة العليا للأساتذة الآداب والعلوم الانسانية قسنطينة الكاتبة آسيا جبار</field></record>
+        <record id="university_039" model="his.acad.university"><field name="sequence">39</field><field name="name">المدرسة العليا للأساتذة القبة الشيخ محمد البشير الإبراهيمي</field></record>
+        <record id="university_040" model="his.acad.university"><field name="sequence">40</field><field name="name">المدرسة العليا للأساتذة بالأغواط - طالب عبد الرحمان</field></record>
+        <record id="university_041" model="his.acad.university"><field name="sequence">41</field><field name="name">المدرسة العليا للأساتذة ببشار</field></record>
+        <record id="university_042" model="his.acad.university"><field name="sequence">42</field><field name="name">المدرسة العليا للأساتذة بوزريعة الشيخ مبارك بن محمد إبراهيمي الميلي الجزائري</field></record>
+        <record id="university_043" model="his.acad.university"><field name="sequence">43</field><field name="name">المدرسة العليا للأساتذة بوسعادة المجاهد الفريق احمد قايد صالح</field></record>
+        <record id="university_044" model="his.acad.university"><field name="sequence">44</field><field name="name">المدرسة العليا للأساتذة سطيف المجاهد مسعود زغار</field></record>
+        <record id="university_045" model="his.acad.university"><field name="sequence">45</field><field name="name">المدرسة العليا للأساتذة ورقلة</field></record>
+        <record id="university_046" model="his.acad.university"><field name="sequence">46</field><field name="name">جامعة أبو بكر بلقايد تلمسان</field></record>
+        <record id="university_047" model="his.acad.university"><field name="sequence">47</field><field name="name">جامعة أم البواقي - العربي بن مهيدي</field></record>
+        <record id="university_048" model="his.acad.university"><field name="sequence">48</field><field name="name">جامعة احمد بن بلة وهران 1 السانية</field></record>
+        <record id="university_049" model="his.acad.university"><field name="sequence">49</field><field name="name">جامعة احمد دراية أدرار</field></record>
+        <record id="university_050" model="his.acad.university"><field name="sequence">50</field><field name="name">جامعة الأغواط - عمار ثليجي</field></record>
+        <record id="university_051" model="his.acad.university"><field name="sequence">51</field><field name="name">جامعة البليدة 1 - سعد دحلب</field></record>
+        <record id="university_052" model="his.acad.university"><field name="sequence">52</field><field name="name">جامعة البليدة 2 - لونيسي علي</field></record>
+        <record id="university_053" model="his.acad.university"><field name="sequence">53</field><field name="name">جامعة البويرة - آكلي محند أولحاج</field></record>
+        <record id="university_054" model="his.acad.university"><field name="sequence">54</field><field name="name">جامعة التكوين المتواصل</field></record>
+        <record id="university_055" model="his.acad.university"><field name="sequence">55</field><field name="name">جامعة الجزائر 2 - أبوالقاسم سعد الله</field></record>
+        <record id="university_056" model="his.acad.university"><field name="sequence">56</field><field name="name">جامعة الجزائر هواري بومدين للعلوم و التكنولوجيا</field></record>
+        <record id="university_057" model="his.acad.university"><field name="sequence">57</field><field name="name">جامعة الجزائر1 - بن يوسف بن خدة</field></record>
+        <record id="university_058" model="his.acad.university"><field name="sequence">58</field><field name="name">جامعة الجزائر3 ابراهيم سلطان شيبوط</field></record>
+        <record id="university_059" model="his.acad.university"><field name="sequence">59</field><field name="name">جامعة الجلفة - زيان عاشور</field></record>
+        <record id="university_060" model="his.acad.university"><field name="sequence">60</field><field name="name">جامعة الدكتور مولاي الطاهر سعيدة</field></record>
+        <record id="university_061" model="his.acad.university"><field name="sequence">61</field><field name="name">جامعة الشلف - حسيبة بن بوعلي</field></record>
+        <record id="university_062" model="his.acad.university"><field name="sequence">62</field><field name="name">جامعة الطارف - الشاذلي بن جديد</field></record>
+        <record id="university_063" model="his.acad.university"><field name="sequence">63</field><field name="name">جامعة المدية - يحي فارس</field></record>
+        <record id="university_064" model="his.acad.university"><field name="sequence">64</field><field name="name">جامعة المسيلة - محمد بوضياف</field></record>
+        <record id="university_065" model="his.acad.university"><field name="sequence">65</field><field name="name">جامعة الوادي - حمة لخضر</field></record>
+        <record id="university_066" model="his.acad.university"><field name="sequence">66</field><field name="name">جامعة باتنة 1 - الحاج لخضر</field></record>
+        <record id="university_067" model="his.acad.university"><field name="sequence">67</field><field name="name">جامعة باتنة 2 - مصطفى بن بولعيد</field></record>
+        <record id="university_068" model="his.acad.university"><field name="sequence">68</field><field name="name">جامعة بجاية - عبد الرحمان ميرة</field></record>
+        <record id="university_069" model="his.acad.university"><field name="sequence">69</field><field name="name">جامعة برج بوعريريج - محمد البشير الابراهيمي</field></record>
+        <record id="university_070" model="his.acad.university"><field name="sequence">70</field><field name="name">جامعة بسكرة - محمد خيضر</field></record>
+        <record id="university_071" model="his.acad.university"><field name="sequence">71</field><field name="name">جامعة بن خلدون تيارت</field></record>
+        <record id="university_072" model="his.acad.university"><field name="sequence">72</field><field name="name">جامعة بومرداس - محمد بوقرة</field></record>
+        <record id="university_073" model="his.acad.university"><field name="sequence">73</field><field name="name">جامعة تبسة - العربي التبسي</field></record>
+        <record id="university_074" model="his.acad.university"><field name="sequence">74</field><field name="name">جامعة تيزي وزو - مولود معمري</field></record>
+        <record id="university_075" model="his.acad.university"><field name="sequence">75</field><field name="name">جامعة جيجل - محمد الصديق بن يحي</field></record>
+        <record id="university_076" model="his.acad.university"><field name="sequence">76</field><field name="name">جامعة جيلالي ليابس سيدي بلعباس</field></record>
+        <record id="university_077" model="his.acad.university"><field name="sequence">77</field><field name="name">جامعة خميس مليانة - الجيلالي بونعامة</field></record>
+        <record id="university_078" model="his.acad.university"><field name="sequence">78</field><field name="name">جامعة خنشلة - عباس لغرور</field></record>
+        <record id="university_079" model="his.acad.university"><field name="sequence">79</field><field name="name">جامعة سطيف1 - فرحات عباس</field></record>
+        <record id="university_080" model="his.acad.university"><field name="sequence">80</field><field name="name">جامعة سطيف2 - لمين دباغين</field></record>
+        <record id="university_081" model="his.acad.university"><field name="sequence">81</field><field name="name">جامعة سكيكدة - 20 أوت 1955</field></record>
+        <record id="university_082" model="his.acad.university"><field name="sequence">82</field><field name="name">جامعة سوق أهراس - محمد الشريف مساعدية</field></record>
+        <record id="university_083" model="his.acad.university"><field name="sequence">83</field><field name="name">جامعة طاهري محمد بشار</field></record>
+        <record id="university_084" model="his.acad.university"><field name="sequence">84</field><field name="name">جامعة عبد الحميد ابن باديس مستغانم</field></record>
+        <record id="university_085" model="his.acad.university"><field name="sequence">85</field><field name="name">جامعة عنابة - باجي مختار</field></record>
+        <record id="university_086" model="his.acad.university"><field name="sequence">86</field><field name="name">جامعة غرداية</field></record>
+        <record id="university_087" model="his.acad.university"><field name="sequence">87</field><field name="name">جامعة قالمة - 08 ماي 1945</field></record>
+        <record id="university_088" model="his.acad.university"><field name="sequence">88</field><field name="name">جامعة قسنطينة 2 - عبد الحميد مهري</field></record>
+        <record id="university_089" model="his.acad.university"><field name="sequence">89</field><field name="name">جامعة قسنطينة 3- المجاهد صالح بوبنيدر</field></record>
+        <record id="university_090" model="his.acad.university"><field name="sequence">90</field><field name="name">جامعة قسنطينة للعلوم الإسلامية الأمير عبد القادر</field></record>
+        <record id="university_091" model="his.acad.university"><field name="sequence">91</field><field name="name">جامعة قسنطينة1 - الإخوة منتوري</field></record>
+        <record id="university_092" model="his.acad.university"><field name="sequence">92</field><field name="name">جامعة محمد بوضياف العلوم والتكنولوجيا- وهران</field></record>
+        <record id="university_093" model="his.acad.university"><field name="sequence">93</field><field name="name">جامعة مصطفى اسطمبولي معسكر</field></record>
+        <record id="university_094" model="his.acad.university"><field name="sequence">94</field><field name="name">جامعة ورقلة - قاصدي مرباح</field></record>
+        <record id="university_095" model="his.acad.university"><field name="sequence">95</field><field name="name">جامعة وهران 2 محمد بن أحمد المدعو الرائد سي موسى</field></record>
+        <record id="university_096" model="his.acad.university"><field name="sequence">96</field><field name="name">المركز الجامعي آفلو</field></record>
+        <record id="university_097" model="his.acad.university"><field name="sequence">97</field><field name="name">المركز الجامعي إليزي المقاوم الشيخ آمود بن مختار</field></record>
+        <record id="university_098" model="his.acad.university"><field name="sequence">98</field><field name="name">المركز الجامعي بالبيض - نور البشير</field></record>
+        <record id="university_099" model="his.acad.university"><field name="sequence">99</field><field name="name">المركز الجامعي بالنعامة - صالحي أحمد المدعو علي</field></record>
+        <record id="university_100" model="his.acad.university"><field name="sequence">100</field><field name="name">المركز الجامعي بتندوف - المجاهد علي كافي</field></record>
+        <record id="university_101" model="his.acad.university"><field name="sequence">101</field><field name="name">المركز الجامعي بتيبازة - عبد الله مرسلي</field></record>
+        <record id="university_102" model="his.acad.university"><field name="sequence">102</field><field name="name">المركز الجامعي بريكة - أحمد حمودة بن عبد الرزاق المدعو سي الحواس</field></record>
+        <record id="university_103" model="his.acad.university"><field name="sequence">103</field><field name="name">المركز الجامعي غليزان - أحمد زبانة</field></record>
+        <record id="university_104" model="his.acad.university"><field name="sequence">104</field><field name="name">المركز الجامعي لتمنراست - أمين العقال الحاج موسى آق اخاموك</field></record>
+        <record id="university_105" model="his.acad.university"><field name="sequence">105</field><field name="name">المركز الجامعي لتيسمسيلت العلامة أحمد بن يــحي الونشريسي</field></record>
+        <record id="university_106" model="his.acad.university"><field name="sequence">106</field><field name="name">المركز الجامعي لعين تيموشنت - بلحاج بوشعيب</field></record>
+        <record id="university_107" model="his.acad.university"><field name="sequence">107</field><field name="name">المركز الجامعي لمغنية</field></record>
+        <record id="university_108" model="his.acad.university"><field name="sequence">108</field><field name="name">المركز الجامعي لميلة - عبد الحفيظ بوالصوف</field></record>
+    </data>
+</odoo>

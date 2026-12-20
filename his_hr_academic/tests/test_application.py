@@ -28,20 +28,33 @@ class AppMixin:
             .create({"partner_name": "Amina Teacher", "email_from": email, "job_id": self.job.id})
         )
 
-    def _values(self, **kw):
+    def _wishes(self, modules):
+        return [
+            {"module_id": m.id, "taught_before": "yes", "in_specialty": "yes", "language": "fr", "years_taught": 2}
+            for m in modules
+        ]
+
+    def _values(self, module_ids=None, **kw):
+        modules = self.env["his.academic.module"].browse(self.modules[:3].ids if module_ids is None else module_ids)
         vals = {
             "faculty_id": self.faculty.id,
             "grade": "MCA",
             "degree": "doctorate",
             "hours": "6",
-            "module_ids": self.modules[:3].ids,
+            "wishes": self._wishes(modules),
             "wishes_text": "",
             "daypart_ids": self.parts.ids,
-            "teach_ar": True,
-            "teach_fr": True,
-            "teach_en": False,
+            "days_unknown": False,
             "consent": True,
             "phone": "0550000001",
+            "name_ar": "أمينة أستاذة",
+            "university_id": self.env.ref("his_hr_academic.university_001").id,
+            "university_other": "",
+            "specialization": "Algebra",
+            "years_teaching": 7,
+            "campus": "no",
+            "online_wishes": [],
+            "tool_ids": [],
         }
         vals.update(kw)
         return vals
@@ -91,7 +104,7 @@ class TestApplication(AppMixin, HisAcadCase):
         self.assertEqual(app.his_acad_wish_ids.sorted("sequence").module_id, self.modules[2::-1][:3])
         self.assertEqual(app.his_acad_wish_ids.sorted("sequence").mapped("sequence"), [1, 2, 3])
         self.assertEqual(app.his_acad_daypart_ids, self.parts)
-        self.assertTrue(app.his_acad_teach_ar and app.his_acad_teach_fr and not app.his_acad_teach_en)
+        self.assertEqual((app.his_acad_teach_ar, app.his_acad_teach_fr, app.his_acad_teach_en), (False, True, False))
         self.assertTrue(app.his_pool_consent)
         self.assertEqual(app.his_acad_faculty_id, self.faculty)
         self.assertEqual(app.partner_phone, "0550000001")
@@ -107,18 +120,16 @@ class TestApplication(AppMixin, HisAcadCase):
         self.assertEqual(app.his_acad_state, "form_sent")
         self.assertFalse(app.his_acad_wish_ids)
 
-    def test_more_than_six_modules_refused(self):
+    def test_more_than_three_modules_refused(self):
         app = self._app()
-        self.assertIn("modules", app._his_acad_submit_form(self._values(module_ids=self.modules[:7].ids)))
+        self.assertIn("modules", app._his_acad_submit_form(self._values(module_ids=self.modules[:4].ids)))
         self.assertIn("modules", app._his_acad_submit_form(self._values(module_ids=[self.modules[0].id] * 2)))
         self.assertIn("modules", app._his_acad_submit_form(self._values(module_ids=[])))
 
     def test_required_choices(self):
         app = self._app()
-        errors = app._his_acad_submit_form(
-            self._values(daypart_ids=[], faculty_id=False, teach_ar=False, teach_fr=False)
-        )
-        self.assertEqual(set(errors), {"dayparts", "faculty", "languages"})
+        errors = app._his_acad_submit_form(self._values(daypart_ids=[], faculty_id=False))
+        self.assertEqual(set(errors), {"dayparts", "faculty"})
 
     def test_rank_degree_hours_required(self):
         app = self._app()
