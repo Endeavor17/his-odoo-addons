@@ -68,8 +68,8 @@ alone): the catalogue's names are the form's options without the level and with 
 Timestamp: answer time in Africa/Algiers, `YYYY-MM-DD HH:MM:SS`, written with USER_ENTERED (Sheets makes it
 a date). A rank with no form option (Professional) is written with its Odoo label.
 
-Wishes go to the block of their module's department, in rank order, 3 per department at most (a 4th in a
-department is dropped from the row, kept in Odoo). The department column M is the answer's department.
+Wishes (3 at most in total) go to the block of their module's department, in rank order. A department
+without a block in the tab (EDU) is written in M by its name, its modules are not written. The department column M is the answer's department.
 Campus+: KL = department of the first online wish; each online wish goes to its department's Campus+ block
 (2 slots); ST has no Campus+ block (an ST online wish is not written).
 
@@ -98,6 +98,23 @@ confirm) → `values.append` on `'SPRING 27 I RENEW ENGAGEMENT (Form)'!A1`, USER
 all ids (written now or already there). The only write node is hard-wired to the FACULTY AFFAIRS 26-27 id
 and this tab. Error workflow W0. Credentials by name (`Odoo - svc_n8n_academic`, `Google - HIS academic
 (HTTP, Sheets)`).
+
+## Decisions after the builder check (2026-12-20, mine; the user asked not to be prompted)
+
+- Value strings are copied from the Google Form's own data into constants of `his_acad_sheet_row.py`.
+  Rank: PROF, MCA, MCB, MAA → their form options; MAB and VAC → `أستاذ معيد / مستخلف / متربص / مؤقت`; PHD →
+  `طالب دكتوراه أو دكتور متخرج`; PRO → its Odoo label in Arabic.
+- K: the number of hours as is (the renewal keeps its 1–40 box); "can't say yet" → the form's text.
+- Campus+ block order: slot 1 (module, taught, in spec, years) then slot 2 (confirmed by the header).
+- Which renewals: only those whose **next semester** has a **Renewal Sheet Tab** (new semester field, set to
+  `SPRING 27 I RENEW ENGAGEMENT (Form)` on Spring 2027). The queue line carries the tab; W7 refuses a tab
+  whose name does not end with `RENEW ENGAGEMENT (Form)`.
+- The spreadsheet id is a placeholder in the repo JSON (`SET-THE-FACULTY-AFFAIRS-SHEET-ID`, like the other
+  live sheets); the import script sets it.
+- Duplicate check: Odoo sends the timestamp as a Sheets serial number (days since 1899-12-30); W7 reads A
+  unformatted and D, and skips a row whose serial (to the second) and e-mail are already there.
+- D = the person's e-mail; profile answers are not copied back to `his.person`; no backfill of renewals
+  answered before this change.
 
 ## Approaches considered
 
