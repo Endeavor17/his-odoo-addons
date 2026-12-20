@@ -118,12 +118,17 @@ Non-goals:
 
 Anti-goals (the module fails even if it works when):
 
-- **The employee sees their own potential, category, test score or Talent's
-  opinion,** or a colleague sees anyone's category. Nothing of the review
-  goes on the internal CV, which all staff read.
-- A manager sees another department's reviews, or sees the evaluation's
-  confidential part or HR's review through the GPEC review.
-- HR staff act on their own review (same rule as the evaluation).
+- **The employee sees their own potential, category or Talent's opinion,**
+  or a colleague sees anyone's category. Nothing of the review goes on the
+  internal CV, which all staff read. (An online level test shows its own
+  score to the person who took it, as any Odoo scored survey does: accepted,
+  call 17.)
+- A manager sees reviews outside their department, their own review, or the
+  evaluation's confidential part, HR's review, the incentive and
+  non-renewal lines, Talent's opinion or the test result through the GPEC
+  review.
+- HR staff act on, or read, their own review, or a department sheet or table
+  line that contains it (a one-holder job line would show their category).
 - A second circuit is built for training needs, development actions or job
   requests instead of feeding the existing ones.
 - A department decision "recruit" opens a job position or publishes it.
@@ -209,16 +214,32 @@ One campaign per company and year (constraint).
   adds the missing records):
   - one `his.hr.gpec.review` per employee with a `shared` or `done`
     evaluation in the evaluation campaign;
-  - one `his.hr.gpec.department` per department of those employees. An
-    employee with no department goes into a "No department" sheet (my
-    call: the review needs a batch).
+  - one `his.hr.gpec.department` per department of those employees. Three
+    placement rules decide which sheet a review joins:
+    - **A department's manager** (`department.manager_id`) joins the sheet of
+      the parent department, or the "Management" sheet when there is none.
+      Nobody then calibrates a sheet that contains their own review.
+    - **HR staff** (members of the Talent group, which the HR Manager group
+      includes) join one sheet, "HR team". The Director runs it (6.4).
+    - **An employee with no department** joins a "No department" sheet.
+
+    A sheet's `department_id` is empty for "Management", "HR team" and "No
+    department". `kind` (`department` / `management` / `hr` / `none`)
+    names them, and `director_run` is true for `management` and `hr`.
+    The HR rule comes first, then the manager rule;
+  - proposed action lines from the evaluation's confidential part: a
+    `financial` or `recognition` incentive gives a line of that kind, and
+    "do not renew" gives a `non_renewal` line (only when the contract has an
+    end date; otherwise the comment goes into Talent's opinion). The
+    Director thus decides what the evaluation spec left to GPEC.
 
   Left out: employees no longer active, and the Director holder (nobody
   above them decides).
 - **Launch** sets `running` and gives the Talent holder one task per
   department, due on the calibration date.
 - **Refresh table** rebuilds the GPEC table (6.5). It also runs on each
-  department's move to `decision`.
+  department's move to `decision` (which counts proposed non-renewals) and
+  at **Decide** (which counts only the approved ones).
 - **Close** works once every department is `done`.
 - Pivots: reviews by department × category; performance × potential (the
   9-box) for the whole company, filterable by department (goal 8).
@@ -249,7 +270,8 @@ Set at preparation:
 - `performance`: a stored copy of the evaluation's overall rating;
 - the career wish (stored copy).
 
-The review is HR-only (section 7), so stored copies are safe here.
+The department manager reads these two copies (section 7): they come from
+the evaluation that the manager, or a manager in the same line, wrote.
 
 Talent fills:
 
@@ -276,11 +298,19 @@ Talent fills:
 Computed, read in sudo, shown to HR and the Director only (`groups=`, never
 `related`):
 
-- skill gaps (Δ2): matching score against the job's required skills (the
-  existing `_his_matching_score`), the list of missing skills and of skills
-  below the required level, and `gap` = score under the mobility threshold.
-  The score is stored at preparation and on **Refresh** (the table counts
-  it);
+- skill gaps (Δ2). This uses the training module's definition
+  (`his_hr_training/models/his_hr_training_need.py`, the job-skill gap job):
+  a required skill of the job is either missing from the employee or below
+  its level. Three things are stored at preparation and on **Refresh** (the
+  table counts them):
+  - `gap_skill_ids`;
+  - `gap_state`: `gap`, `ok`, or `unknown` when the job has no required
+    skills. `unknown` is not counted as a gap;
+  - the matching score (`_his_matching_score`), shown as information only;
+- the employee's open development actions (kind, description, owner, due
+  date), from the evaluation's routing and elsewhere. Talent sees them
+  before proposing, so the same action is not proposed twice. This is a
+  display, not a block (call 18);
 - the evaluation's confidential recommendations (incentive, renewal and
   their comments) and the HR opinion of the evaluation;
 - last year's category (Δ8).
@@ -302,9 +332,7 @@ States: `prepare` → `calibration` → `validation` → `decision` → `done`.
 3. **Validation** (HR Manager, Δ6): **Validate** the whole department in one
    click, from the form or on several departments from the list. It can
    also **Return to calibration** with a reason, kept in the chatter
-   (neutral wording) and on the sheet. If the HR Manager holder's own
-   review is in the department, the Director validates instead, and the
-   task goes to the Director holder.
+   (neutral wording) and on the sheet.
 4. **Decision** (Director, Δ9): on the department sheet, the Director sees
    the GPEC table lines of the department and opens the reviews. On each
    proposed action the Director sets approved / rejected (**Approve all**
@@ -314,6 +342,15 @@ States: `prepare` → `calibration` → `validation` → `decision` → `done`.
    "The GPEC decisions for <department> are final; the actions you own are
    in your team's development plans."
 
+**Director-run sheets** ("HR team" and "Management", `director_run`): the
+Director does every step: fills the reviews, holds the calibration with the
+HR Manager or alone, and validates and decides. HR staff never read these
+sheets, their reviews or their table lines. A Talent or HR Manager who
+manages a department joins "HR team", so this covers them too.
+
+For the "No department" sheet, the calibration has no department manager,
+and Talent records it with the date alone.
+
 Each transition closes the activities of the step it leaves. Every task has
 the campaign date of its step as its deadline, so a late step shows red in
 "To do". There is no escalation job (my call).
@@ -321,14 +358,20 @@ the campaign date of its step as its deadline, so a late step shows red in
 ### 6.5 GPEC table (Δ9, `his.hr.gpec.table.line`)
 
 The table is stored and rebuilt by **Refresh table**. The Director decides
-on a frozen picture; a moving SQL view would change under them. There is
-one line per campaign × department × job, built from active employees:
+on a frozen picture; a moving SQL view would change under them. Each
+active employee (Director holder excepted) is assigned to one sheet by the
+placement rules of 6.1, whether reviewed or not. Prepare creates a sheet
+for every group with at least one active employee, so a department with no
+validated evaluation still gets a sheet for the Director's department
+decisions. There is one line per sheet × job, counting the sheet's
+assigned employees:
 
 - current headcount;
 - next year's planned headcount (`his.hr.headcount.plan`, year + 1);
 - planned departures in the next 12 months. These are:
   - departures not cancelled with an effective date in that window;
-  - employees whose review carries an approved non-renewal;
+  - employees whose review carries a non-renewal line: proposed or approved
+    while the department is before `done`, approved only once it is `done`;
   - employees who reach the retirement age (setting, default 60) in that
     window, from the birthday.
 
@@ -367,9 +410,18 @@ Per approved action:
 
 Per department decision:
 
-- **recruitment**: adds the headcount to next year's `his.hr.headcount.plan`
-  line of the job, creating the line if needed. The department manager gets
-  a task "File the job request for <job> (planned by the Director)".
+- **recruitment**: sets the `his.hr.headcount.plan` line of the job for
+  year = campaign year + 1. The line is a total target: a request is in the
+  plan when `planned >= holders + still open + requested`
+  (`his_hr_job_request._compute_in_plan`). So the line becomes
+  `max(existing planned, current holders) + N`, and is created at
+  `current holders + N` when it does not exist. Planned departures are not
+  subtracted: a replacement is its own request reason. The department
+  manager (or the Talent holder for a director-run sheet) gets a task "File
+  the job request for <job> (N, planned by the Director) when the yearly
+  window opens". Its deadline is the company's window start when that date
+  is in the future, otherwise 30 days from the decision. A request the
+  manager files in year + 1 is then in the plan.
 - **training**: one `his.hr.training.need` (department, headcount, theme,
   source "GPEC"), which joins the training plan circuit.
 - **mobility, coaching, reorganisation, other**: a task to the Talent holder
@@ -390,19 +442,26 @@ Per department decision:
 
 ## 7. Access
 
-| Who | Campaign, department sheets, table, decisions | Reviews and action lines | Job sheets |
+| Who | Campaign, sheets, table lines, department decisions | Reviews and action lines | Job sheets |
 |---|---|---|---|
-| Employee | nothing | never their own; nothing else | read `current`; nothing else |
-| Department manager | read their department's sheet from `calibration` on | read their department's reviews from `calibration` on, never their own; no confidential evaluation field | propose for their team's jobs; read their proposals and the history of those jobs |
-| Talent | all of the company; write in `prepare`, `calibration` | all except their own; write in `prepare`, `calibration` | all; write, validate, refuse |
-| HR Manager | all; validate, return | all except own; same writes as Talent | as Talent |
-| Director | all; decide | all except own; decide the action lines | read |
+| Employee | nothing | nothing (never their own) | read `current`; nothing else |
+| Department manager | read their department's sheet (kind `department`) from `calibration` on, with its department decisions after `done`; no table lines | read the reviews of that sheet from `calibration` on (their own is never on it, 6.1). Hidden fields: Talent's opinion, the test fields, the evaluation's confidential recommendations, the open development actions. Action lines: only the kinds training, coaching, mentoring, mobility and other, with the Director's decision once `done`; never incentive or non-renewal lines | propose for their team's jobs; read their proposals and the history of those jobs |
+| Talent | campaign; every sheet and table line except director-run ones; write in `prepare`, `calibration` | reviews of sheets they can read; write in `prepare`, `calibration` | all; write, validate, refuse |
+| HR Manager | as Talent; validate, return | as Talent | as Talent |
+| Director | all; every step of director-run sheets; decide all | all except their own (they have none, 6.1); write on director-run sheets in every step; decide the action lines | read |
 | HR Payroll, Training, Admin, others | nothing | nothing | read `current` |
 
 How these rules are built:
 
-- Record rules on the review, with the same domain on its action lines.
-- Every HR rule carries "not my own" (`employee_id.user_id != user`).
+- Record rules on the sheet, the review, the action lines and the table
+  lines. The lines carry the same domain as their parent, plus the kind
+  filter for managers.
+- Every HR rule carries "not my own" (`employee_id.user_id != user`) as a
+  second guard. Placement (6.1) already keeps HR staff's reviews on
+  director-run sheets, which HR rules exclude (`sheet_id.director_run =
+  False`).
+- Fields hidden from managers carry `groups=` (Talent, Director). Computed
+  fields read in sudo are never `related`.
 - The department sheet does not show the reviews as a one2many: a button
   opens them through a search, so record rules hide the reader's own review
   (the Odoo 19 trap: rules do not filter one2many reads).
@@ -445,7 +504,9 @@ translations. They are checked rendered at 1440×900 and 390×844.
 - Job sheets: first version, proposal → validate / refuse, superseded
   history, reading by employee, manager and other, and write guards.
 - Campaign preparation and re-preparation (who is in, who is out),
-  departments, launch tasks.
+  the placement rules (manager → parent or Management, HR staff → HR team,
+  no department), the lines prefilled from the confidential part, and the
+  launch tasks.
 - The grid proposal and the comment required on an override.
 - The skill-gap score.
 - The level test: answer creation, and the score once done.
@@ -493,6 +554,32 @@ staging smoke per role.
 15. Job sheets: Talent validates managers' proposals (W2-06 step 7). Current
     sheets are readable by every employee.
 16. No PDF.
+
+Calls added after the design review (Fable, 2026-12-20):
+
+17. An online level test shows the employee their own score (Odoo's survey
+    finish page does this for any scored survey). Survey officers,
+    including HR Training, can read the answers, as for every HR survey
+    today. Hiding them would need a survey override; it is not worth it for
+    a test result that is not a category.
+18. Open development actions are shown on the review, and a duplicate
+    proposal is not blocked.
+19. Placement: department managers join the parent sheet (or
+    "Management"), and HR staff join "HR team"; the Director runs both.
+    This one rule closes reading one's own review, sheet minutes and
+    one-holder table lines, for managers and HR alike.
+20. The manager sees performance, potential, category and the development
+    kinds of actions in their department. They never see Talent's opinion,
+    tests, incentives or non-renewals. After `done` they also see the
+    Director's decision on those lines and the department decisions
+    (Akram: "the manager is told the final decision").
+21. Skill gap = a required skill missing or below level (the training
+    definition); a job without required skills is "unknown", not a gap.
+22. Recruitment decision = the plan line for year + 1 becomes
+    `max(planned, holders) + N`.
+23. Prepare turns the evaluation's confidential incentive and "do not
+    renew" recommendations into proposed lines, so the Director decides
+    them.
 
 ## 12. Left to the builder
 
