@@ -1,1 +1,1 @@
-from . import application, offer, portal
+from . import application, offer, portal, web

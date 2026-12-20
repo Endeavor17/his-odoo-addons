@@ -56,8 +56,12 @@ class TeacherPortal(CustomerPortal):
     def _prepare_home_portal_values(self, counters):
         values = super()._prepare_home_portal_values(counters)
         if "teaching_count" in counters:
-            _person, sheets, contracts, _pieces = self._his_records()
-            values["teaching_count"] = len(sheets) + len(contracts)
+            person, sheets, contracts, _pieces = self._his_records()
+            # Un renouvellement a remplir ou une attestation remise suffit a montrer la tuile.
+            renewals = self._his_renewals(person).filtered(lambda r: r._his_can_answer())
+            values["teaching_count"] = (
+                len(sheets) + len(contracts) + len(renewals) + len(self._his_attestations(person))
+            )
         return values
 
     @http.route("/my/teaching", type="http", auth="user", website=True, multilang=False)

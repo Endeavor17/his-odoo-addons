@@ -435,3 +435,74 @@ class TestRenewalPortal(RenewalMixin, ContractMixin, InterviewMixin, HisAcadCase
         response = self.url_open(url, data={"csrf_token": csrf, "continue_wish": "no"})
         self.assertEqual(response.status_code, 404)
         self.assertEqual(self.other_renewal.state, "form_sent")
+
+
+@tagged("post_install", "-at_install")
+class TestTeacherLanding(RenewalMixin, ContractMixin, InterviewMixin, HisAcadCase, HttpCase):
+    """A teacher logs in to their teaching space, and the home tile shows a renewal to answer."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls._renewal_setup()
+        cls.semester.renewal_deadline = "2099-06-20"
+        # A teacher whose only open item is the renewal (no sheet or contract shown).
+        cls.person = (
+            cls.env["his.person"]
+            .sudo()
+            .create({"name": "Seul Renouvellement", "type_personne": "enseignant", "email": "seul@example.dz"})
+        )
+        cls.user = (
+            cls.env["res.users"]
+            .sudo()
+            .with_context(no_reset_password=True)
+            .create(
+                {
+                    "login": "seul@example.dz",
+                    "password": "Seul-Renew-2027",
+                    "partner_id": cls.person.partner_id.id,
+                    "group_ids": [(6, 0, cls.env.ref("base.group_portal").ids)],
+                }
+            )
+        )
+        cls.env["his.acad.renewal"].sudo().create(
+            {"person_id": cls.person.id, "semester_id": cls.semester.id, "next_semester_id": cls.next_semester.id}
+        )
+
+    def test_teacher_login_lands_on_teaching(self):
+        page = self.url_open("/web/login")
+        csrf = re.search(r'name="csrf_token" value="([^"]+)"', page.text).group(1)
+        response = self.url_open(
+            "/web/login",
+            data={"login": "seul@example.dz", "password": "Seul-Renew-2027", "csrf_token": csrf},
+            allow_redirects=False,
+        )
+        self.assertIn(response.status_code, (302, 303))
+        self.assertTrue(response.headers["Location"].endswith("/my/teaching"), response.headers["Location"])
+
+    def test_student_login_keeps_the_account_page(self):
+        student = (
+            self.env["his.person"]
+            .sudo()
+            .create({"name": "Un Etudiant", "type_personne": "etudiant", "email": "etu@example.dz"})
+        )
+        self.env["res.users"].sudo().with_context(no_reset_password=True).create(
+            {
+                "login": "etu@example.dz",
+                "password": "Etu-Portal-2027",
+                "partner_id": student.partner_id.id,
+                "group_ids": [(6, 0, self.env.ref("base.group_portal").ids)],
+            }
+        )
+        csrf = re.search(r'name="csrf_token" value="([^"]+)"', self.url_open("/web/login").text).group(1)
+        response = self.url_open(
+            "/web/login",
+            data={"login": "etu@example.dz", "password": "Etu-Portal-2027", "csrf_token": csrf},
+            allow_redirects=False,
+        )
+        self.assertTrue(response.headers["Location"].endswith("/my"), response.headers["Location"])
+
+    def test_home_tile_counts_the_renewal(self):
+        self.authenticate("seul@example.dz", "Seul-Renew-2027")
+        result = self.make_jsonrpc_request("/my/counters", {"counters": ["teaching_count"]})
+        self.assertEqual(result["teaching_count"], 1)
