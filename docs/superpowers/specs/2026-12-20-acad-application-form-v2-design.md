@@ -121,7 +121,7 @@ old or imported wishes do not read as "no"), `language` Selection (`ar`, `fr`, `
 `fr_en`), `years_taught` Integer (0–10, shown only when `language` is set, i.e. the wish was
 answered with the v2 form), `online` Boolean.
 Existing constraint `UNIQUE(applicant_id, module_id)` stays: the same module cannot be both a
-classroom and an online wish (error "modules" if so).
+classroom and an online wish (error "campus" if so, the Campus+ block is highlighted).
 
 `MAX_WISHES` becomes 3 for classroom wishes; online wishes max 2 (`MAX_ONLINE_WISHES`). Both forms
 use them. The W6 CV-pool import keeps its own limit of 6 (`IMPORT_MAX_WISHES`).

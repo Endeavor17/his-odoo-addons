@@ -306,6 +306,68 @@ class TestApplicationPage(AppMixin, HttpCase):
         self.assertIn('value="Algebra"', page.text)
         self.assertEqual(app.his_acad_state, "form_sent")
 
+    def test_zero_years_shown_again(self):
+        app = self._app()
+        url = f"/his/acad/application/{app.his_token}"
+        csrf = re.search(r'name="csrf_token" value="([^"]+)"', self.url_open(url).text).group(1)
+        page = self.url_open(url, data=self._post_data(csrf, consent=None, years_teaching="0"))
+        self.assertRegex(page.text, r'name="years_teaching"[^>]*value="0"')
+        self.assertRegex(page.text, r'<option value="0"[^>]*selected')  # years_2 = 0
+
+    def test_campus_answers_kept_after_an_error_in_arabic(self):
+        self.env["res.lang"]._activate_lang("ar_001")
+        sem = self.env["his.academic.semester"].create(
+            {"academic_year": "2098-2099", "season": "spring", "date_start": "2099-02-01", "date_end": "2099-06-30"}
+        )
+        group = self.env["his.academic.group"].create({"name": "V2-AR-G1", "semester_id": sem.id})
+        online = self.modules[7]
+        self.env["his.academic.course"].create(
+            {"semester_id": sem.id, "group_id": group.id, "module_id": online.id, "mode": "flipped"}
+        )
+        tool = self.env.ref("his_hr_academic.tool_quiz")
+        app = self._app()
+        url = f"/his/acad/application/{app.his_token}?lang=ar_001"
+        page = self.url_open(url)
+        action = re.search(r'<form method="post" action="([^"]+)"', page.text).group(1).replace("&amp;", "&")
+        csrf = re.search(r'name="csrf_token" value="([^"]+)"', page.text).group(1)
+        data = self._post_data(
+            csrf,
+            consent=None,
+            campus="yes",
+            omodule_1=online.id,
+            otaught_1="no",
+            oinspec_1="yes",
+            olang_1="ar_en",
+            oyears_1="1",
+            flipped_level="good",
+            flipped_definition="Cours avant la seance",
+            redesigned="no",
+            concerns="Reseau",
+            handling="Videos",
+            recorded_before="yes",
+            recording_ok="no",
+            level_ar="fluent",
+            level_fr="basic",
+            level_en="none",
+            tool_ids=[tool.id],
+        )
+        answer = self.url_open(action, data=data)
+        self.assertEqual(answer.status_code, 200)
+        self.assertIn('dir="rtl"', answer.text)
+        self.assertIn("his-acad-error-consent", answer.text)
+        checked = r'<input(?=[^>]*name="%s")(?=[^>]*value="%s")[^>]*checked'
+        for pattern in (
+            checked % ("campus", "yes"),
+            checked % ("otaught_1", "no"),
+            checked % ("recording_ok", "no"),
+            checked % ("tool_ids", tool.id),
+            r'<option[^>]*value="good"[^>]*selected',
+            r'<option[^>]*value="%s"[^>]*selected' % online.id,
+        ):
+            self.assertRegex(answer.text, pattern)
+        self.assertIn("Cours avant la seance", answer.text)
+        self.assertEqual(app.his_acad_state, "form_sent")
+
     def test_other_university_by_post(self):
         app = self._app()
         url = f"/his/acad/application/{app.his_token}"

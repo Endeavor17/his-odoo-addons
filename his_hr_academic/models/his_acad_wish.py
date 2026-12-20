@@ -18,7 +18,7 @@ class HisAcadWish(models.Model):
 
     _name = "his.acad.wish"
     _description = "Wished Module"
-    _order = "applicant_id, renewal_id, sequence, id"
+    _order = "applicant_id, renewal_id, online, sequence, id"
 
     applicant_id = fields.Many2one("hr.applicant", ondelete="cascade", index=True)
     renewal_id = fields.Many2one("his.acad.renewal", ondelete="cascade", index=True)

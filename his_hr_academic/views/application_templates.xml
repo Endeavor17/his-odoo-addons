@@ -53,7 +53,7 @@
             </div>
             <div t-att-class="'mb-3 his-acad-error his-acad-error-years' if 'years' in errors else 'mb-3'">
                 <label class="form-label" for="years_teaching">Years of university teaching (0 if none)</label>
-                <input class="form-control" type="number" min="0" max="60" name="years_teaching" id="years_teaching" required="required" t-att-value="v['years_teaching']"/>
+                <input class="form-control" type="number" min="0" max="60" name="years_teaching" id="years_teaching" required="required" t-att-value="'' if v['years_teaching'] in (None, '') else str(v['years_teaching'])"/>
             </div>
         </section>
         <section class="his-acad-block">
@@ -238,8 +238,8 @@
                     <select class="form-select" t-att-name="'%syears_%s' % (prefix, rank)" t-att-id="'%syears_%s' % (prefix, rank)">
                         <option value="">-</option>
                         <t t-foreach="range(11)" t-as="year">
-                            <option t-if="year &lt; 10" t-att-value="year" t-att-selected="year == w.get('years_taught')" t-out="year"/>
-                            <option t-else="" t-att-value="year" t-att-selected="year == w.get('years_taught')">10 or more</option>
+                            <option t-if="year &lt; 10" t-att-value="str(year)" t-att-selected="year == w.get('years_taught')" t-out="year"/>
+                            <option t-else="" t-att-value="str(year)" t-att-selected="year == w.get('years_taught')">10 or more</option>
                         </t>
                     </select>
                 </div>

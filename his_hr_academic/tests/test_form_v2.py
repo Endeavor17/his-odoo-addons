@@ -1,4 +1,6 @@
 from odoo.tests import tagged
+from odoo.tools import mute_logger
+from psycopg2 import IntegrityError
 
 from .common import HisAcadCase
 from .test_application import AppMixin
@@ -107,6 +109,9 @@ class TestApplicantV2(AppMixin, HisAcadCase):
         self.assertEqual(classroom.module_id, self.modules[:3])
         self.assertEqual(set(classroom.mapped("language")), {"fr"})
         self.assertEqual(app.his_acad_online_wish_ids.module_id, self.online_module)
+        # HR list: classroom choices first, in rank order, then the online ones (as read back by a screen).
+        self.env.invalidate_all()
+        self.assertEqual(app.his_acad_wish_ids.module_id.ids, [*self.modules[:3].ids, self.online_module.id])
         self.assertEqual(
             (app.his_acad_campus, app.his_acad_flipped_level, app.his_acad_recording_ok, app.his_acad_tool_ids),
             ("yes", "limited", "yes", self.tool),
@@ -167,7 +172,10 @@ class TestApplicantV2(AppMixin, HisAcadCase):
             "unanswered": {"campus": False},
             "yes without answers": {"campus": "yes", "online_wishes": [], "tool_ids": []},
             "not an online module": {"online_wishes": [wish(self.modules[5])]},
-            "same module twice": {"online_wishes": [wish(self.modules[0])]},
+            "same module twice": {
+                "wishes": [wish(self.online_module)],
+                "online_wishes": [wish(self.online_module)],
+            },
             "no tool": {"tool_ids": []},
             "no level": {"level_fr": False},
             "no definition": {"flipped_definition": " "},
@@ -178,6 +186,25 @@ class TestApplicantV2(AppMixin, HisAcadCase):
                 vals = self._campus()
                 vals.update(change)
                 self.assertEqual(app._his_acad_submit_form(vals), ["campus"])
+
+    def test_languages_include_the_online_wishes(self):
+        app = self._app()
+        self.assertEqual(app._his_acad_submit_form(self._campus()), [])
+        # classroom in French, online in English
+        self.assertEqual((app.his_acad_teach_ar, app.his_acad_teach_fr, app.his_acad_teach_en), (False, True, True))
+
+    def test_archived_online_courses_do_not_ask_campus_on_the_personal_link(self):
+        # The personal link reads the applicant with active_test=False: archived courses must not count.
+        self.env["his.academic.course"].search([("mode", "in", ("digital", "flipped"))]).active = False
+        app = self._app().with_context(active_test=False)
+        self.assertEqual(app._his_acad_submit_form(self._values(campus=False)), [])
+
+    def test_used_university_cannot_be_deleted(self):
+        app = self._app()
+        app._his_acad_submit_form(self._values())
+        with self.assertRaises(IntegrityError), mute_logger("odoo.sql_db"), self.env.cr.savepoint():
+            self.university.unlink()
+        self.assertEqual(app.his_acad_university_id, self.university)
 
     def test_campus_not_asked_without_online_modules(self):
         self.env["his.academic.course"].search([("mode", "in", ("digital", "flipped"))]).active = False

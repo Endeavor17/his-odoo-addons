@@ -106,7 +106,8 @@ class HrApplicant(models.Model):
     his_acad_form_on = fields.Datetime(string="Form Received On", readonly=True, copy=False)
     # --- Formulaire v2 (formulaire Google des enseignants, printemps 2027) ---
     his_acad_name_ar = fields.Char(string="Name in Arabic")
-    his_acad_university_id = fields.Many2one("his.acad.university", string="Home University")
+    # restrict : supprimer une universite choisie viderait la reponse du candidat ; l'archiver suffit.
+    his_acad_university_id = fields.Many2one("his.acad.university", string="Home University", ondelete="restrict")
     his_acad_university_other = fields.Char(string="Other University", help="Not in the list.")
     his_acad_specialization = fields.Char(string="Exact Specialization")
     his_acad_years_teaching = fields.Integer(string="Years of University Teaching")
@@ -225,7 +226,9 @@ class HrApplicant(models.Model):
 
     def _his_acad_online_modules(self):
         """Modules taught online (a digital or flipped course): the Campus+ choices."""
-        courses = self.env["his.academic.course"].sudo().search([("mode", "in", ("digital", "flipped"))])
+        # active_test force : le lien personnel lit la candidature en active_test=False.
+        Course = self.env["his.academic.course"].sudo().with_context(active_test=True)
+        courses = Course.search([("mode", "in", ("digital", "flipped"))])
         return courses.module_id.filtered("active")
 
     def _his_acad_form_errors(self, values):
@@ -316,7 +319,7 @@ class HrApplicant(models.Model):
         wishes = Wish._his_clean(values["wishes"], MAX_WISHES)
         campus = values.get("campus") == "yes" and bool(self._his_acad_online_modules())
         online = Wish._his_clean(values.get("online_wishes"), MAX_ONLINE_WISHES, online=True) if campus else []
-        flags = {flag for _c, _i, vals in wishes for flag in LANG_FLAGS[vals["language"]]}
+        flags = {flag for _c, _i, vals in (*wishes, *online) for flag in LANG_FLAGS[vals["language"]]}
         campus_vals = dict.fromkeys(CAMPUS_FIELDS.values(), False)
         tools = self.env["his.acad.digital.tool"]
         if campus:
