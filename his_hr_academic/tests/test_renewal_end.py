@@ -6,7 +6,7 @@ from odoo.tests import tagged
 from .common import HisAcadCase
 from .test_contract import ContractMixin
 from .test_interview import InterviewMixin
-from .test_renewal import RenewalMixin
+from .test_renewal import RenewalMixin, profile
 
 
 @tagged("post_install", "-at_install")
@@ -36,7 +36,7 @@ class TestRenewalEnd(RenewalMixin, ContractMixin, InterviewMixin, HisAcadCase):
         cls.renewal = cls.env["his.acad.renewal"].sudo().search([("person_id", "=", cls.teacher.person_id.id)])
 
     def _end(self):
-        self.renewal._his_portal_answer({"continue_wish": "no"}, today=date(2027, 6, 1))
+        self.renewal._his_portal_answer({**profile(self.env), "continue_wish": "no"}, today=date(2027, 6, 1))
         self.renewal.with_user(self.users["pedagogy"]).action_his_end(reason="Fin de collaboration")
 
     def _fa(self):
@@ -120,7 +120,7 @@ class TestRenewalEnd(RenewalMixin, ContractMixin, InterviewMixin, HisAcadCase):
         self.env["his.acad.contract"].sudo()._his_from_lines(sheet.line_ids).state = "signed"
         self.semester.sudo().with_context(his_acad_today=date(2027, 6, 1)).action_his_open_renewal()
         renewal = self.env["his.acad.renewal"].sudo().search([("person_id", "=", person.id)])
-        renewal._his_portal_answer({"continue_wish": "no"}, today=date(2027, 6, 1))
+        renewal._his_portal_answer({**profile(self.env), "continue_wish": "no"}, today=date(2027, 6, 1))
         renewal.with_user(self.users["pedagogy"]).action_his_end(reason="Plus de cours")
         self.assertFalse(employee.activity_ids.filtered(lambda a: a.user_id == self.it))
 
@@ -172,7 +172,7 @@ class TestRenewalEnd(RenewalMixin, ContractMixin, InterviewMixin, HisAcadCase):
         self.env["his.acad.contract"].sudo()._his_from_lines(sheet.line_ids).state = "signed"
         self.semester.sudo().with_context(his_acad_today=date(2027, 6, 1)).action_his_open_renewal()
         renewal = self.env["his.acad.renewal"].sudo().search([("person_id", "=", person.id)])
-        renewal._his_portal_answer({"continue_wish": "no"}, today=date(2027, 6, 1))
+        renewal._his_portal_answer({**profile(self.env), "continue_wish": "no"}, today=date(2027, 6, 1))
         renewal.with_user(self.users["pedagogy"]).action_his_end(reason="Plus de cours")
         fa = renewal.with_user(self.users["hr"])
         fa.action_his_collect()

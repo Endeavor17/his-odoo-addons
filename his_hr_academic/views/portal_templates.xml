@@ -157,9 +157,13 @@
                 <div t-if="saved" class="alert alert-success rounded-0">Thank you: your answer was received. You can change it until the deadline.</div>
                 <div t-foreach="errors" t-as="error" class="alert alert-danger rounded-0" t-out="error"/>
                 <div t-if="not can_answer" class="alert alert-info rounded-0">The survey is closed.</div>
-                <form t-attf-action="/my/teaching/renewal/#{renewal.id}" method="post">
+                <t t-call="his_hr_academic.application_style"/>
+                <form t-attf-action="/my/teaching/renewal/#{renewal.id}" method="post" class="his-acad his-acad-renewal">
                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                     <fieldset t-att-disabled="None if can_answer else 'disabled'">
+                        <t t-call="his_hr_academic.profile_fields">
+                            <t t-set="show_degree" t-value="False"/>
+                        </t>
                         <div class="mb-3">
                             <label class="form-label fw-bold">Do you wish to keep teaching at HIS next semester?</label>
                             <div class="form-check">
@@ -170,6 +174,13 @@
                                 <input class="form-check-input" type="radio" name="continue_wish" id="cw_no" value="no" t-att-checked="v['continue_wish'] == 'no'"/>
                                 <label class="form-check-label" for="cw_no">No</label>
                             </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold" for="faculty_id">Department you wish to teach in</label>
+                            <select class="form-select" name="faculty_id" id="faculty_id">
+                                <option value="">-</option>
+                                <option t-foreach="faculties" t-as="fac" t-att-value="fac.id" t-att-selected="fac.id == v['faculty_id']" t-out="fac.name"/>
+                            </select>
                         </div>
                         <div class="mb-3">
                             <label class="form-label fw-bold">Modules you wish to teach, first choice first (up to three)</label>
@@ -203,6 +214,7 @@
                                 <label class="form-check-label" for="hours_unknown">I can't say yet</label>
                             </div>
                         </div>
+                        <t t-call="his_hr_academic.campus_fields"/>
                         <div class="mb-3">
                             <label class="form-label fw-bold" for="comment">Comment</label>
                             <textarea name="comment" id="comment" rows="3" class="form-control rounded-0" t-out="v['comment']"/>

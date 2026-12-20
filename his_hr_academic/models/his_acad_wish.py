@@ -12,6 +12,21 @@ WISH_LANGS = [
 MAX_YEARS_TAUGHT = 10  # "10 ans ou plus" du formulaire
 
 
+def wish_dicts(wishes):
+    """Saved wishes shown again in a form."""
+    return [
+        {
+            "module_id": w.module_id.id,
+            "taught_before": w.taught_before,
+            "in_specialty": w.in_specialty,
+            "language": w.language,
+            # Un voeu d'avant le formulaire v2 n'a pas de reponse : rien de choisi.
+            "years_taught": w.years_taught if w.language else None,
+        }
+        for w in wishes.sorted("sequence")
+    ]
+
+
 class HisAcadWish(models.Model):
     """A module an applicant (or a teacher renewing, R7-10) wishes to teach, in rank order
     (1 = first choice)."""

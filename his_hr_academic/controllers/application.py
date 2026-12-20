@@ -3,6 +3,7 @@ from odoo.addons.his_hr_dossier.models.lang import his_lang
 from odoo.http import request
 
 from ..models.his_acad_profile import CAMPUS_FIELDS, MAX_ONLINE_WISHES
+from ..models.his_acad_wish import wish_dicts
 from ..models.hr_applicant import FORM_STATES, MAX_WISHES
 
 
@@ -31,21 +32,6 @@ def wishes_from_post(post, prefix, count):
                 }
             )
     return wishes
-
-
-def wish_dicts(wishes):
-    """Saved wishes shown again in a form."""
-    return [
-        {
-            "module_id": w.module_id.id,
-            "taught_before": w.taught_before,
-            "in_specialty": w.in_specialty,
-            "language": w.language,
-            # Un voeu d'avant le formulaire v2 n'a pas de reponse : rien de choisi.
-            "years_taught": w.years_taught if w.language else None,
-        }
-        for w in wishes.sorted("sequence")
-    ]
 
 
 def grouped_modules(modules):
@@ -101,22 +87,30 @@ class HisAcadApplication(http.Controller):
         env = request.env
         if values is None:
             values = self._saved_values(app) if app else self._empty_values()
-        modules = env["his.academic.module"].sudo().search([], order="faculty_id, code")
         Applicant = env["hr.applicant"]
-        wish_langs = env["his.acad.wish"]._fields["language"]._description_selection(env)
         return {
             "v": values,
             "errors": list(errors),
-            "ranks": range(1, MAX_WISHES + 1),
-            "online_ranks": range(1, MAX_ONLINE_WISHES + 1),
-            "faculties": env["his.faculty"].sudo().search([]),
-            "specialties": env["his.academic.specialty"].sudo().search([]),
-            "module_groups": grouped_modules(modules),
-            "online_groups": grouped_modules(Applicant.sudo()._his_acad_online_modules().sorted("code")),
+            **self._form_choices(),
             "grades": Applicant._selection_his_acad_grade(),
             # _description_selection traduit les libelles dans la langue de la page.
             "degrees": Applicant._fields["his_acad_degree"]._description_selection(env),
             "weekly_hours": Applicant._fields["his_acad_weekly_hours"]._description_selection(env),
+            "specialties": env["his.academic.specialty"].sudo().search([]),
+        }
+
+    def _form_choices(self):
+        """The lists shared by the application form and the renewal survey, in the page language."""
+        env = request.env
+        Applicant = env["hr.applicant"]
+        wish_langs = env["his.acad.wish"]._fields["language"]._description_selection(env)
+        modules = env["his.academic.module"].sudo().search([], order="faculty_id, code")
+        return {
+            "ranks": range(1, MAX_WISHES + 1),
+            "online_ranks": range(1, MAX_ONLINE_WISHES + 1),
+            "faculties": env["his.faculty"].sudo().search([]),
+            "module_groups": grouped_modules(modules),
+            "online_groups": grouped_modules(Applicant.sudo()._his_acad_online_modules().sorted("code")),
             "dayparts": env["his.acad.daypart"].sudo().search([]),
             "universities": env["his.acad.university"].sudo().search([]),
             "wish_langs": wish_langs,
