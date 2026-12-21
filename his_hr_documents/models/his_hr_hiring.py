@@ -16,7 +16,7 @@ class HisHrHiring(models.Model):
     his_doc_company_address_ar = fields.Char(compute="_compute_his_doc_contract")
     his_doc_academic_year = fields.Char(compute="_compute_his_doc_contract")
     his_doc_hire_name = fields.Char(compute="_compute_his_doc_contract")
-    his_doc_hire_nin = fields.Char(compute="_compute_his_doc_contract")
+    his_doc_hire_nin = fields.Char(compute="_compute_his_doc_contract", groups="his_hr_dossier.group_hr_admin")
     his_doc_hire_job = fields.Char(compute="_compute_his_doc_contract")
     his_doc_start = fields.Char(compute="_compute_his_doc_contract")
     his_doc_end = fields.Char(compute="_compute_his_doc_contract")

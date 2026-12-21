@@ -46,7 +46,8 @@ class HrLeave(models.Model):
     his_doc_decided_on = fields.Date(string="Form Dated", readonly=True, copy=False)
     his_doc_request_report_id = fields.Many2one(related="holiday_status_id.his_doc_request_report_id")
     # D3 (exit / absence permit) fields.
-    his_doc_reason = fields.Char(compute="_compute_his_doc_leave")
+    # The private description and phone keep the groups of their source fields (the print reads as the system).
+    his_doc_reason = fields.Char(compute="_compute_his_doc_leave", groups="hr_holidays.group_hr_holidays_responsible")
     his_doc_date = fields.Char(compute="_compute_his_doc_leave")
     his_doc_exit_time = fields.Char(compute="_compute_his_doc_leave")
     his_doc_return = fields.Char(compute="_compute_his_doc_leave")
@@ -63,7 +64,7 @@ class HrLeave(models.Model):
     his_doc_end = fields.Char(compute="_compute_his_doc_forms")
     his_doc_resume = fields.Char(compute="_compute_his_doc_forms")
     his_doc_decided = fields.Char(compute="_compute_his_doc_forms")
-    his_doc_phone = fields.Char(compute="_compute_his_doc_forms")
+    his_doc_phone = fields.Char(compute="_compute_his_doc_forms", groups="hr.group_hr_user")
     his_doc_balance = fields.Char(compute="_compute_his_doc_forms")
     his_doc_taken = fields.Char(compute="_compute_his_doc_forms")
     his_doc_left = fields.Char(compute="_compute_his_doc_forms")
@@ -126,6 +127,8 @@ class HrLeave(models.Model):
         self.ensure_one()
         if not self.request_date_to:
             return False
+        if self.request_unit_half and self.request_date_to_period == "am":
+            return self.request_date_to  # off in the morning: back that afternoon
         after = self.request_date_to + timedelta(days=1)
         calendar = self.employee_id.resource_calendar_id or self.employee_id.company_id.resource_calendar_id
         if not calendar:
@@ -214,7 +217,7 @@ class HrLeave(models.Model):
         for leave in leaves.sudo().filtered(
             lambda lv: not lv.his_doc_ref and lv.holiday_status_id.his_doc_report_id in numbered
         ):
-            leave.write({"his_doc_ref": leave._his_doc_take_ref(today), "his_doc_decided_on": today})
+            leave.write({"his_doc_ref": leave._his_doc_take_ref(today, required=False), "his_doc_decided_on": today})
         return super(HrLeave, leaves)._his_generate_certificate()
 
     def action_his_print_form(self):

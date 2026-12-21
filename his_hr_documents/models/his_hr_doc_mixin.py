@@ -1,4 +1,5 @@
 import base64
+import logging
 
 import pytz
 from odoo import SUPERUSER_ID, fields, models
@@ -7,6 +8,8 @@ from odoo.addons.his_hr_dossier.models.lang import his_lang
 # Bidi isolates: a Latin date or reference keeps its order in an Arabic paragraph (LRI), a name keeps its own
 # direction (FSI). LibreOffice prints 2027/03/15 reversed otherwise.
 LTR_START, FSI_START, ISOLATE_END = "\u2066", "\u2068", "\u2069"
+
+_logger = logging.getLogger(__name__)
 
 
 def ltr(text):
@@ -79,23 +82,34 @@ class HisHrDocMixin(models.AbstractModel):
 
     def _his_doc_data(self):
         """The personal lines of the French certificates (D4, D5), read in sudo from the employee file: only HR
-        Administration prints them. Archived versions count (D4 is printed after the departure)."""
+        Administration prints them. Archived versions count (D4 is printed after the departure); the start date is
+        the one of the current employment (a rehire starts again)."""
         employee = self._his_doc_employee().with_context(lang=his_lang(self.env, "fr_FR"), active_test=False)
         version = employee.version_id
         address = ", ".join(filter(None, (version.private_street, version.private_street2, version.private_city)))
-        starts = employee.version_ids.filtered("contract_date_start").mapped("contract_date_start")
         return {
             "birth_date": employee.birthday,
             "birth_place": employee.place_of_birth,
             "ssnid": version.ssnid,
             "home": address,
-            "start_date": min(starts) if starts else False,
+            "start_date": employee._get_first_contract_date(no_gap=True),
             "job": employee.job_id.name or employee.job_title,
         }
 
-    def _his_doc_take_ref(self, day):
-        """The next number of the employee's company register, for a document decided on `day` (spec 9.5)."""
+    def _his_doc_take_ref(self, day, required=True):
+        """The next number of the employee's company register, for a document decided on `day` (spec 9.5).
+        Not `required` (everyday approvals, departures): a company without a Document Code gives no number and a
+        note on the record instead of blocking."""
         company = self._his_doc_company().sudo()
+        if not (required or company.his_doc_code):
+            _logger.warning(
+                "%s %s: no register number, company %s has no Document Code", self._name, self.ids, company.id
+            )
+            self.sudo().message_post(
+                body=self.env._("No register number: the company %s has no Document Code.", company.name),
+                subtype_xmlid="mail.mt_note",
+            )
+            return False
         return company.with_company(company)._his_doc_next_ref(day)
 
     @staticmethod

@@ -1,4 +1,6 @@
 import base64
+import io
+import zipfile
 from datetime import date
 
 from odoo.addons.his_hr_leave.tests.common import HisLeaveCase
@@ -204,7 +206,7 @@ class TestForms(HisLeaveCase):
         self.employee.sudo().private_phone = "0550 12 34 56"
         leave = self._leave(self.annual, date(2027, 4, 4), date(2027, 4, 8))
         self.assertEqual((leave.his_doc_annual_box, leave.his_doc_unpaid_box), ("☒", "☐"))
-        self.assertIn("0550 12 34 56", leave.his_doc_phone)
+        self.assertIn("0550 12 34 56", leave.sudo().his_doc_phone)
         self.assertIn(self.manager_emp.name, leave.his_doc_manager)
         self.assertEqual(leave.his_doc_accepted_box, "☐")
         # the balance box of HR: 30 days, 5 asked, 25 left
@@ -223,14 +225,19 @@ class TestForms(HisLeaveCase):
             self.unpaid, date(2027, 4, 11), date(2027, 4, 12), user=self.admin_user, employee=self.colleague
         )
         Report = self.env["ir.actions.report"]
-        self._pdf(Report.with_user(self.employee_user)._render_py3o(D % "leave_request", mine.ids)[0])
-        self._pdf(Report.with_user(self.manager_user)._render_py3o(D % "leave_request", mine.ids)[0])
-        self._pdf(Report.with_user(self.admin_user)._render_py3o(D % "leave_request", theirs.ids)[0])
+
+        def render(user, name, leave):
+            # as the print route: sudo, the real user checked
+            return Report.with_user(user).sudo()._render_py3o(D % name, leave.ids)[0]
+
+        self._pdf(render(self.employee_user, "leave_request", mine))
+        self._pdf(render(self.manager_user, "leave_request", mine))
+        self._pdf(render(self.admin_user, "leave_request", theirs))
         for user in (self.employee_user, self.manager_user):
             with self.assertRaises(AccessError):
-                Report.with_user(user)._render_py3o(D % "leave_request", theirs.ids)
+                render(user, "leave_request", theirs)
         with self.assertRaises(AccessError):
-            Report.with_user(self.employee_user)._render_py3o(D % "leave_exit_annual", mine.ids)
+            render(self.employee_user, "leave_exit_annual", mine)
 
     # --- D10: overtime authorisation request ---------------------------------------------------
 
@@ -406,3 +413,136 @@ class TestForms(HisLeaveCase):
             "his_hr_leave.action_report_leave_certificate",
         ):
             self.assertNotEqual(self.env.ref(xmlid).report_type, "py3o", "the QWeb drafts stay")
+
+    # --- Review fixes ------------------------------------------------------------------------------
+
+    def _odt_text(self, user, name, record):
+        """What the document prints, rendered like the print route does (sudo, the real user checked)."""
+        Report = self.env["ir.actions.report"].with_user(user).sudo()
+        odt = Report._his_render_py3o_as(D % name, record.ids, "odt")
+        with zipfile.ZipFile(io.BytesIO(odt)) as odf:
+            return odf.read("content.xml").decode()
+
+    def test_personal_labels_hidden_from_other_readers(self):
+        self.employee.sudo().write(
+            {
+                "birthday": date(1990, 5, 4),
+                "place_of_birth": "Blida",
+                "ssnid": "9005041",
+                "private_street": "12 rue des Oliviers",
+                "private_phone": "0550 12 34 56",
+            }
+        )
+        departure = self._departure()
+        personal = ["his_doc_ssnid", "his_doc_birth_date", "his_doc_birth_place", "his_doc_home"]
+        for user in (self.it_user, self.manager_user, self.payroll_user):
+            with self.subTest(user=user.name):
+                departure.with_user(user).read(["state"])  # the departure itself stays readable
+                for field in personal:
+                    with self.assertRaises(AccessError):
+                        departure.with_user(user).read([field])
+        departure.with_user(self.admin_user).read(personal)
+        text = self._odt_text(self.admin_user, "work_certificate", departure)
+        for value in ("9005041", "04/05/1990", "Blida", "12 rue des Oliviers"):
+            self.assertIn(value, text)
+        hiring = self._hiring()
+        hiring.with_user(self.payroll_user).read(["name"])
+        with self.assertRaises(AccessError):
+            hiring.with_user(self.payroll_user).read(["his_doc_hire_nin"])
+        leave = self._leave(self.annual, date(2027, 4, 4), date(2027, 4, 8))
+        leave.with_user(self.manager_user).read(["state"])
+        with self.assertRaises(AccessError):
+            leave.with_user(self.manager_user).read(["his_doc_phone"])
+        fields = leave._fields
+        self.assertEqual(fields["his_doc_reason"].groups, fields["private_name"].groups, "as the private description")
+        # the manager's D1 still prints the private phone (the print route reads as the system)
+        self.assertIn("0550 12 34 56", self._odt_text(self.manager_user, "leave_request", leave))
+        self.assertIn("0550 12 34 56", self._odt_text(self.employee_user, "leave_request", leave))
+
+    def test_no_document_code_never_blocks_leaves_and_departures(self):
+        nocode = self.env["res.company"].create({"name": "No Code Company (forms)"})
+        self.colleague.sudo().company_id = nocode
+        leave = (
+            self.env["hr.leave"]
+            .sudo()
+            .with_company(nocode)
+            .create(
+                {
+                    "employee_id": self.colleague.id,
+                    "holiday_status_id": self.unpaid.id,
+                    "request_date_from": date(2027, 4, 11),
+                    "request_date_to": date(2027, 4, 12),
+                }
+            )
+        )
+        leave._action_validate(check_state=False)
+        self.assertEqual(leave.state, "validate")
+        self.assertFalse(leave.his_doc_ref)
+        self.assertTrue(leave.his_certificate_document_id.file, "the form is still printed and filed")
+        no_number = "has no Document Code"
+        self.assertTrue(any(no_number in (m.body or "") for m in leave.message_ids))
+        departure = (
+            self.env["his.hr.departure"]
+            .sudo()
+            .with_company(nocode)
+            .create(
+                {
+                    "employee_id": self.colleague.id,
+                    "reason": "resignation",
+                    "resignation_received_on": date(2027, 3, 9),
+                    "notice_days": 30,
+                    "effective_date": date(2027, 4, 8),
+                }
+            )
+        )
+        departure.action_register()
+        self.assertEqual(departure.state, "in_progress")
+        self.assertFalse(departure.his_clearance_ref)
+        self.assertTrue(departure.action_his_print_clearance(), "the clearance still prints, without a number")
+        self.env["his.hr.departure"]._cron_departures(date(2027, 4, 8))
+        self.assertEqual(departure.state, "effective")
+        self.assertFalse(departure.his_certificate_ref)
+        self.assertTrue(any(no_number in (m.body or "") for m in departure.message_ids))
+        self.assertEqual(self._next_number(), "N° 0001/RH/HIS/2027", "the HIS register is untouched")
+
+    def test_start_date_is_the_current_employment(self):
+        version = self.employee.sudo().version_id
+        version.write(
+            {
+                "date_version": date(2020, 1, 1),
+                "contract_date_start": date(2020, 1, 1),
+                "contract_date_end": date(2021, 6, 30),
+            }
+        )
+        # rehired three years later
+        self.employee.sudo().create_version(
+            {"date_version": date(2024, 9, 1), "contract_date_start": date(2024, 9, 1), "contract_date_end": False}
+        )
+        attestation = self.env["his.hr.work.attestation"].new({"employee_id": self.employee.id})
+        self.assertEqual(attestation._his_doc_data()["start_date"], date(2024, 9, 1))
+        version.active = False  # an archived old version changes nothing
+        self.assertEqual(attestation._his_doc_data()["start_date"], date(2024, 9, 1))
+
+    def test_morning_half_day_resumes_the_same_day(self):
+        half = self.env["hr.leave.type"].create(
+            {"name": "Half days (forms test)", "requires_allocation": False, "request_unit": "half_day"}
+        )
+        leave = self._leave(
+            half,
+            date(2027, 4, 5),
+            date(2027, 4, 5),
+            user=self.admin_user,
+            request_date_from_period="am",
+            request_date_to_period="am",
+        )
+        self.assertTrue(leave.request_unit_half)
+        self.assertEqual(leave._his_doc_resume_day(), date(2027, 4, 5))
+        afternoon = self._leave(
+            half,
+            date(2027, 4, 12),
+            date(2027, 4, 12),
+            user=self.admin_user,
+            request_date_from_period="pm",
+            request_date_to_period="pm",
+        )
+        self.assertGreater(afternoon._his_doc_resume_day(), date(2027, 4, 12))

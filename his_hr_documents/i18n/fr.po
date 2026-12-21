@@ -1140,6 +1140,13 @@ msgid "No mission order"
 msgstr "Aucun ordre de mission"
 
 #. module: his_hr_documents
+#. odoo-python
+#: code:addons/his_hr_documents/models/his_hr_doc_mixin.py:0
+msgid "No register number: the company %s has no Document Code."
+msgstr ""
+"Pas de numéro de registre : la société %s n'a pas de code des documents."
+
+#. module: his_hr_documents
 #: model_terms:ir.actions.act_window,help:his_hr_documents.action_his_hr_work_attestation
 msgid "No work attestation to prepare"
 msgstr "Aucune attestation de travail à préparer"

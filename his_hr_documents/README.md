@@ -134,5 +134,10 @@ Le module ne devine pas quelle société est laquelle. Sur chaque société, ong
   des congés ou annulé par l'assistant de départ : annuler aussi l'ordre.
 - L'assistant de congés par lot (toute la société) ne peut pas refuser un congé de mission (réservé au système) :
   annuler l'ordre de mission.
+- D7 et D8 sont classés par `his_hr_leave` comme « Leave certificate » (type et nom de fichier fixes) : le champ
+  « Filed As » du type d'absence est ignoré pour eux (il ne sert qu'aux formulaires imprimés par ce module, D3).
+- Une société sans code des documents ne bloque ni la validation d'un congé ni un départ : D7, D8, D9 et D4 sortent
+  sans numéro, avec une note sur l'enregistrement et un avertissement dans le journal. Les attestations (D5) et les
+  ordres de mission (D6), générés par la RH elle-même, restent bloqués tant que le code manque.
 - Un Template Designer qui n'est pas RH administrative ne voit pas ce menu : il passe par Paramètres ▸ Document
   Templates.

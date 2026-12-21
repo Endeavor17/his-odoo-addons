@@ -19,13 +19,14 @@ class HisHrDeparture(models.Model):
     his_clearance_date = fields.Date(string="Clearance Dated", readonly=True, copy=False)
     his_certificate_ref = fields.Char(string="Work Certificate Reference", readonly=True, copy=False)
 
-    # D4 fields (French).
+    # D4 fields (French). The personal ones: HR Administration only (IT and managers read the departure; the
+    # print reads as the system).
     his_doc_ref_label = fields.Char(compute="_compute_his_doc_certificate")
     his_doc_employee = fields.Char(compute="_compute_his_doc_certificate")
-    his_doc_birth_date = fields.Char(compute="_compute_his_doc_certificate")
-    his_doc_birth_place = fields.Char(compute="_compute_his_doc_certificate")
-    his_doc_ssnid = fields.Char(compute="_compute_his_doc_certificate")
-    his_doc_home = fields.Char(compute="_compute_his_doc_certificate")
+    his_doc_birth_date = fields.Char(compute="_compute_his_doc_certificate", groups="his_hr_dossier.group_hr_admin")
+    his_doc_birth_place = fields.Char(compute="_compute_his_doc_certificate", groups="his_hr_dossier.group_hr_admin")
+    his_doc_ssnid = fields.Char(compute="_compute_his_doc_certificate", groups="his_hr_dossier.group_hr_admin")
+    his_doc_home = fields.Char(compute="_compute_his_doc_certificate", groups="his_hr_dossier.group_hr_admin")
     his_doc_start_date = fields.Char(compute="_compute_his_doc_certificate")
     his_doc_end_date = fields.Char(compute="_compute_his_doc_certificate")
     his_doc_job = fields.Char(compute="_compute_his_doc_certificate")
@@ -66,12 +67,12 @@ class HisHrDeparture(models.Model):
         res = super().action_register()
         today = fields.Date.context_today(self)
         for dep in drafts.sudo().filtered(lambda d: d.state == "in_progress" and not d.his_clearance_ref):
-            dep.write({"his_clearance_ref": dep._his_doc_take_ref(today), "his_clearance_date": today})
+            dep.write({"his_clearance_ref": dep._his_doc_take_ref(today, required=False), "his_clearance_date": today})
         return res
 
     def _his_make_effective(self):
         if not self.his_certificate_ref:
-            self.sudo().his_certificate_ref = self._his_doc_take_ref(self.effective_date)
+            self.sudo().his_certificate_ref = self._his_doc_take_ref(self.effective_date, required=False)
         return super()._his_make_effective()
 
     # --- Work certificate (D4) ---------------------------------------------------------
@@ -101,6 +102,6 @@ class HisHrDeparture(models.Model):
 
     def action_his_print_clearance(self):
         self.ensure_one()
-        if not self.sudo().his_clearance_ref:
+        if not self.sudo().his_clearance_date:
             raise UserError(_("The clearance form is printed once the departure is started."))
         return self.env.ref(CLEARANCE).report_action(self, config=False)

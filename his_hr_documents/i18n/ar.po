@@ -1128,6 +1128,12 @@ msgid "No mission order"
 msgstr "لا يوجد أمر مهمة"
 
 #. module: his_hr_documents
+#. odoo-python
+#: code:addons/his_hr_documents/models/his_hr_doc_mixin.py:0
+msgid "No register number: the company %s has no Document Code."
+msgstr "بدون رقم في السجل: الشركة %s ليس لها رمز وثائق."
+
+#. module: his_hr_documents
 #: model_terms:ir.actions.act_window,help:his_hr_documents.action_his_hr_work_attestation
 msgid "No work attestation to prepare"
 msgstr "لا توجد شهادة عمل للتحضير"
