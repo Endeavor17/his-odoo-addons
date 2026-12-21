@@ -10,6 +10,7 @@
         <field name="py3o_filetype">pdf</field>
         <field name="module">his_hr_academic</field>
         <field name="py3o_template_fallback">report/acad_pay_table.odt</field>
+        <field name="his_company_letterhead" eval="True"/>
         <field name="print_report_name">'pay_table_%s' % object.semester_id.display_name</field>
         <field name="binding_model_id" ref="model_his_acad_pay_run"/>
         <field name="binding_type">report</field>

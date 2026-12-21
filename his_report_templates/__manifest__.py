@@ -1,7 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 {
     "name": "Document Templates (LibreOffice) - Groupe HIS-HTC-IRA",
-    "version": "19.0.1.1.0",
+    "version": "19.0.1.2.0",
     "category": "Productivity",
     "summary": "Printed documents filled from LibreOffice templates: template screen, trusted designers, upload checks",
     "description": """

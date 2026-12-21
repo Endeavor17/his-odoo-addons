@@ -5,7 +5,14 @@ modules, deployment, current state and known gaps. **Keep it current**: update
 the "State" and "Open items" sections in the same PR as the work that changes
 them.
 
-- Last updated: **2026-12-21**: **Remarks from the Director's walk-through** (branch `fix/remarques-2026-12-21`).
+- Last updated: **2026-12-21** (later): **HR administrative documents, PR 1** (branch `feature/hr-admin-documents`,
+  spec `docs/superpowers/specs/2026-12-21-hr-admin-documents-design.md`, plan `...-pr1.md`). New module
+  `his_hr_documents` (company document code HIS/HTC/IRA, legal name, employer number, letterheads, yearly no-gap
+  register `N° 0001/RH/<CODE>/<YEAR>`, HR Files > Configuration > Document Templates); `his_report_templates` swaps
+  the page-background letterhead (`lh_first`/`lh_next`) for the record's company at print; academic HR-03..07 and
+  the pay table are flagged (HIS unchanged, HTC/IRA print on their own). `his_name_ar`/`his_address_ar` moved to
+  `his_hr_base`. Staging needs `odoo-upgrade his_hr_documents --install`; set the HTC/IRA codes by hand (README).
+- 2026-12-21: **Remarks from the Director's walk-through** (branch `fix/remarques-2026-12-21`).
   Account page `/my/home`: no invoice tile any more (`his_website`, one rule on `portal.portal_docs_entry`: no tile
   pointing to `/my/invoices`, whichever module adds it). Portal accounts (teachers) no longer see "Log out from all
   devices" nor "Delete account" on `/my/security`, and the server refuses both (`res.users` in `his_website`); staff
@@ -266,7 +273,7 @@ module table is **stale**: it predates purchases, finance, HR, hygiene and roles
 | Facilities / support | `maintenance_university`, `his_hygiene`, `helpdesk_mgmt` + `helpdesk_mgmt_crm` (OCA), `his_helpdesk_identity_bridge` |
 | Website | `his_website` (public site = HIS careers and teacher space; needs `website_hr_recruitment`, links to `/my/teaching` from `his_hr_academic`) |
 | Platform | `his_theme`, `his_web_ui`, `web_responsive` (OCA), `his_mail_async` (invoice PDF and mail off the request), `his_metabase`, `his_discuss` (Discuss skinned like WhatsApp in HIS colours; `tests/test_upgrade_guard.py` fails when an Odoo update moves what it hooks into: fix the hook, never the test), `his_mascot` (welcome guide Zellij: greeting, tour, PDF guide, rule-based chat; V3: optional model that routes to read-only helpers run as the user; same kind of upgrade guard) |
-| Documents | `report_py3o` (OCA engine: ODT templates → PDF through LibreOffice), `his_report_templates` (template screen, trusted Template Designer group, upload checks; see its README for the security rules) |
+| Documents | `report_py3o` (OCA engine: ODT templates → PDF through LibreOffice), `his_report_templates` (template screen, trusted Template Designer group, upload checks, company letterhead swap; see its README for the security rules), `his_hr_documents` (HR's own forms: company document identity, letterheads, register numbers) |
 
 Design history: `docs/superpowers/specs/` (what and why) and
 `docs/superpowers/plans/` (how), one pair per feature since 2026-08-25.
@@ -668,7 +675,8 @@ Grouped by owner. Items from the notes are UNVERIFIED unless a PR number is give
   article 9 bullets joined). The fees table under article 5 is not on the real paper: keep or remove.
 - Absence cost with pro rata: an absence lowers progress **and** deducts 1.5 h (counted twice); the rules sheet
   sanctions absences with fewer modules, not money. HR to say whether "Hours Deducted per Absence" becomes 0.
-- The letterhead is HIS's for every company (IRA and HTC need their own templates when they are real); the
+- The letterhead follows the record's company once `his_hr_documents` is installed and the company has a document
+  code (2026-12-21; HTC/IRA letterheads are cut from HR's forms until HR sends blank ones); the
   Moustachir agreement number SR0005/2025 is written in HR-04/05/06 for every company.
 - Word copies of HR-04/05/06/07 have no letterhead (the page background is lost in Word) but keep its margins.
 - Attestations open before the update keep their old bilingual files until regenerated (only "generated" ones

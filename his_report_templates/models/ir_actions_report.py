@@ -28,6 +28,11 @@ class IrActionsReport(models.Model):
         string="Draft saved on", compute="_compute_his_template_draft", compute_sudo=True
     )
     his_template_editor = fields.Boolean(compute="_compute_his_template_editor")
+    his_company_letterhead = fields.Boolean(
+        string="Company Letterhead",
+        help="At print, the letterhead pictures of the template (page styles lh_first and lh_next) are replaced "
+        "by those of the printed record's company, when it has some.",
+    )
 
     @api.depends("py3o_template_id")
     def _compute_his_template_source(self):
@@ -142,6 +147,11 @@ class IrActionsReport(models.Model):
         ):
             dropped.unlink()
         self.env["his.template.log"].create({"report_id": self.id, "action": action, "note": note})
+
+    def _his_letterhead(self, record):
+        """{"lh_first": bytes, "lh_next": bytes} for the printed record, or {} to keep the template's own
+        pictures. Hook: his_hr_documents gives the images of the record's company."""
+        return {}
 
     @api.model
     def _render_py3o(self, report_ref, res_ids, data=None):

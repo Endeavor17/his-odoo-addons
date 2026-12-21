@@ -37,6 +37,7 @@ msgstr "CDI — Contrat à Durée Indéterminée"
 #. module: his_hr_base
 #: model:ir.model.fields,field_description:his_hr_base.field_hr_employee__display_name
 #: model:ir.model.fields,field_description:his_hr_base.field_hr_employee_public__display_name
+#: model:ir.model.fields,field_description:his_hr_base.field_res_company__display_name
 msgid "Display Name"
 msgstr "Nom affiché"
 
@@ -48,6 +49,7 @@ msgstr "Employé"
 #. module: his_hr_base
 #: model:ir.model.fields,field_description:his_hr_base.field_hr_employee__id
 #: model:ir.model.fields,field_description:his_hr_base.field_hr_employee_public__id
+#: model:ir.model.fields,field_description:his_hr_base.field_res_company__id
 msgid "ID"
 msgstr "ID"
 
@@ -174,3 +176,18 @@ msgstr "Vous n'êtes pas autorisé à imprimer le document %s."
 #: model:ir.model,name:his_hr_base.model_ir_actions_report
 msgid "Report Action"
 msgstr "Action de rapport"
+
+#. module: his_hr_base
+#: model:ir.model.fields,field_description:his_hr_base.field_res_company__his_address_ar
+msgid "Address (Arabic)"
+msgstr "Adresse (arabe)"
+
+#. module: his_hr_base
+#: model:ir.model.fields,field_description:his_hr_base.field_res_company__his_name_ar
+msgid "Name (Arabic)"
+msgstr "Nom (arabe)"
+
+#. module: his_hr_base
+#: model:ir.model,name:his_hr_base.model_res_company
+msgid "Companies"
+msgstr "Sociétés"

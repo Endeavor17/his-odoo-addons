@@ -10,6 +10,8 @@ from urllib.parse import unquote
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 
+from ..letterhead import letterhead_names
+
 MAX_SIZE = 10 * 1024 * 1024
 ODT_MIMETYPE = b"application/vnd.oasis.opendocument.text"
 # Zip chiffre, tronque, corrompu ou compresse autrement.
@@ -183,6 +185,19 @@ class HisTemplateUpload(models.TransientModel):
                     wizard.missing_markers,
                 )
             )
+        if report.his_company_letterhead and wizard.report_id.his_template_file:
+            lost = letterhead_names(base64.b64decode(wizard.report_id.his_template_file)) - letterhead_names(
+                base64.b64decode(wizard.file)
+            )
+            if lost:
+                raise UserError(
+                    self.env._(
+                        "This document prints on the company's letterhead, and the new file lost the page "
+                        "background picture %s. Keep the page styles and their background pictures of the current "
+                        "template (lh_first: first page, lh_next: next pages).",
+                        ", ".join(sorted(lost)),
+                    )
+                )
         if draft:
             if draft.report_id != report or draft.file != wizard.file:
                 raise UserError(self.env._("The draft was saved again since you opened this window. Open it again."))
