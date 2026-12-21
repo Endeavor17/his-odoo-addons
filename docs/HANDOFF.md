@@ -5,7 +5,19 @@ modules, deployment, current state and known gaps. **Keep it current**: update
 the "State" and "Open items" sections in the same PR as the work that changes
 them.
 
-- Last updated: **2026-12-20**: **GPEC, `his_hr_gpec`** (spec `docs/superpowers/specs/2026-12-20-hr-gpec-design.md`,
+- Last updated: **2026-12-21**: **Remarks from the Director's walk-through** (branch `fix/remarques-2026-12-21`).
+  Account page `/my/home`: no invoice tile any more (`his_website`, one rule on `portal.portal_docs_entry`: no tile
+  pointing to `/my/invoices`, whichever module adds it). Portal accounts (teachers) no longer see "Log out from all
+  devices" nor "Delete account" on `/my/security`, and the server refuses both (`res.users` in `his_website`); staff
+  keep the first. Public site: the phone page no longer scrolls sideways (a `g-5` row), smaller hero, buttons and
+  header, footer compacted to one band (644 -> 379 px on a phone, 346 -> 190 px on a laptop). App grid
+  (`his_web_ui`): Escape on the landing grid no longer shows a blank page; the grid opened over an app sets the URL to
+  `/odoo` (refresh stays on the grid, Back returns to the app), closing it without choosing an app puts the app's URL
+  back. The mascot is renamed **Oblivious** (migration 19.0.2.2.0 renames it in every stored text and language).
+  State brought up to date: GPEC (#176, smoke 18/18), the teacher form v2 (#177, smoke 16/16), the renewal sheet
+  write-back (#178, #179; W7 inactive, the staging semester's tab cleared) and the teacher landing on `/my/teaching`
+  (#180) are merged and on staging. Prod not done.
+- 2026-12-20: **GPEC, `his_hr_gpec`** (spec `docs/superpowers/specs/2026-12-20-hr-gpec-design.md`,
   section 11 = calls made while the user was away, design reviewed by Fable; plan
   `docs/superpowers/plans/2026-12-20-hr-gpec.md`). Versioned job sheets (missions, KPIs, scope, autonomy, career
   prospects; managers propose, Talent validates). Yearly GPEC campaign after the annual evaluation: one review per

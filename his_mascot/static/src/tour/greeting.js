@@ -25,7 +25,7 @@ export class Greeting extends Component {
     get labels() {
         return {
             title: _t("Welcome to the HIS portal!"),
-            text: _t("I am Zellij. Shall I show you where things are? It takes one minute."),
+            text: _t("I am Oblivious. Shall I show you where things are? It takes one minute."),
             yes: _t("Show me around"),
             no: _t("No thanks"),
             close: _t("Close"),

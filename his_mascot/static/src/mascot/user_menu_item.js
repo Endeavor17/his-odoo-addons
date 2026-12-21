@@ -8,7 +8,7 @@ function mascotItem(env) {
     return {
         type: "item",
         id: "his_mascot",
-        description: hidden ? _t("Show Zellij") : _t("Hide Zellij"),
+        description: hidden ? _t("Show Oblivious") : _t("Hide Oblivious"),
         callback: () => mascot.setDisplay(hidden ? "shown" : "hidden"),
         show: () => mascot.state.enabled,
         sequence: 45,

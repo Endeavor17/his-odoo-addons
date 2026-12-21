@@ -46,29 +46,25 @@
     <template id="footer" inherit_id="website.footer_custom" name="HIS Footer">
         <xpath expr="//div[@id='footer']" position="replace">
             <div id="footer" class="oe_structure oe_structure_solo his-web-footer text-break" t-ignore="true" t-if="not no_footer">
-                <section class="pt48 pb24">
+                <!-- Compact : une bande, pas un second ecran (remarque du 2026-12-21, 644 px sur telephone). -->
+                <section class="py-4">
                     <div class="container">
-                        <div class="row g-4">
+                        <div class="row g-3 align-items-start">
                             <div class="col-lg-4">
-                                <img class="his-web-footer-logo mb-3" src="/his_website/static/img/his_logo_white.png" alt="HIS University" width="204" height="48" loading="lazy"/>
-                                <p class="mb-2">HIS – Higher Institute of Sciences: a private multidisciplinary university founded in 2019.</p>
-                                <p class="small mb-0">Accredited by the Ministry of Higher Education and Scientific Research, accreditation no. 1951 of 26 November 2019.</p>
+                                <img class="his-web-footer-logo mb-2" src="/his_website/static/img/his_logo_white.png" alt="HIS University" width="153" height="36" loading="lazy"/>
+                                <p class="small mb-0">HIS – Higher Institute of Sciences: a private multidisciplinary university founded in 2019.</p>
                             </div>
-                            <div class="col-6 col-lg-2">
-                                <h5>Links</h5>
-                                <ul class="list-unstyled mb-0">
-                                    <li class="mb-1"><a href="/jobs">Teaching offers</a></li>
-                                    <li class="mb-1"><a href="/my/teaching">Teacher space</a></li>
-                                    <li class="mb-1"><a href="/contactus">Contact us</a></li>
-                                    <li><a href="https://www.his.edu.dz" target="_blank" rel="noopener">his.edu.dz</a></li>
+                            <div class="col-md-8 col-lg-5">
+                                <ul class="list-inline mb-2 his-web-footer-links">
+                                    <li class="list-inline-item"><a href="/jobs">Teaching offers</a></li>
+                                    <li class="list-inline-item"><a href="/my/teaching">Teacher space</a></li>
+                                    <li class="list-inline-item"><a href="/contactus">Contact us</a></li>
+                                    <li class="list-inline-item"><a href="https://www.his.edu.dz" target="_blank" rel="noopener">his.edu.dz</a></li>
                                 </ul>
+                                <p class="small mb-1"><i class="fa fa-map-marker fa-fw me-2"/>Route 114 Bordj El-Bahri, Bordj El Kiffan, 16031 Algiers, Algeria</p>
+                                <p class="small mb-0"><i class="fa fa-phone fa-fw me-1"/><a href="tel:+21323877410"><span class="o_force_ltr">+213 23 87 74 10</span></a> · <a href="tel:+213770547199"><span class="o_force_ltr">0770 547 199</span></a> · <a href="tel:+213770258372"><span class="o_force_ltr">0770 258 372</span></a></p>
                             </div>
-                            <div class="col-6 col-lg-3">
-                                <h5>Contact</h5>
-                                <t t-call="his_website.contact_lines"/>
-                            </div>
-                            <div class="col-lg-3">
-                                <h5>Follow HIS</h5>
+                            <div class="col-md-4 col-lg-3 his-web-footer-social">
                                 <t t-call="his_website.social_links"/>
                             </div>
                         </div>

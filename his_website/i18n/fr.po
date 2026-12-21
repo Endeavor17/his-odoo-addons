@@ -59,6 +59,7 @@ msgstr ""
 
 #. module: his_website
 #: model_terms:ir.ui.view,arch_db:his_website.contact_lines
+#: model_terms:ir.ui.view,arch_db:his_website.footer
 msgid ""
 "<i class=\"fa fa-map-marker fa-fw me-2\"/>Route 114 Bordj El-Bahri, Bordj El"
 " Kiffan, 16031 Algiers, Algeria"
@@ -107,15 +108,6 @@ msgstr ""
 "scientifique (26 novembre 2019)"
 
 #. module: his_website
-#: model_terms:ir.ui.view,arch_db:his_website.footer
-msgid ""
-"Accredited by the Ministry of Higher Education and Scientific Research, "
-"accreditation no. 1951 of 26 November 2019."
-msgstr ""
-"Agréée par le ministère de l'Enseignement supérieur et de la Recherche "
-"scientifique, agrément n° 1951 du 26 novembre 2019."
-
-#. module: his_website
 #: model_terms:ir.ui.view,arch_db:his_website.job_detail
 msgid "All job offers"
 msgstr "Toutes les offres"
@@ -143,11 +135,6 @@ msgstr "Campus à Bordj El Kiffan, Alger"
 
 #. module: his_website
 #: model_terms:ir.ui.view,arch_db:his_website.footer
-msgid "Contact"
-msgstr "Contact"
-
-#. module: his_website
-#: model_terms:ir.ui.view,arch_db:his_website.footer
 msgid "Contact us"
 msgstr "Contactez-nous"
 
@@ -160,11 +147,6 @@ msgstr "Sciences économiques et commerciales"
 #: model_terms:ir.ui.view,arch_db:his_website.social_links
 msgid "Facebook"
 msgstr "Facebook"
-
-#. module: his_website
-#: model_terms:ir.ui.view,arch_db:his_website.footer
-msgid "Follow HIS"
-msgstr "Suivre HIS"
 
 #. module: his_website
 #: model_terms:ir.ui.view,arch_db:his_website.homepage
@@ -227,11 +209,6 @@ msgstr "Droit et sciences politiques"
 #: model_terms:ir.ui.view,arch_db:his_website.social_links
 msgid "LinkedIn"
 msgstr "LinkedIn"
-
-#. module: his_website
-#: model_terms:ir.ui.view,arch_db:his_website.footer
-msgid "Links"
-msgstr "Liens"
 
 #. module: his_website
 #: model_terms:ir.ui.view,arch_db:his_website.homepage
@@ -337,3 +314,31 @@ msgstr "YouTube"
 #: model_terms:ir.ui.view,arch_db:his_website.footer
 msgid "his.edu.dz"
 msgstr "his.edu.dz"
+
+#. module: his_website
+#. odoo-python
+#: code:addons/his_website/models/res_users.py:0
+msgid "Your account cannot be deleted from here. Ask HIS to close it."
+msgstr ""
+"Votre compte ne peut pas être supprimé ici. Demandez à HIS de le fermer."
+
+#. module: his_website
+#. odoo-python
+#: code:addons/his_website/models/res_users.py:0
+msgid "Only HIS staff can log out all devices."
+msgstr "Seul le personnel de HIS peut déconnecter tous les appareils."
+
+#. module: his_website
+#: model:ir.model.fields,field_description:his_website.field_res_users__display_name
+msgid "Display Name"
+msgstr "Nom d'affichage"
+
+#. module: his_website
+#: model:ir.model.fields,field_description:his_website.field_res_users__id
+msgid "ID"
+msgstr "ID"
+
+#. module: his_website
+#: model:ir.model,name:his_website.model_res_users
+msgid "User"
+msgstr "Utilisateur"

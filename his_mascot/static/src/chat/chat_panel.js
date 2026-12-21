@@ -37,7 +37,7 @@ export class ChatPanel extends Component {
 
     get labels() {
         return {
-            title: _t("Zellij"),
+            title: _t("Oblivious"),
             subtitle: _t("Your guide to the HIS portal"),
             privacy: this.state.llm
                 ? _t(
@@ -54,7 +54,7 @@ export class ChatPanel extends Component {
             tour: _t("Replay the tour"),
             guide: _t("Open the guide"),
             showMe: _t("Show me"),
-            typing: _t("Zellij is typing"),
+            typing: _t("Oblivious is typing"),
             welcome: _t("Hello! Ask me where things are, or pick one of the actions below."),
         };
     }

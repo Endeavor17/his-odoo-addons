@@ -1,5 +1,5 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
-"""Les aides de Zellij : le modele en choisit une, notre code la lance avec les droits de la personne.
+"""Les aides de Oblivious : le modele en choisit une, notre code la lance avec les droits de la personne.
 
 Une aide ne prend jamais une personne ni un identifiant d'enregistrement ; sa carte ne porte que des
 libelles, des etats, des dates et des liens construits ici.

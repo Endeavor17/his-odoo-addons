@@ -1,4 +1,6 @@
-from odoo.tests import HttpCase, tagged
+from odoo.exceptions import AccessError, UserError
+from odoo.http import Request
+from odoo.tests import HttpCase, new_test_user, tagged
 
 # Contenus fictifs du theme par defaut d'Odoo : aucun ne doit rester visible.
 PLACEHOLDERS = (
@@ -97,3 +99,41 @@ class TestHisWebsite(HttpCase):
             asset = self.env["ir.qweb"]._get_asset_bundle(bundle, js=False)
             asset.css()
             self.assertEqual(asset.css_errors, [], bundle)
+
+    def _portal_user(self):
+        return new_test_user(self.env, "his_portal_teacher", groups="base.group_portal")
+
+    def test_account_home_has_no_invoice_tiles(self):
+        self._portal_user()
+        for login in ("his_portal_teacher", "admin"):
+            self.authenticate(login, login)
+            html = self._get("/my/home")
+            self.assertNotIn("/my/invoices", html, login)
+            self.assertNotIn("invoice_count", html, login)
+
+    def test_portal_account_cannot_log_out_all_devices_nor_delete_itself(self):
+        teacher = self._portal_user()
+        self.authenticate("his_portal_teacher", "his_portal_teacher")
+        html = self._get("/my/security")
+        self.assertIn("Change Password", html)
+        self.assertNotIn("portal_revoke_all_sessions_popup", html)
+        self.assertNotIn("portal_deactivate_account", html)
+        # la page cachee ne suffit pas : la route et la methode refusent aussi
+        response = self.url_open(
+            "/my/deactivate_account",
+            data={
+                "validation": teacher.login,
+                "password": "his_portal_teacher",
+                "csrf_token": Request.csrf_token(self),
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(teacher.active)
+        with self.assertRaises(UserError):
+            teacher.sudo()._deactivate_portal_user()
+        with self.assertRaises(AccessError):
+            teacher.with_user(teacher).action_revoke_all_devices()
+
+    def test_staff_keep_log_out_all_devices(self):
+        self.authenticate("admin", "admin")
+        self.assertIn("portal_revoke_all_sessions_popup", self._get("/my/security"))

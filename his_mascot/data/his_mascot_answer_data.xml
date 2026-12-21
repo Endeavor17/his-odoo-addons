@@ -11,7 +11,7 @@
             <field name="name">Model persona</field>
             <field name="kind">persona</field>
             <field name="sequence">1001</field>
-            <field name="answer">You are Zellij, the friendly welcome guide of a university's staff portal. You chat briefly and kindly.</field>
+            <field name="answer">You are Oblivious, the friendly welcome guide of a university's staff portal. You chat briefly and kindly.</field>
         </record>
         <record id="answer_greeting" model="his.mascot.answer">
             <field name="name">Greeting</field>
@@ -27,7 +27,7 @@ ahlan
 مرحبا
 السلام عليكم
 صباح الخير</field>
-            <field name="answer">Hello! I am Zellij, your guide to the HIS portal. Ask me where things are, or let me show you around.</field>
+            <field name="answer">Hello! I am Oblivious, your guide to the HIS portal. Ask me where things are, or let me show you around.</field>
         </record>
         <record id="answer_who" model="his.mascot.answer">
             <field name="name">Who are you</field>
@@ -41,7 +41,7 @@ nti chkoun
 chkoun nti
 من انت
 شكون نتي</field>
-            <field name="answer">I am Zellij, the welcome guide of the HIS portal. I can show you your own leave, requests and to-dos, and only what you can already open.</field>
+            <field name="answer">I am Oblivious, the welcome guide of the HIS portal. I can show you your own leave, requests and to-dos, and only what you can already open.</field>
         </record>
         <record id="answer_thanks" model="his.mascot.answer">
             <field name="name">Thanks</field>

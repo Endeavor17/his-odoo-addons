@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Espace personnel : aucune tuile de factures (« Vos factures », « Nos factures », « Factures a
+         payer »). HIS n'envoie pas ses factures par le portail : ticket e-maile, facture sur demande
+         remise par la Finance. Une seule regle sur la tuile elle-meme, quel que soit le module qui
+         l'ajoute. -->
+    <template id="portal_docs_entry_no_invoices" inherit_id="portal.portal_docs_entry" name="HIS No Invoice Tiles">
+        <xpath expr="//div[a[@t-att-href='url']]" position="attributes">
+            <attribute name="t-if">not (url or '').startswith('/my/invoices')</attribute>
+        </xpath>
+    </template>
+
+    <!-- Securite du compte : un compte portail (les enseignants) garde le changement de mot de
+         passe, mais ne deconnecte pas tous les appareils et ne supprime pas son compte ; le compte
+         appartient au dossier de l'enseignant (contrats, attestations). Bloque aussi cote serveur
+         (models/res_users.py). -->
+    <template id="portal_my_security" inherit_id="portal.portal_my_security" name="HIS Account Security">
+        <xpath expr="//section[@name='portal_revoke_all_devices_popup']" position="attributes">
+            <attribute name="t-if">not request.env.user.share</attribute>
+        </xpath>
+        <xpath expr="//section[@name='portal_deactivate_account']" position="replace"/>
+    </template>
+</odoo>
