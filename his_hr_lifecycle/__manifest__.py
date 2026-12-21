@@ -1,6 +1,6 @@
 {
     "name": "HR Lifecycle - Groupe HIS-HTC-IRA",
-    "version": "19.0.1.2.1",
+    "version": "19.0.1.2.2",
     "category": "Human Resources",
     "summary": "Hiring to signature, induction cohorts, follow-ups, contract reviews, CNAS reduction file, departure",
     "description": """

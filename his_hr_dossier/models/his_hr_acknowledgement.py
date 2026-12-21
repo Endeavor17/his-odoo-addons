@@ -100,16 +100,18 @@ class HisHrAcknowledgement(models.Model):
         return {"token": secrets.token_urlsafe(32), "expires_on": fields.Date.today() + timedelta(days=days)}
 
     @api.model
-    def _his_request(self, record, name, report_xmlid, employee=None, signer_name=None, signer_email=None):
+    def _his_request(
+        self, record, name, report_xmlid, employee=None, signer_name=None, signer_email=None, send_link=True
+    ):
         """Demande une decharge. Sans salarie (recrue avant signature), le nom
-        et l'adresse du signataire sont donnes par l'appelant."""
+        et l'adresse du signataire sont donnes par l'appelant. Sans lien
+        (send_link=False) : remise en main propre, le scan signe fait foi."""
         emp = (employee or self.env["hr.employee"]).sudo()
-        report = self.env.ref(report_xmlid)
         lang = his_lang(self.env, emp.user_id.lang, emp.work_contact_id.lang)
-        pdf, _fmt = self.env["ir.actions.report"].sudo().with_context(lang=lang)._render_qweb_pdf(report, record.ids)
+        pdf = self.env["ir.actions.report"].with_context(lang=lang)._his_render_pdf(report_xmlid, record.ids)
         ack = self.sudo().create(
             dict(
-                self._his_new_token_vals(),
+                self._his_new_token_vals() if send_link else {},
                 name=name,
                 employee_id=emp.id,
                 signer_name=signer_name or emp.name,
@@ -121,7 +123,8 @@ class HisHrAcknowledgement(models.Model):
                 document_sha256=hashlib.sha256(pdf).hexdigest(),
             )
         )
-        ack._his_send_link()
+        if send_link:
+            ack._his_send_link()
         return ack.with_env(self.env)
 
     def _his_send_link(self):
@@ -137,7 +140,8 @@ class HisHrAcknowledgement(models.Model):
     def action_resend(self):
         if not (self.env.su or self.env.user.has_group("his_hr_dossier.group_hr_admin")):
             raise AccessError(_("Only HR Administration sends the link again."))
-        for ack in self.filtered(lambda a: a.state in ("pending", "expired")):
+        # Une decharge remise en main propre n'a jamais eu de lien : elle n'en recoit pas.
+        for ack in self.filtered(lambda a: a.state in ("pending", "expired") and a.expires_on):
             ack.sudo().write(dict(self._his_new_token_vals(), state="pending"))
             ack._his_send_link()
 

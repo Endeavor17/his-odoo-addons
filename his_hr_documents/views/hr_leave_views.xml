@@ -5,6 +5,11 @@
         <field name="model">hr.leave</field>
         <field name="inherit_id" ref="hr_holidays.hr_leave_view_form"/>
         <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <field name="his_doc_request_report_id" invisible="1"/>
+                <button name="action_his_print_form" type="object" string="Print the Form" icon="fa-print"
+                    invisible="not id or not his_doc_request_report_id"/>
+            </xpath>
             <xpath expr="//field[@name='name']" position="after">
                 <field name="his_is_exit_permit" invisible="1"/>
                 <label for="his_late_reason" invisible="not his_is_exit_permit" groups="his_hr_dossier.group_hr_admin" colspan="2"/>
@@ -21,7 +26,31 @@
             <xpath expr="//group[@name='configuration']" position="inside">
                 <field name="his_doc_report_id" options="{'no_create': True}"/>
                 <field name="his_doc_type_id" invisible="not his_doc_report_id" options="{'no_create': True}"/>
+                <field name="his_doc_request_report_id" options="{'no_create': True}"/>
                 <field name="his_system_only"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="his_hr_departure_view_form_his_documents" model="ir.ui.view">
+        <field name="name">his.hr.departure.form.his.documents</field>
+        <field name="model">his.hr.departure</field>
+        <field name="inherit_id" ref="his_hr_lifecycle.his_hr_departure_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/field[@name='state']" position="before">
+                <field name="his_clearance_ref" invisible="1"/>
+                <button name="action_his_print_clearance" type="object" string="Print the Clearance" icon="fa-print"
+                    invisible="not his_clearance_ref" groups="his_hr_dossier.group_hr_admin"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="his_hr_overtime_request_view_form_his_documents" model="ir.ui.view">
+        <field name="name">his.hr.overtime.request.form.his.documents</field>
+        <field name="model">his.hr.overtime.request</field>
+        <field name="inherit_id" ref="his_hr_time.his_hr_overtime_request_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/field[@name='his_can_consent']" position="before">
+                <button name="action_his_print_form" type="object" string="Print the Form" icon="fa-print"
+                    invisible="not id"/>
             </xpath>
         </field>
     </record>

@@ -404,12 +404,16 @@ class HisHrHiring(models.Model):
             ack = Ack._his_request(
                 hiring,
                 _("Employment Contract - %s", hiring.name),
-                "his_hr_lifecycle.report_employment_contract",
+                hiring._his_contract_report(),
                 signer_name=hiring.name,
                 signer_email=hiring.private_email,
             )
             hiring.sudo().write({"contract_ack_id": ack.id, "state": "contract", "token": False})
             hiring._his_close_task("_his_summary_check")
+
+    def _his_contract_report(self):
+        """The contract sent for signature. Hook: his_hr_documents prints HR's own contract."""
+        return "his_hr_lifecycle.report_employment_contract"
 
     def _his_on_acknowledged(self, ack):
         """Contrat signe (lien ou scan) : le declencheur unique. La signature

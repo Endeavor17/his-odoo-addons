@@ -485,17 +485,20 @@ class HrLeave(models.Model):
         self.filtered("employee_id")._his_plan_return()
         return res
 
+    def _his_certificate_report(self):
+        """The report of this leave's certificate. Hook: his_hr_documents prints HR's own form of the type."""
+        self.ensure_one()
+        return "his_hr_leave.action_report_leave_certificate"
+
     def _his_generate_certificate(self):
         doc_type = self.env.ref("his_hr_leave.doc_type_leave_certificate")
         template = self.env.ref("his_hr_leave.mail_template_leave_certificate")
-        Report = self.env["ir.actions.report"].sudo()
+        Report = self.env["ir.actions.report"]
         for leave in self.sudo():
             # Dans la langue du salarie, pas dans celle de qui approuve (ni d'une tache planifiee).
             emp = leave.employee_id
             lang = his_lang(self.env, emp.user_id.lang, emp.work_contact_id.lang)
-            pdf, _type = Report.with_context(lang=lang)._render_qweb_pdf(
-                "his_hr_leave.action_report_leave_certificate", leave.ids
-            )
+            pdf = Report.with_context(lang=lang)._his_render_pdf(leave._his_certificate_report(), leave.ids)
             name = "%s - %s.pdf" % (self.with_context(lang=lang).env._("Leave certificate"), emp.name)
             vals = {"file": base64.b64encode(pdf), "file_name": name, "state": "accepted"}
             doc = leave.his_certificate_document_id

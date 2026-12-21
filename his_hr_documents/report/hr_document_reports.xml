@@ -40,4 +40,97 @@
         <field name="print_report_name">'attestation_%s' % (object.his_doc_ref or '').replace('N° ', '').replace('/', '-')</field>
         <field name="group_ids" eval="[Command.set([ref('his_hr_dossier.group_hr_admin')])]"/>
     </record>
+    <!-- PR 3. Les formulaires de demande (D1, D2, D10) : imprimes depuis le dossier par le salarie, sa
+         responsable ou la RH ; les regles de lecture des enregistrements gardent chacun aux siens. -->
+    <record id="report_leave_request" model="ir.actions.report">
+        <field name="name">Leave Request Form (D1)</field>
+        <field name="model">hr.leave</field>
+        <field name="report_name">his_hr_documents.leave_request</field>
+        <field name="report_type">py3o</field>
+        <field name="py3o_filetype">pdf</field>
+        <field name="module">his_hr_documents</field>
+        <field name="py3o_template_fallback">report/leave_request.odt</field>
+        <field name="his_company_letterhead" eval="True"/>
+        <field name="group_ids" eval="[Command.set([ref('his_hr_leave.group_hr_employee'), ref('his_hr_dossier.group_hr_team_manager'), ref('his_hr_dossier.group_hr_admin')])]"/>
+    </record>
+    <record id="report_recovery_request" model="ir.actions.report">
+        <field name="name">Recovery Request Form (D2)</field>
+        <field name="model">hr.leave</field>
+        <field name="report_name">his_hr_documents.recovery_request</field>
+        <field name="report_type">py3o</field>
+        <field name="py3o_filetype">pdf</field>
+        <field name="module">his_hr_documents</field>
+        <field name="py3o_template_fallback">report/recovery_request.odt</field>
+        <field name="his_company_letterhead" eval="True"/>
+        <field name="group_ids" eval="[Command.set([ref('his_hr_leave.group_hr_employee'), ref('his_hr_dossier.group_hr_team_manager'), ref('his_hr_dossier.group_hr_admin')])]"/>
+    </record>
+    <record id="report_overtime_request" model="ir.actions.report">
+        <field name="name">Overtime Authorisation Request (D10)</field>
+        <field name="model">his.hr.overtime.request</field>
+        <field name="report_name">his_hr_documents.overtime_request</field>
+        <field name="report_type">py3o</field>
+        <field name="py3o_filetype">pdf</field>
+        <field name="module">his_hr_documents</field>
+        <field name="py3o_template_fallback">report/overtime_request.odt</field>
+        <field name="his_company_letterhead" eval="True"/>
+        <field name="group_ids" eval="[Command.set([ref('his_hr_leave.group_hr_employee'), ref('his_hr_dossier.group_hr_team_manager'), ref('his_hr_dossier.group_hr_admin')])]"/>
+    </record>
+    <!-- Les autorisations de sortie (D7, D8) : le titre de conge de ces types, imprime a la validation ; le
+         salarie lit la copie classee dans son dossier. -->
+    <record id="report_leave_exit_annual" model="ir.actions.report">
+        <field name="name">Annual Leave Exit Authorisation (D7)</field>
+        <field name="model">hr.leave</field>
+        <field name="report_name">his_hr_documents.leave_exit_annual</field>
+        <field name="report_type">py3o</field>
+        <field name="py3o_filetype">pdf</field>
+        <field name="module">his_hr_documents</field>
+        <field name="py3o_template_fallback">report/leave_exit_annual.odt</field>
+        <field name="his_company_letterhead" eval="True"/>
+        <field name="group_ids" eval="[Command.set([ref('his_hr_dossier.group_hr_admin'), ref('his_hr_dossier.group_hr_team_manager')])]"/>
+    </record>
+    <record id="report_leave_exit_other" model="ir.actions.report">
+        <field name="name">Unpaid / Exceptional Leave Exit Authorisation (D8)</field>
+        <field name="model">hr.leave</field>
+        <field name="report_name">his_hr_documents.leave_exit_other</field>
+        <field name="report_type">py3o</field>
+        <field name="py3o_filetype">pdf</field>
+        <field name="module">his_hr_documents</field>
+        <field name="py3o_template_fallback">report/leave_exit_other.odt</field>
+        <field name="his_company_letterhead" eval="True"/>
+        <field name="group_ids" eval="[Command.set([ref('his_hr_dossier.group_hr_admin'), ref('his_hr_dossier.group_hr_team_manager')])]"/>
+    </record>
+    <!-- Depart (D4, D9) et contrat (D11) : la RH administrative seulement (donnees personnelles, salaire). -->
+    <record id="report_work_certificate" model="ir.actions.report">
+        <field name="name">Work Certificate (D4)</field>
+        <field name="model">his.hr.departure</field>
+        <field name="report_name">his_hr_documents.work_certificate</field>
+        <field name="report_type">py3o</field>
+        <field name="py3o_filetype">pdf</field>
+        <field name="module">his_hr_documents</field>
+        <field name="py3o_template_fallback">report/work_certificate.odt</field>
+        <field name="his_company_letterhead" eval="True"/>
+        <field name="group_ids" eval="[Command.set([ref('his_hr_dossier.group_hr_admin')])]"/>
+    </record>
+    <record id="report_departure_clearance" model="ir.actions.report">
+        <field name="name">Departure Clearance (D9)</field>
+        <field name="model">his.hr.departure</field>
+        <field name="report_name">his_hr_documents.departure_clearance</field>
+        <field name="report_type">py3o</field>
+        <field name="py3o_filetype">pdf</field>
+        <field name="module">his_hr_documents</field>
+        <field name="py3o_template_fallback">report/departure_clearance.odt</field>
+        <field name="his_company_letterhead" eval="True"/>
+        <field name="group_ids" eval="[Command.set([ref('his_hr_dossier.group_hr_admin')])]"/>
+    </record>
+    <record id="report_employment_contract" model="ir.actions.report">
+        <field name="name">Employment Contract (D11)</field>
+        <field name="model">his.hr.hiring</field>
+        <field name="report_name">his_hr_documents.employment_contract</field>
+        <field name="report_type">py3o</field>
+        <field name="py3o_filetype">pdf</field>
+        <field name="module">his_hr_documents</field>
+        <field name="py3o_template_fallback">report/employment_contract.odt</field>
+        <field name="his_company_letterhead" eval="True"/>
+        <field name="group_ids" eval="[Command.set([ref('his_hr_dossier.group_hr_admin')])]"/>
+    </record>
 </odoo>

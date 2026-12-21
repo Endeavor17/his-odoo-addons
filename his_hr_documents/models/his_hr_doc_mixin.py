@@ -17,6 +17,16 @@ def fsi(text):
     return f"{FSI_START}{text}{ISOLATE_END}" if text else ""
 
 
+def ref_ar(ref):
+    """The register number on an Arabic form: «المرجع: 0001/RH/HIS/2027», kept left to right."""
+    return ltr((ref or "").removeprefix("N° "))
+
+
+def number(value):
+    """5.0 -> 5, 2.5 -> 2.5 (days, hours)."""
+    return ("%.2f" % (value or 0.0)).rstrip("0").rstrip(".")
+
+
 class HisHrDocMixin(models.AbstractModel):
     """The company lines of HR's forms (spec 3.2, 9.3, 9.4), read in sudo: the report groups are the barrier.
     A model gives `_his_doc_company()` and `_his_doc_employee()`."""
@@ -66,6 +76,27 @@ class HisHrDocMixin(models.AbstractModel):
     def _his_doc_local(self, value):
         """A stored UTC datetime in the employee's time zone."""
         return pytz.utc.localize(value).astimezone(self._his_doc_tz()) if value else None
+
+    def _his_doc_data(self):
+        """The personal lines of the French certificates (D4, D5), read in sudo from the employee file: only HR
+        Administration prints them. Archived versions count (D4 is printed after the departure)."""
+        employee = self._his_doc_employee().with_context(lang=his_lang(self.env, "fr_FR"), active_test=False)
+        version = employee.version_id
+        address = ", ".join(filter(None, (version.private_street, version.private_street2, version.private_city)))
+        starts = employee.version_ids.filtered("contract_date_start").mapped("contract_date_start")
+        return {
+            "birth_date": employee.birthday,
+            "birth_place": employee.place_of_birth,
+            "ssnid": version.ssnid,
+            "home": address,
+            "start_date": min(starts) if starts else False,
+            "job": employee.job_id.name or employee.job_title,
+        }
+
+    def _his_doc_take_ref(self, day):
+        """The next number of the employee's company register, for a document decided on `day` (spec 9.5)."""
+        company = self._his_doc_company().sudo()
+        return company.with_company(company)._his_doc_next_ref(day)
 
     @staticmethod
     def _his_doc_day(day):
