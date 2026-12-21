@@ -240,15 +240,15 @@ class TestCards(HisSpaceCase):
 
     def _post(self, channel, user, body, message_type="comment"):
         channel.sudo().message_post(
-            body=Markup(body), author_id=user.partner_id.id, message_type=message_type, subtype_xmlid="mail.mt_comment"
+            body=body, author_id=user.partner_id.id, message_type=message_type, subtype_xmlid="mail.mt_comment"
         )
 
     def test_announcements_hr_comments_only(self):
         self.assertFalse(self._space().announcement_html)
         channel = self._channel()
-        self._post(channel, self.admin_user, "<p>Office <b>closed</b> on Friday</p>")
-        self._post(channel, self.manager_user, "<p>Not from HR</p>")
-        self._post(channel, self.admin_user, "<p>A notification</p>", message_type="notification")
+        self._post(channel, self.admin_user, Markup("<p>Office <b>closed</b> on Friday</p>"))
+        self._post(channel, self.manager_user, Markup("<p>Not from HR</p>"))
+        self._post(channel, self.admin_user, Markup("<p>A notification</p>"), message_type="notification")
         html = str(self._space().announcement_html)
         self.assertIn("Office closed on Friday", html)
         self.assertIn(self.admin_user.name, html)
@@ -258,7 +258,7 @@ class TestCards(HisSpaceCase):
 
     def test_announcements_hidden_when_unreadable(self):
         channel = self._channel()
-        self._post(channel, self.admin_user, "<p>For HR eyes</p>")
+        self._post(channel, self.admin_user, Markup("<p>For HR eyes</p>"))
         channel.group_public_id = self.env.ref("hr.group_hr_user")
         self.assertFalse(self._space().announcement_html)
 

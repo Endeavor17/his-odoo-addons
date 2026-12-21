@@ -211,7 +211,7 @@ class HisHrSpace(models.TransientModel):
         if emp:
             annual = self.env.ref("his_hr_leave.leave_type_annual").with_context(employee_id=emp.id)
             today = self._his_today()
-            credits = self.env["hr.leave.allocation"].search(
+            recovery = self.env["hr.leave.allocation"].search(
                 [
                     ("employee_id", "=", emp.id),
                     ("holiday_status_id", "=", self.env.ref("his_hr_time.leave_type_recovery").id),
@@ -227,7 +227,7 @@ class HisHrSpace(models.TransientModel):
                 pending_count=self.env["hr.leave"].search_count(
                     [("employee_id", "=", emp.id), ("state", "in", ("confirm", "validate1"))]
                 ),
-                recovery_hours=sum(credits.mapped("his_remaining_hours")),
+                recovery_hours=sum(recovery.mapped("his_remaining_hours")),
             )
         self._his_set(vals)
 
