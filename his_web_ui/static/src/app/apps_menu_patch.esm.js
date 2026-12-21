@@ -2,6 +2,7 @@
  * License LGPL-3.0 or later (http://www.gnu.org/licenses/lgpl). */
 
 import {AppsMenu} from "@web_responsive/components/apps_menu/apps_menu.esm";
+import {browser} from "@web/core/browser/browser";
 import {patch} from "@web/core/utils/patch";
 import {router} from "@web/core/browser/router";
 import {user} from "@web/core/user";
@@ -32,14 +33,23 @@ patch(AppsMenu.prototype, {
         super.setup();
         this.hisAction = useService("action");
         this.hisBehind = null;
-        // Precedent du navigateur depuis la grille : l'entree d'avant est l'ecran du dessous, on le
-        // montre. Ecoute directe : le routeur d'Odoo ignore un popstate dont l'entree n'a pas d'etat.
+        // Precedent / Suivant du navigateur. Ecoute directe : le routeur d'Odoo ignore un popstate
+        // dont l'entree n'a pas d'etat, et n'ouvre jamais la grille (web_responsive ne pose que la
+        // classe du body). L'etat de l'ecran affiche est celui que le service d'actions garde sur son
+        // controleur (controller.state) : le routeur, lui, a deja pris celui de l'entree.
         useExternalListener(window, "popstate", () => {
+            const controller = this.hisAction.currentController;
+            const current = router.current || {};
             if (this.state.open && this.hisBehind) {
-                // ce routeur vient de recopier l'etat vide de la grille sur l'entree : on remet le bon
+                // depuis la grille : l'entree d'avant est l'ecran du dessous ; le routeur vient d'y
+                // recopier l'etat vide de la grille, on remet le bon
                 router.replaceState(this.hisBehind.state, {replace: true});
                 this.hisBehind = null;
                 this.setOpenState(false);
+            } else if (!this.state.open && controller && !current.action && !current.actionStack?.length) {
+                // vers une entree /odoo (une grille d'avant) : on la rouvre ; Echap rendra l'ecran affiche
+                this.hisBehind = {jsId: controller.jsId, state: controller.state || {}};
+                super.setOpenState(true);
             }
         });
 
@@ -61,13 +71,25 @@ patch(AppsMenu.prototype, {
     // - Ouverte par-dessus une application, l'URL passe a /odoo : actualiser montre la grille et
     //   le bouton Precedent revient a l'application. Refermee sans choisir d'application, l'URL de
     //   l'ecran du dessous revient ; une application choisie pose sa propre URL.
+    // web_responsive efface l'etat de l'entree courante a chaque clic sur l'icone
+    // (history.replaceState(null, ...) : son test `href.includes(hash)` est toujours vrai). Sans
+    // etat, le routeur d'Odoo ignore ensuite le Precedent vers cette entree : l'URL change, pas
+    // l'ecran. On remet l'etat ; l'URL qu'il a posee reste.
+    onMenuClick() {
+        const kept = browser.history.state;
+        super.onMenuClick();
+        if (kept && !browser.history.state) {
+            browser.history.replaceState(kept, "", browser.location.href);
+        }
+    },
+
     setOpenState(open) {
         const controller = this.hisAction.currentController;
         if (!open && !controller) {
             return;
         }
         if (open && !this.state.open && controller) {
-            this.hisBehind = {jsId: controller.jsId, state: {...router.current}};
+            this.hisBehind = {jsId: controller.jsId, state: controller.state || {...router.current}};
             router.pushState({}, {replace: true});
         } else if (!open && this.state.open && this.hisBehind) {
             if (this.hisBehind.jsId === controller.jsId) {
