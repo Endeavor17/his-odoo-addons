@@ -121,6 +121,14 @@ class TestCards(HisSpaceCase):
         self.assertEqual(space.today_title, "On leave")
         self.assertEqual(space.today_detail, "Until Wednesday 10 March")
 
+    def test_today_leave_on_another_schedule(self):
+        # conge pose sur un autre horaire (echange de poste) : la carte le voit, la page ne plante pas
+        leave = self._my_leave(date(2027, 3, 9), date(2027, 3, 10))
+        other = self.env["resource.calendar"].create({"name": "Swap schedule (space test)"})
+        self.env["resource.calendar.leaves"].sudo().search([("holiday_id", "=", leave.id)]).calendar_id = other
+        space = self._space()
+        self.assertEqual(space.today_title, "On leave")
+
     def test_today_half_day_leave(self):
         self._off(
             self.employee,

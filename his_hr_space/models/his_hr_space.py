@@ -190,7 +190,11 @@ class HisHrSpace(models.TransientModel):
             limit=1,
         )
         if leave:
-            off = calendar._leave_intervals_batch(start, end, resources=resource, tz=tz)[resource.id]
+            # sans filtre d'horaire, comme his_hr_time : un conge pose sur un autre horaire (echange de poste,
+            # nuit) doit compter ; sinon l'intersection est vide et la carte plantait la page
+            off = calendar.browse()._leave_intervals_batch(start, end, resources=resource, tz=tz)[resource.id]
+            if not (work & off):
+                return {"today_title": _("Working day"), "today_detail": _hours(work)}
             left = work - off
             if not left:
                 return {
