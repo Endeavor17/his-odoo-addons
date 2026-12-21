@@ -1,6 +1,6 @@
 {
     "name": "HIS Website",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.1.0",
     "summary": "The public site as the HIS careers and teacher space: HIS palette, header, footer and home page",
     "author": "HIS",
     "category": "Website",
@@ -10,6 +10,7 @@
         "views/layout_templates.xml",
         "views/page_templates.xml",
         "views/homepage_templates.xml",
+        "views/portal_templates.xml",
         "data/website_data.xml",
     ],
     "assets": {

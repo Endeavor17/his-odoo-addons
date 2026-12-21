@@ -14,7 +14,7 @@ header#top .navbar {
     @media (min-width: 992px) {
         padding-block: 0;
         // L'onglet actif : un filet turquoise sur toute la hauteur de l'en-tete.
-        .top_menu .nav-link { display: flex; align-items: center; min-height: 4.5rem; padding-block: 0; border-bottom: 3px solid transparent; border-top: 3px solid transparent; }
+        .top_menu .nav-link { display: flex; align-items: center; min-height: 4rem; padding-block: 0; border-bottom: 3px solid transparent; border-top: 3px solid transparent; }
         .top_menu .nav-link.active { border-bottom-color: $his-seal-teal; }
     }
     .navbar-nav { align-items: center; margin-bottom: 0; }
@@ -106,7 +106,8 @@ main.his-acad .his-acad-error { border-top-color: $his-red; }
         position: relative;
         isolation: isolate;
         overflow: hidden;
-        min-height: 460px;
+        min-height: 340px;
+        @media (min-width: 992px) { min-height: 380px; }
         display: flex;
         align-items: center;
         color: #fff;
@@ -121,7 +122,9 @@ main.his-acad .his-acad-error { border-top-color: $his-red; }
             z-index: -1;
             background: linear-gradient(90deg, $his-navy-700 0 42%, rgba($his-navy-700, .6) 72%, rgba($his-navy-700, .2));
         }
-        h1 { color: #fff; font-weight: 700; font-size: clamp(2rem, 4.5vw, 3.25rem); }
+        h1 { color: #fff; font-weight: 700; font-size: clamp(1.875rem, 3.6vw, 2.75rem); }
+        .lead { font-size: 1.125rem; }
+        .btn { padding: .65rem 1.5rem; }
         .his-web-kicker {
             display: inline-block;
             text-transform: uppercase;
@@ -143,7 +146,7 @@ main.his-acad .his-acad-error { border-top-color: $his-red; }
     // --- Chiffres cles --------------------------------------------------------------
     .his-web-facts {
         .his-web-fact { border-inline-start: 3px solid $his-seal-teal; padding-inline-start: 1rem; }
-        .his-web-fact-value { font-size: 1.75rem; font-weight: 700; color: $his-navy-700; line-height: 1.1; }
+        .his-web-fact-value { font-size: 1.5rem; font-weight: 700; color: $his-navy-700; line-height: 1.1; }
         .his-web-fact-label { color: $his-ink-60; font-size: .9rem; }
     }
 
@@ -167,6 +170,7 @@ main.his-acad .his-acad-error { border-top-color: $his-red; }
         &::after { content: ""; display: block; width: 3rem; height: 3px; margin-top: .6rem; background: $his-seal-teal; }
     }
     .text-center .his-web-section-title::after { margin-inline: auto; }
+    h2 { font-size: clamp(1.5rem, 2.6vw, 2rem); }
     .his-web-value {
         display: flex;
         gap: .75rem;
@@ -177,8 +181,9 @@ main.his-acad .his-acad-error { border-top-color: $his-red; }
 
 // --- Pied de page ------------------------------------------------------------------
 #footer.his-web-footer {
-    h5 { font-size: .95rem; text-transform: uppercase; letter-spacing: .08em; }
-    .his-web-footer-logo { height: 3rem; width: auto; }
+    .his-web-footer-logo { height: 2.25rem; width: auto; }
+    .his-web-footer-links .list-inline-item:not(:last-child) { margin-inline-end: 1.25rem; }
+    .his-web-footer-social > div { font-size: 1.1rem !important; @media (min-width: 768px) { justify-content: flex-end; } }
     a { text-decoration: none; }
     a:hover { text-decoration: underline; }
 }
