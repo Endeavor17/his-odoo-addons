@@ -173,7 +173,8 @@ class TestCards(HisSpaceCase):
         archived.active = False
         html = str(self._space().out_html)
         self.assertIn("Nadia Out", html)
-        self.assertIn("until Wednesday 10 March", html)
+        self.assertIn("until Wed 10 Mar", html)
+        self.assertIn("Sun 14 Mar to Mon 15 Mar", html)
         self.assertIn("Karim Later", html)
         self.assertIn("/web/image/hr.employee.public/%s/avatar_128" % out_today.id, html)
         for absent in ("Other Dept", "Waiting Colleague", "Archived Colleague", "Secret", "reason"):

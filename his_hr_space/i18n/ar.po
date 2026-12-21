@@ -964,3 +964,9 @@ msgstr "يوم عمل"
 #: code:addons/his_hr_space/models/his_hr_space.py:0
 msgid "until %s"
 msgstr "إلى غاية %s"
+
+#. module: his_hr_space
+#. odoo-python
+#: code:addons/his_hr_space/models/his_hr_space.py:0
+msgid "today only"
+msgstr "اليوم فقط"

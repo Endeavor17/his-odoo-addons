@@ -21,6 +21,7 @@ NEWS_CHARS = 200
 OUT_DAYS = 7
 UPCOMING_DAYS = 30
 WELCOME_DAYS = 30
+SHORT_DATE = "EEE d MMM"
 
 
 class HisHrSpace(models.TransientModel):
@@ -335,17 +336,22 @@ class HisHrSpace(models.TransientModel):
         return Markup('<ul class="o_his_people_list">%s</ul>') % items
 
     def _his_out_html(self, team, rows, today_only=False):
-        _today_start, today_end = self._his_utc_day(self._his_today())
+        today = self._his_today()
+        _today_start, today_end = self._his_utc_day(today)
         employees = {emp.id: emp for emp in team}
         now, later = [], []
         for row in rows:
             emp = employees[row["employee_id"][0]]
-            last = self._his_date(self._his_local_date(row["stop_datetime"] - timedelta(seconds=1)))
+            last = self._his_local_date(row["stop_datetime"] - timedelta(seconds=1))
+            last_text = self._his_date(last, SHORT_DATE)
             if row["start_datetime"] < today_end:
-                now.append((emp, _("until %s", last)))
+                now.append((emp, _("today only") if last <= today else _("until %s", last_text)))
             elif not today_only:
-                first = self._his_date(self._his_local_date(row["start_datetime"]))
-                later.append((emp, _("%(first)s to %(last)s", first=first, last=last)))
+                first = self._his_local_date(row["start_datetime"])
+                note = self._his_date(first, SHORT_DATE)
+                if first != last:
+                    note = _("%(first)s to %(last)s", first=note, last=last_text)
+                later.append((emp, note))
         html = Markup("")
         if now:
             html += Markup('<h3 class="o_his_people_when">%s</h3>%s') % (_("Today"), self._his_people(now))
@@ -484,7 +490,7 @@ class HisHrSpace(models.TransientModel):
                         '<li><span class="o_his_date">%s</span><i class="fa %s" aria-hidden="true"></i>'
                         "<span>%s</span></li>"
                     )
-                    % (self._his_date(day, "EEE d MMM"), icon, text)
+                    % (self._his_date(day, SHORT_DATE), icon, text)
                     for day, icon, text in items[:MAX_UPCOMING]
                 )
         self._his_set({"upcoming_html": html})

@@ -43,7 +43,7 @@
                             <field name="today_detail" readonly="1" class="o_his_muted" invisible="not today_detail"/>
                         </section>
 
-                        <section class="o_his_card o_his_span2">
+                        <section class="o_his_card o_his_span2 o_his_space_todo">
                             <h2 class="o_his_card_title">
                                 <span><i class="fa fa-check-square-o" title="To do"/>To do</span>
                                 <span class="o_his_chip" invisible="not todo_count"><field name="todo_count" readonly="1"/></span>
@@ -120,7 +120,7 @@
                                         <t t-name="card">
                                             <div class="o_his_todo_head">
                                                 <field name="type_id" class="o_his_todo_kind"/>
-                                                <field name="create_date" widget="date"/>
+                                                <field name="create_date" options="{'show_time': false}"/>
                                             </div>
                                             <field name="file_name" class="o_his_todo_record"/>
                                         </t>

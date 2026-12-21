@@ -85,8 +85,9 @@
     }
     .o_his_grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
-        // Une carte cachee ne laisse pas de trou : la suivante remonte.
+        // Une carte cachee ne laisse pas de trou : la suivante remonte ; une rangee, une hauteur.
         grid-auto-flow: dense;
+        align-items: stretch;
     }
     .o_his_space_hero {
         flex-wrap: wrap;
@@ -134,6 +135,11 @@
                 border-color: #fff;
             }
         }
+    }
+    // Une longue liste de taches ne grandit pas toute la rangee : elle defile (le menu A traiter a tout).
+    .o_his_space_todo .o_field_x2many_kanban {
+        max-height: 22rem;
+        overflow-y: auto;
     }
     .o_his_space_today_title {
         display: block;
@@ -280,6 +286,9 @@
 
 @include media-breakpoint-down(md) {
     .o_his_space.o_his_myspace {
+        &.o_form_view .o_form_sheet {
+            padding-bottom: 6rem;
+        }
         .o_his_grid {
             grid-template-columns: minmax(0, 1fr);
         }
