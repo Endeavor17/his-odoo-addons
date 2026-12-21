@@ -284,6 +284,7 @@ msgstr "المغادرة"
 #: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document_type__display_name
 #: model:ir.model.fields,field_description:his_hr_dossier.field_hr_employee__display_name
 #: model:ir.model.fields,field_description:his_hr_dossier.field_hr_version__display_name
+#: model:ir.model.fields,field_description:his_hr_dossier.field_ir_actions_report__display_name
 #: model:ir.model.fields,field_description:his_hr_dossier.field_res_company__display_name
 #: model:ir.model.fields,field_description:his_hr_dossier.field_res_config_settings__display_name
 #: model:ir.model.fields,field_description:his_hr_dossier.field_res_users__display_name
@@ -621,6 +622,7 @@ msgstr "أُقرّ بالاستلام"
 #: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document_type__id
 #: model:ir.model.fields,field_description:his_hr_dossier.field_hr_employee__id
 #: model:ir.model.fields,field_description:his_hr_dossier.field_hr_version__id
+#: model:ir.model.fields,field_description:his_hr_dossier.field_ir_actions_report__id
 #: model:ir.model.fields,field_description:his_hr_dossier.field_res_company__id
 #: model:ir.model.fields,field_description:his_hr_dossier.field_res_config_settings__id
 #: model:ir.model.fields,field_description:his_hr_dossier.field_res_users__id
@@ -925,6 +927,11 @@ msgid ""
 "Repeated documents (payslips, leave certificates, sick notes): no limit of "
 "one per employee."
 msgstr "وثائق متكررة (كشوف الأجور، سندات العطل، الشهادات الطبية): دون حد وثيقة واحدة لكل موظف."
+
+#. module: his_hr_dossier
+#: model:ir.model,name:his_hr_dossier.model_ir_actions_report
+msgid "Report Action"
+msgstr "إجراء التقرير"
 
 #. module: his_hr_dossier
 #: model_terms:ir.ui.view,arch_db:his_hr_dossier.his_hr_acknowledgement_view_list

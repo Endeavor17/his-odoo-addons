@@ -1,5 +1,4 @@
 from odoo import _, api, fields, models
-from odoo.addons.his_hr_dossier.models.lang import his_lang
 from odoo.addons.his_hr_dossier.models.titles import his_title
 from odoo.exceptions import AccessError, UserError, ValidationError
 
@@ -72,21 +71,6 @@ class HisHrWorkAttestation(models.Model):
     @api.depends_context("uid")
     def _compute_his_is_hr(self):
         self.his_is_hr = self.env.user.has_group(GROUP_ADMIN)
-
-    def _his_doc_data(self):
-        """What D5 prints, read in sudo from the employee file (only HR Administration generates)."""
-        employee = self.sudo().employee_id.with_context(lang=his_lang(self.env, "fr_FR"))
-        version = employee.version_id
-        address = ", ".join(filter(None, (version.private_street, version.private_street2, version.private_city)))
-        starts = employee.version_ids.filtered("contract_date_start").mapped("contract_date_start")
-        return {
-            "birth_date": employee.birthday,
-            "birth_place": employee.place_of_birth,
-            "ssnid": version.ssnid,
-            "home": address,
-            "start_date": min(starts) if starts else False,
-            "job": employee.job_id.name or employee.job_title,
-        }
 
     def _his_missing(self):
         labels = {
@@ -180,10 +164,7 @@ class HisHrWorkAttestation(models.Model):
         today = fields.Date.context_today(self)
         for attestation in self.sudo():
             employee = attestation.employee_id
-            company = employee.company_id or self.env.company
-            attestation.write(
-                {"date_generated": today, "his_doc_ref": company.with_company(company)._his_doc_next_ref(today)}
-            )
+            attestation.write({"date_generated": today, "his_doc_ref": attestation._his_doc_take_ref(today)})
             name = "%s - %s - %s" % (
                 self.env._("Work attestation"),
                 employee.name,

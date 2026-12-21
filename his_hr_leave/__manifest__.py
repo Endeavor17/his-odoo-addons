@@ -1,6 +1,6 @@
 {
     "name": "HR Leave - Groupe HIS-HTC-IRA",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.0.1",
     "category": "Human Resources",
     "summary": "Leave, sickness, work accidents, medical visits and an Odoo account for every employee",
     "author": "Groupe HIS-HTC-IRA",

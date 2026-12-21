@@ -158,6 +158,10 @@ class HisHrDeparture(models.Model):
     def _his_letter(self, name, report):
         return self.env["his.hr.acknowledgement"]._his_request(self, name, report, self.employee_id)
 
+    def _his_certificate_report(self):
+        """The work certificate given at the effective date. Hook: his_hr_documents prints HR's own form."""
+        return "his_hr_lifecycle.report_departure_work_certificate"
+
     # --- Enregistrement -----------------------------------------------------------
 
     def action_register(self):
@@ -326,9 +330,7 @@ class HisHrDeparture(models.Model):
         self.env["his.hr.deadline"]._his_sync(self, "cnas_exit", self.effective_date + timedelta(days=days), emp)
         self.write(
             {
-                "certificate_ack_id": self._his_letter(
-                    _("Work certificate"), "his_hr_lifecycle.report_departure_work_certificate"
-                ).id,
+                "certificate_ack_id": self._his_letter(_("Work certificate"), self._his_certificate_report()).id,
                 "settlement_ack_id": self._his_letter(
                     _("Final settlement receipt"), "his_hr_lifecycle.report_departure_settlement_receipt"
                 ).id,

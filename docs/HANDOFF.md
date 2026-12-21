@@ -5,7 +5,20 @@ modules, deployment, current state and known gaps. **Keep it current**: update
 the "State" and "Open items" sections in the same PR as the work that changes
 them.
 
-- Last updated: **2026-12-21** (evening): **HR administrative documents, PR 2** (branch
+- Last updated: **2026-12-21** (night): **HR administrative documents, PR 3** (branch `feature/hr-admin-forms`,
+  plan `docs/superpowers/plans/2026-12-21-hr-admin-documents-pr3.md`, `his_hr_documents` 19.0.1.2.0). HR's other
+  forms as py3o templates on the company letterhead (pages 1, 2, 4, 7-10 of `DOCUMENTS_RH_HIS.pdf` + the Arabic
+  standard contract): D1 leave request / D2 recovery request ("Print the Form" on the time off, employee, manager,
+  HR Admin), D7 / D8 exit authorisations = the leave certificate of annual / unpaid / exceptional leave (numbered
+  at validation, emailed and filed as before), D4 work certificate at the effective date (numbered, handed over on
+  paper: no signing link, copy filed "Work Certificate" restricted), D9 departure clearance (numbered at
+  registration, "Print the Clearance", HR Admin), D10 overtime request ("Print the Form"), D11 contract sent by
+  `action_send_contract` (Executive Director from the company). `his.hr.acknowledgement._his_request` prints with
+  the report's engine and takes `send_link=False`; the QWeb drafts keep their xmlids; the leave certificate leaves
+  the Print menu. Staging: `-u his_hr_documents,his_hr_dossier,his_hr_leave,his_hr_lifecycle` (migration wires the
+  leave types). HR to check: D11 body names HIS (HTC/IRA adapt it), company RC / NIF / Arabic name for the contract
+  header. Generator outside the repo: `~/sod-fix/ad-work/pr3/make_forms.py`.
+- 2026-12-21 (evening): **HR administrative documents, PR 2** (branch
   `feature/hr-admin-processes`, plan `docs/superpowers/plans/2026-12-21-hr-admin-documents-pr2.md`,
   `his_hr_documents` 19.0.1.1.0). Three processes with HR's own forms as py3o templates (wording and layout of pages
   3, 5, 6 of `DOCUMENTS_RH_HIS.pdf`, company letterhead and «العامل»/«الموظف» per company): **exit / absence

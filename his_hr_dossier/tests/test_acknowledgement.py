@@ -64,6 +64,22 @@ class TestAcknowledgement(HisHrCase):
         self.assertIn("sara@perso.test", recipients)
         self.assertIn("/his/hr/ack/%s" % ack.sudo().token, mail.body_html)
 
+    def test_request_handed_over_without_link(self):
+        # Remis en main propre (certificat de travail) : ni lien, ni courriel, ni relance ; le scan fait foi.
+        mails = self.env["mail.mail"].search_count([])
+        ack = self.env["his.hr.acknowledgement"]._his_request(
+            self.employee, "Badge", REPORT, self.employee, send_link=False
+        )
+        self.assertTrue(ack.document)  # QWeb prints HTML in tests (no wkhtmltopdf)
+        self.assertFalse(ack.sudo().token)
+        self.assertFalse(ack.expires_on)
+        ack.with_user(self.admin_user).action_resend()
+        self.assertFalse(ack.sudo().token)
+        self.assertEqual(self.env["mail.mail"].search_count([]), mails)
+        ack.sudo().paper_scan = base64.b64encode(b"%PDF scan")
+        ack.action_mark_paper()
+        self.assertTrue(ack.is_done)
+
     def test_request_without_employee_uses_signer(self):
         # une future recrue : pas encore de salarie, le signataire est donne
         ack = self.env["his.hr.acknowledgement"]._his_request(

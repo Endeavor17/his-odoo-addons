@@ -277,6 +277,7 @@ msgstr "Départ"
 #: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document_type__display_name
 #: model:ir.model.fields,field_description:his_hr_dossier.field_hr_employee__display_name
 #: model:ir.model.fields,field_description:his_hr_dossier.field_hr_version__display_name
+#: model:ir.model.fields,field_description:his_hr_dossier.field_ir_actions_report__display_name
 #: model:ir.model.fields,field_description:his_hr_dossier.field_res_company__display_name
 #: model:ir.model.fields,field_description:his_hr_dossier.field_res_config_settings__display_name
 #: model:ir.model.fields,field_description:his_hr_dossier.field_res_users__display_name
@@ -601,6 +602,7 @@ msgstr "J'accuse réception"
 #: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document_type__id
 #: model:ir.model.fields,field_description:his_hr_dossier.field_hr_employee__id
 #: model:ir.model.fields,field_description:his_hr_dossier.field_hr_version__id
+#: model:ir.model.fields,field_description:his_hr_dossier.field_ir_actions_report__id
 #: model:ir.model.fields,field_description:his_hr_dossier.field_res_company__id
 #: model:ir.model.fields,field_description:his_hr_dossier.field_res_config_settings__id
 #: model:ir.model.fields,field_description:his_hr_dossier.field_res_users__id
@@ -895,6 +897,11 @@ msgstr "Relance : %s"
 #: model_terms:ir.ui.view,arch_db:his_hr_dossier.res_config_settings_view_form_his_hr_dossier
 msgid "Reminders while documents are missing, induction cohort timeline, follow-up surveys"
 msgstr "Relances tant que des pièces manquent, calendrier des sessions d'intégration, questionnaires de suivi"
+
+#. module: his_hr_dossier
+#: model:ir.model,name:his_hr_dossier.model_ir_actions_report
+msgid "Report Action"
+msgstr "Action de rapport"
 
 #. module: his_hr_dossier
 #: model_terms:ir.ui.view,arch_db:his_hr_dossier.his_hr_acknowledgement_view_list

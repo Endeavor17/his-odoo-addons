@@ -21,7 +21,7 @@
         <field name="arch" type="xml">
             <form create="0" class="o_his_ui">
                 <header>
-                    <button name="action_resend" type="object" string="Send the Link Again" invisible="state not in ('pending', 'expired')"
+                    <button name="action_resend" type="object" string="Send the Link Again" invisible="state not in ('pending', 'expired') or not expires_on"
                             groups="his_hr_dossier.group_hr_admin"/>
                     <button name="action_mark_paper" type="object" string="Signed on Paper" class="btn-primary"
                         invisible="state not in ('pending', 'expired')" groups="his_hr_dossier.group_hr_admin"/>

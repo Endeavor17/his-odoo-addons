@@ -123,6 +123,11 @@ msgstr ""
 "l'Administration RH qui l'enregistre."
 
 #. module: his_hr_documents
+#: model:ir.actions.report,name:his_hr_documents.report_leave_exit_annual
+msgid "Annual Leave Exit Authorisation (D7)"
+msgstr "Autorisation de sortie en congé annuel (D7)"
+
+#. module: his_hr_documents
 #. odoo-python
 #: code:addons/his_hr_documents/models/his_hr_work_attestation.py:0
 msgid "Another person of HR handles your own work attestation."
@@ -202,6 +207,16 @@ msgid "Cancelled: %s"
 msgstr "Annulé : %s"
 
 #. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_departure__his_clearance_date
+msgid "Clearance Dated"
+msgstr "Quitus daté du"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_departure__his_clearance_ref
+msgid "Clearance Reference"
+msgstr "Référence du quitus"
+
+#. module: his_hr_documents
 #: model:ir.model,name:his_hr_documents.model_res_company
 msgid "Companies"
 msgstr "Sociétés"
@@ -262,9 +277,15 @@ msgid "Department"
 msgstr "Département"
 
 #. module: his_hr_documents
+#: model:ir.model,name:his_hr_documents.model_his_hr_departure
 #: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__date_departure
 msgid "Departure"
 msgstr "Départ"
+
+#. module: his_hr_documents
+#: model:ir.actions.report,name:his_hr_documents.report_departure_clearance
+msgid "Departure Clearance (D9)"
+msgstr "Formulaire de restitution (D9)"
 
 #. module: his_hr_documents
 #: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__destination
@@ -272,8 +293,11 @@ msgid "Destination"
 msgstr "Destination"
 
 #. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_departure__display_name
 #: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_doc_mixin__display_name
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_hiring__display_name
 #: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__display_name
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_overtime_request__display_name
 #: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__display_name
 #: model:ir.model.fields,field_description:his_hr_documents.field_hr_leave__display_name
 #: model:ir.model.fields,field_description:his_hr_documents.field_hr_leave_type__display_name
@@ -341,6 +365,11 @@ msgstr ""
 "français (« Immatriculé sous le N° »)."
 
 #. module: his_hr_documents
+#: model:ir.actions.report,name:his_hr_documents.report_employment_contract
+msgid "Employment Contract (D11)"
+msgstr "Contrat de travail (D11)"
+
+#. module: his_hr_documents
 #: model_terms:ir.ui.view,arch_db:his_hr_documents.view_company_form_hr_documents
 msgid "Empty: the letterhead shipped for the document code."
 msgstr "Vide : le papier à en-tête livré pour le code des documents."
@@ -402,6 +431,11 @@ msgstr ""
 "l'exemplaire signé est prêt à retirer."
 
 #. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_hr_leave__his_doc_decided_on
+msgid "Form Dated"
+msgstr "Formulaire daté du"
+
+#. module: his_hr_documents
 #: model:ir.model.fields,field_description:his_hr_documents.field_hr_leave_type__his_doc_report_id
 msgid "Form Printed at Validation"
 msgstr "Formulaire imprimé à la validation"
@@ -453,6 +487,16 @@ msgstr ""
 "prêt à retirer au bureau RH."
 
 #. module: his_hr_documents
+#: model:ir.model.fields,help:his_hr_documents.field_hr_leave__his_doc_request_report_id
+#: model:ir.model.fields,help:his_hr_documents.field_hr_leave_type__his_doc_request_report_id
+msgid ""
+"HR's paper form of the request, printed from the time off for the signatures"
+" (Print the Form)."
+msgstr ""
+"Formulaire papier de la RH pour cette demande, imprimé depuis l'absence pour"
+" les signatures (Imprimer le formulaire)."
+
+#. module: his_hr_documents
 #: model:ir.model.fields.selection,name:his_hr_documents.selection__res_company__his_doc_code__htc
 msgid "HTC"
 msgstr "HTC"
@@ -470,6 +514,11 @@ msgid "Has Message"
 msgstr "A un message"
 
 #. module: his_hr_documents
+#: model:ir.model,name:his_hr_documents.model_his_hr_hiring
+msgid "Hiring"
+msgstr "Embauche"
+
+#. module: his_hr_documents
 #: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__his_can_decide
 msgid "His Can Decide"
 msgstr "Peut décider"
@@ -480,13 +529,22 @@ msgid "His Can Done"
 msgstr "Peut confirmer le retour"
 
 #. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_hiring__his_doc_academic_year
+msgid "His Doc Academic Year"
+msgstr "Document : année universitaire"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_overtime_request__his_doc_accepted_box
 #: model:ir.model.fields,field_description:his_hr_documents.field_hr_leave__his_doc_accepted_box
 msgid "His Doc Accepted Box"
 msgstr "Document : case Accepté"
 
 #. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_departure__his_doc_address
 #: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_doc_mixin__his_doc_address
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_hiring__his_doc_address
 #: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__his_doc_address
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_overtime_request__his_doc_address
 #: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__his_doc_address
 #: model:ir.model.fields,field_description:his_hr_documents.field_hr_leave__his_doc_address
 msgid "His Doc Address"
@@ -498,16 +556,54 @@ msgid "His Doc Address Ar"
 msgstr "Document : adresse (arabe)"
 
 #. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_hr_leave__his_doc_annual_box
+msgid "His Doc Annual Box"
+msgstr "Document : case annuel"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_departure__his_doc_assets
+msgid "His Doc Assets"
+msgstr "Document : biens à restituer"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_hr_leave__his_doc_balance
+msgid "His Doc Balance"
+msgstr "Document : solde disponible"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_departure__his_doc_birth_date
 #: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__his_doc_birth_date
 msgid "His Doc Birth Date"
 msgstr "Document : date de naissance"
 
 #. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_departure__his_doc_birth_place
 #: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__his_doc_birth_place
 msgid "His Doc Birth Place"
 msgstr "Document : lieu de naissance"
 
 #. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_hiring__his_doc_company_address_ar
+msgid "His Doc Company Address Ar"
+msgstr "Document : adresse de la société (arabe)"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_hiring__his_doc_company_ar
+msgid "His Doc Company Ar"
+msgstr "Document : société (arabe)"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_hiring__his_doc_company_nif
+msgid "His Doc Company Nif"
+msgstr "Document : NIF de la société"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_hiring__his_doc_company_rc
+msgid "His Doc Company Rc"
+msgstr "Document : RC de la société"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_departure__his_doc_date
 #: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__his_doc_date
 #: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__his_doc_date
 #: model:ir.model.fields,field_description:his_hr_documents.field_hr_leave__his_doc_date
@@ -515,8 +611,31 @@ msgid "His Doc Date"
 msgstr "Document : date"
 
 #. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_overtime_request__his_doc_day
+msgid "His Doc Day"
+msgstr "Document : jour"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_overtime_request__his_doc_day_kind
+msgid "His Doc Day Kind"
+msgstr "Document : type de jour"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_hr_leave__his_doc_days
+msgid "His Doc Days"
+msgstr "Document : nombre de jours"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_hr_leave__his_doc_decided
+msgid "His Doc Decided"
+msgstr "Document : date de la décision"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_departure__his_doc_department_ar
 #: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_doc_mixin__his_doc_department_ar
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_hiring__his_doc_department_ar
 #: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__his_doc_department_ar
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_overtime_request__his_doc_department_ar
 #: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__his_doc_department_ar
 #: model:ir.model.fields,field_description:his_hr_documents.field_hr_leave__his_doc_department_ar
 msgid "His Doc Department Ar"
@@ -533,17 +652,42 @@ msgid "His Doc Destination"
 msgstr "Document : destination"
 
 #. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_departure__his_doc_employee
 #: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__his_doc_employee
 msgid "His Doc Employee"
 msgstr "Document : salarié"
 
 #. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_departure__his_doc_employer_number
 #: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_doc_mixin__his_doc_employer_number
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_hiring__his_doc_employer_number
 #: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__his_doc_employer_number
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_overtime_request__his_doc_employer_number
 #: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__his_doc_employer_number
 #: model:ir.model.fields,field_description:his_hr_documents.field_hr_leave__his_doc_employer_number
 msgid "His Doc Employer Number"
 msgstr "Document : numéro employeur"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_hiring__his_doc_end
+#: model:ir.model.fields,field_description:his_hr_documents.field_hr_leave__his_doc_end
+msgid "His Doc End"
+msgstr "Document : fin"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_departure__his_doc_end_date
+msgid "His Doc End Date"
+msgstr "Document : date de fin"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_hr_leave__his_doc_exceptional_box
+msgid "His Doc Exceptional Box"
+msgstr "Document : case exceptionnel"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_departure__his_doc_exit_date
+msgid "His Doc Exit Date"
+msgstr "Document : date de sortie"
 
 #. module: his_hr_documents
 #: model:ir.model.fields,field_description:his_hr_documents.field_hr_leave__his_doc_exit_time
@@ -551,43 +695,90 @@ msgid "His Doc Exit Time"
 msgstr "Document : heure de sortie"
 
 #. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_overtime_request__his_doc_from
+msgid "His Doc From"
+msgstr "Document : de"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_hiring__his_doc_hire_job
+msgid "His Doc Hire Job"
+msgstr "Document : poste de la recrue"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_hiring__his_doc_hire_name
+msgid "His Doc Hire Name"
+msgstr "Document : nom de la recrue"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_hiring__his_doc_hire_nin
+msgid "His Doc Hire Nin"
+msgstr "Document : NIN de la recrue"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_departure__his_doc_home
 #: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__his_doc_home
 msgid "His Doc Home"
 msgstr "Document : domicile"
 
 #. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_overtime_request__his_doc_hours
+msgid "His Doc Hours"
+msgstr "Document : heures"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_departure__his_doc_job
 #: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__his_doc_job
 msgid "His Doc Job"
 msgstr "Document : poste"
 
 #. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_departure__his_doc_job_ar
 #: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_doc_mixin__his_doc_job_ar
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_hiring__his_doc_job_ar
 #: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__his_doc_job_ar
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_overtime_request__his_doc_job_ar
 #: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__his_doc_job_ar
 #: model:ir.model.fields,field_description:his_hr_documents.field_hr_leave__his_doc_job_ar
 msgid "His Doc Job Ar"
 msgstr "Document : poste (arabe)"
 
 #. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_hr_leave__his_doc_left
+msgid "His Doc Left"
+msgstr "Document : solde restant"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_departure__his_doc_legal_name
 #: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_doc_mixin__his_doc_legal_name
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_hiring__his_doc_legal_name
 #: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__his_doc_legal_name
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_overtime_request__his_doc_legal_name
 #: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__his_doc_legal_name
 #: model:ir.model.fields,field_description:his_hr_documents.field_hr_leave__his_doc_legal_name
 msgid "His Doc Legal Name"
 msgstr "Document : raison sociale"
 
 #. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_overtime_request__his_doc_manager
 #: model:ir.model.fields,field_description:his_hr_documents.field_hr_leave__his_doc_manager
 msgid "His Doc Manager"
 msgstr "Document : responsable"
 
 #. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_departure__his_doc_name_ar
 #: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_doc_mixin__his_doc_name_ar
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_hiring__his_doc_name_ar
 #: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__his_doc_name_ar
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_overtime_request__his_doc_name_ar
 #: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__his_doc_name_ar
 #: model:ir.model.fields,field_description:his_hr_documents.field_hr_leave__his_doc_name_ar
 msgid "His Doc Name Ar"
 msgstr "Document : nom (arabe)"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_hr_leave__his_doc_phone
+msgid "His Doc Phone"
+msgstr "Document : téléphone"
 
 #. module: his_hr_documents
 #: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__his_doc_purpose
@@ -600,19 +791,33 @@ msgid "His Doc Reason"
 msgstr "Document : motif"
 
 #. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_departure__his_doc_ref_ar
 #: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__his_doc_ref_ar
+#: model:ir.model.fields,field_description:his_hr_documents.field_hr_leave__his_doc_ref_ar
 msgid "His Doc Ref Ar"
 msgstr "Document : référence (arabe)"
 
 #. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_departure__his_doc_ref_label
 #: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__his_doc_ref_label
 msgid "His Doc Ref Label"
 msgstr "Document : référence"
 
 #. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_overtime_request__his_doc_refusal
+msgid "His Doc Refusal"
+msgstr "Document : motif du refus"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_overtime_request__his_doc_refused_box
 #: model:ir.model.fields,field_description:his_hr_documents.field_hr_leave__his_doc_refused_box
 msgid "His Doc Refused Box"
 msgstr "Document : case Refusé"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_hr_leave__his_doc_resume
+msgid "His Doc Resume"
+msgstr "Document : date de reprise"
 
 #. module: his_hr_documents
 #: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__his_doc_return
@@ -621,22 +826,47 @@ msgid "His Doc Return"
 msgstr "Document : retour"
 
 #. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_departure__his_doc_signatory
 #: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_doc_mixin__his_doc_signatory
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_hiring__his_doc_signatory
 #: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__his_doc_signatory
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_overtime_request__his_doc_signatory
 #: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__his_doc_signatory
 #: model:ir.model.fields,field_description:his_hr_documents.field_hr_leave__his_doc_signatory
 msgid "His Doc Signatory"
 msgstr "Document : signataire"
 
 #. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_departure__his_doc_ssnid
 #: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__his_doc_ssnid
 msgid "His Doc Ssnid"
 msgstr "Document : numéro de sécurité sociale"
 
 #. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_hiring__his_doc_start
+msgid "His Doc Start"
+msgstr "Document : début"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_departure__his_doc_start_date
 #: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__his_doc_start_date
 msgid "His Doc Start Date"
 msgstr "Document : date d'entrée"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_hr_leave__his_doc_taken
+msgid "His Doc Taken"
+msgstr "Document : jours déduits"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_overtime_request__his_doc_tasks
+msgid "His Doc Tasks"
+msgstr "Document : tâches"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_overtime_request__his_doc_to
+msgid "His Doc To"
+msgstr "Document : à"
 
 #. module: his_hr_documents
 #: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__his_doc_transport
@@ -644,20 +874,41 @@ msgid "His Doc Transport"
 msgstr "Document : transport"
 
 #. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_hiring__his_doc_trial_end
+msgid "His Doc Trial End"
+msgstr "Document : fin de la période d'essai"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_hr_leave__his_doc_unpaid_box
+msgid "His Doc Unpaid Box"
+msgstr "Document : case sans solde"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_departure__his_doc_worker_term
 #: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_doc_mixin__his_doc_worker_term
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_hiring__his_doc_worker_term
 #: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__his_doc_worker_term
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_overtime_request__his_doc_worker_term
 #: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__his_doc_worker_term
 #: model:ir.model.fields,field_description:his_hr_documents.field_hr_leave__his_doc_worker_term
 msgid "His Doc Worker Term"
 msgstr "Document : terme pour le salarié"
 
 #. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_departure__his_doc_worker_term_bi
 #: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_doc_mixin__his_doc_worker_term_bi
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_hiring__his_doc_worker_term_bi
 #: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__his_doc_worker_term_bi
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_overtime_request__his_doc_worker_term_bi
 #: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__his_doc_worker_term_bi
 #: model:ir.model.fields,field_description:his_hr_documents.field_hr_leave__his_doc_worker_term_bi
 msgid "His Doc Worker Term Bi"
 msgstr "Document : terme pour le salarié (avec بـ)"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_hr_leave__his_doc_year
+msgid "His Doc Year"
+msgstr "Document : année"
 
 #. module: his_hr_documents
 #: model:ir.model.fields,field_description:his_hr_documents.field_hr_leave__his_is_exit_permit
@@ -680,8 +931,11 @@ msgstr ""
 "professorales, pas une attestation de travail."
 
 #. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_departure__id
 #: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_doc_mixin__id
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_hiring__id
 #: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__id
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_overtime_request__id
 #: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__id
 #: model:ir.model.fields,field_description:his_hr_documents.field_hr_leave__id
 #: model:ir.model.fields,field_description:his_hr_documents.field_hr_leave_type__id
@@ -743,6 +997,11 @@ msgstr "Dernière mise à jour par"
 #: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__write_date
 msgid "Last Updated on"
 msgstr "Dernière mise à jour le"
+
+#. module: his_hr_documents
+#: model:ir.actions.report,name:his_hr_documents.report_leave_request
+msgid "Leave Request Form (D1)"
+msgstr "Formulaire de demande de congé (D1)"
 
 #. module: his_hr_documents
 #: model:ir.model.fields,field_description:his_hr_documents.field_res_company__his_doc_legal_name
@@ -879,6 +1138,13 @@ msgstr "Aucune mission"
 #: model_terms:ir.actions.act_window,help:his_hr_documents.action_his_hr_mission
 msgid "No mission order"
 msgstr "Aucun ordre de mission"
+
+#. module: his_hr_documents
+#. odoo-python
+#: code:addons/his_hr_documents/models/his_hr_doc_mixin.py:0
+msgid "No register number: the company %s has no Document Code."
+msgstr ""
+"Pas de numéro de registre : la société %s n'a pas de code des documents."
 
 #. module: his_hr_documents
 #: model_terms:ir.actions.act_window,help:his_hr_documents.action_his_hr_work_attestation
@@ -1025,14 +1291,41 @@ msgid "Other"
 msgstr "Autre"
 
 #. module: his_hr_documents
+#: model:ir.actions.report,name:his_hr_documents.report_overtime_request
+msgid "Overtime Authorisation Request (D10)"
+msgstr "Demande d'autorisation d'heures supplémentaires (D10)"
+
+#. module: his_hr_documents
+#: model:ir.model,name:his_hr_documents.model_his_hr_overtime_request
+msgid "Overtime Request"
+msgstr "Demande d'heures supplémentaires"
+
+#. module: his_hr_documents
 #: model:ir.model.fields.selection,name:his_hr_documents.selection__his_hr_mission__transport__own_vehicle
 msgid "Own Vehicle"
 msgstr "Véhicule personnel"
 
 #. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_hr_leave__his_doc_request_report_id
+#: model:ir.model.fields,field_description:his_hr_documents.field_hr_leave_type__his_doc_request_report_id
+msgid "Paper Request Form"
+msgstr "Formulaire papier de la demande"
+
+#. module: his_hr_documents
 #: model:ir.model.fields.selection,name:his_hr_documents.selection__his_hr_mission__transport__plane
 msgid "Plane"
 msgstr "Avion"
+
+#. module: his_hr_documents
+#: model_terms:ir.ui.view,arch_db:his_hr_documents.his_hr_departure_view_form_his_documents
+msgid "Print the Clearance"
+msgstr "Imprimer le formulaire de restitution"
+
+#. module: his_hr_documents
+#: model_terms:ir.ui.view,arch_db:his_hr_documents.his_hr_overtime_request_view_form_his_documents
+#: model_terms:ir.ui.view,arch_db:his_hr_documents.hr_leave_view_form_his_documents
+msgid "Print the Form"
+msgstr "Imprimer le formulaire"
 
 #. module: his_hr_documents
 #: model:ir.model.fields,help:his_hr_documents.field_res_company__his_doc_code
@@ -1081,8 +1374,14 @@ msgid "Recorded after the exit by %(user)s: %(reason)s"
 msgstr "Enregistrée après la sortie par %(user)s : %(reason)s"
 
 #. module: his_hr_documents
+#: model:ir.actions.report,name:his_hr_documents.report_recovery_request
+msgid "Recovery Request Form (D2)"
+msgstr "Formulaire de demande de récupération (D2)"
+
+#. module: his_hr_documents
 #: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__his_doc_ref
 #: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__his_doc_ref
+#: model:ir.model.fields,field_description:his_hr_documents.field_hr_leave__his_doc_ref
 msgid "Reference"
 msgstr "Référence"
 
@@ -1106,6 +1405,11 @@ msgstr "Refusé"
 #: code:addons/his_hr_documents/models/his_hr_mission.py:0
 msgid "Refused: %s"
 msgstr "Refusée : %s"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,help:his_hr_documents.field_hr_leave__his_doc_ref
+msgid "Register number of the form."
+msgstr "Numéro du registre porté par le formulaire."
 
 #. module: his_hr_documents
 #: model:ir.model,name:his_hr_documents.model_ir_actions_report
@@ -1205,6 +1509,12 @@ msgstr "Le retour réel doit être après le départ."
 
 #. module: his_hr_documents
 #. odoo-python
+#: code:addons/his_hr_documents/models/his_hr_departure.py:0
+msgid "The clearance form is printed once the departure is started."
+msgstr "Le formulaire de restitution s'imprime une fois le départ lancé."
+
+#. module: his_hr_documents
+#. odoo-python
 #: code:addons/his_hr_documents/models/his_hr_mission.py:0
 msgid "The employee or HR Administration confirms the return."
 msgstr "Le salarié ou l'Administration RH confirme le retour."
@@ -1244,6 +1554,12 @@ msgstr "Le retour doit être après le départ."
 #: code:addons/his_hr_documents/models/his_hr_work_attestation.py:0
 msgid "This attestation is closed."
 msgstr "Cette attestation est close."
+
+#. module: his_hr_documents
+#. odoo-python
+#: code:addons/his_hr_documents/models/hr_leave.py:0
+msgid "This kind of time off has no paper form."
+msgstr "Ce type d'absence n'a pas de formulaire papier."
 
 #. module: his_hr_documents
 #. odoo-python
@@ -1315,6 +1631,11 @@ msgid "Type of the exception activity on record."
 msgstr "Type de l'activité d'exception sur l'enregistrement."
 
 #. module: his_hr_documents
+#: model:ir.actions.report,name:his_hr_documents.report_leave_exit_other
+msgid "Unpaid / Exceptional Leave Exit Authorisation (D8)"
+msgstr "Autorisation de sortie en congé sans solde / exceptionnel (D8)"
+
+#. module: his_hr_documents
 #. odoo-python
 #: code:addons/his_hr_documents/models/his_hr_mission.py:0
 #: code:addons/his_hr_documents/models/his_hr_work_attestation.py:0
@@ -1371,6 +1692,21 @@ msgstr "Attestation de travail (D5)"
 #: model:ir.ui.menu,name:his_hr_documents.menu_his_hr_work_attestation
 msgid "Work Attestations"
 msgstr "Attestations de travail"
+
+#. module: his_hr_documents
+#: model:his.hr.document.type,name:his_hr_documents.doc_type_work_certificate
+msgid "Work Certificate"
+msgstr "Certificat de travail"
+
+#. module: his_hr_documents
+#: model:ir.actions.report,name:his_hr_documents.report_work_certificate
+msgid "Work Certificate (D4)"
+msgstr "Certificat de travail (D4)"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_departure__his_certificate_ref
+msgid "Work Certificate Reference"
+msgstr "Référence du certificat de travail"
 
 #. module: his_hr_documents
 #. odoo-python

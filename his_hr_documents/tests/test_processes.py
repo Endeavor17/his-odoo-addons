@@ -88,7 +88,7 @@ class TestProcesses(HisLeaveCase):
 
     def test_exit_permit_labels(self):
         permit = self._permit()
-        self.assertIn("Bank appointment", permit.his_doc_reason)
+        self.assertIn("Bank appointment", permit.sudo().his_doc_reason)
         self.assertIn("10/03/2027", permit.his_doc_date)
         self.assertIn("09:00", permit.his_doc_exit_time)
         self.assertIn("10/03/2027 11:00", permit.his_doc_return)

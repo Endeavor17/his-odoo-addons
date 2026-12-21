@@ -28,6 +28,16 @@
             <field name="sequence">53</field>
         </record>
 
+        <record id="doc_type_work_certificate" model="his.hr.document.type">
+            <field name="name">Work Certificate</field>
+            <field name="stage">contract</field>
+            <!-- Date de naissance, securite sociale, adresse (spec 9.8). -->
+            <field name="confidentiality">hr_restricted</field>
+            <field name="multiple" eval="True"/>
+            <field name="employee_visible" eval="True"/>
+            <field name="sequence">54</field>
+        </record>
+
         <!-- P1 : quelques heures de sortie, decidees par la responsable seule (le formulaire n'a pas de case RH).
              Payee par defaut (point ouvert pour la RH). -->
         <record id="leave_type_exit_permit" model="hr.leave.type">
@@ -50,6 +60,24 @@
             <field name="request_unit">day</field>
             <field name="time_type">other</field>
             <field name="his_system_only" eval="True"/>
+        </record>
+
+        <!-- PR 3 : les formulaires de la RH sur les types de conge existants (a l'installation ; une base ou le
+             module est deja installe les recoit par la migration 19.0.1.2.0). -->
+        <record id="his_hr_leave.leave_type_annual" model="hr.leave.type" forcecreate="0">
+            <field name="his_doc_request_report_id" ref="report_leave_request"/>
+            <field name="his_doc_report_id" ref="report_leave_exit_annual"/>
+        </record>
+        <record id="his_hr_leave.leave_type_unpaid" model="hr.leave.type" forcecreate="0">
+            <field name="his_doc_request_report_id" ref="report_leave_request"/>
+            <field name="his_doc_report_id" ref="report_leave_exit_other"/>
+        </record>
+        <record id="his_hr_leave.leave_type_exceptional" model="hr.leave.type" forcecreate="0">
+            <field name="his_doc_request_report_id" ref="report_leave_request"/>
+            <field name="his_doc_report_id" ref="report_leave_exit_other"/>
+        </record>
+        <record id="his_hr_time.leave_type_recovery" model="hr.leave.type" forcecreate="0">
+            <field name="his_doc_request_report_id" ref="report_recovery_request"/>
         </record>
     </data>
 </odoo>

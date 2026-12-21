@@ -1,7 +1,7 @@
 # his_hr_documents — documents administratifs RH
 
 Spec : `docs/superpowers/specs/2026-12-21-hr-admin-documents-design.md` (la section 9 l'emporte). Plans :
-`docs/superpowers/plans/2026-12-21-hr-admin-documents-pr1.md`, `...-pr2.md`. Diagrammes TO-BE des processus :
+`docs/superpowers/plans/2026-12-21-hr-admin-documents-pr1.md`, `...-pr2.md`, `...-pr3.md`. Diagrammes TO-BE des processus :
 `~/HR Processes/Admin Docs/RH_TOBE_11/12/13_*.drawio` (hors dépôt).
 
 ## PR 1 (socle)
@@ -67,6 +67,48 @@ faite par une action métier passe par le système (`SUPERUSER_ID`) ; le PDF est
   Mlle » de D5 imprimé tel quel, suivi du nom ; D3 classé « RH restreint » parce qu'il porte le motif ; la date
   « حرر ببرج الكيفان » et « Alger, le » sont le texte des formulaires (la RH les change dans le modèle).
 
+## PR 3 (les autres formulaires)
+
+Modèles LibreOffice copiés des pages 1, 2, 4, 7, 8, 9, 10 de `DOCUMENTS_RH_HIS.pdf` et du contrat type
+(`contrat de travail type.docx`), mêmes conventions que la PR 2 (papier de la société du salarié, « العامل » /
+« الموظف » de la société là où HTC et IRA l'écrivent : D1, D2, D7, D8 ; D9 garde « العامل » comme sur les trois
+fichiers RH). Les brouillons QWeb restent en place (mêmes identifiants, même type de rapport) : les nouveaux
+rapports py3o s'y ajoutent et les remplacent par des points de branchement.
+
+| Doc | Enregistrement | Quand | Numéro | Qui imprime |
+|---|---|---|---|---|
+| D1 demande de congé (annuel, sans solde, exceptionnel) | absence | bouton « Print the Form », tout état | non | le salarié (les siennes), son responsable, RH administrative |
+| D2 demande de récupération | absence « Recovery Time Off » | bouton « Print the Form » | non | idem |
+| D7 autorisation de sortie, congé annuel | absence annuelle | à la validation (c'est le titre de congé de ce type, envoyé et classé comme avant) | oui, jour de la décision | RH administrative, responsables ; le salarié a la copie classée |
+| D8 autorisation de sortie, sans solde / exceptionnel | ces absences | idem | oui | idem |
+| D4 certificat de travail | départ | quand le départ devient effectif | oui, date effective | RH administrative |
+| D9 formulaire de restitution | départ | bouton « Print the Clearance » dès l'enregistrement | oui, à l'enregistrement | RH administrative |
+| D10 demande d'heures supplémentaires | demande d'heures sup. | bouton « Print the Form », tout état | non | le salarié, son responsable, RH administrative |
+| D11 contrat de travail | embauche | « Send Contract » (lien de signature comme avant) | non | RH administrative |
+
+- **Choix du formulaire par type d'absence** : `hr.leave.type.his_doc_request_report_id` (formulaire papier :
+  D1 sur annuel / sans solde / exceptionnel, D2 sur récupération) et `his_doc_report_id` (formulaire de validation :
+  D7 annuel, D8 sans solde et exceptionnel). Posés à l'installation ; une base où le module est déjà installé les
+  reçoit par la migration 19.0.1.2.0 (sans écraser un choix de la RH). Les autres types (maladie, maternité…)
+  gardent le titre de congé QWeb, qui sort du menu Imprimer.
+- **Accusés de réception** (`his_hr_dossier`) : `_his_request` imprime avec le moteur du rapport (py3o par le
+  système, QWeb comme avant) ; `send_link=False` = remis en main propre, ni lien, ni courriel, ni relance (le scan
+  signé clôt l'accusé). D4 passe par là (spec 9.8 : il porte date de naissance, sécurité sociale, adresse) et sa
+  copie est classée « Work Certificate » (RH restreint, visible du salarié).
+- **Points de branchement** : `his.hr.departure._his_certificate_report()`, `his.hr.hiring._his_contract_report()`,
+  `hr.leave._his_certificate_report()` rendent le rapport QWeb ; `his_hr_documents` les surcharge.
+- **Choix faits** : D1 remplit la case RH (solde disponible hors cette demande, jours demandés, reste) pour les
+  types à allocation ; « استمرارية الخدمة », le remplaçant et les signatures restent pour le stylo. D2 laisse
+  « تاريخ يوم العمل الإضافي » vide (l'absence ne connaît pas le jour d'heures sup.). D9 met les biens de la liste de
+  départ dans la ligne du responsable direct. D10 laisse vides les trois cases de nature juridique (les motifs
+  d'Odoo ne leur correspondent pas) et met le motif et le commentaire dans la description ; type de jour
+  « عادي » / « راحة » selon l'horaire. D11 : le Directeur exécutif de la société remplace le nom écrit dans le
+  fichier RH, nom arabe, RC, NIF et adresse arabe de la société en tête ; nom (arabe si connu), NIN, poste, dates
+  du contrat et de fin d'essai remplis ; salaire net, lieu et date de naissance, CNI et date de signature restent
+  pour le stylo (Odoo ne connaît que le brut). Tous les articles sont gardés ; les heures du tableau horaire
+  s'impriment sans l'espace avant « : » (sinon inversées dans un tableau de droite à gauche, déjà le cas dans le
+  fichier Word).
+
 ## À faire par l'administrateur (HTC, IRA)
 
 Le module ne devine pas quelle société est laquelle. Sur chaque société, onglet « HR Documents » :
@@ -78,8 +120,11 @@ Le module ne devine pas quelle société est laquelle. Sur chaque société, ong
 
 ## Limites assumées
 
-- Le générateur des trois modèles est hors dépôt (`~/sod-fix/ad-work/pr2/make_forms.py`) : la RH modifie les
-  `.odt` dans l'éditeur, le générateur ne sert qu'à repartir de zéro.
+- Les générateurs des modèles sont hors dépôt (`~/sod-fix/ad-work/pr2/make_forms.py`, `.../pr3/make_forms.py`) :
+  la RH modifie les `.odt` dans l'éditeur, le générateur ne sert qu'à repartir de zéro.
+- Le contrat D11 est le fichier HIS : son corps nomme « هيس » et « المعهد العالي للعلوم » ; pour HTC et IRA, la RH
+  adapte le corps dans l'éditeur (ou donne son propre contrat). Le RC, le NIF (`vat`) et le nom / l'adresse arabes
+  de la société doivent être remplis, sinon l'en-tête du contrat les laisse vides.
 
 - Changer le code d'une société garde son registre (le suffixe suit le code) : donner à une société le code
   qu'une autre a quitté recommence ses numéros à 0001.
@@ -89,5 +134,10 @@ Le module ne devine pas quelle société est laquelle. Sur chaque société, ong
   des congés ou annulé par l'assistant de départ : annuler aussi l'ordre.
 - L'assistant de congés par lot (toute la société) ne peut pas refuser un congé de mission (réservé au système) :
   annuler l'ordre de mission.
+- D7 et D8 sont classés par `his_hr_leave` comme « Leave certificate » (type et nom de fichier fixes) : le champ
+  « Filed As » du type d'absence est ignoré pour eux (il ne sert qu'aux formulaires imprimés par ce module, D3).
+- Une société sans code des documents ne bloque ni la validation d'un congé ni un départ : D7, D8, D9 et D4 sortent
+  sans numéro, avec une note sur l'enregistrement et un avertissement dans le journal. Les attestations (D5) et les
+  ordres de mission (D6), générés par la RH elle-même, restent bloqués tant que le code manque.
 - Un Template Designer qui n'est pas RH administrative ne voit pas ce menu : il passe par Paramètres ▸ Document
   Templates.

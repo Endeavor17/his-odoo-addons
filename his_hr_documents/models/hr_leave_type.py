@@ -13,6 +13,12 @@ class HrLeaveType(models.Model):
         help="Printed on the company letterhead when the time off is validated, and filed in the employee's file. "
         "Empty: the standard leave certificate.",
     )
+    his_doc_request_report_id = fields.Many2one(
+        "ir.actions.report",
+        string="Paper Request Form",
+        domain=[("model", "=", "hr.leave"), ("report_type", "=", "py3o")],
+        help="HR's paper form of the request, printed from the time off for the signatures (Print the Form).",
+    )
     his_doc_type_id = fields.Many2one(
         "his.hr.document.type", string="Filed As", help="Document type of the printed form in the employee's file."
     )
