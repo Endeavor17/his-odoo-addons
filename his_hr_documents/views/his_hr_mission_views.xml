@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="his_hr_mission_view_list" model="ir.ui.view">
+        <field name="name">his.hr.mission.list</field>
+        <field name="model">his.hr.mission</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state in ('refused', 'cancelled')" class="o_his_ui">
+                <field name="date_departure"/>
+                <field name="date_return"/>
+                <field name="employee_id"/>
+                <field name="department_id" optional="hide"/>
+                <field name="destination"/>
+                <field name="transport" optional="show"/>
+                <field name="his_doc_ref" optional="show"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+    <record id="his_hr_mission_view_form" model="ir.ui.view">
+        <field name="name">his.hr.mission.form</field>
+        <field name="model">his.hr.mission</field>
+        <field name="arch" type="xml">
+            <form class="o_his_ui">
+                <header>
+                    <button name="action_his_submit" type="object" string="Send to the Executive Director" class="btn-primary"
+                        invisible="state != 'draft'" groups="his_hr_dossier.group_hr_admin,his_hr_dossier.group_hr_team_manager"/>
+                    <button name="action_his_approve" type="object" string="Approve" class="btn-primary"
+                        invisible="not his_can_decide"/>
+                    <button name="action_his_refuse" type="object" string="Refuse" invisible="not his_can_decide"/>
+                    <button name="action_his_done" type="object" string="Confirm the Return" class="btn-primary"
+                        invisible="not his_can_done"/>
+                    <button name="action_his_cancel" type="object" string="Cancel"
+                        invisible="state not in ('draft', 'waiting', 'approved')"
+                        groups="his_hr_dossier.group_hr_admin,his_hr_dossier.group_hr_team_manager,his_hr_dossier.group_hr_director,his_hr_dossier.group_hr_head"
+                        confirm="Cancel this mission order? An approved order also cancels its time off."/>
+                    <field name="his_can_decide" invisible="1"/>
+                    <field name="his_can_done" invisible="1"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,waiting,approved,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="his_doc_ref" readonly="1" invisible="not his_doc_ref"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="employee_id" readonly="state != 'draft'" options="{'no_create': True}"/>
+                            <field name="department_id"/>
+                            <field name="job_id" invisible="not job_id"/>
+                            <field name="destination" readonly="state != 'draft'"/>
+                            <field name="transport" readonly="state != 'draft'"/>
+                            <field name="transport_note" readonly="state != 'draft'" required="transport == 'other'"/>
+                        </group>
+                        <group>
+                            <field name="date_departure" readonly="state != 'draft'"/>
+                            <field name="date_return" readonly="state != 'draft'"/>
+                            <field name="actual_return" invisible="state not in ('approved', 'done')" readonly="state != 'approved'"/>
+                            <field name="requested_by_id"/>
+                            <field name="date_decided" invisible="not date_decided"/>
+                            <field name="document_id" invisible="not document_id"/>
+                            <field name="leave_id" invisible="not leave_id" groups="his_hr_dossier.group_hr_admin"/>
+                        </group>
+                    </group>
+                    <field name="purpose" readonly="state != 'draft'" placeholder="Why the employee travels"/>
+                    <group invisible="state != 'waiting' and not refusal_reason">
+                        <field name="refusal_reason" readonly="state != 'waiting'"/>
+                    </group>
+                    <group invisible="state not in ('draft', 'waiting', 'approved') and not cancel_reason">
+                        <field name="cancel_reason" readonly="state not in ('draft', 'waiting', 'approved')"
+                            groups="his_hr_dossier.group_hr_admin,his_hr_dossier.group_hr_team_manager,his_hr_dossier.group_hr_director,his_hr_dossier.group_hr_head"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="his_hr_mission_view_search" model="ir.ui.view">
+        <field name="name">his.hr.mission.search</field>
+        <field name="model">his.hr.mission</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="employee_id"/>
+                <field name="destination"/>
+                <field name="his_doc_ref"/>
+                <filter name="waiting" string="Waiting for a Decision" domain="[('state', '=', 'waiting')]"/>
+                <filter name="approved" string="Approved" domain="[('state', '=', 'approved')]"/>
+                <separator/>
+                <filter name="date_departure" date="date_departure"/>
+                <group>
+                    <filter name="group_department" string="Department" context="{'group_by': 'department_id'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_his_hr_mission" model="ir.actions.act_window">
+        <field name="name">Mission Orders</field>
+        <field name="res_model">his.hr.mission</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No mission order</p>
+            <p>The manager or HR files the order: destination, purpose, transport, departure and return. The Executive Director decides; on approval the order is numbered, filed and the mission time off is set.</p>
+        </field>
+    </record>
+    <record id="action_his_hr_mission_mine" model="ir.actions.act_window">
+        <field name="name">My Missions</field>
+        <field name="res_model">his.hr.mission</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('employee_id.user_id', '=', uid)]</field>
+        <field name="context">{'create': 0}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_empty_folder">No mission</p>
+            <p>The mission orders your manager gives you appear here. Back from a mission, confirm your actual return.</p>
+        </field>
+    </record>
+</odoo>

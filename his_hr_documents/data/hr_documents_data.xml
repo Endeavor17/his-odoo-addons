@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Valeurs par defaut a valider avec la RH (spec 8) ; noupdate : la RH les ajuste. -->
+    <data noupdate="1">
+        <record id="doc_type_exit_permit" model="his.hr.document.type">
+            <field name="name">Exit Permit</field>
+            <field name="stage">contract</field>
+            <!-- Porte le motif de la sortie, reserve a la responsable et a la RH administrative. -->
+            <field name="confidentiality">hr_restricted</field>
+            <field name="multiple" eval="True"/>
+            <field name="employee_visible" eval="True"/>
+            <field name="sequence">51</field>
+        </record>
+        <record id="doc_type_mission_order" model="his.hr.document.type">
+            <field name="name">Mission Order</field>
+            <field name="stage">contract</field>
+            <field name="confidentiality">hr</field>
+            <field name="multiple" eval="True"/>
+            <field name="employee_visible" eval="True"/>
+            <field name="sequence">52</field>
+        </record>
+        <record id="doc_type_work_attestation" model="his.hr.document.type">
+            <field name="name">Work Attestation</field>
+            <field name="stage">contract</field>
+            <field name="confidentiality">hr_restricted</field>
+            <field name="multiple" eval="True"/>
+            <field name="employee_visible" eval="True"/>
+            <field name="sequence">53</field>
+        </record>
+
+        <!-- P1 : quelques heures de sortie, decidees par la responsable seule (le formulaire n'a pas de case RH).
+             Payee par defaut (point ouvert pour la RH). -->
+        <record id="leave_type_exit_permit" model="hr.leave.type">
+            <field name="name">Exit / Absence Permit</field>
+            <field name="sequence">21</field>
+            <field name="company_id" eval="False"/>
+            <field name="requires_allocation" eval="False"/>
+            <field name="leave_validation_type">manager</field>
+            <field name="request_unit">hour</field>
+            <field name="his_doc_report_id" ref="report_exit_permit"/>
+            <field name="his_doc_type_id" ref="doc_type_exit_permit"/>
+        </record>
+        <!-- P2 : posee et validee par l'ordre de mission, jamais demandee (spec 9.7). Temps travaille, payee. -->
+        <record id="leave_type_business_mission" model="hr.leave.type">
+            <field name="name">Business Mission</field>
+            <field name="sequence">99</field>
+            <field name="company_id" eval="False"/>
+            <field name="requires_allocation" eval="False"/>
+            <field name="leave_validation_type">hr</field>
+            <field name="request_unit">day</field>
+            <field name="time_type">other</field>
+            <field name="his_system_only" eval="True"/>
+        </record>
+    </data>
+</odoo>

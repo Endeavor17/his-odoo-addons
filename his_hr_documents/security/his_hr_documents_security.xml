@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Une societe ne lit pas les dossiers d'une autre : regles globales (sans groupe). -->
+    <record id="rule_his_hr_mission_company" model="ir.rule">
+        <field name="name">Mission orders: own companies</field>
+        <field name="model_id" ref="model_his_hr_mission"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_his_hr_work_attestation_company" model="ir.rule">
+        <field name="name">Work attestations: own companies</field>
+        <field name="model_id" ref="model_his_hr_work_attestation"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <!-- Ordres de mission : la responsable pour son equipe (jamais pour elle-meme), la RH administrative et la
+         direction (qui decide) tous, le salarie les siens (il y confirme son retour). -->
+    <record id="rule_mission_team" model="ir.rule">
+        <field name="name">Mission order: the manager's team, not themselves</field>
+        <field name="model_id" ref="model_his_hr_mission"/>
+        <field name="domain_force">[('employee_id', 'child_of', user.employee_ids.ids), ('employee_id', 'not in', user.employee_ids.ids)]</field>
+        <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_team_manager'))]"/>
+    </record>
+    <record id="rule_mission_all" model="ir.rule">
+        <field name="name">Mission order: HR administration and the executive director</field>
+        <field name="model_id" ref="model_his_hr_mission"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_admin')), (4, ref('his_hr_dossier.group_hr_director'))]"/>
+    </record>
+    <record id="rule_mission_own" model="ir.rule">
+        <field name="name">Mission order: the employee's own</field>
+        <field name="model_id" ref="model_his_hr_mission"/>
+        <field name="domain_force">[('employee_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('his_hr_leave.group_hr_employee'))]"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <!-- Attestations de travail : la RH administrative toutes, le salarie les siennes (il les demande). -->
+    <record id="rule_attestation_all" model="ir.rule">
+        <field name="name">Work attestation: HR administration</field>
+        <field name="model_id" ref="model_his_hr_work_attestation"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('his_hr_dossier.group_hr_admin'))]"/>
+    </record>
+    <record id="rule_attestation_own" model="ir.rule">
+        <field name="name">Work attestation: the employee's own</field>
+        <field name="model_id" ref="model_his_hr_work_attestation"/>
+        <field name="domain_force">[('employee_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('his_hr_leave.group_hr_employee'))]"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+</odoo>

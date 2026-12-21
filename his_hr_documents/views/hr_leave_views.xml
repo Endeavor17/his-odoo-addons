@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="hr_leave_view_form_his_documents" model="ir.ui.view">
+        <field name="name">hr.leave.form.his.documents</field>
+        <field name="model">hr.leave</field>
+        <field name="inherit_id" ref="hr_holidays.hr_leave_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="his_is_exit_permit" invisible="1"/>
+                <label for="his_late_reason" invisible="not his_is_exit_permit" groups="his_hr_dossier.group_hr_admin" colspan="2"/>
+                <field name="his_late_reason" invisible="not his_is_exit_permit" readonly="id" nolabel="1" colspan="2"
+                    groups="his_hr_dossier.group_hr_admin" placeholder="Only if the employee already left (emergency): why"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="hr_leave_type_view_form_his_documents" model="ir.ui.view">
+        <field name="name">hr.leave.type.form.his.documents</field>
+        <field name="model">hr.leave.type</field>
+        <field name="inherit_id" ref="hr_holidays.edit_holiday_status_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='configuration']" position="inside">
+                <field name="his_doc_report_id" options="{'no_create': True}"/>
+                <field name="his_doc_type_id" invisible="not his_doc_report_id" options="{'no_create': True}"/>
+                <field name="his_system_only"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Les formulaires de la RH (DOCUMENTS_RH_HIS.pdf), modeles LibreOffice remplacables depuis l'ecran des
+         modeles, imprimes sur le papier a en-tete de la societe du salarie. Les expressions lisent en sudo : les
+         groupes du rapport sont la barriere ; une impression faite par une action metier passe par le systeme. -->
+    <record id="report_exit_permit" model="ir.actions.report">
+        <field name="name">Exit / Absence Permit (D3)</field>
+        <field name="model">hr.leave</field>
+        <field name="report_name">his_hr_documents.exit_permit</field>
+        <field name="report_type">py3o</field>
+        <field name="py3o_filetype">pdf</field>
+        <field name="module">his_hr_documents</field>
+        <field name="py3o_template_fallback">report/exit_permit.odt</field>
+        <field name="his_company_letterhead" eval="True"/>
+        <field name="group_ids" eval="[Command.set([ref('his_hr_dossier.group_hr_admin'), ref('his_hr_dossier.group_hr_team_manager')])]"/>
+    </record>
+    <record id="report_mission_order" model="ir.actions.report">
+        <field name="name">Mission Order (D6)</field>
+        <field name="model">his.hr.mission</field>
+        <field name="report_name">his_hr_documents.mission_order</field>
+        <field name="report_type">py3o</field>
+        <field name="py3o_filetype">pdf</field>
+        <field name="module">his_hr_documents</field>
+        <field name="py3o_template_fallback">report/mission_order.odt</field>
+        <field name="his_company_letterhead" eval="True"/>
+        <field name="binding_model_id" ref="model_his_hr_mission"/>
+        <field name="print_report_name">'mission_%s' % (object.his_doc_ref or '').replace('N° ', '').replace('/', '-')</field>
+        <field name="group_ids" eval="[Command.set([ref('his_hr_dossier.group_hr_admin'), ref('his_hr_dossier.group_hr_director')])]"/>
+    </record>
+    <record id="report_work_attestation" model="ir.actions.report">
+        <field name="name">Work Attestation (D5)</field>
+        <field name="model">his.hr.work.attestation</field>
+        <field name="report_name">his_hr_documents.work_attestation</field>
+        <field name="report_type">py3o</field>
+        <field name="py3o_filetype">pdf</field>
+        <field name="module">his_hr_documents</field>
+        <field name="py3o_template_fallback">report/work_attestation.odt</field>
+        <field name="his_company_letterhead" eval="True"/>
+        <field name="binding_model_id" ref="model_his_hr_work_attestation"/>
+        <field name="print_report_name">'attestation_%s' % (object.his_doc_ref or '').replace('N° ', '').replace('/', '-')</field>
+        <field name="group_ids" eval="[Command.set([ref('his_hr_dossier.group_hr_admin')])]"/>
+    </record>
+</odoo>

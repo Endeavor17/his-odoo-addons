@@ -1,2 +1,8 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_ir_actions_report_hr_admin,ir.actions.report.hr.admin,base.model_ir_actions_report,his_hr_dossier.group_hr_admin,1,0,0,0
+access_mission_admin,mission admin,model_his_hr_mission,his_hr_dossier.group_hr_admin,1,1,1,0
+access_mission_manager,mission manager,model_his_hr_mission,his_hr_dossier.group_hr_team_manager,1,1,1,0
+access_mission_director,mission director,model_his_hr_mission,his_hr_dossier.group_hr_director,1,1,0,0
+access_mission_employee,mission employee,model_his_hr_mission,his_hr_leave.group_hr_employee,1,1,0,0
+access_attestation_admin,work attestation admin,model_his_hr_work_attestation,his_hr_dossier.group_hr_admin,1,1,1,0
+access_attestation_employee,work attestation employee,model_his_hr_work_attestation,his_hr_leave.group_hr_employee,1,0,1,0
