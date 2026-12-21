@@ -118,6 +118,7 @@ msgstr "مخطط التطوير"
 #: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space__display_name
 #: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space_waiting__display_name
 #: model:ir.model.fields,field_description:his_hr_space.field_mail_activity__display_name
+#: model:ir.model.fields,field_description:his_hr_space.field_res_users__display_name
 msgid "Display Name"
 msgstr "الاسم المعروض"
 
@@ -164,6 +165,7 @@ msgstr "مهمة الموارد البشرية"
 #: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space__id
 #: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space_waiting__id
 #: model:ir.model.fields,field_description:his_hr_space.field_mail_activity__id
+#: model:ir.model.fields,field_description:his_hr_space.field_res_users__id
 msgid "ID"
 msgstr "المعرف"
 
@@ -227,7 +229,9 @@ msgstr "مساحتي"
 msgid ""
 "New tasks appear here: leave to approve, attendance anomaly to justify, "
 "opinion to give, training to confirm."
-msgstr "تظهر المهام الجديدة هنا: عطلة للموافقة، خلل في الحضور للتبرير، رأي يجب إبداؤه، تكوين للتأكيد."
+msgstr ""
+"تظهر المهام الجديدة هنا: عطلة للموافقة، خلل في الحضور للتبرير، رأي يجب "
+"إبداؤه، تكوين للتأكيد."
 
 #. module: his_hr_space
 #: model_terms:ir.actions.act_window,help:his_hr_space.action_his_todo
@@ -389,14 +393,18 @@ msgstr "<i class=\"fa fa-briefcase\" title=\"الوظيفة\"/>"
 msgid ""
 "<i class=\"fa fa-check\" title=\"Nothing to do\"/>\n"
 "                                <span>Nothing to do. New tasks appear here.</span>"
-msgstr "<i class=\"fa fa-check\" title=\"لا شيء للقيام به\"/>\n                                <span>لا شيء للقيام به. ستظهر المهام الجديدة هنا.</span>"
+msgstr ""
+"<i class=\"fa fa-check\" title=\"لا شيء للقيام به\"/>\n"
+"                                <span>لا شيء للقيام به. ستظهر المهام الجديدة هنا.</span>"
 
 #. module: his_hr_space
 #: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_space_view_form
 msgid ""
 "<i class=\"fa fa-inbox\" title=\"No request\"/>\n"
 "                                <span>No request in progress.</span>"
-msgstr "<i class=\"fa fa-inbox\" title=\"لا طلب\"/>\n                                <span>لا يوجد طلب قيد المعالجة.</span>"
+msgstr ""
+"<i class=\"fa fa-inbox\" title=\"لا طلب\"/>\n"
+"                                <span>لا يوجد طلب قيد المعالجة.</span>"
 
 #. module: his_hr_space
 #: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_space_view_form
@@ -491,14 +499,18 @@ msgstr "<span class=\"o_his_figure_label\">دورات منعقدة</span>"
 #. module: his_hr_space
 #: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_results_view_form
 msgid "<span><i class=\"fa fa-exchange\" title=\"Turnover\"/>Turnover</span>"
-msgstr "<span><i class=\"fa fa-exchange\" title=\"دوران الموظفين\"/>دوران الموظفين</span>"
+msgstr ""
+"<span><i class=\"fa fa-exchange\" title=\"دوران الموظفين\"/>دوران "
+"الموظفين</span>"
 
 #. module: his_hr_space
 #: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_results_view_form
 msgid ""
 "<span><i class=\"fa fa-heartbeat\" title=\"Quality of work life\"/>Quality "
 "of work life by team</span>"
-msgstr "<span><i class=\"fa fa-heartbeat\" title=\"جودة الحياة المهنية\"/>جودة الحياة المهنية حسب الفريق</span>"
+msgstr ""
+"<span><i class=\"fa fa-heartbeat\" title=\"جودة الحياة المهنية\"/>جودة "
+"الحياة المهنية حسب الفريق</span>"
 
 #. module: his_hr_space
 #: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_results_view_form
@@ -535,7 +547,9 @@ msgstr "<span>مغادرات من أصل</span>"
 msgid ""
 "<span>employee(s) have no contract start date: they are left out, so the "
 "rate is not reliable.</span>"
-msgstr "<span>موظف(ون) بلا تاريخ بداية عقد: تم استبعادهم، لذا فالنسبة غير موثوقة.</span>"
+msgstr ""
+"<span>موظف(ون) بلا تاريخ بداية عقد: تم استبعادهم، لذا فالنسبة غير "
+"موثوقة.</span>"
 
 #. module: his_hr_space
 #: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_results_view_form
@@ -597,7 +611,8 @@ msgstr "الحد الأدنى للمجيبين"
 #: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_results_view_form
 msgid ""
 "No month closed yet: the first results appear when a QVP campaign closes."
-msgstr "لم يُغلق أي شهر بعد: تظهر النتائج الأولى عند إغلاق حملة جودة الحياة المهنية."
+msgstr ""
+"لم يُغلق أي شهر بعد: تظهر النتائج الأولى عند إغلاق حملة جودة الحياة المهنية."
 
 #. module: his_hr_space
 #: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_results_view_form
@@ -970,3 +985,13 @@ msgstr "إلى غاية %s"
 #: code:addons/his_hr_space/models/his_hr_space.py:0
 msgid "today only"
 msgstr "اليوم فقط"
+
+#. module: his_hr_space
+#: model:ir.model.fields,field_description:his_hr_space.field_res_users__his_landing_done
+msgid "Landing Page Set"
+msgstr "تم تعيين صفحة الوصول"
+
+#. module: his_hr_space
+#: model:ir.model,name:his_hr_space.model_res_users
+msgid "User"
+msgstr "المستخدم"
