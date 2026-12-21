@@ -11,9 +11,9 @@ them.
   devices" nor "Delete account" on `/my/security`, and the server refuses both (`res.users` in `his_website`); staff
   keep the first. Public site: the phone page no longer scrolls sideways (a `g-5` row), smaller hero, buttons and
   header, footer compacted to one band (644 -> 379 px on a phone, 346 -> 190 px on a laptop). App grid
-  (`his_web_ui`): Escape on the landing grid no longer shows a blank page; the grid opened over an app sets the URL to
-  `/odoo` (refresh stays on the grid, Back returns to the app), closing it without choosing an app puts the app's URL
-  back. The mascot is renamed **Oblivious** (migration 19.0.2.2.0 renames it in every stored text and language).
+  (`his_web_ui`): Escape does nothing on the grid, at landing or over an app (follow-up the same day: the grid is a
+  page, you leave it by choosing an app or with Back; Escape in its search box still clears the text); the grid opened
+  over an app sets the URL to `/odoo` (refresh stays on the grid, Back returns to the app and its URL). The mascot is renamed **Oblivious** (migration 19.0.2.2.0 renames it in every stored text and language).
   State brought up to date: GPEC (#176, smoke 18/18), the teacher form v2 (#177, smoke 16/16), the renewal sheet
   write-back (#178, #179; W7 inactive, the staging semester's tab cleared) and the teacher landing on `/my/teaching`
   (#180) are merged and on staging. Prod not done.
