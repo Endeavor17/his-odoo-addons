@@ -2,11 +2,13 @@
  * License LGPL-3.0 or later (http://www.gnu.org/licenses/lgpl). */
 
 import {AppsMenu} from "@web_responsive/components/apps_menu/apps_menu.esm";
+import {AppsMenuCanonicalSearchBar} from "@web_responsive/components/menu_canonical_searchbar/searchbar.esm";
 import {browser} from "@web/core/browser/browser";
 import {patch} from "@web/core/utils/patch";
 import {router} from "@web/core/browser/router";
 import {user} from "@web/core/user";
 import {useExternalListener} from "@odoo/owl";
+import {useHotkey} from "@web/core/hotkeys/hotkey_hook";
 import {useService} from "@web/core/utils/hooks";
 
 // Supprime le clignotement de la grille d'applications entre deux ecrans.
@@ -47,7 +49,7 @@ patch(AppsMenu.prototype, {
                 this.hisBehind = null;
                 this.setOpenState(false);
             } else if (!this.state.open && controller && !current.action && !current.actionStack?.length) {
-                // vers une entree /odoo (une grille d'avant) : on la rouvre ; Echap rendra l'ecran affiche
+                // vers une entree /odoo (une grille d'avant) : on la rouvre ; l'icone rendra l'ecran affiche
                 this.hisBehind = {jsId: controller.jsId, state: controller.state || {}};
                 super.setOpenState(true);
             }
@@ -66,11 +68,26 @@ patch(AppsMenu.prototype, {
     },
 
     // La grille est une page a part entiere (remarques du 2026-12-21).
-    // - Echap, ou un clic sur l'icone, sur la grille d'atterrissage : rien derriere, donc la
-    //   fermer montrait une page blanche. Elle reste ouverte.
+    // - Un clic sur l'icone sur la grille d'atterrissage : rien derriere, donc la fermer montrait
+    //   une page blanche. Elle reste ouverte.
     // - Ouverte par-dessus une application, l'URL passe a /odoo : actualiser montre la grille et
     //   le bouton Precedent revient a l'application. Refermee sans choisir d'application, l'URL de
     //   l'ecran du dessous revient ; une application choisie pose sa propre URL.
+    // Echap ne fait rien sur la grille, ouverte a l'atterrissage ou par-dessus une application
+    // (remarque du 2026-12-21) : on en sort en choisissant une application, par Precedent, ou par
+    // l'icone. web_responsive y branchait la fermeture : on garde seulement ses fleches.
+    _setupKeyNavigation() {
+        const repeatable = {allowRepeat: true};
+        for (const [key, direction] of [
+            ["ArrowRight", "next"],
+            ["ArrowLeft", "prev"],
+            ["ArrowDown", "next"],
+            ["ArrowUp", "prev"],
+        ]) {
+            useHotkey(key, () => this._onWindowKeydown(direction), repeatable);
+        }
+    },
+
     // web_responsive efface l'etat de l'entree courante a chaque clic sur l'icone
     // (history.replaceState(null, ...) : son test `href.includes(hash)` est toujours vrai). Sans
     // etat, le routeur d'Odoo ignore ensuite le Precedent vers cette entree : l'URL change, pas
@@ -98,5 +115,18 @@ patch(AppsMenu.prototype, {
             this.hisBehind = null;
         }
         super.setOpenState(open);
+    },
+});
+
+// La recherche de la grille a le focus et fermait aussi la grille sur Echap quand elle est vide.
+// Echap y efface encore le texte tape ; vide, il ne fait rien. Les variantes Fuse et Odoo heritent.
+patch(AppsMenuCanonicalSearchBar.prototype, {
+    _onKeyDown(ev) {
+        if (ev.code === "Escape" && !this.inputValue) {
+            ev.stopPropagation();
+            ev.preventDefault();
+            return;
+        }
+        return super._onKeyDown(ev);
     },
 });
