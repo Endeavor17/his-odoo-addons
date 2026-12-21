@@ -84,7 +84,9 @@ class ResCompany(models.Model):
         ref = self.env["ir.sequence"].sudo().with_company(self).next_by_code(REF_CODE, sequence_date=date)
         if not ref:
             # registre archive ou supprime : jamais de document sans numero
-            raise UserError(self.env._("The HR documents register of %s is missing: set its Document Code again.", self.name))
+            raise UserError(
+                self.env._("The HR documents register of %s is missing: set its Document Code again.", self.name)
+            )
         return ref
 
     def _his_letterhead_images(self):
