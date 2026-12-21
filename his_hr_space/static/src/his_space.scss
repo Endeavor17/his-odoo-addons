@@ -72,6 +72,235 @@
     }
 }
 
+// --- Mon espace, page de chaque jour (spec 2026-12-21) -------------------------------
+// Sa propre classe : les Resultats RH partagent .o_his_space et gardent leurs 1 200 px.
+
+.o_his_space.o_his_myspace {
+    &.o_form_view .o_form_sheet {
+        max-width: 1600px;
+        width: 100%;
+        margin-inline: auto;
+        // Place pour les boutons de la mascotte, en bas a droite.
+        padding-bottom: 6rem;
+    }
+    .o_his_grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        // Une carte cachee ne laisse pas de trou : la suivante remonte ; une rangee, une hauteur.
+        grid-auto-flow: dense;
+        align-items: stretch;
+    }
+    .o_his_space_hero {
+        flex-wrap: wrap;
+        row-gap: 1rem;
+    }
+    .o_his_space_who {
+        flex: 1 1 320px;
+    }
+    .o_his_space_greeting {
+        display: block;
+        margin-bottom: 0.2rem;
+        color: rgba(255, 255, 255, 0.82);
+        font-size: 0.95rem;
+    }
+    // Les demarches : sur le bandeau marine, un bouton blanc plein, les autres en filet.
+    .o_his_space_actions {
+        display: flex;
+        flex: 1 1 420px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 0.5rem;
+        .btn {
+            padding: 0.5rem 0.9rem;
+            white-space: nowrap;
+        }
+        .btn-primary {
+            color: var(--his-navy-900);
+            background: #fff;
+            border: 1px solid #fff;
+            &:hover,
+            &:focus {
+                color: var(--his-navy-900);
+                background: #dff4f7;
+                border-color: #dff4f7;
+            }
+        }
+        .btn-secondary {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            &:hover,
+            &:focus {
+                color: #fff;
+                background: rgba(255, 255, 255, 0.18);
+                border-color: #fff;
+            }
+        }
+    }
+    // Une longue liste de taches ne grandit pas toute la rangee : elle defile (le menu A traiter a tout).
+    .o_his_space_todo .o_field_x2many_kanban {
+        max-height: 22rem;
+        overflow-y: auto;
+    }
+    .o_his_space_today_title {
+        display: block;
+        font-size: 1.35rem;
+        font-weight: 600;
+        color: var(--his-navy-900);
+    }
+    .o_his_space_recovery {
+        margin-bottom: 0.75rem;
+        > .o_field_widget:first-child {
+            font-size: 1.6rem;
+        }
+    }
+    .o_his_space_more {
+        padding: 0;
+        font-weight: 600;
+    }
+    .o_his_space_sub {
+        margin: 0 0 0.6rem;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--his-ink-60);
+    }
+    .o_his_space_team_cols {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.5rem;
+    }
+    .o_his_space_count {
+        min-width: 2rem;
+        padding: 0.1rem 0.5rem;
+        text-align: center;
+        font-weight: 600;
+        color: #fff;
+        background: var(--his-navy-700);
+    }
+    // Les fleches suivent le sens de lecture.
+    .o_his_space_arrow:dir(rtl) {
+        transform: scaleX(-1);
+    }
+
+    // Cartes en texte (Html calcule) : personnes, dates, annonces.
+    .o_his_space_html {
+        display: block;
+        .o_readonly {
+            padding: 0;
+            min-height: 0;
+        }
+        ul {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+    }
+    .o_his_people_when {
+        margin: 0 0 0.4rem;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--his-ui-teal-ink);
+        &:not(:first-child) {
+            margin-top: 0.9rem;
+        }
+    }
+    .o_his_person {
+        display: grid;
+        grid-template-columns: 2rem minmax(0, 1fr);
+        column-gap: 0.6rem;
+        align-items: center;
+        padding: 0.35rem 0;
+        img {
+            grid-row: span 2;
+            width: 2rem;
+            height: 2rem;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+    }
+    .o_his_person_name {
+        overflow: hidden;
+        font-weight: 600;
+        color: var(--his-navy-900);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .o_his_person_note {
+        font-size: 0.85rem;
+        color: var(--his-ink-60);
+    }
+    .o_his_person_more {
+        padding-top: 0.35rem;
+        font-size: 0.85rem;
+        color: var(--his-ink-60);
+    }
+    .o_his_dates li {
+        display: flex;
+        align-items: baseline;
+        gap: 0.6rem;
+        padding: 0.45rem 0;
+        border-bottom: 1px solid var(--his-ui-card-line);
+        &:last-child {
+            border-bottom: 0;
+        }
+        i.fa {
+            color: var(--his-ui-teal-ink);
+        }
+    }
+    .o_his_date {
+        flex: none;
+        min-width: 5.5rem;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--his-navy-700);
+    }
+    .o_his_news li {
+        padding: 0.6rem 0;
+        border-bottom: 1px solid var(--his-ui-card-line);
+        p {
+            margin: 0.2rem 0 0;
+            color: var(--his-navy-900);
+        }
+    }
+    .o_his_news_meta {
+        font-size: 0.85rem;
+        color: var(--his-ink-60);
+        b {
+            color: var(--his-navy-700);
+        }
+    }
+    .o_his_link {
+        display: inline-block;
+        margin-top: 0.75rem;
+        font-weight: 600;
+    }
+}
+
+@include media-breakpoint-down(xl) {
+    .o_his_space.o_his_myspace .o_his_grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        .o_his_span2 {
+            grid-column: 1 / -1;
+        }
+    }
+}
+
+@include media-breakpoint-down(md) {
+    .o_his_space.o_his_myspace {
+        &.o_form_view .o_form_sheet {
+            padding-bottom: 6rem;
+        }
+        .o_his_grid {
+            grid-template-columns: minmax(0, 1fr);
+        }
+        .o_his_space_actions {
+            justify-content: flex-start;
+        }
+        .o_his_space_team_cols {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+}
+
 // Lignes de taches et de demandes, dans Mon espace comme dans « A traiter ».
 // La classe du kanban n'arrive pas jusqu'au rendu dans un champ x2many : on vise
 // les lignes par leur contenu.

@@ -26,8 +26,9 @@ class ResCompany(models.Model):
     his_hr_director_user_id = fields.Many2one("res.users", string="Executive Director (HR) Contact")
     his_hr_announcement_channel_id = fields.Many2one(
         "discuss.channel",
-        string="Newcomer Announcements",
-        help="Channel where newcomers are announced with their photo before their induction. Empty: no announcement.",
+        string="HR Announcements Channel",
+        help="Channel where HR posts announcements, shown on everyone's My Space, and where newcomers are announced "
+        "with their photo before their induction. Empty: no announcement.",
     )
 
     def _his_hr_user(self, role):

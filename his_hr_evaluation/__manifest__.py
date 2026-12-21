@@ -1,6 +1,6 @@
 {
     "name": "HR Annual Evaluation - Groupe HIS-HTC-IRA",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.0.1",
     "category": "Human Resources",
     "summary": "Yearly campaign: self-assessment, manager evaluation and recommendations, HR opinion, "
     "validation routed to development actions, employee signature",

@@ -5,7 +5,16 @@ modules, deployment, current state and known gaps. **Keep it current**: update
 the "State" and "Open items" sections in the same PR as the work that changes
 them.
 
-- Last updated: **2026-12-21** (later): **HR administrative documents, PR 1** (branch `feature/hr-admin-documents`,
+- Last updated: **2026-12-21 (later)**: **My Space as the daily home page** (branch `feature/my-space-daily`, spec
+  `docs/superpowers/specs/2026-12-21-my-space-daily-design.md`, section 7 = calls after Fable's review; plan
+  `docs/superpowers/plans/2026-12-21-my-space-daily.md`). `his_hr_space` 19.0.1.1.0: full width (up to 1,600 px), a
+  greeting and the frequent procedures in the hero, then Today (schedule, leave, holiday), To do, My balances (annual +
+  recovery hours), Who's out in my team, Coming up (30 days), HR announcements (the company's renamed "HR
+  Announcements Channel"), My documents, My requests, Welcome and, for managers, My team (out today, what waits per
+  kind, each opening the To do on that kind). Cards about other people are server-built escaped text (name, public
+  avatar, return date; never a leave type or reason), tested through `web_read`; `his_hr_evaluation` adds its
+  deadlines to Coming up. Not in this PR: My Space as everyone's landing page (waits for the Director). Prod not done.
+- **2026-12-21** (later): **HR administrative documents, PR 1** (branch `feature/hr-admin-documents`,
   spec `docs/superpowers/specs/2026-12-21-hr-admin-documents-design.md`, plan `...-pr1.md`). New module
   `his_hr_documents` (company document code HIS/HTC/IRA, legal name, employer number, letterheads, yearly no-gap
   register `N° 0001/RH/<CODE>/<YEAR>`, HR Files > Configuration > Document Templates); `his_report_templates` swaps

@@ -6,6 +6,11 @@
         <field name="model_id" ref="model_his_hr_space"/>
         <field name="domain_force">[('create_uid', '=', user.id)]</field>
     </record>
+    <record id="rule_his_hr_space_waiting_own" model="ir.rule">
+        <field name="name">My Space waiting lines: one's own only</field>
+        <field name="model_id" ref="model_his_hr_space_waiting"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
     <record id="rule_his_hr_results_own" model="ir.rule">
         <field name="name">HR Results: one's own only</field>
         <field name="model_id" ref="model_his_hr_results"/>
