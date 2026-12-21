@@ -1,3 +1,5 @@
+from unittest.mock import patch
+
 from odoo.exceptions import AccessError
 from odoo.tests import tagged
 
@@ -92,3 +94,15 @@ class TestSpace(HisSpaceCase):
         action = self.env.ref("his_hr_space.action_server_his_space").with_user(self.employee_user).run()
         self.assertEqual(action["res_model"], "his.hr.space")
         self.assertEqual(self.env["his.hr.space"].browse(action["res_id"]).create_uid, self.employee_user)
+
+    def test_mascot_read_skips_the_other_cards(self):
+        """La mascotte cree Mon espace et lit le solde : sans payer les cartes de l'equipe."""
+        Space = type(self.env["his.hr.space"])
+        boom = AssertionError("card computed for a balance read")
+        with (
+            patch.object(Space, "_compute_out", side_effect=boom),
+            patch.object(Space, "_compute_upcoming", side_effect=boom),
+            patch.object(Space, "_compute_announcements", side_effect=boom),
+            patch.object(Space, "_compute_welcome", side_effect=boom),
+        ):
+            self.assertEqual(self._space().annual_available, 10)

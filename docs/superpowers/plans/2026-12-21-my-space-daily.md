@@ -66,7 +66,7 @@ Files: `his_hr_space/models/his_hr_space.py`, `views/his_hr_space_views.xml`, `s
   `his_hr_evaluation` adds the self-assessment deadline (employee) and the evaluator's deadline, searched with the
   user's rights.
 - `announcement_html`: last 3 `comment` messages of `company.his_hr_announcement_channel_id`, read without sudo,
-  authors in HR or OdooBot, `html2plaintext` cut at 200 characters, link to the channel; hidden when unset or
+  authors in HR or OdooBot, plain text (`html_to_inner_content`: `html2plaintext` adds `*bold*` marks) cut at 200 characters, link to the channel; hidden when unset or
   unreadable. Company field relabelled "HR Announcements Channel" (`his_hr_dossier`, no migration).
 - `document_ids`: 3 latest employee-visible documents of the user's file (without sudo), link to all.
 - Tests: holiday / leave / training items in order; evaluation items for employee and evaluator only in the right

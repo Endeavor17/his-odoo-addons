@@ -194,14 +194,6 @@ msgid "Cancelled"
 msgstr "ملغى"
 
 #. module: his_hr_dossier
-#: model:ir.model.fields,help:his_hr_dossier.field_res_company__his_hr_announcement_channel_id
-#: model:ir.model.fields,help:his_hr_dossier.field_res_config_settings__his_hr_announcement_channel_id
-msgid ""
-"Channel where newcomers are announced with their photo before their "
-"induction. Empty: no announcement."
-msgstr "القناة التي يُعلن فيها عن الوافدين الجدد مع صورهم قبل إدماجهم. فارغة: لا إعلان."
-
-#. module: his_hr_dossier
 #: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document__checked_by_id
 msgid "Checked By"
 msgstr "تحقق منها"
@@ -785,12 +777,6 @@ msgid "Name"
 msgstr "الاسم"
 
 #. module: his_hr_dossier
-#: model:ir.model.fields,field_description:his_hr_dossier.field_res_company__his_hr_announcement_channel_id
-#: model:ir.model.fields,field_description:his_hr_dossier.field_res_config_settings__his_hr_announcement_channel_id
-msgid "Newcomer Announcements"
-msgstr "الإعلان عن الوافدين الجدد"
-
-#. module: his_hr_dossier
 #: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_deadline__activity_calendar_event_id
 #: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document__activity_calendar_event_id
 msgid "Next Activity Calendar Event"
@@ -1268,3 +1254,19 @@ msgstr "إدارة الموارد البشرية وحدها تعيد إرسال 
 msgid "A document is checked through its buttons only."
 msgstr "لا تُراجَع الوثيقة إلا عبر أزرارها."
 
+#. module: his_hr_dossier
+#: model:ir.model.fields,help:his_hr_dossier.field_res_company__his_hr_announcement_channel_id
+#: model:ir.model.fields,help:his_hr_dossier.field_res_config_settings__his_hr_announcement_channel_id
+msgid ""
+"Channel where HR posts announcements, shown on everyone's My Space, and "
+"where newcomers are announced with their photo before their induction. "
+"Empty: no announcement."
+msgstr ""
+"القناة التي تنشر فيها الموارد البشرية إعلاناتها، المعروضة في فضاء كل موظف، "
+"والتي يُعلن فيها عن الوافدين الجدد بصورهم قبل إدماجهم. فارغة: لا إعلان."
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_res_company__his_hr_announcement_channel_id
+#: model:ir.model.fields,field_description:his_hr_dossier.field_res_config_settings__his_hr_announcement_channel_id
+msgid "HR Announcements Channel"
+msgstr "قناة إعلانات الموارد البشرية"
