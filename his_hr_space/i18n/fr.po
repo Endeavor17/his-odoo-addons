@@ -118,6 +118,7 @@ msgstr "Plan de développement"
 #: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space__display_name
 #: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space_waiting__display_name
 #: model:ir.model.fields,field_description:his_hr_space.field_mail_activity__display_name
+#: model:ir.model.fields,field_description:his_hr_space.field_res_users__display_name
 msgid "Display Name"
 msgstr "Nom d'affichage"
 
@@ -164,6 +165,7 @@ msgstr "Tâche RH"
 #: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space__id
 #: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space_waiting__id
 #: model:ir.model.fields,field_description:his_hr_space.field_mail_activity__id
+#: model:ir.model.fields,field_description:his_hr_space.field_res_users__id
 msgid "ID"
 msgstr "ID"
 
@@ -227,7 +229,9 @@ msgstr "Mon espace"
 msgid ""
 "New tasks appear here: leave to approve, attendance anomaly to justify, "
 "opinion to give, training to confirm."
-msgstr "Les nouvelles tâches arrivent ici : congé à approuver, anomalie de pointage à justifier, avis à donner, formation à confirmer."
+msgstr ""
+"Les nouvelles tâches arrivent ici : congé à approuver, anomalie de pointage "
+"à justifier, avis à donner, formation à confirmer."
 
 #. module: his_hr_space
 #: model_terms:ir.actions.act_window,help:his_hr_space.action_his_todo
@@ -389,14 +393,18 @@ msgstr "<i class=\"fa fa-briefcase\" title=\"Poste\"/>"
 msgid ""
 "<i class=\"fa fa-check\" title=\"Nothing to do\"/>\n"
 "                                <span>Nothing to do. New tasks appear here.</span>"
-msgstr "<i class=\"fa fa-check\" title=\"Rien à faire\"/>\n                                <span>Rien à faire. Les nouvelles tâches apparaîtront ici.</span>"
+msgstr ""
+"<i class=\"fa fa-check\" title=\"Rien à faire\"/>\n"
+"                                <span>Rien à faire. Les nouvelles tâches apparaîtront ici.</span>"
 
 #. module: his_hr_space
 #: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_space_view_form
 msgid ""
 "<i class=\"fa fa-inbox\" title=\"No request\"/>\n"
 "                                <span>No request in progress.</span>"
-msgstr "<i class=\"fa fa-inbox\" title=\"Aucune demande\"/>\n                                <span>Aucune demande en cours.</span>"
+msgstr ""
+"<i class=\"fa fa-inbox\" title=\"Aucune demande\"/>\n"
+"                                <span>Aucune demande en cours.</span>"
 
 #. module: his_hr_space
 #: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_space_view_form
@@ -416,7 +424,9 @@ msgstr "<span><i class=\"fa fa-check-square-o\" title=\"À faire\"/>À faire</sp
 #. module: his_hr_space
 #: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_space_view_form
 msgid "<span><i class=\"fa fa-paper-plane-o\" title=\"Requests\"/>My requests</span>"
-msgstr "<span><i class=\"fa fa-paper-plane-o\" title=\"Demandes\"/>Mes demandes</span>"
+msgstr ""
+"<span><i class=\"fa fa-paper-plane-o\" title=\"Demandes\"/>Mes "
+"demandes</span>"
 
 #. module: his_hr_space
 #: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space__annual_allocated
@@ -456,7 +466,9 @@ msgstr "<i class=\"fa fa-graduation-cap\" title=\"Formation\"/>"
 #. module: his_hr_space
 #: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_results_view_form
 msgid "<i class=\"fa fa-graduation-cap\" title=\"Training\"/><span>Training in</span>"
-msgstr "<i class=\"fa fa-graduation-cap\" title=\"Formation\"/><span>Formation en</span>"
+msgstr ""
+"<i class=\"fa fa-graduation-cap\" title=\"Formation\"/><span>Formation "
+"en</span>"
 
 #. module: his_hr_space
 #: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_results_view_form
@@ -498,7 +510,9 @@ msgstr "<span><i class=\"fa fa-exchange\" title=\"Turnover\"/>Turnover</span>"
 msgid ""
 "<span><i class=\"fa fa-heartbeat\" title=\"Quality of work life\"/>Quality "
 "of work life by team</span>"
-msgstr "<span><i class=\"fa fa-heartbeat\" title=\"Qualité de vie au travail\"/>Qualité de vie au travail par équipe</span>"
+msgstr ""
+"<span><i class=\"fa fa-heartbeat\" title=\"Qualité de vie au "
+"travail\"/>Qualité de vie au travail par équipe</span>"
 
 #. module: his_hr_space
 #: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_results_view_form
@@ -535,7 +549,9 @@ msgstr "<span>départs pour</span>"
 msgid ""
 "<span>employee(s) have no contract start date: they are left out, so the "
 "rate is not reliable.</span>"
-msgstr "<span>salarié(s) sans date de début de contrat : ils sont exclus, le taux n'est donc pas fiable.</span>"
+msgstr ""
+"<span>salarié(s) sans date de début de contrat : ils sont exclus, le taux "
+"n'est donc pas fiable.</span>"
 
 #. module: his_hr_space
 #: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_results_view_form
@@ -597,7 +613,9 @@ msgstr "Minimum de répondants"
 #: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_results_view_form
 msgid ""
 "No month closed yet: the first results appear when a QVP campaign closes."
-msgstr "Aucun mois clos pour l'instant : les premiers résultats apparaissent à la clôture d'une campagne QVP."
+msgstr ""
+"Aucun mois clos pour l'instant : les premiers résultats apparaissent à la "
+"clôture d'une campagne QVP."
 
 #. module: his_hr_space
 #: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_results_view_form
@@ -609,12 +627,15 @@ msgstr "Pas encore de rapport trimestriel."
 msgid ""
 "Not counted in the headcount: without a first contract date, the rate is not"
 " reliable."
-msgstr "Non comptés dans l'effectif : sans date de premier contrat, le taux n'est pas fiable."
+msgstr ""
+"Non comptés dans l'effectif : sans date de premier contrat, le taux n'est "
+"pas fiable."
 
 #. module: his_hr_space
 #: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_results_view_form
 msgid "Not enough answers: hidden so that nobody can be identified."
-msgstr "Pas assez de réponses : masqué pour que personne ne puisse être reconnu."
+msgstr ""
+"Pas assez de réponses : masqué pour que personne ne puisse être reconnu."
 
 #. module: his_hr_space
 #: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_results_view_form
@@ -972,3 +993,13 @@ msgstr "jusqu'au %s"
 #: code:addons/his_hr_space/models/his_hr_space.py:0
 msgid "today only"
 msgstr "aujourd'hui seulement"
+
+#. module: his_hr_space
+#: model:ir.model.fields,field_description:his_hr_space.field_res_users__his_landing_done
+msgid "Landing Page Set"
+msgstr "Page d'arrivée posée"
+
+#. module: his_hr_space
+#: model:ir.model,name:his_hr_space.model_res_users
+msgid "User"
+msgstr "Utilisateur"
