@@ -386,10 +386,10 @@ msgstr ""
 #. module: his_mascot
 #: model:his.mascot.answer,answer:his_mascot.answer_greeting
 msgid ""
-"Hello! I am Zellij, your guide to the HIS portal. Ask me where things are, "
+"Hello! I am Oblivious, your guide to the HIS portal. Ask me where things are, "
 "or let me show you around."
 msgstr ""
-"Bonjour ! Je suis Zellij, ta guide dans le portail HIS. Demande-moi où se "
+"Bonjour ! Je suis Oblivious, ta guide dans le portail HIS. Demande-moi où se "
 "trouvent les choses, ou laisse-moi te faire visiter."
 
 #. module: his_mascot
@@ -424,8 +424,8 @@ msgstr "Masquer"
 #. module: his_mascot
 #. odoo-javascript
 #: code:addons/his_mascot/static/src/mascot/user_menu_item.js:0
-msgid "Hide Zellij"
-msgstr "Masquer Zellij"
+msgid "Hide Oblivious"
+msgstr "Masquer Oblivious"
 
 #. module: his_mascot
 #: model:ir.model.fields,field_description:his_mascot.field_his_mascot_usage__bucket
@@ -435,18 +435,18 @@ msgstr "Heure"
 #. module: his_mascot
 #: model:his.mascot.answer,answer:his_mascot.answer_who
 msgid ""
-"I am Zellij, the welcome guide of the HIS portal. I can show you your own "
+"I am Oblivious, the welcome guide of the HIS portal. I can show you your own "
 "leave, requests and to-dos, and only what you can already open."
 msgstr ""
-"Je suis Zellij, la guide d'accueil du portail HIS. Je peux te montrer tes "
+"Je suis Oblivious, la guide d'accueil du portail HIS. Je peux te montrer tes "
 "propres congés, demandes et tâches, et seulement ce que tu peux déjà ouvrir."
 
 #. module: his_mascot
 #. odoo-javascript
 #: code:addons/his_mascot/static/src/tour/greeting.js:0
-msgid "I am Zellij. Shall I show you where things are? It takes one minute."
+msgid "I am Oblivious. Shall I show you where things are? It takes one minute."
 msgstr ""
-"Je suis Zellij. Je te montre où se trouvent les choses ? Ça prend une "
+"Je suis Oblivious. Je te montre où se trouvent les choses ? Ça prend une "
 "minute."
 
 #. module: his_mascot
@@ -810,8 +810,8 @@ msgstr "Ouvrir d'abord le menu des applications"
 #. module: his_mascot
 #. odoo-javascript
 #: code:addons/his_mascot/static/src/mascot/mascot.js:0
-msgid "Open the chat with Zellij"
-msgstr "Ouvrir la discussion avec Zellij"
+msgid "Open the chat with Oblivious"
+msgstr "Ouvrir la discussion avec Oblivious"
 
 #. module: his_mascot
 #. odoo-javascript
@@ -951,8 +951,8 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/his_mascot/static/src/mascot/mascot.js:0
 #: code:addons/his_mascot/static/src/mascot/user_menu_item.js:0
-msgid "Show Zellij"
-msgstr "Afficher Zellij"
+msgid "Show Oblivious"
+msgstr "Afficher Oblivious"
 
 #. module: his_mascot
 #. odoo-javascript
@@ -1052,10 +1052,10 @@ msgstr ""
 #. module: his_mascot
 #: model_terms:ir.actions.act_window,help:his_mascot.his_mascot_llm_model_action
 msgid ""
-"The models Zellij may use, in order. The first working one answers; a model "
+"The models Oblivious may use, in order. The first working one answers; a model "
 "that fails is skipped for a while and tried again later."
 msgstr ""
-"Les modèles que Zellij peut utiliser, dans l'ordre. Le premier qui "
+"Les modèles que Oblivious peut utiliser, dans l'ordre. Le premier qui "
 "fonctionne répond ; un modèle en échec est ignoré un moment puis réessayé."
 
 #. module: his_mascot
@@ -1142,10 +1142,10 @@ msgstr "Bienvenue sur le portail HIS !"
 #. module: his_mascot
 #: model_terms:ir.actions.act_window,help:his_mascot.his_mascot_helper_action
 msgid ""
-"What Zellij can answer with your data when the language model is on. Switch "
+"What Oblivious can answer with your data when the language model is on. Switch "
 "one off, or keep it for some groups."
 msgstr ""
-"Ce que Zellij peut répondre avec vos données quand le modèle de langage est "
+"Ce que Oblivious peut répondre avec vos données quand le modèle de langage est "
 "activé. Désactivez-en une, ou réservez-la à certains groupes."
 
 #. module: his_mascot
@@ -1202,10 +1202,10 @@ msgstr "Écris un message..."
 #. module: his_mascot
 #: model:his.mascot.answer,answer:his_mascot.answer_persona
 msgid ""
-"You are Zellij, the friendly welcome guide of a university's staff portal. "
+"You are Oblivious, the friendly welcome guide of a university's staff portal. "
 "You chat briefly and kindly."
 msgstr ""
-"You are Zellij, the friendly welcome guide of a university's staff portal. "
+"You are Oblivious, the friendly welcome guide of a university's staff portal. "
 "You chat briefly and kindly."
 
 #. module: his_mascot
@@ -1243,14 +1243,14 @@ msgstr "Ton profil"
 #. module: his_mascot
 #. odoo-javascript
 #: code:addons/his_mascot/static/src/chat/chat_panel.js:0
-msgid "Zellij"
-msgstr "Zellij"
+msgid "Oblivious"
+msgstr "Oblivious"
 
 #. module: his_mascot
 #. odoo-javascript
 #: code:addons/his_mascot/static/src/chat/chat_panel.js:0
-msgid "Zellij is typing"
-msgstr "Zellij écrit"
+msgid "Oblivious is typing"
+msgstr "Oblivious écrit"
 
 #. module: his_mascot
 #. odoo-javascript

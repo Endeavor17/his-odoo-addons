@@ -22,9 +22,9 @@ STEP_V1 = "Your own corner: leave, payslips, documents and requests."
 STEP_V3 = "Your own corner: leave, to-dos and requests."
 
 
-def _migration():
-    path = os.path.join(get_module_path("his_mascot"), "migrations", "19.0.2.0.0", "post-migrate.py")
-    spec = importlib.util.spec_from_file_location("his_mascot_post_migrate_v2", path)
+def _migration(version="19.0.2.0.0"):
+    path = os.path.join(get_module_path("his_mascot"), "migrations", version, "post-migrate.py")
+    spec = importlib.util.spec_from_file_location(f"his_mascot_post_migrate_{version.replace('.', '_')}", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -146,9 +146,9 @@ class TestLlmSettings(HttpCase):
         self.env.invalidate_all()
         self.assertEqual(who.answer, WHO_V3)
         self.assertEqual(step.body, STEP_V3)
-        self.assertTrue(who.with_context(lang="fr_FR").answer.startswith("Je suis Zellij"))
+        self.assertIn("tes propres congés", who.with_context(lang="fr_FR").answer)
         self.assertIn("tâches", step.with_context(lang="fr_FR").body)
-        self.assertTrue(who.with_context(lang="ar_001").answer.startswith("أنا زليج"))
+        self.assertIn("إجازاتك وطلباتك", who.with_context(lang="ar_001").answer)
         self.assertNotIn("الرواتب", step.with_context(lang="ar_001").body)
         # un texte modifie par un admin est garde
         who.answer = "Edited by an admin"
@@ -173,3 +173,21 @@ class TestLlmSettings(HttpCase):
         self.assertTrue(
             who.with_context(lang="ar_001").answer.startswith("أنا زليج، مرشدة الترحيب في بوابة HIS. يمكنني أن أريك")
         )
+
+    def test_rename_migration_renames_every_language(self):
+        self._activate("fr_FR")
+        self._activate("ar_001")
+        who = self.env.ref("his_mascot.answer_who").with_context(lang="en_US")
+        step = self.env.ref("his_mascot.step_my_space").with_context(lang="en_US")
+        who.answer = "I am Zellij, the guide."
+        who.update_field_translations("answer", {"fr_FR": "Je suis Zellij.", "ar_001": "أنا زليج."})
+        step.name = "Zellij shows the way"
+        step.body = "Untouched text"
+        self.env.flush_all()
+        _migration("19.0.2.2.0").migrate(self.env.cr, "19.0.2.1.0")
+        self.env.invalidate_all()
+        self.assertEqual(who.answer, "I am Oblivious, the guide.")
+        self.assertEqual(who.with_context(lang="fr_FR").answer, "Je suis Oblivious.")
+        self.assertEqual(who.with_context(lang="ar_001").answer, "أنا أوبليفيوس.")
+        self.assertEqual(step.name, "Oblivious shows the way")
+        self.assertEqual(step.body, "Untouched text")

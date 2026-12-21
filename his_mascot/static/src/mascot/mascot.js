@@ -40,10 +40,10 @@ export class Mascot extends Component {
 
     get labels() {
         return {
-            open: _t("Open the chat with Zellij"),
+            open: _t("Open the chat with Oblivious"),
             close: _t("Close the chat"),
             guide: _t("Open the guide"),
-            restore: _t("Show Zellij"),
+            restore: _t("Show Oblivious"),
         };
     }
 

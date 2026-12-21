@@ -1,6 +1,6 @@
 # HIS Mascot
 
-Zellij, a small welcome guide for staff: two round buttons in the bottom corner (the mascot, and the PDF guide
+Oblivious, a small welcome guide for staff: two round buttons in the bottom corner (the mascot, and the PDF guide
 above her), a greeting with a short spotlight tour on first login, and a chat that answers by rule (a joke for a
 bad word, scripted answers, a polite fallback). The chat route takes one argument, the text, and never logs or
 stores it. Backend only: nothing loads in the POS, the website or the portal.
@@ -24,7 +24,7 @@ The model is off by default.
   whose target is absent or hidden for the user is skipped.
 - **Settings > Mascot > Word list**: French, Arabic, Darija (Arabic script and Arabizi). The seeded Darija entries
   need a native speaker's review.
-- Each user can minimise or hide her; the user menu entry "Show Zellij" brings her back.
+- Each user can minimise or hide her; the user menu entry "Show Oblivious" brings her back.
 
 ## Language model (V3)
 
