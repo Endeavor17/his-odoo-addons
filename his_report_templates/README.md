@@ -32,6 +32,14 @@ Spec : `docs/superpowers/specs/2026-12-11-hr-academic-design.md`, section 11. Pl
 - **Page de contrôle** `report_template_check` (sur un contact, réservée aux designers) : champs
   remplis, arabe lié de droite à gauche, polices installées.
 
+- **Papier à en-tête de la société** (spec `docs/superpowers/specs/2026-12-21-hr-admin-documents-design.md`,
+  9.1) : un rapport marqué `his_company_letterhead` remplace, à l'impression (`_convert_single_report`, avant
+  LibreOffice), les images de fond des styles de page `lh_first` / `lh_next` du modèle par celles que donne
+  `_his_letterhead(record)` (vide ici ; `his_hr_documents` donne celles de la société). Les images sont trouvées
+  par le nom du style, pas par le nom du fichier (LibreOffice les renomme à l'enregistrement). L'envoi d'un
+  modèle qui a perdu l'une des deux images est refusé pour un rapport marqué. Le brouillon et « Télécharger »
+  montrent le modèle tel qu'il est enregistré.
+
 ## Sécurité (à ne pas défaire)
 
 - Un modèle py3o exécute ses expressions en **Python non sandboxé**. La ligne d'accès OCA donne

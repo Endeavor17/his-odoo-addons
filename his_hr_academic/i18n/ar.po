@@ -963,10 +963,6 @@ msgstr "إضافة إلى دفعة الإمضاء"
 msgid "Added by Hand"
 msgstr "مضافة يدويا"
 
-#. module: his_hr_academic
-#: model:ir.model.fields,field_description:his_hr_academic.field_res_company__his_address_ar
-msgid "Address (Arabic)"
-msgstr "العنوان (بالعربية)"
 
 #. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_book_wizard_view_form
@@ -4057,10 +4053,6 @@ msgstr "بطاقاتي التقنية للتدريس"
 msgid "Name"
 msgstr "الاسم"
 
-#. module: his_hr_academic
-#: model:ir.model.fields,field_description:his_hr_academic.field_res_company__his_name_ar
-msgid "Name (Arabic)"
-msgstr "الاسم (بالعربية)"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_profile_mixin__his_acad_name_ar

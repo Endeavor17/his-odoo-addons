@@ -6,9 +6,8 @@ PAY_FILE_GROUPS = "his_hr_academic.group_acad_hr,his_hr_academic.group_acad_fina
 class ResCompany(models.Model):
     _inherit = "res.company"
 
-    # Bloc "institution" des contrats d'enseignement (HR-04/05/06), en arabe comme les contrats.
-    his_name_ar = fields.Char(string="Name (Arabic)")
-    his_address_ar = fields.Char(string="Address (Arabic)")
+    # Bloc "institution" des contrats d'enseignement (HR-04/05/06), en arabe comme les contrats ; le nom et
+    # l'adresse en arabe (his_name_ar, his_address_ar) sont dans his_hr_base.
     his_accreditation_number = fields.Char(string="Accreditation Number")
     his_accreditation_date = fields.Date(string="Accreditation Date")
 

@@ -992,10 +992,6 @@ msgstr "Ajouter au lot de signature"
 msgid "Added by Hand"
 msgstr "Ajoutée à la main"
 
-#. module: his_hr_academic
-#: model:ir.model.fields,field_description:his_hr_academic.field_res_company__his_address_ar
-msgid "Address (Arabic)"
-msgstr "Adresse (arabe)"
 
 #. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_book_wizard_view_form
@@ -4128,10 +4124,6 @@ msgstr "Mes fiches techniques"
 msgid "Name"
 msgstr "Nom"
 
-#. module: his_hr_academic
-#: model:ir.model.fields,field_description:his_hr_academic.field_res_company__his_name_ar
-msgid "Name (Arabic)"
-msgstr "Nom (arabe)"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_profile_mixin__his_acad_name_ar

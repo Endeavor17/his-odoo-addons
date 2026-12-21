@@ -11,6 +11,7 @@
         <field name="py3o_filetype">pdf</field>
         <field name="module">his_hr_academic</field>
         <field name="py3o_template_fallback">report/acad_contract_hr04.odt</field>
+        <field name="his_company_letterhead" eval="True"/>
         <field name="print_report_name">'%s_%s_%s' % (object.kind, object.teacher_name, object.semester_id.display_name)</field>
         <field name="group_ids" eval="[Command.set([ref('group_acad_hr'), ref('group_acad_director')])]"/>
     </record>
@@ -22,6 +23,7 @@
         <field name="py3o_filetype">pdf</field>
         <field name="module">his_hr_academic</field>
         <field name="py3o_template_fallback">report/acad_contract_hr05.odt</field>
+        <field name="his_company_letterhead" eval="True"/>
         <field name="print_report_name">'%s_%s_%s' % (object.kind, object.teacher_name, object.semester_id.display_name)</field>
         <field name="group_ids" eval="[Command.set([ref('group_acad_hr'), ref('group_acad_director')])]"/>
     </record>
@@ -33,6 +35,7 @@
         <field name="py3o_filetype">pdf</field>
         <field name="module">his_hr_academic</field>
         <field name="py3o_template_fallback">report/acad_contract_hr06.odt</field>
+        <field name="his_company_letterhead" eval="True"/>
         <field name="print_report_name">'%s_%s_%s' % (object.kind, object.teacher_name, object.semester_id.display_name)</field>
         <field name="group_ids" eval="[Command.set([ref('group_acad_hr'), ref('group_acad_director')])]"/>
     </record>

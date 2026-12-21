@@ -37,6 +37,7 @@ msgstr "CDI — عقد غير محدد المدة"
 #. module: his_hr_base
 #: model:ir.model.fields,field_description:his_hr_base.field_hr_employee__display_name
 #: model:ir.model.fields,field_description:his_hr_base.field_hr_employee_public__display_name
+#: model:ir.model.fields,field_description:his_hr_base.field_res_company__display_name
 msgid "Display Name"
 msgstr "الاسم المعروض"
 
@@ -48,6 +49,7 @@ msgstr "الموظف"
 #. module: his_hr_base
 #: model:ir.model.fields,field_description:his_hr_base.field_hr_employee__id
 #: model:ir.model.fields,field_description:his_hr_base.field_hr_employee_public__id
+#: model:ir.model.fields,field_description:his_hr_base.field_res_company__id
 msgid "ID"
 msgstr "المعرّف"
 
@@ -173,3 +175,18 @@ msgstr "لا يحق لك طباعة الوثيقة %s."
 #: model:ir.model,name:his_hr_base.model_ir_actions_report
 msgid "Report Action"
 msgstr "إجراء التقرير"
+
+#. module: his_hr_base
+#: model:ir.model.fields,field_description:his_hr_base.field_res_company__his_address_ar
+msgid "Address (Arabic)"
+msgstr "العنوان (بالعربية)"
+
+#. module: his_hr_base
+#: model:ir.model.fields,field_description:his_hr_base.field_res_company__his_name_ar
+msgid "Name (Arabic)"
+msgstr "الاسم (بالعربية)"
+
+#. module: his_hr_base
+#: model:ir.model,name:his_hr_base.model_res_company
+msgid "Companies"
+msgstr "الشركات"
