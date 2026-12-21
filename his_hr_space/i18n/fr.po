@@ -32,11 +32,6 @@ msgid "<span>awaiting approval</span>"
 msgstr "<span>en attente d'approbation</span>"
 
 #. module: his_hr_space
-#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_space_view_form
-msgid "<span>days available</span>"
-msgstr "<span>jours disponibles</span>"
-
-#. module: his_hr_space
 #: model:ir.model,name:his_hr_space.model_mail_activity
 msgid "Activity"
 msgstr "Activité"
@@ -51,11 +46,6 @@ msgstr "Tous mes congés"
 #: code:addons/his_hr_space/models/mail_activity.py:0
 msgid "Allocation"
 msgstr "Attribution de congés"
-
-#. module: his_hr_space
-#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_space_view_form
-msgid "Annual leave"
-msgstr "Congé annuel"
 
 #. module: his_hr_space
 #: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_space_view_form
@@ -87,14 +77,16 @@ msgid "Contract review"
 msgstr "Revue de contrat"
 
 #. module: his_hr_space
-#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space__create_uid
 #: model:ir.model.fields,field_description:his_hr_space.field_his_hr_results__create_uid
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space__create_uid
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space_waiting__create_uid
 msgid "Created by"
 msgstr "Créé par"
 
 #. module: his_hr_space
-#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space__create_date
 #: model:ir.model.fields,field_description:his_hr_space.field_his_hr_results__create_date
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space__create_date
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space_waiting__create_date
 msgid "Created on"
 msgstr "Créé le"
 
@@ -122,16 +114,12 @@ msgid "Development plan"
 msgstr "Plan de développement"
 
 #. module: his_hr_space
-#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space__display_name
-#: model:ir.model.fields,field_description:his_hr_space.field_mail_activity__display_name
 #: model:ir.model.fields,field_description:his_hr_space.field_his_hr_results__display_name
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space__display_name
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space_waiting__display_name
+#: model:ir.model.fields,field_description:his_hr_space.field_mail_activity__display_name
 msgid "Display Name"
 msgstr "Nom d'affichage"
-
-#. module: his_hr_space
-#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space__employee_line
-msgid "Employee Line"
-msgstr "Ligne du salarié"
 
 #. module: his_hr_space
 #: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space__employee_name
@@ -172,9 +160,10 @@ msgid "His Is Hr"
 msgstr "Tâche RH"
 
 #. module: his_hr_space
-#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space__id
-#: model:ir.model.fields,field_description:his_hr_space.field_mail_activity__id
 #: model:ir.model.fields,field_description:his_hr_space.field_his_hr_results__id
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space__id
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space_waiting__id
+#: model:ir.model.fields,field_description:his_hr_space.field_mail_activity__id
 msgid "ID"
 msgstr "ID"
 
@@ -185,19 +174,22 @@ msgid "Job request"
 msgstr "Demande de poste"
 
 #. module: his_hr_space
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space_waiting__name
 #: model:ir.model.fields,field_description:his_hr_space.field_mail_activity__his_hr_kind
 msgid "Kind"
 msgstr "Nature"
 
 #. module: his_hr_space
-#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space__write_uid
 #: model:ir.model.fields,field_description:his_hr_space.field_his_hr_results__write_uid
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space__write_uid
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space_waiting__write_uid
 msgid "Last Updated by"
 msgstr "Dernière mise à jour par"
 
 #. module: his_hr_space
-#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space__write_date
 #: model:ir.model.fields,field_description:his_hr_space.field_his_hr_results__write_date
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space__write_date
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space_waiting__write_date
 msgid "Last Updated on"
 msgstr "Dernière mise à jour le"
 
@@ -208,18 +200,13 @@ msgstr "Congés"
 
 #. module: his_hr_space
 #. odoo-python
-#: code:addons/his_hr_space/models/his_hr_space.py:0
-msgid "Manager: %s"
-msgstr "Responsable : %s"
-
-#. module: his_hr_space
-#. odoo-python
 #: code:addons/his_hr_space/models/mail_activity.py:0
 #: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space__mobility_ids
 msgid "Mobility"
 msgstr "Mobilité"
 
 #. module: his_hr_space
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space__document_ids
 #: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_space_view_form
 msgid "My Documents"
 msgstr "Mes pièces"
@@ -236,16 +223,6 @@ msgid "My Space"
 msgstr "Mon espace"
 
 #. module: his_hr_space
-#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_space_view_form
-msgid "My procedures"
-msgstr "Mes démarches"
-
-#. module: his_hr_space
-#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_space_view_form
-msgid "My requests"
-msgstr "Mes demandes"
-
-#. module: his_hr_space
 #: model_terms:ir.actions.act_window,help:his_hr_space.action_his_todo
 msgid ""
 "New tasks appear here: leave to approve, attendance anomaly to justify, "
@@ -256,11 +233,6 @@ msgstr "Les nouvelles tâches arrivent ici : congé à approuver, anomalie de po
 #: model_terms:ir.actions.act_window,help:his_hr_space.action_his_todo
 msgid "Nothing to do"
 msgstr "Rien à traiter"
-
-#. module: his_hr_space
-#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_space_view_form
-msgid "Nothing to do."
-msgstr "Rien à faire pour le moment."
 
 #. module: his_hr_space
 #. odoo-python
@@ -356,11 +328,6 @@ msgid "To Do"
 msgstr "À traiter"
 
 #. module: his_hr_space
-#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_space_view_form
-msgid "To do"
-msgstr "À faire"
-
-#. module: his_hr_space
 #: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space__todo_count
 msgid "Todo Count"
 msgstr "Nombre de tâches"
@@ -443,11 +410,6 @@ msgstr "<i class=\"fa fa-user\" title=\"Responsable\"/>"
 
 #. module: his_hr_space
 #: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_space_view_form
-msgid "<span class=\"o_his_figure_label\">days available</span>"
-msgstr "<span class=\"o_his_figure_label\">jours disponibles</span>"
-
-#. module: his_hr_space
-#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_space_view_form
 msgid "<span><i class=\"fa fa-check-square-o\" title=\"To do\"/>To do</span>"
 msgstr "<span><i class=\"fa fa-check-square-o\" title=\"À faire\"/>À faire</span>"
 
@@ -455,16 +417,6 @@ msgstr "<span><i class=\"fa fa-check-square-o\" title=\"À faire\"/>À faire</sp
 #: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_space_view_form
 msgid "<span><i class=\"fa fa-paper-plane-o\" title=\"Requests\"/>My requests</span>"
 msgstr "<span><i class=\"fa fa-paper-plane-o\" title=\"Demandes\"/>Mes demandes</span>"
-
-#. module: his_hr_space
-#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_space_view_form
-msgid "<span><i class=\"fa fa-sun-o\" title=\"Leave\"/>Annual leave</span>"
-msgstr "<span><i class=\"fa fa-sun-o\" title=\"Congé\"/>Congé annuel</span>"
-
-#. module: his_hr_space
-#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_space_view_form
-msgid "<span><i class=\"fa fa-th-large\" title=\"Procedures\"/>My procedures</span>"
-msgstr "<span><i class=\"fa fa-th-large\" title=\"Démarches\"/>Mes démarches</span>"
 
 #. module: his_hr_space
 #: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space__annual_allocated
@@ -734,3 +686,289 @@ msgstr "Aucune équipe n'a répondu ce mois-là."
 #: code:addons/his_hr_space/models/mail_activity.py:0
 msgid "Overtime week"
 msgstr "Semaine d'heures supplémentaires"
+
+#. module: his_hr_space
+#. odoo-python
+#: code:addons/his_hr_space/models/his_hr_space.py:0
+msgid "%(first)s to %(last)s"
+msgstr "du %(first)s au %(last)s"
+
+#. module: his_hr_space
+#. odoo-python
+#: code:addons/his_hr_space/models/his_hr_space.py:0
+msgid "%(hours)s, on leave %(leave)s"
+msgstr "%(hours)s, en congé %(leave)s"
+
+#. module: his_hr_space
+#. odoo-python
+#: code:addons/his_hr_space/models/his_hr_space.py:0
+msgid "%(type)s, %(duration)s"
+msgstr "%(type)s, %(duration)s"
+
+#. module: his_hr_space
+#. odoo-python
+#: code:addons/his_hr_space/models/his_hr_space.py:0
+msgid "+%s more"
+msgstr "+%s autres"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_space_view_form
+msgid "<i class=\"fa fa-long-arrow-right o_his_space_arrow\" title=\"to\"/>"
+msgstr "<i class=\"fa fa-long-arrow-right o_his_space_arrow\" title=\"au\"/>"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_space_view_form
+msgid "<span class=\"o_his_figure_label\">days of annual leave</span>"
+msgstr "<span class=\"o_his_figure_label\">jours de congé annuel</span>"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_space_view_form
+msgid "<span class=\"o_his_figure_label\">hours of recovery time off</span>"
+msgstr "<span class=\"o_his_figure_label\">heures de récupération</span>"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_space_view_form
+msgid ""
+"<span><i class=\"fa fa-bullhorn\" title=\"Announcements\"/>HR "
+"announcements</span>"
+msgstr "<span><i class=\"fa fa-bullhorn\" title=\"Annonces\"/>Annonces RH</span>"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_space_view_form
+msgid "<span><i class=\"fa fa-calendar\" title=\"Coming up\"/>Coming up</span>"
+msgstr "<span><i class=\"fa fa-calendar\" title=\"À venir\"/>À venir</span>"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_space_view_form
+msgid "<span><i class=\"fa fa-clock-o\" title=\"Today\"/>Today</span>"
+msgstr "<span><i class=\"fa fa-clock-o\" title=\"Aujourd'hui\"/>Aujourd'hui</span>"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_space_view_form
+msgid ""
+"<span><i class=\"fa fa-folder-open-o\" title=\"Documents\"/>My "
+"documents</span>"
+msgstr ""
+"<span><i class=\"fa fa-folder-open-o\" title=\"Documents\"/>Mes "
+"documents</span>"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_space_view_form
+msgid ""
+"<span><i class=\"fa fa-handshake-o\" title=\"Welcome\"/>Welcome to our "
+"newcomers</span>"
+msgstr ""
+"<span><i class=\"fa fa-handshake-o\" title=\"Bienvenue\"/>Bienvenue aux "
+"nouveaux arrivants</span>"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_space_view_form
+msgid "<span><i class=\"fa fa-plane\" title=\"Out\"/>Who's out in my team</span>"
+msgstr ""
+"<span><i class=\"fa fa-plane\" title=\"Absents\"/>Absents de mon "
+"équipe</span>"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_space_view_form
+msgid "<span><i class=\"fa fa-sun-o\" title=\"Balances\"/>My balances</span>"
+msgstr "<span><i class=\"fa fa-sun-o\" title=\"Soldes\"/>Mes soldes</span>"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_space_view_form
+msgid "<span><i class=\"fa fa-users\" title=\"My team\"/>My team</span>"
+msgstr "<span><i class=\"fa fa-users\" title=\"Mon équipe\"/>Mon équipe</span>"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_space_view_form
+msgid "<span>direct reports</span>"
+msgstr "<span>subordonnés directs</span>"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_space_view_form
+msgid "All"
+msgstr "Tout voir"
+
+#. module: his_hr_space
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space__announcement_html
+msgid "Announcement Html"
+msgstr "Annonces (HTML)"
+
+#. module: his_hr_space
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space_waiting__count
+msgid "Count"
+msgstr "Nombre"
+
+#. module: his_hr_space
+#. odoo-python
+#: code:addons/his_hr_space/models/his_hr_space.py:0
+msgid "Day off"
+msgstr "Jour non travaillé"
+
+#. module: his_hr_space
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space__report_count
+msgid "Direct Reports"
+msgstr "Subordonnés directs"
+
+#. module: his_hr_space
+#. odoo-python
+#: code:addons/his_hr_space/models/his_hr_space.py:0
+msgid "Everyone is in today."
+msgstr "Tout le monde est là aujourd'hui."
+
+#. module: his_hr_space
+#. odoo-python
+#: code:addons/his_hr_space/models/his_hr_space.py:0
+msgid "Good afternoon"
+msgstr "Bon après-midi"
+
+#. module: his_hr_space
+#. odoo-python
+#: code:addons/his_hr_space/models/his_hr_space.py:0
+msgid "Good evening"
+msgstr "Bonsoir"
+
+#. module: his_hr_space
+#. odoo-python
+#: code:addons/his_hr_space/models/his_hr_space.py:0
+msgid "Good morning"
+msgstr "Bonjour"
+
+#. module: his_hr_space
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space__greeting
+msgid "Greeting"
+msgstr "Salutation"
+
+#. module: his_hr_space
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space__is_manager
+msgid "Is Manager"
+msgstr "Est responsable"
+
+#. module: his_hr_space
+#: model:ir.model,name:his_hr_space.model_his_hr_space_waiting
+msgid "My Space: Waiting for Me"
+msgstr "Mon espace : en attente de moi"
+
+#. module: his_hr_space
+#. odoo-python
+#: code:addons/his_hr_space/models/his_hr_space.py:0
+msgid "Next 7 days"
+msgstr "7 prochains jours"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_space_view_form
+msgid "Nothing waits for your decision."
+msgstr "Rien n'attend votre décision."
+
+#. module: his_hr_space
+#. odoo-python
+#: code:addons/his_hr_space/models/his_hr_space.py:0
+msgid "On leave"
+msgstr "En congé"
+
+#. module: his_hr_space
+#. odoo-python
+#: code:addons/his_hr_space/models/his_hr_space.py:0
+msgid "Open the channel"
+msgstr "Ouvrir le canal"
+
+#. module: his_hr_space
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space__out_html
+msgid "Out Html"
+msgstr "Absents (HTML)"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_space_view_form
+msgid "Out today"
+msgstr "Absents aujourd'hui"
+
+#. module: his_hr_space
+#. odoo-python
+#: code:addons/his_hr_space/models/his_hr_space.py:0
+msgid "Public holiday"
+msgstr "Jour férié"
+
+#. module: his_hr_space
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space__recovery_hours
+msgid "Recovery Hours"
+msgstr "Heures de récupération"
+
+#. module: his_hr_space
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space_waiting__res_model
+msgid "Res Model"
+msgstr "Modèle"
+
+#. module: his_hr_space
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space_waiting__space_id
+msgid "Space"
+msgstr "Espace"
+
+#. module: his_hr_space
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space__team_out_html
+msgid "Team Out Html"
+msgstr "Absents de l'équipe (HTML)"
+
+#. module: his_hr_space
+#. odoo-python
+#: code:addons/his_hr_space/models/his_hr_space.py:0
+msgid "Today"
+msgstr "Aujourd'hui"
+
+#. module: his_hr_space
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space__today_detail
+msgid "Today Detail"
+msgstr "Détail du jour"
+
+#. module: his_hr_space
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space__today_title
+msgid "Today Title"
+msgstr "Titre du jour"
+
+#. module: his_hr_space
+#. odoo-python
+#: code:addons/his_hr_space/models/his_hr_space.py:0
+msgid "Training: %s"
+msgstr "Formation : %s"
+
+#. module: his_hr_space
+#. odoo-python
+#: code:addons/his_hr_space/models/his_hr_space.py:0
+msgid "Until %s"
+msgstr "Jusqu'au %s"
+
+#. module: his_hr_space
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space__upcoming_html
+msgid "Upcoming Html"
+msgstr "À venir (HTML)"
+
+#. module: his_hr_space
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space__waiting_ids
+msgid "Waiting for Me"
+msgstr "En attente de moi"
+
+#. module: his_hr_space
+#: model_terms:ir.ui.view,arch_db:his_hr_space.his_hr_space_view_form
+msgid "Waiting for me"
+msgstr "En attente de ma décision"
+
+#. module: his_hr_space
+#: model:ir.model.fields,field_description:his_hr_space.field_his_hr_space__welcome_html
+msgid "Welcome Html"
+msgstr "Bienvenue (HTML)"
+
+#. module: his_hr_space
+#. odoo-python
+#: code:addons/his_hr_space/models/his_hr_space.py:0
+msgid "Working day"
+msgstr "Journée de travail"
+
+#. module: his_hr_space
+#. odoo-python
+#: code:addons/his_hr_space/models/his_hr_space.py:0
+msgid "until %s"
+msgstr "jusqu'au %s"
+
+#. module: his_hr_space
+#. odoo-python
+#: code:addons/his_hr_space/models/his_hr_space.py:0
+msgid "today only"
+msgstr "aujourd'hui seulement"

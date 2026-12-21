@@ -574,6 +574,7 @@ msgstr "Difficultés rencontrées"
 #: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_return__display_name
 #: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_review__display_name
 #: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_mobility_request__display_name
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_space__display_name
 #: model:ir.model.fields,field_description:his_hr_evaluation.field_res_config_settings__display_name
 msgid "Display Name"
 msgstr "Intitulé"
@@ -888,6 +889,7 @@ msgstr "J'évalue"
 #: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_return__id
 #: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_evaluation_review__id
 #: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_mobility_request__id
+#: model:ir.model.fields,field_description:his_hr_evaluation.field_his_hr_space__id
 #: model:ir.model.fields,field_description:his_hr_evaluation.field_res_config_settings__id
 msgid "ID"
 msgstr "ID"
@@ -1931,3 +1933,20 @@ msgstr "[ ] Je suis d'accord    [ ] Je ne suis pas d'accord"
 #: model_terms:ir.ui.view,arch_db:his_hr_evaluation.report_annual_evaluation
 msgid "on"
 msgstr "le"
+
+#. module: his_hr_evaluation
+#. odoo-python
+#: code:addons/his_hr_evaluation/models/his_hr_space.py:0
+msgid "Evaluation due: %s"
+msgstr "Évaluation à rendre : %s"
+
+#. module: his_hr_evaluation
+#: model:ir.model,name:his_hr_evaluation.model_his_hr_space
+msgid "My Space"
+msgstr "Mon espace"
+
+#. module: his_hr_evaluation
+#. odoo-python
+#: code:addons/his_hr_evaluation/models/his_hr_space.py:0
+msgid "Self-assessment due (%s)"
+msgstr "Auto-évaluation à rendre (%s)"

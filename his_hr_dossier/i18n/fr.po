@@ -188,12 +188,6 @@ msgid "Cancelled"
 msgstr "Annulée"
 
 #. module: his_hr_dossier
-#: model:ir.model.fields,help:his_hr_dossier.field_res_company__his_hr_announcement_channel_id
-#: model:ir.model.fields,help:his_hr_dossier.field_res_config_settings__his_hr_announcement_channel_id
-msgid "Channel where newcomers are announced with their photo before their induction. Empty: no announcement."
-msgstr "Canal où les nouveaux arrivants sont annoncés avec leur photo avant leur intégration. Vide : pas d'annonce."
-
-#. module: his_hr_dossier
 #: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document__checked_by_id
 msgid "Checked By"
 msgstr "Contrôlé par"
@@ -763,12 +757,6 @@ msgid "Name"
 msgstr "Nom"
 
 #. module: his_hr_dossier
-#: model:ir.model.fields,field_description:his_hr_dossier.field_res_company__his_hr_announcement_channel_id
-#: model:ir.model.fields,field_description:his_hr_dossier.field_res_config_settings__his_hr_announcement_channel_id
-msgid "Newcomer Announcements"
-msgstr "Annonce des nouveaux arrivants"
-
-#. module: his_hr_dossier
 #: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_deadline__activity_calendar_event_id
 #: model:ir.model.fields,field_description:his_hr_dossier.field_his_hr_document__activity_calendar_event_id
 msgid "Next Activity Calendar Event"
@@ -1267,3 +1255,20 @@ msgstr "Seule l'Administration RH renvoie le lien."
 msgid "A document is checked through its buttons only."
 msgstr "Une pièce se contrôle par ses boutons."
 
+#. module: his_hr_dossier
+#: model:ir.model.fields,help:his_hr_dossier.field_res_company__his_hr_announcement_channel_id
+#: model:ir.model.fields,help:his_hr_dossier.field_res_config_settings__his_hr_announcement_channel_id
+msgid ""
+"Channel where HR posts announcements, shown on everyone's My Space, and "
+"where newcomers are announced with their photo before their induction. "
+"Empty: no announcement."
+msgstr ""
+"Canal où la RH publie ses annonces, affichées dans Mon espace de chacun, et "
+"où les nouveaux arrivants sont annoncés avec leur photo avant leur "
+"intégration. Vide : aucune annonce."
+
+#. module: his_hr_dossier
+#: model:ir.model.fields,field_description:his_hr_dossier.field_res_company__his_hr_announcement_channel_id
+#: model:ir.model.fields,field_description:his_hr_dossier.field_res_config_settings__his_hr_announcement_channel_id
+msgid "HR Announcements Channel"
+msgstr "Canal des annonces RH"
