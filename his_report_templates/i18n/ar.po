@@ -559,3 +559,19 @@ msgstr ""
 #: code:addons/his_report_templates/models/ir_actions_report.py:0
 msgid "You are not allowed to print the document %s."
 msgstr "لا يحق لك طباعة الوثيقة %s."
+
+#. module: his_report_templates
+#: model:ir.model.fields,field_description:his_report_templates.field_ir_actions_report__his_company_letterhead
+msgid "Company Letterhead"
+msgstr "ترويسة الشركة"
+
+#. module: his_report_templates
+#: model:ir.model.fields,help:his_report_templates.field_ir_actions_report__his_company_letterhead
+msgid "At print, the letterhead pictures of the template (page styles lh_first and lh_next) are replaced by those of the printed record's company, when it has some."
+msgstr "عند الطباعة، تُستبدل صور ترويسة القالب (أنماط الصفحة lh_first و lh_next) بصور شركة السجل المطبوع إن وُجدت."
+
+#. module: his_report_templates
+#. odoo-python
+#: code:addons/his_report_templates/wizards/his_template_upload.py:0
+msgid "This document prints on the company's letterhead, and the new file lost the page background picture %s. Keep the page styles and their background pictures of the current template (lh_first: first page, lh_next: next pages)."
+msgstr "تُطبع هذه الوثيقة على ترويسة الشركة، وقد فقد الملف الجديد صورة خلفية الصفحة %s. احتفظ بأنماط صفحات القالب الحالي وصور خلفيتها (lh_first: الصفحة الأولى، lh_next: الصفحات التالية)."
