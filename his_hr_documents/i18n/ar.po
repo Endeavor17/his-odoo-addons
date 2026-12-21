@@ -1,0 +1,139 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* his_hr_documents
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20260926\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-21 11:07+0000\n"
+"PO-Revision-Date: 2026-12-21 11:07+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,help:his_hr_documents.field_res_company__his_doc_employer_number
+msgid "Employer registration number printed on the French forms."
+msgstr "رقم تسجيل الهيئة المستخدمة المطبوع على الوثائق الفرنسية."
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_res_company__his_doc_address
+msgid "Address (French)"
+msgstr "العنوان (بالفرنسية)"
+
+#. module: his_hr_documents
+#: model:ir.model,name:his_hr_documents.model_res_company
+msgid "Companies"
+msgstr "الشركات"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_ir_actions_report__display_name
+#: model:ir.model.fields,field_description:his_hr_documents.field_res_company__display_name
+msgid "Display Name"
+msgstr "الاسم المعروض"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_res_company__his_doc_code
+msgid "Document Code"
+msgstr "رمز الوثائق"
+
+#. module: his_hr_documents
+#: model:ir.actions.act_window,name:his_hr_documents.action_his_hr_document_templates
+#: model:ir.ui.menu,name:his_hr_documents.menu_his_hr_document_templates
+msgid "Document Templates"
+msgstr "نماذج الوثائق"
+
+#. module: his_hr_documents
+#: model:ir.model.constraint,message:his_hr_documents.constraint_res_company_his_doc_code_unique
+msgid "Each company has its own document code."
+msgstr "لكل شركة رمز وثائق خاص بها."
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_res_company__his_doc_employer_number
+msgid "Employer Number"
+msgstr "رقم الهيئة المستخدمة"
+
+#. module: his_hr_documents
+#: model_terms:ir.ui.view,arch_db:his_hr_documents.view_company_form_hr_documents
+msgid "Empty: the letterhead shipped for the document code."
+msgstr "فارغ: الترويسة المرفقة برمز الوثائق."
+
+#. module: his_hr_documents
+#: model:ir.model.fields.selection,name:his_hr_documents.selection__res_company__his_doc_code__his
+msgid "HIS"
+msgstr "HIS"
+
+#. module: his_hr_documents
+#: model_terms:ir.ui.view,arch_db:his_hr_documents.view_company_form_hr_documents
+msgid "HR Documents"
+msgstr "وثائق الموارد البشرية"
+
+#. module: his_hr_documents
+#: model:ir.model.fields.selection,name:his_hr_documents.selection__res_company__his_doc_code__htc
+msgid "HTC"
+msgstr "HTC"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_ir_actions_report__id
+#: model:ir.model.fields,field_description:his_hr_documents.field_res_company__id
+msgid "ID"
+msgstr "المعرف"
+
+#. module: his_hr_documents
+#: model:ir.model.fields.selection,name:his_hr_documents.selection__res_company__his_doc_code__ira
+msgid "IRA"
+msgstr "IRA"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_res_company__his_doc_legal_name
+msgid "Legal Name (French)"
+msgstr "الاسم القانوني (بالفرنسية)"
+
+#. module: his_hr_documents
+#: model_terms:ir.ui.view,arch_db:his_hr_documents.view_company_form_hr_documents
+msgid "Letterhead"
+msgstr "الترويسة"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_res_company__his_letterhead_first
+msgid "Letterhead, First Page"
+msgstr "الترويسة، الصفحة الأولى"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_res_company__his_letterhead_next
+msgid "Letterhead, Next Pages"
+msgstr "الترويسة، الصفحات التالية"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,help:his_hr_documents.field_res_company__his_doc_code
+msgid ""
+"Printed in the register numbers (N° 0001/RH/HIS/2026) and picks the shipped "
+"letterhead."
+msgstr "يُطبع في أرقام السجل (N° 0001/RH/HIS/2026) ويحدد الترويسة المرفقة."
+
+#. module: his_hr_documents
+#: model:ir.model,name:his_hr_documents.model_ir_actions_report
+msgid "Report Action"
+msgstr "إجراء التقرير"
+
+#. module: his_hr_documents
+#. odoo-python
+#: code:addons/his_hr_documents/models/res_company.py:0
+msgid "Set the Document Code of %s (Settings > Companies > HR Documents)."
+msgstr ""
+"حدد رمز الوثائق للشركة %s (الإعدادات > الشركات > وثائق الموارد البشرية)."
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_res_company__his_doc_worker_term_ar
+msgid "Word for the Employee (Arabic)"
+msgstr "تسمية العامل (بالعربية)"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,help:his_hr_documents.field_res_company__his_doc_legal_name
+msgid "e.g. SARL HIGHER INSTITUTE OF SCIENCES"
+msgstr "مثال: SARL HIGHER INSTITUTE OF SCIENCES"

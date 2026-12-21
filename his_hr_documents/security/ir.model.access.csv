@@ -1,0 +1,2 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_ir_actions_report_hr_admin,ir.actions.report.hr.admin,base.model_ir_actions_report,his_hr_dossier.group_hr_admin,1,0,0,0
