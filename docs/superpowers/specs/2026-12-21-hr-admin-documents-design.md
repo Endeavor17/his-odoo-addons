@@ -81,7 +81,7 @@ New module **`his_hr_documents`** (depends `his_hr_leave`, `his_hr_time`, `his_h
 ### 3.3 Register numbers
 
 The forms carry "Référence : N° ……/RH/HIS/2026". One register per company and year, shared by every numbered
-document (D3-D9, D11): `N° 0001/RH/<CODE>/<YEAR>`, sequence created on demand per company (`company_id` set,
+document (D4-D9: the forms that carry a reference line; D3 and D11 have none): `N° 0001/RH/<CODE>/<YEAR>`, sequence created on demand per company (`company_id` set,
 yearly date range, padding 4). The number is taken at the first print of a record and kept on reprints
 (`his_doc_ref` on each record). D1, D2, D10 (request forms) are not numbered.
 
@@ -190,3 +190,48 @@ Three PRs, each with tests, one review, merge on green CI, staging install and a
 - Wording of the contract D11 is HR's file as given (it names the Director of HIS as party 1 by name: the template
   reads the Director's name from the company instead).
 - HTC and IRA identity values on staging: fictitious companies; set them on prod at go-live.
+
+## 9. Calls after the design review (Fable 5.2, 2026-12-21)
+
+These override the sections above where they differ.
+
+1. **Letterhead swap by style name, not file name.** LibreOffice renames `Pictures/lh_first.jpg` to a hash on the
+   first save (reproduced). The swap reads `styles.xml`, resolves the fill images whose `draw:display-name` is
+   `lh_first` / `lh_next` to their `xlink:href`, and replaces those zip members. Hook: override
+   `py3o.report._convert_single_report(result_path, model_instance, data)` in `his_report_templates` and rewrite the
+   ODT before `super()`. The upload/apply check refuses a template of a flagged report that lost either named image.
+   A test round-trips a template through LibreOffice and checks the swap still happens.
+2. **System prints run as the system.** `_his_check_print` tests the real uid, so prints made by a business action
+   (a manager approving leave, HR generating) use `with_user(SUPERUSER_ID)`, as
+   `his_acad_contract._his_render_files(by_odoo=True)` does; `_his_request` too. Print buttons D1, D2, D10 put the
+   employee, manager (team) and HR groups in `group_ids`; the record read rules keep each to what they may read.
+3. **Wording differs per company**: HIS forms say «العامل», HTC and IRA «الموظف» (D1-D3, D7-D9). One template, a
+   company field `his_doc_worker_term_ar` (HIS «العامل», others «الموظف»), printed through a py3o field.
+4. **Signatory never guessed**: the name comes from `company.sudo().his_hr_director_user_id` only (no fallback to
+   another company or the admin). Unset = the title is printed, the name line stays blank for the pen.
+5. **Numbering in the business action**, not at print: approve (D6, D7, D8), effective (D4), generate (D5),
+   departure registration (D9). Done in sudo with `with_company(document company)` and `sequence_date` = decision
+   date; sequences `implementation="no_gap"`, one per company, created when `his_doc_code` is set; `his_doc_code` is
+   unique across companies. A designer's test render or a reprint never takes a number.
+6. **Company and layering**: each source model gives `_his_doc_company()` (the employee's company;
+   `his.hr.departure` has no `company_id`). `his_report_templates` defines a hook `_his_letterhead(record)` that
+   returns nothing; `his_hr_documents` overrides it with the company images, resolved at print (uploaded image, else
+   the shipped file of the company's code; no stored default). The Arabic name/address fields `his_name_ar` /
+   `his_address_ar` already exist (in `his_hr_academic`): move them down to the lowest module both depend on
+   (likely `his_hr_base`) instead of duplicating them.
+7. **Mission leave**: type "Business Mission" with `time_type=other`, HR-validated type, not requestable by
+   employees (hidden from their type choice), created and validated in sudo by the approval, in days over the
+   mission dates; skipped when the period has no working time; an overlap with an existing leave or permit blocks the
+   approval with a message naming it; excluded from leave certificates.
+8. **Personal data**: the document types of D4 and D5 are `hr_restricted` and `employee_visible`. D4 (now with
+   birth date, social security number, address, as on HR's form) is no longer sent through the acknowledgement
+   token link: HR prints it and hands it over (the leaver's login ends that day anyway).
+9. **"Replaces" mechanism**: the existing QWeb records keep their `report_type`; new py3o reports are added.
+   `hr.leave.type.his_doc_report_id` picks the exit-authorisation report per leave type (D3 / D7 / D8; empty = the
+   QWeb certificate; none for missions). `_his_request` dispatches on `report.report_type`. Departure and hiring get
+   an overridable report getter that `his_hr_documents` overrides. The old leave certificate loses its Print-menu
+   binding.
+10. **PR split adjusted**: the leave-type report field moves to PR 2 (D3 needs it); the py3o path of
+    acknowledgements moves to PR 3 (first used there).
+11. **IRA letterhead**: IRA's page has a body watermark that the cut-out loses. Open item for HR: blank letterhead
+    files per company; until then the cut-outs.
