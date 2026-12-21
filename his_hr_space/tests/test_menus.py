@@ -48,19 +48,19 @@ class TestMenusSixEntrees(HisSpaceCase):
 
     def test_le_salarie_ne_voit_que_ses_demarches(self):
         shown, _hidden, entries = self._reachable(self.employee_user)
-        self.assertEqual(
-            self._xmlids(shown),
-            sorted(
-                [
-                    "his_hr_leave.menu_his_my_documents",
-                    "his_hr_mobility.menu_his_mobility_request",
-                    "his_hr_time.menu_his_my_anomalies",
-                    "his_hr_time.menu_his_my_overtime",
-                    "his_hr_training.menu_his_team_training",
-                    "his_hr_training.menu_his_training_need",
-                ]
-            ),
-        )
+        expected = [
+            "his_hr_leave.menu_his_my_documents",
+            "his_hr_mobility.menu_his_mobility_request",
+            "his_hr_time.menu_his_my_anomalies",
+            "his_hr_time.menu_his_my_overtime",
+            "his_hr_training.menu_his_team_training",
+            "his_hr_training.menu_his_training_need",
+        ]
+        # demarches ajoutees par his_hr_documents (module au-dessus de celui-ci), quand il est installe
+        for xmlid in ("his_hr_documents.menu_his_my_missions", "his_hr_documents.menu_his_my_work_attestations"):
+            if self.env.ref(xmlid, raise_if_not_found=False):
+                expected.append(xmlid)
+        self.assertEqual(self._xmlids(shown), sorted(expected))
         self.assertEqual(
             self._xmlids(entries),
             [
