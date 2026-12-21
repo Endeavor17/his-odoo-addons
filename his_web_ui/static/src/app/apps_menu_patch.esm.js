@@ -5,6 +5,8 @@ import {AppsMenu} from "@web_responsive/components/apps_menu/apps_menu.esm";
 import {patch} from "@web/core/utils/patch";
 import {router} from "@web/core/browser/router";
 import {user} from "@web/core/user";
+import {useExternalListener} from "@odoo/owl";
+import {useService} from "@web/core/utils/hooks";
 
 // Supprime le clignotement de la grille d'applications entre deux ecrans.
 //
@@ -28,6 +30,18 @@ import {user} from "@web/core/user";
 patch(AppsMenu.prototype, {
     setup() {
         super.setup();
+        this.hisAction = useService("action");
+        this.hisBehind = null;
+        // Precedent du navigateur depuis la grille : l'entree d'avant est l'ecran du dessous, on le
+        // montre. Ecoute directe : le routeur d'Odoo ignore un popstate dont l'entree n'a pas d'etat.
+        useExternalListener(window, "popstate", () => {
+            if (this.state.open && this.hisBehind) {
+                // ce routeur vient de recopier l'etat vide de la grille sur l'entree : on remet le bon
+                router.replaceState(this.hisBehind.state, {replace: true});
+                this.hisBehind = null;
+                this.setOpenState(false);
+            }
+        });
 
         if (!user.context.is_redirect_to_home || !this.state.open) {
             return;
@@ -39,5 +53,28 @@ patch(AppsMenu.prototype, {
         if (current.action || current.actionStack?.length || current.resId) {
             this.state.open = false;
         }
+    },
+
+    // La grille est une page a part entiere (remarques du 2026-12-21).
+    // - Echap, ou un clic sur l'icone, sur la grille d'atterrissage : rien derriere, donc la
+    //   fermer montrait une page blanche. Elle reste ouverte.
+    // - Ouverte par-dessus une application, l'URL passe a /odoo : actualiser montre la grille et
+    //   le bouton Precedent revient a l'application. Refermee sans choisir d'application, l'URL de
+    //   l'ecran du dessous revient ; une application choisie pose sa propre URL.
+    setOpenState(open) {
+        const controller = this.hisAction.currentController;
+        if (!open && !controller) {
+            return;
+        }
+        if (open && !this.state.open && controller) {
+            this.hisBehind = {jsId: controller.jsId, state: {...router.current}};
+            router.pushState({}, {replace: true});
+        } else if (!open && this.state.open && this.hisBehind) {
+            if (this.hisBehind.jsId === controller.jsId) {
+                router.replaceState(this.hisBehind.state, {replace: true});
+            }
+            this.hisBehind = null;
+        }
+        super.setOpenState(open);
     },
 });
