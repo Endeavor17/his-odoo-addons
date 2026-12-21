@@ -53,6 +53,8 @@ COMPANY_RULED = (
     "his.hr.followup",
     "his.hr.job.request.opinion",
     "his.inventaire.annuel",
+    "his.hr.mission",
+    "his.hr.work.attestation",
 )
 
 

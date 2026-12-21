@@ -17,11 +17,95 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: his_hr_documents
-#: model:ir.model.fields,help:his_hr_documents.field_res_company__his_doc_employer_number
-msgid "Employer registration number printed on the French forms."
+#. odoo-python
+#: code:addons/his_hr_documents/models/hr_leave.py:0
+msgid "%s validated: the form is filed in the employee's file."
+msgstr "%s validée : le formulaire est classé dans le dossier du salarié."
+
+#. module: his_hr_documents
+#: model:ir.actions.report,print_report_name:his_hr_documents.report_work_attestation
+msgid ""
+"'attestation_%s' % (object.his_doc_ref or '').replace('N° ', "
+"'').replace('/', '-')"
 msgstr ""
-"Numéro d'immatriculation de l'employeur imprimé sur les documents en "
-"français (« Immatriculé sous le N° »)."
+"'attestation_%s' % (object.his_doc_ref or '').replace('N° ', "
+"'').replace('/', '-')"
+
+#. module: his_hr_documents
+#: model:ir.actions.report,print_report_name:his_hr_documents.report_mission_order
+msgid ""
+"'mission_%s' % (object.his_doc_ref or '').replace('N° ', '').replace('/', "
+"'-')"
+msgstr ""
+"'ordre_mission_%s' % (object.his_doc_ref or '').replace('N° ', "
+"'').replace('/', '-')"
+
+#. module: his_hr_documents
+#. odoo-python
+#: code:addons/his_hr_documents/models/his_hr_mission.py:0
+msgid "A mission order is given by your manager or HR, not by yourself."
+msgstr ""
+"Un ordre de mission est donné par votre responsable ou la RH, pas par vous-"
+"même."
+
+#. module: his_hr_documents
+#. odoo-python
+#: code:addons/his_hr_documents/models/his_hr_mission.py:0
+msgid ""
+"A return later than planned is a new mission order: the signed one is not "
+"changed."
+msgstr ""
+"Un retour plus tard que prévu est un nouvel ordre de mission : l'ordre signé"
+" ne change pas."
+
+#. module: his_hr_documents
+#. odoo-python
+#: code:addons/his_hr_documents/models/his_hr_mission.py:0
+msgid "A sent mission order cannot be changed: cancel it and make a new one."
+msgstr ""
+"Un ordre de mission envoyé ne se modifie plus : annulez-le et faites-en un "
+"nouveau."
+
+#. module: his_hr_documents
+#. odoo-python
+#: code:addons/his_hr_documents/models/his_hr_work_attestation.py:0
+msgid "A work attestation of %s is already requested or ready."
+msgstr "Une attestation de travail de %s est déjà demandée ou prête."
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__message_needaction
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__message_needaction
+msgid "Action Needed"
+msgstr "Action requise"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__activity_ids
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__activity_ids
+msgid "Activities"
+msgstr "Activités"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__activity_exception_decoration
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr "Décoration d'activité d'exception"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__activity_state
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__activity_state
+msgid "Activity State"
+msgstr "État de l'activité"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__activity_type_icon
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__activity_type_icon
+msgid "Activity Type Icon"
+msgstr "Icône de type d'activité"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__actual_return
+msgid "Actual Return"
+msgstr "Retour réel"
 
 #. module: his_hr_documents
 #: model:ir.model.fields,field_description:his_hr_documents.field_res_company__his_doc_address
@@ -29,11 +113,170 @@ msgid "Address (French)"
 msgstr "Adresse (en français)"
 
 #. module: his_hr_documents
+#. odoo-python
+#: code:addons/his_hr_documents/models/hr_leave.py:0
+msgid ""
+"An exit permit is filed before the exit. After it, HR Administration records"
+" it."
+msgstr ""
+"Une permission de sortie se dépose avant la sortie. Après, c'est "
+"l'Administration RH qui l'enregistre."
+
+#. module: his_hr_documents
+#. odoo-python
+#: code:addons/his_hr_documents/models/his_hr_work_attestation.py:0
+msgid "Another person of HR handles your own work attestation."
+msgstr ""
+"Une autre personne de la RH traite votre propre attestation de travail."
+
+#. module: his_hr_documents
+#: model_terms:ir.ui.view,arch_db:his_hr_documents.his_hr_mission_view_form
+msgid "Approve"
+msgstr "Approuver"
+
+#. module: his_hr_documents
+#: model:ir.model.fields.selection,name:his_hr_documents.selection__his_hr_mission__state__approved
+#: model_terms:ir.ui.view,arch_db:his_hr_documents.his_hr_mission_view_search
+msgid "Approved"
+msgstr "Approuvé"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__message_attachment_count
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__message_attachment_count
+msgid "Attachment Count"
+msgstr "Nombre de pièces jointes"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__document_id
+msgid "Attestation in the File"
+msgstr "Attestation au dossier"
+
+#. module: his_hr_documents
+#. odoo-python
+#: code:addons/his_hr_documents/models/his_hr_mission.py:0
+msgid "Back earlier from the mission."
+msgstr "Retour de mission plus tôt que prévu."
+
+#. module: his_hr_documents
+#: model:hr.leave.type,name:his_hr_documents.leave_type_business_mission
+msgid "Business Mission"
+msgstr "Mission"
+
+#. module: his_hr_documents
+#: model_terms:ir.ui.view,arch_db:his_hr_documents.his_hr_mission_view_form
+msgid "Cancel"
+msgstr "Annuler"
+
+#. module: his_hr_documents
+#: model_terms:ir.ui.view,arch_db:his_hr_documents.his_hr_work_attestation_view_form
+msgid "Cancel the Request"
+msgstr "Annuler la demande"
+
+#. module: his_hr_documents
+#: model_terms:ir.ui.view,arch_db:his_hr_documents.his_hr_mission_view_form
+msgid ""
+"Cancel this mission order? An approved order also cancels its time off."
+msgstr ""
+"Annuler cet ordre de mission ? Un ordre approuvé annule aussi son absence."
+
+#. module: his_hr_documents
+#: model_terms:ir.ui.view,arch_db:his_hr_documents.his_hr_work_attestation_view_form
+msgid "Cancel this request?"
+msgstr "Annuler cette demande ?"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__cancel_reason
+msgid "Cancellation Reason"
+msgstr "Motif de l'annulation"
+
+#. module: his_hr_documents
+#: model:ir.model.fields.selection,name:his_hr_documents.selection__his_hr_mission__state__cancelled
+#: model:ir.model.fields.selection,name:his_hr_documents.selection__his_hr_work_attestation__state__cancelled
+msgid "Cancelled"
+msgstr "Annulé"
+
+#. module: his_hr_documents
+#. odoo-python
+#: code:addons/his_hr_documents/models/his_hr_mission.py:0
+msgid "Cancelled: %s"
+msgstr "Annulé : %s"
+
+#. module: his_hr_documents
 #: model:ir.model,name:his_hr_documents.model_res_company
 msgid "Companies"
 msgstr "Sociétés"
 
 #. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__company_id
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__company_id
+msgid "Company"
+msgstr "Société"
+
+#. module: his_hr_documents
+#: model:ir.model.fields.selection,name:his_hr_documents.selection__his_hr_mission__transport__company_vehicle
+msgid "Company Vehicle"
+msgstr "Véhicule de service"
+
+#. module: his_hr_documents
+#. odoo-python
+#: code:addons/his_hr_documents/models/his_hr_work_attestation.py:0
+msgid "Complete the file of %(employee)s first: %(missing)s."
+msgstr "Complétez d'abord le dossier de %(employee)s : %(missing)s."
+
+#. module: his_hr_documents
+#: model_terms:ir.ui.view,arch_db:his_hr_documents.his_hr_mission_view_form
+msgid "Confirm the Return"
+msgstr "Confirmer le retour"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__copies
+msgid "Copies"
+msgstr "Exemplaires"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__create_uid
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__create_uid
+msgid "Created by"
+msgstr "Créé par"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_hr_leave_type__his_system_only
+msgid "Created by Odoo Only"
+msgstr "Créée par Odoo seulement"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__create_date
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__create_date
+msgid "Created on"
+msgstr "Créé le"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__date_decided
+msgid "Decided On"
+msgstr "Décidée le"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__department_id
+#: model_terms:ir.ui.view,arch_db:his_hr_documents.his_hr_mission_view_search
+msgid "Department"
+msgstr "Département"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__date_departure
+msgid "Departure"
+msgstr "Départ"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__destination
+msgid "Destination"
+msgstr "Destination"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_doc_mixin__display_name
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__display_name
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__display_name
+#: model:ir.model.fields,field_description:his_hr_documents.field_hr_leave__display_name
+#: model:ir.model.fields,field_description:his_hr_documents.field_hr_leave_type__display_name
 #: model:ir.model.fields,field_description:his_hr_documents.field_ir_actions_report__display_name
 #: model:ir.model.fields,field_description:his_hr_documents.field_res_company__display_name
 msgid "Display Name"
@@ -51,9 +294,39 @@ msgid "Document Templates"
 msgstr "Modèles de documents"
 
 #. module: his_hr_documents
+#: model:ir.model.fields,help:his_hr_documents.field_hr_leave_type__his_doc_type_id
+msgid "Document type of the printed form in the employee's file."
+msgstr "Type de document du formulaire imprimé dans le dossier du salarié."
+
+#. module: his_hr_documents
+#: model:ir.model.fields.selection,name:his_hr_documents.selection__his_hr_mission__state__done
+msgid "Done"
+msgstr "Fait"
+
+#. module: his_hr_documents
+#: model:ir.model.fields.selection,name:his_hr_documents.selection__his_hr_mission__state__draft
+msgid "Draft"
+msgstr "Brouillon"
+
+#. module: his_hr_documents
 #: model:ir.model.constraint,message:his_hr_documents.constraint_res_company_his_doc_code_unique
 msgid "Each company has its own document code."
 msgstr "Chaque société a son propre code de documents."
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__employee_id
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__employee_id
+msgid "Employee"
+msgstr "Salarié"
+
+#. module: his_hr_documents
+#: model_terms:ir.actions.act_window,help:his_hr_documents.action_his_hr_work_attestation
+msgid ""
+"Employees request their attestation from Odoo; HR can also request one for "
+"them. Generate it, have it signed, then mark it handed over."
+msgstr ""
+"Les salariés demandent leur attestation dans Odoo ; la RH peut aussi la "
+"demander pour eux. Générez-la, faites-la signer, puis marquez-la remise."
 
 #. module: his_hr_documents
 #: model:ir.model.fields,field_description:his_hr_documents.field_res_company__his_doc_employer_number
@@ -61,9 +334,93 @@ msgid "Employer Number"
 msgstr "Numéro employeur"
 
 #. module: his_hr_documents
+#: model:ir.model.fields,help:his_hr_documents.field_res_company__his_doc_employer_number
+msgid "Employer registration number printed on the French forms."
+msgstr ""
+"Numéro d'immatriculation de l'employeur imprimé sur les documents en "
+"français (« Immatriculé sous le N° »)."
+
+#. module: his_hr_documents
 #: model_terms:ir.ui.view,arch_db:his_hr_documents.view_company_form_hr_documents
 msgid "Empty: the letterhead shipped for the document code."
 msgstr "Vide : le papier à en-tête livré pour le code des documents."
+
+#. module: his_hr_documents
+#: model:hr.leave.type,name:his_hr_documents.leave_type_exit_permit
+msgid "Exit / Absence Permit"
+msgstr "Permission de sortie / d'absence"
+
+#. module: his_hr_documents
+#: model:ir.actions.report,name:his_hr_documents.report_exit_permit
+msgid "Exit / Absence Permit (D3)"
+msgstr "Permission de sortie / d'absence (D3)"
+
+#. module: his_hr_documents
+#: model:his.hr.document.type,name:his_hr_documents.doc_type_exit_permit
+msgid "Exit Permit"
+msgstr "Permission de sortie"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,help:his_hr_documents.field_hr_leave__his_late_reason
+msgid ""
+"Exit permit recorded by HR Administration after the exit (emergency): why. "
+"Logged in the history."
+msgstr ""
+"Permission enregistrée par l'Administration RH après la sortie (urgence) : "
+"pourquoi. Tracé dans l'historique."
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_hr_leave_type__his_doc_type_id
+msgid "Filed As"
+msgstr "Classé comme"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__message_follower_ids
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__message_follower_ids
+msgid "Followers"
+msgstr "Abonnés"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__message_partner_ids
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "Abonnés (Partenaires)"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,help:his_hr_documents.field_his_hr_mission__activity_type_icon
+#: model:ir.model.fields,help:his_hr_documents.field_his_hr_work_attestation__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr "Icône Font Awesome, par ex. fa-tasks"
+
+#. module: his_hr_documents
+#: model_terms:ir.actions.act_window,help:his_hr_documents.action_his_hr_work_attestation_mine
+msgid ""
+"For a bank, a visa or an administration. HR tells you when the signed copy "
+"is ready to collect."
+msgstr ""
+"Pour une banque, un visa ou une administration. La RH vous prévient quand "
+"l'exemplaire signé est prêt à retirer."
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_hr_leave_type__his_doc_report_id
+msgid "Form Printed at Validation"
+msgstr "Formulaire imprimé à la validation"
+
+#. module: his_hr_documents
+#. odoo-python
+#: code:addons/his_hr_documents/models/his_hr_work_attestation.py:0
+msgid "From 1 to 5 copies."
+msgstr "De 1 à 5 exemplaires."
+
+#. module: his_hr_documents
+#: model_terms:ir.ui.view,arch_db:his_hr_documents.his_hr_work_attestation_view_form
+msgid "Generate"
+msgstr "Produire"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__date_generated
+msgid "Generated On"
+msgstr "Générée le"
 
 #. module: his_hr_documents
 #: model:ir.model.fields.selection,name:his_hr_documents.selection__res_company__his_doc_code__his
@@ -71,9 +428,29 @@ msgid "HIS"
 msgstr "HIS"
 
 #. module: his_hr_documents
+#. odoo-python
+#: code:addons/his_hr_documents/models/his_hr_work_attestation.py:0
+msgid "HR Administration handles work attestations."
+msgstr "L'Administration RH traite les attestations de travail."
+
+#. module: his_hr_documents
+#: model:ir.model,name:his_hr_documents.model_his_hr_doc_mixin
+msgid "HR Document Labels"
+msgstr "Libellés des documents RH"
+
+#. module: his_hr_documents
 #: model_terms:ir.ui.view,arch_db:his_hr_documents.view_company_form_hr_documents
 msgid "HR Documents"
 msgstr "Documents RH"
+
+#. module: his_hr_documents
+#: model_terms:ir.ui.view,arch_db:his_hr_documents.his_hr_work_attestation_view_form
+msgid ""
+"HR prepares the attestation and tells you when the signed copy is ready to "
+"collect at the HR office."
+msgstr ""
+"La RH prépare l'attestation et vous prévient quand l'exemplaire signé est "
+"prêt à retirer au bureau RH."
 
 #. module: his_hr_documents
 #: model:ir.model.fields.selection,name:his_hr_documents.selection__res_company__his_doc_code__htc
@@ -81,6 +458,233 @@ msgid "HTC"
 msgstr "HTC"
 
 #. module: his_hr_documents
+#: model:ir.model.fields.selection,name:his_hr_documents.selection__his_hr_work_attestation__state__handed
+#: model_terms:ir.ui.view,arch_db:his_hr_documents.his_hr_work_attestation_view_form
+msgid "Handed Over"
+msgstr "Remis"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__has_message
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__has_message
+msgid "Has Message"
+msgstr "A un message"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__his_can_decide
+msgid "His Can Decide"
+msgstr "Peut décider"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__his_can_done
+msgid "His Can Done"
+msgstr "Peut confirmer le retour"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_hr_leave__his_doc_accepted_box
+msgid "His Doc Accepted Box"
+msgstr "Document : case Accepté"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_doc_mixin__his_doc_address
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__his_doc_address
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__his_doc_address
+#: model:ir.model.fields,field_description:his_hr_documents.field_hr_leave__his_doc_address
+msgid "His Doc Address"
+msgstr "Document : adresse"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__his_doc_address_ar
+msgid "His Doc Address Ar"
+msgstr "Document : adresse (arabe)"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__his_doc_birth_date
+msgid "His Doc Birth Date"
+msgstr "Document : date de naissance"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__his_doc_birth_place
+msgid "His Doc Birth Place"
+msgstr "Document : lieu de naissance"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__his_doc_date
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__his_doc_date
+#: model:ir.model.fields,field_description:his_hr_documents.field_hr_leave__his_doc_date
+msgid "His Doc Date"
+msgstr "Document : date"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_doc_mixin__his_doc_department_ar
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__his_doc_department_ar
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__his_doc_department_ar
+#: model:ir.model.fields,field_description:his_hr_documents.field_hr_leave__his_doc_department_ar
+msgid "His Doc Department Ar"
+msgstr "Document : département (arabe)"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__his_doc_departure
+msgid "His Doc Departure"
+msgstr "Document : départ"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__his_doc_destination
+msgid "His Doc Destination"
+msgstr "Document : destination"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__his_doc_employee
+msgid "His Doc Employee"
+msgstr "Document : salarié"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_doc_mixin__his_doc_employer_number
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__his_doc_employer_number
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__his_doc_employer_number
+#: model:ir.model.fields,field_description:his_hr_documents.field_hr_leave__his_doc_employer_number
+msgid "His Doc Employer Number"
+msgstr "Document : numéro employeur"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_hr_leave__his_doc_exit_time
+msgid "His Doc Exit Time"
+msgstr "Document : heure de sortie"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__his_doc_home
+msgid "His Doc Home"
+msgstr "Document : domicile"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__his_doc_job
+msgid "His Doc Job"
+msgstr "Document : poste"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_doc_mixin__his_doc_job_ar
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__his_doc_job_ar
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__his_doc_job_ar
+#: model:ir.model.fields,field_description:his_hr_documents.field_hr_leave__his_doc_job_ar
+msgid "His Doc Job Ar"
+msgstr "Document : poste (arabe)"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_doc_mixin__his_doc_legal_name
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__his_doc_legal_name
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__his_doc_legal_name
+#: model:ir.model.fields,field_description:his_hr_documents.field_hr_leave__his_doc_legal_name
+msgid "His Doc Legal Name"
+msgstr "Document : raison sociale"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_hr_leave__his_doc_manager
+msgid "His Doc Manager"
+msgstr "Document : responsable"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_doc_mixin__his_doc_name_ar
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__his_doc_name_ar
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__his_doc_name_ar
+#: model:ir.model.fields,field_description:his_hr_documents.field_hr_leave__his_doc_name_ar
+msgid "His Doc Name Ar"
+msgstr "Document : nom (arabe)"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__his_doc_purpose
+msgid "His Doc Purpose"
+msgstr "Document : objet"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_hr_leave__his_doc_reason
+msgid "His Doc Reason"
+msgstr "Document : motif"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__his_doc_ref_ar
+msgid "His Doc Ref Ar"
+msgstr "Document : référence (arabe)"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__his_doc_ref_label
+msgid "His Doc Ref Label"
+msgstr "Document : référence"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_hr_leave__his_doc_refused_box
+msgid "His Doc Refused Box"
+msgstr "Document : case Refusé"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__his_doc_return
+#: model:ir.model.fields,field_description:his_hr_documents.field_hr_leave__his_doc_return
+msgid "His Doc Return"
+msgstr "Document : retour"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_doc_mixin__his_doc_signatory
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__his_doc_signatory
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__his_doc_signatory
+#: model:ir.model.fields,field_description:his_hr_documents.field_hr_leave__his_doc_signatory
+msgid "His Doc Signatory"
+msgstr "Document : signataire"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__his_doc_ssnid
+msgid "His Doc Ssnid"
+msgstr "Document : numéro de sécurité sociale"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__his_doc_start_date
+msgid "His Doc Start Date"
+msgstr "Document : date d'entrée"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__his_doc_transport
+msgid "His Doc Transport"
+msgstr "Document : transport"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_doc_mixin__his_doc_worker_term
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__his_doc_worker_term
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__his_doc_worker_term
+#: model:ir.model.fields,field_description:his_hr_documents.field_hr_leave__his_doc_worker_term
+msgid "His Doc Worker Term"
+msgstr "Document : terme pour le salarié"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_doc_mixin__his_doc_worker_term_bi
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__his_doc_worker_term_bi
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__his_doc_worker_term_bi
+#: model:ir.model.fields,field_description:his_hr_documents.field_hr_leave__his_doc_worker_term_bi
+msgid "His Doc Worker Term Bi"
+msgstr "Document : terme pour le salarié (avec بـ)"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_hr_leave__his_is_exit_permit
+msgid "His Is Exit Permit"
+msgstr "Est une permission de sortie"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__his_is_hr
+msgid "His Is Hr"
+msgstr "Tâche RH"
+
+#. module: his_hr_documents
+#. odoo-python
+#: code:addons/his_hr_documents/models/his_hr_work_attestation.py:0
+msgid ""
+"Hourly teachers get the teaching attestation of Faculty Affairs, not a work "
+"attestation."
+msgstr ""
+"Les vacataires reçoivent l'attestation d'enseignement des Affaires "
+"professorales, pas une attestation de travail."
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_doc_mixin__id
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__id
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__id
+#: model:ir.model.fields,field_description:his_hr_documents.field_hr_leave__id
+#: model:ir.model.fields,field_description:his_hr_documents.field_hr_leave_type__id
 #: model:ir.model.fields,field_description:his_hr_documents.field_ir_actions_report__id
 #: model:ir.model.fields,field_description:his_hr_documents.field_res_company__id
 msgid "ID"
@@ -90,6 +694,55 @@ msgstr "ID"
 #: model:ir.model.fields.selection,name:his_hr_documents.selection__res_company__his_doc_code__ira
 msgid "IRA"
 msgstr "IRA"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__activity_exception_icon
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__activity_exception_icon
+msgid "Icon"
+msgstr "Icône"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,help:his_hr_documents.field_his_hr_mission__activity_exception_icon
+#: model:ir.model.fields,help:his_hr_documents.field_his_hr_work_attestation__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr "Icône pour indiquer une activité d'exception."
+
+#. module: his_hr_documents
+#: model:ir.model.fields,help:his_hr_documents.field_his_hr_mission__message_needaction
+#: model:ir.model.fields,help:his_hr_documents.field_his_hr_work_attestation__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "Si coché, de nouveaux messages demandent votre attention."
+
+#. module: his_hr_documents
+#: model:ir.model.fields,help:his_hr_documents.field_his_hr_mission__message_has_error
+#: model:ir.model.fields,help:his_hr_documents.field_his_hr_mission__message_has_sms_error
+#: model:ir.model.fields,help:his_hr_documents.field_his_hr_work_attestation__message_has_error
+#: model:ir.model.fields,help:his_hr_documents.field_his_hr_work_attestation__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "Si coché, certains messages ont une erreur d'envoi."
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__message_is_follower
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__message_is_follower
+msgid "Is Follower"
+msgstr "Est un abonné"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__job_id
+msgid "Job"
+msgstr "Poste"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__write_uid
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__write_uid
+msgid "Last Updated by"
+msgstr "Dernière mise à jour par"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__write_date
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__write_date
+msgid "Last Updated on"
+msgstr "Dernière mise à jour le"
 
 #. module: his_hr_documents
 #: model:ir.model.fields,field_description:his_hr_documents.field_res_company__his_doc_legal_name
@@ -112,6 +765,264 @@ msgid "Letterhead, Next Pages"
 msgstr "En-tête, pages suivantes"
 
 #. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__message_has_error
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__message_has_error
+msgid "Message Delivery error"
+msgstr "Erreur d'envoi du message"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__message_ids
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__message_ids
+msgid "Messages"
+msgstr "Messages"
+
+#. module: his_hr_documents
+#. odoo-python
+#: code:addons/his_hr_documents/models/his_hr_mission.py:0
+msgid "Mission"
+msgstr "Mission"
+
+#. module: his_hr_documents
+#: model:his.hr.document.type,name:his_hr_documents.doc_type_mission_order
+#: model:ir.model,name:his_hr_documents.model_his_hr_mission
+msgid "Mission Order"
+msgstr "Ordre de mission"
+
+#. module: his_hr_documents
+#: model:ir.actions.report,name:his_hr_documents.report_mission_order
+msgid "Mission Order (D6)"
+msgstr "Ordre de mission (D6)"
+
+#. module: his_hr_documents
+#: model:ir.actions.act_window,name:his_hr_documents.action_his_hr_mission
+#: model:ir.ui.menu,name:his_hr_documents.menu_his_hr_mission
+msgid "Mission Orders"
+msgstr "Ordres de mission"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__leave_id
+msgid "Mission Time Off"
+msgstr "Absence de mission"
+
+#. module: his_hr_documents
+#. odoo-python
+#: code:addons/his_hr_documents/models/his_hr_mission.py:0
+msgid "Mission order"
+msgstr "Ordre de mission"
+
+#. module: his_hr_documents
+#. odoo-python
+#: code:addons/his_hr_documents/models/his_hr_mission.py:0
+msgid "Mission order %s approved."
+msgstr "Ordre de mission %s approuvé."
+
+#. module: his_hr_documents
+#. odoo-python
+#: code:addons/his_hr_documents/models/his_hr_mission.py:0
+msgid "Mission order of %s: approve or refuse"
+msgstr "Ordre de mission de %s : approuver ou refuser"
+
+#. module: his_hr_documents
+#. odoo-python
+#: code:addons/his_hr_documents/models/his_hr_mission.py:0
+msgid "Mission: %s"
+msgstr "Mission : %s"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__my_activity_date_deadline
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr "Échéance de mon activité"
+
+#. module: his_hr_documents
+#: model:ir.actions.act_window,name:his_hr_documents.action_his_hr_mission_mine
+#: model:ir.ui.menu,name:his_hr_documents.menu_his_my_missions
+msgid "My Missions"
+msgstr "Mes missions"
+
+#. module: his_hr_documents
+#: model:ir.actions.act_window,name:his_hr_documents.action_his_hr_work_attestation_mine
+#: model:ir.ui.menu,name:his_hr_documents.menu_his_my_work_attestations
+msgid "My Work Attestations"
+msgstr "Mes attestations de travail"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__activity_calendar_event_id
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__activity_calendar_event_id
+msgid "Next Activity Calendar Event"
+msgstr "Événement agenda de la prochaine activité"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__activity_date_deadline
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr "Échéance de la prochaine activité"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__activity_summary
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__activity_summary
+msgid "Next Activity Summary"
+msgstr "Résumé de la prochaine activité"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__activity_type_id
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__activity_type_id
+msgid "Next Activity Type"
+msgstr "Type de la prochaine activité"
+
+#. module: his_hr_documents
+#: model_terms:ir.actions.act_window,help:his_hr_documents.action_his_hr_mission_mine
+msgid "No mission"
+msgstr "Aucune mission"
+
+#. module: his_hr_documents
+#: model_terms:ir.actions.act_window,help:his_hr_documents.action_his_hr_mission
+msgid "No mission order"
+msgstr "Aucun ordre de mission"
+
+#. module: his_hr_documents
+#: model_terms:ir.actions.act_window,help:his_hr_documents.action_his_hr_work_attestation
+msgid "No work attestation to prepare"
+msgstr "Aucune attestation de travail à préparer"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,help:his_hr_documents.field_hr_leave_type__his_system_only
+msgid ""
+"Nobody requests or changes this time off by hand: Odoo creates it from "
+"another record (Business Mission: the mission order)."
+msgstr ""
+"Personne ne demande ni ne modifie cette absence à la main : Odoo la crée "
+"depuis un autre enregistrement (Mission : l'ordre de mission)."
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__message_needaction_counter
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__message_needaction_counter
+msgid "Number of Actions"
+msgstr "Nombre d'actions"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__message_has_error_counter
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__message_has_error_counter
+msgid "Number of errors"
+msgstr "Nombre d'erreurs"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,help:his_hr_documents.field_his_hr_mission__message_needaction_counter
+#: model:ir.model.fields,help:his_hr_documents.field_his_hr_work_attestation__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "Nombre de messages demandant une action"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,help:his_hr_documents.field_his_hr_mission__message_has_error_counter
+#: model:ir.model.fields,help:his_hr_documents.field_his_hr_work_attestation__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "Nombre de messages avec une erreur d'envoi"
+
+#. module: his_hr_documents
+#. odoo-python
+#: code:addons/his_hr_documents/models/his_hr_mission.py:0
+msgid "On your own mission order you only write your actual return."
+msgstr ""
+"Sur votre propre ordre de mission, vous n'écrivez que votre retour réel."
+
+#. module: his_hr_documents
+#. odoo-python
+#: code:addons/his_hr_documents/models/his_hr_mission.py:0
+msgid ""
+"Only HR Administration or the person who decides cancels an approved order."
+msgstr ""
+"Seule l'Administration RH ou la personne qui décide annule un ordre "
+"approuvé."
+
+#. module: his_hr_documents
+#. odoo-python
+#: code:addons/his_hr_documents/models/his_hr_mission.py:0
+msgid "Only a draft mission order is sent for a decision."
+msgstr "Seul un ordre de mission en brouillon s'envoie pour décision."
+
+#. module: his_hr_documents
+#. odoo-python
+#: code:addons/his_hr_documents/models/his_hr_mission.py:0
+msgid "Only a mission order waiting for a decision can be approved."
+msgstr "Seul un ordre de mission en attente de décision peut être approuvé."
+
+#. module: his_hr_documents
+#. odoo-python
+#: code:addons/his_hr_documents/models/his_hr_mission.py:0
+msgid "Only a mission order waiting for a decision can be refused."
+msgstr "Seul un ordre de mission en attente de décision peut être refusé."
+
+#. module: his_hr_documents
+#. odoo-python
+#: code:addons/his_hr_documents/models/his_hr_work_attestation.py:0
+msgid "Only a requested attestation is generated."
+msgstr "Seule une attestation demandée se génère."
+
+#. module: his_hr_documents
+#. odoo-python
+#: code:addons/his_hr_documents/models/his_hr_mission.py:0
+msgid "Only an approved mission order is closed."
+msgstr "Seul un ordre de mission approuvé se clôt."
+
+#. module: his_hr_documents
+#. odoo-python
+#: code:addons/his_hr_documents/models/his_hr_work_attestation.py:0
+msgid "Only an attestation ready to collect is handed over."
+msgstr "Seule une attestation prête à retirer se remet."
+
+#. module: his_hr_documents
+#: model_terms:ir.ui.view,arch_db:his_hr_documents.hr_leave_view_form_his_documents
+msgid "Only if the employee already left (emergency): why"
+msgstr "Seulement si le salarié est déjà sorti (urgence) : pourquoi"
+
+#. module: his_hr_documents
+#. odoo-python
+#: code:addons/his_hr_documents/models/his_hr_mission.py:0
+msgid ""
+"Only the employee's manager or HR Administration files a mission order."
+msgstr ""
+"Seul le responsable du salarié ou l'Administration RH saisit un ordre de "
+"mission."
+
+#. module: his_hr_documents
+#. odoo-python
+#: code:addons/his_hr_documents/models/his_hr_mission.py:0
+msgid "Only the person who filed the mission order sends it."
+msgstr "Seule la personne qui a saisi l'ordre de mission l'envoie."
+
+#. module: his_hr_documents
+#. odoo-python
+#: code:addons/his_hr_documents/models/his_hr_mission.py:0
+msgid "Only the person who filed the mission order, or HR, cancels it."
+msgstr "Seule la personne qui a saisi l'ordre de mission, ou la RH, l'annule."
+
+#. module: his_hr_documents
+#: model:ir.model.fields,help:his_hr_documents.field_his_hr_work_attestation__purpose
+msgid "Optional: what the attestation is for (bank, visa, administration)."
+msgstr ""
+"Facultatif : à quoi sert l'attestation (banque, visa, administration)."
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__document_id
+msgid "Order in the File"
+msgstr "Ordre au dossier"
+
+#. module: his_hr_documents
+#: model:ir.model.fields.selection,name:his_hr_documents.selection__his_hr_mission__transport__other
+msgid "Other"
+msgstr "Autre"
+
+#. module: his_hr_documents
+#: model:ir.model.fields.selection,name:his_hr_documents.selection__his_hr_mission__transport__own_vehicle
+msgid "Own Vehicle"
+msgstr "Véhicule personnel"
+
+#. module: his_hr_documents
+#: model:ir.model.fields.selection,name:his_hr_documents.selection__his_hr_mission__transport__plane
+msgid "Plane"
+msgstr "Avion"
+
+#. module: his_hr_documents
 #: model:ir.model.fields,help:his_hr_documents.field_res_company__his_doc_code
 msgid ""
 "Printed in the register numbers (N° 0001/RH/HIS/2026) and picks the shipped "
@@ -121,9 +1032,116 @@ msgstr ""
 "le papier à en-tête livré."
 
 #. module: his_hr_documents
+#: model:ir.model.fields,help:his_hr_documents.field_hr_leave_type__his_doc_report_id
+msgid ""
+"Printed on the company letterhead when the time off is validated, and filed "
+"in the employee's file. Empty: the standard leave certificate."
+msgstr ""
+"Imprimé sur le papier à en-tête de la société à la validation de l'absence, "
+"et classé dans le dossier du salarié. Vide : le titre de congé standard."
+
+#. module: his_hr_documents
+#: model:ir.model.fields.selection,name:his_hr_documents.selection__his_hr_mission__transport__public_transport
+msgid "Public Transport"
+msgstr "Transport public"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__purpose
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__purpose
+msgid "Purpose"
+msgstr "Objet"
+
+#. module: his_hr_documents
+#: model:ir.model.fields.selection,name:his_hr_documents.selection__his_hr_work_attestation__state__ready
+#: model_terms:ir.ui.view,arch_db:his_hr_documents.his_hr_work_attestation_view_search
+msgid "Ready to Collect"
+msgstr "Prête à retirer"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_hr_leave__his_late_reason
+msgid "Recorded After the Exit Because"
+msgstr "Enregistrée après la sortie parce que"
+
+#. module: his_hr_documents
+#. odoo-python
+#: code:addons/his_hr_documents/models/hr_leave.py:0
+msgid "Recorded after the exit by %(user)s: %(reason)s"
+msgstr "Enregistrée après la sortie par %(user)s : %(reason)s"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__his_doc_ref
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__his_doc_ref
+msgid "Reference"
+msgstr "Référence"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__refusal_reason
+msgid "Refusal Reason"
+msgstr "Motif du refus"
+
+#. module: his_hr_documents
+#: model_terms:ir.ui.view,arch_db:his_hr_documents.his_hr_mission_view_form
+msgid "Refuse"
+msgstr "Refuser"
+
+#. module: his_hr_documents
+#: model:ir.model.fields.selection,name:his_hr_documents.selection__his_hr_mission__state__refused
+msgid "Refused"
+msgstr "Refusé"
+
+#. module: his_hr_documents
+#. odoo-python
+#: code:addons/his_hr_documents/models/his_hr_mission.py:0
+msgid "Refused: %s"
+msgstr "Refusée : %s"
+
+#. module: his_hr_documents
 #: model:ir.model,name:his_hr_documents.model_ir_actions_report
 msgid "Report Action"
 msgstr "Action de rapport"
+
+#. module: his_hr_documents
+#: model_terms:ir.actions.act_window,help:his_hr_documents.action_his_hr_work_attestation_mine
+msgid "Request a work attestation"
+msgstr "Demander une attestation de travail"
+
+#. module: his_hr_documents
+#: model:ir.model.fields.selection,name:his_hr_documents.selection__his_hr_work_attestation__state__requested
+msgid "Requested"
+msgstr "Demandée"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__requested_by_id
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__requested_by_id
+msgid "Requested By"
+msgstr "Demandé par"
+
+#. module: his_hr_documents
+#: model_terms:ir.ui.view,arch_db:his_hr_documents.his_hr_work_attestation_view_list
+msgid "Requested On"
+msgstr "Demandée le"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__activity_user_id
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__activity_user_id
+msgid "Responsible User"
+msgstr "Utilisateur responsable"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__date_return
+msgid "Return"
+msgstr "Retour"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__message_has_sms_error
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "Erreur d'envoi SMS"
+
+#. module: his_hr_documents
+#: model_terms:ir.ui.view,arch_db:his_hr_documents.his_hr_mission_view_form
+msgid "Send to the Executive Director"
+msgstr "Envoyer au Directeur exécutif"
 
 #. module: his_hr_documents
 #. odoo-python
@@ -134,9 +1152,296 @@ msgstr ""
 "RH)."
 
 #. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__state
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__state
+msgid "State"
+msgstr "État"
+
+#. module: his_hr_documents
+#: model_terms:ir.ui.view,arch_db:his_hr_documents.his_hr_mission_view_search
+msgid "Status"
+msgstr "Statut"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,help:his_hr_documents.field_his_hr_mission__activity_state
+#: model:ir.model.fields,help:his_hr_documents.field_his_hr_work_attestation__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+"Statut basé sur les activités\n"
+"En retard : la date d'échéance est déjà dépassée\n"
+"Aujourd'hui : la date de l'activité est aujourd'hui\n"
+"Planifié : activités futures."
+
+#. module: his_hr_documents
+#. odoo-python
+#: code:addons/his_hr_documents/models/res_company.py:0
+msgid ""
+"The HR documents register of %s is missing: set its Document Code again."
+msgstr ""
+"Le registre des documents RH de %s est introuvable : renseignez à nouveau "
+"son code de document."
+
+#. module: his_hr_documents
+#. odoo-python
+#: code:addons/his_hr_documents/models/his_hr_mission.py:0
+msgid "The actual return must be after the departure."
+msgstr "Le retour réel doit être après le départ."
+
+#. module: his_hr_documents
+#. odoo-python
+#: code:addons/his_hr_documents/models/his_hr_mission.py:0
+msgid "The employee or HR Administration confirms the return."
+msgstr "Le salarié ou l'Administration RH confirme le retour."
+
+#. module: his_hr_documents
+#: model:ir.model.fields,help:his_hr_documents.field_his_hr_mission__job_id
+msgid "The employee's job on the approval day."
+msgstr "Le poste du salarié le jour de l'approbation."
+
+#. module: his_hr_documents
+#: model_terms:ir.actions.act_window,help:his_hr_documents.action_his_hr_mission
+msgid ""
+"The manager or HR files the order: destination, purpose, transport, "
+"departure and return. The Executive Director decides; on approval the order "
+"is numbered, filed and the mission time off is set."
+msgstr ""
+"Le responsable ou la RH saisit l'ordre : destination, objet, transport, "
+"départ et retour. Le Directeur exécutif décide ; à l'approbation, l'ordre "
+"est numéroté, classé et l'absence de mission posée."
+
+#. module: his_hr_documents
+#: model_terms:ir.actions.act_window,help:his_hr_documents.action_his_hr_mission_mine
+msgid ""
+"The mission orders your manager gives you appear here. Back from a mission, "
+"confirm your actual return."
+msgstr ""
+"Les ordres de mission que vous donne votre responsable apparaissent ici. Au "
+"retour, confirmez votre retour réel."
+
+#. module: his_hr_documents
+#: model:ir.model.constraint,message:his_hr_documents.constraint_his_hr_mission_his_dates
+msgid "The return must be after the departure."
+msgstr "Le retour doit être après le départ."
+
+#. module: his_hr_documents
+#. odoo-python
+#: code:addons/his_hr_documents/models/his_hr_work_attestation.py:0
+msgid "This attestation is closed."
+msgstr "Cette attestation est close."
+
+#. module: his_hr_documents
+#. odoo-python
+#: code:addons/his_hr_documents/models/his_hr_mission.py:0
+msgid "This mission order is closed."
+msgstr "Cet ordre de mission est clos."
+
+#. module: his_hr_documents
+#. odoo-python
+#: code:addons/his_hr_documents/models/his_hr_mission.py:0
+msgid ""
+"This mission order is decided by the Executive Director (by the HR Manager "
+"for theirs)."
+msgstr ""
+"Cet ordre de mission est décidé par le Directeur exécutif (par la "
+"Responsable RH pour les siens)."
+
+#. module: his_hr_documents
+#. odoo-python
+#: code:addons/his_hr_documents/models/his_hr_mission.py:0
+msgid ""
+"This mission overlaps %(leave)s (%(state)s): cancel or change it first."
+msgstr ""
+"Cette mission chevauche %(leave)s (%(state)s) : annulez-la ou modifiez-la "
+"d'abord."
+
+#. module: his_hr_documents
+#. odoo-python
+#: code:addons/his_hr_documents/models/hr_leave.py:0
+msgid "This time off follows its mission order: change the mission instead."
+msgstr "Cette absence suit son ordre de mission : modifiez plutôt la mission."
+
+#. module: his_hr_documents
+#. odoo-python
+#: code:addons/his_hr_documents/models/hr_leave.py:0
+msgid "This time off is created by Odoo from its mission order."
+msgstr "Cette absence est créée par Odoo depuis son ordre de mission."
+
+#. module: his_hr_documents
+#: model:ir.model,name:his_hr_documents.model_hr_leave
+msgid "Time Off"
+msgstr "Congé"
+
+#. module: his_hr_documents
+#: model:ir.model,name:his_hr_documents.model_hr_leave_type
+#: model:ir.model.fields,field_description:his_hr_documents.field_hr_leave__holiday_status_id
+msgid "Time Off Type"
+msgstr "Type d'absence"
+
+#. module: his_hr_documents
+#: model_terms:ir.ui.view,arch_db:his_hr_documents.his_hr_work_attestation_view_search
+msgid "To Generate"
+msgstr "À générer"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__transport
+msgid "Transport"
+msgstr "Moyen de transport"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__transport_note
+msgid "Transport Details"
+msgstr "Précision sur le transport"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,help:his_hr_documents.field_his_hr_mission__activity_exception_decoration
+#: model:ir.model.fields,help:his_hr_documents.field_his_hr_work_attestation__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr "Type de l'activité d'exception sur l'enregistrement."
+
+#. module: his_hr_documents
+#. odoo-python
+#: code:addons/his_hr_documents/models/his_hr_mission.py:0
+#: code:addons/his_hr_documents/models/his_hr_work_attestation.py:0
+msgid "Use the buttons."
+msgstr "Utilisez les boutons."
+
+#. module: his_hr_documents
+#: model_terms:ir.ui.view,arch_db:his_hr_documents.his_hr_mission_view_search
+msgid "Waiting for a Decision"
+msgstr "En attente d'une décision"
+
+#. module: his_hr_documents
+#: model:ir.model.fields.selection,name:his_hr_documents.selection__his_hr_mission__state__waiting
+msgid "Waiting for the Executive Director"
+msgstr "En attente du Directeur exécutif"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_mission__website_message_ids
+#: model:ir.model.fields,field_description:his_hr_documents.field_his_hr_work_attestation__website_message_ids
+msgid "Website Messages"
+msgstr "Messages du site web"
+
+#. module: his_hr_documents
+#: model:ir.model.fields,help:his_hr_documents.field_his_hr_mission__website_message_ids
+#: model:ir.model.fields,help:his_hr_documents.field_his_hr_work_attestation__website_message_ids
+msgid "Website communication history"
+msgstr "Historique des communications du site web"
+
+#. module: his_hr_documents
+#: model_terms:ir.ui.view,arch_db:his_hr_documents.his_hr_mission_view_form
+msgid "Why the employee travels"
+msgstr "Pourquoi le salarié se déplace"
+
+#. module: his_hr_documents
 #: model:ir.model.fields,field_description:his_hr_documents.field_res_company__his_doc_worker_term_ar
 msgid "Word for the Employee (Arabic)"
 msgstr "Terme pour le salarié (arabe)"
+
+#. module: his_hr_documents
+#. odoo-python
+#: code:addons/his_hr_documents/models/his_hr_work_attestation.py:0
+#: model:his.hr.document.type,name:his_hr_documents.doc_type_work_attestation
+#: model:ir.model,name:his_hr_documents.model_his_hr_work_attestation
+msgid "Work Attestation"
+msgstr "Attestation de travail"
+
+#. module: his_hr_documents
+#: model:ir.actions.report,name:his_hr_documents.report_work_attestation
+msgid "Work Attestation (D5)"
+msgstr "Attestation de travail (D5)"
+
+#. module: his_hr_documents
+#: model:ir.actions.act_window,name:his_hr_documents.action_his_hr_work_attestation
+#: model:ir.ui.menu,name:his_hr_documents.menu_his_hr_work_attestation
+msgid "Work Attestations"
+msgstr "Attestations de travail"
+
+#. module: his_hr_documents
+#. odoo-python
+#: code:addons/his_hr_documents/models/his_hr_work_attestation.py:0
+msgid "Work attestation"
+msgstr "Attestation de travail"
+
+#. module: his_hr_documents
+#. odoo-python
+#: code:addons/his_hr_documents/models/his_hr_work_attestation.py:0
+msgid "Work attestation of %s: generate it"
+msgstr "Attestation de travail de %s : à générer"
+
+#. module: his_hr_documents
+#. odoo-python
+#: code:addons/his_hr_documents/models/his_hr_mission.py:0
+msgid "Write the reason for the cancellation first."
+msgstr "Écrivez d'abord le motif de l'annulation."
+
+#. module: his_hr_documents
+#. odoo-python
+#: code:addons/his_hr_documents/models/his_hr_mission.py:0
+msgid "Write the reason for the refusal first."
+msgstr "Écrivez d'abord le motif du refus."
+
+#. module: his_hr_documents
+#. odoo-python
+#: code:addons/his_hr_documents/models/hr_leave.py:0
+msgid "Write the reason of the exit."
+msgstr "Écrivez le motif de la sortie."
+
+#. module: his_hr_documents
+#. odoo-python
+#: code:addons/his_hr_documents/models/hr_leave.py:0
+msgid "Write why this exit permit is recorded after the exit."
+msgstr "Écrivez pourquoi cette permission est enregistrée après la sortie."
+
+#. module: his_hr_documents
+#. odoo-python
+#: code:addons/his_hr_documents/models/his_hr_mission.py:0
+msgid "You can only write the reason of your decision."
+msgstr "Vous n'écrivez que le motif de votre décision."
+
+#. module: his_hr_documents
+#. odoo-python
+#: code:addons/his_hr_documents/models/his_hr_work_attestation.py:0
+msgid "You cancel your own request while it is requested only."
+msgstr "Vous n'annulez votre propre demande que tant qu'elle est demandée."
+
+#. module: his_hr_documents
+#. odoo-python
+#: code:addons/his_hr_documents/models/his_hr_mission.py:0
+msgid "You cannot decide on a mission order you filed or that sends you."
+msgstr ""
+"Vous ne décidez pas d'un ordre de mission que vous avez saisi ou qui vous "
+"envoie en mission."
+
+#. module: his_hr_documents
+#. odoo-python
+#: code:addons/his_hr_documents/models/his_hr_work_attestation.py:0
+msgid "You request a work attestation for yourself only."
+msgstr "Vous ne demandez une attestation de travail que pour vous-même."
+
+#. module: his_hr_documents
+#. odoo-python
+#: code:addons/his_hr_documents/models/his_hr_work_attestation.py:0
+msgid ""
+"Your work attestation is ready: collect the signed copy at the HR office."
+msgstr ""
+"Votre attestation de travail est prête : retirez l'exemplaire signé au "
+"bureau RH."
+
+#. module: his_hr_documents
+#. odoo-python
+#: code:addons/his_hr_documents/models/his_hr_mission.py:0
+msgid "cancelled"
+msgstr "annulé"
+
+#. module: his_hr_documents
+#. odoo-python
+#: code:addons/his_hr_documents/models/his_hr_work_attestation.py:0
+msgid "date of birth"
+msgstr "date de naissance"
 
 #. module: his_hr_documents
 #: model:ir.model.fields,help:his_hr_documents.field_res_company__his_doc_legal_name
@@ -145,10 +1450,30 @@ msgstr "ex. SARL HIGHER INSTITUTE OF SCIENCES"
 
 #. module: his_hr_documents
 #. odoo-python
-#: code:addons/his_hr_documents/models/res_company.py:0
-#, python-format
-msgid ""
-"The HR documents register of %s is missing: set its Document Code again."
-msgstr ""
-"Le registre des documents RH de %s est introuvable : renseignez à nouveau "
-"son code de document."
+#: code:addons/his_hr_documents/models/his_hr_work_attestation.py:0
+msgid "job"
+msgstr "poste"
+
+#. module: his_hr_documents
+#. odoo-python
+#: code:addons/his_hr_documents/models/his_hr_work_attestation.py:0
+msgid "place of birth"
+msgstr "lieu de naissance"
+
+#. module: his_hr_documents
+#. odoo-python
+#: code:addons/his_hr_documents/models/his_hr_work_attestation.py:0
+msgid "private address"
+msgstr "adresse personnelle"
+
+#. module: his_hr_documents
+#. odoo-python
+#: code:addons/his_hr_documents/models/his_hr_work_attestation.py:0
+msgid "social security number"
+msgstr "numéro de sécurité sociale"
+
+#. module: his_hr_documents
+#. odoo-python
+#: code:addons/his_hr_documents/models/his_hr_work_attestation.py:0
+msgid "start date of the first contract"
+msgstr "date de début du premier contrat"

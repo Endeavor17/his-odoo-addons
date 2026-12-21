@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_his_my_missions" name="My Missions" parent="his_hr_dossier.menu_hr_files_employees"
+        action="action_his_hr_mission_mine" sequence="46" groups="his_hr_leave.group_hr_employee"/>
+    <menuitem id="menu_his_my_work_attestations" name="My Work Attestations" parent="his_hr_dossier.menu_hr_files_employees"
+        action="action_his_hr_work_attestation_mine" sequence="47" groups="his_hr_leave.group_hr_employee"/>
+    <menuitem id="menu_his_hr_mission" name="Mission Orders" parent="his_hr_dossier.menu_hr_files_employees"
+        action="action_his_hr_mission" sequence="70"
+        groups="his_hr_dossier.group_hr_admin,his_hr_dossier.group_hr_team_manager,his_hr_dossier.group_hr_director"/>
+    <menuitem id="menu_his_hr_work_attestation" name="Work Attestations" parent="his_hr_dossier.menu_hr_files_employees"
+        action="action_his_hr_work_attestation" sequence="72" groups="his_hr_dossier.group_hr_admin"/>
+</odoo>

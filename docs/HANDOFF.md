@@ -5,7 +5,19 @@ modules, deployment, current state and known gaps. **Keep it current**: update
 the "State" and "Open items" sections in the same PR as the work that changes
 them.
 
-- Last updated: **2026-12-21** (later): **HR administrative documents, PR 1** (branch `feature/hr-admin-documents`,
+- Last updated: **2026-12-21** (evening): **HR administrative documents, PR 2** (branch
+  `feature/hr-admin-processes`, plan `docs/superpowers/plans/2026-12-21-hr-admin-documents-pr2.md`,
+  `his_hr_documents` 19.0.1.1.0). Three processes with HR's own forms as py3o templates (wording and layout of pages
+  3, 5, 6 of `DOCUMENTS_RH_HIS.pdf`, company letterhead and «العامل»/«الموظف» per company): **exit / absence
+  permit** = leave type in hours decided by the manager, D3 filed at validation (no number), HR records one after
+  the exit with a reason; **mission order** `his.hr.mission` (manager or HR files, Executive Director decides, HR
+  Manager for the Director's own), numbered D6 + validated "Business Mission" time off (hidden, Odoo-only),
+  overlap blocks, cancel and early return handled; **work attestation** `his.hr.work.attestation` (employee asks
+  in HR Files > My Work Attestations, HR generates D5, missing data listed, vacataires refused).
+  `hr.leave.type.his_doc_report_id` picks the form printed at validation (PR 3 wires D7/D8). Not done: My Space
+  button (other PR), staging install (`-u his_hr_documents`), HR's answers (permit paid? D6 "العنوان الإداري" =
+  company Arabic address for now). Template generator outside the repo: `~/sod-fix/ad-work/pr2/make_forms.py`.
+- 2026-12-21 (later): **HR administrative documents, PR 1** (branch `feature/hr-admin-documents`,
   spec `docs/superpowers/specs/2026-12-21-hr-admin-documents-design.md`, plan `...-pr1.md`). New module
   `his_hr_documents` (company document code HIS/HTC/IRA, legal name, employer number, letterheads, yearly no-gap
   register `N° 0001/RH/<CODE>/<YEAR>`, HR Files > Configuration > Document Templates); `his_report_templates` swaps

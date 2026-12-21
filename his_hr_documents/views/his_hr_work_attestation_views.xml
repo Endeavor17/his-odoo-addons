@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="his_hr_work_attestation_view_list" model="ir.ui.view">
+        <field name="name">his.hr.work.attestation.list</field>
+        <field name="model">his.hr.work.attestation</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state in ('handed', 'cancelled')" class="o_his_ui">
+                <field name="create_date" string="Requested On" widget="date"/>
+                <field name="employee_id"/>
+                <field name="purpose" optional="show"/>
+                <field name="copies" optional="show"/>
+                <field name="his_doc_ref" optional="show"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+    <record id="his_hr_work_attestation_view_form" model="ir.ui.view">
+        <field name="name">his.hr.work.attestation.form</field>
+        <field name="model">his.hr.work.attestation</field>
+        <field name="arch" type="xml">
+            <form class="o_his_ui">
+                <header>
+                    <button name="action_his_generate" type="object" string="Generate" class="btn-primary"
+                        invisible="state != 'requested' or not id" groups="his_hr_dossier.group_hr_admin"/>
+                    <button name="action_his_handed" type="object" string="Handed Over" class="btn-primary"
+                        invisible="state != 'ready'" groups="his_hr_dossier.group_hr_admin"/>
+                    <button name="action_his_cancel" type="object" string="Cancel the Request"
+                        invisible="not id or state not in ('requested', 'ready') or (state == 'ready' and not his_is_hr)"
+                        confirm="Cancel this request?"/>
+                    <field name="his_is_hr" invisible="1"/>
+                    <field name="state" widget="statusbar" statusbar_visible="requested,ready,handed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="his_doc_ref" readonly="1" invisible="not his_doc_ref"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="employee_id" readonly="id or not his_is_hr" force_save="1" options="{'no_create': True}"/>
+                            <field name="purpose" readonly="id and not his_is_hr"/>
+                            <field name="copies" readonly="id and not his_is_hr"/>
+                        </group>
+                        <group>
+                            <field name="requested_by_id" invisible="not id"/>
+                            <field name="date_generated" invisible="not date_generated"/>
+                            <field name="document_id" invisible="not document_id"/>
+                        </group>
+                    </group>
+                    <div class="text-muted" invisible="id">
+                        HR prepares the attestation and tells you when the signed copy is ready to collect at the HR office.
+                    </div>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="his_hr_work_attestation_view_search" model="ir.ui.view">
+        <field name="name">his.hr.work.attestation.search</field>
+        <field name="model">his.hr.work.attestation</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="employee_id"/>
+                <field name="his_doc_ref"/>
+                <filter name="requested" string="To Generate" domain="[('state', '=', 'requested')]"/>
+                <filter name="ready" string="Ready to Collect" domain="[('state', '=', 'ready')]"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_his_hr_work_attestation" model="ir.actions.act_window">
+        <field name="name">Work Attestations</field>
+        <field name="res_model">his.hr.work.attestation</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_requested': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No work attestation to prepare</p>
+            <p>Employees request their attestation from Odoo; HR can also request one for them. Generate it, have it signed, then mark it handed over.</p>
+        </field>
+    </record>
+    <record id="action_his_hr_work_attestation_mine" model="ir.actions.act_window">
+        <field name="name">My Work Attestations</field>
+        <field name="res_model">his.hr.work.attestation</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('employee_id.user_id', '=', uid)]</field>
+        <field name="context">{'edit': 0}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Request a work attestation</p>
+            <p>For a bank, a visa or an administration. HR tells you when the signed copy is ready to collect.</p>
+        </field>
+    </record>
+</odoo>
