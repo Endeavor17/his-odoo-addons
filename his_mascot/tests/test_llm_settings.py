@@ -183,7 +183,13 @@ class TestLlmSettings(HttpCase):
         who.update_field_translations("answer", {"fr_FR": "Je suis Zellij.", "ar_001": "أنا زليج."})
         step.name = "Zellij shows the way"
         step.body = "Untouched text"
+        action = self.env.ref("his_mascot.his_mascot_helper_action")
         self.env.flush_all()
+        # aide = html traduit par termes : on pose la valeur francaise telle qu'une ancienne base la porte
+        self.env.cr.execute(
+            "UPDATE ir_act_window SET help = help || jsonb_build_object('fr_FR', %s::text) WHERE id = %s",
+            ["<p>Ce que Zellij peut répondre.</p>", action.id],
+        )
         _migration("19.0.2.2.0").migrate(self.env.cr, "19.0.2.1.0")
         self.env.invalidate_all()
         self.assertEqual(who.answer, "I am Oblivious, the guide.")
@@ -191,3 +197,4 @@ class TestLlmSettings(HttpCase):
         self.assertEqual(who.with_context(lang="ar_001").answer, "أنا أوبليفيوس.")
         self.assertEqual(step.name, "Oblivious shows the way")
         self.assertEqual(step.body, "Untouched text")
+        self.assertIn("Ce que Oblivious peut", action.with_context(lang="fr_FR").help)

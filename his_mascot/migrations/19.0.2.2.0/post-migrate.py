@@ -8,6 +8,8 @@ COLUMNS = (
     ("his_mascot_answer", "link_label"),
     ("his_mascot_tour_step", "name"),
     ("his_mascot_tour_step", "body"),
+    # aide des listes vides (Aides, Modeles) : la mise a jour ne reecrit que l'anglais
+    ("ir_act_window", "help"),
 )
 
 
