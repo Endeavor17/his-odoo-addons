@@ -249,6 +249,63 @@ class TestProcesses(HisLeaveCase):
         self.assertEqual(weekend.state, "approved")
         self.assertFalse(weekend.leave_id)
 
+    def test_mission_overlap_is_checked_on_the_whole_days_of_its_leave(self):
+        # A morning permit, a mission the same afternoon: the mission time off covers the whole day.
+        self._permit(day=date(2027, 3, 22), start=8.0, end=12.0)
+        mission = self._mission(start=(2027, 3, 22, 13, 0), end=(2027, 3, 22, 17, 0))
+        mission.with_user(self.manager_user).action_his_submit()
+        with self.assertRaisesRegex(UserError, "Exit / Absence Permit"):
+            mission.with_user(self.director_user).action_his_approve()
+        self.assertEqual(self._next_number(), "N° 0001/RH/HIS/2027", "no number taken")
+
+    def test_mission_on_a_public_holiday_takes_no_leave(self):
+        self.env["resource.calendar.leaves"].create(
+            {
+                "name": "Public holiday (test)",
+                "date_from": utc(2027, 3, 22, 0, 0),
+                "date_to": utc(2027, 3, 22, 23, 59),
+                "calendar_id": self.company.resource_calendar_id.id,
+            }
+        )
+        mission = self._mission(start=(2027, 3, 22, 8, 0), end=(2027, 3, 22, 17, 0))
+        mission.with_user(self.manager_user).action_his_submit()
+        mission.with_user(self.director_user).action_his_approve()
+        self.assertEqual(mission.state, "approved")
+        self.assertFalse(mission.leave_id)
+
+    def test_mission_type_cannot_be_put_on_a_pending_leave(self):
+        permit = self._permit()
+        with self.assertRaisesRegex(UserError, "mission"):
+            permit.with_user(self.employee_user).write({"holiday_status_id": self.mission_type.id})
+
+    def test_mission_decider_is_never_the_employee_or_the_filer(self):
+        # The Director files the HR Manager's mission, the HR Manager files the Director's: nobody is left.
+        head_emp = self.head_user.employee_id
+        for filer, employee in ((self.director_user, head_emp), (self.head_user, self.director_emp)):
+            mission = (
+                self.env["his.hr.mission"]
+                .with_user(filer)
+                .sudo()
+                .create(
+                    {
+                        "employee_id": employee.id,
+                        "destination": "Ministry, Algiers",
+                        "purpose": "Accreditation file",
+                        "date_departure": utc(2027, 3, 15, 8, 0),
+                        "date_return": utc(2027, 3, 15, 17, 0),
+                    }
+                )
+            )
+            with self.assertRaisesRegex(UserError, "Nobody can decide"):
+                mission.with_user(filer).action_his_submit()
+            self.assertEqual(mission.state, "draft")
+        # The HR Manager's mission filed by HR Administration: the Director decides.
+        mission = self._mission(user=self.admin_user, employee=head_emp)
+        mission.with_user(self.admin_user).action_his_submit()
+        self.assertEqual(mission.sudo().activity_ids.user_id, self.director_user)
+        mission.with_user(self.director_user).action_his_approve()
+        self.assertEqual(mission.state, "approved")
+
     def test_mission_cancel_after_approval_and_done(self):
         mission = self._mission()
         mission.with_user(self.manager_user).action_his_submit()

@@ -874,6 +874,17 @@ msgid "No work attestation to prepare"
 msgstr "لا توجد شهادة عمل للتحضير"
 
 #. module: his_hr_documents
+#. odoo-python
+#: code:addons/his_hr_documents/models/his_hr_mission.py:0
+msgid ""
+"Nobody can decide this mission order: the Executive Director and the HR "
+"Manager are the employee or the person who filed it. Have someone else file "
+"it."
+msgstr ""
+"لا يمكن لأي أحد أن يقرر في أمر المهمة هذا: المدير التنفيذي ومسؤول الموارد "
+"البشرية هما الموظف أو الشخص الذي أعدّه. اطلبوا من شخص آخر إعداده."
+
+#. module: his_hr_documents
 #: model:ir.model.fields,help:his_hr_documents.field_hr_leave_type__his_system_only
 msgid ""
 "Nobody requests or changes this time off by hand: Odoo creates it from "

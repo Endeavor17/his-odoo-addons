@@ -85,5 +85,9 @@ Le module ne devine pas quelle société est laquelle. Sur chaque société, ong
   qu'une autre a quitté recommence ses numéros à 0001.
 - Le papier IRA (et HTC) des formulaires porte un filigrane dans le corps que la découpe perd : la RH doit fournir
   des fichiers de papier à en-tête vierges par société (à envoyer sur la société).
+- Un ordre de mission approuvé reste approuvé si son congé « Business Mission » est supprimé par un administrateur
+  des congés ou annulé par l'assistant de départ : annuler aussi l'ordre.
+- L'assistant de congés par lot (toute la société) ne peut pas refuser un congé de mission (réservé au système) :
+  annuler l'ordre de mission.
 - Un Template Designer qui n'est pas RH administrative ne voit pas ce menu : il passe par Paramètres ▸ Document
   Templates.

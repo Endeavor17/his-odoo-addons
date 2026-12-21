@@ -139,14 +139,21 @@ class HisHrMission(models.Model):
     # --- Who files, who decides -------------------------------------------------
 
     def _his_decider(self):
-        """The Executive Director signs the order; their own mission, or one they filed, goes to the HR Manager
-        (nobody decides their own)."""
+        """The Executive Director signs the order, the HR Manager when the Director is sent or filed it; nobody
+        decides an order that sends them or that they filed. False when both are excluded."""
         self.ensure_one()
         mission = self.sudo()
-        user = mission.employee_id.user_id
-        if (user and user.has_group(GROUP_DIRECTOR)) or mission.requested_by_id.has_group(GROUP_DIRECTOR):
-            return "head"
-        return "director"
+        involved = mission.employee_id.user_id | mission.requested_by_id
+        for role, group in (("director", GROUP_DIRECTOR), ("head", GROUP_HEAD)):
+            if not any(user.has_group(group) for user in involved):
+                return role
+        return False
+
+    def _his_no_decider(self):
+        return _(
+            "Nobody can decide this mission order: the Executive Director and the HR Manager are the employee or "
+            "the person who filed it. Have someone else file it."
+        )
 
     def _his_decider_refusal(self):
         self.ensure_one()
@@ -155,8 +162,10 @@ class HisHrMission(models.Model):
         mission = self.sudo()
         if self.env.user in (mission.employee_id.user_id | mission.requested_by_id):
             return _("You cannot decide on a mission order you filed or that sends you.")
-        group = GROUP_HEAD if self._his_decider() == "head" else GROUP_DIRECTOR
-        if not self.env.user.has_group(group):
+        decider = self._his_decider()
+        if not decider:
+            return self._his_no_decider()
+        if not self.env.user.has_group(GROUP_HEAD if decider == "head" else GROUP_DIRECTOR):
             return _("This mission order is decided by the Executive Director (by the HR Manager for theirs).")
         return False
 
@@ -216,6 +225,8 @@ class HisHrMission(models.Model):
                 raise UserError(_("Only a draft mission order is sent for a decision."))
             if mission.sudo().requested_by_id != self.env.user and not self.env.user.has_group(GROUP_ADMIN):
                 raise AccessError(_("Only the person who filed the mission order sends it."))
+            if not mission._his_decider():
+                raise UserError(mission._his_no_decider())
         for mission in self.sudo():
             mission.state = "waiting"
             company = mission.employee_id.company_id or self.env.company
@@ -268,13 +279,23 @@ class HisHrMission(models.Model):
         time. An overlap with another time off or permit stops the approval and names it."""
         self.ensure_one()
         employee = self.employee_id.sudo()
-        Leave = self.env["hr.leave"].sudo()
+        tz = self._his_doc_tz()
+        Leave = self.env["hr.leave"].sudo().with_context(mail_create_nolog=True, tz=tz.zone)
+        vals = {
+            "employee_id": employee.id,
+            "holiday_status_id": self.env.ref(MISSION_TYPE).id,
+            "request_date_from": self._his_doc_local(start).date(),
+            "request_date_to": self._his_doc_local(end).date(),
+            "private_name": self.env._("Mission: %s", self.destination),
+        }
+        # The time off covers whole days: overlaps are looked for over them, not only the mission's hours.
+        draft = Leave.new(vals)
         overlap = Leave.search(
             [
                 ("employee_id", "=", employee.id),
                 ("state", "not in", ("refuse", "cancel")),
-                ("date_from", "<", end),
-                ("date_to", ">", start),
+                ("date_from", "<", max(end, draft.date_to or end)),
+                ("date_to", ">", min(start, draft.date_from or start)),
                 ("id", "!=", self.leave_id.id),
             ],
             limit=1,
@@ -287,20 +308,10 @@ class HisHrMission(models.Model):
                     state=dict(overlap._fields["state"]._description_selection(self.env))[overlap.state],
                 )
             )
-        work = employee._get_work_days_data_batch(start, end, compute_leaves=False)[employee.id]
-        if not work.get("hours"):
-            return Leave
-        tz = self._his_doc_tz()
-        first, last = self._his_doc_local(start).date(), self._his_doc_local(end).date()
-        leave = Leave.with_context(leave_skip_date_check=True, mail_create_nolog=True, tz=tz.zone).create(
-            {
-                "employee_id": employee.id,
-                "holiday_status_id": self.env.ref(MISSION_TYPE).id,
-                "request_date_from": first,
-                "request_date_to": last,
-                "private_name": self.env._("Mission: %s", self.destination),
-            }
-        )
+        # After the overlap check, the only time off left to count is public holidays: they are no working time.
+        if not employee._get_work_days_data_batch(start, end)[employee.id].get("hours"):
+            return Leave.browse()
+        leave = Leave.create(vals)
         leave.action_approve(check_state=False)
         return leave
 

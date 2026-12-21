@@ -78,7 +78,10 @@ class HrLeave(models.Model):
         return leaves
 
     def write(self, vals):
-        if not self.env.su and {"state", *TERMS} & vals.keys() and self.filtered("holiday_status_id.his_system_only"):
+        to_system_type = self.env["hr.leave.type"].browse(vals.get("holiday_status_id")).his_system_only
+        if not self.env.su and (
+            to_system_type or ({"state", *TERMS} & vals.keys() and self.filtered("holiday_status_id.his_system_only"))
+        ):
             raise UserError(_("This time off follows its mission order: change the mission instead."))
         res = super().write(vals)
         if not self.env.su and TERMS & vals.keys():
