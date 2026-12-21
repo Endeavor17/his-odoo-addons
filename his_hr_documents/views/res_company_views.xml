@@ -6,7 +6,7 @@
         <field name="inherit_id" ref="base.view_company_form"/>
         <field name="arch" type="xml">
             <xpath expr="//notebook" position="inside">
-                <page name="his_hr_documents" string="HR Documents" groups="his_hr_dossier.group_hr_admin,base.group_system">
+                <page name="his_hr_documents" string="HR Documents" groups="base.group_system">
                     <group>
                         <group>
                             <field name="his_doc_code"/>

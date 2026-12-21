@@ -142,3 +142,13 @@ msgstr "Terme pour le salarié (arabe)"
 #: model:ir.model.fields,help:his_hr_documents.field_res_company__his_doc_legal_name
 msgid "e.g. SARL HIGHER INSTITUTE OF SCIENCES"
 msgstr "ex. SARL HIGHER INSTITUTE OF SCIENCES"
+
+#. module: his_hr_documents
+#. odoo-python
+#: code:addons/his_hr_documents/models/res_company.py:0
+#, python-format
+msgid ""
+"The HR documents register of %s is missing: set its Document Code again."
+msgstr ""
+"Le registre des documents RH de %s est introuvable : renseignez à nouveau "
+"son code de document."

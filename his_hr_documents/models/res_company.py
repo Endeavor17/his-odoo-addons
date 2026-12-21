@@ -17,6 +17,7 @@ class ResCompany(models.Model):
     his_doc_code = fields.Selection(
         DOC_CODES,
         string="Document Code",
+        copy=False,
         help="Printed in the register numbers (N° 0001/RH/HIS/2026) and picks the shipped letterhead.",
     )
     his_doc_legal_name = fields.Char(string="Legal Name (French)", help="e.g. SARL HIGHER INSTITUTE OF SCIENCES")
@@ -80,7 +81,11 @@ class ResCompany(models.Model):
         self.ensure_one()
         if not self.his_doc_code:
             raise UserError(self.env._("Set the Document Code of %s (Settings > Companies > HR Documents).", self.name))
-        return self.env["ir.sequence"].sudo().with_company(self).next_by_code(REF_CODE, sequence_date=date)
+        ref = self.env["ir.sequence"].sudo().with_company(self).next_by_code(REF_CODE, sequence_date=date)
+        if not ref:
+            # registre archive ou supprime : jamais de document sans numero
+            raise UserError(self.env._("The HR documents register of %s is missing: set its Document Code again.", self.name))
+        return ref
 
     def _his_letterhead_images(self):
         """{"lh_first": bytes, "lh_next": bytes}: the uploaded image, else the shipped one of the code."""

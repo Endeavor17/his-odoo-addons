@@ -137,3 +137,11 @@ msgstr "تسمية العامل (بالعربية)"
 #: model:ir.model.fields,help:his_hr_documents.field_res_company__his_doc_legal_name
 msgid "e.g. SARL HIGHER INSTITUTE OF SCIENCES"
 msgstr "مثال: SARL HIGHER INSTITUTE OF SCIENCES"
+
+#. module: his_hr_documents
+#. odoo-python
+#: code:addons/his_hr_documents/models/res_company.py:0
+#, python-format
+msgid ""
+"The HR documents register of %s is missing: set its Document Code again."
+msgstr "سجل الوثائق الإدارية لـ %s غير موجود: أعد تحديد رمز الوثائق."
