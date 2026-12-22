@@ -407,31 +407,6 @@ msgstr ""
 "            "
 
 #. module: his_hr_academic
-#: model:mail.template,body_html:his_hr_academic.mail_template_acad_contract_sent
-msgid ""
-"<div>\n"
-"    <p>Hello <t t-out=\"object.teacher_name\"/>,</p>\n"
-"    <p>You teach at HIS in <b t-out=\"object.semester_id.display_name\"/>. Faculty Affairs will call you in to sign your contract.</p>\n"
-"    <t t-if=\"object.missing_pieces_label\">\n"
-"        <p>Please send these pieces of your file from your teacher space:</p>\n"
-"        <ul><t t-foreach=\"object.missing_pieces_label.splitlines()\" t-as=\"piece\"><li t-out=\"piece\"/></t></ul>\n"
-"    </t>\n"
-"    <p><a t-att-href=\"object.get_base_url() + '/my/teaching'\">Open my teacher space</a></p>\n"
-"</div>\n"
-"            "
-msgstr ""
-"<div>\n"
-"    <p>Bonjour <t t-out=\"object.teacher_name\"/>,</p>\n"
-"    <p>Vous enseignez à HIS en <b t-out=\"object.semester_id.display_name\"/>. Les Affaires professorales vous convoqueront pour signer votre contrat.</p>\n"
-"    <t t-if=\"object.missing_pieces_label\">\n"
-"        <p>Merci d'envoyer ces pièces de votre dossier depuis votre espace enseignant :</p>\n"
-"        <ul><t t-foreach=\"object.missing_pieces_label.splitlines()\" t-as=\"piece\"><li t-out=\"piece\"/></t></ul>\n"
-"    </t>\n"
-"    <p><a t-att-href=\"object.get_base_url() + '/my/teaching'\">Ouvrir mon espace enseignant</a></p>\n"
-"</div>\n"
-"            "
-
-#. module: his_hr_academic
 #: model:mail.template,body_html:his_hr_academic.mail_template_acad_contract_signed
 msgid ""
 "<div>\n"
@@ -991,7 +966,6 @@ msgstr "Ajouter au lot de signature"
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_attestation_view_form
 msgid "Added by Hand"
 msgstr "Ajoutée à la main"
-
 
 #. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_book_wizard_view_form
@@ -2355,6 +2329,7 @@ msgstr "Abandonner"
 #: model:ir.model.fields,field_description:his_hr_academic.field_ir_attachment__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_ir_default__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_res_company__display_name
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_remind_mixin__display_name
 msgid "Display Name"
 msgstr "Intitulé"
 
@@ -2381,6 +2356,8 @@ msgstr "Pièces en cours"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_rate__domain
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_flat_wizard__flat_faculty_id
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_line__flat_faculty_id
 msgid "Domain"
 msgstr "Domaine"
 
@@ -3311,6 +3288,7 @@ msgstr "Je ne la parle pas"
 #: model:ir.model.fields,field_description:his_hr_academic.field_ir_attachment__id
 #: model:ir.model.fields,field_description:his_hr_academic.field_ir_default__id
 #: model:ir.model.fields,field_description:his_hr_academic.field_res_company__id
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_remind_mixin__id
 msgid "ID"
 msgstr "ID"
 
@@ -3920,12 +3898,6 @@ msgid "Micro-teaching"
 msgstr "Micro-enseignement"
 
 #. module: his_hr_academic
-#. odoo-python
-#: code:addons/his_hr_academic/models/his_acad_pay.py:0
-msgid "Missing ID card or bank details for: %s"
-msgstr "Carte d'identité ou coordonnées bancaires manquantes pour : %s"
-
-#. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__missing_pieces_label
 msgid "Missing Pieces Label"
 msgstr "Pièces manquantes"
@@ -3979,6 +3951,7 @@ msgstr "Modèle"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_sheet_line__module_id
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_wish__module_id
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_attestation_view_form
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_flat_wizard__flat_module_id
 msgid "Module"
 msgstr "Module"
 
@@ -4060,18 +4033,6 @@ msgid "Morning"
 msgstr "Matin"
 
 #. module: his_hr_academic
-#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_settings__agreement
-#: model:ir.model.fields,field_description:his_hr_academic.field_res_company__his_acad_moustachir_agreement
-msgid "Moustachir Agreement"
-msgstr "Convention Moustachir"
-
-#. module: his_hr_academic
-#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_settings__agreement_filename
-#: model:ir.model.fields,field_description:his_hr_academic.field_res_company__his_acad_moustachir_agreement_filename
-msgid "Moustachir Agreement File Name"
-msgstr "Nom du fichier de la convention Moustachir"
-
-#. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_attestation__my_activity_date_deadline
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_batch__my_activity_date_deadline
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__my_activity_date_deadline
@@ -4123,7 +4084,6 @@ msgstr "Mes fiches techniques"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_university__name
 msgid "Name"
 msgstr "Nom"
-
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_profile_mixin__his_acad_name_ar
@@ -5173,12 +5133,6 @@ msgid "Remarks"
 msgstr "Remarques"
 
 #. module: his_hr_academic
-#: model:his.role,description:his_hr_academic.role_acad_quality
-#: model:res.groups,comment:his_hr_academic.group_acad_quality
-msgid "Remarks on teachers, supervision and jury missions."
-msgstr "Remarques sur les enseignants, missions d'encadrement et de jury."
-
-#. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_renewal__reminded
 msgid "Reminded"
 msgstr "Rappelé"
@@ -5698,6 +5652,8 @@ msgstr "Spécialités"
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_need__specialty_id
 #: model:ir.model.fields,field_description:his_hr_academic.field_hr_applicant__his_acad_specialty_id
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_flat_wizard__flat_specialty_id
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_line__flat_specialty_id
 msgid "Specialty"
 msgstr "Spécialité"
 
@@ -6837,16 +6793,6 @@ msgstr ""
 "chaque module choisi."
 
 #. module: his_hr_academic
-#. odoo-python
-#: code:addons/his_hr_academic/models/his_acad_pay.py:0
-msgid ""
-"Upload the Moustachir agreement first (Academic HR > Configuration > Teacher"
-" Pay Settings)."
-msgstr ""
-"Déposez d'abord la convention Moustachir (RH académique > Configuration > "
-"Réglages de la paie des enseignants)."
-
-#. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.hr_applicant_view_form_his_academic
 msgid "Validate"
 msgstr "Valider"
@@ -6858,6 +6804,7 @@ msgstr "Valider la liste"
 
 #. module: his_hr_academic
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_applicant__his_acad_state__validated
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_sheet__state__validated
 msgid "Validated"
 msgstr "Validé"
 
@@ -7370,3 +7317,353 @@ msgstr "Échec du flux n8n : %(workflow)s"
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.offer_page
 msgid "weeks,"
 msgstr "semaines,"
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/wizards/his_acad_pay_flat.py:0
+msgid "%(designation)s is already paid to %(teacher)s in %(run)s."
+msgstr "%(designation)s est déjà payé à %(teacher)s dans %(run)s."
+
+#. module: his_hr_academic
+#: model:mail.template,body_html:his_hr_academic.mail_template_acad_sheet_reminder
+msgid ""
+"<div>\n"
+"    <p>Hello <t t-out=\"object.teacher_name\"/>,</p>\n"
+"    <p>We have not received your answer to our teaching offer for <b t-out=\"object.semester_id.display_name\"/>.</p>\n"
+"    <p><a t-att-href=\"object.offer_url\" style=\"display: inline-block; padding: 10px 20px; background-color: #003874; color: #ffffff; text-decoration: none;\">Read the offer and answer</a></p>\n"
+"    <p>This link is personal: do not forward it.</p>\n"
+"</div>\n"
+"            "
+msgstr ""
+"<div>\n"
+"    <p>Bonjour <t t-out=\"object.teacher_name\"/>,</p>\n"
+"    <p>Nous n'avons pas reçu votre réponse à notre offre d'enseignement pour <b t-out=\"object.semester_id.display_name\"/>.</p>\n"
+"    <p><a t-att-href=\"object.offer_url\" style=\"display: inline-block; padding: 10px 20px; background-color: #003874; color: #ffffff; text-decoration: none;\">Lire l'offre et répondre</a></p>\n"
+"    <p>Ce lien est personnel : ne le transférez pas.</p>\n"
+"</div>\n"
+"            "
+
+#. module: his_hr_academic
+#: model:mail.template,body_html:his_hr_academic.mail_template_acad_contract_sent
+msgid ""
+"<div>\n"
+"    <p>Hello <t t-out=\"object.teacher_name\"/>,</p>\n"
+"    <p>You teach at HIS in <b t-out=\"object.semester_id.display_name\"/>. Faculty Affairs will call you in to sign your contract.</p>\n"
+"    <p>The contract is signed by hand, on paper, at HIS: an electronic signature or a scan does not count.</p>\n"
+"    <t t-if=\"object.missing_pieces_label\">\n"
+"        <p>Please send these pieces of your file from your teacher space:</p>\n"
+"        <ul><t t-foreach=\"object.missing_pieces_label.splitlines()\" t-as=\"piece\"><li t-out=\"piece\"/></t></ul>\n"
+"    </t>\n"
+"    <p><a t-att-href=\"object.get_base_url() + '/my/teaching'\">Open my teacher space</a></p>\n"
+"</div>\n"
+"            "
+msgstr ""
+"<div>\n"
+"    <p>Bonjour <t t-out=\"object.teacher_name\"/>,</p>\n"
+"    <p>Vous enseignez à HIS en <b t-out=\"object.semester_id.display_name\"/>. Les Affaires professorales vous convoqueront pour signer votre contrat.</p>\n"
+"    <p>Le contrat se signe à la main, sur papier, à HIS : une signature électronique ou un scan ne compte pas.</p>\n"
+"    <t t-if=\"object.missing_pieces_label\">\n"
+"        <p>Merci d'envoyer ces pièces de votre dossier depuis votre espace enseignant :</p>\n"
+"        <ul><t t-foreach=\"object.missing_pieces_label.splitlines()\" t-as=\"piece\"><li t-out=\"piece\"/></t></ul>\n"
+"    </t>\n"
+"    <p><a t-att-href=\"object.get_base_url() + '/my/teaching'\">Ouvrir mon espace enseignant</a></p>\n"
+"</div>\n"
+"            "
+
+#. module: his_hr_academic
+#: model:mail.template,body_html:his_hr_academic.mail_template_acad_sign_reminder
+msgid ""
+"<div>\n"
+"    <p>Hello <t t-out=\"object.teacher_name\"/>,</p>\n"
+"    <p>Your contract for <b t-out=\"object.semester_id.display_name\"/> is printed and waits for your signature at Faculty Affairs.</p>\n"
+"    <p>Please come and sign it by hand, on paper: an electronic signature or a scan does not count.</p>\n"
+"</div>\n"
+"            "
+msgstr ""
+"<div>\n"
+"    <p>Bonjour <t t-out=\"object.teacher_name\"/>,</p>\n"
+"    <p>Votre contrat pour <b t-out=\"object.semester_id.display_name\"/> est imprimé et attend votre signature aux Affaires professorales.</p>\n"
+"    <p>Merci de venir le signer à la main, sur papier : une signature électronique ou un scan ne compte pas.</p>\n"
+"</div>\n"
+"            "
+
+#. module: his_hr_academic
+#: model:mail.template,name:his_hr_academic.mail_template_acad_sign_reminder
+msgid "Academic HR: contract waiting for your signature"
+msgstr "RH académique : contrat en attente de signature"
+
+#. module: his_hr_academic
+#: model:mail.template,name:his_hr_academic.mail_template_acad_sheet_reminder
+msgid "Academic HR: teaching offer without an answer"
+msgstr "RH académique : offre d'enseignement sans réponse"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_pay_line__flat_key
+msgid "Designation and period: a bonus is paid once."
+msgstr "Désignation et période : une prime n'est payée qu'une fois."
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_pay_flat_wizard__flat_kind__domain_head
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_pay_line__flat_kind__domain_head
+msgid "Domain Head (per year)"
+msgstr "Chargé de domaine (par an)"
+
+#. module: his_hr_academic
+#: model:his.role,name:his_hr_academic.role_acad_validator
+#: model:res.groups,name:his_hr_academic.group_acad_validator
+msgid "Faculty Affairs (Offer Validation)"
+msgstr "Affaires professorales (validation des offres)"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_line__flat_key
+msgid "Flat Key"
+msgstr "Clé du forfait"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_pay_line_list
+msgid "For"
+msgstr "Pour"
+
+#. module: his_hr_academic
+#: model:his.role,description:his_hr_academic.role_acad_pfe
+#: model:res.groups,comment:his_hr_academic.group_acad_pfe
+msgid ""
+"Missions of teachers on end-of-studies projects, dissertations and juries."
+msgstr ""
+"Missions des enseignants : projets de fin d'études, mémoires et jurys."
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_pay_line__flat_module_id
+msgid "Module Led"
+msgstr "Module dirigé"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__moustachir_scan
+msgid "Moustachir Agreement (signed scan)"
+msgstr "Convention Moustachir (scan signé)"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__moustachir_scan_name
+msgid "Moustachir Scan Name"
+msgstr "Nom du scan Moustachir"
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_remind.py:0
+msgid ""
+"No reminder sent: nothing is waited from the teacher, or there is no e-mail "
+"address (%s)."
+msgstr ""
+"Aucune relance envoyée : rien n'est attendu de l'enseignant, ou il n'a pas "
+"d'adresse e-mail (%s)."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_sheet.py:0
+msgid ""
+"Nobody validates the offers: an administrator gives the role Faculty Affairs"
+" (Offer Validation)."
+msgstr ""
+"Personne ne valide les offres : un administrateur donne le rôle Affaires "
+"professorales (validation des offres)."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_remind.py:0
+msgid "Not sent (nothing waited, or no e-mail address): %s."
+msgstr "Non envoyées (rien d'attendu, ou pas d'adresse e-mail) : %s."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_contract.py:0
+msgid ""
+"Not signed by hand by the teacher yet: %s. Have the printed contract signed,"
+" then fill in Signed by Hand On."
+msgstr ""
+"Pas encore signé à la main par l'enseignant : %s. Faites signer le contrat "
+"imprimé, puis remplissez « Signé à la main le »."
+
+#. module: his_hr_academic
+#: model:his.role,name:his_hr_academic.role_acad_pfe
+#: model:res.groups,name:his_hr_academic.group_acad_pfe
+msgid "PFE Manager"
+msgstr "Responsable PFE"
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_pay.py:0
+msgid "Papers missing for Finance: %s"
+msgstr "Pièces manquantes pour les Finances : %s"
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_mission.py:0
+msgid ""
+"Quality Assurance enters the internship reports, the PFE manager every other"
+" mission."
+msgstr ""
+"La Qualité saisit les rapports de stage, le responsable PFE toutes les "
+"autres missions."
+
+#. module: his_hr_academic
+#: model:his.role,description:his_hr_academic.role_acad_quality
+#: model:res.groups,comment:his_hr_academic.group_acad_quality
+msgid "Remarks on teachers, internship report missions."
+msgstr "Remarques sur les enseignants, missions de rapports de stage."
+
+#. module: his_hr_academic
+#: model:mail.template,subject:his_hr_academic.mail_template_acad_sign_reminder
+msgid "Reminder: your HIS contract waits for your signature"
+msgstr "Rappel : votre contrat HIS attend votre signature"
+
+#. module: his_hr_academic
+#: model:mail.template,subject:his_hr_academic.mail_template_acad_sheet_reminder
+msgid "Reminder: your teaching offer at HIS waits for your answer"
+msgstr "Rappel : votre offre d'enseignement à HIS attend votre réponse"
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_remind.py:0
+msgid "Reminders sent: %s."
+msgstr "Relances envoyées : %s."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/wizards/his_acad_pay_flat.py:0
+msgid "Say which domain, specialty or module this bonus is for."
+msgstr "Indiquez le domaine, la spécialité ou le module de cette prime."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_sheet.py:0
+msgid "Send Back to Correct"
+msgstr "Renvoyer pour correction"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_contract_view_form
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_contract_view_list
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_sheet_view_form
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_sheet_view_list
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_renewal_form
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_renewal_list
+msgid "Send a Reminder"
+msgstr "Envoyer une relance"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_contract_view_form
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_sheet_view_form
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_renewal_form
+msgid "Send this teacher a reminder by e-mail?"
+msgstr "Envoyer une relance par e-mail à cet enseignant ?"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__teacher_signed_on
+msgid "Signed by Hand On"
+msgstr "Signé à la main le"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_sheet_view_form
+msgid "Submit for Validation"
+msgstr "Soumettre à validation"
+
+#. module: his_hr_academic
+#: model:ir.model,name:his_hr_academic.model_his_acad_remind_mixin
+msgid "Teacher Reminder Mixin"
+msgstr "Mixin de relance des enseignants"
+
+#. module: his_hr_academic
+#: model:his.hr.document.type,name:his_hr_academic.doc_type_acad_moustachir
+msgid "Teacher: Moustachir agreement (signed by hand)"
+msgstr "Enseignant : convention Moustachir (signée à la main)"
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_sheet.py:0
+msgid "Teaching offer of %s not validated: correct it"
+msgstr "Offre d'enseignement de %s non validée : à corriger"
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_sheet.py:0
+msgid "Teaching offer of %s validated: send it"
+msgstr "Offre d'enseignement de %s validée : à envoyer"
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_sheet.py:0
+msgid "Teaching offer of %s: validate it"
+msgstr "Offre d'enseignement de %s : à valider"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_contract__moustachir_scan
+msgid ""
+"The agreement signed by hand by the teacher, scanned. Finance needs it to "
+"pay."
+msgstr ""
+"La convention signée à la main par l'enseignant, scannée. Les Finances en "
+"ont besoin pour payer."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_contract.py:0
+msgid "The day of the signature is not in the future."
+msgstr "Le jour de la signature n'est pas dans le futur."
+
+#. module: his_hr_academic
+#: model:ir.model.fields,help:his_hr_academic.field_his_acad_contract__teacher_signed_on
+msgid ""
+"The day the teacher signed the printed contract by hand. The contract goes "
+"to the director after it."
+msgstr ""
+"Le jour où l'enseignant a signé à la main le contrat imprimé. Le contrat "
+"part ensuite chez le directeur."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_contract.py:0
+msgid "The signed agreement is replaced by another scan, never removed."
+msgstr ""
+"La convention signée se remplace par un autre scan, elle ne se supprime pas."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_renewal.py:0
+msgid ""
+"The survey is closed: set a later renewal deadline on the semester first."
+msgstr ""
+"Le questionnaire est clos : fixez d'abord une date limite plus tardive sur "
+"le semestre."
+
+#. module: his_hr_academic
+#: model:ir.model.constraint,message:his_hr_academic.constraint_his_acad_pay_line_one_line_per_designation
+msgid "This designation is already paid for this period."
+msgstr "Cette désignation est déjà payée pour cette période."
+
+#. module: his_hr_academic
+#: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_sheet__state__to_validate
+msgid "To Validate"
+msgstr "À valider"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_teaching
+msgid ""
+"To sign by hand, on paper, at HIS: an electronic signature or a scan does "
+"not count."
+msgstr ""
+"À signer à la main, sur papier, à HIS : une signature électronique ou un "
+"scan ne compte pas."
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.his_acad_sheet_view_form
+msgid "Validate the Offer"
+msgstr "Valider l'offre"
+
+#. module: his_hr_academic
+#: model:his.role,description:his_hr_academic.role_acad_validator
+#: model:res.groups,comment:his_hr_academic.group_acad_validator
+msgid ""
+"Validates a priced teaching offer before it is sent to the teacher; prepares"
+" and sends none."
+msgstr ""
+"Valide l'offre d'enseignement chiffrée avant son envoi à l'enseignant ; n'en"
+" prépare et n'en envoie aucune."
