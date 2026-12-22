@@ -63,6 +63,28 @@ class ResUsers(models.Model):
         copy=False,
         help="The reserved position the access administrator confirmed for this account.",
     )
+    # Lecture seule, pour la fiche du compte : d'ou viennent ses droits.
+    his_job_id = fields.Many2one(
+        "hr.job",
+        string="Current Job Position",
+        compute="_compute_his_job",
+        compute_sudo=True,
+        groups="base.group_erp_manager",
+    )
+    his_job_role_ids = fields.Many2many(
+        "his.role",
+        string="Business Roles",
+        compute="_compute_his_job",
+        compute_sudo=True,
+        groups="base.group_erp_manager",
+    )
+    his_standin_role_ids = fields.Many2many(
+        "his.role",
+        string="Stand-In Roles",
+        compute="_compute_his_job",
+        compute_sudo=True,
+        groups="base.group_erp_manager",
+    )
     his_access_issue = fields.Selection(
         [
             ("reserved_pending", "Reserved position awaiting the access administrator"),
@@ -76,6 +98,13 @@ class ResUsers(models.Model):
         copy=False,
         groups="base.group_erp_manager",
     )
+
+    @api.depends("employee_ids.job_id.role_ids")
+    def _compute_his_job(self):
+        for user in self:
+            user.his_job_id = user.employee_ids[:1].job_id
+            user.his_job_role_ids = user.his_job_id.role_ids
+            user.his_standin_role_ids = self.env["his.standin"]._his_roles_for(user._origin)
 
     @api.constrains("his_account_type", "his_role_ids")
     def _check_roles_du_compte(self):

@@ -189,7 +189,11 @@ class HisStandin(models.Model):
                         record.message_post(body=str(error), subtype_xmlid="mail.mt_comment")
 
     @api.model
+    def _his_roles_for(self, user):
+        """Les roles que `user` tient aujourd'hui en remplacement."""
+        return self.sudo().search([("standin_id", "=", user.id), ("state", "=", "active")]).role_ids
+
+    @api.model
     def _his_groups_for(self, user):
         """Les groupes que `user` tient aujourd'hui en remplacement."""
-        records = self.sudo().search([("standin_id", "=", user.id), ("state", "=", "active")])
-        return records.role_ids.group_ids
+        return self._his_roles_for(user).group_ids

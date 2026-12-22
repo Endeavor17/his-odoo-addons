@@ -58,6 +58,14 @@ class TestStandin(TransactionCase):
         self.assertIn(self.extra, self.standin.group_ids)
         self.assertIn(self.extra, self.holder.group_ids)  # the holder keeps theirs
 
+    def test_user_page_shows_the_roles_held_by_stand_in(self):
+        record = self._record()
+        record.action_activate()
+        self.assertEqual(self.standin.his_standin_role_ids, self.holder_job.role_ids)
+        record.action_end()
+        self.standin.invalidate_recordset()
+        self.assertFalse(self.standin.his_standin_role_ids)
+
     def test_no_activation_without_designation(self):
         record = self._record(designation=False)
         with self.assertRaises(UserError):

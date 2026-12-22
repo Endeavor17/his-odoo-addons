@@ -171,7 +171,7 @@ msgstr "Rôle métier"
 #: model:ir.ui.menu,name:his_access_base.menu_his_role
 #: model_terms:ir.ui.view,arch_db:his_access_base.view_his_role_list
 #: model:ir.model.fields,field_description:his_access_base.field_hr_job__role_ids
-#: model_terms:ir.ui.view,arch_db:his_access_base.view_hr_job_form_roles
+#: model:ir.model.fields,field_description:his_access_base.field_res_users__his_job_role_ids
 #: model_terms:ir.ui.view,arch_db:his_access_base.view_users_form_type_compte
 msgid "Business Roles"
 msgstr "Rôles métier"
@@ -278,6 +278,7 @@ msgstr ""
 
 #. module: his_access_base
 #: model:ir.model.fields,field_description:his_access_base.field_his_role__job_ids
+#: model:ir.ui.menu,name:his_access_base.menu_his_job_position
 msgid "Job Positions"
 msgstr "Postes"
 
@@ -759,3 +760,18 @@ msgstr ""
 #: code:addons/his_access_base/models/separation.py:0
 msgid "Whoever prepares a teaching offer is not whoever validates it."
 msgstr "Qui prépare une offre d'enseignement n'est pas qui la valide."
+
+#. module: his_access_base
+#: model_terms:ir.ui.view,arch_db:his_access_base.view_hr_job_form_roles
+msgid "Access"
+msgstr "Accès"
+
+#. module: his_access_base
+#: model:ir.model.fields,field_description:his_access_base.field_res_users__his_standin_role_ids
+msgid "Stand-In Roles"
+msgstr "Rôles par intérim"
+
+#. module: his_access_base
+#: model:ir.model.fields,field_description:his_access_base.field_res_users__his_job_id
+msgid "Current Job Position"
+msgstr "Poste actuel"
