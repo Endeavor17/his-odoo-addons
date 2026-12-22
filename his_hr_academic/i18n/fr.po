@@ -7406,7 +7406,7 @@ msgstr "Désignation et période : une prime n'est payée qu'une fois."
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_pay_flat_wizard__flat_kind__domain_head
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_pay_line__flat_kind__domain_head
 msgid "Domain Head (per year)"
-msgstr "Chargé de domaine (par an)"
+msgstr "Responsable de domaine (par an)"
 
 #. module: his_hr_academic
 #: model:his.role,name:his_hr_academic.role_acad_validator

@@ -7272,7 +7272,7 @@ msgstr "التكليف والفترة: تُدفع المنحة مرة واحدة
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_pay_flat_wizard__flat_kind__domain_head
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__his_acad_pay_line__flat_kind__domain_head
 msgid "Domain Head (per year)"
-msgstr "مكلف بالميدان (في السنة)"
+msgstr "مسؤول الميدان (سنوياً)"
 
 #. module: his_hr_academic
 #: model:his.role,name:his_hr_academic.role_acad_validator

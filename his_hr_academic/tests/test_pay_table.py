@@ -107,6 +107,19 @@ class TestPayTable(PayMixin, ContractMixin, InterviewMixin, HisAcadCase):
         run.with_user(self.users["hr"]).action_his_attach()
         self.assertEqual(len(run.piece_ids), 3, "two contracts, one file per teacher")
 
+    def test_agreement_saved_from_the_form(self):
+        """The web client saves with bin_size: the file must reach the HR file all the same."""
+        contract = self._paid_line().contract_id
+        spec = {"moustachir_scan": {}, "moustachir_scan_name": {}}
+        form = contract.with_user(self.users["hr"]).with_context(bin_size=True)
+        for content in (b"%PDF-1.4 first", b"%PDF-1.4 second"):
+            self.env.invalidate_all()
+            data = {"moustachir_scan": base64.b64encode(content).decode(), "moustachir_scan_name": "s.pdf"}
+            self.assertTrue(form.web_save(data, spec)[0]["moustachir_scan"], "shown at once on the form")
+            self.env.invalidate_all()
+            self.assertEqual(base64.b64decode(contract.moustachir_scan), content)
+            self.assertEqual(contract.moustachir_scan_name, "s.pdf")
+
     def test_agreement_is_faculty_affairs_business(self):
         line = self._paid_line()
         contract = line.contract_id

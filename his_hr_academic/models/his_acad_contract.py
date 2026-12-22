@@ -186,7 +186,8 @@ class HisAcadContract(models.Model):
             contract.moustachir_scan_name = doc.file_name
 
     def _inverse_moustachir_scan(self):
-        for contract in self:
+        # The web client saves with bin_size: without this the scan reads as empty and is lost.
+        for contract in self.with_context(bin_size=False):
             doc, scan, name = (
                 contract._his_moustachir_document(),
                 contract.moustachir_scan,

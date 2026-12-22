@@ -5,7 +5,18 @@ modules, deployment, current state and known gaps. **Keep it current**: update
 the "State" and "Open items" sections in the same PR as the work that changes
 them.
 
-- Last updated: **2026-12-22**: **My Space shows its own menu at login** (branch `fix/my-space-menu`, `his_hr_space`
+- Last updated: **2026-12-22 (later)**: **academic HR, the HR team's requests** (branch `feature/acad-hr-requests`,
+  `his_hr_academic` 19.0.1.10.0, spec `docs/superpowers/specs/2026-12-22-acad-hr-requests-design.md`). A priced offer
+  is validated by someone else before it is sent (states To Validate / Validated, new role "Faculty Affairs (Offer
+  Validation)", never together with "Faculty Affairs"); new role "PFE Manager" for projects, dissertations and juries,
+  Quality keeps internship reports and remarks; flat fees name their domain, specialty or module and are paid once per
+  year or semester, "Domain Head" added (HR types the amount, not known yet); the Moustachir agreement is one scan per
+  teacher, signed by hand, uploaded on the contract and required by "Attach the Pieces" (the company file is gone);
+  "Signed by Hand On" is required before a contract goes to the director and is cleared by a reprint; "Send a
+  Reminder" on offers, missing documents, contracts to sign and renewal surveys. **After the upgrade, give the two new
+  roles**: no offer can be sent and no PFE or jury mission confirmed until someone holds them. This replaces the
+  2026-12-16 decision that one officer goes from the offer to the pay file alone, for the offer only.
+- 2026-12-22: **My Space shows its own menu at login** (branch `fix/my-space-menu`, `his_hr_space`
   19.0.1.2.1): landing on My Space left the top bar empty, or on the app opened before in the same browser tab, even
   by another account. A server action used as a home page must return its own `id`, or the web client cannot find
   its menu.
