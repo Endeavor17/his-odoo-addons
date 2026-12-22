@@ -95,6 +95,12 @@ class TestSpace(HisSpaceCase):
         self.assertEqual(action["res_model"], "his.hr.space")
         self.assertEqual(self.env["his.hr.space"].browse(action["res_id"]).create_uid, self.employee_user)
 
+    def test_open_action_belongs_to_its_menu(self):
+        """Page d'arrivee : le client web retrouve le menu par l'id de l'action. Sans id, la barre garde
+        l'application ouverte avant dans l'onglet, meme celle d'un autre compte (remarque du 2026-12-22)."""
+        action = self.env["his.hr.space"].with_user(self.employee_user).action_his_open()
+        self.assertEqual(action.get("id"), self.env.ref("his_hr_space.menu_his_space_root").sudo().action.id)
+
     def test_mascot_read_skips_the_other_cards(self):
         """La mascotte cree Mon espace et lit le solde : sans payer les cartes de l'equipe."""
         Space = type(self.env["his.hr.space"])

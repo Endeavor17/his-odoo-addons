@@ -5,7 +5,11 @@ modules, deployment, current state and known gaps. **Keep it current**: update
 the "State" and "Open items" sections in the same PR as the work that changes
 them.
 
-- Last updated: **2026-12-21** (night): **HR administrative documents, PR 3** (branch `feature/hr-admin-forms`,
+- Last updated: **2026-12-22**: **My Space shows its own menu at login** (branch `fix/my-space-menu`, `his_hr_space`
+  19.0.1.2.1): landing on My Space left the top bar empty, or on the app opened before in the same browser tab, even
+  by another account. A server action used as a home page must return its own `id`, or the web client cannot find
+  its menu.
+- 2026-12-21 (night): **HR administrative documents, PR 3** (branch `feature/hr-admin-forms`,
   plan `docs/superpowers/plans/2026-12-21-hr-admin-documents-pr3.md`, `his_hr_documents` 19.0.1.2.0). HR's other
   forms as py3o templates on the company letterhead (pages 1, 2, 4, 7-10 of `DOCUMENTS_RH_HIS.pdf` + the Arabic
   standard contract): D1 leave request / D2 recovery request ("Print the Form" on the time off, employee, manager,
