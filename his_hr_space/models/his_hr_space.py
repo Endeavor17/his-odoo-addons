@@ -556,6 +556,8 @@ class HisHrSpace(models.TransientModel):
         if space.is_manager:
             space._his_fill_waiting()
         return {
+            # l'id du menu : sans lui, a la connexion, la barre reste vide ou garde l'application d'avant
+            "id": self.env["ir.model.data"]._xmlid_to_res_id("his_hr_space.action_server_his_space"),
             "type": "ir.actions.act_window",
             "name": _("My Space"),
             "res_model": self._name,
