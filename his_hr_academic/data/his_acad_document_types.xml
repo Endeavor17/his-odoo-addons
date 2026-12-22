@@ -59,6 +59,14 @@
             <field name="multiple" eval="True"/>
             <field name="contract_type_ids" eval="[(4, ref('his_hr_base.contract_type_dz_vacataire'))]"/>
         </record>
+        <!-- Signe a la main puis scanne par la RH (2026-12-22) : jamais demande a l'enseignant, exige pour
+             la paie. Une fois par enseignant ; depose depuis le contrat. -->
+        <record id="doc_type_acad_moustachir" model="his.hr.document.type">
+            <field name="name">Teacher: Moustachir agreement (signed by hand)</field>
+            <field name="sequence">119</field>
+            <field name="stage">contract</field>
+            <field name="confidentiality">hr_restricted</field>
+        </record>
         <!-- R8-7 : copie de l'attestation remise, classee au dossier (jamais demandee comme piece). -->
         <record id="doc_type_acad_attestation" model="his.hr.document.type">
             <field name="name">Teacher: teaching attestation</field>

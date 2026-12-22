@@ -8,7 +8,8 @@
                   decoration-danger="gap_state == 'returned'">
                 <field name="person_id"/>
                 <field name="kind"/>
-                <field name="module_id"/>
+                <field name="subject_label" string="For"/>
+                <field name="module_id" optional="hide"/>
                 <field name="sheet_line_id" column_invisible="1"/>
                 <field name="mission_id" optional="hide"/>
                 <field name="flat_kind" optional="hide"/>

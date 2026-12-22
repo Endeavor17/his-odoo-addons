@@ -15,20 +15,16 @@ class HisAcadPaySettings(models.TransientModel):
     short_progress = fields.Selection(
         [("hold", "Hold for review"), ("pro_rata", "Pay pro rata")], string="Progress under 100 %"
     )
-    agreement = fields.Binary(string="Moustachir Agreement")
-    agreement_filename = fields.Char(string="Moustachir Agreement File Name")
 
     @api.model
     def default_get(self, fields_list):
         res = super().default_get(fields_list)
-        # Appelable par tout compte connecte : l'accord Moustachir est reserve aux Affaires professorales.
+        # Appelable par tout compte connecte : les regles de paie sont reservees aux Affaires professorales.
         check_group(self.env, "hr")
         company = self.env.company.sudo()
         res.update(
             absence_hours=company.his_acad_absence_hours,
             short_progress=company.his_acad_short_progress,
-            agreement=company.his_acad_moustachir_agreement,
-            agreement_filename=company.his_acad_moustachir_agreement_filename,
         )
         return res
 
@@ -38,12 +34,6 @@ class HisAcadPaySettings(models.TransientModel):
         if self.absence_hours < 0:
             raise UserError(_("Hours deducted per absence are never negative."))
         company = self.env.company.sudo()
-        company.write(
-            {
-                "his_acad_moustachir_agreement": self.agreement,
-                "his_acad_moustachir_agreement_filename": self.agreement_filename,
-            }
-        )
         rules = {
             "his_acad_absence_hours": self.absence_hours,
             "his_acad_short_progress": self.short_progress or "pro_rata",

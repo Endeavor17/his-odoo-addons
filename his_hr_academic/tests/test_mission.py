@@ -16,10 +16,10 @@ class TestMission(PayMixin, ContractMixin, InterviewMixin, HisAcadCase):
         super().setUpClass()
         cls._contract_setup()
 
-    def _mission(self, kind="pfe", domain="mi_st", count=2, role="supervisor", person=None):
+    def _mission(self, kind="pfe", domain="mi_st", count=2, role="supervisor", person=None, user="pfe"):
         return (
             self.env["his.acad.mission"]
-            .with_user(self.users["quality"])
+            .with_user(self.users[user])
             .create(
                 {
                     "person_id": (person or self._person()).id,
@@ -42,18 +42,18 @@ class TestMission(PayMixin, ContractMixin, InterviewMixin, HisAcadCase):
         mission = self._mission("jury_master", False, 3, role="examiner")
         self.assertEqual(mission.sudo().amount, 2500 * 3)
 
-    def test_only_quality_confirms(self):
+    def test_only_the_pfe_manager_confirms(self):
         mission = self._mission()
         with self.assertRaises(AccessError):
             mission.with_user(self.users["hr"]).action_his_confirm()
-        mission.with_user(self.users["quality"]).action_his_confirm()
+        mission.with_user(self.users["pfe"]).action_his_confirm()
         self.assertEqual(mission.state, "confirmed")
         with self.assertRaises(UserError):
-            mission.with_user(self.users["quality"]).write({"count": 5})
+            mission.with_user(self.users["pfe"]).write({"count": 5})
 
     def test_confirmed_missions_join_the_run(self):
         confirmed = self._mission()
-        confirmed.with_user(self.users["quality"]).action_his_confirm()
+        confirmed.with_user(self.users["pfe"]).action_his_confirm()
         draft = self._mission(person=self._person("Enseignant brouillon"))
         run = self._run()
         run.action_his_collect()
@@ -63,11 +63,104 @@ class TestMission(PayMixin, ContractMixin, InterviewMixin, HisAcadCase):
         run.action_his_collect()
         self.assertEqual(len(run.line_ids.filtered(lambda p: p.mission_id == confirmed)), 1)
 
+    def test_each_manager_has_their_own_kinds(self):
+        person = self._person()
+        report = self._mission("internship_report", person=person, user="quality")
+        project = self._mission("master_dissertation", person=person)
+        for kind, user in (("internship_report", "pfe"), ("jury_master", "quality"), ("pfe", "quality")):
+            with self.subTest(kind=kind), self.assertRaises(AccessError), self.cr.savepoint():
+                self._mission(kind, person=person, user=user)
+        for mission, user in ((report, "pfe"), (project, "quality"), (project, "hr")):
+            other = mission.with_user(self.users[user])
+            with self.subTest(user=user), self.assertRaises(AccessError):
+                other.action_his_confirm()
+            with self.subTest(user=user), self.assertRaises(AccessError), self.cr.savepoint():
+                other.write({"count": 9})
+        with self.assertRaises(AccessError), self.cr.savepoint():
+            report.write({"kind": "pfe"})
+        self.env.invalidate_all()
+        report.action_his_confirm()
+        project.action_his_confirm()
+        self.assertEqual({report.state, project.state}, {"confirmed"})
+
+    def test_pfe_manager_picks_teachers_and_writes_no_remark(self):
+        person = self._person("Encadreur Unique")
+        Person = self.env["his.person"].with_user(self.users["pfe"]).with_context(his_acad_pick_teacher=1)
+        self.assertEqual([r["id"] for r in Person.web_name_search("Encadreur Unique", {})], person.ids)
+        with self.assertRaises(AccessError):
+            self.env["his.acad.remark"].with_user(self.users["pfe"]).create({"person_id": person.id, "body": "No"})
+
+    def _bonus(self, run, kind, target=None, person=None, amount=None):
+        name = {"domain_head": "flat_faculty_id", "specialty_head": "flat_specialty_id"}.get(kind, "flat_module_id")
+        vals = {"run_id": run.id, "person_id": (person or self._person()).id, "flat_kind": kind}
+        if target:
+            vals[name] = target.id
+        if amount is not None:
+            vals["amount"] = amount
+        wizard = self.env["his.acad.pay.flat.wizard"].with_user(self.users["hr"]).create(vals)
+        wizard.action_add()
+        return run.line_ids.sorted("id")[-1:]
+
+    def _semester(self, year, season):
+        first = int(year[:4]) + (season == "spring")
+        start, end = (
+            (f"{first}-02-10", f"{first}-06-30") if season == "spring" else (f"{first}-10-01", f"{first}-12-31")
+        )
+        Semester = self.env["his.academic.semester"]
+        return Semester.search([("academic_year", "=", year), ("season", "=", season)]) or Semester.create(
+            {"academic_year": year, "season": season, "date_start": start, "date_end": end}
+        )
+
+    def _run_of(self, semester):
+        return self.env["his.acad.pay.run"].with_user(self.users["hr"]).create({"semester_id": semester.id})
+
+    def test_module_lead_paid_once_a_semester(self):
+        run, person, second = self._run(), self._person("Responsable un"), self._person("Collegue nouveau")
+        with self.assertRaisesRegex(UserError, "which domain"):
+            self._bonus(run, "module_lead", person=person)
+        line = self._bonus(run, "module_lead", self.mod_a, person)
+        self.assertIn(self.mod_a.name, line.subject_label)
+        self.assertEqual(self._bonus(run, "module_lead", self.mod_b, person).sudo().amount, 8000)
+        with self.assertRaisesRegex(UserError, "Responsable un"):
+            self._bonus(run, "module_lead", self.mod_a, second)
+        line.with_user(self.users["hr"]).action_his_remove_flat()
+        self.assertTrue(self._bonus(run, "module_lead", self.mod_a, second))
+
+    def test_yearly_bonus_paid_once_a_year(self):
+        specialty = self.env["his.academic.specialty"].create(
+            {"code": "TSP", "name": "Specialty", "faculty_id": self.mi.id}
+        )
+        fall, spring = self._semester("2031-2032", "fall"), self._semester("2031-2032", "spring")
+        first, person, other = self._run_of(fall), self._person("Chef un"), self._person("Collegue nouveau")
+        self._bonus(first, "specialty_head", specialty, person)
+        domain = self._bonus(first, "domain_head", self.mi, person, amount=150000)
+        self.assertEqual((domain.sudo().amount, "MI" in domain.subject_label), (150000, True))
+        second = self._run_of(spring)
+        for kind, target in (("specialty_head", specialty), ("domain_head", self.mi)):
+            with self.subTest(kind=kind), self.assertRaisesRegex(UserError, "already paid"):
+                self._bonus(second, kind, target, other, amount=1000)
+        third = self._run_of(self._semester("2032-2033", "fall"))
+        self.assertTrue(self._bonus(third, "specialty_head", specialty, person))
+
+    def test_domain_head_has_no_default_amount(self):
+        with self.assertRaisesRegex(UserError, "more than 0"):
+            self._bonus(self._run(), "domain_head", self.mi)
+
     def test_flat_fee_prefilled_and_editable(self):
         run = self._run()
         Wizard = self.env["his.acad.pay.flat.wizard"].with_user(self.users["hr"])
         person = self._person()
-        wizard = Wizard.create({"run_id": run.id, "person_id": person.id, "flat_kind": "specialty_head"})
+        specialty = self.env["his.academic.specialty"].create(
+            {"code": "TSF", "name": "Specialty", "faculty_id": self.mi.id}
+        )
+        wizard = Wizard.create(
+            {
+                "run_id": run.id,
+                "person_id": person.id,
+                "flat_kind": "specialty_head",
+                "flat_specialty_id": specialty.id,
+            }
+        )
         self.assertEqual(wizard.amount, 120000)
         self.assertEqual(Wizard.new({"flat_kind": "module_lead"}).amount, 8000)
         wizard.amount = 100000
@@ -99,13 +192,13 @@ class TestMission(PayMixin, ContractMixin, InterviewMixin, HisAcadCase):
     def test_wrong_flat_fee_removed(self):
         run = self._run()
         self.env["his.acad.pay.flat.wizard"].with_user(self.users["hr"]).create(
-            {"run_id": run.id, "person_id": self._person().id, "flat_kind": "module_lead"}
+            {"run_id": run.id, "person_id": self._person().id, "flat_kind": "other", "amount": 8000}
         ).action_add()
         line = run.line_ids
         line.with_user(self.users["hr"]).action_his_remove_flat()
         self.assertFalse(line.exists())
         self.env["his.acad.pay.flat.wizard"].with_user(self.users["hr"]).create(
-            {"run_id": run.id, "person_id": self._person("Autre").id, "flat_kind": "module_lead"}
+            {"run_id": run.id, "person_id": self._person("Autre").id, "flat_kind": "other", "amount": 8000}
         ).action_add()
         run.sudo().state = "table"
         with self.assertRaises(UserError):
@@ -116,7 +209,7 @@ class TestMission(PayMixin, ContractMixin, InterviewMixin, HisAcadCase):
         run.sudo().state = "table"
         mission = self._mission()
         with self.assertRaises(UserError):
-            mission.with_user(self.users["quality"]).action_his_confirm()
+            mission.with_user(self.users["pfe"]).action_his_confirm()
         self.assertEqual(mission.state, "draft")
 
     def test_payee_is_a_teacher(self):

@@ -23,8 +23,18 @@
         </record>
         <record id="role_acad_quality" model="his.role">
             <field name="name">Quality Assurance (Academic)</field>
-            <field name="description">Remarks on teachers, supervision and jury missions.</field>
+            <field name="description">Remarks on teachers, internship report missions.</field>
             <field name="group_ids" eval="[Command.set([ref('group_acad_quality')])]"/>
+        </record>
+        <record id="role_acad_pfe" model="his.role">
+            <field name="name">PFE Manager</field>
+            <field name="description">Missions of teachers on end-of-studies projects, dissertations and juries.</field>
+            <field name="group_ids" eval="[Command.set([ref('group_acad_pfe')])]"/>
+        </record>
+        <record id="role_acad_validator" model="his.role">
+            <field name="name">Faculty Affairs (Offer Validation)</field>
+            <field name="description">Validates a priced teaching offer before it is sent to the teacher; prepares and sends none.</field>
+            <field name="group_ids" eval="[Command.set([ref('group_acad_validator')])]"/>
         </record>
         <record id="role_acad_campus" model="his.role">
             <field name="name">Campus+ Team</field>

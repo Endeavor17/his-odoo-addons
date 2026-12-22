@@ -16,5 +16,20 @@
 </div>
             </field>
         </record>
+        <record id="mail_template_acad_sheet_reminder" model="mail.template">
+            <field name="name">Academic HR: teaching offer without an answer</field>
+            <field name="model_id" ref="model_his_acad_sheet"/>
+            <field name="subject">Reminder: your teaching offer at HIS waits for your answer</field>
+            <field name="use_default_to" eval="False"/>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+<div>
+    <p>Hello <t t-out="object.teacher_name"/>,</p>
+    <p>We have not received your answer to our teaching offer for <b t-out="object.semester_id.display_name"/>.</p>
+    <p><a t-att-href="object.offer_url" style="display: inline-block; padding: 10px 20px; background-color: #003874; color: #ffffff; text-decoration: none;">Read the offer and answer</a></p>
+    <p>This link is personal: do not forward it.</p>
+</div>
+            </field>
+        </record>
     </data>
 </odoo>

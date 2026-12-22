@@ -83,3 +83,8 @@ access_his_acad_digital_tool_user,his.acad.digital.tool.user,model_his_acad_digi
 access_his_acad_digital_tool_hr,his.acad.digital.tool.hr,model_his_acad_digital_tool,group_acad_hr,1,1,1,1
 access_his_acad_sheet_row_hr,his.acad.sheet.row.hr,model_his_acad_sheet_row,group_acad_hr,1,0,0,0
 access_his_acad_sheet_row_integration,his.acad.sheet.row.integration,model_his_acad_sheet_row,group_acad_integration,1,0,0,0
+access_his_acad_sheet_validator,his.acad.sheet.validator,model_his_acad_sheet,group_acad_validator,1,1,0,0
+access_his_acad_sheet_line_validator,his.acad.sheet.line.validator,model_his_acad_sheet_line,group_acad_validator,1,0,0,0
+access_his_acad_step_validator,his.acad.step.validator,model_his_acad_step,group_acad_validator,1,0,0,0
+access_his_acad_reason_wizard_validator,his.acad.reason.wizard.validator,model_his_acad_reason_wizard,group_acad_validator,1,1,1,0
+access_his_acad_mission_pfe,his.acad.mission.pfe,model_his_acad_mission,group_acad_pfe,1,1,1,0

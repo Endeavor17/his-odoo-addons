@@ -27,6 +27,7 @@ from . import (
     test_portal,
     test_rate,
     test_remark,
+    test_remind,
     test_renewal,
     test_renewal_decision,
     test_renewal_end,

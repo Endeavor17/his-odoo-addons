@@ -46,7 +46,7 @@ class TestOffer(OfferMixin, HisAcadCase):
         for user in ("pedagogy", "director"):
             with self.subTest(user=user), self.assertRaises(AccessError):
                 sheet.with_user(self.users[user]).action_send()
-        self._hr(sheet).action_send()
+        self._validate_and_send(sheet)
         for method in ("action_record_accept", "action_revise"):
             with self.subTest(method=method), self.assertRaises(AccessError):
                 getattr(sheet.with_user(self.users["pedagogy"]), method)()
@@ -54,7 +54,7 @@ class TestOffer(OfferMixin, HisAcadCase):
     def test_programme_heads_never_reach_the_price(self):
         sheet = self._priced()
         self._hr(sheet.line_ids).write({"hourly_rate": 5000, "rate_reason": "Rare specialist"})
-        self._hr(sheet).action_send()
+        self._validate_and_send(sheet)
         sheet.sudo()._his_answer(False, "5000 DA is too low for me")
         self.env.invalidate_all()
         head = sheet.with_user(self.users["pedagogy"])
@@ -80,14 +80,97 @@ class TestOffer(OfferMixin, HisAcadCase):
         steps = self.env["his.acad.step"].with_user(self.users["pedagogy"])
         self.assertFalse(steps.search([("step", "=", "Rate exception")]))
 
+    # --- HR request of 2026-12-22: someone else validates the offer before the teacher gets it --------
+
+    def test_offer_is_validated_by_someone_else(self):
+        sheet = self._priced()
+        with self.assertRaises(UserError):
+            self._hr(sheet).action_send()
+        self._hr(sheet).action_submit_validation()
+        validator = self.users["validator"]
+        self.assertEqual((sheet.state, sheet.activity_ids.user_id), ("to_validate", validator))
+        for user in ("hr", "pedagogy", "director"):
+            with self.subTest(user=user), self.assertRaises(AccessError):
+                sheet.with_user(self.users[user]).action_validate()
+        with self.assertRaises(UserError):
+            self._hr(sheet).action_send()
+        sheet.with_user(validator).action_validate()
+        self.assertEqual((sheet.state, sheet.activity_ids.user_id), ("validated", self.users["hr"]))
+        self.assertIn("Offer validated", sheet.sudo().his_step_ids.mapped("step"))
+        with self.assertRaises(AccessError):
+            sheet.with_user(validator).action_send()
+        self._hr(sheet).action_send()
+        self.assertEqual(sheet.state, "sent")
+
+    def test_validator_reads_the_price_and_changes_nothing(self):
+        sheet = self._priced()
+        self._hr(sheet).action_submit_validation()
+        self.env.invalidate_all()
+        seen = sheet.with_user(self.users["validator"])
+        form = Form(seen)
+        self.assertEqual((form.total_amount, seen.line_ids.hourly_rate), (3600 * 18, 3600))
+        for vals in ({"state": "validated"}, {"semester_id": sheet.semester_id.id}):
+            with self.subTest(vals=vals), self.assertRaises(AccessError):
+                seen.write(vals)
+        with self.assertRaises(AccessError):
+            seen.line_ids.write({"hourly_rate": 9000, "rate_reason": "Mine"})
+        for method in ("action_submit", "action_submit_validation", "action_revise", "action_record_accept"):
+            with self.subTest(method=method), self.assertRaises(AccessError):
+                getattr(seen, method)()
+        with self.assertRaises(AccessError):
+            self.env["his.acad.pay.line"].with_user(self.users["validator"]).search([])
+
+    def test_refused_offer_goes_back_to_the_price(self):
+        sheet = self._priced()
+        self._hr(sheet).action_submit_validation()
+        validator = sheet.with_user(self.users["validator"])
+        with self.assertRaises(UserError):
+            validator.action_refuse()
+        with self.assertRaises(AccessError):
+            self._hr(sheet).action_refuse(reason="Mine")
+        self._reason(sheet, "action_refuse", "Too many hours", self.users["validator"])
+        self.assertEqual((sheet.state, sheet.activity_ids.user_id), ("priced", self.users["hr"]))
+        step = sheet.sudo().his_step_ids.filtered(lambda s: s.step == "Offer not validated")
+        self.assertEqual((step.decision, step.reason), ("rejected", "Too many hours"))
+        self._validate_and_send(sheet)
+
+    def test_price_locked_from_the_submission(self):
+        sheet = self._priced()
+        for submit in ("action_submit_validation", "action_validate"):
+            user = "hr" if submit == "action_submit_validation" else "validator"
+            getattr(sheet.with_user(self.users[user]), submit)()
+            with self.subTest(state=sheet.state), self.assertRaises(UserError):
+                self._hr(sheet.line_ids).write({"hourly_rate": 9000, "rate_reason": "After the check"})
+            with self.subTest(state=sheet.state), self.assertRaises(UserError):
+                sheet.line_ids.with_user(self.users["pedagogy"]).write({"weeks": 3})
+        self._hr(sheet).action_revise()
+        self.assertEqual(sheet.state, "priced")
+        self._hr(sheet.line_ids).write({"hourly_rate": 4000, "rate_reason": "Agreed"})
+        with self.assertRaises(UserError):
+            self._hr(sheet).action_send()
+
+    def test_nobody_validates_their_own_offer(self):
+        sheet = self._priced()
+        self._hr(sheet).action_submit_validation()
+        sheet.person_id.sudo().partner_id = self.users["validator"].partner_id
+        with self.assertRaisesRegex(UserError, "your own teaching"):
+            sheet.with_user(self.users["validator"]).action_validate()
+
+    def test_submission_needs_a_validator(self):
+        sheet = self._priced()
+        self.env.ref("his_hr_academic.group_acad_validator").sudo().user_ids = False
+        with self.assertRaisesRegex(UserError, "Offer Validation"):
+            self._hr(sheet).action_submit_validation()
+        self.assertEqual(sheet.state, "priced")
+
     def test_exception_needs_a_reason_and_is_logged(self):
         sheet = self._priced()
         line = self._hr(sheet.line_ids)
         line.hourly_rate = 5000
         with self.assertRaises(UserError):
-            self._hr(sheet).action_send()
+            self._validate_and_send(sheet)
         line.rate_reason = "Agreed with the Director"
-        self._hr(sheet).action_send()
+        self._validate_and_send(sheet)
         step = self.env["his.acad.step"].sudo().search([("res_model", "=", line._name), ("res_id", "=", line.id)])
         self.assertIn("5000 DA / 3600 DA: Agreed with the Director", step.reason)
 
@@ -104,12 +187,12 @@ class TestOffer(OfferMixin, HisAcadCase):
         sheet = self._priced(rank=False)
         self.assertEqual(sheet.line_ids.sudo().hourly_rate, 0)
         with self.assertRaises(UserError):
-            self._hr(sheet).action_send()
+            self._validate_and_send(sheet)
 
     def test_acceptance_opens_one_contract_at_the_accepted_rate(self):
         sheet = self._priced()
         self._hr(sheet.line_ids).write({"hourly_rate": 4000, "rate_reason": "Exception"})
-        self._hr(sheet).action_send()
+        self._validate_and_send(sheet)
         self.assertFalse(self._contracts(sheet.person_id), "no contract before the answer")
         self.assertTrue(sheet.sudo()._his_answer(True))
         self.assertFalse(sheet.sudo()._his_answer(True), "a second click changes nothing")
@@ -122,7 +205,7 @@ class TestOffer(OfferMixin, HisAcadCase):
 
     def test_decline_then_revise_and_send_again(self):
         sheet = self._priced()
-        self._hr(sheet).action_send()
+        self._validate_and_send(sheet)
         number, token = sheet.offer_number, sheet.sudo().offer_token
         sheet.sudo()._his_answer(False, "Too far")
         self.assertEqual((sheet.state, sheet.answer_reason), ("declined", "Too far"))
@@ -148,7 +231,7 @@ class TestOffer(OfferMixin, HisAcadCase):
     def test_module_change_drops_the_agreed_exception(self):
         sheet = self._priced()
         self._hr(sheet.line_ids).write({"hourly_rate": 4000, "rate_reason": "Exception"})
-        self._hr(sheet).action_send()
+        self._validate_and_send(sheet)
         self._hr(sheet).action_revise()
         self.assertEqual(sheet.activity_ids.user_id, self.users["pedagogy"], "the head who handed it over corrects it")
         sheet.line_ids.with_user(self.users["pedagogy"]).module_id = self.mod_b

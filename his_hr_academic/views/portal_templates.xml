@@ -79,6 +79,7 @@
                         <div class="his-row-main">
                             <div class="his-row-title"><span t-field="contract.kind"/></div>
                             <div class="his-row-sub"><t t-out="contract.semester_id.display_name"/> · <span dir="ltr" t-out="contract.name"/></div>
+                            <div t-if="contract.state in ('generated', 'convened') and not contract.teacher_signed_on" class="his-row-sub">To sign by hand, on paper, at HIS: an electronic signature or a scan does not count.</div>
                         </div>
                         <span t-attf-class="his-status #{'is-done' if contract.state in ('signed', 'copies', 'notified', 'handed') else 'is-wait'}" t-field="contract.state"/>
                         <span t-if="contract.his_payment_state" t-attf-class="his-status #{'is-done' if contract.his_payment_state == 'paid' else 'is-wait'}">Payment: <span t-field="contract.his_payment_state"/></span>

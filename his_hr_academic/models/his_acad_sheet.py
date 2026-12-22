@@ -12,6 +12,8 @@ from .his_person import own_persons
 STATES = [
     ("draft", "To Complete"),
     ("priced", "Price to Check"),
+    ("to_validate", "To Validate"),
+    ("validated", "Validated"),
     ("sent", "Waiting for the Answer"),
     ("accepted", "Accepted"),
     ("declined", "Declined"),
@@ -27,7 +29,7 @@ SOURCES = [
     ("change", "Change"),
 ]
 # A change offer still open: the signing batch waits for its answer (spec 2026-12-17).
-OPEN_OFFER_STATES = ("draft", "priced", "sent")
+OPEN_OFFER_STATES = ("draft", "priced", "to_validate", "validated", "sent")
 MODES = [
     ("classroom", "Classroom"),
     ("enhanced", "Enhanced"),
@@ -44,8 +46,8 @@ BEFORE_PRINT = ("created", "checked", "documents", "complete")
 FOLLOW_UP = 0.3  # Flipped content: 30 % follow-up on top of the content fees (spec 10)
 # Faculty Affairs set the rate until the contract is generated (R5-3).
 RATE_FIELDS = {"rate_domain", "hourly_rate", "rate_reason"}
-# Pay figures: Faculty Affairs and the director only (final review I2; R5-20).
-PAY_GROUPS = "his_hr_academic.group_acad_hr,his_hr_academic.group_acad_director"
+# Pay figures: Faculty Affairs, the director (final review I2; R5-20) and whoever validates the offer.
+PAY_GROUPS = "his_hr_academic.group_acad_hr,his_hr_academic.group_acad_director,his_hr_academic.group_acad_validator"
 # Set by Odoo only (contract creation, FLP import).
 LINE_PROTECTED = {
     "contract_id",
@@ -92,10 +94,11 @@ def check_sheet_actor(env):
 
 class HisAcadSheet(models.Model):
     """1.7: the teaching sheet (HR-03), a priced offer. The programme head completes modules and
-    hours, Faculty Affairs check the price and send it, the teacher accepts or declines."""
+    hours, Faculty Affairs check the price, someone else validates it (HR, 2026-12-22), Faculty
+    Affairs send it, the teacher accepts or declines."""
 
     _name = "his.acad.sheet"
-    _inherit = ["mail.thread", "mail.activity.mixin", "his.acad.steps.mixin"]
+    _inherit = ["mail.thread", "mail.activity.mixin", "his.acad.steps.mixin", "his.acad.remind.mixin"]
     _description = "Teaching Sheet"
     _order = "id desc"
 
@@ -138,7 +141,7 @@ class HisAcadSheet(models.Model):
 
     _offer_token_uniq = models.Constraint("unique(offer_token)", "This link already exists.")
     _offer_number_uniq = models.Constraint("unique(offer_number)", "This offer number was just used: send again.")
-    _his_reason_methods = ("action_send_back", "action_record_decline")
+    _his_reason_methods = ("action_send_back", "action_refuse", "action_record_decline")
 
     @api.depends("person_id", "semester_id", "line_ids.hourly_rate", "line_ids.planned_amount")
     def _compute_offer_labels(self):
@@ -271,6 +274,61 @@ class HisAcadSheet(models.Model):
         self._his_tell_programme_head()
         return True
 
+    # --- validation (HR, 2026-12-22) -------------------------------------------------------
+
+    def _his_check_offer(self):
+        """What must hold when the offer is submitted, and still when it is sent."""
+        self._his_check_not_own()
+        self._his_check_replacements()
+        for sheet in self:
+            sheet.need_id.sudo()._his_check_sheet_need()
+            sheet.line_ids._his_check_offer_rates()
+
+    def action_submit_validation(self):
+        """The price is right: someone else validates the offer before the teacher receives it."""
+        check_group(self.env, "hr")
+        self._his_check_state("priced")
+        self._his_check_offer()
+        validator = self.env.ref("his_hr_academic.group_acad_validator").sudo().all_user_ids
+        validator = validator.filtered(lambda u: u.active and not u.share).sorted("id")[:1]
+        if not validator:
+            raise UserError(
+                _("Nobody validates the offers: an administrator gives the role Faculty Affairs (Offer Validation).")
+            )
+        self.sudo().state = "to_validate"
+        self._his_log("Offer submitted for validation")
+        self._his_tell(
+            lambda sheet: validator, lambda sheet, env: env._("Teaching offer of %s: validate it", sheet.teacher_name)
+        )
+        return True
+
+    def action_validate(self):
+        check_group(self.env, "validator")
+        self.check_access("write")
+        self._his_check_state("to_validate")
+        self._his_check_not_own()
+        self.sudo().state = "validated"
+        self._his_log("Offer validated", decision="approved")
+        self._his_tell_faculty_affairs(
+            lambda sheet, env: env._("Teaching offer of %s validated: send it", sheet.teacher_name)
+        )
+        return True
+
+    def action_open_refuse(self):
+        return self._his_open_reason("action_refuse", _("Send Back to Correct"))
+
+    def action_refuse(self, reason=False):
+        check_group(self.env, "validator")
+        self.check_access("write")
+        self._his_check_state("to_validate")
+        self._his_check_not_own()
+        self._his_log("Offer not validated", decision="rejected", reason=reason)
+        self.sudo().state = "priced"
+        self._his_tell_faculty_affairs(
+            lambda sheet, env: env._("Teaching offer of %s not validated: correct it", sheet.teacher_name)
+        )
+        return True
+
     def _his_offer_number(self):
         """F26ODT-12, S27ODT-1: Faculty Affairs' own series, one per semester."""
         self.ensure_one()
@@ -293,13 +351,10 @@ class HisAcadSheet(models.Model):
     def action_send(self):
         """The priced offer to the teacher: the PDF and a personal link to accept or decline."""
         check_group(self.env, "hr")
-        self._his_check_state("priced")
-        self._his_check_not_own()
+        self._his_check_state("validated")
+        self._his_check_offer()
         Report = self.env["ir.actions.report"].sudo().with_context(lang=his_lang(self.env, "ar_001"))
-        self._his_check_replacements()
         for sheet in self:
-            sheet.need_id.sudo()._his_check_sheet_need()
-            sheet.line_ids._his_check_offer_rates()
             sheet.line_ids._his_drop_idle_reasons()
             person = sheet.person_id.sudo()
             email = sheet._his_teacher_email()
@@ -324,24 +379,38 @@ class HisAcadSheet(models.Model):
                 .sudo()
                 .create({"name": f"HR-03_{sheet.offer_number}.pdf", "datas": data, "mimetype": "application/pdf"})
             )
-            self.env.ref("his_hr_academic.mail_template_acad_sheet").sudo().with_context(
-                lang=sheet._his_teacher_lang()
-            ).send_mail(
-                sheet.id,
-                email_values={
-                    "attachment_ids": [(4, attachment.id)],
-                    "email_to": email,
-                    "model": False,
-                    "res_id": False,
-                    # Without a record, a reply to the catch-all bounces: it goes to the sender.
-                    "reply_to": self.env.user.email_formatted or self.env.company.email_formatted,
-                },
-            )
+            sheet._his_offer_mail("mail_template_acad_sheet", attachment_ids=[(4, attachment.id)])
             if sheet.applicant_id:
                 sheet.applicant_id.sudo().his_acad_state = "sheet_sent"
         self._his_log("Offer sent")
         self._his_tell_faculty_affairs(None)
         return True
+
+    def _his_offer_mail(self, name, **values):
+        self.ensure_one()
+        template = self.env.ref(f"his_hr_academic.{name}").sudo().with_context(lang=self._his_teacher_lang())
+        template.send_mail(
+            self.id,
+            email_values={
+                "email_to": self._his_teacher_email(),
+                "model": False,
+                "res_id": False,
+                # Without a record, a reply to the catch-all bounces: it goes to the sender.
+                "reply_to": self.env.user.email_formatted or self.env.company.email_formatted,
+                **values,
+            },
+        )
+
+    # --- reminder button (his.acad.remind.mixin) --------------------------------------------
+
+    def _his_remind_ready(self):
+        return self.state == "sent"
+
+    def _his_remind_email(self):
+        return self._his_teacher_email()
+
+    def _his_remind_send(self):
+        self._his_offer_mail("mail_template_acad_sheet_reminder")
 
     def _his_teacher_email(self):
         """A renewal sheet has no application: the teacher's own address then (R7-8)."""
@@ -491,9 +560,18 @@ class HisAcadSheet(models.Model):
             old._his_check_changeable()
 
     def action_revise(self):
-        """Takes back an offer without answer, or declined, to correct it; its link stops working."""
+        """Takes back an offer without answer, or declined, to correct it; its link stops working.
+        One not sent yet only goes back to its price."""
         check_group(self.env, "hr")
-        self._his_check_state("sent", "declined")
+        self._his_check_state("to_validate", "validated", "sent", "declined")
+        unsent = self.filtered(lambda sheet: sheet.state in ("to_validate", "validated"))
+        if unsent:
+            unsent.sudo().state = "priced"
+            unsent._his_log("Offer taken back")
+            unsent._his_tell_faculty_affairs(
+                lambda sheet, env: env._("Teaching sheet of %s: check the price and send the offer", sheet.teacher_name)
+            )
+            return (self - unsent).action_revise() if self - unsent else True
         self.sudo().write({"state": "draft", "offer_token": False, "offer_pdf": False, "answered_on": False})
         self._his_log("Offer taken back")
         self._his_tell_programme_head()

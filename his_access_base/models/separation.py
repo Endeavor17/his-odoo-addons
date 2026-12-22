@@ -26,6 +26,7 @@ REPAS_CAISSE = _lt("Whoever corrects meal credits is not whoever sells at a till
 PREPARE_PAIE = _lt("Whoever prepares teacher pay is not whoever pays it.")
 PREPARE_SIGNE = _lt("Whoever prepares teacher contracts is not whoever signs them.")
 MISSION_PAIE = _lt("Whoever enters teacher missions is not whoever pays them.")
+PREPARE_VALIDE = _lt("Whoever prepares a teaching offer is not whoever validates it.")
 CONTROLE = _lt("The controller checks the work of others: this role is held with no operating role.")
 
 SEPARATION_DES_TACHES = [
@@ -38,6 +39,8 @@ SEPARATION_DES_TACHES = [
     ("his_hr_academic.group_acad_hr", "his_hr_academic.group_acad_finance", PREPARE_PAIE),
     ("his_hr_academic.group_acad_hr", "his_hr_academic.group_acad_director", PREPARE_SIGNE),
     ("his_hr_academic.group_acad_quality", "his_hr_academic.group_acad_finance", MISSION_PAIE),
+    ("his_hr_academic.group_acad_pfe", "his_hr_academic.group_acad_finance", MISSION_PAIE),
+    ("his_hr_academic.group_acad_hr", "his_hr_academic.group_acad_validator", PREPARE_VALIDE),
 ]
 # Le controleur ne tient aucun des metiers qu'il relit.
 SEPARATION_DES_TACHES += [
@@ -53,6 +56,8 @@ SEPARATION_DES_TACHES += [
         "his_hr_academic.group_acad_hr",
         "his_hr_academic.group_acad_finance",
         "his_hr_academic.group_acad_quality",
+        "his_hr_academic.group_acad_pfe",
+        "his_hr_academic.group_acad_validator",
         "his_hr_academic.group_acad_pedagogy",
         "his_hr_academic.group_acad_director",
         "his_hr_academic.group_acad_campus",

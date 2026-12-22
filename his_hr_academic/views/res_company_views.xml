@@ -16,8 +16,6 @@
                     <group string="Teacher Pay" groups="his_hr_academic.group_acad_hr,his_hr_academic.group_acad_finance">
                         <field name="his_acad_absence_hours"/>
                         <field name="his_acad_short_progress"/>
-                        <field name="his_acad_moustachir_agreement" filename="his_acad_moustachir_agreement_filename"/>
-                        <field name="his_acad_moustachir_agreement_filename" invisible="1"/>
                     </group>
                 </page>
             </xpath>

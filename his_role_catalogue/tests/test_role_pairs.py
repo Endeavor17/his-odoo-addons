@@ -13,6 +13,8 @@ PAIRS = [
     ("his_hr_academic.group_acad_hr", "his_hr_academic.group_acad_finance"),
     ("his_hr_academic.group_acad_hr", "his_hr_academic.group_acad_director"),
     ("his_hr_academic.group_acad_quality", "his_hr_academic.group_acad_finance"),
+    ("his_hr_academic.group_acad_pfe", "his_hr_academic.group_acad_finance"),
+    ("his_hr_academic.group_acad_hr", "his_hr_academic.group_acad_validator"),
 ]
 
 

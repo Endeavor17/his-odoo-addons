@@ -52,6 +52,12 @@
         <field name="groups" eval="[(4, ref('group_acad_pedagogy'))]"/>
         <field name="domain_force">[('res_model', 'in', ['hr.applicant', 'his.acad.need', 'his.acad.sheet', 'his.acad.renewal'])]</field>
     </record>
+    <record id="rule_step_validator" model="ir.rule">
+        <field name="name">Decisions: the offer validator reads the offer ones</field>
+        <field name="model_id" ref="model_his_acad_step"/>
+        <field name="groups" eval="[(4, ref('group_acad_validator'))]"/>
+        <field name="domain_force">[('res_model', '=', 'his.acad.sheet')]</field>
+    </record>
     <!-- Paie (R6-1, R6-12) : une campagne par societe ; les Finances ne la voient qu'une fois transmise. -->
     <record id="rule_pay_run_company" model="ir.rule">
         <field name="name">Pay runs: own companies</field>
