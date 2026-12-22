@@ -769,7 +769,13 @@ class HisAcadContract(models.Model):
     # --- reminder button (his.acad.remind.mixin) --------------------------------------------
 
     def _his_remind_ready(self):
-        return self.state == "documents" or (self.state == "convened" and not self.teacher_signed_on)
+        if self.state == "convened":
+            return not self.teacher_signed_on
+        if self.state != "documents":
+            return False
+        # A piece sent waits for Faculty Affairs, not for the teacher.
+        sent = self.employee_id.sudo().his_document_ids.filtered(lambda doc: doc.state == "uploaded")
+        return bool(self._his_missing_pieces() - sent.type_id)
 
     def _his_remind_send(self):
         name = "mail_template_acad_pieces_reminder"

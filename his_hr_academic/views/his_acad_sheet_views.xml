@@ -28,7 +28,8 @@
                     <button name="action_submit_validation" type="object" string="Submit for Validation" class="btn-primary"
                         invisible="state != 'priced'" groups="his_hr_academic.group_acad_hr"/>
                     <button name="action_validate" type="object" string="Validate the Offer" class="btn-primary"
-                        invisible="state != 'to_validate'" groups="his_hr_academic.group_acad_validator"/>
+                        invisible="state != 'to_validate'" groups="his_hr_academic.group_acad_validator"
+                        context="{'his_seen_total': total_amount}"/>
                     <button name="action_open_refuse" type="object" string="Send Back"
                         invisible="state != 'to_validate'" groups="his_hr_academic.group_acad_validator"/>
                     <button name="action_send" type="object" string="Send the Offer" class="btn-primary"

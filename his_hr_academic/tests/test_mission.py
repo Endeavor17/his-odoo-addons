@@ -142,6 +142,26 @@ class TestMission(PayMixin, ContractMixin, InterviewMixin, HisAcadCase):
         third = self._run_of(self._semester("2032-2033", "fall"))
         self.assertTrue(self._bonus(third, "specialty_head", specialty, person))
 
+    def test_old_bonus_without_a_target_counts(self):
+        """A yearly fee entered before 2026-12-22 names no specialty: the same teacher is not paid twice."""
+        person = self._person()
+        first = self._run_of(self._semester("2031-2032", "fall"))
+        old = {"run_id": first.id, "person_id": person.id, "kind": "flat", "flat_kind": "domain_head", "amount": 1}
+        self.env["his.acad.pay.line"].sudo().create(old)
+        second = self._run_of(self._semester("2031-2032", "spring"))
+        with self.assertRaisesRegex(UserError, "already paid"):
+            self._bonus(second, "domain_head", self.mi, person, amount=1000)
+
+    def test_finance_opens_a_run_with_missions(self):
+        mission = self._mission()
+        mission.action_his_confirm()
+        run = self._run()
+        run.action_his_collect()
+        run.sudo().state = "sent_finance"
+        self.env.invalidate_all()
+        seen = run.with_user(self.users["finance"]).web_read({"line_ids": {"fields": {"subject_label": {}}}})
+        self.assertIn("x2", seen[0]["line_ids"][0]["subject_label"])
+
     def test_domain_head_has_no_default_amount(self):
         with self.assertRaisesRegex(UserError, "more than 0"):
             self._bonus(self._run(), "domain_head", self.mi)

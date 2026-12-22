@@ -73,6 +73,16 @@ class TestRemind(RenewalMixin, OfferMixin, InterviewMixin, HisAcadCase):
         with self.assertRaises(UserError):
             self._remind(contract)
 
+    def test_no_reminder_while_hr_checks_the_pieces(self):
+        contract = self._contract("Complet Envoye", "documents")
+        pieces = contract.employee_id.his_document_ids.filtered("type_id.his_academic")
+        pieces.write({"file": b"UEsDBA==", "state": "uploaded"})
+        with self.assertRaises(UserError):
+            self._remind(contract)
+        pieces[0].with_user(self.users["hr"]).action_reject("Unreadable")
+        self._remind(contract)
+        self.assertEqual(self._reminded(contract), 1)
+
     def test_selection_names_who_was_skipped(self):
         late, done = self._contract("Premier Lent", "convened"), self._contract("Second Fini", "signed")
         unreachable = self._contract("Troisieme Muet", "convened")

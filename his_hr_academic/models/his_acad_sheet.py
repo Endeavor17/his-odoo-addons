@@ -289,16 +289,22 @@ class HisAcadSheet(models.Model):
         check_group(self.env, "hr")
         self._his_check_state("priced")
         self._his_check_offer()
-        validator = self.env.ref("his_hr_academic.group_acad_validator").sudo().all_user_ids
-        validator = validator.filtered(lambda u: u.active and not u.share).sorted("id")[:1]
-        if not validator:
+        users = self.env.ref("his_hr_academic.group_acad_validator").sudo().all_user_ids
+        users = users.filtered(lambda u: u.active and not u.share).sorted("id")
+        # Nobody validates their own offer: the to-do goes to someone who may act.
+        validators = {
+            sheet: users.filtered(lambda u, s=sheet: s.sudo().person_id not in own_persons(self.env(user=u)))[:1]
+            for sheet in self
+        }
+        if not all(validators.values()):
             raise UserError(
                 _("Nobody validates the offers: an administrator gives the role Faculty Affairs (Offer Validation).")
             )
         self.sudo().state = "to_validate"
         self._his_log("Offer submitted for validation")
         self._his_tell(
-            lambda sheet: validator, lambda sheet, env: env._("Teaching offer of %s: validate it", sheet.teacher_name)
+            lambda sheet: validators[sheet],
+            lambda sheet, env: env._("Teaching offer of %s: validate it", sheet.teacher_name),
         )
         return True
 
@@ -307,6 +313,9 @@ class HisAcadSheet(models.Model):
         self.check_access("write")
         self._his_check_state("to_validate")
         self._his_check_not_own()
+        seen = self.env.context.get("his_seen_total")
+        if seen is not None and round(seen, 2) != round(sum(self.mapped("total_amount")), 2):
+            raise UserError(_("The price changed since you opened this offer: reload the page and check it again."))
         self.sudo().state = "validated"
         self._his_log("Offer validated", decision="approved")
         self._his_tell_faculty_affairs(

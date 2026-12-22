@@ -39,7 +39,24 @@ class HisAcadPayFlatWizard(models.TransientModel):
             raise UserError(_("Say which domain, specialty or module this bonus is for."))
         period = semester.name if self.flat_kind == "module_lead" else semester.academic_year
         key = f"{self.run_id.company_id.id}|{self.flat_kind}|{target.id}|{period}"
-        paid = self.env["his.acad.pay.line"].sudo().search([("flat_key", "=", key)], limit=1)
+        same_period = (
+            ("run_id.semester_id", "=", semester.id)
+            if self.flat_kind == "module_lead"
+            else ("run_id.semester_id.academic_year", "=", semester.academic_year)
+        )
+        # A fee entered before 2026-12-22 names no target: the same teacher is not paid again.
+        old = [
+            "&",
+            ("flat_key", "=", False),
+            "&",
+            ("flat_kind", "=", self.flat_kind),
+            "&",
+            ("person_id", "=", self.person_id.id),
+            "&",
+            ("company_id", "=", self.run_id.company_id.id),
+            same_period,
+        ]
+        paid = self.env["his.acad.pay.line"].sudo().search(["|", ("flat_key", "=", key), *old], limit=1)
         if paid:
             raise UserError(
                 _(

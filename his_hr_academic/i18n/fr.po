@@ -7667,3 +7667,9 @@ msgid ""
 msgstr ""
 "Valide l'offre d'enseignement chiffrée avant son envoi à l'enseignant ; n'en"
 " prépare et n'en envoie aucune."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_sheet.py:0
+msgid "The price changed since you opened this offer: reload the page and check it again."
+msgstr "Le prix a changé depuis l'ouverture de cette offre : rechargez la page et vérifiez-la à nouveau."

@@ -7526,3 +7526,9 @@ msgid ""
 msgstr ""
 "يصادق على عرض التدريس المسعَّر قبل إرساله إلى الأستاذ، ولا يحضّر ولا يرسل أي"
 " عرض."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_sheet.py:0
+msgid "The price changed since you opened this offer: reload the page and check it again."
+msgstr "تغيّر السعر منذ فتح هذا العرض: أعيدوا تحميل الصفحة وتحققوا منه من جديد."

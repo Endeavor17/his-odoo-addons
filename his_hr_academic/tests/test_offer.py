@@ -156,6 +156,29 @@ class TestOffer(OfferMixin, HisAcadCase):
         with self.assertRaisesRegex(UserError, "your own teaching"):
             sheet.with_user(self.users["validator"]).action_validate()
 
+    def test_validator_approves_the_price_on_screen(self):
+        sheet = self._priced()
+        self._hr(sheet).action_submit_validation()
+        seen = sheet.with_user(self.users["validator"]).with_context(his_seen_total=3600 * 18)
+        self._hr(sheet).action_revise()
+        self._hr(sheet.line_ids).write({"hourly_rate": 9000, "rate_reason": "Later"})
+        self._hr(sheet).action_submit_validation()
+        with self.assertRaisesRegex(UserError, "changed"):
+            seen.action_validate()
+        seen.with_context(his_seen_total=9000 * 18).action_validate()
+        self.assertEqual(sheet.state, "validated")
+
+    def test_to_do_goes_to_a_validator_who_may_act(self):
+        other = self.users["validator"].copy({"login": "acad.validator2@his.test"})
+        sheet = self._priced()
+        sheet.person_id.sudo().partner_id = self.users["validator"].partner_id
+        self._hr(sheet).action_submit_validation()
+        self.assertEqual(sheet.activity_ids.user_id, other)
+        self._hr(sheet).action_revise()
+        other.active = False
+        with self.assertRaisesRegex(UserError, "Offer Validation"):
+            self._hr(sheet).action_submit_validation()
+
     def test_submission_needs_a_validator(self):
         sheet = self._priced()
         self.env.ref("his_hr_academic.group_acad_validator").sudo().user_ids = False

@@ -444,8 +444,9 @@ class HisAcadPayLine(models.Model):
         for line in self:
             line.kind_label = kinds.get(line.kind, "")
             if line.mission_id:
-                missions = dict(line.mission_id._fields["kind"]._description_selection(self.env))
-                subject = "%s x%s" % (missions.get(line.mission_id.kind, ""), line.mission_id.count)
+                mission = line.sudo().mission_id  # Finance reads the line, not the missions
+                missions = dict(mission._fields["kind"]._description_selection(self.env))
+                subject = "%s x%s" % (missions.get(mission.kind, ""), mission.count)
             elif line.flat_kind:
                 target = line[FLAT_TARGETS[line.flat_kind]] if line.flat_kind in FLAT_TARGETS else None
                 subject = " – ".join(filter(None, [flats.get(line.flat_kind), target and target.display_name]))
