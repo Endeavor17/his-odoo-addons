@@ -22,7 +22,7 @@ class TestContractSigning(ContractMixin, InterviewMixin, HisAcadCase):
         person = self._person(name=name)
         person.email = f"{name.split()[0].lower()}@example.dz"
         contract = self._make(self._sheet(person))
-        contract.sudo().state = "convened"
+        contract.sudo().write({"state": "convened", "teacher_signed_on": fields.Date.today()})
         return contract
 
     def _batch(self, contracts):
@@ -48,6 +48,26 @@ class TestContractSigning(ContractMixin, InterviewMixin, HisAcadCase):
         self.assertIn("Signed", first.sudo().his_step_ids.mapped("step"))
         new = self._batch(self._convened("Teacher Four"))
         self.assertNotEqual(new, batch, "a sent batch takes no more contracts")
+
+    def test_the_teacher_signs_by_hand_first(self):
+        contract = self._convened("Hand Signature")
+        hr = contract.with_user(self.users["hr"])
+        hr.teacher_signed_on = False
+        with self.assertRaisesRegex(UserError, "Hand Signature"):
+            hr.action_add_to_batch()
+        with self.assertRaises(UserError):
+            hr.teacher_signed_on = fields.Date.add(fields.Date.today(), days=2)
+        with self.assertRaises(AccessError):
+            contract.with_user(self.users["director"]).teacher_signed_on = fields.Date.today()
+        hr.teacher_signed_on = fields.Date.today()
+        batch = self._batch(contract)
+        hr.teacher_signed_on = False
+        with self.assertRaisesRegex(UserError, "Hand Signature"):
+            batch.with_user(self.users["hr"]).action_send()
+        hr.teacher_signed_on = fields.Date.today()
+        batch.with_user(self.users["hr"]).action_send()
+        with self.assertRaises(UserError):
+            hr.teacher_signed_on = False
 
     def test_only_convened_contracts_join_a_batch(self):
         contract = self._make(self._sheet(self._person(name="Not convened")))

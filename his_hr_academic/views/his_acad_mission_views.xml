@@ -23,7 +23,7 @@
             <form string="Mission" class="o_his_ui">
                 <header>
                     <button name="action_his_confirm" type="object" string="Confirm" class="btn-primary"
-                            invisible="state != 'draft'" groups="his_hr_academic.group_acad_quality"/>
+                            invisible="state != 'draft'" groups="his_hr_academic.group_acad_quality,his_hr_academic.group_acad_pfe"/>
                     <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>
@@ -79,6 +79,12 @@
                     <field name="run_id" invisible="1"/>
                     <field name="person_id"/>
                     <field name="flat_kind"/>
+                    <field name="flat_module_id" invisible="flat_kind != 'module_lead'" required="flat_kind == 'module_lead'"
+                           options="{'no_create': True}"/>
+                    <field name="flat_specialty_id" invisible="flat_kind != 'specialty_head'" required="flat_kind == 'specialty_head'"
+                           options="{'no_create': True}"/>
+                    <field name="flat_faculty_id" invisible="flat_kind != 'domain_head'" required="flat_kind == 'domain_head'"
+                           options="{'no_create': True}"/>
                     <field name="amount"/>
                 </group>
                 <footer>
@@ -90,7 +96,7 @@
     </record>
     <menuitem id="menu_acad_missions" name="Missions" parent="menu_acad_root" sequence="35"
               action="action_his_acad_mission"
-              groups="his_hr_academic.group_acad_quality,his_hr_academic.group_acad_hr"/>
+              groups="his_hr_academic.group_acad_quality,his_hr_academic.group_acad_pfe,his_hr_academic.group_acad_hr"/>
     <menuitem id="menu_acad_mission_rates" name="Mission Rates" parent="menu_acad_config" sequence="45"
               action="action_his_acad_mission_rate" groups="his_hr_academic.group_acad_hr"/>
 </odoo>

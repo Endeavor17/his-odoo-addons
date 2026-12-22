@@ -5,12 +5,15 @@
         <field name="model">his.acad.sheet</field>
         <field name="arch" type="xml">
             <list class="o_his_ui" create="0">
+                <header>
+                    <button name="action_his_remind" type="object" string="Send a Reminder" groups="his_hr_academic.group_acad_hr"/>
+                </header>
                 <field name="name"/>
                 <field name="teacher_name" string="Teacher"/>
                 <field name="semester_id"/>
                 <field name="need_id"/>
                 <field name="total_hours" string="Hours"/>
-                <field name="state" widget="badge" decoration-info="state in ('draft', 'sent')" decoration-warning="state == 'priced'" decoration-success="state == 'accepted'" decoration-danger="state == 'declined'"/>
+                <field name="state" widget="badge" decoration-info="state in ('draft', 'sent')" decoration-warning="state in ('priced', 'to_validate', 'validated')" decoration-success="state == 'accepted'" decoration-danger="state == 'declined'"/>
             </list>
         </field>
     </record>
@@ -22,10 +25,20 @@
                 <header>
                     <button name="action_submit" type="object" string="Hand Over to Faculty Affairs" class="btn-primary"
                         invisible="state != 'draft'" groups="his_hr_academic.group_acad_hr,his_hr_academic.group_acad_pedagogy"/>
-                    <button name="action_send" type="object" string="Send the Offer" class="btn-primary"
+                    <button name="action_submit_validation" type="object" string="Submit for Validation" class="btn-primary"
                         invisible="state != 'priced'" groups="his_hr_academic.group_acad_hr"/>
+                    <button name="action_validate" type="object" string="Validate the Offer" class="btn-primary"
+                        invisible="state != 'to_validate'" groups="his_hr_academic.group_acad_validator"
+                        context="{'his_seen_total': total_amount}"/>
+                    <button name="action_open_refuse" type="object" string="Send Back"
+                        invisible="state != 'to_validate'" groups="his_hr_academic.group_acad_validator"/>
+                    <button name="action_send" type="object" string="Send the Offer" class="btn-primary"
+                        invisible="state != 'validated'" groups="his_hr_academic.group_acad_hr"/>
                     <button name="action_open_send_back" type="object" string="Send Back"
                         invisible="state != 'priced'" groups="his_hr_academic.group_acad_hr"/>
+                    <button name="action_his_remind" type="object" string="Send a Reminder"
+                        invisible="state != 'sent'" groups="his_hr_academic.group_acad_hr"
+                        confirm="Send this teacher a reminder by e-mail?"/>
                     <button name="action_record_accept" type="object" string="Record the Acceptance"
                         invisible="state != 'sent'" groups="his_hr_academic.group_acad_hr"
                         confirm="Record that the teacher accepted this offer? The contract file opens at once."/>
@@ -34,12 +47,14 @@
                     <button name="action_revise" type="object" string="Take Back and Correct"
                         invisible="state not in ('sent', 'declined')" groups="his_hr_academic.group_acad_hr"
                         confirm="Take this offer back? The link sent to the teacher stops working."/>
+                    <button name="action_revise" type="object" string="Take Back and Correct"
+                        invisible="state not in ('to_validate', 'validated')" groups="his_hr_academic.group_acad_hr"/>
                     <button name="action_offer_again" type="object" string="Prepare a New Offer"
                         invisible="not can_offer_again" groups="his_hr_academic.group_acad_hr"/>
                     <button name="action_change_modules" type="object" string="Change Modules"
                         invisible="state != 'accepted' or source == 'flp'"
                         groups="his_hr_academic.group_acad_hr,his_hr_academic.group_acad_pedagogy"/>
-                    <field name="state" widget="statusbar" statusbar_visible="draft,priced,sent,accepted"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,priced,to_validate,validated,sent,accepted"/>
                 </header>
                 <sheet>
                     <div class="oe_title"><h1><field name="name"/></h1></div>
@@ -55,11 +70,11 @@
                             <field name="source"/>
                             <field name="changes_id" invisible="not changes_id"/>
                             <field name="total_hours" string="Total Hours"/>
-                            <field name="total_amount" invisible="state == 'draft'" groups="his_hr_academic.group_acad_hr,his_hr_academic.group_acad_director"/>
+                            <field name="total_amount" invisible="state == 'draft'" groups="his_hr_academic.group_acad_hr,his_hr_academic.group_acad_director,his_hr_academic.group_acad_validator"/>
                             <field name="offer_number" invisible="not offer_number"/>
-                            <field name="offer_pdf" filename="offer_number" invisible="not offer_number" groups="his_hr_academic.group_acad_hr,his_hr_academic.group_acad_director"/>
+                            <field name="offer_pdf" filename="offer_number" invisible="not offer_number" groups="his_hr_academic.group_acad_hr,his_hr_academic.group_acad_director,his_hr_academic.group_acad_validator"/>
                             <field name="answered_on" invisible="not answered_on"/>
-                            <field name="answer_reason" invisible="not answer_reason" groups="his_hr_academic.group_acad_hr,his_hr_academic.group_acad_director"/>
+                            <field name="answer_reason" invisible="not answer_reason" groups="his_hr_academic.group_acad_hr,his_hr_academic.group_acad_director,his_hr_academic.group_acad_validator"/>
                             <field name="can_offer_again" invisible="1"/>
                         </group>
                     </group>
@@ -73,12 +88,12 @@
                                         options="{'no_create': True, 'no_open': True}"/>
                                     <field name="group_id" readonly="parent.state != 'draft'"/>
                                     <field name="mode" readonly="parent.state != 'draft'"/>
-                                    <field name="grid_rate" string="Grid" column_invisible="parent.state == 'draft'" groups="his_hr_academic.group_acad_hr,his_hr_academic.group_acad_director"/>
+                                    <field name="grid_rate" string="Grid" column_invisible="parent.state == 'draft'" groups="his_hr_academic.group_acad_hr,his_hr_academic.group_acad_director,his_hr_academic.group_acad_validator"/>
                                     <field name="hourly_rate" string="DA/h" readonly="parent.state != 'priced'" column_invisible="parent.state == 'draft'"
-                                        decoration-warning="hourly_rate != grid_rate" groups="his_hr_academic.group_acad_hr,his_hr_academic.group_acad_director"/>
+                                        decoration-warning="hourly_rate != grid_rate" groups="his_hr_academic.group_acad_hr,his_hr_academic.group_acad_director,his_hr_academic.group_acad_validator"/>
                                     <field name="rate_reason" string="Reason" readonly="parent.state != 'priced'" required="parent.state == 'priced' and hourly_rate != grid_rate"
-                                        column_invisible="parent.state == 'draft'" groups="his_hr_academic.group_acad_hr,his_hr_academic.group_acad_director"/>
-                                    <field name="planned_amount" string="Amount" sum="Total" column_invisible="parent.state == 'draft'" groups="his_hr_academic.group_acad_hr,his_hr_academic.group_acad_director"/>
+                                        column_invisible="parent.state == 'draft'" groups="his_hr_academic.group_acad_hr,his_hr_academic.group_acad_director,his_hr_academic.group_acad_validator"/>
+                                    <field name="planned_amount" string="Amount" sum="Total" column_invisible="parent.state == 'draft'" groups="his_hr_academic.group_acad_hr,his_hr_academic.group_acad_director,his_hr_academic.group_acad_validator"/>
                                     <field name="hours_lecture" string="Lecture/wk" readonly="parent.state != 'draft'"/>
                                     <field name="hours_td" string="TD/wk" readonly="parent.state != 'draft'"/>
                                     <field name="hours_tp" string="TP/wk" readonly="parent.state != 'draft'"/>

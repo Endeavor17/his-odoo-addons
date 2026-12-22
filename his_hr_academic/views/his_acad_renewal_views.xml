@@ -5,6 +5,9 @@
         <field name="model">his.acad.renewal</field>
         <field name="arch" type="xml">
             <list string="Renewals" create="0">
+                <header>
+                    <button name="action_his_remind" type="object" string="Send a Reminder" groups="his_hr_academic.group_acad_hr"/>
+                </header>
                 <field name="person_id"/>
                 <field name="semester_id"/>
                 <field name="next_semester_id" optional="show"/>
@@ -31,6 +34,9 @@
                             invisible="state not in ('form_sent', 'answered')" groups="his_hr_academic.group_acad_pedagogy"/>
                     <button name="action_open_end" type="object" string="End the Collaboration"
                             invisible="state not in ('form_sent', 'answered')" groups="his_hr_academic.group_acad_pedagogy"/>
+                    <button name="action_his_remind" type="object" string="Send a Reminder"
+                            invisible="state != 'form_sent'" groups="his_hr_academic.group_acad_hr"
+                            confirm="Send this teacher a reminder by e-mail?"/>
                     <button name="action_open_assign" type="object" string="Assign Modules" class="btn-primary"
                             invisible="state != 'continue'" groups="his_hr_academic.group_acad_pedagogy"/>
                     <button name="action_his_collect" type="object" string="File Collected" class="btn-primary"

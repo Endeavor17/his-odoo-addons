@@ -34,7 +34,13 @@ class HisAcadRenewal(models.Model):
     collaboration."""
 
     _name = "his.acad.renewal"
-    _inherit = ["mail.thread", "mail.activity.mixin", "his.acad.steps.mixin", "his.acad.profile.mixin"]
+    _inherit = [
+        "mail.thread",
+        "mail.activity.mixin",
+        "his.acad.steps.mixin",
+        "his.acad.profile.mixin",
+        "his.acad.remind.mixin",
+    ]
     _description = "Teacher Renewal"
     _order = "id desc"
 
@@ -384,6 +390,20 @@ class HisAcadRenewal(models.Model):
             "target": "new",
             "context": {"default_renewal_id": self.id, "default_module_ids": self.wish_ids.module_id.ids},
         }
+
+    # --- reminder button (his.acad.remind.mixin) --------------------------------------------
+
+    def _his_remind_ready(self):
+        return self.state == "form_sent" and self._his_can_answer()
+
+    def _his_remind_send(self):
+        self._his_mail("mail_template_acad_renewal_reminder")
+
+    def action_his_remind(self):
+        closed = self.filtered(lambda renewal: renewal.state == "form_sent" and not renewal._his_can_answer())
+        if closed and closed == self:
+            raise UserError(_("The survey is closed: set a later renewal deadline on the semester first."))
+        return super().action_his_remind()
 
     @api.model
     def _cron_his_acad_renewal_reminders(self, today=None):

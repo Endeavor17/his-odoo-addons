@@ -1,7 +1,6 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
 
-from .his_acad_need import check_group
 from .his_acad_pay import PAY_LINE_GROUPS
 from .his_person import TEACHER_TYPES, check_payee
 
@@ -16,6 +15,8 @@ MISSION_KINDS = [
     ("jury_master", "Jury (Master)"),
 ]
 JURY_KINDS = ("jury_licence", "jury_master")
+# HR, 2026-12-22: Quality Assurance keeps the internship reports, the PFE manager has the other kinds.
+QUALITY_KINDS = ("internship_report",)
 ROLES = [("supervisor", "Supervisor"), ("jury_president", "Jury President"), ("examiner", "Examiner")]
 DOMAIN_GROUPS = [("mi_st", "MI / ST"), ("eco", "ECO"), ("shs_dsp", "SHS / DSP")]
 # Changes only through the buttons (sudo).
@@ -69,7 +70,7 @@ class HisAcadMissionRate(models.Model):
 
 
 class HisAcadMission(models.Model):
-    """R6-8: supervision and jury missions, entered and confirmed by Quality Assurance."""
+    """R6-8: supervision and jury missions, entered and confirmed by the manager of their kind."""
 
     _name = "his.acad.mission"
     _inherit = ["mail.thread"]
@@ -104,13 +105,23 @@ class HisAcadMission(models.Model):
             ready = mission.kind and (mission.domain_group or mission.kind in JURY_KINDS)
             mission.amount = Rate._his_amount(mission.kind, mission.domain_group, mission.count) if ready else 0
 
+    def _his_check_kind(self):
+        if self.env.su:
+            return
+        user = self.env.user
+        for mission in self:
+            key = "quality" if mission.kind in QUALITY_KINDS else "pfe"
+            if not user.has_group(f"his_hr_academic.group_acad_{key}"):
+                raise AccessError(
+                    _("Quality Assurance enters the internship reports, the PFE manager every other mission.")
+                )
+
     @api.model_create_multi
     def create(self, vals_list):
-        if not self.env.su:
-            check_group(self.env, "quality")
-            if any(MISSION_PROTECTED & set(vals) for vals in vals_list):
-                raise AccessError(_("A mission is confirmed with its button."))
+        if not self.env.su and any(MISSION_PROTECTED & set(vals) for vals in vals_list):
+            raise AccessError(_("A mission is confirmed with its button."))
         missions = super().create(vals_list)
+        missions._his_check_kind()
         if not self.env.su and any(m.state != "draft" or m.confirmed_amount for m in missions.sudo()):
             raise AccessError(_("A mission is confirmed with its button."))
         check_payee(missions.person_id)
@@ -122,14 +133,17 @@ class HisAcadMission(models.Model):
                 raise AccessError(_("A mission is confirmed with its button."))
             if self.filtered(lambda m: m.state == "confirmed"):
                 raise UserError(_("A confirmed mission is not changed."))
+            self._his_check_kind()
         res = super().write(vals)
+        if "kind" in vals:
+            self._his_check_kind()
         if "person_id" in vals:
             check_payee(self.person_id)
         return res
 
     def action_his_confirm(self):
-        check_group(self.env, "quality")
         self.check_access("write")
+        self._his_check_kind()
         check_payee(self.person_id)
         from .his_acad_pay import TABLE_DONE  # import circulaire au chargement
 

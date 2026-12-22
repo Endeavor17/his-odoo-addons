@@ -16,7 +16,7 @@ class TestAccess(HisAcadCase):
         self.assertFalse(self._sees_root(self.users["integration"]), "the service account has no screen")
 
     def test_business_groups_see_the_menu(self):
-        for key in ("hr", "pedagogy", "director", "quality", "campus"):
+        for key in ("hr", "pedagogy", "director", "quality", "campus", "validator", "pfe"):
             self.assertTrue(self._sees_root(self.users[key]), key)
 
     def test_role_on_post_grants_group(self):
@@ -62,6 +62,8 @@ class TestAccess(HisAcadCase):
             "role_acad_director": "group_acad_director",
             "role_acad_quality": "group_acad_quality",
             "role_acad_campus": "group_acad_campus",
+            "role_acad_validator": "group_acad_validator",
+            "role_acad_pfe": "group_acad_pfe",
             "role_n8n_academic": "group_acad_integration",
         }
         for role, group in pairs.items():

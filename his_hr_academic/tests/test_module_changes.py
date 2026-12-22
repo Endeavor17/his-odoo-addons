@@ -291,11 +291,11 @@ class TestModuleChanges(OfferMixin, PayMixin, HisAcadCase):
         change.with_user(self.users["pedagogy"]).action_submit()
         contract.sudo().state = "signing"
         with self.assertRaises(UserError):
-            change.with_user(self.users["hr"]).action_send()
+            change.with_user(self.users["hr"]).action_submit_validation()
 
     def test_batch_waits_for_a_pending_change_offer(self):
         sheet, contract = self._main("Change Batch")
-        contract.sudo().state = "convened"
+        contract.sudo().write({"state": "convened", "teacher_signed_on": "2026-12-01"})
         contract.with_user(self.users["hr"]).action_add_to_batch()
         batch = contract.batch_id
         change = self._change(sheet, [self._line_vals(self.mod_b)])
@@ -311,6 +311,9 @@ class TestModuleChanges(OfferMixin, PayMixin, HisAcadCase):
         self.assertIn("Take Back", str(caught.exception))
         change.sudo()._his_answer(True)
         self.assertEqual(change.line_ids.contract_id, contract)
+        with self.assertRaisesRegex(UserError, "Not signed by hand"):
+            batch.with_user(self.users["hr"]).action_send()  # reprinted: the teacher signs the new paper
+        contract.with_user(self.users["hr"]).teacher_signed_on = "2026-12-02"
         batch.with_user(self.users["hr"]).action_send()
         self.assertEqual(contract.state, "signing")
 
@@ -356,8 +359,9 @@ class TestModuleChanges(OfferMixin, PayMixin, HisAcadCase):
         contract.with_user(self.users["hr"]).action_check()
         contract.sudo().state = "complete"
         contract.with_user(self.users["hr"]).action_generate()
-        contract.sudo().state = "convened"
+        contract.sudo().write({"state": "convened", "teacher_signed_on": "2026-12-01"})
         self._accepted(sheet.person_id, ("classroom",), [self.mod_b])
+        self.assertFalse(contract.teacher_signed_on, "the paper signed is no longer the contract")
         self.assertTrue(
             contract.activity_ids.filtered(lambda a: "reprinted" in (a.summary or "")),
             "Faculty Affairs get a to-do to print the new paper",
@@ -399,7 +403,7 @@ class TestModuleChanges(OfferMixin, PayMixin, HisAcadCase):
         with self.assertRaises(UserError):
             sheet.line_ids.with_user(self.users["hr"]).write({"hourly_rate": 9999, "rate_reason": "Mine"})
         with self.assertRaises(UserError):
-            sheet.with_user(self.users["hr"]).action_send()
+            sheet.with_user(self.users["hr"]).action_submit_validation()
         sheet.sudo().state = "sent"
         with self.assertRaises(UserError):
             sheet.with_user(self.users["hr"]).action_record_accept()
@@ -598,7 +602,7 @@ class TestModuleChanges(OfferMixin, PayMixin, HisAcadCase):
         change.with_user(self.users["pedagogy"]).action_submit()
         sheet.line_ids.sudo().write({"drop_state": "dropped", "hours_taught": 0})
         with self.assertRaises(UserError):
-            change.with_user(self.users["hr"]).action_send()
+            change.with_user(self.users["hr"]).action_submit_validation()
 
     # --- Final review of the follow-ups ------------------------------------------------
 

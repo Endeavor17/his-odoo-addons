@@ -84,7 +84,7 @@ class HisAcadContract(models.Model):
     from the sheet lines it covers to the signed copy handed over."""
 
     _name = "his.acad.contract"
-    _inherit = ["mail.thread", "mail.activity.mixin", "his.acad.steps.mixin"]
+    _inherit = ["mail.thread", "mail.activity.mixin", "his.acad.steps.mixin", "his.acad.remind.mixin"]
     _description = "Teaching Contract"
     _order = "id desc"
 
@@ -105,6 +105,13 @@ class HisAcadContract(models.Model):
     state = fields.Selection(STATES, default="created", required=True, readonly=True, tracking=True)
     home_university = fields.Char(help="The teacher's home university, printed on the contract.")
     date_signed = fields.Date(string="Signed On", readonly=True, copy=False)
+    # HR, 2026-12-22: only a signature by hand counts; Odoo has no electronic signature.
+    teacher_signed_on = fields.Date(
+        string="Signed by Hand On",
+        copy=False,
+        tracking=True,
+        help="The day the teacher signed the printed contract by hand. The contract goes to the director after it.",
+    )
     sent_on = fields.Date(readonly=True, copy=False)
     last_reminder_on = fields.Date(readonly=True, copy=False)
     reminder_count = fields.Integer(readonly=True, copy=False)
@@ -122,6 +129,19 @@ class HisAcadContract(models.Model):
     copy_teacher = fields.Boolean(string="Copy for the Teacher")
     copy_file = fields.Boolean(string="Copy for the File")
     pdf_id = fields.Many2one("ir.attachment", string="Contract PDF", readonly=True, copy=False)
+    # Kept once in the teacher's HR file, whatever the contract it is uploaded from.
+    moustachir_scan = fields.Binary(
+        string="Moustachir Agreement (signed scan)",
+        compute="_compute_moustachir_scan",
+        inverse="_inverse_moustachir_scan",
+        groups="his_hr_academic.group_acad_hr",
+        help="The agreement signed by hand by the teacher, scanned. Finance needs it to pay.",
+    )
+    moustachir_scan_name = fields.Char(
+        compute="_compute_moustachir_scan",
+        inverse="_inverse_moustachir_scan",
+        groups="his_hr_academic.group_acad_hr",
+    )
     handover_scan = fields.Binary(string="Signed Receipt (scan)", attachment=True, copy=False)
     handed_on = fields.Date(readonly=True, copy=False)
     handover_ack_id = fields.Many2one("his.hr.acknowledgement", string="Receipt", readonly=True, copy=False)
@@ -152,6 +172,46 @@ class HisAcadContract(models.Model):
     semester_hours_label = fields.Char(compute="_compute_doc_labels")
 
     _his_reason_methods = ("action_cancel",)
+
+    def _his_moustachir_document(self):
+        self.ensure_one()
+        doc_type = self.env.ref("his_hr_academic.doc_type_acad_moustachir")
+        return self.employee_id.sudo().his_document_ids.filtered(lambda d: d.type_id == doc_type)[:1]
+
+    @api.depends("employee_id")
+    def _compute_moustachir_scan(self):
+        for contract in self:
+            doc = contract._his_moustachir_document()
+            contract.moustachir_scan = doc.file
+            contract.moustachir_scan_name = doc.file_name
+
+    def _inverse_moustachir_scan(self):
+        # The web client saves with bin_size: without this the scan reads as empty and is lost.
+        for contract in self.with_context(bin_size=False):
+            doc, scan, name = (
+                contract._his_moustachir_document(),
+                contract.moustachir_scan,
+                contract.moustachir_scan_name,
+            )
+            if not scan:
+                if doc.file:
+                    raise UserError(_("The signed agreement is replaced by another scan, never removed."))
+                continue
+            vals = {"file": scan, "file_name": name or "moustachir.pdf"}
+            if not doc:
+                doc = doc.create(
+                    {
+                        **vals,
+                        "employee_id": contract.employee_id.id,
+                        "type_id": self.env.ref("his_hr_academic.doc_type_acad_moustachir").id,
+                    }
+                )
+            elif (doc.file, doc.file_name) == (scan, vals["file_name"]):
+                continue
+            else:
+                doc.write(vals)
+            doc.write({"state": "accepted", "checked_by_id": self.env.uid, "checked_on": fields.Date.today()})
+            contract._his_log("Moustachir agreement uploaded")
 
     def _compute_his_payment_state(self):
         order = ["not_started", "ongoing", "paid"]
@@ -264,6 +324,10 @@ class HisAcadContract(models.Model):
                     return True
             if "home_university" in vals:
                 self._his_check_state(*BEFORE_PRINT)
+            if "teacher_signed_on" in vals:
+                self._his_check_state("convened")
+                if (fields.Date.to_date(vals["teacher_signed_on"]) or date.min) > fields.Date.context_today(self):
+                    raise UserError(_("The day of the signature is not in the future."))
             if set(vals) & set(COPY_FIELDS) or "handover_scan" in vals:
                 self._his_check_state(*SIGNED_STATES)
         return super().write(vals)
@@ -495,6 +559,7 @@ class HisAcadContract(models.Model):
                 )
             lines.filtered(lambda line: not line.rate_locked)._his_check_offer_rates()
             contract._his_render_files(by_odoo=True)
+            contract.teacher_signed_on = False  # the paper signed is no longer the contract
             contract._his_log("Contract regenerated")
             contract._his_queue_contract_kind()
             fa = _faculty_affairs_user(self.env)
@@ -690,12 +755,44 @@ class HisAcadContract(models.Model):
         self._his_log("Teacher convened")
         return True
 
+    def _his_check_hand_signed(self):
+        unsigned = self.filtered(lambda contract: not contract.teacher_signed_on)
+        if unsigned:
+            raise UserError(
+                _(
+                    "Not signed by hand by the teacher yet: %s. Have the printed contract signed, then fill in"
+                    " Signed by Hand On.",
+                    ", ".join(unsigned.mapped("person_name")),
+                )
+            )
+
+    # --- reminder button (his.acad.remind.mixin) --------------------------------------------
+
+    def _his_remind_ready(self):
+        if self.state == "convened":
+            return not self.teacher_signed_on
+        if self.state != "documents":
+            return False
+        # A piece sent waits for Faculty Affairs, not for the teacher.
+        sent = self.employee_id.sudo().his_document_ids.filtered(lambda doc: doc.state == "uploaded")
+        return bool(self._his_missing_pieces() - sent.type_id)
+
+    def _his_remind_send(self):
+        name = "mail_template_acad_pieces_reminder"
+        if self.state == "convened":
+            name = "mail_template_acad_sign_reminder"
+        else:
+            self.sudo().last_reminder_on = fields.Date.today()  # the automatic one waits three more days
+        template = self.env.ref(f"his_hr_academic.{name}").sudo()
+        template.with_context(lang=self._his_teacher_lang()).send_mail(self.id)
+
     # --- 2.10-2.13 signature and handover --------------------------------------------------
 
     def action_add_to_batch(self):
-        """2.10: convened contracts go into the open draft batch (or a new one)."""
+        """2.10: convened contracts, signed by the teacher, go into the open draft batch (or a new one)."""
         check_group(self.env, "hr")
         self._his_check_state("convened")
+        self._his_check_hand_signed()
         Batch = self.env["his.acad.batch"]
         batch = Batch.search([("kind", "=", "contracts"), ("state", "=", "draft")], order="id desc", limit=1)
         batch = batch or Batch.create({"kind": "contracts"})

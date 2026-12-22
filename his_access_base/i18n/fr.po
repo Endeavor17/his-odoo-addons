@@ -53,6 +53,8 @@ msgstr "Consultation annuaire"
 #: model:ir.model.fields,field_description:his_access_base.field_res_users__display_name
 #: model:ir.model.fields,field_description:his_access_base.field_his_role__display_name
 #: model:ir.model.fields,field_description:his_access_base.field_his_standin__display_name
+#: model:ir.model.fields,field_description:his_access_base.field_hr_version__display_name
+#: model:ir.model.fields,field_description:his_access_base.field_res_groups__display_name
 msgid "Display Name"
 msgstr "Nom affiché"
 
@@ -74,6 +76,8 @@ msgstr "Socle Groupe HIS"
 #: model:ir.model.fields,field_description:his_access_base.field_res_users__id
 #: model:ir.model.fields,field_description:his_access_base.field_his_role__id
 #: model:ir.model.fields,field_description:his_access_base.field_his_standin__id
+#: model:ir.model.fields,field_description:his_access_base.field_hr_version__id
+#: model:ir.model.fields,field_description:his_access_base.field_res_groups__id
 msgid "ID"
 msgstr "ID"
 
@@ -136,8 +140,13 @@ msgstr "Utilisateur"
 #. module: his_access_base
 #. odoo-python
 #: code:addons/his_access_base/models/his_role.py:0
-msgid "A business role cannot grant a sensitive group (%(groups)s). These are still assigned by hand by an administrator, in Settings ▸ Users."
-msgstr "Un rôle métier ne peut pas donner un groupe sensible (%(groups)s). Ces accès restent attribués à la main par un administrateur, dans Paramètres ▸ Utilisateurs."
+msgid ""
+"A business role cannot grant a sensitive group (%(groups)s). These are still"
+" assigned by hand by an administrator, in Settings ▸ Users."
+msgstr ""
+"Un rôle métier ne peut pas donner un groupe sensible (%(groups)s). Ces accès"
+" restent attribués à la main par un administrateur, dans Paramètres ▸ "
+"Utilisateurs."
 
 #. module: his_access_base
 #: model:ir.model.fields,field_description:his_access_base.field_his_role__active
@@ -238,8 +247,12 @@ msgstr "Les groupes ci-dessus, plus tous ceux qu'ils entraînent."
 
 #. module: his_access_base
 #: model:ir.model.fields,help:his_access_base.field_his_role__kind
-msgid "Which accounts may carry this role: an employee through their job post, a till's counter account, or a service account such as n8n."
-msgstr "Quels comptes peuvent porter ce rôle : un employé par son poste, le compte comptoir d'une caisse, ou un compte de service comme n8n."
+msgid ""
+"Which accounts may carry this role: an employee through their job post, a "
+"till's counter account, or a service account such as n8n."
+msgstr ""
+"Quels comptes peuvent porter ce rôle : un employé par son poste, le compte "
+"comptoir d'une caisse, ou un compte de service comme n8n."
 
 #. module: his_access_base
 #: model_terms:ir.ui.view,arch_db:his_access_base.view_his_role_form
@@ -251,12 +264,17 @@ msgstr "ex. Caissier Cafétéria"
 #: code:addons/his_access_base/models/hr_job.py:0
 #: code:addons/his_access_base/models/his_role.py:0
 msgid "A position only carries employee roles, not counter or service roles."
-msgstr "Un poste ne porte que des rôles d'employé, pas de rôles comptoir ou service."
+msgstr ""
+"Un poste ne porte que des rôles d'employé, pas de rôles comptoir ou service."
 
 #. module: his_access_base
 #: model:ir.model.fields,help:his_access_base.field_hr_job__role_ids
-msgid "Business roles granted automatically to whoever holds this position. Groups set by hand on a user are never touched."
-msgstr "Rôles métier donnés automatiquement à qui occupe ce poste. Les groupes posés à la main sur un utilisateur ne sont jamais touchés."
+msgid ""
+"Business roles granted automatically to whoever holds this position. Groups "
+"set by hand on a user are never touched."
+msgstr ""
+"Rôles métier donnés automatiquement à qui occupe ce poste. Les groupes posés"
+" à la main sur un utilisateur ne sont jamais touchés."
 
 #. module: his_access_base
 #: model:ir.model.fields,field_description:his_access_base.field_his_role__job_ids
@@ -309,13 +327,21 @@ msgstr "Comptes comptoir et service qui portent ce rôle directement."
 
 #. module: his_access_base
 #: model:ir.model.fields,help:his_access_base.field_res_users__his_role_ids
-msgid "Counter and service accounts only. Employees get their roles from their job post."
-msgstr "Comptes comptoir et service seulement. Les employés tiennent leurs rôles de leur poste."
+msgid ""
+"Counter and service accounts only. Employees get their roles from their job "
+"post."
+msgstr ""
+"Comptes comptoir et service seulement. Les employés tiennent leurs rôles de "
+"leur poste."
 
 #. module: his_access_base
 #: model:ir.model.fields,help:his_access_base.field_res_users__his_account_type
-msgid "Employee: rights come from the job post. Counter: the PC of a till. Service: an integration such as n8n."
-msgstr "Employé : les droits viennent du poste. Comptoir : le PC d'une caisse. Service : une intégration comme n8n."
+msgid ""
+"Employee: rights come from the job post. Counter: the PC of a till. Service:"
+" an integration such as n8n."
+msgstr ""
+"Employé : les droits viennent du poste. Comptoir : le PC d'une caisse. "
+"Service : une intégration comme n8n."
 
 #. module: his_access_base
 #: model:ir.model.fields.selection,name:his_access_base.selection__res_users__his_access_issue__no_employee
@@ -518,7 +544,6 @@ msgstr "Intérimaire"
 msgid "Stand-Ins"
 msgstr "Intérims"
 
-
 #. module: his_access_base
 #: model:ir.actions.server,name:his_access_base.cron_his_standin_sync_ir_actions_server
 msgid "Stand-ins: start and end on their dates"
@@ -591,7 +616,9 @@ msgstr "Terminez ou annulez l'intérim au lieu de le supprimer."
 msgid ""
 "Once activated, a stand-in keeps its people, roles and designation: end it "
 "and create another."
-msgstr "Une fois activé, un intérim garde ses personnes, ses rôles et sa désignation : terminez-le et créez-en un autre."
+msgstr ""
+"Une fois activé, un intérim garde ses personnes, ses rôles et sa désignation"
+" : terminez-le et créez-en un autre."
 
 #. module: his_access_base
 #. odoo-python
@@ -599,7 +626,9 @@ msgstr "Une fois activé, un intérim garde ses personnes, ses rôles et sa dés
 msgid ""
 "Stand-in %(state)s: %(standin)s for %(holder)s, from %(start)s to %(end)s. "
 "Roles: %(roles)s."
-msgstr "Intérim %(state)s : %(standin)s pour %(holder)s, du %(start)s au %(end)s. Rôles : %(roles)s."
+msgstr ""
+"Intérim %(state)s : %(standin)s pour %(holder)s, du %(start)s au %(end)s. "
+"Rôles : %(roles)s."
 
 #. module: his_access_base
 #. odoo-python
@@ -610,8 +639,12 @@ msgstr "Le statut d'un intérim ne change que par ses boutons."
 #. module: his_access_base
 #. odoo-python
 #: code:addons/his_access_base/models/separation.py:0
-msgid "Whoever cashes a fee is not whoever sold the admission: the payment marks the lead as won."
-msgstr "Qui encaisse les frais n'est pas qui a vendu l'admission : l'encaissement fait basculer la piste en gagnée."
+msgid ""
+"Whoever cashes a fee is not whoever sold the admission: the payment marks "
+"the lead as won."
+msgstr ""
+"Qui encaisse les frais n'est pas qui a vendu l'admission : l'encaissement "
+"fait basculer la piste en gagnée."
 
 #. module: his_access_base
 #: model:ir.model,name:his_access_base.model_res_groups
@@ -633,45 +666,56 @@ msgstr "Celui qui reçoit la marchandise n'est pas celui qui la paie."
 #. module: his_access_base
 #. odoo-python
 #: code:addons/his_access_base/models/separation.py:0
-msgid "Whoever runs the tills is not whoever counts them and decides on their cash gaps."
-msgstr "Celui qui tient les caisses n'est pas celui qui les compte et tranche leurs écarts."
+msgid ""
+"Whoever runs the tills is not whoever counts them and decides on their cash "
+"gaps."
+msgstr ""
+"Celui qui tient les caisses n'est pas celui qui les compte et tranche leurs "
+"écarts."
 
 #. module: his_access_base
 #. odoo-python
 #: code:addons/his_access_base/models/separation.py:0
 msgid "Whoever corrects meal credits is not whoever sells at a till."
-msgstr "Celui qui corrige les crédits repas n'est pas celui qui vend en caisse."
+msgstr ""
+"Celui qui corrige les crédits repas n'est pas celui qui vend en caisse."
 
 #. module: his_access_base
 #. odoo-python
 #: code:addons/his_access_base/models/separation.py:0
 msgid "Whoever prepares teacher pay is not whoever pays it."
-msgstr "Celui qui prépare la paie des enseignants n'est pas celui qui la paie."
+msgstr ""
+"Celui qui prépare la paie des enseignants n'est pas celui qui la paie."
 
 #. module: his_access_base
 #. odoo-python
 #: code:addons/his_access_base/models/separation.py:0
 msgid "Whoever prepares teacher contracts is not whoever signs them."
-msgstr "Celui qui prépare les contrats des enseignants n'est pas celui qui les signe."
+msgstr ""
+"Celui qui prépare les contrats des enseignants n'est pas celui qui les "
+"signe."
 
 #. module: his_access_base
 #. odoo-python
 #: code:addons/his_access_base/models/separation.py:0
 msgid "Whoever enters teacher missions is not whoever pays them."
-msgstr "Celui qui saisit les missions des enseignants n'est pas celui qui les paie."
+msgstr ""
+"Celui qui saisit les missions des enseignants n'est pas celui qui les paie."
 
 #. module: his_access_base
 #. odoo-python
 #: code:addons/his_access_base/models/separation.py:0
-msgid "The controller checks the work of others: this role is held with no operating role."
-msgstr "Le contrôleur relit le travail des autres : ce rôle ne se cumule avec aucun métier."
-
+msgid ""
+"The controller checks the work of others: this role is held with no "
+"operating role."
+msgstr ""
+"Le contrôleur relit le travail des autres : ce rôle ne se cumule avec aucun "
+"métier."
 
 #. module: his_access_base
 #: model:ir.model.fields,field_description:his_access_base.field_hr_job__his_reserved_assignment
 msgid "Assigned by the Access Administrator"
 msgstr "Attribué par l'administrateur des droits"
-
 
 #. module: his_access_base
 #: model:ir.model,name:his_access_base.model_hr_version
@@ -691,8 +735,10 @@ msgstr "Poste réservé confirmé"
 
 #. module: his_access_base
 #: model:ir.model.fields,help:his_access_base.field_res_users__his_confirmed_job_id
-msgid "The reserved position the access administrator confirmed for this account."
-msgstr "Le poste réservé que l'administrateur des droits a confirmé pour ce compte."
+msgid ""
+"The reserved position the access administrator confirmed for this account."
+msgstr ""
+"Le poste réservé que l'administrateur des droits a confirmé pour ce compte."
 
 #. module: his_access_base
 #: model:ir.model.fields.selection,name:his_access_base.selection__res_users__his_access_issue__reserved_pending
@@ -701,5 +747,15 @@ msgstr "Poste réservé en attente de l'administrateur des droits"
 
 #. module: his_access_base
 #: model:ir.model.fields,help:his_access_base.field_hr_job__his_reserved_assignment
-msgid "Its roles reach an account only once the access administrator confirms its holders (Apply to Holders)."
-msgstr "Ses rôles n'arrivent à un compte qu'une fois ses titulaires confirmés par l'administrateur des droits (Appliquer aux titulaires)."
+msgid ""
+"Its roles reach an account only once the access administrator confirms its "
+"holders (Apply to Holders)."
+msgstr ""
+"Ses rôles n'arrivent à un compte qu'une fois ses titulaires confirmés par "
+"l'administrateur des droits (Appliquer aux titulaires)."
+
+#. module: his_access_base
+#. odoo-python
+#: code:addons/his_access_base/models/separation.py:0
+msgid "Whoever prepares a teaching offer is not whoever validates it."
+msgstr "Qui prépare une offre d'enseignement n'est pas qui la valide."

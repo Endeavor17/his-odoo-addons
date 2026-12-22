@@ -97,6 +97,8 @@ class HisAcadBatch(models.Model):
                 if batch.kind == "contracts":
                     raise UserError(_("Only convened contracts go to the director: take the others out of the batch."))
                 raise UserError(_("Only checked attestations go to the director: take the others out of the batch."))
+            if batch.kind == "contracts":
+                items._his_check_hand_signed()
             batch.sudo().write({"state": "sent", "sent_on": fields.Date.today()})
             items.sudo().state = "signing"
             batch.env["his.acad.step"]._his_log(batch, "Sent to the director")

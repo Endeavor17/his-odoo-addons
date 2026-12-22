@@ -29,6 +29,18 @@ LINE_KINDS = [
     ("mission", "Mission"),
     ("flat", "Flat Fee"),
 ]
+FLAT_KINDS = [
+    ("domain_head", "Domain Head (per year)"),
+    ("specialty_head", "Specialty Head (per year)"),
+    ("module_lead", "Module Lead (per semester)"),
+    ("other", "Other"),
+]
+# What a designation is for; it is paid once per semester (module) or academic year (the others).
+FLAT_TARGETS = {
+    "domain_head": "flat_faculty_id",
+    "specialty_head": "flat_specialty_id",
+    "module_lead": "flat_module_id",
+}
 KIND_BY_FAMILY = {"in_presence": "teaching", "flipped_content": "annex01", "flipped_inclass": "annex02"}
 PAYMENT_STATES = [("not_started", "Not Started"), ("ongoing", "Ongoing"), ("paid", "Paid")]
 # R6-6: a line is paid once its contract is signed.
@@ -43,7 +55,11 @@ RUN_PROTECTED = {"state", "sent_on", "company_id", "semester_id"} | RUN_FILES
 COLLECTABLE = ("collecting", "computed", "gaps", "correction", "justified")
 # R6-4: once the table exists, the Registrar's numbers of its lines no longer move silently.
 TABLE_DONE = ("table", "attached", "sent_finance")
-PIECE_TYPES = ("his_hr_academic.doc_type_acad_id_card", "his_hr_academic.doc_type_acad_bank")
+PIECE_TYPES = (
+    "his_hr_academic.doc_type_acad_id_card",
+    "his_hr_academic.doc_type_acad_bank",
+    "his_hr_academic.doc_type_acad_moustachir",
+)
 FLP_PAYMENT_COLUMN = {"annex01": "payment_a1", "annex02": "payment_a2"}
 
 
@@ -307,37 +323,28 @@ class HisAcadPayRun(models.Model):
         return out.getvalue()
 
     def action_his_attach(self):
-        """R6-11: the ID card and bank details of every teacher on a Vacataire contract, and the
-        company's Moustachir agreement, copied onto the run so Finance can open them."""
+        """R6-11: the ID card, the bank details and the Moustachir agreement signed by hand of every
+        teacher on a Vacataire contract, copied onto the run so Finance can open them."""
         check_group(self.env, "hr")
         self._his_check_state("table")
         types = self.env["his.hr.document.type"].sudo().browse([self.env.ref(x).id for x in PIECE_TYPES])
         Attachment = self.env["ir.attachment"].sudo()
         for run in self.sudo():
-            company = run.company_id
-            if not company.his_acad_moustachir_agreement:
-                raise UserError(
-                    _("Upload the Moustachir agreement first (Academic HR > Configuration > Teacher Pay Settings).")
-                )
             pieces, missing = [], []
-            for contract in run.line_ids.contract_id.filtered(lambda c: c._his_vacataire_for_semester()):
-                docs = contract.employee_id.his_document_ids.filtered(
+            contracts = run.line_ids.contract_id.filtered(lambda c: c._his_vacataire_for_semester())
+            for employee in contracts.employee_id:  # one file per teacher, whatever the contracts
+                docs = employee.his_document_ids.filtered(
                     lambda d: d.state == "accepted" and d.type_id in types and d.file
                 )
                 if docs.type_id != types:
-                    missing.append(contract.person_id.name)
+                    absent = (types - docs.type_id).with_env(self.env).mapped("name")
+                    missing.append(f"{employee.person_id.name} ({', '.join(absent)})")
                     continue
                 pieces += [
-                    (f"{contract.person_id.name} - {d.type_id.name} - {d.file_name or 'piece'}", d.file) for d in docs
+                    (f"{employee.person_id.name} - {d.type_id.name} - {d.file_name or 'piece'}", d.file) for d in docs
                 ]
             if missing:
-                raise UserError(_("Missing ID card or bank details for: %s", ", ".join(sorted(set(missing)))))
-            pieces.append(
-                (
-                    company.his_acad_moustachir_agreement_filename or "moustachir_agreement",
-                    company.his_acad_moustachir_agreement,
-                )
-            )
+                raise UserError(_("Papers missing for Finance: %s", "; ".join(sorted(missing))))
             copies = Attachment.create(
                 [{"name": name, "datas": data, "res_model": run._name, "res_id": run.id} for name, data in pieces]
             )
@@ -399,15 +406,11 @@ class HisAcadPayLine(models.Model):
     sheet_line_id = fields.Many2one("his.acad.sheet.line", string="Teaching Line", readonly=True, index=True)
     contract_id = fields.Many2one("his.acad.contract", string="Contract", readonly=True)
     mission_id = fields.Many2one("his.acad.mission", string="Mission", readonly=True, index=True)
-    flat_kind = fields.Selection(
-        [
-            ("specialty_head", "Specialty Head (per year)"),
-            ("module_lead", "Module Lead (per semester)"),
-            ("other", "Other"),
-        ],
-        string="Flat Fee",
-        readonly=True,
-    )
+    flat_kind = fields.Selection(FLAT_KINDS, string="Flat Fee", readonly=True)
+    flat_faculty_id = fields.Many2one("his.faculty", string="Domain", readonly=True)
+    flat_specialty_id = fields.Many2one("his.academic.specialty", string="Specialty", readonly=True)
+    flat_module_id = fields.Many2one("his.academic.module", string="Module Led", readonly=True)
+    flat_key = fields.Char(readonly=True, copy=False, help="Designation and period: a bonus is paid once.")
     module_id = fields.Many2one(related="sheet_line_id.module_id")
     kind = fields.Selection(LINE_KINDS, required=True, readonly=True)
     planned_hours = fields.Float(readonly=True)
@@ -441,10 +444,12 @@ class HisAcadPayLine(models.Model):
         for line in self:
             line.kind_label = kinds.get(line.kind, "")
             if line.mission_id:
-                missions = dict(line.mission_id._fields["kind"]._description_selection(self.env))
-                subject = "%s x%s" % (missions.get(line.mission_id.kind, ""), line.mission_id.count)
+                mission = line.sudo().mission_id  # Finance reads the line, not the missions
+                missions = dict(mission._fields["kind"]._description_selection(self.env))
+                subject = "%s x%s" % (missions.get(mission.kind, ""), mission.count)
             elif line.flat_kind:
-                subject = flats.get(line.flat_kind, "")
+                target = line[FLAT_TARGETS[line.flat_kind]] if line.flat_kind in FLAT_TARGETS else None
+                subject = " – ".join(filter(None, [flats.get(line.flat_kind), target and target.display_name]))
             else:
                 subject = " – ".join(filter(None, [line.module_id.code, line.module_id.name]))
             line.subject_label = subject
@@ -494,6 +499,9 @@ class HisAcadPayLine(models.Model):
     _his_reason_methods = ("action_his_justify", "action_his_return")
     # One line per teaching line and per mission in a run: two collects at once never pay twice.
     _one_line_per_sheet_line = models.UniqueIndex("(run_id, sheet_line_id) WHERE sheet_line_id IS NOT NULL")
+    _one_line_per_designation = models.UniqueIndex(
+        "(flat_key) WHERE flat_key IS NOT NULL", "This designation is already paid for this period."
+    )
     _one_line_per_mission = models.UniqueIndex("(run_id, mission_id) WHERE mission_id IS NOT NULL")
 
     def _his_reason_check(self, method):

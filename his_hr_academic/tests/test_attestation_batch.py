@@ -47,7 +47,7 @@ class TestAttestationBatch(AttestationMixin, ContractMixin, InterviewMixin, HisA
 
     def test_batch_kinds_do_not_mix(self):
         contract = self._make(self._sheet(self._person(name="Contract Teacher")))
-        contract.sudo().state = "convened"
+        contract.sudo().write({"state": "convened", "teacher_signed_on": "2026-12-01"})
         contract.with_user(self.users["hr"]).action_add_to_batch()
         attestation = self._checked()
         attestation.action_add_to_batch()

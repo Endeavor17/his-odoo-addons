@@ -40,12 +40,9 @@ class TestPayTable(PayMixin, ContractMixin, InterviewMixin, HisAcadCase):
                 }
             )
 
-    def _agreement(self):
-        self.env.company.sudo().write(
-            {
-                "his_acad_moustachir_agreement": base64.b64encode(b"%PDF-1.4 agreement"),
-                "his_acad_moustachir_agreement_filename": "moustachir.pdf",
-            }
+    def _agreement(self, contract, content=b"%PDF-1.4 agreement"):
+        contract.with_user(self.users["hr"]).write(
+            {"moustachir_scan": base64.b64encode(content), "moustachir_scan_name": "moustachir.pdf"}
         )
 
     def test_table_pdf_and_xlsx_attached(self):
@@ -70,26 +67,74 @@ class TestPayTable(PayMixin, ContractMixin, InterviewMixin, HisAcadCase):
                     "his_hr_academic.report_acad_pay_table", run.ids
                 )
 
-    def test_attach_refuses_missing_bank_details(self):
+    def test_attach_refuses_missing_papers(self):
         run, line = self._ready_run()
         run.with_user(self.users["hr"]).action_his_table()
-        self._agreement()
         employee = line.contract_id.employee_id
         self._accept(employee, "doc_type_acad_id_card")
         with self.assertRaises(UserError) as caught:
             run.with_user(self.users["hr"]).action_his_attach()
-        self.assertIn(line.sheet_id.person_id.name, str(caught.exception))
+        for word in (line.sheet_id.person_id.name, "crossed cheque", "Moustachir"):
+            self.assertIn(word, str(caught.exception))
+        self.assertNotIn("ID card", str(caught.exception))
         self._accept(employee, "doc_type_acad_bank")
+        with self.assertRaisesRegex(UserError, "Moustachir"):
+            run.with_user(self.users["hr"]).action_his_attach()
+        self._agreement(line.contract_id)
         run.with_user(self.users["hr"]).action_his_attach()
         self.assertEqual((run.state, len(run.piece_ids)), ("attached", 3))
         self.assertEqual(set(run.piece_ids.mapped("res_model")), {"his.acad.pay.run"}, "Finance opens the copies")
 
-    def test_attach_needs_the_agreement(self):
-        run, line = self._ready_run()
-        run.with_user(self.users["hr"]).action_his_table()
-        self._accept(line.contract_id.employee_id, "doc_type_acad_id_card", "doc_type_acad_bank")
+    def test_one_agreement_per_teacher(self):
+        line = self._paid_line(modes=("classroom", "flipped"), modules=[self.mod_a, self.mod_flp])
+        main, amendment = line.contract_id.sorted("id")
+        self._agreement(main)
+        self.env.invalidate_all()
+        self.assertEqual(base64.b64decode(amendment.with_user(self.users["hr"]).moustachir_scan), b"%PDF-1.4 agreement")
+        self._agreement(amendment, b"%PDF-1.4 better scan")
+        doc = main.employee_id.his_document_ids.filtered(
+            lambda d: d.type_id == self.env.ref("his_hr_academic.doc_type_acad_moustachir")
+        )
+        self.assertEqual((len(doc), doc.state, doc.checked_by_id), (1, "accepted", self.users["hr"]))
+        self.assertEqual(base64.b64decode(doc.file), b"%PDF-1.4 better scan")
         with self.assertRaises(UserError):
-            run.with_user(self.users["hr"]).action_his_attach()
+            main.with_user(self.users["hr"]).moustachir_scan = False
+        self._accept(main.employee_id, "doc_type_acad_id_card", "doc_type_acad_bank")
+        self._attend(line[:1], 1.0)
+        line[1:].sudo().flp_done = True
+        run = self._computed()
+        run.with_user(self.users["hr"]).action_his_table()
+        run.with_user(self.users["hr"]).action_his_attach()
+        self.assertEqual(len(run.piece_ids), 3, "two contracts, one file per teacher")
+
+    def test_agreement_saved_from_the_form(self):
+        """The web client saves with bin_size: the file must reach the HR file all the same."""
+        contract = self._paid_line().contract_id
+        spec = {"moustachir_scan": {}, "moustachir_scan_name": {}}
+        form = contract.with_user(self.users["hr"]).with_context(bin_size=True)
+        for content in (b"%PDF-1.4 first", b"%PDF-1.4 second"):
+            self.env.invalidate_all()
+            data = {"moustachir_scan": base64.b64encode(content).decode(), "moustachir_scan_name": "s.pdf"}
+            self.assertTrue(form.web_save(data, spec)[0]["moustachir_scan"], "shown at once on the form")
+            self.env.invalidate_all()
+            self.assertEqual(base64.b64decode(contract.moustachir_scan), content)
+            self.assertEqual(contract.moustachir_scan_name, "s.pdf")
+
+    def test_agreement_is_faculty_affairs_business(self):
+        line = self._paid_line()
+        contract = line.contract_id
+        self._agreement(contract)
+        self.assertNotIn(
+            self.env.ref("his_hr_academic.doc_type_acad_moustachir"),
+            contract._his_missing_pieces(),
+            "never asked of the teacher",
+        )
+        self.assertNotIn("Moustachir", " ".join(contract.piece_ids.type_id.mapped("name")))
+        self.env.invalidate_all()
+        with self.assertRaises(AccessError):
+            contract.with_user(self.users["director"]).read(["moustachir_scan"])
+        with self.assertRaises(AccessError):
+            contract.with_user(self.users["director"]).write({"moustachir_scan": base64.b64encode(b"x")})
 
     def test_attach_skips_staff_who_teach(self):
         staff = self._person("Enseignant salarie")
@@ -99,9 +144,8 @@ class TestPayTable(PayMixin, ContractMixin, InterviewMixin, HisAcadCase):
         self._attend(line, 1.0)
         run = self._computed()
         run.with_user(self.users["hr"]).action_his_table()
-        self._agreement()
         run.with_user(self.users["hr"]).action_his_attach()
-        self.assertEqual((run.state, len(run.piece_ids)), ("attached", 1))
+        self.assertEqual((run.state, len(run.piece_ids)), ("attached", 0))
 
     def test_send_finance_creates_finance_todo(self):
         run, _line = self._ready_run()

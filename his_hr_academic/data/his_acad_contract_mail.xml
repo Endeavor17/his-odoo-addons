@@ -12,6 +12,7 @@
 <div>
     <p>Hello <t t-out="object.teacher_name"/>,</p>
     <p>You teach at HIS in <b t-out="object.semester_id.display_name"/>. Faculty Affairs will call you in to sign your contract.</p>
+    <p>The contract is signed by hand, on paper, at HIS: an electronic signature or a scan does not count.</p>
     <t t-if="object.missing_pieces_label">
         <p>Please send these pieces of your file from your teacher space:</p>
         <ul><t t-foreach="object.missing_pieces_label.splitlines()" t-as="piece"><li t-out="piece"/></t></ul>
@@ -33,6 +34,21 @@
     <p>Your file is not complete yet. These pieces are still missing or were sent back:</p>
     <ul><t t-foreach="(object.missing_pieces_label or '').splitlines()" t-as="piece"><li t-out="piece"/></t></ul>
     <p><a t-att-href="object.get_base_url() + '/my/teaching'">Send them from my teacher space</a></p>
+</div>
+            </field>
+        </record>
+        <record id="mail_template_acad_sign_reminder" model="mail.template">
+            <field name="name">Academic HR: contract waiting for your signature</field>
+            <field name="model_id" ref="model_his_acad_contract"/>
+            <field name="subject">Reminder: your HIS contract waits for your signature</field>
+            <field name="use_default_to" eval="False"/>
+            <field name="email_to">{{ object.person_id.email }}</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+<div>
+    <p>Hello <t t-out="object.teacher_name"/>,</p>
+    <p>Your contract for <b t-out="object.semester_id.display_name"/> is printed and waits for your signature at Faculty Affairs.</p>
+    <p>Please come and sign it by hand, on paper: an electronic signature or a scan does not count.</p>
 </div>
             </field>
         </record>

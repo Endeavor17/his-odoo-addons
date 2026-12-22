@@ -47,12 +47,8 @@ class TestPaySettings(HisAcadCase):
                 self.env["his.acad.pay.settings"].with_user(self.users[key]).create({"absence_hours": 9}).action_save()
         self.assertEqual(self.env.company.his_acad_absence_hours, 1.5)
 
-    def test_agreement_not_readable_by_employees(self):
-        with self.assertRaises(AccessError):
-            self.env.company.with_user(self.plain).read(["his_acad_moustachir_agreement"])
-
     def test_settings_not_opened_by_others(self):
-        # default_get se lit par RPC : il ne rend pas l'accord a qui n'est pas des Affaires professorales.
+        # default_get se lit par RPC : il ne rend pas les regles de paie a qui n'est pas des Affaires professorales.
         for user in (self.plain, self.users["pedagogy"], self.users["finance"]):
             with self.assertRaises(AccessError, msg=user.login):
-                self.env["his.acad.pay.settings"].with_user(user).default_get(["agreement"])
+                self.env["his.acad.pay.settings"].with_user(user).default_get(["absence_hours"])
