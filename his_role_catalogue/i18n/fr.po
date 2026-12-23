@@ -297,3 +297,13 @@ msgstr "Décide des demandes de recrutement hors plan et des exceptions de salai
 #: model:his.role,description:his_role_catalogue.role_invoicing_clerk
 msgid "Customer invoices. Vendor bills and supplier payments belong to Finance."
 msgstr "Factures clients. Les factures fournisseurs et leurs paiements relèvent de la Finance."
+
+#. module: his_role_catalogue
+#: model:his.role,name:his_role_catalogue.role_events_manager
+msgid "Events Manager"
+msgstr "Responsable événements"
+
+#. module: his_role_catalogue
+#: model:his.role,description:his_role_catalogue.role_events_manager
+msgid "Runs the Events app: events, registrations, settings. Not an HR role."
+msgstr "Gère l'application Événements : événements, inscriptions, réglages. Pas un rôle RH."

@@ -53,5 +53,11 @@
             <field name="description">Working schedules of newcomers and medical visit dates. Not an HR role.</field>
             <field name="group_ids" eval="[Command.set([ref('his_hr_dossier.group_hr_attendance')])]"/>
         </record>
+        <!-- L'application Evenements seule : les onglets de la Formation restent a la RH. -->
+        <record id="role_events_manager" model="his.role">
+            <field name="name">Events Manager</field>
+            <field name="description">Runs the Events app: events, registrations, settings. Not an HR role.</field>
+            <field name="group_ids" eval="[Command.set([ref('event.group_event_manager')])]"/>
+        </record>
     </data>
 </odoo>

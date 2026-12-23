@@ -16,7 +16,7 @@ class TestCatalogue(TransactionCase):
 
     def test_every_catalogue_role_loads_and_grants_no_sensitive_group(self):
         roles = self._roles_du_catalogue()
-        self.assertEqual(len(roles), 35, "un role du catalogue a disparu (ou a ete ajoute sans test)")
+        self.assertEqual(len(roles), 36, "un role du catalogue a disparu (ou a ete ajoute sans test)")
         interdits = self.env["hr.job"]._his_groupes_sensibles()
         for role in roles:
             self.assertFalse(role.granted_group_ids & interdits, role.name)
@@ -58,6 +58,10 @@ class TestCatalogue(TransactionCase):
             "his_hr_dossier.res_groups_privilege_hr_files",
         ):
             self.assertEqual(self.env.ref(xmlid).category_id, rubrique, xmlid)
+
+    def test_events_manager_runs_the_events_app(self):
+        role = self.env.ref("his_role_catalogue.role_events_manager")
+        self.assertEqual(role.group_ids, self.env.ref("event.group_event_manager"))
 
     def test_hr_roles_grant_their_group(self):
         pairs = {
