@@ -111,7 +111,10 @@ bruts. Un rôle (« Caissier Cafétéria », « Magasinier ») est défini une f
 l'administrateur des droits, dans Paramètres ▸ Utilisateurs ▸ Rôles métier, et
 sait quels groupes Odoo il donne. Lui seul choisit les rôles d'un poste ; les RH
 affectent les gens aux postes. Un rôle ne peut porter aucun groupe sensible
-(`SENSITIVE_GROUP_XMLIDS`). À l'application, on distingue :
+(`SENSITIVE_GROUP_XMLIDS`). Les postes sont dans Paramètres ▸ Utilisateurs ▸ Postes,
+à côté des rôles : l'onglet « Accès » d'un poste choisit ses rôles, et la fiche d'un
+utilisateur montre son poste, les rôles qu'il en tient et ceux d'un intérim en cours.
+À l'application, on distingue :
 
 - **le droit du poste** — automatique, réconcilié ;
 - **la dérogation individuelle** — posée à la main, **jamais touchée**.

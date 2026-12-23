@@ -2,6 +2,7 @@
 
 from . import (
     test_affectation,
+    test_ecrans_acces,
     test_escalade_role_poste,
     test_his_role,
     test_langue_interface,

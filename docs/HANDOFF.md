@@ -5,7 +5,12 @@ modules, deployment, current state and known gaps. **Keep it current**: update
 the "State" and "Open items" sections in the same PR as the work that changes
 them.
 
-- Last updated: **2026-12-22 (later)**: **academic HR, the HR team's requests** (branch `feature/acad-hr-requests`,
+- Last updated: **2026-12-22 (night)**: **where access is decided, made visible** (branch `feature/access-screens`,
+  `his_access_base` 19.0.2.2.0). Settings > Users & Companies > **Job Positions**, beside Business Roles (Odoo files
+  the same screen under Employees > Configuration > Recruitment); business roles have their own **Access** tab on the
+  position; the user page opens with the current position, its business roles and those of a running stand-in. Screens
+  only: nobody's rights change.
+- 2026-12-22 (later): **academic HR, the HR team's requests** (branch `feature/acad-hr-requests`,
   `his_hr_academic` 19.0.1.10.0, spec `docs/superpowers/specs/2026-12-22-acad-hr-requests-design.md`). A priced offer
   is validated by someone else before it is sent (states To Validate / Validated, new role "Faculty Affairs (Offer
   Validation)", never together with "Faculty Affairs"); new role "PFE Manager" for projects, dissertations and juries,

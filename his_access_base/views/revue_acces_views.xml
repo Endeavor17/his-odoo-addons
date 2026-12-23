@@ -48,9 +48,14 @@
         <field name="model">res.users</field>
         <field name="inherit_id" ref="base.view_users_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//page[@name='access_rights']" position="inside">
+            <!-- En tete de l'onglet : d'ou viennent les droits, avant la longue liste des groupes Odoo. -->
+            <xpath expr="//page[@name='access_rights']/*[1]" position="before">
                 <group string="Business Roles" groups="base.group_erp_manager">
                     <field name="his_account_type"/>
+                    <field name="his_job_id" invisible="his_account_type not in (False, 'employee')"/>
+                    <field name="his_job_role_ids" widget="many2many_tags"
+                           invisible="his_account_type not in (False, 'employee')"/>
+                    <field name="his_standin_role_ids" widget="many2many_tags" invisible="not his_standin_role_ids"/>
                     <field name="his_role_ids" widget="many2many_tags" options="{'no_create': True}"
                            invisible="his_account_type in (False, 'employee')"
                            domain="[('kind', '=', his_account_type)]"/>

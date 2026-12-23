@@ -6,19 +6,28 @@
         <field name="model">hr.job</field>
         <field name="inherit_id" ref="hr.view_hr_job_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//sheet" position="inside">
-                <group string="Business Roles" groups="base.group_erp_manager">
-                    <field name="role_ids" widget="many2many_tags"
-                           options="{'no_create': True}"/>
-                    <field name="his_reserved_assignment"/>
-                    <button name="action_appliquer_roles" type="object"
-                            string="Apply to Holders"
-                            class="btn-secondary"
-                            confirm="The roles of this position will be reapplied to everyone who holds it. Roles set by hand are not touched."/>
-                </group>
-            </xpath>
+            <!-- Son propre onglet : en bas de la fiche, sous les onglets, personne ne la trouvait. -->
+            <page name="recruitment_page" position="after">
+                <page string="Access" name="his_access" groups="base.group_erp_manager">
+                    <group>
+                        <field name="role_ids" widget="many2many_tags"
+                               options="{'no_create': True}"/>
+                        <field name="his_reserved_assignment"/>
+                        <button name="action_appliquer_roles" type="object"
+                                string="Apply to Holders"
+                                class="btn-secondary"
+                                confirm="The roles of this position will be reapplied to everyone who holds it. Roles set by hand are not touched."/>
+                    </group>
+                </page>
+            </page>
         </field>
     </record>
+
+    <!-- Odoo range les postes sous « Recruitment ». Chez nous le poste donne aussi les droits :
+         il est donc aussi la, a cote des roles metier. -->
+    <menuitem id="menu_his_job_position" name="Job Positions"
+              parent="base.menu_users" action="hr.action_hr_job"
+              sequence="39" groups="base.group_erp_manager"/>
 
     <record id="ir_cron_reconcilier_roles" model="ir.cron">
         <field name="name">Core: access gaps (accounts vs posts and roles)</field>
