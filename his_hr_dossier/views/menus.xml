@@ -14,8 +14,19 @@
     <menuitem id="menu_hr_files_employees" name="Employees" parent="menu_hr_files_root" sequence="10"/>
     <menuitem id="menu_hr_files_time" name="Time" parent="menu_hr_files_root" sequence="30"/>
     <menuitem id="menu_hr_files_talents" name="Talents" parent="menu_hr_files_root" sequence="60"/>
+    <!-- Le meme ecran que hr.open_view_employee_list_my, mais a nous : le client web deduit
+         l'application de l'action, et l'action partagee ramenait la tuile « HR Files » dans Employes. -->
+    <record id="action_his_hr_employee_list" model="ir.actions.act_window">
+        <field name="name">All Employees</field>
+        <field name="path">hr-files-employees</field>
+        <field name="res_model">hr.employee</field>
+        <field name="view_mode">kanban,hierarchy,list,form,activity,graph,pivot</field>
+        <field name="domain">[('company_id', 'in', allowed_company_ids)]</field>
+        <field name="context">{'chat_icon': True, 'searchpanel_default_company_id': allowed_company_ids[0]}</field>
+        <field name="search_view_id" ref="hr.view_employee_filter"/>
+    </record>
     <menuitem id="menu_his_hr_employee_list" name="All Employees" parent="menu_hr_files_employees"
-        action="hr.open_view_employee_list_my" sequence="1" groups="hr.group_hr_user"/>
+        action="action_his_hr_employee_list" sequence="1" groups="hr.group_hr_user"/>
     <menuitem id="menu_hr_files_config" name="Configuration" parent="menu_hr_files_root"
         sequence="100" groups="group_hr_admin"/>
     <menuitem id="menu_his_hr_settings" name="Settings" parent="menu_hr_files_config"

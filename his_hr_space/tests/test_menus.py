@@ -46,6 +46,17 @@ class TestMenusSixEntrees(HisSpaceCase):
             self.assertFalse(hidden, "%s: %s" % (user.name, self._xmlids(hidden)))
             self.assertLessEqual(len(entries), 7, "%s: %s" % (user.name, entries.mapped("name")))
 
+    def test_la_tuile_reste_dans_dossiers_rh(self):
+        """Le client web deduit l'application de l'ecran ouvert : un ecran partage avec une
+        autre application y emmenait la RH (la tuile ouvrait l'application Employes)."""
+        root = self.env.ref("his_hr_dossier.menu_hr_files_root")
+        for user in (self.admin_user, self.talent_user, self.payroll_user, self.employee_user, self.manager_user):
+            menus = self.env["ir.ui.menu"].with_user(user).load_web_menus(False)
+            action = menus[root.id]["actionID"]
+            self.assertTrue(action, user.name)
+            apps = {menu["appID"] for menu in menus.values() if menu["actionID"] == action}
+            self.assertEqual(apps, {root.id}, user.name)
+
     def test_le_salarie_ne_voit_que_ses_demarches(self):
         shown, _hidden, entries = self._reachable(self.employee_user)
         expected = [
