@@ -1,5 +1,5 @@
 from odoo.exceptions import AccessError, UserError
-from odoo.tests import tagged
+from odoo.tests import Form, tagged
 
 from .common import HisGpecCase
 
@@ -10,6 +10,18 @@ class TestJobSheet(HisGpecCase):
         sheet = self._first_sheet()
         self.assertEqual((sheet.version, sheet.state), (1, "current"))
         self.assertEqual(self.job_g.his_sheet_id, sheet)
+
+    def test_talent_writes_the_first_sheet_on_screen(self):
+        """La fiche nait « en vigueur », et une fiche en vigueur est verrouillee : l'ecran l'etait des l'ouverture."""
+        form = Form(self.Sheet.with_user(self.talent_user))
+        self.assertFalse(self.Sheet.new({}).display_name)
+        form.job_id = self.job_g
+        form.missions = "<p>Count things</p>"
+        form.scope = "Stocks"
+        sheet = form.save()
+        self.assertEqual((sheet.version, sheet.state, sheet.scope), (1, "current", "Stocks"))
+        self.assertFalse(sheet.his_can_edit)  # validee : on propose une nouvelle version
+        self.assertFalse(self.Sheet.with_user(self.manager_user).new({"job_id": self.job_g.id}).his_can_edit)
 
     def test_talent_new_version_supersedes(self):
         first = self._first_sheet()
