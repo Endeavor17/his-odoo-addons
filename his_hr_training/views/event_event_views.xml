@@ -46,8 +46,11 @@
                            statusbar_visible="draft,documents,ready,confirmed,done,closed"/>
                 </div>
             </xpath>
+            <!-- Un responsable des evenements sans role RH ouvre cette fiche aussi : un champ cache est lu
+                 quand meme, et ces onglets lisent des modeles qui lui sont fermes. D'ou les groupes. -->
             <xpath expr="//notebook" position="inside">
-                <page string="Training" name="his_training" invisible="not his_is_training">
+                <page string="Training" name="his_training" invisible="not his_is_training"
+                      groups="his_hr_dossier.group_hr_training,his_hr_dossier.group_hr_head,his_hr_dossier.group_hr_director">
                     <field name="his_currency_id" invisible="1"/>
                     <group>
                         <group>
@@ -82,7 +85,8 @@
                         <field name="his_refusal_reason"/>
                     </group>
                 </page>
-                <page string="Participants" name="his_participants" invisible="not his_is_training">
+                <page string="Participants" name="his_participants" invisible="not his_is_training"
+                      groups="his_hr_dossier.group_hr_training,his_hr_dossier.group_hr_head,his_hr_dossier.group_hr_director">
                     <field name="registration_ids">
                         <list editable="bottom" create="0" decoration-muted="state == 'cancel'" decoration-danger="his_no_show">
                             <field name="name" readonly="1"/>
@@ -105,7 +109,8 @@
                         <field name="his_invited_on" invisible="not his_invited_on"/>
                     </group>
                 </page>
-                <page string="Training File" name="his_training_file" invisible="not his_is_training">
+                <page string="Training File" name="his_training_file" invisible="not his_is_training"
+                      groups="his_hr_dossier.group_hr_training,his_hr_dossier.group_hr_head,his_hr_dossier.group_hr_director">
                     <div class="alert alert-info" role="alert" invisible="not his_missing_documents">
                         <strong>Missing: </strong><field name="his_missing_documents" class="d-inline"/>
                     </div>

@@ -182,6 +182,11 @@ class HrEmployee(models.Model):
                 )
                 .search([("partner_id", "=", partner.id)], limit=1)
             )
+            # La fiche survit a l'employe supprime : recree, il la reprend avec son matricule.
+            if existing.type_personne == "employe" and not self.env["hr.employee"].sudo().with_context(
+                active_test=False
+            ).search_count([("person_id", "=", existing.id)]):
+                return existing
             if existing:
                 raise ValidationError(
                     _(

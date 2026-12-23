@@ -88,6 +88,32 @@ class TestPersonLink(TransactionCase):
         with self.assertRaises(ValidationError):
             self._employee(work_contact_id=first.work_contact_id.id)
 
+    def test_a_deleted_employee_comes_back_on_the_same_identity(self):
+        """Supprimer un employe garde sa fiche personne : le recreer depuis son compte la reprend."""
+        user = new_test_user(self.env, "zz_revenant")
+        user.action_create_employee()
+        person = user.employee_ids.person_id
+        matricule = person.matricule_institutionnel
+        user.employee_ids.unlink()
+        user.invalidate_recordset()
+
+        user.action_create_employee()
+
+        self.assertEqual(user.employee_ids.person_id, person)
+        self.assertEqual(user.employee_ids.matricule_institutionnel, matricule)
+
+    def test_an_identity_still_in_use_is_not_shared(self):
+        """Un employe archive tient encore son matricule ; une fiche etudiant se rattache a la main."""
+        archived = self._employee()
+        archived.active = False
+        with self.assertRaises(ValidationError):
+            self._employee(work_contact_id=archived.work_contact_id.id)
+        student = self.env["his.person"].create(
+            {"name": "Etudiante", "type_personne": "etudiant", "source_system": "manual"}
+        )
+        with self.assertRaises(ValidationError):
+            self._employee(work_contact_id=student.partner_id.id)
+
     def test_a_partner_carries_at_most_one_person(self):
         employee = self._employee()
         with self.assertRaises(IntegrityError), mute_logger("odoo.sql_db"), self.env.cr.savepoint():

@@ -5,7 +5,12 @@ modules, deployment, current state and known gaps. **Keep it current**: update
 the "State" and "Open items" sections in the same PR as the work that changes
 them.
 
-- Last updated: **2026-12-23 (later)**: **first job sheet of a position + "Open Positions"** (branch
+- Last updated: **2026-12-23 (evening)**: **Events without an HR role, employee created again** (branch
+  `fix/employee-reuses-identity`). `his_hr_training` 19.0.1.0.2: the Training, Participants and Training File tabs of
+  the core event form are for HR Training, HR Manager and Executive Director; an Events administrator with no HR role
+  could not open any event (a hidden field is still read). `his_hr_base` 19.0.1.3.1: a deleted employee keeps their
+  identity; creating them again takes it back with its number (staff identity held by no employee, archived included).
+- 2026-12-23 (later): **first job sheet of a position + "Open Positions"** (branch
   `fix/first-job-sheet`). `his_hr_gpec` 19.0.1.0.1: a new sheet starts as "Current" and current sheets are locked, so
   Talent could not write the first one on screen. `his_hr_recruitment` 19.0.1.0.1: the menu "Staff Jobs" is now "Open
   Positions" / « Postes à pourvoir » (positions that went through a job request). **Renaming a menu or an action: an
