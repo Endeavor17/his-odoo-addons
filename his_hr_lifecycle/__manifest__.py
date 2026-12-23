@@ -1,6 +1,6 @@
 {
     "name": "HR Lifecycle - Groupe HIS-HTC-IRA",
-    "version": "19.0.1.2.2",
+    "version": "19.0.1.2.3",
     "category": "Human Resources",
     "summary": "Hiring to signature, induction cohorts, follow-ups, contract reviews, CNAS reduction file, departure",
     "description": """
@@ -46,6 +46,7 @@ enseignants alike ; ne lit ni n'ecrit jamais de donnee Campus+ ou InSite.
         "views/hiring_upload_templates.xml",
         "views/event_views.xml",
         "views/his_hr_followup_views.xml",
+        "views/survey_templates.xml",
     ],
     "assets": {
         "survey.survey_assets": ["his_hr_lifecycle/static/src/his_survey.scss"],

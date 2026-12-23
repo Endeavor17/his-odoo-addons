@@ -2704,3 +2704,8 @@ msgstr "Seule l'Administration RH clôture un départ."
 #: code:addons/his_hr_lifecycle/models/his_hr_contract_review.py:0
 msgid "A contract review moves through its buttons only."
 msgstr "Une revue de contrat n'avance que par ses boutons."
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.survey_layout
+msgid "HIS University"
+msgstr "HIS University"
