@@ -34,6 +34,7 @@ FORBIDDEN = {
     "his_role_catalogue.role_hr_payroll": {"hr.group_hr_manager", "hr_holidays.group_hr_holidays_user"},
     "his_role_catalogue.role_talent_acquisition": {"hr.group_hr_manager", "hr_holidays.group_hr_holidays_user"},
     "his_role_catalogue.role_hr_training": {"hr.group_hr_manager", "hr_holidays.group_hr_holidays_user"},
+    "his_role_catalogue.role_events_manager": {"hr.group_hr_user", "his_hr_dossier.group_hr_training"},
     "his_role_catalogue.role_hr_administration": {"his_hr_dossier.group_hr_payroll"},
 }
 

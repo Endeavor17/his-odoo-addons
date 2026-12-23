@@ -5,7 +5,9 @@ modules, deployment, current state and known gaps. **Keep it current**: update
 the "State" and "Open items" sections in the same PR as the work that changes
 them.
 
-- Last updated: **2026-12-23 (evening)**: **Events without an HR role, employee created again** (branch
+- Last updated: **2026-12-23 (evening, 2)**: business role **Events Manager** (`his_role_catalogue` 19.0.1.3.0, branch
+  `feature/events-manager-role`): Events administrator, no HR right. To put on a job position.
+- 2026-12-23 (evening): **Events without an HR role, employee created again** (branch
   `fix/employee-reuses-identity`). `his_hr_training` 19.0.1.0.2: the Training, Participants and Training File tabs of
   the core event form are for HR Training, HR Manager and Executive Director; an Events administrator with no HR role
   could not open any event (a hidden field is still read). `his_hr_base` 19.0.1.3.1: a deleted employee keeps their
