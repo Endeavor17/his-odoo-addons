@@ -8,12 +8,14 @@ ici. Une ligne rejetee est annulee via savepoint et n'affecte pas les autres.
 
 import csv
 import os
+import re
 
 # Par defaut le seed et le referentiel du depot, monte en /mnt/extra-addons :
 # plus besoin du montage /mnt/host-downloads, absent du docker-compose.yml.
 # Surchargeables par variable d'environnement pour rejouer un ancien seed.
 SEED_PATH = os.environ.get("SEED_PATH", "/mnt/extra-addons/tools/seed/Seed_Catalogue_v2.csv")
 REF_PATH = os.environ.get("REF_PATH", "/mnt/extra-addons/tools/seed/Categories_Reference.csv")
+CODE_FAMILLE = re.compile(r"(?!INV|CAF|COP|RES|NET|SAN)[A-Z]{3}-\d{4,}")
 RETAIL_PREFIX = "All / Retail & Consommables (Storable) / "
 RETAIL_ROOT = "All / Retail & Consommables (Storable)"
 
@@ -43,13 +45,30 @@ kept_apart = []  # fiches fusionnees qui ont encore du stock : a traiter a la ma
 
 # --- Colonnes de la fusion Copy Center ------------------------------------
 #
-# Une ligne fusionnee porte sa reference INV- pre-attribuee, son prix, son
-# cout, le libelle fournisseur (description d'achat) et ses ANCIENS noms : sur
+# Une ligne porte son code article (tools/codes_articles.py), et une ligne
+# fusionnee son prix, son cout, le libelle fournisseur (description d'achat) et ses ANCIENS noms : sur
 # une base ou l'article existe deja sous le libelle fournisseur, l'import le
 # retrouve par eux et le met a jour au lieu d'en creer un second.
 copy_config = env.ref("his_stock_mdm.pos_config_copy_center", raise_if_not_found=False)
 ream_uom = env.ref("his_pos_copy_center.uom_rame_500", raise_if_not_found=False)
-pos_by_name = {"Articles Bureautique": env.ref("his_stock_mdm.pos_categ_fournitures", raise_if_not_found=False)}
+pos_by_name = {
+    "Articles Bureautique": env.ref("his_stock_mdm.pos_categ_fournitures", raise_if_not_found=False),
+    "Divers": env.ref("his_stock_mdm.pos_categ_divers", raise_if_not_found=False),
+}
+
+
+# Familles vendues a la caisse et leur onglet (voir « Mise en vente au comptoir » plus bas).
+POS_PAR_CATEGORIE = {
+    "Café / Boissons": "pos_categ_boissons",
+    "Café / Snacks": "pos_categ_snacks",
+    "Café / Chocolat": "pos_categ_chocolat",
+    "Café / Biscuits & Gâteaux": "pos_categ_biscuits",
+    "Café / Bonbons": "pos_categ_bonbons",
+    "Café / Divers": "pos_categ_divers",
+    "Café / Café & Thé": "pos_categ_chaud",
+    "Café / Glaces": "pos_categ_glaces",
+    "Copy / Articles Bureautique": "pos_categ_fournitures",
+}
 
 
 def pos_category(label):
@@ -74,7 +93,8 @@ def fusion_vals(row):
         vals["description_purchase"] = row["Description_Achat"]
     categ = pos_category(row.get("Categorie_POS", "").strip())
     if categ:
-        vals["pos_categ_ids"] = [(4, categ.id)]
+        # Un onglet de caisse nomme par le seed = vendu au comptoir, prix saisi ou pas encore.
+        vals.update({"pos_categ_ids": [(4, categ.id)], "available_in_pos": True})
     if row.get("Groupe_Papier") and ream_uom:
         vals["uom_ids"] = [(4, ream_uom.id)]
     return vals
@@ -84,8 +104,7 @@ def find_existing(row):
     """La fiche deja en base pour cette ligne, et celles qu'elle absorbe.
 
     Par NOM d'abord (le nouveau, puis les anciens). La reference ne sert qu'a
-    departager : les codes INV- pre-attribues ne designent PAS les memes
-    articles sur une base dont les codes ont ete tires localement (staging,
+    departager : une base peut porter d'autres codes que ceux du seed (staging,
     poste de dev). Une fiche trouvee par sa reference mais dont le nom n'est
     aucun des noms de la ligne n'est pas la bonne.
     """
@@ -101,17 +120,6 @@ def find_existing(row):
     return found, candidates - found
 
 
-# Les lignes sans reference recoivent un code de la sequence MDM. Sur une base
-# neuve elle part de INV-000001 et heurterait les codes pre-attribues des lignes
-# qui en portent un (« Eau Besbassa » tirait INV-000819, deja pose sur un
-# article Copy Center : 243 refus a la repetition du 2026-10-29). La sequence
-# part donc d'abord apres la plus haute reference du seed.
-sequence = env.ref("his_stock_mdm.seq_product_internal_reference", raise_if_not_found=False)
-seed_codes = [r.get("Reference", "").strip() for r in rows]
-seed_highest = max((int(c[4:]) for c in seed_codes if c.startswith("INV-") and c[4:].isdigit()), default=0)
-if sequence and sequence.number_next_actual <= seed_highest:
-    sequence.sudo().number_next_actual = seed_highest + 1
-
 for row in rows:
     name = row["Nom"].strip()
     if row.get("Reference") or row.get("Ancien_Noms"):
@@ -120,6 +128,28 @@ for row in rows:
             savepoint = env.cr.savepoint()
             try:
                 vals = {"name": name, **fusion_vals(row)}
+                chemin = RETAIL_PREFIX + " / ".join(row["Categorie_Suggeree"].strip().split("/"))
+                categ = Category.search([("complete_name", "=", chemin)], limit=1)
+                if categ and categ != found.categ_id:
+                    vals["categ_id"] = categ.id
+                    # Sorti de « Divers » : il quitte aussi cet onglet, et la caisse si sa famille ne s'y vend pas.
+                    onglet = row.get("Categorie_POS", "").strip()
+                    if onglet != "Divers" and pos_by_name["Divers"]:
+                        vals["pos_categ_ids"] = [(3, pos_by_name["Divers"].id), *vals.get("pos_categ_ids", [])]
+                    if not onglet and chemin.removeprefix(RETAIL_PREFIX) not in POS_PAR_CATEGORIE:
+                        vals["available_in_pos"] = False
+                # Un code de famille deja pose est definitif ; un ancien code (INV-...) cede, sauf si
+                # un autre article a pris le nouveau entre-temps : le reste de la ligne passe quand meme.
+                code = row.get("Reference", "").strip()
+                if code and not CODE_FAMILLE.fullmatch(found.default_code or ""):
+                    if (
+                        env["product.product"]
+                        .with_context(active_test=False)
+                        .search_count([("default_code", "=", code), ("product_tmpl_id", "!=", found.id)])
+                    ):
+                        print("CODE DEJA PRIS :", code, name)
+                    else:
+                        vals["default_code"] = code
                 barcode = row.get("Code_Barres", "").strip()
                 if barcode and not env["product.product"].search_count(
                     [("barcode", "=", barcode), ("product_tmpl_id", "!=", found.id)]
@@ -228,19 +258,19 @@ for row in rows:
         savepoint.close(rollback=False)
         accepted.append((name, template.default_code))
 
-# La sequence MDM doit repartir apres la plus haute reference posee a la main,
-# sinon la prochaine fiche creee recevrait un code deja pris. C'est la sequence
-# PostgreSQL qui compte (implementation standard), number_next_actual l'ecrit.
-sequence = env.ref("his_stock_mdm.seq_product_internal_reference", raise_if_not_found=False)
-if sequence:
-    codes = Template.with_context(active_test=False).search([("default_code", "=like", "INV-%")]).mapped("default_code")
-    highest = max((int(c[4:]) for c in codes if c[4:].isdigit()), default=0)
-    if sequence.number_next_actual <= highest:
-        sequence.sudo().number_next_actual = highest + 1
+# Les articles absents du seed (plats, services, copies) d'une base deja en service : leur ancien
+# code INV- cede a son tour. Sans effet sur une base neuve.
+recodes = 0
+for product in env["product.product"].with_context(active_test=False).search([("default_code", "=like", "INV-%")]):
+    famille = product.product_tmpl_id._his_article_family()
+    if famille:
+        product.default_code = env["product.category"]._his_code_sequence(famille).next_by_id()
+        recodes += 1
 
 env.cr.commit()
 
 print("=== RESUME IMPORT ===")
+print("Recodes      :", recodes, "(hors seed)")
 print("Acceptes     :", len(accepted))
 print("Mis a jour   :", len(updated))
 print("Archives     :", len(archived), "(fusionnes dans une autre fiche)")
@@ -264,16 +294,6 @@ for name, reason in rejected:
 # Ne sont vendables que les familles reellement proposees a un etudiant. Les
 # ingredients de cuisine, l'entretien et les emballages de service en sont
 # volontairement absents : ils se consomment, ils ne se vendent pas.
-POS_PAR_CATEGORIE = {
-    "Café / Boissons": "pos_categ_boissons",
-    "Café / Snacks": "pos_categ_snacks",
-    "Café / Chocolat": "pos_categ_chocolat",
-    "Café / Biscuits & Gâteaux": "pos_categ_biscuits",
-    "Café / Bonbons": "pos_categ_bonbons",
-    "Café / Divers": "pos_categ_divers",
-    "Copy / Articles Bureautique": "pos_categ_fournitures",
-}
-
 mis_en_vente = 0
 for suffixe, xmlid in POS_PAR_CATEGORIE.items():
     categ = Category.search([("complete_name", "=", RETAIL_PREFIX + suffixe)], limit=1)

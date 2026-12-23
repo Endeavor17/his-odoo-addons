@@ -7,6 +7,9 @@
          Noms en francais : le nom d'une categorie n'est pas traduisible. -->
     <record id="categ_patrimoine" model="product.category">
         <field name="name">Patrimoine</field>
+        <!-- Code du modele de bien (AST-0001), herite par les enfants ; le bien lui-meme
+             garde son etiquette PAT-000001. -->
+        <field name="his_code_prefix">AST</field>
         <field name="default_tracking">serial</field>
         <field name="property_cost_method">average</field>
         <field name="property_valuation">periodic</field>

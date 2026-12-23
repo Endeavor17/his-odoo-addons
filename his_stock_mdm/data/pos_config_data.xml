@@ -34,6 +34,7 @@
                 ref('pos_categ_boissons'), ref('pos_categ_snacks'),
                 ref('pos_categ_chocolat'), ref('pos_categ_biscuits'),
                 ref('pos_categ_bonbons'), ref('pos_categ_divers'),
+                ref('pos_categ_chaud'), ref('pos_categ_glaces'),
             ])]"/>
         </record>
         <record id="pos_config_restaurant" model="pos.config">

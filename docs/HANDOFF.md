@@ -5,7 +5,13 @@ modules, deployment, current state and known gaps. **Keep it current**: update
 the "State" and "Open items" sections in the same PR as the work that changes
 them.
 
-- Last updated: **2026-12-23 (night)**: **one modern look for every survey** (branch `feature/survey-look`,
+- Last updated: **2026-12-23 (night, 2)**: **article codes by family** (branch `feature/article-codes`,
+  `his_stock_mdm` 19.0.1.10.0, README there). A new article gets `BEV-0001` from its category instead of `INV-NNNNNN`;
+  nobody types or changes a code, an article without a family is refused to users. "Café / Divers" is sorted into real
+  families (new: Coffee & Tea `HOT`, Ice Cream `ICE`, each with a Cafeteria tab). Codes of the catalogue are in
+  `tools/seed/codes_articles.csv`; run `tools/codes_articles.py` after the converter. Left out of the load
+  (`tools/seed/hors_catalogue.csv`): 33 headings of the old till and "Tabnija Miel", to identify.
+- 2026-12-23 (night): **one modern look for every survey** (branch `feature/survey-look`,
   `his_hr_lifecycle` 19.0.1.2.3, spec `docs/superpowers/specs/2026-12-23-survey-look-design.md`). Split page: a navy
   panel (logo, shapes of the mark, title, progress) and one large question on an open white page; a slim bar and grid
   questions as tiles on a phone. Still nothing to declare for a new survey. The end page of an opinion survey no longer

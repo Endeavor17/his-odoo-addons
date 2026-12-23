@@ -74,6 +74,34 @@ verrou en caisse.
 | Séparation des tâches : Collaborateur propose, Manager valide | `models/stock_scrap.py` + `models/stock_quant.py` | Bloquant sur `do_scrap()` et `action_apply_inventory()` (natifs `stock.group_stock_user`/`stock.group_stock_manager`) |
 | Inventaire physique annuel : clôture bloquée si comptage non appliqué | `models/his_inventaire_annuel.py` | Bloquant à la clôture, quel que soit le chemin d'écriture |
 
+## Code article : famille + numéro (`BEV-0001`)
+
+Décision du 2026-12-23, qui remplace le compteur opaque `INV-NNNNNN` : trois lettres pour la
+famille, quatre chiffres. Le préfixe vit sur la catégorie (`his_code_prefix`, hérité par les
+sous-catégories) ; un article naît avec le numéro suivant de sa famille.
+
+| Préfixe | Famille | | Préfixe | Famille |
+|---|---|---|---|---|
+| BEV | Boissons | | GRO | Alimentations, fruits, légumes |
+| HOT | Café & Thé | | SPI | Épices |
+| CHO | Chocolat | | MEA | Viandes |
+| SNK | Snacks | | PKG | Emballage |
+| BIS | Biscuits & Gâteaux | | CLN | Ménage & Nettoyage |
+| CND | Bonbons | | OFF | Articles Bureautique |
+| ICE | Glaces | | CPY | Services du Copy Center |
+| MNU | Plats et formules (`his_pos_menu`) | | BOK | Livres |
+| AST | Modèles de biens (`his_patrimoine`) | | SRV | Service sans famille |
+
+- **Personne ne saisit ni ne change un code** : le serveur le refuse à un utilisateur. Seuls les
+  scripts de reprise (superutilisateur) en posent un ; le compteur de la famille repart alors après.
+- **Il est définitif** : changer un article de catégorie ne le renumérote pas ; un code archivé
+  n'est jamais redonné.
+- **Pas de famille, pas d'article** : sans catégorie, ou dans « Café / Divers », la création est
+  refusée à un utilisateur. Un service sans famille prend `SRV`.
+- Le code ne porte ni marque, ni format, ni prix, ni caisse. Le code-barres reste à part.
+- Les étiquettes de biens (`PAT-000001`) sont des numéros de série : un objet, pas un article.
+- Reprise du catalogue : `tools/codes_articles.py` et son registre `tools/seed/codes_articles.csv`.
+
 ## Séparation des tâches (Manager / Collaborateur)
 
 Aucun rôle propre au module : réutilisation directe de `stock.group_stock_user`
@@ -139,12 +167,9 @@ masse :
 
 ## Écarts assumés
 
-- Unicité `default_code` non détectée face à une fiche **archivée**.
-- Référence obligatoire appliquée aux fiches **mono-variante** uniquement : sur
-  un template multi-variantes `default_code` vaut toujours False (miroir de la
-  variante unique) et les variantes générées par attribut naissent sans
-  référence. L'exiger bloquerait le mécanisme de variantes que le MDM
-  recommande lui-même (4.4). Couvre la totalité du catalogue actuel.
+- Sur une fiche à plusieurs variantes, chaque variante a son code ; `default_code` de la fiche reste
+  vide (miroir de la variante unique). Ajouter un attribut à deux valeurs à un article le remplace par
+  deux articles neufs, donc deux codes neufs.
 - **Traçabilité par lot retirée le 2026-09-09** (migration `19.0.1.3.0`). Le MDM
   Phase 5 l'imposait sur le frais Restaurant ; à l'usage elle ne pesait qu'à la
   réception — **aucun article alimentaire n'est vendu en caisse** — où elle

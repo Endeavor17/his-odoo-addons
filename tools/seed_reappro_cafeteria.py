@@ -35,10 +35,9 @@ NIVEAUX = {
     "his_stock_mdm.categ_cafe_bonbons": (5, 20),
 }
 
-# « Divers » melange ingredients de cuisine (chantilly 5 kg, gelatine), plats
-# faits sur place (paliers de gateaux, sandwichs, the) et un peu de revente :
-# un niveau unique serait faux pour les trois. Compte et signale, pas regle.
-EXCLUE = "his_stock_mdm.categ_cafe_divers"
+# Familles sorties de « Divers » le 2026-12-23, sans niveau decide : le cafe se compte en doses, en
+# boites ou en tasses, les glaces au congelateur. Comptees et signalees, pas reglees.
+SANS_NIVEAU = ("his_stock_mdm.categ_cafe_chaud", "his_stock_mdm.categ_cafe_glaces")
 
 # PAS en superutilisateur. `odoo shell` tourne en uid 1, et chaque ouverture de
 # l'ecran Reapprovisionnement supprime les regles manuelles creees par uid 1
@@ -112,7 +111,10 @@ if archivees_noms:
     for nom in archivees_noms:
         print("  - %s" % nom)
 
-print("\n%d articles « Divers » sans regle (famille exclue, a trier)." % len(articles(env.ref(EXCLUE))))
+print()
+for xmlid in SANS_NIVEAU:
+    categorie = env.ref(xmlid)
+    print("%d articles « %s » sans regle : niveaux a decider." % (len(articles(categorie)), categorie.name))
 
 if APPLIQUER:
     env.cr.commit()

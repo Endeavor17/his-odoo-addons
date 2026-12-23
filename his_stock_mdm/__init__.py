@@ -43,6 +43,13 @@ CAISSES = ("pos_config_cafeteria", "pos_config_restaurant", "pos_config_copy_cen
 
 def post_init_hook(env):
     donner_especes(env)
+    creer_compteurs_sans_categorie(env)
+
+
+def creer_compteurs_sans_categorie(env):
+    """SRV et MNU servent aussi a des articles sans categorie : leur compteur n'attend pas un prefixe."""
+    for prefix in ("SRV", "MNU"):
+        env["product.category"]._his_code_sequence(prefix)
 
 
 def donner_especes(env):

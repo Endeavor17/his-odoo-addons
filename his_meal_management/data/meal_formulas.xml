@@ -28,28 +28,28 @@
              away from 0/0 = NaN. Every drink on staging is priced 0, so the
              dish must carry the non-zero one. Do not set it to 0. -->
 
-        <record id="product_choix_pizza" model="product.product">
+        <record id="product_choix_pizza" model="product.product" context="{'his_article_family': 'MNU'}">
             <field name="name">Pizza (5 slices)</field>
             <field name="type">consu</field>
             <field name="list_price">300.0</field>
             <field name="available_in_pos" eval="False"/>
             <field name="purchase_ok" eval="False"/>
         </record>
-        <record id="product_choix_cheeseburger" model="product.product">
+        <record id="product_choix_cheeseburger" model="product.product" context="{'his_article_family': 'MNU'}">
             <field name="name">Cheeseburger + fries</field>
             <field name="type">consu</field>
             <field name="list_price">300.0</field>
             <field name="available_in_pos" eval="False"/>
             <field name="purchase_ok" eval="False"/>
         </record>
-        <record id="product_choix_box_riz" model="product.product">
+        <record id="product_choix_box_riz" model="product.product" context="{'his_article_family': 'MNU'}">
             <field name="name">Rice box + crispy + cheese sauce</field>
             <field name="type">consu</field>
             <field name="list_price">600.0</field>
             <field name="available_in_pos" eval="False"/>
             <field name="purchase_ok" eval="False"/>
         </record>
-        <record id="product_choix_box_frites" model="product.product">
+        <record id="product_choix_box_frites" model="product.product" context="{'his_article_family': 'MNU'}">
             <field name="name">Fries box + crispy + cheese sauce</field>
             <field name="type">consu</field>
             <field name="list_price">600.0</field>
@@ -101,7 +101,7 @@
 
         <!-- The day's dish changes too often to be a choice in Odoo: one
              product, one tap. -->
-        <record id="product_formule_restaurant" model="product.template">
+        <record id="product_formule_restaurant" model="product.template" context="{'his_article_family': 'MNU'}">
             <field name="name">Restaurant meal (salad + main dish + dessert)</field>
             <field name="type">consu</field>
             <field name="list_price">0.0</field>

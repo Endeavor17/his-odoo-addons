@@ -1,7 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 {
     "name": "POS - Restaurant Menu",
-    "version": "19.0.1.1.0",
+    "version": "19.0.1.2.0",
     "category": "Sales/Point of Sale",
     "summary": "Cash menus: the caterer's at the Restaurant, the fast-food one at the Cafeteria",
     "description": """

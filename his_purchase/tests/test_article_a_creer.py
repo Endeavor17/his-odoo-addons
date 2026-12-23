@@ -63,10 +63,19 @@ class TestArticleACreer(HisPurchaseCase):
 
     def test_le_gestionnaire_pose_l_article_et_l_a_faire_se_clot(self):
         request = self._approved_request(lines=[LIGNE_LIBRE])
+        # his_stock_mdm, s'il est installe, exige une categorie : elle donne le code de l'article.
+        categorie = self.env.ref("his_stock_mdm.categ_copy_bureautique", raise_if_not_found=False)
         ampoule = (
             self.env["product.product"]
             .with_user(self.magasinier)
-            .create({"name": "Ampoule ELPLP78", "type": "consu", "purchase_ok": True})
+            .create(
+                {
+                    "name": "Ampoule ELPLP78",
+                    "type": "consu",
+                    "purchase_ok": True,
+                    "categ_id": categorie.id if categorie else False,
+                }
+            )
         )
         self.env.invalidate_all()
         line = request.line_ids.with_user(self.magasinier)

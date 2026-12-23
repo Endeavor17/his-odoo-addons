@@ -1,7 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 {
     "name": "MDM Produits, Stock & POS - Groupe HIS-HTC-IRA",
-    "version": "19.0.1.9.3",
+    "version": "19.0.1.10.0",
     "category": "Inventory/Inventory",
     "summary": "Gouvernance du catalogue produit, structure multi-points de vente et valorisation",
     "description": """
@@ -28,7 +28,6 @@ modifications posterieures a l'installation.
         "security/ir.model.access.csv",
         "security/pos_till_rules.xml",
         "security/his_company_rules.xml",
-        "data/ir_sequence_data.xml",
         "data/mdm_bind_data.xml",
         "data/product_category_data.xml",
         "data/product_attribute_data.xml",

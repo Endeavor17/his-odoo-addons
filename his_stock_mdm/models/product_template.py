@@ -21,16 +21,14 @@ class ProductTemplate(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        for vals in vals_list:
-            # MDM regle 1 bis : reference opaque sequentielle attribuee
-            # automatiquement. Une valeur fournie explicitement est respectee
-            # (cas de reprise ou de saisie manuelle justifiee), sous reserve
-            # des controles d'unicite et de format (cf. product_product.py).
-            if not vals.get("default_code"):
-                vals["default_code"] = self.env["ir.sequence"].next_by_code("product.internal.reference")
-        templates = super().create(vals_list)
+        self.env["product.product"]._his_refuse_typed_code(vals_list)
+        templates = super(ProductTemplate, self.with_context(his_codes_by_template=True)).create(vals_list)
+        templates = self.browse(templates.ids)
         for template, vals in zip(templates, vals_list, strict=False):
             template._apply_mdm_category_defaults(vals)
+        # Apres super() : la categorie par defaut est resolue. Aucune variante encore quand la
+        # fiche nait de product.product.create(), qui attribue alors le code lui-meme.
+        templates.product_variant_ids._his_assign_code()
         templates._assert_mdm_default_code()
         return templates
 
@@ -43,6 +41,18 @@ class ProductTemplate(models.Model):
         if ("list_price" in vals or "available_in_pos" in vals) and "sale_ok" not in vals:
             self._mdm_a_mettre_en_vente().write({"sale_ok": True})
         return res
+
+    def _his_article_family(self):
+        """Famille du code : la categorie ; a defaut SRV pour un service, MNU pour un menu.
+
+        his_article_family (contexte) : plats livres par un module sans categorie.
+        """
+        self.ensure_one()
+        return (
+            self.categ_id._his_article_family()
+            or self.env.context.get("his_article_family")
+            or {"service": "SRV", "combo": "MNU"}.get(self.type, False)
+        )
 
     # --- MDM Phase 5 : tracabilite heritee de la categorie -------------------
 
@@ -75,9 +85,10 @@ class ProductTemplate(models.Model):
             # le mecanisme de variantes que le MDM recommande lui-meme (4.4).
             # Regle donc appliquee aux fiches mono-variante = tout le catalogue
             # actuel. A durcir via un assistant de numerotation si besoin.
-            if len(template.product_variant_ids) > 1:
+            if len(template.product_variant_ids) != 1:
                 continue
-            if not template.default_code:
+            # Sans famille, il n'y a pas de code a exiger : articles livres par Odoo (pourboire...).
+            if not template.default_code and template._his_article_family():
                 raise ValidationError(_('The internal reference is required for "%s".', template.name))
 
     # --- MDM regle 2 : categorie feuille obligatoire -------------------------

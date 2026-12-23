@@ -73,6 +73,8 @@ INCOME_BY_CATEGORY = {
     "700200": [
         "his_stock_mdm.categ_cafe_biscuits",
         "his_stock_mdm.categ_cafe_boissons",
+        "his_stock_mdm.categ_cafe_chaud",
+        "his_stock_mdm.categ_cafe_glaces",
         "his_stock_mdm.categ_cafe_bonbons",
         "his_stock_mdm.categ_cafe_chocolat",
         "his_stock_mdm.categ_cafe_divers",
@@ -142,6 +144,21 @@ def _account_finder(env, company):
     return lambda code: Account.search([("code", "=", code), ("company_ids", "in", company.id)], limit=1)
 
 
+def set_category_income(env, company):
+    """Pose le compte de produit de chaque categorie vendue (INCOME_BY_CATEGORY)."""
+    account = _account_finder(env, company)
+    for code, xmlids in INCOME_BY_CATEGORY.items():
+        for xmlid in xmlids:
+            categ = env.ref(xmlid, raise_if_not_found=False)
+            # Compte absent (plan renumerote) : garder celui de la categorie, ne pas le vider.
+            if (
+                categ
+                and account(code)
+                and categ.with_company(company).property_account_income_categ_id != account(code)
+            ):
+                categ.with_company(company).property_account_income_categ_id = account(code)
+
+
 def setup_pos_finance(env, company):
     """Cree comptes et journaux manquants, puis regle les trois caisses de `company`."""
     if not company.chart_template:
@@ -155,11 +172,7 @@ def setup_pos_finance(env, company):
     if company.transfer_account_id != account("581000"):
         company.transfer_account_id = account("581000")
 
-    for code, xmlids in INCOME_BY_CATEGORY.items():
-        for xmlid in xmlids:
-            categ = env.ref(xmlid, raise_if_not_found=False)
-            if categ and categ.with_company(company).property_account_income_categ_id != account(code):
-                categ.with_company(company).property_account_income_categ_id = account(code)
+    set_category_income(env, company)
 
     chart = env["account.chart.template"].with_company(company)
     collectee = account("445720")
