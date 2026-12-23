@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Le panneau HIS de toutes les pages de questionnaire (forme : his_survey.scss).
+         display:none en ligne : la feuille des questionnaires arrive apres la page, et les
+         ecrans de l'animateur d'une session n'en veulent pas. -->
+    <template id="survey_layout" inherit_id="survey.layout">
+        <xpath expr="//div[@id='wrap'][hasclass('oe_empty')]" position="before">
+            <div class="his-survey-panel" style="display: none">
+                <img class="his-survey-panel-logo" src="/his_theme/static/img/his_logo_white.png" alt="HIS University" width="1278" height="484"/>
+                <p t-if="survey" class="his-survey-panel-title" t-out="survey.title"/>
+            </div>
+        </xpath>
+    </template>
+
+    <!-- Sur telephone la grille perd ses en-tetes : chaque case porte le libelle de sa colonne. -->
+    <template id="survey_question_matrix" inherit_id="survey.question_matrix">
+        <xpath expr="//td[@t-foreach or ancestor::t[@t-foreach]]" position="attributes">
+            <attribute name="t-att-data-label">col_label.value</attribute>
+        </xpath>
+    </template>
+
+    <!-- HIS donne des points pour calculer des moyennes : un questionnaire d'opinion (aucune bonne
+         reponse) ne dit jamais « vous avez obtenu 40 % » ni « vous avez echoue ». -->
+    <template id="survey_fill_form_done" inherit_id="survey.survey_fill_form_done">
+        <xpath expr="//div[hasclass('o_survey_finished')]" position="before">
+            <t t-set="his_is_quiz" t-value="survey.certification or any(survey.question_ids.mapped('is_scored_question'))"/>
+        </xpath>
+        <xpath expr="//h1[hasclass('fs-2')]/t[1]" position="attributes">
+            <attribute name="t-if">survey.scoring_type != 'no_scoring' and his_is_quiz</attribute>
+        </xpath>
+        <xpath expr="//div[hasclass('col')]/t[1]" position="attributes">
+            <attribute name="t-if">survey.scoring_type != 'no_scoring' and survey.scoring_success_min and his_is_quiz</attribute>
+        </xpath>
+    </template>
+</odoo>
