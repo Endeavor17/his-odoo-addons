@@ -1,6 +1,7 @@
 from . import (
     test_access,
     test_close,
+    test_event_only_user,
     test_needs,
     test_order,
     test_participants,
