@@ -5,7 +5,12 @@ modules, deployment, current state and known gaps. **Keep it current**: update
 the "State" and "Open items" sections in the same PR as the work that changes
 them.
 
-- Last updated: **2026-12-23**: **the HR Files tile stays in HR Files** (branch `fix/hr-files-tile`, `his_hr_dossier`
+- Last updated: **2026-12-23 (later)**: **first job sheet of a position + "Open Positions"** (branch
+  `fix/first-job-sheet`). `his_hr_gpec` 19.0.1.0.1: a new sheet starts as "Current" and current sheets are locked, so
+  Talent could not write the first one on screen. `his_hr_recruitment` 19.0.1.0.1: the menu "Staff Jobs" is now "Open
+  Positions" / « Postes à pourvoir » (positions that went through a job request). **Renaming a menu or an action: an
+  upgrade keeps the old translations**, a pre-migration must clear them (see `migrations/19.0.1.0.1`).
+- 2026-12-23: **the HR Files tile stays in HR Files** (branch `fix/hr-files-tile`, `his_hr_dossier`
   19.0.1.3.2). A tile loads a web address, and the web client finds the app from the action in it: "All Employees" used
   the Employees app's own action, so HR staff landed there. It now has its own action (`/odoo/hr-files-employees`).
   **Never point the first entry of an app at an action that another app uses.**

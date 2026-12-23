@@ -1,6 +1,6 @@
 {
     "name": "HR GPEC - Groupe HIS-HTC-IRA",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.0.1",
     "category": "Human Resources",
     "summary": "Workforce and skills planning: versioned job sheets, yearly GPEC campaign after the annual "
     "evaluation, calibration per department, Director decisions routed to the existing HR circuits",

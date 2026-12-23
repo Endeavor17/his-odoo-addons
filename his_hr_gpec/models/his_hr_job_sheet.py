@@ -58,7 +58,10 @@ class HisHrJobSheet(models.Model):
 
     def _compute_display_name(self):
         for rec in self:
-            rec.display_name = self.env._("%(job)s - version %(v)s", job=rec.job_id.name, v=rec.version)
+            # Pas encore enregistree : le client affiche « Nouveau ».
+            rec.display_name = (
+                self.env._("%(job)s - version %(v)s", job=rec.job_id.name, v=rec.version) if rec._origin else False
+            )
 
     def _compute_holder_count(self):
         Employee = self.env["hr.employee"]
@@ -70,7 +73,8 @@ class HisHrJobSheet(models.Model):
         talent = self.env.user.has_group(TALENT)
         for rec in self:
             rec.his_is_talent = talent
-            rec.his_can_edit = bool(rec._his_allowed())
+            # Une fiche pas encore enregistree s'ecrit ; son statut par defaut (en vigueur) la verrouillait.
+            rec.his_can_edit = bool(rec._his_allowed()) or (talent and not rec._origin)
 
     # --- Qui fait quoi --------------------------------------------------------------
 

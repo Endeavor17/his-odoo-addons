@@ -1916,8 +1916,8 @@ msgstr "تقييم مقابلة المستخدمين"
 #. module: his_hr_recruitment
 #: model:ir.actions.act_window,name:his_hr_recruitment.action_his_staff_jobs
 #: model:ir.ui.menu,name:his_hr_recruitment.menu_his_staff_jobs
-msgid "Staff Jobs"
-msgstr "مناصب المستخدمين"
+msgid "Open Positions"
+msgstr "المناصب الشاغرة"
 
 #. module: his_hr_recruitment
 #: model:ir.model.fields,field_description:his_hr_recruitment.field_hr_applicant__his_is_staff

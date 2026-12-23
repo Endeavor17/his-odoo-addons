@@ -34,7 +34,7 @@
     </record>
 
     <record id="action_his_staff_jobs" model="ir.actions.act_window">
-        <field name="name">Staff Jobs</field>
+        <field name="name">Open Positions</field>
         <field name="res_model">hr.job</field>
         <field name="view_mode">list,form</field>
         <field name="domain">[('his_staff', '=', True)]</field>

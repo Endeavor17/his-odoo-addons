@@ -1,6 +1,6 @@
 {
     "name": "HR Recruitment - Groupe HIS-HTC-IRA",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.0.1",
     "category": "Human Resources",
     "summary": "Staff recruitment: job requests, headcount plan, salary grid, pipeline, interview slots, "
     "evaluations, offer, public endpoint for the website",

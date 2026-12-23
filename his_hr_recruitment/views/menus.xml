@@ -10,7 +10,7 @@
         action="action_his_staff_applicants" groups="hr.group_hr_user,his_hr_dossier.group_hr_team_manager"/>
     <menuitem id="menu_his_interview_slots" name="Interview Slots" parent="menu_his_recruitment" sequence="30"
         action="action_his_interview_slot" groups="his_hr_dossier.group_hr_talent,his_hr_dossier.group_hr_team_manager"/>
-    <menuitem id="menu_his_staff_jobs" name="Staff Jobs" parent="menu_his_recruitment" sequence="20"
+    <menuitem id="menu_his_staff_jobs" name="Open Positions" parent="menu_his_recruitment" sequence="20"
         action="action_his_staff_jobs" groups="hr.group_hr_user"/>
     <menuitem id="menu_his_recruitment_config" name="Configuration" parent="menu_his_recruitment"
         sequence="90" groups="his_hr_dossier.group_hr_talent,his_hr_dossier.group_hr_director"/>

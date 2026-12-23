@@ -33,13 +33,13 @@
                     <button name="action_submit" type="object" string="Submit to HR" class="btn-primary" invisible="state != 'draft' or his_is_talent"/>
                     <button name="action_validate" type="object" string="Validate" class="btn-primary" invisible="state not in ('draft', 'proposed') or not his_is_talent"/>
                     <button name="%(action_his_job_sheet_refuse)d" type="action" string="Refuse" invisible="state != 'proposed' or not his_is_talent" context="{'default_sheet_id': id}"/>
-                    <button name="action_his_propose_from_job" type="object" string="Propose a Change" invisible="state != 'current'"/>
+                    <button name="action_his_propose_from_job" type="object" string="Propose a Change" invisible="state != 'current' or not id"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,proposed,current"/>
                 </header>
                 <sheet>
                     <div class="oe_title">
                         <h1><field name="job_id" readonly="id" options="{'no_create': True}"/></h1>
-                        <span class="o_his_muted">Version <field name="version" class="oe_inline"/> · <field name="holder_count" class="oe_inline"/> holder(s)</span>
+                        <span class="o_his_muted" invisible="not id">Version <field name="version" class="oe_inline"/> · <field name="holder_count" class="oe_inline"/> holder(s)</span>
                     </div>
                     <group>
                         <group>
