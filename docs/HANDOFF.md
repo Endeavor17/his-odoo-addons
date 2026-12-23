@@ -5,7 +5,13 @@ modules, deployment, current state and known gaps. **Keep it current**: update
 the "State" and "Open items" sections in the same PR as the work that changes
 them.
 
-- Last updated: **2026-12-23 (evening, 2)**: business role **Events Manager** (`his_role_catalogue` 19.0.1.3.0, branch
+- Last updated: **2026-12-23 (night)**: **one modern look for every survey** (branch `feature/survey-look`,
+  `his_hr_lifecycle` 19.0.1.2.3, spec `docs/superpowers/specs/2026-12-23-survey-look-design.md`). Split page: a navy
+  panel (logo, shapes of the mark, title, progress) and one large question on an open white page; a slim bar and grid
+  questions as tiles on a phone. Still nothing to declare for a new survey. The end page of an opinion survey no longer
+  says "You scored 40%" or "you have failed the test": that text needs a question with a correct answer, or a
+  certification. Known and not fixed there: the shipped surveys accept one language only (Arabic on staging).
+- 2026-12-23 (evening, 2): business role **Events Manager** (`his_role_catalogue` 19.0.1.3.0, branch
   `feature/events-manager-role`): Events administrator, no HR right. To put on a job position.
 - 2026-12-23 (evening): **Events without an HR role, employee created again** (branch
   `fix/employee-reuses-identity`). `his_hr_training` 19.0.1.0.2: the Training, Participants and Training File tabs of
@@ -236,7 +242,7 @@ them.
   `docs/superpowers/specs/2026-12-15-pages-and-hr03-offer-design.md`, PR 1 of 2). `his_website` gives every
   website and portal page the title band, light ground and white cards (`his_website.page_band`; a portal page
   names itself with `his_page_title`); the teacher space starts with "To do". **Every** survey page has the HIS
-  look through `#wrapwrap.o_survey_background`: the `his_branded` switch is gone, nothing to declare for a
+  look through `#wrapwrap.o_survey_background` (`his_survey.scss`, `views/survey_templates.xml`): the `his_branded` switch is gone, nothing to declare for a
   new survey. Jobs without address read "Bordj El Kiffan, Algiers" instead of "Remote". PR #142, merged.
 - 2026-12-15 (evening), PR 2: **HR-03 is a priced offer** (`his.acad.sheet`). Programme head completes -> "Price to
   Check" -> Faculty Affairs check and send -> "Waiting for the Answer" -> "Accepted" / "Declined". The teacher
