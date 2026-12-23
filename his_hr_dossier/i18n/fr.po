@@ -1246,6 +1246,7 @@ msgid "· <span>Manager:</span>"
 msgstr "· <span>Responsable :</span>"
 
 #. module: his_hr_dossier
+#: model:ir.actions.act_window,name:his_hr_dossier.action_his_hr_employee_list
 #: model:ir.ui.menu,name:his_hr_dossier.menu_his_hr_employee_list
 msgid "All Employees"
 msgstr "Tous les salariés"

@@ -1,6 +1,6 @@
 {
     "name": "HR Files - Groupe HIS-HTC-IRA",
-    "version": "19.0.1.3.1",
+    "version": "19.0.1.3.2",
     "category": "Human Resources",
     "summary": "HR core: roles, employee file, single deadline calendar, acknowledgements by personal link",
     "description": """
@@ -14,6 +14,7 @@ decharges (_his_on_acknowledged) et les titulaires des roles RH de la societe.
     "license": "LGPL-3",
     "depends": [
         "hr",
+        "hr_org_chart",
         "mail",
         "portal",
         "his_hr_base",

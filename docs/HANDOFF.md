@@ -5,7 +5,11 @@ modules, deployment, current state and known gaps. **Keep it current**: update
 the "State" and "Open items" sections in the same PR as the work that changes
 them.
 
-- Last updated: **2026-12-22 (night)**: **where access is decided, made visible** (branch `feature/access-screens`,
+- Last updated: **2026-12-23**: **the HR Files tile stays in HR Files** (branch `fix/hr-files-tile`, `his_hr_dossier`
+  19.0.1.3.2). A tile loads a web address, and the web client finds the app from the action in it: "All Employees" used
+  the Employees app's own action, so HR staff landed there. It now has its own action (`/odoo/hr-files-employees`).
+  **Never point the first entry of an app at an action that another app uses.**
+- 2026-12-22 (night): **where access is decided, made visible** (branch `feature/access-screens`,
   `his_access_base` 19.0.2.2.0). Settings > Users & Companies > **Job Positions**, beside Business Roles (Odoo files
   the same screen under Employees > Configuration > Recruitment); business roles have their own **Access** tab on the
   position; the user page opens with the current position, its business roles and those of a running stand-in. Screens
@@ -122,8 +126,8 @@ them.
   validated before 19.0.1.3.0 have no recovery credit (staging test data); a partly planned credit gets no day-7
   reminder and the plan wizard clears all its to-dos; the director's message omits date and hours; no pivot of
   recovery balances and no credit form with the buttons (to-dos open the native allocation form).
-  **To decide later (user, 2026-12-19)**: the HR Files tile has no page of its own, so it opens on its first
-  visible entry (Employees > All Employees for HR staff); proposed: open it on the HR to-do list.
+  The HR Files tile sent HR staff to the Employees app (fixed 2026-12-23, see the top); it still opens on its
+  first visible entry. Proposed to the user on 2026-12-19: open it on the HR to-do list.
 - 2026-12-19: **Overtime for all of HIS (TO-BE 02a/02b/02c) + turnstile relay** (spec
   `docs/superpowers/specs/2026-12-19-hr-overtime-design.md`, section 10 = decisions taken while the user was away;
   plan `docs/superpowers/plans/2026-12-19-hr-overtime.md`). Four PRs: #170 `tools/zk_relay` (runs ON the
