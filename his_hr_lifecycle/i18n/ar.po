@@ -2723,3 +2723,8 @@ msgstr "إدارة الموارد البشرية وحدها تغلق المغا�
 #: code:addons/his_hr_lifecycle/models/his_hr_contract_review.py:0
 msgid "A contract review moves through its buttons only."
 msgstr "لا تتقدم مراجعة العقد إلا عبر أزرارها."
+
+#. module: his_hr_lifecycle
+#: model_terms:ir.ui.view,arch_db:his_hr_lifecycle.survey_layout
+msgid "HIS University"
+msgstr "المعهد العالي للعلوم"

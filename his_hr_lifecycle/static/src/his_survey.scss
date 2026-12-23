@@ -84,6 +84,10 @@ $his-bar-height: 4rem;
                 line-height: 1.25;
                 overflow-wrap: anywhere;
             }
+            // Fenetre basse : un titre long passerait sur les formes.
+            @media (max-height: 44rem) {
+                &:has(.o_survey_page_per_question) .his-survey-panel { background-image: none; }
+            }
         }
     }
 
@@ -119,8 +123,9 @@ $his-bar-height: 4rem;
     }
     // Pendant les questions le titre est un repere, pas la page.
     .o_survey_nav .o_survey_main_title, .o_survey_result h2, .o_survey_print h1 { font-size: clamp(1.625rem, 3vw, 2.25rem); }
+    .o_survey_timer_container { font-size: 1.75rem; white-space: nowrap; }
     .text-muted { color: $his-ink-60 !important; opacity: 1; }
-    a:not(.btn) { color: $his-navy-700; text-decoration: underline; }
+    a:not(.btn, .dropdown-item, .page-link) { color: $his-navy-700; text-decoration: underline; }
 
     // Marges et vides qu'Odoo reserve.
     .o_survey_main_title_fade.opacity-0,
@@ -250,12 +255,15 @@ $his-bar-height: 4rem;
         .text-primary { color: $his-ink-60 !important; }
     }
 
-    // Grille : des lignes aerees, plus d'en-tete plein.
+    // Grille : des lignes aerees, plus d'en-tete plein. Trop large, elle defile seule.
+    .js_question-wrapper:has(.o_survey_question_matrix) { overflow-x: auto; }
     .o_survey_question_matrix {
         th, td { background: transparent !important; color: $his-ink !important; border: 0 !important; vertical-align: middle; padding: 1rem 0.5rem; }
         thead th { color: $his-ink-60 !important; font-size: 0.9375rem; padding-block: 0 0.75rem; }
         tbody tr { background: transparent !important; border-top: 1px solid $his-line; }
         tbody th { font-size: 1.0625rem; padding-inline-start: 0; }
+        // Odoo marque ainsi chaque ligne obligatoire restee sans reponse.
+        tbody th.bg-danger { color: $his-red !important; }
         td i { font-size: 1.625rem !important; color: $his-ink-40; }
         td.o_survey_selected i { color: $his-navy-700; }
     }

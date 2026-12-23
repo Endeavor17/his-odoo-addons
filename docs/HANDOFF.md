@@ -10,7 +10,8 @@ them.
   panel (logo, shapes of the mark, title, progress) and one large question on an open white page; a slim bar and grid
   questions as tiles on a phone. Still nothing to declare for a new survey. The end page of an opinion survey no longer
   says "You scored 40%" or "you have failed the test": that text needs a question with a correct answer, or a
-  certification. Known and not fixed there: the shipped surveys accept one language only (Arabic on staging).
+  certification. Known and not fixed there: the shipped surveys list one language only (Arabic on staging). A survey
+  sent to a person opens in their language, but the shared QR link of a training evaluation and the GPEC review do not.
 - 2026-12-23 (evening, 2): business role **Events Manager** (`his_role_catalogue` 19.0.1.3.0, branch
   `feature/events-manager-role`): Events administrator, no HR right. To put on a job position.
 - 2026-12-23 (evening): **Events without an HR role, employee created again** (branch
