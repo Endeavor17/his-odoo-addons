@@ -5,7 +5,11 @@ modules, deployment, current state and known gaps. **Keep it current**: update
 the "State" and "Open items" sections in the same PR as the work that changes
 them.
 
-- Last updated: **2026-12-24 (2)**: **stores and storekeeper's own requests** (branch
+- Last updated: **2026-12-24 (3)**: **catalogue complete at 1,564 articles**. 70 missing articles added through
+  `tools/seed/sources/ajouts.csv` (the place for any new article), three duplicate pairs merged, 66 photos, stock levels for
+  coffee, tea and ice cream. Loaded on staging. The load no longer overwrites a price or a cost typed in Odoo. Rule: cleaning
+  and kitchen, one article per type whatever the brand; sold at the till, one article per product.
+- 2026-12-24 (2): **stores and storekeeper's own requests** (branch
   `feature/stores-and-direct-requests`; `his_stock_mdm` 19.0.1.11.0, `his_purchase` 19.0.2.5.0, `his_role_catalogue`
   19.0.1.4.0). Eight stores under WH/Stock and an Internal Use operation (a manager validates it). The Storekeeper role
   approves their own request on submission when every item belongs to a category marked "Approved by the Storekeeper" (Copy,

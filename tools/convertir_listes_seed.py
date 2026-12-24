@@ -385,6 +385,20 @@ def construire():
             }
         )
 
+    # --- Ajouts valides un par un, categorie deja choisie --------------------
+    for row in lire("ajouts.csv"):
+        lignes.append(
+            {
+                "Nom": row["Designation"].strip(),
+                "Categorie_Suggeree": row["Categorie"].strip(),
+                "Type": "Storable",
+                "Format": "",
+                "Code_Barres": row["Code_Barres"].strip(),
+                "Source": "ajouts",
+                "Ligne": int(row["N"]),
+            }
+        )
+
     # --- Controles ----------------------------------------------------------
     # Deux lignes de meme nom normalise. Trois cas, trois traitements :
     #  - codes-barres differents -> deux SKU reels, on garde les deux et on
