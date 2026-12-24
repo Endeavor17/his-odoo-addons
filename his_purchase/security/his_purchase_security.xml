@@ -19,6 +19,18 @@
             Responsable positions only.</field>
     </record>
 
+    <!-- Le magasinier achete seul les besoins courants des comptoirs et du menage
+         (demande du gestionnaire de stock acceptee par Mohamed, 2026-12-24, sans plafond).
+         Il approuve, il ne commande pas : l'acheteur fait la commande, la Finance la confirme. -->
+    <record id="group_direct_request" model="res.groups">
+        <field name="name">Storekeeper</field>
+        <field name="sequence">20</field>
+        <field name="privilege_id" ref="res_groups_privilege_purchase_request"/>
+        <field name="implied_ids" eval="[(4, ref('group_requester'))]"/>
+        <field name="comment">Approves their own purchase requests for the product categories marked
+            "Approved by the Storekeeper". The purchasing officer is told and makes the order.</field>
+    </record>
+
     <!-- Echelon au-dessus de l'administrateur achats : il approuve les achats
          generaux (decision de Mohamed, 2026-10-15). -->
     <record id="group_purchase_director" model="res.groups">

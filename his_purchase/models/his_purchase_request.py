@@ -1,7 +1,8 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 """Demande d'achat interne : le besoin d'un employe, avant tout fournisseur.
 
-Brouillon -> Soumise (acheteur ; directeur si investissement) -> Approuvee ->
+Brouillon -> Soumise (acheteur ; directeur si investissement ; magasinier pour ses
+familles, 2026-12-24) -> Approuvee ->
 En cours d'achat -> Commandee -> Terminee. Seuls les responsables demandent :
 pas d'approbation du chef de departement (reunion du 2026-10-20). Un refus renvoie en brouillon, motif au
 fil de discussion. Une fois soumise, seule l'equipe achats la modifie.
@@ -11,7 +12,7 @@ from datetime import timedelta
 
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
-from odoo.tools.misc import format_date
+from odoo.tools.misc import format_amount, format_date
 
 from .his_purchase_followup import WEEKEND, add_working_days
 
@@ -63,7 +64,7 @@ PROTECTED_FIELDS = {
     "his_urgent_alert_sent",
 }
 # Ecrits par les boutons seulement (en sudo), pour tout le monde, equipe achats comprise.
-BUTTON_FIELDS = {"state", "approved_by_id", "approved_on", "his_approved_amount"}
+BUTTON_FIELDS = {"state", "approved_by_id", "approved_on", "his_approved_amount", "his_direct"}
 # Article absent du catalogue : seuls les gestionnaires de stock le creent
 # (regle MDM, recette P-17). Ils posent l'article sur la ligne, rien d'autre.
 CATALOGUE_ACTIVITY_XMLID = "his_purchase.mail_act_catalogue"
@@ -161,6 +162,20 @@ class HisPurchaseRequest(models.Model):
         help="A line describes an item that is not in the catalogue yet: the catalogue team creates it.",
     )
 
+    his_supplier_id = fields.Many2one(
+        "res.partner",
+        string="Proposed Supplier",
+        tracking=True,
+        check_company=True,
+        help="Proposed by the requester; the purchasing officer makes the order.",
+    )
+    his_direct = fields.Boolean(
+        string="Approved by the Storekeeper", readonly=True, copy=False, help="Approved by its own requester."
+    )
+    his_direct_state = fields.Selection(
+        [("yes", "Direct"), ("no", "Needs the Purchasing Officer")], compute="_compute_his_direct_state"
+    )
+
     his_requester_locked = fields.Boolean(compute="_compute_his_locks")
     his_department_locked = fields.Boolean(compute="_compute_his_locks")
 
@@ -179,6 +194,38 @@ class HisPurchaseRequest(models.Model):
         for request in self:
             request.his_requester_locked = not purchasing and has_employee
             request.his_department_locked = not purchasing and bool(request.requester_id.sudo().department_id)
+
+    @api.depends(
+        "requester_user_id",
+        "his_purchase_category",
+        "his_purchase_type",
+        "his_supplier_id",
+        "line_ids.product_id",
+        "line_ids.estimated_price_unit",
+    )
+    @api.depends_context("uid")
+    def _compute_his_direct_state(self):
+        """Pour le magasinier seulement : sa demande passe-t-elle sans l'acheteur ?"""
+        storekeeper = self.env.user.has_group("his_purchase.group_direct_request")
+        for request in self:
+            mine = storekeeper and request.requester_user_id == self.env.user
+            request.his_direct_state = mine and ("yes" if request._his_may_go_direct() else "no")
+
+    def _his_may_go_direct(self):
+        """Achat de stock, chiffre, chez un fournisseur nomme, et de familles ouvertes seulement."""
+        self.ensure_one()
+        return (
+            self.his_purchase_category == "stock"
+            and self.his_purchase_type != "investment"
+            and bool(self.his_supplier_id and self.line_ids)
+            and all(
+                line.product_id
+                and line.estimated_price_unit > 0
+                and line.product_id.categ_id
+                and line.product_id.categ_id._his_is_direct_family()
+                for line in self.line_ids
+            )
+        )
 
     @api.depends("line_ids.product_id")
     def _compute_his_needs_product(self):
@@ -243,7 +290,8 @@ class HisPurchaseRequest(models.Model):
         requests = super().create(vals_list)
         # Sur le resultat : un default_state du contexte ne passe pas par les valeurs.
         if not self.env.su and any(
-            r.state != "draft" or r.approved_by_id or r.approved_on or r.his_approved_amount for r in requests
+            r.state != "draft" or r.approved_by_id or r.approved_on or r.his_approved_amount or r.his_direct
+            for r in requests
         ):
             self._his_raise_button_fields()
         return requests
@@ -276,7 +324,9 @@ class HisPurchaseRequest(models.Model):
             back_to_director = self.filtered(lambda r: r.state == "approved" and r.his_purchase_type != "investment")
         res = super().write(vals)
         if back_to_director:
-            back_to_director.sudo().write({"state": "submitted", "approved_by_id": False, "approved_on": False})
+            back_to_director.sudo().write(
+                {"state": "submitted", "approved_by_id": False, "approved_on": False, "his_direct": False}
+            )
             for request in back_to_director:
                 request.sudo().message_subscribe(partner_ids=request.approver_id.partner_id.ids)
         if "state" in vals or "his_purchase_type" in vals:
@@ -385,7 +435,9 @@ class HisPurchaseRequest(models.Model):
             if request.his_purchase_type == "investment":
                 allowed = self.env.su or director
             else:
-                allowed = self._his_is_purchasing() or director
+                # his_direct ne se pose qu'a l'envoi : une demande deja chez l'acheteur y reste.
+                direct = request.his_direct and request.his_direct_state == "yes"
+                allowed = self._his_is_purchasing() or director or direct
             if not allowed:
                 raise AccessError(
                     _(
@@ -426,10 +478,35 @@ class HisPurchaseRequest(models.Model):
                         request.name,
                     )
                 )
-        self.sudo().write({"state": "submitted"})
+        direct = self.filtered(lambda r: r.his_direct_state == "yes")
+        (self - direct).sudo().write({"state": "submitted", "his_direct": False})
+        # Approuvee dans la foulee : pas de courriel « a approuver » a l'acheteur.
+        direct.sudo().with_context(mail_activity_quick_update=True).write({"state": "submitted", "his_direct": True})
         for request in self:
             request.sudo().message_subscribe(partner_ids=request.approver_id.partner_id.ids)
+        direct._his_approve_direct()
         return True
+
+    def _his_approve_direct(self):
+        """Le magasinier approuve sa propre demande ; l'acheteur est prevenu et passe la commande (2026-12-24)."""
+        for request in self:
+            request.action_approve()
+            officer = request.user_id or request.company_id.his_purchase_manager_id
+            request.sudo()._his_notify(officer, lambda r, name=self.env.user.name: r._his_text_direct(name))
+
+    def _his_text_direct(self, user_name):
+        items = ", ".join(
+            "%s x %s %s" % (line.product_id.name, f"{line.product_qty:g}", line.product_uom_id.name)
+            for line in self.line_ids
+        )
+        return _(
+            "%(user)s approved %(request)s directly: %(items)s. Supplier: %(supplier)s. Estimated total: %(total)s.",
+            user=user_name,
+            request=self.name,
+            items=items,
+            supplier=self.his_supplier_id.name,
+            total=format_amount(self.env, self.estimated_amount_total, self.currency_id),
+        )
 
     def action_approve(self):
         self._his_check_approver()
@@ -489,7 +566,7 @@ class HisPurchaseRequest(models.Model):
         for request in self:
             if request.state not in DECISION_STATES:
                 raise UserError(_("%s is not waiting for approval.", request.name))
-            request.sudo().write({"state": "draft"})
+            request.sudo().write({"state": "draft", "his_direct": False})
             request.sudo()._his_notify(
                 request.requester_user_id, lambda r, name=self.env.user.name: r._his_text_rejected(name, reason)
             )
@@ -533,7 +610,7 @@ class HisPurchaseRequest(models.Model):
         self._his_check_requester()
         if any(request.state != "cancel" for request in self):
             raise UserError(_("Only a cancelled request can be reset to draft."))
-        self.sudo().write({"state": "draft"})
+        self.sudo().write({"state": "draft", "his_direct": False})
         return True
 
     def action_open_source(self):
@@ -548,7 +625,7 @@ class HisPurchaseRequest(models.Model):
             "res_model": "his.purchase.request.source",
             "view_mode": "form",
             "target": "new",
-            "context": {"default_request_id": self.id},
+            "context": {"default_request_id": self.id, "default_partner_id": self.his_supplier_id.id},
         }
 
     def action_remind(self):
@@ -816,6 +893,8 @@ class HisPurchaseRequestLine(models.Model):
     def write(self, vals):
         self._his_check_editable(vals)
         res = super().write(vals)
+        if "request_id" in vals:
+            self._his_check_editable()  # la demande d'arrivee aussi doit etre un brouillon
         if "product_id" in vals:
             self.request_id._his_close_catalogue()
         return res

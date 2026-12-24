@@ -2307,3 +2307,77 @@ msgstr "Seule une commande annulée se remet en brouillon."
 #: code:addons/his_purchase/models/his_purchase_request.py:0
 msgid "The status and the approval of a request change through its buttons only."
 msgstr "L'état et l'approbation d'une demande ne changent que par ses boutons."
+
+#. module: his_purchase
+#: model:ir.model.fields,field_description:his_purchase.field_product_category__his_direct_request
+#: model:ir.model.fields,field_description:his_purchase.field_his_purchase_request__his_direct
+#: model_terms:ir.ui.view,arch_db:his_purchase.his_purchase_request_search
+msgid "Approved by the Storekeeper"
+msgstr "Approuvée par le magasinier"
+
+#. module: his_purchase
+#: model:ir.model.fields,help:his_purchase.field_product_category__his_direct_request
+msgid "The storekeeper approves their own purchase requests for the items of this category and of its subcategories; the purchasing officer is told."
+msgstr "Le magasinier approuve ses propres demandes d'achat pour les articles de cette catégorie et de ses sous-catégories ; l'acheteur est prévenu."
+
+#. module: his_purchase
+#: model:ir.model.fields,help:his_purchase.field_his_purchase_request__his_direct
+msgid "Approved by its own requester."
+msgstr "Approuvée par son propre demandeur."
+
+#. module: his_purchase
+#: model:ir.model.fields,field_description:his_purchase.field_his_purchase_request__his_supplier_id
+msgid "Proposed Supplier"
+msgstr "Fournisseur proposé"
+
+#. module: his_purchase
+#: model:ir.model.fields,help:his_purchase.field_his_purchase_request__his_supplier_id
+msgid "Proposed by the requester; the purchasing officer makes the order."
+msgstr "Proposé par le demandeur ; l'acheteur fait la commande."
+
+#. module: his_purchase
+#: model:ir.model.fields,field_description:his_purchase.field_his_purchase_request__his_direct_state
+msgid "His Direct State"
+msgstr "État de la demande directe"
+
+#. module: his_purchase
+#: model:ir.model.fields.selection,name:his_purchase.selection__his_purchase_request__his_direct_state__yes
+msgid "Direct"
+msgstr "Directe"
+
+#. module: his_purchase
+#: model:ir.model.fields.selection,name:his_purchase.selection__his_purchase_request__his_direct_state__no
+msgid "Needs the Purchasing Officer"
+msgstr "Passe par l'acheteur"
+
+#. module: his_purchase
+#: model:res.groups,name:his_purchase.group_direct_request
+msgid "Storekeeper"
+msgstr "Magasinier"
+
+#. module: his_purchase
+#: model:ir.model,name:his_purchase.model_product_category
+msgid "Product Category"
+msgstr "Catégorie d'articles"
+
+#. module: his_purchase
+#. odoo-python
+#: code:addons/his_purchase/models/his_purchase_request.py:0
+msgid "%(user)s approved %(request)s directly: %(items)s. Supplier: %(supplier)s. Estimated total: %(total)s."
+msgstr "%(user)s a approuvé %(request)s directement : %(items)s. Fournisseur : %(supplier)s. Total estimé : %(total)s."
+
+#. module: his_purchase
+#: model_terms:ir.ui.view,arch_db:his_purchase.his_purchase_request_form
+msgid "Submitting approves this request: the purchasing officer is told and makes the order."
+msgstr "L'envoi approuve cette demande : l'acheteur est prévenu et fait la commande."
+
+#. module: his_purchase
+#: model_terms:ir.ui.view,arch_db:his_purchase.his_purchase_request_form
+msgid "The purchasing officer will approve this request. To approve it yourself: stock purchase, a proposed supplier, a price on every line, and only items for the Copy Center, the Cafeteria, the Restaurant or cleaning."
+msgstr "L'acheteur approuvera cette demande. Pour l'approuver vous-même : achat de stock, un fournisseur proposé, un prix sur chaque ligne, et seulement des articles du Copy Center, de la Cafétéria, du Restaurant ou de nettoyage."
+
+#. module: his_purchase
+#. odoo-python
+#: code:addons/his_purchase/models/product_category.py:0
+msgid "Only the purchasing officer chooses what the storekeeper approves alone."
+msgstr "Seul l'acheteur choisit ce que le magasinier approuve seul."

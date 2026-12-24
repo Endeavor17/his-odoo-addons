@@ -124,6 +124,77 @@
             <field name="default_location_dest_id" ref="loc_copy_center"/>
         </record>
 
+        <!-- Magasins par nature d'article (demande du gestionnaire de stock,
+             2026-12-24). Sous WH/Stock comme les comptoirs : le stock d'un magasin
+             reste disponible pour le reappro d'un comptoir (papier -> Copy Center).
+             Les packs HTC et IRA appartiennent a HIS (Mohamed, meme jour). -->
+        <record id="loc_store_cleaning" model="stock.location">
+            <field name="name">Cleaning</field>
+            <field name="location_id" model="stock.location"
+                   eval="obj().env.ref('stock.warehouse0').lot_stock_id.id"/>
+        </record>
+        <record id="loc_store_paper" model="stock.location">
+            <field name="name">Paper</field>
+            <field name="location_id" model="stock.location"
+                   eval="obj().env.ref('stock.warehouse0').lot_stock_id.id"/>
+        </record>
+        <record id="loc_store_htc_pack" model="stock.location">
+            <field name="name">HTC Welcome Pack</field>
+            <field name="location_id" model="stock.location"
+                   eval="obj().env.ref('stock.warehouse0').lot_stock_id.id"/>
+        </record>
+        <record id="loc_store_ira_pack" model="stock.location">
+            <field name="name">IRA Welcome Pack</field>
+            <field name="location_id" model="stock.location"
+                   eval="obj().env.ref('stock.warehouse0').lot_stock_id.id"/>
+        </record>
+        <record id="loc_store_his_pack" model="stock.location">
+            <field name="name">HIS Welcome Pack</field>
+            <field name="location_id" model="stock.location"
+                   eval="obj().env.ref('stock.warehouse0').lot_stock_id.id"/>
+        </record>
+        <record id="loc_store_language_books" model="stock.location">
+            <field name="name">Language Books</field>
+            <field name="location_id" model="stock.location"
+                   eval="obj().env.ref('stock.warehouse0').lot_stock_id.id"/>
+        </record>
+        <record id="loc_store_it_supplies" model="stock.location">
+            <field name="name">IT Consumables</field>
+            <field name="location_id" model="stock.location"
+                   eval="obj().env.ref('stock.warehouse0').lot_stock_id.id"/>
+        </record>
+        <record id="loc_store_maintenance_supplies" model="stock.location">
+            <field name="name">Maintenance Consumables</field>
+            <field name="location_id" model="stock.location"
+                   eval="obj().env.ref('stock.warehouse0').lot_stock_id.id"/>
+        </record>
+
+        <!-- Seule famille dont tous les articles vont dans un seul magasin :
+             une reception la range d'elle-meme. -->
+        <record id="putaway_cleaning" model="stock.putaway.rule">
+            <field name="category_id" ref="categ_menage"/>
+            <field name="location_in_id" model="stock.location"
+                   eval="obj().env.ref('stock.warehouse0').lot_stock_id.id"/>
+            <field name="location_out_id" ref="loc_store_cleaning"/>
+        </record>
+
+        <!-- Sortie d'un magasin vers un service de HIS : ni une vente, ni une perte. -->
+        <record id="loc_internal_use" model="stock.location">
+            <field name="name">Internal Use</field>
+            <field name="usage">inventory</field>
+            <field name="location_id" model="stock.location"
+                   eval="obj().env['stock.location'].search([('usage', '=', 'inventory')], order='id', limit=1).id"/>
+        </record>
+        <record id="picking_type_internal_use" model="stock.picking.type">
+            <field name="name">Internal Use</field>
+            <field name="code">internal</field>
+            <field name="sequence_code">USE</field>
+            <field name="warehouse_id" ref="stock.warehouse0"/>
+            <field name="default_location_src_id" model="stock.location"
+                   eval="obj().env.ref('stock.warehouse0').lot_stock_id.id"/>
+            <field name="default_location_dest_id" ref="loc_internal_use"/>
+        </record>
+
     </data>
 
     <!-- Sans ce groupe les emplacements ci-dessus sont invisibles dans l'UI et

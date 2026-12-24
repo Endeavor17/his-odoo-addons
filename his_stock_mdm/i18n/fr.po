@@ -805,3 +805,8 @@ msgstr "Le code article « %(code)s » ne correspond pas à la famille de sa cat
 #: code:addons/his_stock_mdm/models/product_product.py:0
 msgid "The internal reference \"%s\" follows a retired convention (CAF-, COP-, RES-, NET-, SAN-, INV-). Leave the field empty: Odoo assigns a code from the product category."
 msgstr "La référence interne « %s » suit une convention abandonnée (CAF-, COP-, RES-, NET-, SAN-, INV-). Laissez le champ vide : Odoo attribue un code selon la catégorie de l'article."
+
+#. module: his_stock_mdm
+#: model:stock.picking.type,name:his_stock_mdm.picking_type_internal_use
+msgid "Internal Use"
+msgstr "Usage interne"
