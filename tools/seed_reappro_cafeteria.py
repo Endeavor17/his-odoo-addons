@@ -33,11 +33,26 @@ NIVEAUX = {
     "his_stock_mdm.categ_cafe_snacks": (3, 10),
     "his_stock_mdm.categ_cafe_biscuits": (3, 10),
     "his_stock_mdm.categ_cafe_bonbons": (5, 20),
+    # Decides par le Directeur le 2026-12-24 : capsules, doses et sachets a l'unite ; glaces.
+    "his_stock_mdm.categ_cafe_chaud": (30, 50),
+    "his_stock_mdm.categ_cafe_glaces": (20, 40),
 }
 
-# Familles sorties de « Divers » le 2026-12-23, sans niveau decide : le cafe se compte en doses, en
-# boites ou en tasses, les glaces au congelateur. Comptees et signalees, pas reglees.
-SANS_NIVEAU = ("his_stock_mdm.categ_cafe_chaud", "his_stock_mdm.categ_cafe_glaces")
+# Dans la famille Café & Thé, ce qui ne se compte pas a l'unite de consommation (meme decision).
+BOITE = (6, 20)
+PARTICULIERS = {
+    "HOT-0002": BOITE,  # cafe 1001
+    "HOT-0003": BOITE,  # cafe caps B/10
+    "HOT-0004": BOITE,  # Café Poudre
+    "HOT-0034": BOITE,  # Thé Al Firdaous
+    "HOT-0036": BOITE,  # THE EL RAKKI 125g
+    # Prepares au comptoir : rien a reapprovisionner.
+    "HOT-0008": None,  # Crème (Café au Lait)
+    "HOT-0012": None,  # Espresso Dz
+    "HOT-0033": None,  # Thé
+    "HOT-0037": None,  # Thé Maison
+    "HOT-0038": None,  # Thé Staff
+}
 
 # PAS en superutilisateur. `odoo shell` tourne en uid 1, et chaque ouverture de
 # l'ecran Reapprovisionnement supprime les regles manuelles creees par uid 1
@@ -67,7 +82,7 @@ archivees_noms = []
 
 for xmlid, (mini, maxi) in NIVEAUX.items():
     categorie = env.ref(xmlid)
-    produits = articles(categorie)
+    produits = articles(categorie).filtered(lambda p: PARTICULIERS.get(p.default_code, True))
     existantes = {
         regle.product_id: regle
         for regle in Orderpoint.search([("location_id", "=", comptoir.id), ("product_id", "in", produits.ids)])
@@ -76,14 +91,15 @@ for xmlid, (mini, maxi) in NIVEAUX.items():
     a_creer = []
     remplies = gardees = archivees = 0
     for produit in produits:
+        bas, haut = PARTICULIERS.get(produit.default_code, (mini, maxi))
         regle = existantes.get(produit)
         if not regle:
             a_creer.append(
                 {
                     "product_id": produit.id,
                     "location_id": comptoir.id,
-                    "product_min_qty": mini,
-                    "product_max_qty": maxi,
+                    "product_min_qty": bas,
+                    "product_max_qty": haut,
                     "trigger": "manual",
                 }
             )
@@ -91,7 +107,7 @@ for xmlid, (mini, maxi) in NIVEAUX.items():
             archivees += 1
             archivees_noms.append(produit.display_name)
         elif not regle.product_min_qty and not regle.product_max_qty:
-            regle.write({"product_min_qty": mini, "product_max_qty": maxi})
+            regle.write({"product_min_qty": bas, "product_max_qty": haut})
             remplies += 1
         else:
             gardees += 1
@@ -110,11 +126,6 @@ if archivees_noms:
     print("\nRegles archivees laissees telles quelles (a reactiver a la main si voulu) :")
     for nom in archivees_noms:
         print("  - %s" % nom)
-
-print()
-for xmlid in SANS_NIVEAU:
-    categorie = env.ref(xmlid)
-    print("%d articles « %s » sans regle : niveaux a decider." % (len(articles(categorie)), categorie.name))
 
 if APPLIQUER:
     env.cr.commit()

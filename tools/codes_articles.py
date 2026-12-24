@@ -10,6 +10,7 @@ Pour reclasser un article SANS changer son code, remplir Categorie : l'import re
 code dont la famille n'est pas celle de la categorie, il faut donc rester dans la famille.
 
 tools/seed/hors_catalogue.csv : lignes des listes fournisseur a ne pas charger, et pourquoi.
+Remplace_Par : le meme produit sous un autre nom ; l'import archive alors l'ancienne fiche.
 
     python3 tools/codes_articles.py          # apres tools/convertir_listes_seed.py
     python3 tools/codes_articles.py --test
@@ -64,7 +65,10 @@ def cle_tri(nom):
 
 
 def coder(lignes, registre, exclus):
-    """Renvoie (lignes du seed codees, registre complete). Ne renumerote jamais."""
+    """Renvoie (lignes du seed codees, registre complete). Ne renumerote jamais.
+
+    exclus : {nom ecarte: nom de l'article qui le remplace, ou vide}.
+    """
     connus = {r["Nom"]: r for r in registre}
     dernier = {}
     for r in registre:
@@ -73,7 +77,13 @@ def coder(lignes, registre, exclus):
             dernier[famille] = max(dernier.get(famille, 0), int(numero))
 
     gardees = [dict(ligne) for ligne in lignes if ligne["Nom"] not in exclus]
+    inconnus = {n for n in exclus.values() if n} - {ligne["Nom"] for ligne in gardees}
+    if inconnus:
+        raise SystemExit("Remplace_Par inconnu du seed : %s" % ", ".join(sorted(inconnus)))
     for ligne in gardees:
+        anciens = [n for n in ligne["Ancien_Noms"].split(" | ") if n]
+        doublons = [nom for nom, garde in exclus.items() if garde == ligne["Nom"] and nom not in anciens]
+        ligne["Ancien_Noms"] = " | ".join(anciens + doublons)
         entree = connus.get(ligne["Nom"])
         if entree is None:
             # Un article renomme (fusion) garde le code de son ancien nom.
@@ -114,13 +124,14 @@ def _autotest():
 
     seed = [ligne("Thé", "Café/Boissons", Format="1L"), ligne("Zoo", "Café/Boissons"), ligne("eau", "Café/Boissons")]
     registre = [{"Code": "", "Nom": "Thé", "Categorie": "Café/Café & Thé", "Categorie_POS": "", "Ancien_Code": "X"}]
-    codees, registre = coder(seed, registre, {"absent"})
+    codees, registre = coder(seed, registre, {"absent": ""})
     codes = {r["Nom"]: r["Reference"] for r in codees}
     assert codes == {"eau": "BEV-0001", "Zoo": "BEV-0002", "Thé": "HOT-0001"}, codes
     assert codees[0]["Format"] == "", "format retire au reclassement"
     # Nouvel article, article renomme, article exclu : rien n'est renumerote.
     suite = [ligne("Aaa", "Café/Boissons"), ligne("Zoo 2", "Café/Boissons", Ancien_Noms="Zoo"), seed[2]]
-    codees, registre = coder(suite, registre, {"eau"})
+    codees, registre = coder(suite, registre, {"eau": "Zoo 2"})
+    assert codees[1]["Ancien_Noms"] == "Zoo | eau", "le doublon devient un ancien nom"
     codes = {r["Nom"]: r["Reference"] for r in codees}
     assert codes == {"Aaa": "BEV-0003", "Zoo 2": "BEV-0002"}, codes
     assert {r["Code"] for r in registre} == {"BEV-0001", "BEV-0002", "BEV-0003", "HOT-0001"}, "un code reste reserve"
@@ -134,7 +145,7 @@ def main():
         _autotest()
         return
     lignes = lire(SEED)
-    exclus = {r["Nom"] for r in lire(HORS_CATALOGUE)}
+    exclus = {r["Nom"]: r["Remplace_Par"] for r in lire(HORS_CATALOGUE)}
     codees, registre = coder(lignes, lire(REGISTRE) if REGISTRE.exists() else [], exclus)
     ecrire(SEED, list(lignes[0]), codees)
     ecrire(REGISTRE, COLONNES, registre)
