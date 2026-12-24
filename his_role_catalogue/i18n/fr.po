@@ -307,3 +307,8 @@ msgstr "Responsable événements"
 #: model:his.role,description:his_role_catalogue.role_events_manager
 msgid "Runs the Events app: events, registrations, settings. Not an HR role."
 msgstr "Gère l'application Événements : événements, inscriptions, réglages. Pas un rôle RH."
+
+#. module: his_role_catalogue
+#: model:his.role,description:his_role_catalogue.role_magasinier
+msgid "Inventory (user); approves their own purchase requests for the counters and cleaning."
+msgstr "Inventaire (utilisateur) ; approuve ses propres demandes d'achat pour les comptoirs et le nettoyage."

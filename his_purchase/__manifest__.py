@@ -1,7 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 {
     "name": "Achats - Groupe HIS-HTC-IRA",
-    "version": "19.0.2.4.0",
+    "version": "19.0.2.5.0",
     "category": "Supply Chain/Purchase",
     "summary": "Demande d'achat, relances, choix fournisseur, commande mensuelle et documents algeriens",
     "description": """
@@ -47,6 +47,7 @@ docs/superpowers/specs/2026-10-20-investment-purchases-and-fixed-assets-design.m
         "wizard/his_purchase_request_reject_views.xml",
         "wizard/his_purchase_choice_views.xml",
         "views/his_purchase_request_views.xml",
+        "views/product_category_views.xml",
         "views/purchase_order_views.xml",
         "views/purchase_requisition_views.xml",
         "views/res_config_settings_views.xml",

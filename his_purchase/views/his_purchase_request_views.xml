@@ -57,6 +57,7 @@
                             <field name="requester_id" readonly="state != 'draft' or his_requester_locked"/>
                             <field name="department_id" readonly="state != 'draft' or his_department_locked"/>
                             <field name="approver_id"/>
+                            <field name="his_supplier_id" options="{'no_create': True}" readonly="state != 'draft'"/>
                             <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/>
                         </group>
                         <group>
@@ -70,6 +71,13 @@
                         </group>
                     </group>
                     <field name="his_needs_product" invisible="1"/>
+                    <field name="his_direct_state" invisible="1"/>
+                    <div class="alert alert-success" role="alert" invisible="his_direct_state != 'yes' or state != 'draft'">
+                        Submitting approves this request: the purchasing officer is told and makes the order.
+                    </div>
+                    <div class="alert alert-info" role="alert" invisible="his_direct_state != 'no' or state != 'draft'">
+                        The purchasing officer will approve this request. To approve it yourself: stock purchase, a proposed supplier, a price on every line, and only items for the Copy Center, the Cafeteria, the Restaurant or cleaning.
+                    </div>
                     <div class="alert alert-info" role="alert" invisible="not his_needs_product or state != 'approved'">
                         A line describes an item that is not in the catalogue yet: the catalogue team creates it, then the purchasing team can request quotes.
                     </div>
@@ -99,6 +107,7 @@
                             <group>
                                 <group>
                                     <field name="approved_by_id"/>
+                                    <field name="his_direct" invisible="not his_direct"/>
                                     <field name="his_approved_amount" invisible="not his_approved_amount"/>
                                     <field name="approved_on"/>
                                 </group>
@@ -128,6 +137,7 @@
                 <filter name="mine" string="My Requests" domain="[('requester_user_id', '=', uid)]"/>
                 <filter name="to_approve" string="To Approve" domain="[('state', 'in', ('submitted', 'on_hold')), ('approver_id', '=', uid)]"/>
                 <filter name="open" string="Open" domain="[('state', 'in', ('submitted', 'on_hold', 'approved', 'sourcing'))]"/>
+                <filter name="direct" string="Approved by the Storekeeper" domain="[('his_direct', '=', True)]"/>
                 <filter name="late" string="Late" domain="[('his_is_late', '=', True)]"/>
                 <filter name="needs_product" string="Waiting for a Catalogue Item" domain="[('state', '=', 'approved'), ('his_needs_product', '=', True)]"/>
                 <separator/>

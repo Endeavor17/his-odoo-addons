@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Familles que le magasinier achete seul (2026-12-24) : comptoirs et menage. Jamais la
+         maintenance, l'informatique ni les packs. noupdate : la liste se corrige sur la categorie. -->
+    <data noupdate="1">
+        <function model="product.category" name="write">
+            <value eval="[ref('his_stock_mdm.categ_copy')]"/>
+            <value eval="{'his_direct_request': True}"/>
+        </function>
+        <function model="product.category" name="write">
+            <value eval="[ref('his_stock_mdm.categ_cafe')]"/>
+            <value eval="{'his_direct_request': True}"/>
+        </function>
+        <function model="product.category" name="write">
+            <value eval="[ref('his_stock_mdm.categ_restaurant')]"/>
+            <value eval="{'his_direct_request': True}"/>
+        </function>
+        <function model="product.category" name="write">
+            <value eval="[ref('his_stock_mdm.categ_menage')]"/>
+            <value eval="{'his_direct_request': True}"/>
+        </function>
+    </data>
+</odoo>

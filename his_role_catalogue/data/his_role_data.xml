@@ -63,7 +63,8 @@
         <!-- ==================== Stock ==================== -->
         <record id="role_magasinier" model="his.role" forcecreate="0">
             <field name="name">Storekeeper</field>
-            <field name="group_ids" eval="[Command.set([ref('stock.group_stock_user')])]"/>
+            <field name="description">Inventory (user); approves their own purchase requests for the counters and cleaning.</field>
+            <field name="group_ids" eval="[Command.set([ref('stock.group_stock_user'), ref('his_purchase.group_direct_request')])]"/>
         </record>
         <record id="role_stock_manager" model="his.role" forcecreate="0">
             <field name="name">Stock Manager</field>

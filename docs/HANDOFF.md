@@ -5,9 +5,15 @@ modules, deployment, current state and known gaps. **Keep it current**: update
 the "State" and "Open items" sections in the same PR as the work that changes
 them.
 
-- Last updated: **2026-12-24**: **buyer told when a supplier bill is paid** (branch `feature/payment-notice`,
+- Last updated: **2026-12-24 (2)**: **stores and storekeeper's own requests** (branch
+  `feature/stores-and-direct-requests`; `his_stock_mdm` 19.0.1.11.0, `his_purchase` 19.0.2.5.0, `his_role_catalogue`
+  19.0.1.4.0). Eight stores under WH/Stock and an Internal Use operation (a manager validates it). The Storekeeper role
+  approves their own request on submission when every item belongs to a category marked "Approved by the Storekeeper" (Copy,
+  Café, Restaurant, cleaning), with a supplier and prices; no amount limit (Director). The purchasing officer is told and
+  makes the order; Finance confirms it as before. Requests stay reserved to managers.
+- 2026-12-24: **buyer told when a supplier bill is paid** (branch `feature/payment-notice`,
   `his_purchase_finance` 19.0.1.5.0): a note on the purchase order, e-mailed to the buyer and the Purchasing Officer. First
-  of the four requests of the inventory manager (2026-12-24); the three others wait for the Director's decisions.
+  of the four requests of the inventory manager (2026-12-24); the others are in the entry above.
 - 2026-12-23 (night, 2): **article codes by family** (branch `feature/article-codes`,
   `his_stock_mdm` 19.0.1.10.0, README there). A new article gets `BEV-0001` from its category instead of `INV-NNNNNN`;
   nobody types or changes a code, an article without a family is refused to users. "Café / Divers" is sorted into real

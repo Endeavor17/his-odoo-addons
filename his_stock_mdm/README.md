@@ -165,6 +165,18 @@ masse :
 
 `qty_multiple` n'existe plus en 19.0 ; l'arrondi passe par `replenishment_uom_id`.
 
+## Magasins par nature d'article
+
+Huit magasins sous `WH/Stock`, à côté des trois comptoirs : Cleaning, Paper, HTC / IRA / HIS Welcome Pack,
+Language Books, IT Consumables, Maintenance Consumables (demande du gestionnaire de stock, 2026-12-24).
+Ce sont des emplacements, pas des entrepôts : un comptoir continue de se réapprovisionner sur tout `WH/Stock`.
+
+- **Entrée** : la réception range seule les articles « Ménage & Nettoyage ». Pour les autres, choisir le
+  magasin sur la réception, ou ajouter une règle de rangement.
+- **Sortie** vers un service de HIS : opération **Internal Use** (ni vente, ni perte), en choisissant le magasin.
+  Le Collaborateur la prépare, un **Manager** la valide, comme toute sortie sans vente.
+- **Suivi** : Inventaire ▸ Analyse ▸ Mouvements, par emplacement.
+
 ## Écarts assumés
 
 - Sur une fiche à plusieurs variantes, chaque variante a son code ; `default_code` de la fiche reste
