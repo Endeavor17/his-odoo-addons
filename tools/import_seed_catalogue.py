@@ -156,6 +156,11 @@ for row in rows:
                 ):
                     vals["barcode"] = barcode
                 found.write(vals)
+                # Le script ecrit dans la langue du compte systeme (francais sur le staging) : le nom
+                # source, celui que lit un compte en anglais, garderait sinon l'ancien libelle.
+                source = found.with_context(lang="en_US")
+                if source.name != name:
+                    source.name = name
                 for other in others.filtered("active"):
                     if other.qty_available > 0:
                         kept_apart.append("%s (%s en stock)" % (other.name, other.qty_available))
