@@ -2381,3 +2381,8 @@ msgstr "L'acheteur approuvera cette demande. Pour l'approuver vous-même : achat
 #: code:addons/his_purchase/models/product_category.py:0
 msgid "Only the purchasing officer chooses what the storekeeper approves alone."
 msgstr "Seul l'acheteur choisit ce que le magasinier approuve seul."
+
+#. module: his_purchase
+#: model:res.groups,comment:his_purchase.group_direct_request
+msgid "Approves their own purchase requests for the product categories marked \"Approved by the Storekeeper\". The purchasing officer is told and makes the order."
+msgstr "Approuve ses propres demandes d'achat pour les catégories d'articles marquées « Approuvée par le magasinier ». L'acheteur est prévenu et fait la commande."

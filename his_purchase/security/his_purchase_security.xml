@@ -27,8 +27,7 @@
         <field name="sequence">20</field>
         <field name="privilege_id" ref="res_groups_privilege_purchase_request"/>
         <field name="implied_ids" eval="[(4, ref('group_requester'))]"/>
-        <field name="comment">Approves their own purchase requests for the product categories marked
-            "Approved by the Storekeeper". The purchasing officer is told and makes the order.</field>
+        <field name="comment">Approves their own purchase requests for the product categories marked "Approved by the Storekeeper". The purchasing officer is told and makes the order.</field>
     </record>
 
     <!-- Echelon au-dessus de l'administrateur achats : il approuve les achats
