@@ -16,6 +16,7 @@ from odoo.addons.his_purchase.models.his_purchase_followup import add_working_da
 from odoo.addons.his_purchase.models.purchase_order import BY_BUTTON
 from odoo.exceptions import UserError
 from odoo.tools import format_amount
+from odoo.tools.misc import format_date
 from odoo.tools.safe_eval import safe_eval, time
 
 from .common import is_finance, is_finance_staff
@@ -303,6 +304,15 @@ class PurchaseOrder(models.Model):
 
     def _his_text_returned(self, user_name, reason):
         return _("Returned to the buyer by %(user)s: %(reason)s", user=user_name, reason=reason)
+
+    def _his_text_paid(self, payment, bills):
+        return _(
+            "Supplier %(supplier)s paid: %(amount)s on %(date)s for %(bills)s. Finance holds the payment proof.",
+            supplier=payment.partner_id.name,
+            amount=format_amount(self.env, payment.amount, payment.currency_id),
+            date=format_date(self.env, payment.date),
+            bills=", ".join(bills.mapped("name")),
+        )
 
     # ------------------------------------------------------------------
     # ORM : une commande envoyee ne change plus que par la Finance

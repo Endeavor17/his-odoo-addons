@@ -5,7 +5,10 @@ modules, deployment, current state and known gaps. **Keep it current**: update
 the "State" and "Open items" sections in the same PR as the work that changes
 them.
 
-- Last updated: **2026-12-23 (night, 2)**: **article codes by family** (branch `feature/article-codes`,
+- Last updated: **2026-12-24**: **buyer told when a supplier bill is paid** (branch `feature/payment-notice`,
+  `his_purchase_finance` 19.0.1.5.0): a note on the purchase order, e-mailed to the buyer and the Purchasing Officer. First
+  of the four requests of the inventory manager (2026-12-24); the three others wait for the Director's decisions.
+- 2026-12-23 (night, 2): **article codes by family** (branch `feature/article-codes`,
   `his_stock_mdm` 19.0.1.10.0, README there). A new article gets `BEV-0001` from its category instead of `INV-NNNNNN`;
   nobody types or changes a code, an article without a family is refused to users. "Café / Divers" is sorted into real
   families (new: Coffee & Tea `HOT`, Ice Cream `ICE`, each with a Cafeteria tab). Codes of the catalogue are in

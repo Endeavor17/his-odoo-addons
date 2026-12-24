@@ -183,6 +183,19 @@ class AccountPayment(models.Model):
                 Step._his_log("payment_posted", (payment, bill))
             if not payment._his_paid_bills():
                 Step._his_log("payment_posted", payment)
+            payment._his_tell_buyers()
+
+    def _his_tell_buyers(self):
+        """L'acheteur suit son fournisseur : il apprend sur la commande que la facture est payee."""
+        self.ensure_one()
+        bills = self._his_paid_bills().sudo()
+        for order in bills.invoice_line_ids.purchase_line_id.order_id:
+            buyers = order.his_sent_to_finance_by_id or order.user_id
+            buyers = (buyers | order.company_id.his_purchase_officer_id) - self.env.user
+            paid = bills.filtered(lambda b, order=order: order in b.invoice_line_ids.purchase_line_id.order_id)
+            order._his_notify(
+                buyers.filtered("active"), lambda r, payment=self, paid=paid: r._his_text_paid(payment, paid)
+            )
 
     def _his_check_undo(self):
         """Qui peut valider un paiement peut l'annuler : sinon une facture payee redevient a payer."""

@@ -814,6 +814,16 @@ msgid "Returned to the buyer by %(user)s: %(reason)s"
 msgstr "Renvoyée à l'acheteur par %(user)s : %(reason)s"
 
 #. module: his_purchase_finance
+#. odoo-python
+#: code:addons/his_purchase_finance/models/purchase_order.py:0
+msgid ""
+"Supplier %(supplier)s paid: %(amount)s on %(date)s for %(bills)s. Finance "
+"holds the payment proof."
+msgstr ""
+"Fournisseur %(supplier)s payé : %(amount)s le %(date)s pour %(bills)s. La "
+"Finance conserve le justificatif de paiement."
+
+#. module: his_purchase_finance
 #: model:ir.model.fields.selection,name:his_purchase_finance.selection__res_partner__his_rating_label__satisfactory
 msgid "Satisfactory"
 msgstr "Satisfaisant"
