@@ -9,6 +9,7 @@
     <data noupdate="1">
         <record id="product_category_menu" model="product.category">
             <field name="name">Restaurant Menu</field>
+            <field name="his_code_prefix">MNU</field>
         </record>
 
         <record id="pos_categ_starters" model="pos.category">

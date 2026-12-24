@@ -1,8 +1,8 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 """Un seul test par regle du MDM. Il echoue si une regle saute."""
 
-from odoo.exceptions import ValidationError
-from odoo.tests import Form, TransactionCase, tagged
+from odoo.exceptions import UserError, ValidationError
+from odoo.tests import Form, TransactionCase, new_test_user, tagged
 
 
 @tagged("post_install", "-at_install")
@@ -48,32 +48,103 @@ class TestGovernance(TransactionCase):
         with self.assertRaises(ValidationError):
             self._product(default_code="MDM-UNIQ-1")
 
-    # --- Regle 1 bis : reference opaque sequentielle INV-NNNNNN --------------
+    # --- Regle 1 bis : code article = famille + numero (BEV-0001) ------------
 
-    def test_reference_auto_assigned_and_sequential(self):
+    def test_code_follows_the_family_of_the_category(self):
         first = self._product(default_code=False)
+        other = self._product(default_code=False, categ_id=self.other_leaf.id)
         second = self._product(default_code=False)
-        self.assertRegex(first.default_code, r"^INV-\d{6}$")
-        self.assertRegex(second.default_code, r"^INV-\d{6}$")
-        self.assertEqual(int(second.default_code[4:]), int(first.default_code[4:]) + 1, "compteur unique et sequentiel")
+        self.assertRegex(first.default_code, r"^BEV-\d{4}$")
+        self.assertRegex(other.default_code, r"^OFF-\d{4}$")
+        self.assertEqual(int(second.default_code[4:]), int(first.default_code[4:]) + 1, "chaque famille a son compteur")
 
-    def test_reference_counter_is_global_across_categories(self):
-        """Un seul compteur : pas de sequence par categorie ni par type."""
-        a = self._product(default_code=False, categ_id=self.boissons.id)
-        b = self._product(default_code=False, categ_id=self.other_leaf.id)
-        c = self._product(default_code=False, type="service", is_storable=False)
-        numbers = [int(p.default_code[4:]) for p in (a, b, c)]
-        self.assertEqual(numbers, sorted(numbers))
-        self.assertEqual(numbers[2] - numbers[0], 2, "aucun compteur separe")
+    def test_code_of_a_product_created_as_variant(self):
+        """product.product.create() cree la fiche apres coup : le code y arrive aussi."""
+        variant = self.env["product.product"].create({"name": "Eau", "categ_id": self.boissons.id})
+        self.assertRegex(variant.default_code, r"^BEV-\d{4}$")
+        self.assertEqual(variant.product_tmpl_id.default_code, variant.default_code)
 
-    def test_explicit_reference_is_respected(self):
-        product = self._product(default_code="MDM-MANUEL-1")
-        self.assertEqual(product.default_code, "MDM-MANUEL-1")
+    def test_subcategory_inherits_the_family(self):
+        shelf = self.env["product.category"].create(
+            {"name": "Rayon test", "parent_id": self.env.ref("his_stock_mdm.categ_book").id}
+        )
+        self.assertRegex(self._product(default_code=False, categ_id=shelf.id).default_code, r"^BOK-\d{4}$")
 
-    def test_semantic_prefix_rejected(self):
-        for bad in ("CAF-BOI-001", "cop-imp-002", "RES - 003", "NET-01", "SAN-9"):
+    def test_service_and_menu_without_category(self):
+        service = self._product(default_code=False, categ_id=False, type="service", is_storable=False)
+        self.assertRegex(service.default_code, r"^SRV-\d{4}$")
+
+    def test_loaded_code_moves_the_counter(self):
+        """Un code pose par la reprise n'est jamais redonne, meme a une fiche archivee."""
+        loaded = self._product(default_code="BEV-7000")
+        self.assertEqual(loaded.default_code, "BEV-7000")
+        self.assertEqual(self._product(default_code=False).default_code, "BEV-7001")
+        loaded.active = False
+        with self.assertRaises(ValidationError):
+            self._product(default_code="BEV-7000")
+
+    def test_code_loaded_on_an_existing_product_moves_the_counter(self):
+        product = self._product(default_code="LEGACY-1")
+        product.default_code = "BEV-7000"
+        self.assertEqual(self._product(default_code=False).default_code, "BEV-7001")
+
+    def test_every_variant_gets_its_own_code(self):
+        attribute = self.env["product.attribute"].create(
+            {"name": "Parfum test", "value_ids": [(0, 0, {"name": "Citron"}), (0, 0, {"name": "Menthe"})]}
+        )
+        line = {"attribute_id": attribute.id, "value_ids": [(6, 0, attribute.value_ids.ids)]}
+        born_with = self._product(default_code=False, attribute_line_ids=[(0, 0, line)])
+        added_later = self._product(default_code=False)
+        added_later.attribute_line_ids = [(0, 0, line)]
+        codes = (born_with | added_later).product_variant_ids.mapped("default_code")
+        self.assertEqual(len(set(codes)), 4, codes)
+        for code in codes:
+            self.assertRegex(code or "", r"^BEV-\d{4}$")
+
+    def test_counter_exists_before_the_first_article(self):
+        """Deux premiers articles simultanes ne doivent pas creer deux compteurs."""
+        self.env["product.category"].create({"name": "Famille neuve", "his_code_prefix": "ZZZ"})
+        for prefix in ("ZZZ", "SRV", "MNU"):
+            self.assertEqual(self.env["ir.sequence"].search_count([("code", "=", f"his.article.{prefix}")]), 1, prefix)
+
+    def test_loaded_code_must_match_the_family(self):
+        with self.assertRaises(ValidationError):
+            self._product(default_code="CHO-7000")
+
+    def test_retired_prefix_rejected(self):
+        for bad in ("CAF-BOI-001", "cop-imp-002", "RES - 003", "NET-01", "SAN-9", "INV-000001"):
             with self.assertRaises(ValidationError, msg=bad):
                 self._product(default_code=bad)
+
+    def test_prefix_format(self):
+        for bad in ("bev", "BE", "B3V", "INV", "PAT"):
+            with self.assertRaises(ValidationError, msg=bad):
+                self.boissons.his_code_prefix = bad
+
+    def test_user_neither_types_nor_changes_a_code(self):
+        user = new_test_user(self.env, login="mdm_magasin", groups="stock.group_stock_manager")
+        Template = self.env["product.template"].with_user(user)
+        vals = {"name": "Jus", "categ_id": self.boissons.id}
+        product = Template.create(vals)
+        self.assertRegex(product.default_code, r"^BEV-\d{4}$")
+        with self.assertRaises(UserError):
+            Template.create({**vals, "default_code": "BEV-9000"})
+        with self.assertRaises(UserError):
+            product.default_code = "BEV-9000"
+        # Une fiche historique sans code : l'utilisateur n'en saisit pas davantage.
+        bare = self.env["product.template"].create({"name": "Sans code", "type": "consu"})
+        self.assertFalse(bare.default_code)
+        with self.assertRaises(UserError):
+            bare.with_user(user).default_code = "MON-CODE"
+        # Reecrire la meme valeur (import de mise a jour) reste permis.
+        product.write({"default_code": product.default_code, "name": "Jus d'orange"})
+
+    def test_user_must_choose_a_family(self):
+        user = new_test_user(self.env, login="mdm_magasin", groups="stock.group_stock_manager")
+        divers = self.env.ref("his_stock_mdm.categ_cafe_divers")
+        for categ in (False, divers.id):
+            with self.assertRaises(UserError):
+                self.env["product.template"].with_user(user).create({"name": "Sans famille", "categ_id": categ})
 
     def test_reference_is_permanent(self):
         """Changer categorie/type/attributs ne regenere jamais la reference."""
@@ -86,7 +157,7 @@ class TestGovernance(TransactionCase):
 
     def test_legacy_reference_untouched_on_unrelated_write(self):
         """Une fiche historique en CAF- reste modifiable sur les autres champs."""
-        product = self._product(default_code="INV-LEGACY-PROBE")
+        product = self._product(default_code="LEGACY-PROBE")
         # SQL brut assume et limite au test : c'est le seul moyen de fabriquer
         # l'etat « fiche historique » que la contrainte interdit precisement de
         # creer par l'ORM. Aucun SQL brut dans le code du module.

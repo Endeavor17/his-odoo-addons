@@ -554,18 +554,6 @@ msgstr ""
 
 #. module: his_stock_mdm
 #. odoo-python
-#: code:addons/his_stock_mdm/models/product_product.py:0
-msgid ""
-"The internal reference \"%s\" follows a legacy naming convention (CAF-, COP-, RES-, NET-, SAN-).\n"
-"New references are opaque and sequential (INV-NNNNNN): they never encode the category, the type or an attribute. Leave the field empty to have a reference assigned automatically.\n"
-"Existing products keep their original reference."
-msgstr ""
-"La référence interne « %s » reprend une convention de nommage historique (CAF-, COP-, RES-, NET-, SAN-).\n"
-"Les nouvelles références sont opaques et séquentielles (INV-NNNNNN) : elles n'encodent jamais la catégorie, le type ou un attribut. Laissez le champ vide pour qu'une référence soit attribuée automatiquement.\n"
-"Les fiches existantes conservent leur référence d'origine."
-
-#. module: his_stock_mdm
-#. odoo-python
 #: code:addons/his_stock_mdm/models/product_template.py:0
 msgid "The internal reference is required for \"%s\"."
 msgstr "La référence interne est obligatoire pour « %s »."
@@ -750,3 +738,70 @@ msgstr "Utilisateur"
 #: code:addons/his_stock_mdm/models/pos_config.py:0
 msgid "Only a POS manager changes the settings of a till."
 msgstr "Seul un responsable POS change les réglages d'une caisse."
+
+#. module: his_stock_mdm
+#: model:pos.category,name:his_stock_mdm.pos_categ_chaud
+msgid "Coffee & Tea"
+msgstr "Café & Thé"
+
+#. module: his_stock_mdm
+#: model:pos.category,name:his_stock_mdm.pos_categ_glaces
+msgid "Ice Cream"
+msgstr "Glaces"
+
+#. module: his_stock_mdm
+#: model:ir.model.fields,field_description:his_stock_mdm.field_product_category__his_code_prefix
+msgid "Article Code Prefix"
+msgstr "Préfixe du code article"
+
+#. module: his_stock_mdm
+#: model:ir.model.fields,help:his_stock_mdm.field_product_category__his_code_prefix
+msgid "Three capital letters naming the article family, e.g. BEV. New products of this category and of its subcategories are numbered BEV-0001, BEV-0002... Changing it never renumbers existing products."
+msgstr "Trois lettres majuscules qui nomment la famille d'articles, par exemple BEV. Les nouveaux articles de cette catégorie et de ses sous-catégories sont numérotés BEV-0001, BEV-0002... Le changer ne renumérote jamais les articles existants."
+
+#. module: his_stock_mdm
+#: model_terms:ir.ui.view,arch_db:his_stock_mdm.product_category_form_view_mdm
+msgid "Same as the parent category"
+msgstr "Celui de la catégorie parente"
+
+#. module: his_stock_mdm
+#: model_terms:ir.ui.view,arch_db:his_stock_mdm.product_product_form_view_code
+#: model_terms:ir.ui.view,arch_db:his_stock_mdm.product_template_form_view_code
+msgid "Assigned from the category"
+msgstr "Attribué selon la catégorie"
+
+#. module: his_stock_mdm
+#. odoo-python
+#: code:addons/his_stock_mdm/models/product_category.py:0
+msgid "The article code prefix \"%(prefix)s\" must be three capital letters, and none of the reserved ones (%(reserved)s)."
+msgstr "Le préfixe de code article « %(prefix)s » doit être fait de trois lettres majuscules, hors préfixes réservés (%(reserved)s)."
+
+#. module: his_stock_mdm
+#. odoo-python
+#: code:addons/his_stock_mdm/models/product_product.py:0
+msgid "The article code \"%s\" is permanent: it cannot be changed."
+msgstr "Le code article « %s » est définitif : il ne peut pas être changé."
+
+#. module: his_stock_mdm
+#. odoo-python
+#: code:addons/his_stock_mdm/models/product_product.py:0
+msgid "Leave the article code empty: Odoo assigns it from the product category."
+msgstr "Laissez le code article vide : Odoo l'attribue selon la catégorie de l'article."
+
+#. module: his_stock_mdm
+#. odoo-python
+#: code:addons/his_stock_mdm/models/product_product.py:0
+msgid "Choose a category for \"%s\": it gives the article its family, and so its code."
+msgstr "Choisissez une catégorie pour « %s » : elle donne à l'article sa famille, et donc son code."
+
+#. module: his_stock_mdm
+#. odoo-python
+#: code:addons/his_stock_mdm/models/product_product.py:0
+msgid "The article code \"%(code)s\" does not match the family of its category (%(family)s)."
+msgstr "Le code article « %(code)s » ne correspond pas à la famille de sa catégorie (%(family)s)."
+
+#. module: his_stock_mdm
+#. odoo-python
+#: code:addons/his_stock_mdm/models/product_product.py:0
+msgid "The internal reference \"%s\" follows a retired convention (CAF-, COP-, RES-, NET-, SAN-, INV-). Leave the field empty: Odoo assigns a code from the product category."
+msgstr "La référence interne « %s » suit une convention abandonnée (CAF-, COP-, RES-, NET-, SAN-, INV-). Laissez le champ vide : Odoo attribue un code selon la catégorie de l'article."

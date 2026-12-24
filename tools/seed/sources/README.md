@@ -51,3 +51,9 @@ c'est ce qui figure sur les bons de livraison.
 
 - **Liste biscuits attendue** (annoncée pour le 2026-09-09) : la déposer ici et
   relancer le convertisseur, il est prévu pour.
+
+## Codes articles
+
+Après `tools/convertir_listes_seed.py`, lancer `python3 tools/codes_articles.py` : il pose les codes
+`BEV-0001` du registre `../codes_articles.csv` (un code est définitif), numérote les articles nouveaux et
+écarte les lignes de `../hors_catalogue.csv` (intitulés de l'ancienne caisse, article à identifier).

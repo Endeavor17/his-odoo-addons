@@ -17,24 +17,28 @@
          de lot sur chaque sac de farine. FIFO reste : c'est une decision de
          cout, pas de tracabilite. -->
     <record id="categ_resto_alimentations" model="product.category">
+        <field name="his_code_prefix">GRO</field>
         <field name="default_tracking">none</field>
         <field name="default_use_expiration_date" eval="False"/>
         <field name="property_cost_method">fifo</field>
         <field name="property_valuation">real_time</field>
     </record>
     <record id="categ_resto_fruits" model="product.category">
+        <field name="his_code_prefix">GRO</field>
         <field name="default_tracking">none</field>
         <field name="default_use_expiration_date" eval="False"/>
         <field name="property_cost_method">fifo</field>
         <field name="property_valuation">real_time</field>
     </record>
     <record id="categ_resto_legumes" model="product.category">
+        <field name="his_code_prefix">GRO</field>
         <field name="default_tracking">none</field>
         <field name="default_use_expiration_date" eval="False"/>
         <field name="property_cost_method">fifo</field>
         <field name="property_valuation">real_time</field>
     </record>
     <record id="categ_resto_viandes" model="product.category">
+        <field name="his_code_prefix">MEA</field>
         <field name="default_tracking">none</field>
         <field name="default_use_expiration_date" eval="False"/>
         <field name="property_cost_method">fifo</field>
@@ -43,77 +47,92 @@
 
     <!-- ============ Le reste : pas de lot, CUMP (AVCO) ==================== -->
     <record id="categ_resto_epices" model="product.category">
+        <field name="his_code_prefix">SPI</field>
         <field name="default_tracking">none</field>
         <field name="property_cost_method">average</field>
         <field name="property_valuation">real_time</field>
     </record>
     <record id="categ_book" model="product.category">
+        <field name="his_code_prefix">BOK</field>
         <field name="default_tracking">none</field>
         <field name="property_cost_method">average</field>
         <field name="property_valuation">real_time</field>
     </record>
     <record id="categ_menage" model="product.category">
+        <field name="his_code_prefix">CLN</field>
         <field name="default_tracking">none</field>
         <field name="property_cost_method">average</field>
         <field name="property_valuation">real_time</field>
     </record>
     <record id="categ_cafe_biscuits" model="product.category">
+        <field name="his_code_prefix">BIS</field>
         <field name="default_tracking">none</field>
         <field name="property_cost_method">average</field>
         <field name="property_valuation">real_time</field>
     </record>
     <record id="categ_cafe_boissons" model="product.category">
+        <field name="his_code_prefix">BEV</field>
         <field name="default_tracking">none</field>
         <field name="property_cost_method">average</field>
         <field name="property_valuation">real_time</field>
     </record>
     <record id="categ_cafe_bonbons" model="product.category">
+        <field name="his_code_prefix">CND</field>
         <field name="default_tracking">none</field>
         <field name="property_cost_method">average</field>
         <field name="property_valuation">real_time</field>
     </record>
     <record id="categ_cafe_chocolat" model="product.category">
+        <field name="his_code_prefix">CHO</field>
         <field name="default_tracking">none</field>
         <field name="property_cost_method">average</field>
         <field name="property_valuation">real_time</field>
     </record>
+    <!-- Sans famille, expres : « Divers » ne recoit plus d'article neuf (2026-12-23),
+         un utilisateur doit choisir une vraie famille. -->
     <record id="categ_cafe_divers" model="product.category">
         <field name="default_tracking">none</field>
         <field name="property_cost_method">average</field>
         <field name="property_valuation">real_time</field>
     </record>
     <record id="categ_cafe_snacks" model="product.category">
+        <field name="his_code_prefix">SNK</field>
         <field name="default_tracking">none</field>
         <field name="property_cost_method">average</field>
         <field name="property_valuation">real_time</field>
     </record>
     <record id="categ_copy_bureautique" model="product.category">
+        <field name="his_code_prefix">OFF</field>
         <field name="default_tracking">none</field>
         <field name="property_cost_method">average</field>
         <field name="property_valuation">real_time</field>
     </record>
     <record id="categ_copy_flexy" model="product.category">
+        <field name="his_code_prefix">CPY</field>
         <field name="default_tracking">none</field>
         <field name="property_cost_method">average</field>
         <field name="property_valuation">real_time</field>
     </record>
     <record id="categ_copy_impression" model="product.category">
+        <field name="his_code_prefix">CPY</field>
         <field name="default_tracking">none</field>
         <field name="property_cost_method">average</field>
         <field name="property_valuation">real_time</field>
     </record>
     <record id="categ_copy_photocopie" model="product.category">
+        <field name="his_code_prefix">CPY</field>
         <field name="default_tracking">none</field>
         <field name="property_cost_method">average</field>
         <field name="property_valuation">real_time</field>
     </record>
     <record id="categ_copy_scan" model="product.category">
+        <field name="his_code_prefix">CPY</field>
         <field name="default_tracking">none</field>
         <field name="property_cost_method">average</field>
         <field name="property_valuation">real_time</field>
     </record>
 
-    <!-- ============ La seule categorie que ce module CREE ================= -->
+    <!-- ============ Les categories que ce module CREE ===================== -->
     <!-- Exception assumee au principe « aucun record createur » : les
          emballages de service de la cafeteria (barquette, gobelet, cuillere,
          sac sandwich) n'ont de feuille nulle part dans l'arborescence 4.1, et
@@ -129,7 +148,26 @@
          disparu avec la tracabilite elle-meme, la feuille reste utile pour le
          classement et le reporting. -->
     <record id="categ_cafe_emballage" model="product.category">
+        <field name="his_code_prefix">PKG</field>
         <field name="name">Emballage</field>
+        <field name="parent_id" ref="categ_cafe"/>
+        <field name="default_tracking">none</field>
+        <field name="property_cost_method">average</field>
+        <field name="property_valuation">real_time</field>
+    </record>
+    <!-- Sorties de « Divers » le 2026-12-23 : une famille de code chacune, un onglet
+         de caisse chacune. -->
+    <record id="categ_cafe_chaud" model="product.category">
+        <field name="his_code_prefix">HOT</field>
+        <field name="name">Café &amp; Thé</field>
+        <field name="parent_id" ref="categ_cafe"/>
+        <field name="default_tracking">none</field>
+        <field name="property_cost_method">average</field>
+        <field name="property_valuation">real_time</field>
+    </record>
+    <record id="categ_cafe_glaces" model="product.category">
+        <field name="his_code_prefix">ICE</field>
+        <field name="name">Glaces</field>
         <field name="parent_id" ref="categ_cafe"/>
         <field name="default_tracking">none</field>
         <field name="property_cost_method">average</field>

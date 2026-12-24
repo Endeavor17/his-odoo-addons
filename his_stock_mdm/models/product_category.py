@@ -1,7 +1,9 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 import logging
+import re
 
-from odoo import api, fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import ValidationError
 
 _logger = logging.getLogger(__name__)
 
@@ -37,8 +39,22 @@ MDM_CATEGORIES = {
 }
 
 
+# Famille -> 4 chiffres : BEV-0001. Prefixes jamais attribues : l'ancienne
+# convention (CAF...), l'ancien compteur opaque (INV) et les etiquettes de biens (PAT).
+ARTICLE_CODE = re.compile(r"^([A-Z]{3})-(\d{4,})$")
+RESERVED_PREFIXES = ("CAF", "COP", "RES", "NET", "SAN", "INV", "PAT")
+
+
 class ProductCategory(models.Model):
     _inherit = "product.category"
+
+    his_code_prefix = fields.Char(
+        string="Article Code Prefix",
+        size=3,
+        help="Three capital letters naming the article family, e.g. BEV. New products of this "
+        "category and of its subcategories are numbered BEV-0001, BEV-0002... Changing it never "
+        "renumbers existing products.",
+    )
 
     default_tracking = fields.Selection(
         selection=[
@@ -54,6 +70,53 @@ class ProductCategory(models.Model):
         string="Default Expiration Date",
         help="Enables expiration date tracking on products created in this category.",
     )
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        categories = super().create(vals_list)
+        for prefix in set(categories.mapped("his_code_prefix")) - {False}:
+            self._his_code_sequence(prefix)
+        return categories
+
+    def write(self, vals):
+        res = super().write(vals)
+        if vals.get("his_code_prefix"):
+            self._his_code_sequence(vals["his_code_prefix"])
+        return res
+
+    @api.constrains("his_code_prefix")
+    def _check_his_code_prefix(self):
+        for categ in self:
+            prefix = categ.his_code_prefix
+            if prefix and (not re.fullmatch(r"[A-Z]{3}", prefix) or prefix in RESERVED_PREFIXES):
+                raise ValidationError(
+                    _(
+                        'The article code prefix "%(prefix)s" must be three capital letters, and none of the '
+                        "reserved ones (%(reserved)s).",
+                        prefix=prefix,
+                        reserved=", ".join(RESERVED_PREFIXES),
+                    )
+                )
+
+    def _his_article_family(self):
+        """Prefixe de la categorie, sinon celui de son plus proche ancetre."""
+        categ = self.sudo()
+        while categ and not categ.his_code_prefix:
+            categ = categ.parent_id
+        return categ.his_code_prefix or False
+
+    @api.model
+    def _his_code_sequence(self, prefix):
+        """Le compteur de la famille, commun aux trois societes.
+
+        Cree avec le prefixe (create/write ci-dessous) ou a l'installation (SRV, MNU), donc avant
+        le premier article : deux articles simultanes ne peuvent pas creer deux compteurs.
+        """
+        Sequence = self.env["ir.sequence"].sudo()
+        code = f"his.article.{prefix}"
+        return Sequence.search([("code", "=", code), ("company_id", "=", False)], limit=1) or Sequence.create(
+            {"name": f"Article {prefix}", "code": code, "prefix": f"{prefix}-", "padding": 4, "company_id": False}
+        )
 
     @api.model
     def _bind_mdm_xmlids(self):

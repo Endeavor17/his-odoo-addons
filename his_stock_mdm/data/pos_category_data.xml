@@ -33,6 +33,12 @@
         <record id="pos_categ_divers" model="pos.category">
             <field name="name">Miscellaneous</field><field name="sequence">60</field>
         </record>
+        <record id="pos_categ_chaud" model="pos.category">
+            <field name="name">Coffee &amp; Tea</field><field name="sequence">12</field>
+        </record>
+        <record id="pos_categ_glaces" model="pos.category">
+            <field name="name">Ice Cream</field><field name="sequence">55</field>
+        </record>
         <record id="pos_categ_fournitures" model="pos.category">
             <field name="name">Supplies</field><field name="sequence">70</field>
         </record>

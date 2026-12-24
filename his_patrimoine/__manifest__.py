@@ -1,7 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 {
     "name": "Patrimoine - Groupe HIS-HTC-IRA",
-    "version": "19.0.1.1.0",
+    "version": "19.0.1.1.1",
     "category": "Inventory/Inventory",
     "summary": "Biens durables (mobilier, informatique, climatisation...) suivis par numero de serie, salle par salle",
     "description": """
