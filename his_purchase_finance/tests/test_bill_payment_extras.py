@@ -75,3 +75,16 @@ class TestBillPaymentExtras(TestBillCheck):
             [("partner_id", "=", bill.partner_id.id)], order="id desc", limit=1
         )
         self.assertEqual(payment.his_bank_reference, "CHQ 004512")
+
+    def test_buyer_told_when_bill_is_paid(self):
+        """L'acheteur est prevenu sur la commande, une fois, et seulement quand le paiement est valide."""
+        order = self._received_order()
+        bill = self._bill(order)
+        told = self.env["mail.message"].search([("model", "=", "purchase.order"), ("res_id", "=", order.id)])
+        self._register(bill).action_create_payments()
+        new = self.env["mail.message"].search([("model", "=", "purchase.order"), ("res_id", "=", order.id)]) - told
+        paid = new.filtered(lambda m: bill.name in (m.body or ""))
+        self.assertEqual(len(paid), 1)
+        self.assertIn(self.officer.partner_id, paid.partner_ids)
+        self.assertEqual(paid.author_id, self.finance_head.partner_id)
+        self.assertTrue(paid.with_user(self.officer).body)
