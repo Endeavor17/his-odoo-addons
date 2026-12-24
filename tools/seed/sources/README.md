@@ -20,6 +20,7 @@ c'est ce qui figure sur les bons de livraison.
 | `articles_cotex.csv` | « Articles_cotex » | 8 |
 | `cafeteria_gateaux.csv` | « cafetria et gateaux » | 745 |
 | `nettoyage.csv` | « nettoyage » | 75 |
+| `ajouts.csv` | articles absents des listes, relevés dans le tableau des coûts et validés le 2026-12-24 | 70 |
 
 ## Pièges connus
 
@@ -57,3 +58,9 @@ c'est ce qui figure sur les bons de livraison.
 Après `tools/convertir_listes_seed.py`, lancer `python3 tools/codes_articles.py` : il pose les codes
 `BEV-0001` du registre `../codes_articles.csv` (un code est définitif), numérote les articles nouveaux et
 écarte les lignes de `../hors_catalogue.csv` (intitulés de l'ancienne caisse, article à identifier).
+
+## Ajouter un article
+
+Une ligne dans `ajouts.csv` (nom, catégorie), puis le convertisseur et `codes_articles.py`. Règle du 2026-12-24 :
+**ménage et cuisine, un article par type** quelle que soit la marque ; **vendu en caisse, un article par produit**,
+car chacun a son code-barres et son prix.

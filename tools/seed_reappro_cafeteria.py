@@ -46,6 +46,7 @@ PARTICULIERS = {
     "HOT-0004": BOITE,  # Café Poudre
     "HOT-0034": BOITE,  # Thé Al Firdaous
     "HOT-0036": BOITE,  # THE EL RAKKI 125g
+    "HOT-0052": BOITE,  # Nescafé Bocal
     # Prepares au comptoir : rien a reapprovisionner.
     "HOT-0008": None,  # Crème (Café au Lait)
     "HOT-0012": None,  # Espresso Dz

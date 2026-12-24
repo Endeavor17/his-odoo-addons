@@ -128,6 +128,10 @@ for row in rows:
             savepoint = env.cr.savepoint()
             try:
                 vals = {"name": name, **fusion_vals(row)}
+                # Un prix ou un cout deja saisi appartient a l'equipe : le seed ne fait que remplir un vide.
+                for champ in ("list_price", "standard_price"):
+                    if found[champ]:
+                        vals.pop(champ, None)
                 chemin = RETAIL_PREFIX + " / ".join(row["Categorie_Suggeree"].strip().split("/"))
                 categ = Category.search([("complete_name", "=", chemin)], limit=1)
                 if categ and categ != found.categ_id:
