@@ -32,6 +32,27 @@
         </form>
     </template>
 
+    <!-- Qui contacter, en bas de chaque page de l'espace. his_contact vient des reglages (administrateur). -->
+    <template id="portal_contact" name="Teacher Space Contact" inherit_id="portal.portal_layout">
+        <xpath expr="//div[@id='wrap']/div[hasclass('container')]" position="inside">
+            <section t-if="his_contact" class="his-card o_his_contact mt-4">
+                <h2>Do you need help?</h2>
+                <p t-if="his_contact['name']" class="fw-bold mb-2" t-out="his_contact['name']"/>
+                <div class="d-flex flex-wrap gap-2">
+                    <a t-if="his_contact['phone']" t-attf-href="tel:#{''.join(c for c in his_contact['phone'] if c in '+0123456789')}" class="btn btn-outline-primary rounded-0">
+                        <i class="fa fa-phone me-2" role="img" aria-label="Phone"/><span dir="ltr" t-out="his_contact['phone']"/>
+                    </a>
+                    <a t-if="his_contact['whatsapp']" t-attf-href="https://wa.me/#{his_contact['whatsapp']}" target="_blank" rel="noopener" class="btn btn-outline-primary rounded-0">
+                        <i class="fa fa-whatsapp me-2" role="img" aria-hidden="true"/><span dir="ltr">WhatsApp</span>
+                    </a>
+                    <a t-if="his_contact['email']" t-attf-href="mailto:#{his_contact['email']}" class="btn btn-outline-primary rounded-0 text-break">
+                        <i class="fa fa-envelope me-2" role="img" aria-label="E-mail"/><span dir="ltr" t-out="his_contact['email']"/>
+                    </a>
+                </div>
+            </section>
+        </xpath>
+    </template>
+
     <!-- Ou en est l'enseignant (spec 2026-12-25, 3). Attend renewal, path (_his_next_step), todo : un point
          « A faire » l'attend sur la page ; show_link : le bouton vers sa reponse. Aucune date promise. -->
     <template id="portal_path" name="Teacher Path to the Next Contract">
@@ -212,7 +233,7 @@
             </div>
             <div class="o_his_portal_teaching his-card mt-3">
                 <p>Answer by <b t-field="renewal.deadline"/></p>
-                <div t-if="saved" class="alert alert-success rounded-0">Thank you: your answer was received. You can change it until the deadline.</div>
+                <div t-if="saved" class="alert alert-success rounded-0">Thank you: your answer was received. You can change it until the deadline, as long as HIS has not decided yet.</div>
                 <div t-foreach="errors" t-as="error" class="alert alert-danger rounded-0" t-out="error"/>
                 <div t-if="not can_answer" class="alert alert-info rounded-0">The survey is closed.</div>
                 <t t-call="his_hr_academic.application_style"/>

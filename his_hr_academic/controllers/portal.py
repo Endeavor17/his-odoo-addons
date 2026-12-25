@@ -1,4 +1,5 @@
 import base64
+import re
 
 from odoo import http
 from odoo.addons.portal.controllers.portal import CustomerPortal
@@ -9,6 +10,7 @@ from ..models.his_acad_import import _faculty_affairs_user
 from ..models.his_acad_profile import MAX_ONLINE_WISHES
 from ..models.hr_applicant import MAX_WISHES
 from .application import HisAcadApplication, wishes_from_post
+from .web import HisTeacherHome
 
 MAX_PIECE = 5 * 1024 * 1024
 # The file is checked by its first bytes AND its extension; it is stored under our own name.
@@ -18,9 +20,31 @@ VISIBLE_STATES = ("documents", "complete", "generated", "convened", "signing", "
 UPLOAD_STATES = ("missing", "rejected")
 
 
+def whatsapp_number(text):
+    """The number wa.me wants: international, digits only. A national number is an Algerian one."""
+    digits = re.sub(r"^00", "", re.sub(r"\D", "", text or ""))
+    return re.sub(r"^(2130|0)", "213", digits)
+
+
 class TeacherPortal(CustomerPortal):
     """The teacher's space (R5-14): their sheets, contracts and pieces. Everything is read in
     sudo after checking that the record belongs to the logged-in person; no portal ACL."""
+
+    def _his_contact(self):
+        """Whom to contact, as an administrator set it; False when nothing is set."""
+        get = request.env["ir.config_parameter"].sudo().get_param
+        contact = {
+            key: (get(f"his_hr_academic.contact_{key}") or "").strip() for key in ("name", "phone", "whatsapp", "email")
+        }
+        contact["whatsapp"] = whatsapp_number(contact["whatsapp"])
+        return any(contact.values()) and contact
+
+    def _prepare_portal_layout_values(self):
+        # Les pages du compte (accueil, coordonnees, securite) : pour un enseignant seulement.
+        values = super()._prepare_portal_layout_values()
+        if HisTeacherHome._his_is_teacher(request.env.uid):
+            values["his_contact"] = self._his_contact()
+        return values
 
     def _his_teacher_lang(self):
         """The website takes the language from the frontend_lang cookie first (often the public
@@ -76,6 +100,7 @@ class TeacherPortal(CustomerPortal):
         values.update(
             {
                 "page_name": "teaching",
+                "his_contact": self._his_contact(),
                 "person": person,
                 "sheets": sheets,
                 "contracts": contracts,
@@ -135,6 +160,7 @@ class TeacherPortal(CustomerPortal):
         page.update(
             {
                 "page_name": "teaching_renewal",
+                "his_contact": self._his_contact(),
                 "renewal": renewal,
                 "can_answer": renewal._his_can_answer(),
                 # Sans « A faire » : ce bloc est sur l'autre page, et celui qui ouvre celle-ci peut etre un agent.

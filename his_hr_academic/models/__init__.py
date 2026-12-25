@@ -30,4 +30,5 @@ from . import (  # isort: skip
     ir_attachment,
     ir_default,
     res_company,
+    res_config_settings,
 )

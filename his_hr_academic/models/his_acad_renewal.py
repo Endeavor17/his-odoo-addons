@@ -1,8 +1,10 @@
+import logging
 from datetime import date, timedelta
 
 from odoo import _, api, fields, models
 from odoo.addons.his_hr_dossier.models.lang import his_lang
-from odoo.exceptions import AccessError, UserError
+from odoo.exceptions import AccessError, ConcurrencyError, UserError
+from odoo.service.model import PG_CONCURRENCY_EXCEPTIONS_TO_RETRY
 
 from .his_acad_contract import SIGNED_STATES
 from .his_acad_contract import STATES as CONTRACT_STATES
@@ -10,7 +12,10 @@ from .his_acad_need import check_group
 from .his_acad_profile import CAMPUS_FIELDS, MAX_ONLINE_WISHES
 from .his_acad_sheet_row import renewal_row
 from .his_acad_wish import wish_dicts
+from .his_person import own_persons
 from .hr_applicant import MAX_WISHES
+
+_logger = logging.getLogger(__name__)
 
 RENEWAL_STATES = [
     ("form_sent", "Survey Sent"),
@@ -318,6 +323,7 @@ class HisAcadRenewal(models.Model):
             )
         if errors:
             return errors
+        before = self.sudo().answered_at and self._his_survey_values()
         dayparts = self.env["his.acad.daypart"].sudo().browse(values.get("daypart_ids") or []).exists()
         # Un « non » ne garde ni module ni Campus+ (revue 7.3 I2) : seul le profil reste.
         campus_vals, online = self._his_acad_campus_vals(values if wish == "yes" else {"campus": False})
@@ -340,10 +346,37 @@ class HisAcadRenewal(models.Model):
                 "state": "answered",
             }
         )
-        filled_in = self.env.user.has_group("his_hr_academic.group_acad_hr")
+        # Un agent des Affaires professorales qui enseigne repond pour lui-meme.
+        filled_in = self.env.user.has_group("his_hr_academic.group_acad_hr") and not (
+            self.sudo().person_id & own_persons(self.env)
+        )
         self.sudo()._his_log("Survey answered", reason=filled_in and _("Filled in by Faculty Affairs for the teacher"))
         self.env["his.acad.sheet.row"]._his_queue(self.sudo())
+        # Un double clic renvoie la meme reponse : un seul message.
+        if self._his_survey_values() != before:
+            self._his_confirm_answer(filled_in)
         return []
+
+    def _his_confirm_answer(self, filled_in):
+        """The mail that confirms the answer, through the queue. A mail problem never loses the answer."""
+        self.ensure_one()
+        if not self.sudo().person_id.email:
+            return
+        self.env.flush_all()  # an error of the answer itself must not pass for a mail problem
+        renewal = self.sudo().with_context(his_filled_in=filled_in)
+        try:
+            with self.env.cr.savepoint():
+                template = renewal.env.ref("his_hr_academic.mail_template_acad_renewal_received")
+                if not template._render_field("email_from", self.ids)[self.id]:
+                    _logger.warning("Renewal %s: no sender address, the answer is not confirmed by mail", self.id)
+                    return
+                renewal._his_mail("mail_template_acad_renewal_received")
+                # La file ne se vide qu'une fois par heure.
+                renewal.env.ref("mail.ir_cron_mail_scheduler_action")._trigger()
+        except (ConcurrencyError, *PG_CONCURRENCY_EXCEPTIONS_TO_RETRY):
+            raise  # Odoo replays the request
+        except Exception:  # pylint: disable=broad-exception-caught
+            _logger.exception("Renewal %s: the answer is stored but its confirmation mail failed", self.id)
 
     def action_his_answer_for(self):
         """The teacher answered on paper or by phone: Faculty Affairs open the teacher's own form."""

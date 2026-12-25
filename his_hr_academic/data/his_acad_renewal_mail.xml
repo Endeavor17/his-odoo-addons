@@ -32,6 +32,28 @@
 </div>
             </field>
         </record>
+        <!-- Accuse de reception, declenche par l'enseignant : sans expediteur ecrit ici, Odoo l'enverrait
+             a son propre nom. -->
+        <record id="mail_template_acad_renewal_received" model="mail.template">
+            <field name="name">Academic HR: renewal answer received</field>
+            <field name="model_id" ref="model_his_acad_renewal"/>
+            <field name="subject">Teaching at HIS in {{ object.next_semester_id.display_name }}: we received your answer</field>
+            <field name="email_from">{{ (object.employee_id.company_id or user.company_id).email_formatted }}</field>
+            <field name="use_default_to" eval="False"/>
+            <field name="email_to">{{ object.person_id.email }}</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+<div t-att-dir="'rtl' if (ctx.get('lang') or '').startswith('ar') else 'ltr'">
+    <p>Hello <t t-out="object.person_id.name"/>,</p>
+    <p t-if="ctx.get('his_filled_in')">Faculty Affairs recorded this answer for you, about teaching at HIS in <b t-out="object.next_semester_id.display_name"/>:</p>
+    <p t-else="">We have received your answer about teaching at HIS in <b t-out="object.next_semester_id.display_name"/>:</p>
+    <p t-if="object.continue_wish == 'yes'"><b>Yes, I wish to keep teaching at HIS.</b></p>
+    <p t-else=""><b>No, I do not wish to keep teaching at HIS.</b></p>
+    <p>You can change it until <b t-out="format_date(object.deadline)"/>, as long as HIS has not decided yet. HIS will come back to you.</p>
+    <p><a t-att-href="object.get_base_url() + '/my/teaching'">Open my teacher space</a></p>
+</div>
+            </field>
+        </record>
         <record id="mail_template_acad_renewal_continue" model="mail.template">
             <field name="name">Academic HR: renewal confirmed</field>
             <field name="model_id" ref="model_his_acad_renewal"/>
