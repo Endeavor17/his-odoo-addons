@@ -32,93 +32,116 @@ nobody typed in the settings.
 A card on `/my/teaching`, and on the renewal page once an answer exists. Five steps: **Your answer, HIS decision, Teaching
 offer, Contract, Signature**. Each step is done, current ("You are here") or to come; one sentence explains the current one.
 
-`his.acad.renewal._his_next_step()` returns `(step, note)`, computed from the real records, nothing stored:
+`his.acad.renewal._his_next_step()` returns `{"steps": [(key, mark)], "note": key}`, computed from the real records, nothing
+stored. **Offers and contracts are looked at first, the renewal's own state after**: an offer or an FLP contract can exist while
+the renewal still waits, and the card must not contradict the page around it.
 
-| Real state | Step | Sentence (note) |
+What is looked at, for the same teacher and the next semester: *contracts* = every contract or amendment not cancelled; *offer* =
+the one waiting for an answer, else the newest, among sheets that are neither FLP rows nor change offers nor replaced by a new
+offer. *Live* = a contract, an offer waiting, or an accepted offer whose contract is not made yet.
+
+In this order:
+
+| Real state | Current step | Sentence (note) |
 |---|---|---|
-| `form_sent`, form open | answer | Answer the form (the deadline is the teacher's own) |
-| `form_sent`, form closed | none | The form is closed and HIS has no answer from you |
-| `answered`, yes | decision | HIS is studying your answer. You will receive an e-mail |
-| any open state, **no** | none | You answered that you do not wish to continue |
-| `ended`, `collected`, `archived` | none | The collaboration ends; the space stays open for the documents |
-| `continue`/`assigned`, offer not sent | offer | HIS is preparing your teaching offer |
-| offer `sent` | offer | Your offer waits for your answer, in "To do" |
-| offer `declined` | none | You declined the offer |
-| offer `accepted`, no contract, or contract before `generated` | contract | HIS is preparing your contract; a document to send is in "To do" |
-| contract `generated`, `convened` | signature | The contract is signed by hand, on paper, at HIS |
+| wish is **no**, live or HIS decided to continue | no steps | HIS has confirmed that you will teach in <semester> |
+| wish is **no**, renewal not ended | no steps | You answered that you do not wish to continue |
+| offer waiting | offer | Your offer waits for your answer |
+| a contract, before `generated` | contract | HIS is preparing your contract |
+| a contract `generated`, `convened` | signature | The contract is signed by hand, on paper, at HIS |
 | signed by the teacher, or `signing` | signature | You have signed; HIS still has to sign |
-| contract `signed` or later | all done | Your contract is signed |
-| every contract `cancelled` | none | Your contract was cancelled; contact HIS |
-
-"None" = the five steps are not drawn at all, only the sentence.
+| every contract `signed` or later | all done | Your contract is signed |
+| offer accepted, no contract yet | contract | HIS is preparing your contract |
+| `ended`, `collected`, `archived` | no steps | You will not teach at HIS in <semester>; the space stays open for your documents |
+| `form_sent`, form open | answer | Answer the form (the deadline is the teacher's own) |
+| `form_sent`, form closed | no steps | The form is closed and HIS has no answer from you |
+| `answered`, yes | decision | HIS is studying your answer. You will receive an e-mail |
+| decided, every contract of the accepted offer cancelled | no steps | Your contract was cancelled; contact HIS |
+| decided, offer `declined` | no steps | You declined the offer |
+| decided, otherwise | offer | HIS is preparing your teaching offer |
 
 Choices:
 - **C1. A "no" never shows the steps**, even when HIS and the teacher later agree to continue (the programme head may decide
-  so). In that rare case the sentence says that HIS confirmed the teaching. Reason: the rule was given without exception,
-  and "you said no" would be false by then.
+  so). Then the sentence says that HIS confirmed the teaching. Reason: the rule was given without exception.
 - **C2. No date**, except the teacher's own deadline to answer.
-- **C3. Which offer**: the renewal's teaching sheet, followed through "New Offer" (`replaced_by_id`); without one, the newest
-  offer of the same teacher for the next semester (not a change offer). Reason: an offer can also come from a teaching need
-  or from the FLP sheet.
-- **C4. Which contract**: of the offer's contracts not cancelled, the least advanced. Reason: never say "signed" while one
-  still waits.
-- **C5. The latest renewal only** gets the card; older ones become a short list, "Earlier answers", with their link.
-- **C6. A draft offer is said to be "in preparation"**, without its content: the teacher was already told by mail that HIS
-  continues.
+- **C3. Several contracts: the least advanced counts**, amendments included. Reason: never say "signed" while one waits.
+- **C4. What waits for the teacher** (an offer, a change offer, a document) is said in one extra line that points to "To do", only
+  when "To do" really holds an offer or a document.
+- **C5. A step that did not happen is not marked done**: decided without an answer, step 1 reads "No answer received"; a teacher
+  with FLP courses only never received an offer, so that step is left out.
+- **C6. The latest renewal only** gets the card, with its button: "Change my answer" while the form is open (also after a "no"),
+  else "View my answer". Older ones are listed under "Earlier answers" with their link. The card also goes there once the
+  teacher has an offer sent or accepted for a later semester: "you will not teach" would otherwise stay for ever.
+- **C7. An offer in preparation is announced**, without its content: the teacher already knows by mail that HIS continues.
+- **C8. A teacher without any renewal** (a new hire) has no card: the path starts with the renewal form.
 
 ## 4. Empty boxes
 Contracts, attestations, file and teaching sheets are drawn only when they contain something. When none does, one sentence says
-what to expect: contracts, documents and teaching sheets will appear here when they are ready. "To do" stays first.
+what to expect: contracts, documents and teaching sheets will appear here when they are ready. Not after a "no", an end or any
+card without steps (it would promise a contract), nor for an account without a teaching file. "To do" stays first.
 
 ## 5. Shorter renewal form
 - **Yes opens the rest.** Department, modules, availability, hours and Campus+ show only after "Yes" (CSS `:has`, like the
-  Campus+ questions). Before any answer the form is short too. *C7*: asked for "No" only; hiding until "Yes" is the same
+  Campus+ questions). Before any answer the form is short too. *C9*: asked for "No" only; hiding until "Yes" is the same
   rule as Campus+ and shorter for everybody. A browser without `:has` shows everything, as today.
 - **Nothing hidden may block sending.** No field of the hidden part is `required`; the weekly hours become a text box with the
   number keypad (`inputmode="numeric"`), because a browser refuses to send a hidden number box holding 50. The server
   already checks 1 to 40.
-- **Modules of the chosen department.** A small static script (`static/src/js/renewal_form.js`, loaded directly, not in Odoo's
-  bundle that arrives late on 3G) keeps in each list only the department's modules, and shows the lists once a department is
-  chosen. Without the script: every module, grouped by department, as today. *C8*: a module of another department already in
-  a saved or returned answer stays listed: the answer is never changed silently. When the teacher changes the
-  department, choices of the former one are emptied. *C9*: a department without any module lists them all, or its
-  teachers could not answer. *C10*: the Campus+ list is not filtered: online modules exist in a few departments only, and
-  "yes" to Campus+ requires one.
+- **Modules of the chosen department.** A small static script (`static/src/js/renewal_form.js`, loaded directly with the module
+  version in its address, not in Odoo's bundle that arrives late on 3G) keeps in each list only the department's modules
+  (option groups are taken out of the page and put back: iPhones ignore hidden options), and shows the lists once a department
+  is chosen. Without the script: every module, grouped by department, as today.
+  - *C10*: a module of another department already in a saved or returned answer stays listed: nothing is changed silently.
+    Only when the teacher changes the department are the choices outside it emptied, with the four answers under them (they
+    would stick to the next module), and a visible line says so.
+  - *C11*: a department without any module lists them all, or its teachers could not answer (one exists today).
+  - *C12*: the Campus+ list is not filtered: a department may have no online module, and "yes" to Campus+ requires one.
+  - The filter runs again on `pageshow`: a browser may restore the department after Back.
 - **Choices 2 and 3** are closed `<details>` ("Add a second choice", "Add a third choice"), open when they, or a later one,
   hold something. Renewal form only: the application form keeps its three choices visible.
 - **Home university.** New field `his_acad_university_id` on `his.person` (no screen: staff screens do not change in this
-  part; a private script loads it). *C11*, order: the teacher's last answered renewal (list or free text), then the person's
-  field, then the latest application, as today. The teacher's own latest word wins. An archived university is not prefilled.
+  part; a private script loads it; readable by whoever reads persons already). *C13*, first source that has one: the teacher's
+  last answered renewal, their latest application, the person's field. The teacher's own word comes before HIS's record. An
+  archived university is skipped. The contract's "home university" is not used: it is free text for the printed contract, and
+  would arrive as "not in the list".
 - **Nothing typed is lost after an error.** Today a choice whose module was forgotten loses its four answers and moves up; a
-  weekly-hours text that is not a number becomes 0. The page shown after an error now takes every rank and the hours as typed.
-  What is stored does not change.
-- *C12*: a "no" keeps storing the half-days as it does today (the row does not show them): stored answers must not change.
+  weekly-hours text that is not a number becomes 0. The error page now gets its own copy of the answers, with every rank
+  (classroom and Campus+) and the hours as typed. The values checked and stored are built as today.
+- The comment box gets `maxlength="2000"`: the server already cuts there, silently.
+- *C14*: a "no" keeps storing the half-days as it does today (the row does not show them): stored answers must not change.
 
 ## 6. Contact box
 Four settings, administrators only (Settings > General Settings, "Teacher Space Contact"): name, phone, WhatsApp, e-mail. Stored as
-system parameters `his_hr_academic.contact_*`, empty at installation. *C13*: one contact for the whole group, because only HIS
+system parameters `his_hr_academic.contact_*`, empty at installation. The fields are named `his_teacher_contact_*`: HR Admin may change
+every setting whose name starts with `his_hr_`. *C15*: one contact for the whole group, because only HIS
 employs teachers; not in the HR Files settings, which HR Admin may also change.
 
 - Shown at the bottom of every page of the space: `/my/teaching`, the renewal form, and the account pages of a teacher
   (`/my/home`, details, security). Never to a student or to staff outside the teaching pages.
 - An empty field shows nothing; four empty fields show no box.
 - Phone opens the dialler, e-mail the mail program, WhatsApp `https://wa.me/<number>`. WhatsApp wants the
-  international number: `0…` becomes `213…`, `+` and `00` are removed.
-- *C14*: not on the offer page (a personal link that works without login). Easy to add later.
+  international number: `0…` becomes `213…`, `+`, `00` and the `(0)` of `+213 (0)5…` are removed.
+- *C16*: not on the offer page (a personal link that works without login). Easy to add later.
 
 ## 7. Confirmation mail
 New template `mail_template_acad_renewal_received`: we received your answer for <semester> (yes or no), you can change it until
 <deadline>, HIS will come back to you. A link to the space.
 
-- **Queued**, in the teacher's language, through `_his_mail` like the other renewal mails; the mail queue is woken, or it
-  would wait up to an hour. Built in a savepoint: any failure is logged and the answer stays.
-- **C15. The teacher changes the answer**: a new mail each time something really changed. The same answer sent twice (a
-  double click) sends one mail. Reason: the last mail always tells what HIS holds.
-- **C16. Faculty Affairs fill in the form**: the teacher gets the mail too, with "Faculty Affairs recorded this answer for
-  you". Reason: it is the teacher's answer; they can check it and correct it.
-- **C17. No address on file**: no mail, nothing else changes.
-- **C18. Sender**: the company's address. Without one, Odoo would send it in the teacher's own name, because the teacher is the one
-  logged in, and the mail server refuses that. On production the sender is set by the private script, as for the 15 others.
+- *C17*: "you can change it until <deadline>" is followed by "as long as HIS has not decided yet", in the mail and on the page:
+  the programme head may decide before the deadline, and the form then closes.
+- **Queued**, in the teacher's language, like the other renewal mails; the mail queue is woken, or it would wait up to an hour.
+  Built in a savepoint: a failure is logged and the answer stays. A database conflict is let through, Odoo replays the
+  request (same as the offer page).
+- **C18. The teacher changes the answer**: a new mail each time something really changed, that is when what the form shows
+  (`_his_survey_values()`) differs before and after. The same answer sent twice sends one mail. Reason: the last mail always
+  tells what HIS holds.
+- **C19. Faculty Affairs fill in the form**: the teacher gets the mail too, with "Faculty Affairs recorded this answer for
+  you". Reason: it is the teacher's answer; they can check it and correct it. An officer who answers their own form is a
+  teacher like the others (mail and decision log).
+- **C20. No address on file**: no mail, nothing else changes.
+- **C21. Sender**: the company of the teacher's employee record, else the current one. When it has no address either, no mail and a
+  line in the log: Odoo would otherwise send it in the teacher's own name. On production the private script sets sender and
+  reply address, as for the 15 others.
 
 ## 8. Tests
 Python and HTTP tests per rule above, seen failing first: every row of the table in section 3; no steps after a "no"; empty boxes;
@@ -128,3 +151,9 @@ Faculty Affairs, without address, with a broken template, in the teacher's langu
 with and without JavaScript, script and hidden fields included.
 
 ## 9. Review
+Reviewed by Fable 5.2 (high effort) on 2026-12-25, against the code. Verdict: sound approach, nine points to fix first. All 18
+findings are settled above. Taken as proposed: offers and contracts before the renewal's state, amendments and change offers, FLP
+rows, no promise after a "no", the "Change my answer" button, "as long as HIS has not decided", settings names, a separate copy
+for the error page, the four behaviours of the script, what "changed" means, database conflicts, missing sender, officers who
+teach, wording for staff who teach, step 1 without an answer, script version, comment length. Taken differently: finding 17,
+application before the person's field without comparing dates, and the contract's free text left out (reason in section 5).
