@@ -34,7 +34,7 @@ Tests run with `BASE=ts_base bash ~/sod-fix/t.sh <name> <worktree> his_hr_academ
 ### Task 1: Where the teacher stands
 **Files:** modify `models/his_acad_renewal.py`; create `tests/test_next_step.py`.
 **Produces:** `HisAcadRenewal._his_next_step() -> dict | bool`: `{"steps": [(key, mark)], "note": str}`; keys `answer, decision, offer,
-contract, signature`; marks `done, current, next, missing` (`missing`: no answer received); `steps == []` when the way stops. `False` when
+contract, signature`; marks `done, current, next, missing` (`missing`: no answer yet; the decision is `done` once an offer or a contract is reached); `steps == []` when the way stops. `False` when
 the teacher has a sheet sent or accepted for a semester starting after `next_semester_id`. Notes: `answer, no_answer, decision, no,
 no_confirmed, ended, offer, offer_sent, declined, contract, to_sign, signed_by_you, signed, cancelled`.
 
@@ -43,7 +43,8 @@ no_confirmed, ended, offer, offer_sent, declined, contract, to_sign, signed_by_y
   contract gives the contract, `ended` alone gives `ended`; a signed contract with an amendment `created` gives `contract`; FLP
   sheet and contract only: no `offer` step; a newer FLP sheet does not hide an offer `sent`; decided without answer: `("answer",
   "missing")`; a change offer never counts as the offer; cancelled, then replaced by a new draft: `offer`; an accepted sheet in a
-  later semester: `False`.
+  later semester: `False`. Each of the six sentences after a "no", with `steps == []`. An FLP contract cancelled: `cancelled`. The
+  whole `steps` list is asserted, not only the note; `next_semester_id` empty: `False`.
 - [ ] Run, see them fail on the missing method. Implement. Run green, commit.
 
 ### Task 2: The space
@@ -56,6 +57,7 @@ no_confirmed, ended, offer, offer_sent, declined, contract, to_sign, signed_by_y
 - [ ] HTTP tests: a teacher with only an open renewal sees `o_his_todo`, five steps, `o_his_expect` and none of the four boxes;
   after a no, a `o_his_path` without `his-steps` nor `o_his_expect`, with "Change my answer"; a teacher with a contract sees `o_his_contracts` and no `o_his_expect`; a missing document gives the extra line about "To do", none missing
   does not; no `person`, no `o_his_expect`; the renewal page shows the path only once answered; an older renewal is in "Earlier answers".
+- [ ] On the renewal page `todo` is False: Faculty Affairs open it with their own login, and "To do" is not on that page.
 - [ ] Run, see them fail. Implement. Run green, with the existing `TestPortal`. Commit.
 
 ### Task 3: The form
@@ -71,6 +73,8 @@ no_confirmed, ended, offer, offer_sent, declined, contract, to_sign, signed_by_y
   university order: earlier renewal, application, person, nothing; an archived one falls to the next source; the stored values and the row of a
   full answer posted through the page equal those of `_his_portal_answer` with the same choices.
 - [ ] Run, see them fail. Implement.
+- [ ] A rank "holds something" when one of its five values is set (0 years counts); after an error with only rank 1 filled, the
+  `<details>` stay closed.
 - [ ] `renewal_form.js`: on load and on `pageshow`, keep the chosen option whatever its department; on `change` of the department,
   empty the choices outside it with their four answers and show `.his-acad-modules-emptied`; a department without module lists all; modules block `hidden` while no department is chosen.
 - [ ] Run green with `TestApplication*`, `TestFormV2*` and `/his_hr_academic_jobs`. Commit.
@@ -83,7 +87,7 @@ no_confirmed, ended, offer, offer_sent, declined, contract, to_sign, signed_by_y
 `whatsapp_number(text) -> str`; page value `his_contact` (dict or False); `<section class="his-card o_his_contact">`.
 
 - [ ] Tests: nothing set, no box; only the e-mail set, one link and no WhatsApp; all set, on the two teaching pages and `/my/home`; not on
-  `/my/home` of a portal account that is no teacher; `whatsapp_number` of `0555 00 00 00`, `+213 555 00 00 00`, `00213555000000`, `+213 (0)555 00 00 00` is
+  `/my/home` of a student (portal account with an `etudiant` person) nor of an internal user; `whatsapp_number` of `0555 00 00 00`, `+213 555 00 00 00`, `00213555000000`, `+213 (0)555 00 00 00` is
   `213555000000`, of `none` is empty; an HR Admin who is not administrator neither reads nor writes the four settings.
 - [ ] Run, see them fail. Implement. Run green with `/his_hr_dossier` settings tests. Commit.
 
@@ -92,7 +96,11 @@ no_confirmed, ended, offer, offer_sent, declined, contract, to_sign, signed_by_y
 **Produces:** `mail_template_acad_renewal_received`; `_his_confirm_answer(filled_in: bool)`, which re-raises
 `ConcurrencyError` and `PG_CONCURRENCY_EXCEPTIONS_TO_RETRY` like `controllers/offer.py`.
 
-- [ ] Tests: first answer, one `mail.mail` in `outgoing`, to the teacher, from the company and not from the teacher, with the deadline;
+- [ ] The sender expression is in the template's own `email_from`; render it first, no mail when it comes out empty, never pass
+  `email_from` to `send_mail`. `self.env.flush_all()` before the `try`: an error of the answer itself is never hidden.
+- [ ] French and Arabic entries of the template go into the `.po` files here. `test_decision_mails` counts after `_answer()`.
+- [ ] Tests (company e-mail set in the test, `his_acad_renewal_tab` set for the sheet row): a company without address and a sender
+  written on the template, the mail leaves from it; first answer, one `mail.mail` in `outgoing`, to the teacher, from the company and not from the teacher, with the deadline;
   same answer again, still one; changed answer, two; filled in by Faculty Affairs, the mail says so; an officer of Faculty Affairs answering
   their own form: it does not; no address, or no sender address: no mail and the answer stored; `send_mail` raising, the answer and the sheet row stored; the French and Arabic teachers get their language;
   mail queue woken.
@@ -105,5 +113,10 @@ no_confirmed, ended, offer, offer_sent, declined, contract, to_sign, signed_by_y
 - [ ] Look at each screen in Chrome: Arabic at 320, 360, 412 and 1366 px, French and English at 360 and 1366 px; scripts on and off;
   yes, no, error, changed answer, Back button; the application form by personal link and on `/jobs`.
 - [ ] Lint (`lint.sh`, eslint). Full CI replay locally. Independent review (Opus 5.6), fix the findings.
-- [ ] Push, PR, GitHub's full tests green, merge. Staging: SMTP server switched off during the checks, then on again; one fictional teacher
-  left with an open form, access in a private file.
+- [ ] `docs/HANDOFF.md` (also the line that still says #202 waits). Push, PR, GitHub's full tests green, merge.
+- [ ] Staging, before: SMTP record off and no `smtp_server` in the configuration, renewal tab empty on the semester used, W7
+  inactive, list of `outgoing` mails. Checks with a fictional teacher: yes, no, error, changed answer, filled in by Faculty Affairs. After:
+  delete the mails, rows and records made, list `outgoing` again, only then SMTP on. One fictional teacher stays, access in a
+  private file (0600); their answer must reach neither a real person nor the sheet.
+- [ ] Memory updated, HIS-MEMORY synced. Report: phone screenshots with a fictional contact, Arabic texts, choices, what was not
+  checked, production steps not done.

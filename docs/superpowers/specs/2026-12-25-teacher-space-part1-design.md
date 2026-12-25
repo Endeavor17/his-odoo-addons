@@ -44,8 +44,6 @@ In this order:
 
 | Real state | Current step | Sentence (note) |
 |---|---|---|
-| wish is **no**, live or HIS decided to continue | no steps | HIS has confirmed that you will teach in <semester> |
-| wish is **no**, renewal not ended | no steps | You answered that you do not wish to continue |
 | offer waiting | offer | Your offer waits for your answer |
 | a contract, before `generated` | contract | HIS is preparing your contract |
 | a contract `generated`, `convened` | signature | The contract is signed by hand, on paper, at HIS |
@@ -56,21 +54,27 @@ In this order:
 | `form_sent`, form open | answer | Answer the form (the deadline is the teacher's own) |
 | `form_sent`, form closed | no steps | The form is closed and HIS has no answer from you |
 | `answered`, yes | decision | HIS is studying your answer. You will receive an e-mail |
-| decided, every contract of the accepted offer cancelled | no steps | Your contract was cancelled; contact HIS |
+| decided, contracts exist and all are cancelled, no newer offer | no steps | Your contract was cancelled; contact HIS |
 | decided, offer `declined` | no steps | You declined the offer |
 | decided, otherwise | offer | HIS is preparing your teaching offer |
 
+After a **no**, never any step, and the sentence is, in this order: the offer waits for your answer (one waits); HIS has confirmed
+that you will teach in <semester> (live, or decided to continue); you will not teach (ended); your contract was cancelled; you declined
+the offer; else "you answered that you do not wish to continue".
+
+"Your answer" is done when there is one, else "No answer yet". "HIS decision" is done as soon as an offer or a contract is reached.
+
 Choices:
 - **C1. A "no" never shows the steps**, even when HIS and the teacher later agree to continue (the programme head may decide
-  so). Then the sentence says that HIS confirmed the teaching. Reason: the rule was given without exception.
+  so). Reason: the rule was given without exception.
 - **C2. No date**, except the teacher's own deadline to answer.
 - **C3. Several contracts: the least advanced counts**, amendments included. Reason: never say "signed" while one waits.
 - **C4. What waits for the teacher** (an offer, a change offer, a document) is said in one extra line that points to "To do", only
   when "To do" really holds an offer or a document.
-- **C5. A step that did not happen is not marked done**: decided without an answer, step 1 reads "No answer received"; a teacher
+- **C5. A step that did not happen is not marked done**: decided without an answer, step 1 reads "No answer yet"; a teacher
   with FLP courses only never received an offer, so that step is left out.
-- **C6. The latest renewal only** gets the card, with its button: "Change my answer" while the form is open (also after a "no"),
-  else "View my answer". Older ones are listed under "Earlier answers" with their link. The card also goes there once the
+- **C6. The latest renewal only** gets the card, with its button once there is an answer: "Change my answer" while the form is
+  open (also after a "no"), else "View my answer". Older ones are listed under "Earlier answers" with their link. The card also goes there once the
   teacher has an offer sent or accepted for a later semester: "you will not teach" would otherwise stay for ever.
 - **C7. An offer in preparation is announced**, without its content: the teacher already knows by mail that HIS continues.
 - **C8. A teacher without any renewal** (a new hire) has no card: the path starts with the renewal form.
@@ -139,8 +143,8 @@ New template `mail_template_acad_renewal_received`: we received your answer for 
   you". Reason: it is the teacher's answer; they can check it and correct it. An officer who answers their own form is a
   teacher like the others (mail and decision log).
 - **C20. No address on file**: no mail, nothing else changes.
-- **C21. Sender**: the company of the teacher's employee record, else the current one. When it has no address either, no mail and a
-  line in the log: Odoo would otherwise send it in the teacher's own name. On production the private script sets sender and
+- **C21. Sender**: the company of the teacher's employee record, else the current one. This is the template's own sender, so the
+  one set on production wins. When the sender comes out empty, no mail and a line in the log: Odoo would otherwise send it in the teacher's own name. On production the private script sets sender and
   reply address, as for the 15 others.
 
 ## 8. Tests
@@ -157,3 +161,6 @@ rows, no promise after a "no", the "Change my answer" button, "as long as HIS ha
 for the error page, the four behaviours of the script, what "changed" means, database conflicts, missing sender, officers who
 teach, wording for staff who teach, step 1 without an answer, script version, comment length. Taken differently: finding 17,
 application before the person's field without comparing dates, and the contract's free text left out (reason in section 5).
+
+The plan was then reviewed by Opus 5.6 (reviewer named by the user on 2026-12-25). It corrected the sentences after a "no", the sender
+rule, the marks of the first two steps and the cancelled FLP contract; these are in the text above.
