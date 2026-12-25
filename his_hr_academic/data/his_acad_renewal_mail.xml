@@ -49,7 +49,7 @@
     <p t-else="">We have received your answer about teaching at HIS in <b dir="auto" t-out="object.next_semester_id.display_name"/>:</p>
     <p t-if="object.continue_wish == 'yes'"><b>Yes, I wish to keep teaching at HIS.</b></p>
     <p t-else=""><b>No, I do not wish to keep teaching at HIS.</b></p>
-    <p>You can change it until <b t-out="format_date(object.deadline)"/>, as long as HIS has not decided yet. HIS will come back to you.</p>
+    <p>You can change it until <b t-out="format_date(object.deadline)"/>. HIS will come back to you after studying your answer.</p>
     <p><a t-att-href="object.get_base_url() + '/my/teaching'">Open my teacher space</a></p>
 </div>
             </field>

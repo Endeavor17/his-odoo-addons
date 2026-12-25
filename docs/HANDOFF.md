@@ -6,7 +6,7 @@ the "State" and "Open items" sections in the same PR as the work that changes
 them.
 
 - Last updated: **2026-12-25** (2): **teacher space, part 1** (branch `feature/teacher-space-part1`, `his_hr_academic`
-  19.0.1.13.0, `his_website` 19.0.1.3.0, spec and plan `docs/superpowers/*/2026-12-25-teacher-space-part1*`). `/my/teaching`
+  19.0.1.13.1, `his_website` 19.0.1.3.0, spec and plan `docs/superpowers/*/2026-12-25-teacher-space-part1*`). `/my/teaching`
   shows where the teacher stands (answer, decision, offer, contract, signature) from the real records, and boxes only when
   they contain something. Renewal form: the rest opens after a "yes", only the modules of the chosen department, choices 2
   and 3 on demand, home university filled in when known, nothing typed is lost after an error. Contact box on every page of
