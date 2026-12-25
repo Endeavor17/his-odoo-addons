@@ -427,6 +427,18 @@ class TestRenewalPortal(RenewalMixin, ContractMixin, InterviewMixin, HisAcadCase
         self.assertIn(semester.with_context(lang="fr_FR").display_name, page)
         self.assertNotIn(semester.with_context(lang="en_US").display_name, page)
 
+    def test_campus_questions_are_hidden_until_yes(self):
+        # La regle CSS et ce qu'elle vise : renommer l'un sans l'autre remontrerait tout le bloc.
+        group = self.env["his.academic.group"].create({"name": "L1-CMP-G1-FR", "semester_id": self.semester.id})
+        self.env["his.academic.course"].create(
+            {"semester_id": self.semester.id, "group_id": group.id, "module_id": self.mod_a.id, "mode": "digital"}
+        )
+        self._login()
+        page = self.url_open(f"/my/teaching/renewal/{self.my_renewal.id}").text
+        self.assertIn(".his-acad-block:not(:has(#campus_yes:checked)) .his-acad-campus { display: none; }", page)
+        self.assertIn('id="campus_yes"', page)
+        self.assertRegex(page, r'class="his-acad-block">\s*<h2>[^<]*</h2>(?s:.*?)<div class="his-acad-campus">')
+
     def test_faculty_affairs_fill_in_for_a_teacher(self):
         # L'enseignant apporte sa reponse sur papier : les Affaires professorales la saisissent, a leur nom.
         clerk = self.users["hr"]
