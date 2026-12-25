@@ -200,6 +200,7 @@ class TestNextStep(RenewalMixin, ContractMixin, InterviewMixin, HisAcadCase):
 class TestTeacherSpace(RenewalMixin, ContractMixin, InterviewMixin, HisAcadCase, HttpCase):
     """/my/teaching: the path, and no empty box."""
 
+    UNLINKED = "No teaching file is linked to your account yet."
     BOXES = ("o_his_contracts", "o_his_attestations", "o_his_file", "o_his_sheets")
 
     @classmethod
@@ -245,6 +246,9 @@ class TestTeacherSpace(RenewalMixin, ContractMixin, InterviewMixin, HisAcadCase,
 
     def test_only_an_open_form(self):
         page = self._page()
+        self.assertNotIn(self.UNLINKED, page)
+        if "website" in self.env:  # le bandeau de his_website porte le nom de l'enseignant
+            self.assertRegex(page, r'(?s)class="his-web-band".*?<p>Espace Enseignant</p>')
         self.assertTrue(self._section(page, "o_his_todo"))
         path = self._section(page, "o_his_path")
         self.assertEqual(re.findall(r'<li class="is-(\w+)"', path), ["current", "next", "next", "next", "next"])
@@ -309,6 +313,7 @@ class TestTeacherSpace(RenewalMixin, ContractMixin, InterviewMixin, HisAcadCase,
     def test_an_account_without_a_teaching_file(self):
         self.person.sudo().partner_id = self.env["res.partner"].create({"name": "Elsewhere"})
         page = self._page()
+        self.assertIn(self.UNLINKED, page)
         self.assertNotIn("o_his_expect", page)
         self.assertNotIn("o_his_path", page)
 

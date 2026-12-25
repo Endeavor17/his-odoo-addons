@@ -109,6 +109,7 @@ class TeacherPortal(CustomerPortal):
         values.update(
             {
                 "page_name": "teaching",
+                "person": person,
                 "teaches": teaches,
                 "his_contact": teaches and self._his_contact(),
                 "sheets": sheets,
