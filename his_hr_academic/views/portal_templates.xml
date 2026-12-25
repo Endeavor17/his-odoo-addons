@@ -32,6 +32,74 @@
         </form>
     </template>
 
+    <!-- Qui contacter, en bas de chaque page de l'espace. his_contact vient des reglages (administrateur). -->
+    <template id="portal_contact" name="Teacher Space Contact" inherit_id="portal.portal_layout">
+        <xpath expr="//div[@id='wrap']/div[hasclass('container')]" position="inside">
+            <section t-if="his_contact" class="his-card o_his_contact mt-4">
+                <h2>Do you need help?</h2>
+                <p t-if="his_contact['name']" class="fw-bold mb-2" t-out="his_contact['name']"/>
+                <div class="d-flex flex-wrap gap-2">
+                    <a t-if="his_contact['phone']" t-attf-href="tel:#{his_contact['tel']}" class="btn btn-outline-primary rounded-0">
+                        <i class="fa fa-phone me-2" role="img" aria-label="Phone"/><span dir="ltr" t-out="his_contact['phone']"/>
+                    </a>
+                    <a t-if="his_contact['whatsapp']" t-attf-href="https://wa.me/#{his_contact['whatsapp']}" target="_blank" rel="noopener" class="btn btn-outline-primary rounded-0">
+                        <i class="fa fa-whatsapp me-2" role="img" aria-hidden="true"/><span dir="ltr">WhatsApp</span>
+                    </a>
+                    <a t-if="his_contact['email']" t-attf-href="mailto:#{his_contact['email']}" class="btn btn-outline-primary rounded-0 text-break">
+                        <i class="fa fa-envelope me-2" role="img" aria-label="E-mail"/><span dir="ltr" t-out="his_contact['email']"/>
+                    </a>
+                </div>
+            </section>
+        </xpath>
+    </template>
+
+    <!-- Ou en est l'enseignant (spec 2026-12-25, 3). Attend renewal, path (_his_next_step), todo : un point
+         « A faire » l'attend sur la page ; show_link : le bouton vers sa reponse. Aucune date promise. -->
+    <template id="portal_path" name="Teacher Path to the Next Contract">
+        <section class="his-card o_his_path">
+            <!-- bdi : apres un mot arabe, « 2026-2027 » se lirait « 2027-2026 ». -->
+            <h2>Teaching in <bdi t-out="renewal.next_semester_id.display_name"/></h2>
+            <t t-set="note" t-value="path['note']"/>
+            <t t-set="his_sentence">
+                <t t-if="note == 'answer'">Fill in the form by <span t-field="renewal.deadline"/>.</t>
+                <t t-elif="note == 'no_answer'">The form is closed and HIS has no answer from you.</t>
+                <t t-elif="note == 'decision'">HIS is studying your answer. You will receive an e-mail.</t>
+                <t t-elif="note == 'no'">You answered that you do not wish to keep teaching at HIS. HIS has received your answer.</t>
+                <t t-elif="note == 'no_confirmed'">HIS has confirmed that you will teach in this semester.</t>
+                <t t-elif="note == 'ended'">You will not teach at HIS in this semester. This space stays open for your documents.</t>
+                <t t-elif="note == 'offer'">HIS is preparing your teaching offer: modules, hours and pay. You will receive an e-mail.</t>
+                <t t-elif="note == 'offer_sent'">Your teaching offer waits for your answer.</t>
+                <t t-elif="note == 'declined'">You declined the teaching offer.</t>
+                <t t-elif="note == 'contract'">HIS is preparing your contract.</t>
+                <t t-elif="note == 'to_sign'">Your contract is ready. You sign it by hand, on paper, at HIS.</t>
+                <t t-elif="note == 'signed_by_you'">You have signed. HIS still has to sign.</t>
+                <t t-elif="note == 'signed'">Your contract is signed.</t>
+                <t t-elif="note == 'cancelled'">Your contract was cancelled. Contact HIS if you have a question.</t>
+            </t>
+            <p t-if="not path['steps'] or note == 'signed'" t-out="his_sentence"/>
+            <ol t-if="path['steps']" class="his-steps">
+                <li t-foreach="path['steps']" t-as="step" t-attf-class="is-#{step[1]}" t-att-aria-current="'step' if step[1] == 'current' else None">
+                    <span class="his-step-name">
+                        <t t-if="step[0] == 'answer'">Your answer</t>
+                        <t t-elif="step[0] == 'decision'">HIS decision</t>
+                        <t t-elif="step[0] == 'offer'">Teaching offer</t>
+                        <t t-elif="step[0] == 'contract'">Contract</t>
+                        <t t-elif="step[0] == 'signature'">Signature</t>
+                    </span>
+                    <span t-if="step[1] == 'done'" class="his-step-mark">Done</span>
+                    <span t-if="step[1] == 'current'" class="his-step-mark">You are here</span>
+                    <span t-if="step[1] == 'missing'" class="his-step-mark">No answer yet</span>
+                    <div t-if="step[1] == 'current'" class="his-step-text" t-out="his_sentence"/>
+                </li>
+            </ol>
+            <p t-if="todo" class="o_his_waiting mt-3 mb-0">HIS is waiting for something from you: see “To do” at the top of this page.</p>
+            <a t-if="show_link and renewal.answered_on" t-attf-href="/my/teaching/renewal/#{renewal.id}" class="btn btn-sm btn-outline-primary rounded-0 mt-3">
+                <t t-if="renewal._his_can_answer()">Change my answer</t>
+                <t t-else="">View my answer</t>
+            </a>
+        </section>
+    </template>
+
     <template id="portal_teaching" name="My Teaching">
         <t t-call="portal.portal_layout">
             <t t-set="his_teaching_title">My teaching</t>
@@ -50,14 +118,14 @@
                     <h2>To do</h2>
                     <div t-foreach="todo_offers" t-as="offer" class="his-row">
                         <div class="his-row-main">
-                            <div class="his-row-title">Teaching offer, <t t-out="offer.semester_id.display_name"/></div>
+                            <div class="his-row-title">Teaching offer, <bdi t-out="offer.semester_id.display_name"/></div>
                             <div class="his-row-sub"><span dir="ltr" t-out="offer.offer_number"/></div>
                         </div>
                         <a t-attf-href="/his/acad/offer/#{offer.offer_token}" class="btn btn-sm btn-primary rounded-0">Answer</a>
                     </div>
                     <div t-foreach="todo_renewals" t-as="renewal" class="his-row">
                         <div class="his-row-main">
-                            <div class="his-row-title">Teaching in <t t-out="renewal.next_semester_id.display_name"/></div>
+                            <div class="his-row-title">Teaching in <bdi t-out="renewal.next_semester_id.display_name"/></div>
                             <div class="his-row-sub">Answer by <span t-field="renewal.deadline"/></div>
                         </div>
                         <a t-attf-href="/my/teaching/renewal/#{renewal.id}" class="btn btn-sm btn-primary rounded-0">Answer</a>
@@ -72,9 +140,22 @@
                     </div>
                 </section>
 
-                <section class="his-card">
+                <t t-if="path" t-call="his_hr_academic.portal_path">
+                    <t t-set="renewal" t-value="path_renewal"/>
+                    <t t-set="todo" t-value="todo_offers or todo_pieces"/>
+                    <t t-set="show_link" t-value="True"/>
+                </t>
+
+                <!-- Une boite n'apparait qu'avec un contenu ; sinon, une phrase dit a quoi s'attendre, sauf
+                     apres un « non » ou une fin (ce serait promettre un contrat). -->
+                <t t-set="sent_pieces" t-value="pieces - todo_pieces"/>
+                <t t-set="accepted_sheets" t-value="sheets - todo_offers"/>
+                <section t-if="teaches and not (contracts or attestations or sent_pieces or accepted_sheets) and (not path or path['steps'])" class="his-card o_his_expect">
+                    <p class="mb-0">Your contracts, documents and teaching sheets will appear here when they are ready.</p>
+                </section>
+
+                <section t-if="contracts" class="his-card o_his_contracts">
                     <h2>My contracts</h2>
-                    <p t-if="not contracts" class="text-muted mb-0">No contract yet.</p>
                     <div t-foreach="contracts" t-as="contract" class="his-row">
                         <div class="his-row-main">
                             <div class="his-row-title"><span t-field="contract.kind"/></div>
@@ -87,9 +168,8 @@
                     </div>
                 </section>
 
-                <section class="his-card">
+                <section t-if="attestations" class="his-card o_his_attestations">
                     <h2>My attestations</h2>
-                    <p t-if="not attestations" class="text-muted mb-0">No attestation yet.</p>
                     <div t-foreach="attestations" t-as="attestation" class="his-row">
                         <div class="his-row-main">
                             <div class="his-row-title"><span dir="ltr" t-out="attestation.name"/></div>
@@ -99,35 +179,16 @@
                     </div>
                 </section>
 
-                <t t-set="sent_pieces" t-value="pieces - todo_pieces"/>
-                <section t-if="sent_pieces or not todo_pieces" class="his-card">
+                <section t-if="sent_pieces" class="his-card o_his_file">
                     <h2>My file</h2>
-                    <p t-if="not sent_pieces" class="text-muted mb-0">Nothing to send.</p>
                     <div t-foreach="sent_pieces" t-as="piece" class="his-row">
                         <div class="his-row-main" t-field="piece.type_id.name"/>
                         <span t-attf-class="his-status #{'is-done' if piece.state == 'accepted' else 'is-wait'}" t-field="piece.state"/>
                     </div>
                 </section>
 
-                <section t-if="renewals - todo_renewals" class="his-card">
-                    <h2>Next semester</h2>
-                    <div t-foreach="renewals - todo_renewals" t-as="renewal" class="his-row">
-                        <div class="his-row-main">
-                            <div class="his-row-title" t-out="renewal.next_semester_id.display_name"/>
-                            <div class="his-row-sub">Answer by <span t-field="renewal.deadline"/></div>
-                        </div>
-                        <span t-if="renewal.answered_on" class="his-status is-done">Answer received</span>
-                        <a t-attf-href="/my/teaching/renewal/#{renewal.id}" class="btn btn-sm btn-outline-primary rounded-0">
-                            <t t-if="renewal._his_can_answer()">Change my answer</t>
-                            <t t-else="">View</t>
-                        </a>
-                    </div>
-                </section>
-
-                <section class="his-card">
+                <section t-if="accepted_sheets" class="his-card o_his_sheets">
                     <h2>My teaching sheets</h2>
-                    <t t-set="accepted_sheets" t-value="sheets - todo_offers"/>
-                    <p t-if="not accepted_sheets" class="text-muted mb-0">No teaching sheet yet.</p>
                     <t t-foreach="accepted_sheets" t-as="sheet">
                         <h3 class="h6 fw-bold mt-3"><t t-out="sheet.semester_id.display_name"/> · <span dir="ltr" t-out="sheet.offer_number or sheet.name"/></h3>
                         <div t-foreach="sheet.line_ids" t-as="line" class="his-row">
@@ -144,18 +205,36 @@
                         </div>
                     </t>
                 </section>
+
+                <t t-set="earlier" t-value="renewals - todo_renewals - (path_renewal if path else renewals.browse())"/>
+                <section t-if="earlier" class="his-card o_his_earlier">
+                    <h2>Earlier answers</h2>
+                    <div t-foreach="earlier" t-as="renewal" class="his-row">
+                        <div class="his-row-main">
+                            <div class="his-row-title" t-out="renewal.next_semester_id.display_name"/>
+                        </div>
+                        <span t-if="renewal.answered_on" class="his-status is-done">Answer received</span>
+                        <a t-attf-href="/my/teaching/renewal/#{renewal.id}" class="btn btn-sm btn-outline-primary rounded-0">
+                            <t t-if="renewal._his_can_answer()">Change my answer</t>
+                            <t t-else="">View my answer</t>
+                        </a>
+                    </div>
+                </section>
             </div>
         </t>
     </template>
 
     <template id="portal_renewal" name="Renewal Survey">
         <t t-call="portal.portal_layout">
-            <t t-set="his_renewal_title">Teaching in <t t-out="renewal.next_semester_id.display_name"/></t>
+            <t t-set="his_renewal_title">Teaching in <bdi t-out="renewal.next_semester_id.display_name"/></t>
             <t t-set="his_page_title" t-value="his_renewal_title"/>
             <t t-set="his_page_text" t-value="renewal.person_id.name"/>
+            <div t-if="path" class="mt-3">
+                <t t-call="his_hr_academic.portal_path"/>
+            </div>
             <div class="o_his_portal_teaching his-card mt-3">
                 <p>Answer by <b t-field="renewal.deadline"/></p>
-                <div t-if="saved" class="alert alert-success rounded-0">Thank you: your answer was received. You can change it until the deadline.</div>
+                <div t-if="saved" class="alert alert-success rounded-0">Thank you: your answer was received. You can change it until the deadline, as long as HIS has not decided yet.</div>
                 <div t-foreach="errors" t-as="error" class="alert alert-danger rounded-0" t-out="error"/>
                 <div t-if="not can_answer" class="alert alert-info rounded-0">The survey is closed.</div>
                 <t t-call="his_hr_academic.application_style"/>
@@ -176,53 +255,66 @@
                                 <label class="form-check-label" for="cw_no">No</label>
                             </div>
                         </div>
-                        <div class="mb-3">
-                            <label class="form-label fw-bold" for="faculty_id">Department you wish to teach in</label>
-                            <select class="form-select" name="faculty_id" id="faculty_id">
-                                <option value="">-</option>
-                                <option t-foreach="faculties" t-as="fac" t-att-value="fac.id" t-att-selected="fac.id == v['faculty_id']" t-out="fac.name"/>
-                            </select>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label fw-bold">Modules you wish to teach, first choice first (up to three)</label>
-                            <t t-foreach="ranks" t-as="rank">
-                                <t t-call="his_hr_academic.wish_fields">
-                                    <t t-set="prefix" t-value="''"/>
-                                    <t t-set="w" t-value="v['wishes'][rank - 1] if len(v['wishes']) &gt;= rank else {}"/>
-                                    <t t-set="groups" t-value="module_groups"/>
+                        <div class="his-acad-continue">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold" for="faculty_id">Department you wish to teach in</label>
+                                <select class="form-select" name="faculty_id" id="faculty_id">
+                                    <option value="">-</option>
+                                    <option t-foreach="faculties" t-as="fac" t-att-value="fac.id" t-att-selected="fac.id == v['faculty_id']" t-out="fac.name"/>
+                                </select>
+                            </div>
+                            <div class="mb-3 his-acad-modules">
+                                <label class="form-label fw-bold">Modules you wish to teach, first choice first (up to three)</label>
+                                <p class="his-acad-modules-emptied alert alert-warning rounded-0" role="status" hidden="hidden">You changed the department: choose your modules again.</p>
+                                <t t-foreach="ranks" t-as="rank">
+                                    <t t-set="his_wish">
+                                        <t t-call="his_hr_academic.wish_fields">
+                                            <t t-set="prefix" t-value="''"/>
+                                            <t t-set="w" t-value="v['wishes'][rank - 1] if len(v['wishes']) &gt;= rank else {}"/>
+                                            <t t-set="groups" t-value="module_groups"/>
+                                        </t>
+                                    </t>
+                                    <t t-if="rank == 1" t-out="his_wish"/>
+                                    <details t-else="" class="his-acad-more" t-att-open="'open' if last_rank &gt;= rank else None">
+                                        <summary><t t-if="rank == 2">Add a second choice</t><t t-else="">Add a third choice</t></summary>
+                                        <t t-out="his_wish"/>
+                                    </details>
                                 </t>
-                            </t>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label fw-bold">When are you available?</label>
-                            <div class="d-flex flex-wrap gap-3">
-                                <div t-foreach="dayparts" t-as="part" class="form-check">
-                                    <input class="form-check-input" type="checkbox" name="daypart_ids"
-                                        t-att-id="'dp_%s' % part.id" t-att-value="part.id" t-att-checked="part.id in v['daypart_ids']"/>
-                                    <label class="form-check-label" t-att-for="'dp_%s' % part.id" t-out="part.name"/>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">When are you available?</label>
+                                <div class="d-flex flex-wrap gap-3">
+                                    <div t-foreach="dayparts" t-as="part" class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="daypart_ids"
+                                            t-att-id="'dp_%s' % part.id" t-att-value="part.id" t-att-checked="part.id in v['daypart_ids']"/>
+                                        <label class="form-check-label" t-att-for="'dp_%s' % part.id" t-out="part.name"/>
+                                    </div>
+                                </div>
+                                <div class="form-check mt-2">
+                                    <input class="form-check-input" type="checkbox" name="days_unknown" id="days_unknown" t-att-checked="v['days_unknown']"/>
+                                    <label class="form-check-label" for="days_unknown">I can't say yet: it depends on my timetable at my home university</label>
                                 </div>
                             </div>
-                            <div class="form-check mt-2">
-                                <input class="form-check-input" type="checkbox" name="days_unknown" id="days_unknown" t-att-checked="v['days_unknown']"/>
-                                <label class="form-check-label" for="days_unknown">I can't say yet: it depends on my timetable at my home university</label>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold" for="weekly_hours">Hours you can teach per week</label>
+                                <!-- Du texte, pas un nombre : cache apres un « non », un nombre hors bornes bloquerait l'envoi. -->
+                                <input type="text" inputmode="numeric" maxlength="10" name="weekly_hours" id="weekly_hours" class="form-control rounded-0" t-att-value="v['weekly_hours']"/>
+                                <div class="form-check mt-2">
+                                    <input class="form-check-input" type="checkbox" name="hours_unknown" id="hours_unknown" t-att-checked="v['hours_unknown']"/>
+                                    <label class="form-check-label" for="hours_unknown">I can't say yet</label>
+                                </div>
                             </div>
+                            <t t-call="his_hr_academic.campus_fields"/>
                         </div>
-                        <div class="mb-3">
-                            <label class="form-label fw-bold" for="weekly_hours">Hours you can teach per week</label>
-                            <input type="number" min="0" max="40" name="weekly_hours" id="weekly_hours" class="form-control rounded-0" t-att-value="v['weekly_hours']"/>
-                            <div class="form-check mt-2">
-                                <input class="form-check-input" type="checkbox" name="hours_unknown" id="hours_unknown" t-att-checked="v['hours_unknown']"/>
-                                <label class="form-check-label" for="hours_unknown">I can't say yet</label>
-                            </div>
-                        </div>
-                        <t t-call="his_hr_academic.campus_fields"/>
                         <div class="mb-3">
                             <label class="form-label fw-bold" for="comment">Comment</label>
-                            <textarea name="comment" id="comment" rows="3" class="form-control rounded-0" t-out="v['comment']"/>
+                            <textarea name="comment" id="comment" rows="3" maxlength="2000" class="form-control rounded-0" t-out="v['comment']"/>
                         </div>
                         <button t-if="can_answer" type="submit" class="btn btn-primary rounded-0">Send my answer</button>
                     </fieldset>
                 </form>
+                <!-- Charge seul, avec la version : le paquet du site arrive tard en 3G et un fichier reste 7 jours en cache. -->
+                <script t-attf-src="/his_hr_academic/static/src/js/renewal_form.js?v=#{version}" defer="defer"/>
             </div>
         </t>
     </template>

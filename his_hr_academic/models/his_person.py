@@ -1,4 +1,4 @@
-from odoo import _, api, models
+from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
 TEACHER_TYPES = ("enseignant", "employe")  # staff who teach are "employe" persons
@@ -21,6 +21,9 @@ def own_persons(env):
 
 class HisPerson(models.Model):
     _inherit = "his.person"
+
+    # Ce que HIS sait deja, propose dans le sondage de renouvellement (charge par script, sans ecran).
+    his_acad_university_id = fields.Many2one("his.acad.university", string="Home University", ondelete="restrict")
 
     @api.model
     def web_name_search(self, name, specification, domain=None, operator="ilike", limit=100):

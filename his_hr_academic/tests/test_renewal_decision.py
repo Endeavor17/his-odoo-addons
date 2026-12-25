@@ -84,8 +84,8 @@ class TestRenewalDecision(RenewalMixin, ContractMixin, InterviewMixin, HisAcadCa
         self.assertEqual(self.renewal.state, "ended")
 
     def test_decision_mails(self):
+        self._answer()  # mailed too: the count starts after it
         before = len(self._decision_mails())
-        self._answer()
         self._head().action_his_continue_conditional(reason="Assiduite a ameliorer")
         self.assertEqual(self.renewal.condition, "Assiduite a ameliorer")
         mail = self._decision_mails()[:1]

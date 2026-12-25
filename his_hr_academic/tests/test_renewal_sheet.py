@@ -125,9 +125,48 @@ class TestRenewalProfile(RenewalMixin, ContractMixin, InterviewMixin, HisAcadCas
         values = renewal._his_survey_values()
         self.assertEqual(values["university_id"], self.env.ref("his_hr_academic.university_003").id)
         self.assertEqual((values["specialization"], values["years_teaching"]), ("Graph theory", 11))
+        # HIS's own record of the home university comes after the teacher's word.
+        person.his_acad_university_id = self.env.ref("his_hr_academic.university_004")
+        self.assertEqual(
+            renewal._his_survey_values()["university_id"], self.env.ref("his_hr_academic.university_003").id
+        )
         # Once answered, the survey shows the answer.
         renewal._his_portal_answer({**profile(self.env), "continue_wish": "no"}, today=TODAY)
         self.assertEqual(renewal._his_survey_values()["name_ar"], "أستاذ التجديد")
+
+    def test_home_university_from_the_first_source_that_has_one(self):
+        renewal = self._renewal()
+        person = renewal.person_id.sudo()
+
+        def known():
+            values = renewal._his_survey_values()
+            return values["university_id"], values["university_other"]
+
+        self.assertEqual(known(), (False, ""))
+        listed, loaded = (self.env.ref(f"his_hr_academic.university_00{i}") for i in (5, 6))
+        person.his_acad_university_id = loaded
+        self.assertEqual(known(), (loaded.id, ""))
+        earlier = self.env["his.academic.semester"].create(
+            {"academic_year": "2025-2026", "season": "fall", "date_start": "2025-10-01", "date_end": "2026-01-31"}
+        )
+        previous = renewal.create(
+            {
+                "person_id": person.id,
+                "semester_id": earlier.id,
+                "next_semester_id": self.semester.id,
+                "his_acad_university_id": listed.id,
+            }
+        )
+        self.assertEqual(known(), (loaded.id, ""), "not answered: not the teacher's word")
+        previous.answered_at = "2026-01-10 10:00:00"
+        self.assertEqual(known(), (listed.id, ""))
+        listed.active = False
+        self.assertEqual(known(), (loaded.id, ""), "an archived university is not proposed")
+        previous.write({"his_acad_university_id": False, "his_acad_university_other": "Elsewhere"})
+        self.assertEqual(known(), (False, "Elsewhere"))
+        loaded.active = False
+        previous.answered_at = False
+        self.assertEqual(known(), (False, ""))
 
 
 def col(letters):

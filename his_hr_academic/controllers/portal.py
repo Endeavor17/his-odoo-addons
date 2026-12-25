@@ -1,11 +1,17 @@
 import base64
+import re
 
 from odoo import http
 from odoo.addons.portal.controllers.portal import CustomerPortal
 from odoo.http import request
+from odoo.modules.module import Manifest
 
 from ..models.his_acad_import import _faculty_affairs_user
-from .application import HisAcadApplication
+from ..models.his_acad_profile import MAX_ONLINE_WISHES
+from ..models.his_person import TEACHER_TYPES
+from ..models.hr_applicant import MAX_WISHES
+from .application import HisAcadApplication, wishes_from_post
+from .web import HisTeacherHome
 
 MAX_PIECE = 5 * 1024 * 1024
 # The file is checked by its first bytes AND its extension; it is stored under our own name.
@@ -15,9 +21,37 @@ VISIBLE_STATES = ("documents", "complete", "generated", "convened", "signing", "
 UPLOAD_STATES = ("missing", "rejected")
 
 
+def western_digits(text):
+    """A number typed with Arabic digits, as a phone link needs it."""
+    return "".join(str(int(c)) if c.isdecimal() else c for c in text or "")
+
+
+def whatsapp_number(text):
+    """The number wa.me wants: international, digits only. A national number is an Algerian one."""
+    digits = re.sub(r"^00", "", re.sub(r"\D", "", western_digits(text)))
+    return re.sub(r"^(2130|0|(?=[567]\d{8}$))", "213", digits)
+
+
 class TeacherPortal(CustomerPortal):
     """The teacher's space (R5-14): their sheets, contracts and pieces. Everything is read in
     sudo after checking that the record belongs to the logged-in person; no portal ACL."""
+
+    def _his_contact(self):
+        """Whom to contact, as an administrator set it; False when nothing is set."""
+        get = request.env["ir.config_parameter"].sudo().get_param
+        contact = {
+            key: (get(f"his_hr_academic.contact_{key}") or "").strip() for key in ("name", "phone", "whatsapp", "email")
+        }
+        contact["whatsapp"] = whatsapp_number(contact["whatsapp"])
+        contact["tel"] = re.sub(r"[^+\d]", "", western_digits(contact["phone"]))
+        return any(contact.values()) and contact
+
+    def _prepare_portal_layout_values(self):
+        # Les pages du compte (accueil, coordonnees, securite) : pour un enseignant seulement.
+        values = super()._prepare_portal_layout_values()
+        if HisTeacherHome._his_is_teacher(request.env.uid):
+            values["his_contact"] = self._his_contact()
+        return values
 
     def _his_teacher_lang(self):
         """The website takes the language from the frontend_lang cookie first (often the public
@@ -68,17 +102,24 @@ class TeacherPortal(CustomerPortal):
     def his_teaching(self, **kw):
         self._his_teacher_lang()
         person, sheets, contracts, pieces = self._his_records()
+        renewals = self._his_renewals(person)
+        # Le pied de page du site mene aussi les etudiants ici.
+        teaches = person and person.type_personne in TEACHER_TYPES
         values = self._prepare_portal_layout_values()
         values.update(
             {
                 "page_name": "teaching",
-                "person": person,
+                "teaches": teaches,
+                "his_contact": teaches and self._his_contact(),
                 "sheets": sheets,
                 "contracts": contracts,
                 "pieces": pieces,
                 "upload_states": UPLOAD_STATES,
                 "message": kw.get("message"),
-                "renewals": self._his_renewals(person),
+                "renewals": renewals,
+                # Le dernier renouvellement ouvert porte la carte ; les autres sont des reponses passees.
+                "path_renewal": renewals[:1],
+                "path": renewals[:1] and renewals[:1]._his_next_step(),
                 "attestations": self._his_attestations(person),
             }
         )
@@ -108,6 +149,16 @@ class TeacherPortal(CustomerPortal):
         except (TypeError, ValueError):
             return 0
 
+    @staticmethod
+    def _his_last_rank(wishes):
+        """The last choice that holds something, a module or only an answer (0 years is one)."""
+        used = [
+            rank
+            for rank, wish in enumerate(wishes, 1)
+            if any(wish[key] for key in wish) or wish.get("years_taught") is not None
+        ]
+        return max(used, default=1)
+
     def _his_renewal_page(self, renewal, values=None, errors=(), saved=False):
         """10.1: the renewal survey; read only once closed (deadline passed or decided)."""
         self._his_teacher_lang()
@@ -118,9 +169,14 @@ class TeacherPortal(CustomerPortal):
         page.update(
             {
                 "page_name": "teaching_renewal",
+                "his_contact": self._his_contact(),
                 "renewal": renewal,
                 "can_answer": renewal._his_can_answer(),
+                # Sans « A faire » : ce bloc est sur l'autre page, et celui qui ouvre celle-ci peut etre un agent.
+                "path": renewal.answered_on and renewal._his_next_step(),
                 "v": values,
+                "last_rank": self._his_last_rank(values["wishes"]),
+                "version": Manifest.for_addon("his_hr_academic")["version"],
                 "errors": list(errors),
                 "saved": saved,
                 # Les listes du formulaire partage (profil, modules, Campus+).
@@ -159,7 +215,16 @@ class TeacherPortal(CustomerPortal):
             "comment": post.get("comment") or "",
         }
         errors = renewal._his_portal_answer(values)
-        return self._his_renewal_page(renewal, None if not errors else values, errors, saved=not errors)
+        if not errors:
+            return self._his_renewal_page(renewal, saved=True)
+        # Montre comme tape : chaque choix a son rang, meme sans module, et les heures meme illisibles.
+        typed = {
+            **values,
+            "wishes": wishes_from_post(post, "", MAX_WISHES, keep_empty=True),
+            "online_wishes": wishes_from_post(post, "o", MAX_ONLINE_WISHES, keep_empty=True),
+            "weekly_hours": post.get("weekly_hours") or "",
+        }
+        return self._his_renewal_page(renewal, typed, errors)
 
     def _his_own(self, record):
         person = self._his_person()

@@ -1,6 +1,7 @@
 import re
 from datetime import date
 
+from lxml import html
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import HttpCase, tagged
 from odoo.tools import mute_logger
@@ -438,6 +439,146 @@ class TestRenewalPortal(RenewalMixin, ContractMixin, InterviewMixin, HisAcadCase
         self.assertIn(".his-acad-block:not(:has(#campus_yes:checked)) .his-acad-campus { display: none; }", page)
         self.assertIn('id="campus_yes"', page)
         self.assertRegex(page, r'class="his-acad-block">\s*<h2>[^<]*</h2>(?s:.*?)<div class="his-acad-campus">')
+
+    def _post(self, **values):
+        """The form sent by the teacher; a digital course makes the Campus+ part appear."""
+        self._login()
+        url = f"/my/teaching/renewal/{self.my_renewal.id}"
+        data = {k: v for k, v in profile(self.env).items() if v}
+        return self.url_open(url, data={**data, "csrf_token": self._csrf(url), **values})
+
+    def _online_module(self):
+        module = self.env["his.academic.module"].create(
+            {"code": "ONLP1", "name": "Online portal module", "faculty_id": self.mod_a.faculty_id.id}
+        )
+        group = self.env["his.academic.group"].create({"name": "L1-ONP-G1-FR", "semester_id": self.semester.id})
+        self.env["his.academic.course"].create(
+            {"semester_id": self.semester.id, "group_id": group.id, "module_id": module.id, "mode": "digital"}
+        )
+        return module
+
+    def test_yes_opens_the_rest_and_nothing_hidden_blocks_sending(self):
+        self._online_module()
+        self._login()
+        page = self.url_open(f"/my/teaching/renewal/{self.my_renewal.id}").text
+        self.assertIn(".his-acad-renewal:not(:has(#cw_yes:checked)) .his-acad-continue { display: none; }", page)
+        self.assertRegex(page, r'class="his-acad his-acad-renewal"')
+        self.assertIn('id="cw_yes"', page)
+        (hidden,) = html.fromstring(page).find_class("his-acad-continue")
+        hidden = html.tostring(hidden, encoding="unicode", with_tail=False)
+        for name in ("faculty_id", "module_1", "module_3", "daypart_ids", "days_unknown", "weekly_hours", "campus"):
+            self.assertIn(f'name="{name}"', hidden)
+        for name in ("phone", "continue_wish", "comment"):
+            self.assertNotIn(f'name="{name}"', hidden)
+        # Un champ cache que le navigateur refuse bloque l'envoi sans rien dire.
+        self.assertNotRegex(hidden, r'required=|type="number"|type="email"|pattern=|\bmin=|\bmax=')
+
+    def test_script_knows_the_department_of_each_module(self):
+        self._login()
+        page = self.url_open(f"/my/teaching/renewal/{self.my_renewal.id}").text
+        self.assertRegex(page, r'src="/his_hr_academic/static/src/js/renewal_form\.js\?v=19\.[\d.]+"')
+        self.assertRegex(page, rf'<optgroup[^>]*data-faculty="{self.mod_a.faculty_id.id}"')
+        for hook in ("his-acad-modules", "his-acad-modules-emptied", "his-acad-wish"):
+            self.assertRegex(page, rf'class="[^"]*\b{hook}\b[^-]')
+
+    def _choices(self, page):
+        """Whether choices 2 and 3 are open."""
+        return ["open" in tag for tag in re.findall(r"<details[^>]*his-acad-more[^>]*>", page)]
+
+    def test_second_and_third_choice_open_when_they_hold_something(self):
+        self._login()
+        url = f"/my/teaching/renewal/{self.my_renewal.id}"
+        self.assertEqual(self._choices(self.url_open(url).text), [False, False])
+        one = {"module_1": self.mod_a.id, "taught_1": "yes", "continue_wish": "yes"}
+        self.assertEqual(self._choices(self._post(**one).text), [False, False], "an error, only the first is used")
+        self.assertEqual(self._choices(self._post(**one, years_2="0").text), [True, False])
+        self.assertEqual(self._choices(self._post(**one, module_3=self.mod_b.id).text), [True, True])
+
+    def test_nothing_typed_is_lost_after_an_error(self):
+        online = self._online_module()
+        for hours in ("5.5", "abc", "50"):
+            page = self._post(
+                continue_wish="yes",
+                weekly_hours=hours,
+                module_1=self.mod_a.id,
+                taught_2="yes",
+                lang_2="fr_en",
+                years_2="0",
+                campus="yes",
+                omodule_2=online.id,
+                oinspec_1="no",
+                comment="Le matin",
+            )
+            self.assertEqual(page.status_code, 200)
+            self.assertIn("alert-danger", page.text)
+            self.assertRegex(page.text, rf'name="weekly_hours"[^>]*value="{re.escape(hours)}"')
+            self.assertRegex(page.text, r'name="taught_2" value="yes"[^>]*checked')
+            self.assertRegex(page.text, r'(?s)name="lang_2".*?value="fr_en"[^>]*selected')
+            self.assertRegex(page.text, r'name="oinspec_1" value="no"[^>]*checked')
+            self.assertRegex(page.text, rf'(?s)id="omodule_2".*?value="{online.id}"[^>]*selected')
+            self.assertIn("Le matin", page.text)
+        self.assertEqual(self.my_renewal.state, "form_sent")
+
+    def test_one_module_is_enough(self):
+        page = self._post(
+            continue_wish="yes",
+            faculty_id=self.mod_a.faculty_id.id,
+            weekly_hours="6",
+            module_1=self.mod_a.id,
+            taught_1="yes",
+            inspec_1="yes",
+            lang_1="fr",
+            years_1="1",
+        )
+        self.assertNotIn("alert-danger", page.text)
+        self.assertEqual((self.my_renewal.wish_ids.module_id, self.my_renewal.weekly_hours), (self.mod_a, 6))
+
+    def test_the_page_stores_what_the_same_choices_always_stored(self):
+        online = self._online_module()
+        tool = self.env.ref("his_hr_academic.tool_quiz")
+        campus = {
+            "campus": "yes",
+            "flipped_level": "good",
+            "flipped_definition": "Course before class",
+            "redesigned": "no",
+            "concerns": "Network",
+            "handling": "Videos",
+            "recorded_before": "yes",
+            "recording_ok": "yes",
+            "level_ar": "fluent",
+            "level_fr": "basic",
+            "level_en": "basic",
+        }
+        part = self.env["his.acad.daypart"].search([], limit=1)
+        answer = {
+            **profile(self.env),
+            **campus,
+            "faculty_id": self.mod_a.faculty_id.id,
+            "continue_wish": "yes",
+            "weekly_hours": 6,
+            "comment": "ok",
+        }
+        details = {"taught": "yes", "inspec": "yes", "lang": "fr", "years": "1"}
+        posted = {k: v for k, v in answer.items() if v}
+        for prefix, rank, module in (("", 1, self.mod_b), ("", 2, self.mod_a), ("o", 1, online)):
+            posted[f"{prefix}module_{rank}"] = module.id
+            posted.update({f"{prefix}{key}_{rank}": value for key, value in details.items()})
+        self._post(**posted, daypart_ids=part.id, tool_ids=tool.id)
+        errors = self.other_renewal._his_portal_answer(
+            {
+                **answer,
+                "wishes": wishes(self.mod_b, self.mod_a),
+                "online_wishes": wishes(online),
+                "daypart_ids": part.ids,
+                "tool_ids": tool.ids,
+            }
+        )
+        self.assertEqual(errors, [])
+        self.assertEqual(self.my_renewal._his_survey_values(), self.other_renewal._his_survey_values())
+        mine, other = self.my_renewal._his_sheet_row(), self.other_renewal._his_sheet_row()
+        self.assertEqual(len(mine), 125)
+        # A : l'heure ; C et D : le nom et l'adresse de chacun.
+        self.assertEqual(mine[1:2] + mine[4:], other[1:2] + other[4:])
 
     def test_faculty_affairs_fill_in_for_a_teacher(self):
         # L'enseignant apporte sa reponse sur papier : les Affaires professorales la saisissent, a leur nom.

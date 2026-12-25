@@ -1,6 +1,6 @@
 {
     "name": "HIS Website",
-    "version": "19.0.1.2.0",
+    "version": "19.0.1.3.0",
     "summary": "The public site as the HIS careers and teacher space: HIS palette, header, footer and home page",
     "author": "HIS",
     "category": "Website",
