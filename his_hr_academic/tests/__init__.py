@@ -20,6 +20,7 @@ from . import (
     test_mission,
     test_module_changes,
     test_need,
+    test_next_step,
     test_offer,
     test_pay_run,
     test_pay_settings,

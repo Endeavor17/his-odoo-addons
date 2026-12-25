@@ -4,6 +4,8 @@ from odoo import _, api, fields, models
 from odoo.addons.his_hr_dossier.models.lang import his_lang
 from odoo.exceptions import AccessError, UserError
 
+from .his_acad_contract import SIGNED_STATES
+from .his_acad_contract import STATES as CONTRACT_STATES
 from .his_acad_need import check_group
 from .his_acad_profile import CAMPUS_FIELDS, MAX_ONLINE_WISHES
 from .his_acad_sheet_row import renewal_row
@@ -22,6 +24,19 @@ RENEWAL_STATES = [
 OPEN_STATES = ("form_sent", "answered")
 # Contracts whose teachers are asked (R7-5): signed or later.
 TAUGHT_STATES = ("signed", "copies", "notified", "handed")
+# Le chemin montre a l'enseignant (spec 2026-12-25, 3) : l'etape en cours pour chaque phrase ; une
+# phrase absente d'ici n'a plus d'etapes devant elle.
+PATH_STEPS = ("answer", "decision", "offer", "contract", "signature")
+NOTE_STEP = {
+    "answer": "answer",
+    "decision": "decision",
+    "offer": "offer",
+    "offer_sent": "offer",
+    "contract": "contract",
+    "to_sign": "signature",
+    "signed_by_you": "signature",
+    "signed": "done",
+}
 REMINDER_DAYS = 3
 MAX_WEEKLY_HOURS = 40
 # Faculty Affairs write only the archive box; everything else changes through the buttons (sudo).
@@ -133,6 +148,63 @@ class HisAcadRenewal(models.Model):
         self.ensure_one()
         today = today or self._his_today()
         return self.state in OPEN_STATES and bool(self.deadline) and today <= self.deadline
+
+    def _his_next_step(self):
+        """What the teacher's space shows: {"steps": [(key, done|current|next|missing)], "note": key}.
+        Offers and contracts first, the renewal's own state after: they may exist while it still
+        waits. No step after a "no" or when the way stops. False: nothing to show any more."""
+        self.ensure_one()
+        renewal = self.sudo()
+        semester = renewal.next_semester_id
+        Sheet, mine = self.env["his.acad.sheet"].sudo(), [("person_id", "=", renewal.person_id.id)]
+        back = [("state", "in", ("sent", "accepted")), ("semester_id.date_start", ">", semester.date_start)]
+        if not semester or Sheet.search_count([*mine, *back], limit=1):
+            return False
+        mine.append(("semester_id", "=", semester.id))
+        offers = Sheet.search(
+            [*mine, ("source", "not in", ("flp", "change")), ("replaced_by_id", "=", False)], order="id desc"
+        )
+        offer = offers.filtered(lambda s: s.state == "sent")[:1] or offers[:1]
+        every = self.env["his.acad.contract"].sudo().search(mine)
+        order = [state for state, _label in CONTRACT_STATES]
+        contracts = every.filtered(lambda c: c.state != "cancelled").sorted(
+            lambda c: (order.index(c.state), bool(c.teacher_signed_on))
+        )
+        note = renewal._his_next_note(offer, every, contracts[:1])
+        step = NOTE_STEP.get(note)
+        if renewal.continue_wish == "no" and note != "offer_sent" and step:
+            note = "no" if note == "decision" else "no_confirmed"
+        if renewal.continue_wish == "no" or not step:
+            return {"steps": [], "note": note}
+        keys = [key for key in PATH_STEPS if key != "offer" or offer or not contracts]
+        at = keys.index(step) if step in keys else len(keys)
+        steps = [(key, "done" if i < at else "current" if i == at else "next") for i, key in enumerate(keys)]
+        if at and not renewal.answered_on:
+            steps[0] = ("answer", "missing")
+        return {"steps": steps, "note": note}
+
+    def _his_next_note(self, offer, every, contract):
+        """The sentence, from the offer that counts, every contract of the semester and the least
+        advanced one still alive."""
+        if offer.state == "sent":
+            return "offer_sent"
+        if contract.state in SIGNED_STATES:
+            return "signed"
+        if contract.state == "signing" or (contract.state in ("generated", "convened") and contract.teacher_signed_on):
+            return "signed_by_you"
+        if contract.state in ("generated", "convened"):
+            return "to_sign"
+        if contract or (offer.state == "accepted" and not offer.line_ids.contract_id):
+            return "contract"
+        if self.state in ("ended", "collected", "archived"):
+            return "ended"
+        if self.state == "form_sent":
+            return "answer" if self._his_can_answer() else "no_answer"
+        if self.state == "answered":
+            return "decision"
+        if offer.state == "declined":
+            return "declined"
+        return "cancelled" if every and offer.state in (False, "accepted") else "offer"
 
     @api.model
     def _selection_his_acad_grade(self):
