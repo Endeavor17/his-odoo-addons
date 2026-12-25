@@ -5,16 +5,16 @@ modules, deployment, current state and known gaps. **Keep it current**: update
 the "State" and "Open items" sections in the same PR as the work that changes
 them.
 
-- Last updated: **2026-12-25** (2): **teacher space, part 1** (branch `feature/teacher-space-part1`, `his_hr_academic`
+- Last updated: **2026-12-26**: **teacher space, part 1** (branch `feature/teacher-space-part1`, `his_hr_academic`
   19.0.1.13.2, `his_website` 19.0.1.3.0, spec and plan `docs/superpowers/*/2026-12-25-teacher-space-part1*`). `/my/teaching`
   shows where the teacher stands (answer, decision, offer, contract, signature) from the real records, and boxes only when
   they contain something. Renewal form: the rest opens after a "yes", only the modules of the chosen department, choices 2
   and 3 on demand, home university filled in when known, nothing typed is lost after an error. Contact box on every page of
   the space (Settings > General Settings > Teacher Space Contact, empty by default). A queued mail confirms each new or changed
-  answer. Staging only. **For production, when the Director says so**: tag, `-u his_hr_academic,his_website`, the four contact settings,
-  the sender and reply address of the new template `mail_template_acad_renewal_received` (the private script that set the 15
-  others), the home universities on `his.person.his_acad_university_id`, new pictures in the teachers' guide.
-- 2026-12-25: **production is online** (since 2026-12-24, now `v2026.12.25`; server facts in `his-infra`), and the first
+  answer. A teacher always lands in the space after a login, and skips the login page when already logged in. **In production since
+  2026-12-26 (`v2026.12.26`)**, checked there with a fictional teacher, then removed. Set there: sender of the new template, home
+  universities of the batch. Still empty: the four contact settings.
+- 2026-12-25: **production is online** (since 2026-12-24; server facts in `his-infra`), and the first
   teacher batch is ready: 15 Law teachers answer the renewal survey for Spring 2027; the mails wait for the Director's word.
   Facts for whoever continues: "Open Renewal Survey" only takes teachers with a signed contract **in Odoo**, and production
   has none, so the batch is opened by a script kept outside this public repo; a link `/ar/web/login?login=<address>` opens the
