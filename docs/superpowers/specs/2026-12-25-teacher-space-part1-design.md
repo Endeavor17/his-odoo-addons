@@ -38,7 +38,8 @@ the renewal still waits, and the card must not contradict the page around it.
 
 What is looked at, for the same teacher and the next semester: *contracts* = every contract or amendment not cancelled; *offer* =
 the one waiting for an answer, else the newest, among sheets that are neither FLP rows nor change offers nor replaced by a new
-offer. *Live* = a contract, an offer waiting, or an accepted offer whose contract is not made yet.
+offer. As long as HIS has not decided to continue, a contract file that comes from the FLP sheet and that the teacher cannot see yet
+does not count: nobody decided anything. *Live* = a contract, an offer waiting, or an accepted offer whose contract is not made yet.
 
 In this order:
 
@@ -121,7 +122,8 @@ every setting whose name starts with `his_hr_`. *C15*: one contact for the whole
 employs teachers; not in the HR Files settings, which HR Admin may also change.
 
 - Shown at the bottom of every page of the space: `/my/teaching`, the renewal form, and the account pages of a teacher
-  (`/my/home`, details, security). Never to a student or to staff outside the teaching pages.
+  (`/my/home`, details, security). Never to a student, who reaches `/my/teaching` from the site's footer, nor to staff outside the
+  teaching pages.
 - An empty field shows nothing; four empty fields show no box.
 - Phone opens the dialler, e-mail the mail program, WhatsApp `https://wa.me/<number>`. WhatsApp wants the
   international number: `0…` becomes `213…`, `+`, `00` and the `(0)` of `+213 (0)5…` are removed.
@@ -164,3 +166,6 @@ application before the person's field without comparing dates, and the contract'
 
 The plan was then reviewed by Opus 5.6 (reviewer named by the user on 2026-12-25). It corrected the sentences after a "no", the sender
 rule, the marks of the first two steps and the cancelled FLP contract; these are in the text above.
+
+The finished code was reviewed by Opus 5.6: the two rules above (students on `/my/teaching`, contract files nobody decided) come
+from that review, with smaller fixes.

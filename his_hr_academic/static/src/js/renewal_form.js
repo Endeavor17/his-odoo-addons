@@ -36,9 +36,14 @@
                 clearDetails(select);
                 lost = true;
             }
+            if (chosen && select.value) {
+                select.closest('details')?.setAttribute('open', 'open');
+            }
         }
         block.hidden = !faculty.value;
-        emptied.hidden = !lost;
+        if (changed) {
+            emptied.hidden = !lost;
+        }
     };
 
     faculty.addEventListener('change', () => filter(true));

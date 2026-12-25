@@ -2,6 +2,7 @@ from datetime import date
 from unittest.mock import patch
 
 from odoo.addons.mail.models.mail_template import MailTemplate
+from odoo.exceptions import ConcurrencyError
 from odoo.tests import tagged
 from odoo.tools import mute_logger
 
@@ -132,10 +133,12 @@ class TestRenewalReceived(RenewalMixin, ContractMixin, InterviewMixin, HisAcadCa
         self.assertIn("academic@example.dz", self._mails().email_from)
 
     def test_a_mail_problem_never_loses_the_answer(self):
-        with (
-            patch.object(MailTemplate, "send_mail_batch", side_effect=ValueError("broken")),
-            mute_logger(LOGGER),
-        ):
+
+        def broken(template, *args, **kwargs):
+            template.env.cr.execute("SELECT * FROM a_table_that_does_not_exist")
+
+        # Une erreur de la base elle-meme : sans point de reprise, tout ce qui suit echouerait.
+        with patch.object(MailTemplate, "send_mail_batch", broken), mute_logger(LOGGER, "odoo.sql_db"):
             self._answer()
         self.assertFalse(self._mails())
         self.assertEqual((self.renewal.state, self._rows()), ("answered", 1))
@@ -143,6 +146,13 @@ class TestRenewalReceived(RenewalMixin, ContractMixin, InterviewMixin, HisAcadCa
         with mute_logger(LOGGER):
             self._answer(**self._yes(self.mod_a))
         self.assertEqual((self.renewal.continue_wish, self._rows()), ("yes", 2))
+
+    def test_a_database_conflict_is_left_to_odoo(self):
+        with (
+            patch.object(MailTemplate, "send_mail_batch", side_effect=ConcurrencyError("conflict")),
+            self.assertRaises(ConcurrencyError),
+        ):
+            self._answer()
 
     def test_in_the_teachers_language(self):
         languages = {"fr_FR": ("Nous avons bien reçu", "ltr"), "ar_001": ("استلمنا", "rtl")}
@@ -154,5 +164,7 @@ class TestRenewalReceived(RenewalMixin, ContractMixin, InterviewMixin, HisAcadCa
             self._answer(comment=code)
             mail = self._mails()[number:]
             self.assertIn(words, mail.body_html, code)
-            self.assertIn(f'dir="{direction}"', mail.body_html, code)
+            self.assertIn(f'<div dir="{direction}"', mail.body_html, code)
+            # Sans cela, « 2026-2027 » se lit « 2027-2026 » apres un mot arabe.
+            self.assertIn(f'<b dir="auto">{self.next_semester.with_context(lang=code).display_name}', mail.body_html)
             self.assertNotIn("answer", mail.subject.lower(), code)

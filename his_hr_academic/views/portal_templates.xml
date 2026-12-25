@@ -39,7 +39,7 @@
                 <h2>Do you need help?</h2>
                 <p t-if="his_contact['name']" class="fw-bold mb-2" t-out="his_contact['name']"/>
                 <div class="d-flex flex-wrap gap-2">
-                    <a t-if="his_contact['phone']" t-attf-href="tel:#{''.join(c for c in his_contact['phone'] if c in '+0123456789')}" class="btn btn-outline-primary rounded-0">
+                    <a t-if="his_contact['phone']" t-attf-href="tel:#{his_contact['tel']}" class="btn btn-outline-primary rounded-0">
                         <i class="fa fa-phone me-2" role="img" aria-label="Phone"/><span dir="ltr" t-out="his_contact['phone']"/>
                     </a>
                     <a t-if="his_contact['whatsapp']" t-attf-href="https://wa.me/#{his_contact['whatsapp']}" target="_blank" rel="noopener" class="btn btn-outline-primary rounded-0">
@@ -150,7 +150,7 @@
                      apres un « non » ou une fin (ce serait promettre un contrat). -->
                 <t t-set="sent_pieces" t-value="pieces - todo_pieces"/>
                 <t t-set="accepted_sheets" t-value="sheets - todo_offers"/>
-                <section t-if="person and not (contracts or attestations or sent_pieces or accepted_sheets) and (not path or path['steps'])" class="his-card o_his_expect">
+                <section t-if="teaches and not (contracts or attestations or sent_pieces or accepted_sheets) and (not path or path['steps'])" class="his-card o_his_expect">
                     <p class="mb-0">Your contracts, documents and teaching sheets will appear here when they are ready.</p>
                 </section>
 

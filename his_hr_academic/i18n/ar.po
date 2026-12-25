@@ -5826,8 +5826,10 @@ msgstr "مُدرج في القائمة الأولية"
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.res_config_settings_view_form_teacher_contact
 msgid ""
 "Shown at the bottom of every page of the teacher space. An empty field shows"
-" nothing."
-msgstr "يظهر أسفل كل صفحة من فضاء الأستاذ. الحقل الفارغ لا يُظهر شيئًا."
+" nothing. One number per field."
+msgstr ""
+"يظهر أسفل كل صفحة من فضاء الأستاذ. الحقل الفارغ لا يُظهر شيئًا. رقم واحد في "
+"كل حقل."
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__sign_date_label

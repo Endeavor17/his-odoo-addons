@@ -8,6 +8,7 @@ from odoo.modules.module import Manifest
 
 from ..models.his_acad_import import _faculty_affairs_user
 from ..models.his_acad_profile import MAX_ONLINE_WISHES
+from ..models.his_person import TEACHER_TYPES
 from ..models.hr_applicant import MAX_WISHES
 from .application import HisAcadApplication, wishes_from_post
 from .web import HisTeacherHome
@@ -20,10 +21,15 @@ VISIBLE_STATES = ("documents", "complete", "generated", "convened", "signing", "
 UPLOAD_STATES = ("missing", "rejected")
 
 
+def western_digits(text):
+    """A number typed with Arabic digits, as a phone link needs it."""
+    return "".join(str(int(c)) if c.isdecimal() else c for c in text or "")
+
+
 def whatsapp_number(text):
     """The number wa.me wants: international, digits only. A national number is an Algerian one."""
-    digits = re.sub(r"^00", "", re.sub(r"\D", "", text or ""))
-    return re.sub(r"^(2130|0)", "213", digits)
+    digits = re.sub(r"^00", "", re.sub(r"\D", "", western_digits(text)))
+    return re.sub(r"^(2130|0|(?=[567]\d{8}$))", "213", digits)
 
 
 class TeacherPortal(CustomerPortal):
@@ -37,6 +43,7 @@ class TeacherPortal(CustomerPortal):
             key: (get(f"his_hr_academic.contact_{key}") or "").strip() for key in ("name", "phone", "whatsapp", "email")
         }
         contact["whatsapp"] = whatsapp_number(contact["whatsapp"])
+        contact["tel"] = re.sub(r"[^+\d]", "", western_digits(contact["phone"]))
         return any(contact.values()) and contact
 
     def _prepare_portal_layout_values(self):
@@ -96,12 +103,14 @@ class TeacherPortal(CustomerPortal):
         self._his_teacher_lang()
         person, sheets, contracts, pieces = self._his_records()
         renewals = self._his_renewals(person)
+        # Le pied de page du site mene aussi les etudiants ici.
+        teaches = person and person.type_personne in TEACHER_TYPES
         values = self._prepare_portal_layout_values()
         values.update(
             {
                 "page_name": "teaching",
-                "his_contact": self._his_contact(),
-                "person": person,
+                "teaches": teaches,
+                "his_contact": teaches and self._his_contact(),
                 "sheets": sheets,
                 "contracts": contracts,
                 "pieces": pieces,

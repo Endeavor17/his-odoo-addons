@@ -42,6 +42,8 @@ NOTE_STEP = {
     "signed_by_you": "signature",
     "signed": "done",
 }
+# Contrats que l'enseignant ne voit pas encore dans son espace.
+UNSEEN_STATES = ("created", "checked", "sent")
 REMINDER_DAYS = 3
 MAX_WEEKLY_HOURS = 40
 # Faculty Affairs write only the archive box; everything else changes through the buttons (sudo).
@@ -175,6 +177,12 @@ class HisAcadRenewal(models.Model):
         contracts = every.filtered(lambda c: c.state != "cancelled").sorted(
             lambda c: (order.index(c.state), bool(c.teacher_signed_on))
         )
+        if renewal.state not in ("continue", "assigned"):
+            # Une ligne FLP ouvre un dossier avant toute decision : tant que l'enseignant n'en sait rien,
+            # il n'annonce rien.
+            contracts = contracts.filtered(
+                lambda c: c.state not in UNSEEN_STATES or c.line_ids.sheet_id.filtered(lambda s: s.source != "flp")
+            )
         note = renewal._his_next_note(offer, every, contracts[:1])
         step = NOTE_STEP.get(note)
         if renewal.continue_wish == "no" and note != "offer_sent" and step:
@@ -362,7 +370,7 @@ class HisAcadRenewal(models.Model):
         self.ensure_one()
         if not self.sudo().person_id.email:
             return
-        self.env.flush_all()  # an error of the answer itself must not pass for a mail problem
+        self.env.cr.flush()  # an error of the answer itself (tracking included) is not a mail problem
         renewal = self.sudo().with_context(his_filled_in=filled_in)
         try:
             with self.env.cr.savepoint():

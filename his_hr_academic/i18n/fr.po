@@ -5923,10 +5923,10 @@ msgstr "Présélectionné"
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.res_config_settings_view_form_teacher_contact
 msgid ""
 "Shown at the bottom of every page of the teacher space. An empty field shows"
-" nothing."
+" nothing. One number per field."
 msgstr ""
 "Affiché en bas de chaque page de l'espace enseignant. Un champ vide "
-"n'affiche rien."
+"n'affiche rien. Un seul numéro par champ."
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__sign_date_label

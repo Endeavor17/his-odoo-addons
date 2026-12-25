@@ -169,6 +169,18 @@ class TestNextStep(RenewalMixin, ContractMixin, InterviewMixin, HisAcadCase):
         contract.state = "cancelled"
         self._assert_step(renewal, "cancelled")
 
+    def test_a_file_only_his_knows_of_promises_nothing(self):
+        """An FLP row names a teacher and opens a contract file before anybody decided."""
+        contract = self._contract("created", self._offer(source="flp"))
+        renewal = self._renewal(**NO)
+        self._assert_step(renewal, "no")
+        renewal.state = "ended"
+        self._assert_step(renewal, "ended")
+        renewal.write(YES)
+        self._assert_step(renewal, "decision", "decision")
+        contract.state = "documents"  # the teacher sees it and was asked for documents
+        self._assert_step(renewal, "contract", "contract", without=("offer",))
+
     def test_no_card_once_the_teacher_is_back_later(self):
         renewal = self._renewal(**{**YES, "state": "ended"})
         later = self.env["his.academic.semester"].create(

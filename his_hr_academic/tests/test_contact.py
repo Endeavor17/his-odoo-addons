@@ -57,6 +57,11 @@ class TestTeacherContact(HisAcadCase, HttpCase):
         (box,) = html.fromstring(self.url_open("/my/teaching").text).find_class("o_his_contact")
         self.assertEqual([a.get("href") for a in box.iter("a")], [f"mailto:{CONTACT['email']}"])
 
+    def test_phone_in_arabic_digits(self):
+        self._set(phone="٠٥٥٥ ٠٠")
+        self._login()
+        self.assertIn('href="tel:055500"', self.url_open("/my/teaching").text)
+
     def test_every_page_of_a_teacher(self):
         self._set(**CONTACT)
         self._login()
@@ -70,7 +75,16 @@ class TestTeacherContact(HisAcadCase, HttpCase):
     def test_not_for_a_student(self):
         self._set(**CONTACT)
         self._login("etudiant")
-        self.assertNotIn("o_his_contact", self.url_open("/my/home").text)
+        # Le pied de page du site mene tout le monde a /my/teaching.
+        for url in ("/my/home", "/my/teaching"):
+            page = self.url_open(url).text
+            self.assertNotIn("o_his_contact", page, url)
+            self.assertNotIn("o_his_expect", page, url)
+
+    def test_not_for_an_account_that_is_nobodys(self):
+        self._set(**CONTACT)
+        self._login(None)
+        self.assertNotIn("o_his_contact", self.url_open("/my/teaching").text)
 
     def test_staff_on_the_teaching_page_only(self):
         self._set(**CONTACT)
@@ -79,7 +93,14 @@ class TestTeacherContact(HisAcadCase, HttpCase):
         self.assertIn("o_his_contact", self.url_open("/my/teaching").text)
 
     def test_whatsapp_number(self):
-        for typed in ("0555 00 00 01", "+213 555 00 00 01", "00213555000001", "+213 (0)555-00-00-01"):
+        for typed in (
+            "0555 00 00 01",
+            "555000001",
+            "٠٥٥٥٠٠٠٠٠١",
+            "+213 555 00 00 01",
+            "00213555000001",
+            "+213 (0)555-00-00-01",
+        ):
             self.assertEqual(whatsapp_number(typed), "213555000001", typed)
         self.assertEqual(whatsapp_number("+33 6 00 00 00 01"), "33600000001")
         for nothing in ("", False, "none"):

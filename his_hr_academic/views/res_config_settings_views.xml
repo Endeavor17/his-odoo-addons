@@ -8,7 +8,7 @@
             <xpath expr="//div[@id='contacts_settings']" position="after">
                 <block title="Teacher Space Contact" name="his_teacher_contact_setting_container" groups="base.group_system">
                     <setting id="his_teacher_contact" string="Whom teachers contact"
-                        help="Shown at the bottom of every page of the teacher space. An empty field shows nothing.">
+                        help="Shown at the bottom of every page of the teacher space. An empty field shows nothing. One number per field.">
                         <div class="row"><label for="his_teacher_contact_name" class="col-lg-4 o_light_label"/><field name="his_teacher_contact_name" class="col-lg-8"/></div>
                         <div class="row"><label for="his_teacher_contact_phone" class="col-lg-4 o_light_label"/><field name="his_teacher_contact_phone" class="col-lg-8"/></div>
                         <div class="row"><label for="his_teacher_contact_whatsapp" class="col-lg-4 o_light_label"/><field name="his_teacher_contact_whatsapp" class="col-lg-8"/></div>
