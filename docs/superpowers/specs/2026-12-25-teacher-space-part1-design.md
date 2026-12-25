@@ -133,7 +133,8 @@ employs teachers; not in the HR Files settings, which HR Admin may also change.
 New template `mail_template_acad_renewal_received`: we received your answer for <semester> (yes or no), you can change it until
 <deadline>, HIS will come back to you. A link to the space.
 
-- *C17*: "you can change it until <deadline>" is followed by "as long as HIS has not decided yet", in the mail and on the page:
+- *C17*: "you can change it until <deadline>" is followed by "as long as HIS has not decided yet" on the page (the mail had it
+  too; the user found it redundant there on 2026-12-25 and it was removed):
   the programme head may decide before the deadline, and the form then closes.
 - **Queued**, in the teacher's language, like the other renewal mails; the mail queue is woken, or it would wait up to an hour.
   Built in a savepoint: a failure is logged and the answer stays. A database conflict is let through, Odoo replays the

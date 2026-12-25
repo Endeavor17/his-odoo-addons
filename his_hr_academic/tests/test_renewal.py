@@ -657,16 +657,38 @@ class TestTeacherLanding(RenewalMixin, ContractMixin, InterviewMixin, HisAcadCas
             {"person_id": cls.person.id, "semester_id": cls.semester.id, "next_semester_id": cls.next_semester.id}
         )
 
-    def test_teacher_login_lands_on_teaching(self):
-        page = self.url_open("/web/login")
-        csrf = re.search(r'name="csrf_token" value="([^"]+)"', page.text).group(1)
+    def _lands(self, start="/web/login"):
+        """Where the teacher is sent after logging in from the page `start`."""
+        page = self.url_open(start)
+        fields = dict(re.findall(r'name="(csrf_token|redirect)"[^>]*? value="([^"]*)"', page.text))
         response = self.url_open(
             "/web/login",
-            data={"login": "seul@example.dz", "password": "Seul-Renew-2027", "csrf_token": csrf},
+            data={"login": "seul@example.dz", "password": "Seul-Renew-2027", **fields},
             allow_redirects=False,
         )
         self.assertIn(response.status_code, (302, 303))
-        self.assertTrue(response.headers["Location"].endswith("/my/teaching"), response.headers["Location"])
+        return response.headers["Location"]
+
+    def test_teacher_login_lands_on_teaching(self):
+        self.assertTrue(self._lands().endswith("/my/teaching"))
+
+    def test_teacher_login_from_the_account_page_lands_on_teaching_too(self):
+        # Odoo envoie se connecter avec redirect=/my? (le point d'interrogation compris).
+        for start in ("/my", "/my/home"):
+            self.authenticate(None, None)
+            self.assertTrue(self._lands(start).endswith("/my/teaching"), start)
+
+    def test_teacher_login_keeps_a_precise_destination(self):
+        url = "/my/teaching/renewal/%d" % self.env["his.acad.renewal"].search([("person_id", "=", self.person.id)]).id
+        for start in (url, "/my/security"):
+            self.authenticate(None, None)
+            self.assertTrue(self._lands(start).rstrip("?").endswith(start), start)
+
+    def test_the_account_page_stays_open_to_a_teacher(self):
+        self.authenticate("seul@example.dz", "Seul-Renew-2027")
+        response = self.url_open("/my/home", allow_redirects=False)
+        self.assertEqual(response.status_code, 200)
+        self.assertRegex(self.url_open("/my/teaching").text, r'href="/my/home"')
 
     def test_student_login_keeps_the_account_page(self):
         student = (

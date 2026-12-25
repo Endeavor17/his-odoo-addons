@@ -81,6 +81,7 @@ class TestRenewalReceived(RenewalMixin, ContractMixin, InterviewMixin, HisAcadCa
         self.assertIn(self.next_semester.display_name, mail.body_html)
         self.assertIn("06/20/2027", mail.body_html)
         self.assertIn("/my/teaching", mail.body_html)
+        self.assertIn("HIS will come back to you after studying your answer.", mail.body_html)
         self.assertNotIn("Faculty Affairs", mail.body_html)
         self.assertGreater(self.env["ir.cron.trigger"].sudo().search_count([("cron_id", "=", cron.id)]), triggers)
 
@@ -155,7 +156,10 @@ class TestRenewalReceived(RenewalMixin, ContractMixin, InterviewMixin, HisAcadCa
             self._answer()
 
     def test_in_the_teachers_language(self):
-        languages = {"fr_FR": ("Nous avons bien reçu", "ltr"), "ar_001": ("استلمنا", "rtl")}
+        languages = {
+            "fr_FR": ("après avoir étudié votre réponse", "ltr"),
+            "ar_001": ("سيعود إليكم المعهد بعد دراسة ردكم", "rtl"),
+        }
         for code in languages:
             self.env["res.lang"]._activate_lang(code)
         self.env.ref("base.module_his_hr_academic")._update_translations(list(languages))

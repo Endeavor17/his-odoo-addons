@@ -7,7 +7,8 @@ class HisTeacherHome(Home):
         url = super()._login_redirect(uid, redirect=redirect)
         # Un enseignant (compte portail) arrive sur son espace, pas sur la page compte d'Odoo
         # (factures, adresses...) : la page compte reste accessible par le fil d'Ariane.
-        if url in ("/my", "/my/") and self._his_is_teacher(uid):
+        # Venu de /my sans etre connecte, Odoo demande « /my? », point d'interrogation compris.
+        if url.partition("?")[0].rstrip("/") in ("/my", "/my/home") and self._his_is_teacher(uid):
             return "/my/teaching"
         return url
 
