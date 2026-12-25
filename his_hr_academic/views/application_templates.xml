@@ -331,6 +331,8 @@
             .his-acad .his-acad-wish-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .25rem 1rem; margin-top: .5rem; }
             .his-acad .his-acad-wish-details legend { margin-bottom: .1rem; }
             .his-acad .his-acad-levels { display: grid; grid-template-columns: max-content 1fr; gap: .5rem 1rem; align-items: center; }
+            /* Campus+ : ses questions apparaissent apres un « oui ». Navigateur sans :has() : elles restent visibles. */
+            .his-acad-block:not(:has(#campus_yes:checked)) .his-acad-campus { display: none; }
             .his-acad h3 { color: var(--his-navy); font-size: 1rem; margin: 1rem 0 .5rem; }
             @media (max-width: 575.98px) { .his-acad .his-acad-wish-details { grid-template-columns: 1fr; } }
             .his-acad .form-control, .his-acad .form-select, .his-acad .btn, .his-acad .alert { border-radius: 0; }
