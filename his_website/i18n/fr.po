@@ -342,3 +342,16 @@ msgstr "ID"
 #: model:ir.model,name:his_website.model_res_users
 msgid "User"
 msgstr "Utilisateur"
+
+#. module: his_website
+#. odoo-python
+#: code:addons/his_website/models/res_users.py:0
+msgid ""
+"HIS looks after the security of your account: only your password is changed "
+"here."
+msgstr "HIS s'occupe de la sécurité de votre compte : seul votre mot de passe se change ici."
+
+#. module: his_website
+#: model:ir.model,name:his_website.model_auth_passkey_key_create
+msgid "Create a Passkey"
+msgstr "Créer une clé d'accès"

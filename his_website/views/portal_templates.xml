@@ -20,4 +20,20 @@
         </xpath>
         <xpath expr="//section[@name='portal_deactivate_account']" position="replace"/>
     </template>
+
+    <!-- Double authentification et cles d'acces : au personnel seulement. HIS tient la securite des
+         comptes enseignants (un telephone perdu fermerait leur espace). -->
+    <template id="portal_my_security_totp" inherit_id="auth_totp_portal.totp_portal_hook" name="HIS No Two-Factor for Teachers">
+        <xpath expr="//div[@id='totp_wizard_view']" position="attributes">
+            <attribute name="t-if">not request.env.user.share</attribute>
+        </xpath>
+        <xpath expr="//div[@id='totp_wizard_view']/following-sibling::section[1]" position="attributes">
+            <attribute name="t-if">not request.env.user.share</attribute>
+        </xpath>
+    </template>
+    <template id="portal_my_security_passkey" inherit_id="auth_passkey_portal.passkeys_portal_hook" name="HIS No Passkeys for Teachers">
+        <xpath expr="//section[@name='portal_passkey_management']" position="attributes">
+            <attribute name="t-if">not request.env.user.share</attribute>
+        </xpath>
+    </template>
 </odoo>

@@ -134,6 +134,35 @@ class TestHisWebsite(HttpCase):
         with self.assertRaises(AccessError):
             teacher.with_user(teacher).action_revoke_all_devices()
 
+    def test_portal_account_gets_no_two_factor_nor_passkey(self):
+        # HIS tient la securite des comptes enseignants : un telephone perdu ne doit pas fermer l'espace.
+        teacher = self._portal_user()
+        self.authenticate("his_portal_teacher", "his_portal_teacher")
+        html = self._get("/my/security")
+        self.assertIn("Change Password", html)
+        for marker in ("totp_wizard_view", "auth_totp_portal_enable", "portal_passkey_management"):
+            self.assertNotIn(marker, html)
+        with self.assertRaises(AccessError):
+            teacher.with_user(teacher)._totp_try_setting("AAAA", "000000")
+        self.assertFalse(teacher.totp_enabled)
+        key = self.env["auth.passkey.key.create"].with_user(teacher).sudo().create({"name": "phone"})
+        with self.assertRaises(AccessError):
+            key.make_key(registration={"id": "x"})
+
+    def test_staff_keep_two_factor_and_passkey(self):
+        self.authenticate("admin", "admin")
+        html = self._get("/my/security")
+        self.assertIn("auth_totp_portal_enable", html)
+        self.assertIn("portal_passkey_management", html)
+
+    def test_login_forgives_capitals_and_spaces(self):
+        # Un telephone met une majuscule au debut, un copier-coller laisse une espace.
+        user = new_test_user(self.env, "teacher_one@example.dz", groups="base.group_portal")
+        new_test_user(self.env, "teacherXone@example.dz", groups="base.group_portal")
+        for typed in ("teacher_one@example.dz", "Teacher_one@example.dz", " TEACHER_ONE@EXAMPLE.DZ "):
+            self.assertEqual(self.env["res.users"].search(self.env["res.users"]._get_login_domain(typed)), user, typed)
+        self.assertFalse(self.env["res.users"].search(self.env["res.users"]._get_login_domain("%@example.dz")))
+
     def test_staff_keep_log_out_all_devices(self):
         self.authenticate("admin", "admin")
         self.assertIn("portal_revoke_all_sessions_popup", self._get("/my/security"))
