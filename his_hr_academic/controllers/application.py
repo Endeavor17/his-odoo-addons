@@ -14,14 +14,14 @@ def to_int(value, default=0):
         return default
 
 
-def wishes_from_post(post, prefix, count):
+def wishes_from_post(post, prefix, count, keep_empty=False):
     """The wishes of a form (also the renewal survey): fields <prefix>module_<rank>,
     <prefix>taught_<rank>, <prefix>inspec_<rank>, <prefix>lang_<rank>, <prefix>years_<rank>;
-    a rank without module is skipped."""
+    a rank without module is skipped, unless the form is shown again (keep_empty)."""
     wishes = []
     for rank in range(1, count + 1):
         module = to_int(post.get(f"{prefix}module_{rank}"))
-        if module:
+        if module or keep_empty:
             wishes.append(
                 {
                     "module_id": module,

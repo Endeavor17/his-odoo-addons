@@ -99,6 +99,27 @@ main.his-acad .his-acad-error { border-top-color: $his-red; }
     &.is-todo::before { background: $his-red; }
     &.is-wait::before { background: $his-seal-teal; }
 }
+// Un chemin en etapes : un carre par etape, un filet entre deux ; l'etat est aussi ecrit.
+.his-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    li {
+        position: relative;
+        padding-inline-start: 2rem;
+        padding-bottom: 1.25rem;
+        color: $his-ink-60;
+        &:last-child { padding-bottom: 0; }
+        &::before { content: ""; position: absolute; inset-inline-start: 0; top: .3rem; width: .9rem; height: .9rem; background: #fff; border: 2px solid $his-ink-40; }
+        &:not(:last-child)::after { content: ""; position: absolute; inset-inline-start: calc(.45rem - 1px); top: 1.45rem; bottom: -.05rem; width: 2px; background: $his-line; }
+        &.is-done::before { background: $his-green; border-color: $his-green; }
+        &.is-current::before { background: $his-navy-700; border-color: $his-navy-700; box-shadow: 0 0 0 3px $his-seal-teal; }
+        &.is-current .his-step-name { color: $his-navy-700; font-weight: 700; }
+    }
+    .his-step-name { color: $his-ink; font-weight: 600; margin-inline-end: .5rem; }
+    .his-step-mark { font-size: .875rem; }
+    .his-step-text { color: $his-ink; margin-top: .25rem; }
+}
 
 .his-web {
     // --- Bandeau d'accueil ---------------------------------------------------------

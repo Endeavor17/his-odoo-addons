@@ -217,7 +217,7 @@
             <label class="form-label" t-att-for="'%smodule_%s' % (prefix, rank)">Choice <t t-out="rank"/></label>
             <select class="form-select" t-att-name="'%smodule_%s' % (prefix, rank)" t-att-id="'%smodule_%s' % (prefix, rank)">
                 <option value="">-</option>
-                <optgroup t-foreach="groups" t-as="group" t-att-label="group[0]">
+                <optgroup t-foreach="groups" t-as="group" t-att-label="group[0]" t-att-data-faculty="group[1][:1].faculty_id.id">
                     <option t-foreach="group[1]" t-as="mod" t-att-value="mod.id" t-att-selected="mod.id == w.get('module_id')"
                         t-out="'%s – %s' % (mod.code, mod.name)"/>
                 </optgroup>
@@ -333,6 +333,10 @@
             .his-acad .his-acad-levels { display: grid; grid-template-columns: max-content 1fr; gap: .5rem 1rem; align-items: center; }
             /* Campus+ : ses questions apparaissent apres un « oui ». Navigateur sans :has() : elles restent visibles. */
             .his-acad-block:not(:has(#campus_yes:checked)) .his-acad-campus { display: none; }
+            /* Renouvellement : le reste du formulaire apres un « oui » ; les choix 2 et 3 l'un apres l'autre. */
+            .his-acad-renewal:not(:has(#cw_yes:checked)) .his-acad-continue { display: none; }
+            .his-acad-more:not([open]) + .his-acad-more, .his-acad-more[open] summary { display: none; }
+            .his-acad-more summary { color: var(--his-navy); font-weight: 600; text-decoration: underline; padding: .65rem 0; cursor: pointer; }
             .his-acad h3 { color: var(--his-navy); font-size: 1rem; margin: 1rem 0 .5rem; }
             @media (max-width: 575.98px) { .his-acad .his-acad-wish-details { grid-template-columns: 1fr; } }
             .his-acad .form-control, .his-acad .form-select, .his-acad .btn, .his-acad .alert { border-radius: 0; }

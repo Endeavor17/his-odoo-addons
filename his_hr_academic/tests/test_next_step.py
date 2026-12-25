@@ -1,6 +1,7 @@
+import re
 from datetime import date
 
-from odoo.tests import tagged
+from odoo.tests import HttpCase, tagged
 
 from .common import HisAcadCase
 from .test_contract import ContractMixin
@@ -181,3 +182,128 @@ class TestNextStep(RenewalMixin, ContractMixin, InterviewMixin, HisAcadCase):
 
     def test_no_card_without_a_next_semester(self):
         self.assertFalse(self._renewal(next_semester_id=False)._his_next_step())
+
+
+@tagged("post_install", "-at_install")
+class TestTeacherSpace(RenewalMixin, ContractMixin, InterviewMixin, HisAcadCase, HttpCase):
+    """/my/teaching: the path, and no empty box."""
+
+    BOXES = ("o_his_contracts", "o_his_attestations", "o_his_file", "o_his_sheets")
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls._renewal_setup()
+        cls.semester.renewal_deadline = "2099-06-20"  # the portal compares with today
+        cls.person = cls._person(cls, "Espace Enseignant")
+        cls._portal_login(cls.person)
+        cls.renewal = (
+            cls.env["his.acad.renewal"]
+            .sudo()
+            .create(
+                {"person_id": cls.person.id, "semester_id": cls.semester.id, "next_semester_id": cls.next_semester.id}
+            )
+        )
+
+    @classmethod
+    def _portal_login(cls, person, login="espace@example.dz"):
+        return (
+            cls.env["res.users"]
+            .sudo()
+            .with_context(no_reset_password=True)
+            .create(
+                {
+                    "login": login,
+                    "password": "Espace-Renew-2027",
+                    "partner_id": person.partner_id.id,
+                    "group_ids": [(6, 0, cls.env.ref("base.group_portal").ids)],
+                }
+            )
+        )
+
+    def _page(self, url="/my/teaching"):
+        self.authenticate("espace@example.dz", "Espace-Renew-2027")
+        page = self.url_open(url)
+        self.assertEqual(page.status_code, 200)
+        return page.text
+
+    def _section(self, page, name):
+        found = re.search(rf'<section class="his-card {name}">.*?</section>', page, re.S)
+        return found.group(0) if found else ""
+
+    def test_only_an_open_form(self):
+        page = self._page()
+        self.assertTrue(self._section(page, "o_his_todo"))
+        path = self._section(page, "o_his_path")
+        self.assertEqual(re.findall(r'<li class="is-(\w+)"', path), ["current", "next", "next", "next", "next"])
+        self.assertEqual(path.count('aria-current="step"'), 1)
+        self.assertNotIn("/my/teaching/renewal/", path, "the form is opened from To do")
+        self.assertTrue(self._section(page, "o_his_expect"))
+        for box in self.BOXES:
+            self.assertNotIn(box, page)
+
+    def test_after_a_no(self):
+        self.renewal.write(NO)
+        page = self._page()
+        path = self._section(page, "o_his_path")
+        self.assertNotIn("his-steps", path)
+        self.assertIn("Change my answer", path)
+        self.assertIn(f"/my/teaching/renewal/{self.renewal.id}", path)
+        self.assertNotIn("o_his_expect", page, "no contract is announced after a no")
+
+    def test_an_answer_that_no_longer_changes(self):
+        self.renewal.write({**YES, "state": "continue"})
+        path = self._section(self._page(), "o_his_path")
+        self.assertIn("View my answer", path)
+        self.assertNotIn("Change my answer", path)
+
+    def test_boxes_come_with_their_content(self):
+        self.renewal.write({**YES, "state": "assigned"})
+        sheet = self._sheet(self.person, semester=self.next_semester)
+        contract = self._make(sheet)
+        contract.state = "documents"
+        page = self._page()
+        self.assertIn(contract.name, self._section(page, "o_his_contracts"))
+        self.assertIn(self.mod_a.name, self._section(page, "o_his_sheets"))
+        self.assertNotIn("o_his_attestations", page)
+        self.assertNotIn("o_his_expect", page)
+
+    def test_what_waits_in_todo_is_said_once_and_only_then(self):
+        self.renewal.write({**YES, "state": "assigned"})
+        contract = self._make(self._sheet(self.person, semester=self.next_semester))
+        contract.write({"state": "checked"})
+        contract.action_send()
+        self.assertIn("o_his_waiting", self._section(self._page(), "o_his_path"))
+        pieces = contract.employee_id.his_document_ids.filtered("type_id.his_academic")
+        pieces.write({"file": "iVBORw0KGgo=", "file_name": "p.png", "state": "accepted"})
+        page = self._page()
+        self.assertNotIn("o_his_waiting", self._section(page, "o_his_path"))
+        self.assertTrue(self._section(page, "o_his_file"))
+
+    def test_older_answers(self):
+        older = self.env["his.academic.semester"].create(
+            {"academic_year": "2025-2026", "season": "spring", "date_start": "2026-02-01", "date_end": "2026-06-30"}
+        )
+        self.renewal.write(YES)
+        older.renewal_deadline = "2099-01-15"
+        latest = self.renewal.create(
+            {"semester_id": older.id, "next_semester_id": self.semester.id, "person_id": self.person.id}
+        )
+        # The latest opened keeps the card, whatever the semesters.
+        page = self._page()
+        self.assertIn(f"/my/teaching/renewal/{latest.id}", self._section(page, "o_his_todo"))
+        self.assertIn(f"/my/teaching/renewal/{self.renewal.id}", self._section(page, "o_his_earlier"))
+
+    def test_an_account_without_a_teaching_file(self):
+        self.person.sudo().partner_id = self.env["res.partner"].create({"name": "Elsewhere"})
+        page = self._page()
+        self.assertNotIn("o_his_expect", page)
+        self.assertNotIn("o_his_path", page)
+
+    def test_renewal_page_shows_the_path_once_answered(self):
+        url = f"/my/teaching/renewal/{self.renewal.id}"
+        self.assertNotIn("o_his_path", self._page(url))
+        self.renewal.write(YES)
+        path = self._section(self._page(url), "o_his_path")
+        self.assertIn('aria-current="step"', path)
+        self.assertNotIn("Change my answer", path, "the form is right below")

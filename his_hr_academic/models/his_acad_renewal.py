@@ -256,11 +256,26 @@ class HisAcadRenewal(models.Model):
             phone=person.phone or "",
             grade=person.rang_academique or app.his_acad_grade,
             specialization=app.his_acad_specialization or person.specialite or "",
-            university_id=app.his_acad_university_id.id,
-            university_other=app.his_acad_university_other or "",
+            **self._his_home_university(app),
             years_teaching=app.his_acad_years_teaching if app else "",
         )
         return values
+
+    def _his_home_university(self, app):
+        """The teacher's own word first (last answered renewal, then application), then HIS's record."""
+        person = self.sudo().person_id
+        previous = self.sudo().search(
+            [("person_id", "=", person.id), ("id", "!=", self.id), ("answered_at", "!=", False)],
+            order="answered_at desc",
+            limit=1,
+        )
+        for source in (previous, app):
+            if source.his_acad_university_id.active or source.his_acad_university_other:
+                return {
+                    "university_id": source.his_acad_university_id.filtered("active").id,
+                    "university_other": source.his_acad_university_other or "",
+                }
+        return {"university_id": person.his_acad_university_id.filtered("active").id, "university_other": ""}
 
     def _his_sheet_row(self):
         """The answer as a row of the Faculty Affairs renewal tab (365 cells)."""

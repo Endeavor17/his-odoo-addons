@@ -3,9 +3,12 @@ import base64
 from odoo import http
 from odoo.addons.portal.controllers.portal import CustomerPortal
 from odoo.http import request
+from odoo.modules.module import Manifest
 
 from ..models.his_acad_import import _faculty_affairs_user
-from .application import HisAcadApplication
+from ..models.his_acad_profile import MAX_ONLINE_WISHES
+from ..models.hr_applicant import MAX_WISHES
+from .application import HisAcadApplication, wishes_from_post
 
 MAX_PIECE = 5 * 1024 * 1024
 # The file is checked by its first bytes AND its extension; it is stored under our own name.
@@ -68,6 +71,7 @@ class TeacherPortal(CustomerPortal):
     def his_teaching(self, **kw):
         self._his_teacher_lang()
         person, sheets, contracts, pieces = self._his_records()
+        renewals = self._his_renewals(person)
         values = self._prepare_portal_layout_values()
         values.update(
             {
@@ -78,7 +82,10 @@ class TeacherPortal(CustomerPortal):
                 "pieces": pieces,
                 "upload_states": UPLOAD_STATES,
                 "message": kw.get("message"),
-                "renewals": self._his_renewals(person),
+                "renewals": renewals,
+                # Le dernier renouvellement ouvert porte la carte ; les autres sont des reponses passees.
+                "path_renewal": renewals[:1],
+                "path": renewals[:1] and renewals[:1]._his_next_step(),
                 "attestations": self._his_attestations(person),
             }
         )
@@ -108,6 +115,16 @@ class TeacherPortal(CustomerPortal):
         except (TypeError, ValueError):
             return 0
 
+    @staticmethod
+    def _his_last_rank(wishes):
+        """The last choice that holds something, a module or only an answer (0 years is one)."""
+        used = [
+            rank
+            for rank, wish in enumerate(wishes, 1)
+            if any(wish[key] for key in wish) or wish.get("years_taught") is not None
+        ]
+        return max(used, default=1)
+
     def _his_renewal_page(self, renewal, values=None, errors=(), saved=False):
         """10.1: the renewal survey; read only once closed (deadline passed or decided)."""
         self._his_teacher_lang()
@@ -120,7 +137,11 @@ class TeacherPortal(CustomerPortal):
                 "page_name": "teaching_renewal",
                 "renewal": renewal,
                 "can_answer": renewal._his_can_answer(),
+                # Sans « A faire » : ce bloc est sur l'autre page, et celui qui ouvre celle-ci peut etre un agent.
+                "path": renewal.answered_on and renewal._his_next_step(),
                 "v": values,
+                "last_rank": self._his_last_rank(values["wishes"]),
+                "version": Manifest.for_addon("his_hr_academic")["version"],
                 "errors": list(errors),
                 "saved": saved,
                 # Les listes du formulaire partage (profil, modules, Campus+).
@@ -159,7 +180,16 @@ class TeacherPortal(CustomerPortal):
             "comment": post.get("comment") or "",
         }
         errors = renewal._his_portal_answer(values)
-        return self._his_renewal_page(renewal, None if not errors else values, errors, saved=not errors)
+        if not errors:
+            return self._his_renewal_page(renewal, saved=True)
+        # Montre comme tape : chaque choix a son rang, meme sans module, et les heures meme illisibles.
+        typed = {
+            **values,
+            "wishes": wishes_from_post(post, "", MAX_WISHES, keep_empty=True),
+            "online_wishes": wishes_from_post(post, "o", MAX_ONLINE_WISHES, keep_empty=True),
+            "weekly_hours": post.get("weekly_hours") or "",
+        }
+        return self._his_renewal_page(renewal, typed, errors)
 
     def _his_own(self, record):
         person = self._his_person()
