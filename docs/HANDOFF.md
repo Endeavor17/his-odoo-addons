@@ -5,7 +5,15 @@ modules, deployment, current state and known gaps. **Keep it current**: update
 the "State" and "Open items" sections in the same PR as the work that changes
 them.
 
-- Last updated: **2026-12-24 (3)**: **catalogue complete at 1,564 articles**. 70 missing articles added through
+- Last updated: **2026-12-25**: **production is online** (since 2026-12-24, tag `v2026.12.24`; server facts in `his-infra`), and
+  the first teacher batch is being prepared: 16 Law teachers answer the renewal survey for Spring 2027. Rehearsed on a private
+  copy of production. Facts for whoever continues: "Open Renewal Survey" only takes teachers with a signed contract **in
+  Odoo**, and production has none, so the batch is opened by a script kept outside this public repo; W7 and the Renewal
+  Sheet Tab stay off until the Director says go; a link `/ar/web/login?login=<address>` opens the login in Arabic with the
+  username filled in. Branch `fix/teacher-space-launch` (`his_website` 19.0.1.2.0): teachers no longer get two-factor nor
+  passkeys (hidden and refused), the login forgives capitals and spaces. PR #202 (Faculty Affairs fill in a renewal for a
+  teacher) waits for the Director's OK.
+- 2026-12-24 (3): **catalogue complete at 1,564 articles**. 70 missing articles added through
   `tools/seed/sources/ajouts.csv` (the place for any new article), three duplicate pairs merged, 66 photos, stock levels for
   coffee, tea and ice cream. Loaded on staging. The load no longer overwrites a price or a cost typed in Odoo. Rule: cleaning
   and kitchen, one article per type whatever the brand; sold at the till, one article per product.
