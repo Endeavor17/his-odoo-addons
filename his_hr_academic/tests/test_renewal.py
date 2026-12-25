@@ -684,6 +684,34 @@ class TestTeacherLanding(RenewalMixin, ContractMixin, InterviewMixin, HisAcadCas
             self.authenticate(None, None)
             self.assertTrue(self._lands(start).rstrip("?").endswith(start), start)
 
+    def test_teacher_already_logged_in_skips_the_login_page(self):
+        # Le lien du message, touche une deuxieme fois.
+        self.authenticate("seul@example.dz", "Seul-Renew-2027")
+        for link in (
+            "/web/login",
+            "/web/login?login=seul@example.dz",
+            "/web/login?login=%20Seul@Example.dz",
+            "/web/login?login=seul@example.dz&redirect=/my/teaching",
+        ):
+            response = self.url_open(link, allow_redirects=False)
+            self.assertIn(response.status_code, (302, 303), link)
+            self.assertTrue(response.headers["Location"].endswith("/my/teaching"), link)
+
+    def test_login_link_of_somebody_else_shows_the_form(self):
+        # Un ordinateur partage : le lien d'un autre enseignant ne doit pas ouvrir l'espace du premier.
+        self.authenticate("seul@example.dz", "Seul-Renew-2027")
+        for link in ("/web/login?login=autre@example.dz", "/web/login?login=autre@example.dz&redirect=/my/teaching"):
+            response = self.url_open(link, allow_redirects=False)
+            self.assertEqual(response.status_code, 200, link)
+            self.assertIn('name="password"', response.text)
+
+    def test_login_page_unchanged_for_the_others(self):
+        self.assertEqual(self.url_open("/web/login", allow_redirects=False).status_code, 200)
+        user = self.users["hr"]
+        user.password = password = f"Clerk-Login-{user.id}"
+        self.authenticate(user.login, password)
+        self.assertEqual(self.url_open("/web/login", allow_redirects=False).status_code, 200)
+
     def test_the_account_page_stays_open_to_a_teacher(self):
         self.authenticate("seul@example.dz", "Seul-Renew-2027")
         response = self.url_open("/my/home", allow_redirects=False)
