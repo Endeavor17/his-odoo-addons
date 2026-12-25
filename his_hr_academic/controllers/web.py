@@ -1,3 +1,4 @@
+from odoo import http
 from odoo.addons.portal.controllers.web import Home
 from odoo.http import request
 
@@ -11,6 +12,17 @@ class HisTeacherHome(Home):
         if url.partition("?")[0].rstrip("/") in ("/my", "/my/home") and self._his_is_teacher(uid):
             return "/my/teaching"
         return url
+
+    @http.route()
+    def web_login(self, redirect=None, **kw):
+        # Deja connecte, un enseignant qui retouche le lien de son message va droit a son espace. Le lien
+        # d'un autre (ordinateur partage) montre le formulaire, meme avec une destination.
+        if request.httprequest.method == "GET" and self._his_is_teacher(request.env.uid):
+            if (kw.get("login") or "").strip().lower() in ("", request.env.user.login.lower()):
+                return request.redirect(self._login_redirect(request.env.uid, redirect=redirect))
+            redirect = None
+            request.params.pop("redirect", None)  # auth_signup le relit la
+        return super().web_login(redirect=redirect, **kw)
 
     @staticmethod
     def _his_is_teacher(uid):
