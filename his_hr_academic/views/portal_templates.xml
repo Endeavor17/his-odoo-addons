@@ -57,7 +57,8 @@
          « A faire » l'attend sur la page ; show_link : le bouton vers sa reponse. Aucune date promise. -->
     <template id="portal_path" name="Teacher Path to the Next Contract">
         <section class="his-card o_his_path">
-            <h2>Teaching in <t t-out="renewal.next_semester_id.display_name"/></h2>
+            <!-- bdi : apres un mot arabe, « 2026-2027 » se lirait « 2027-2026 ». -->
+            <h2>Teaching in <bdi t-out="renewal.next_semester_id.display_name"/></h2>
             <t t-set="note" t-value="path['note']"/>
             <t t-set="his_sentence">
                 <t t-if="note == 'answer'">Fill in the form by <span t-field="renewal.deadline"/>.</t>
@@ -91,7 +92,7 @@
                     <div t-if="step[1] == 'current'" class="his-step-text" t-out="his_sentence"/>
                 </li>
             </ol>
-            <p t-if="todo" class="o_his_waiting mb-0">HIS is waiting for something from you: see “To do” at the top of this page.</p>
+            <p t-if="todo" class="o_his_waiting mt-3 mb-0">HIS is waiting for something from you: see “To do” at the top of this page.</p>
             <a t-if="show_link and renewal.answered_on" t-attf-href="/my/teaching/renewal/#{renewal.id}" class="btn btn-sm btn-outline-primary rounded-0 mt-3">
                 <t t-if="renewal._his_can_answer()">Change my answer</t>
                 <t t-else="">View my answer</t>
@@ -117,14 +118,14 @@
                     <h2>To do</h2>
                     <div t-foreach="todo_offers" t-as="offer" class="his-row">
                         <div class="his-row-main">
-                            <div class="his-row-title">Teaching offer, <t t-out="offer.semester_id.display_name"/></div>
+                            <div class="his-row-title">Teaching offer, <bdi t-out="offer.semester_id.display_name"/></div>
                             <div class="his-row-sub"><span dir="ltr" t-out="offer.offer_number"/></div>
                         </div>
                         <a t-attf-href="/his/acad/offer/#{offer.offer_token}" class="btn btn-sm btn-primary rounded-0">Answer</a>
                     </div>
                     <div t-foreach="todo_renewals" t-as="renewal" class="his-row">
                         <div class="his-row-main">
-                            <div class="his-row-title">Teaching in <t t-out="renewal.next_semester_id.display_name"/></div>
+                            <div class="his-row-title">Teaching in <bdi t-out="renewal.next_semester_id.display_name"/></div>
                             <div class="his-row-sub">Answer by <span t-field="renewal.deadline"/></div>
                         </div>
                         <a t-attf-href="/my/teaching/renewal/#{renewal.id}" class="btn btn-sm btn-primary rounded-0">Answer</a>
@@ -225,7 +226,7 @@
 
     <template id="portal_renewal" name="Renewal Survey">
         <t t-call="portal.portal_layout">
-            <t t-set="his_renewal_title">Teaching in <t t-out="renewal.next_semester_id.display_name"/></t>
+            <t t-set="his_renewal_title">Teaching in <bdi t-out="renewal.next_semester_id.display_name"/></t>
             <t t-set="his_page_title" t-value="his_renewal_title"/>
             <t t-set="his_page_text" t-value="renewal.person_id.name"/>
             <div t-if="path" class="mt-3">

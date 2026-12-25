@@ -6511,7 +6511,7 @@ msgid ""
 "Teaching at HIS in {{ object.next_semester_id.display_name }}: we received "
 "your answer"
 msgstr ""
-"التدريس في المعهد خلال {{ object.next_semester_id.display_name }}: استلمنا "
+"التدريس في المعهد خلال ‏{{ object.next_semester_id.display_name }}: استلمنا "
 "ردكم"
 
 #. module: his_hr_academic

@@ -45,8 +45,8 @@
             <field name="body_html" type="html">
 <div t-att-dir="'rtl' if (ctx.get('lang') or '').startswith('ar') else 'ltr'">
     <p>Hello <t t-out="object.person_id.name"/>,</p>
-    <p t-if="ctx.get('his_filled_in')">Faculty Affairs recorded this answer for you, about teaching at HIS in <b t-out="object.next_semester_id.display_name"/>:</p>
-    <p t-else="">We have received your answer about teaching at HIS in <b t-out="object.next_semester_id.display_name"/>:</p>
+    <p t-if="ctx.get('his_filled_in')">Faculty Affairs recorded this answer for you, about teaching at HIS in <b dir="auto" t-out="object.next_semester_id.display_name"/>:</p>
+    <p t-else="">We have received your answer about teaching at HIS in <b dir="auto" t-out="object.next_semester_id.display_name"/>:</p>
     <p t-if="object.continue_wish == 'yes'"><b>Yes, I wish to keep teaching at HIS.</b></p>
     <p t-else=""><b>No, I do not wish to keep teaching at HIS.</b></p>
     <p>You can change it until <b t-out="format_date(object.deadline)"/>, as long as HIS has not decided yet. HIS will come back to you.</p>

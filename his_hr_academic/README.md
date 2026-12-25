@@ -34,6 +34,22 @@ les heures et les jours ; partie Campus+ facultative, montrée seulement si un m
 catalogue a un cours digital ou inversé. Le sondage de renouvellement pose les mêmes questions
 par module. L'import du vivier (W6) garde ses six vœux et laisse ces champs vides.
 
+## Espace enseignant (`/my/teaching`)
+
+Design : `docs/superpowers/specs/2026-12-25-teacher-space-part1-design.md`.
+
+- **Où j'en suis** : cinq étapes (réponse, décision, offre, contrat, signature) calculées par
+  `his.acad.renewal._his_next_step()` sur les vrais documents, sans rien stocker et sans date. Un « non » ou une fin
+  n'affiche qu'une phrase.
+- **Contact** : Paramètres > Paramètres généraux > « Contact de l'espace enseignant » (nom, téléphone, WhatsApp, e-mail),
+  par un administrateur. Vide à l'installation ; un champ vide n'affiche rien.
+- **Formulaire de renouvellement** : le reste s'ouvre après un « oui » ; `static/src/js/renewal_form.js` ne garde que les
+  modules du département choisi. Sans JavaScript, tout reste listé et le formulaire s'envoie pareil.
+- **Université d'origine** : proposée d'après le dernier renouvellement répondu, puis la candidature, puis
+  `his.person.his_acad_university_id` (sans écran, chargé par script).
+- **Accusé de réception** : modèle `mail_template_acad_renewal_received`, envoyé par la file à chaque réponse nouvelle ou
+  modifiée. L'expéditeur est écrit sur le modèle : le régler comme les autres modèles enseignants.
+
 Photo de l'en-tête (`static/img/teaching_hero.jpg`) : Vitaly Gariev, sur Unsplash
 (https://unsplash.com/photos/LscaHTQsmIY), licence Unsplash (usage commercial libre, sans
 attribution obligatoire). Logo : copie de `his_theme/static/img/his_logo_white.png`, ce module
