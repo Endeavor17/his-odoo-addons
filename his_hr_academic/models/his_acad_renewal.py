@@ -253,9 +253,16 @@ class HisAcadRenewal(models.Model):
                 "state": "answered",
             }
         )
-        self.sudo()._his_log("Survey answered")
+        filled_in = self.env.user.has_group("his_hr_academic.group_acad_hr")
+        self.sudo()._his_log("Survey answered", reason=filled_in and _("Filled in by Faculty Affairs for the teacher"))
         self.env["his.acad.sheet.row"]._his_queue(self.sudo())
         return []
+
+    def action_his_answer_for(self):
+        """The teacher answered on paper or by phone: Faculty Affairs open the teacher's own form."""
+        check_group(self.env, "hr")
+        self.ensure_one()
+        return {"type": "ir.actions.act_url", "url": f"/my/teaching/renewal/{self.id}", "target": "new"}
 
     # --- 10.2 / 11.1 : decision du responsable pedagogique (R7-6) -------------------------
 

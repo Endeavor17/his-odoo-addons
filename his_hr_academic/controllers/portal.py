@@ -95,7 +95,9 @@ class TeacherPortal(CustomerPortal):
 
     def _his_own_renewal(self, renewal_id):
         renewal = request.env["his.acad.renewal"].sudo().browse(renewal_id)
-        if not self._his_own(renewal):
+        # Les Affaires professorales saisissent la reponse d'un enseignant (papier, telephone).
+        clerk = request.env.user.has_group("his_hr_academic.group_acad_hr") and renewal.exists()
+        if not clerk and not self._his_own(renewal):
             raise request.not_found()
         return renewal
 

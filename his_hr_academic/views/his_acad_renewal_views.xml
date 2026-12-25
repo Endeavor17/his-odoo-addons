@@ -34,6 +34,8 @@
                             invisible="state not in ('form_sent', 'answered')" groups="his_hr_academic.group_acad_pedagogy"/>
                     <button name="action_open_end" type="object" string="End the Collaboration"
                             invisible="state not in ('form_sent', 'answered')" groups="his_hr_academic.group_acad_pedagogy"/>
+                    <button name="action_his_answer_for" type="object" string="Fill In for the Teacher"
+                            invisible="state not in ('form_sent', 'answered')" groups="his_hr_academic.group_acad_hr"/>
                     <button name="action_his_remind" type="object" string="Send a Reminder"
                             invisible="state != 'form_sent'" groups="his_hr_academic.group_acad_hr"
                             confirm="Send this teacher a reminder by e-mail?"/>

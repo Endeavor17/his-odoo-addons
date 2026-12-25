@@ -7532,3 +7532,14 @@ msgstr ""
 #: code:addons/his_hr_academic/models/his_acad_sheet.py:0
 msgid "The price changed since you opened this offer: reload the page and check it again."
 msgstr "تغيّر السعر منذ فتح هذا العرض: أعيدوا تحميل الصفحة وتحققوا منه من جديد."
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_renewal_form
+msgid "Fill In for the Teacher"
+msgstr "ملء الاستمارة نيابة عن الأستاذ"
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/models/his_acad_renewal.py:0
+msgid "Filled in by Faculty Affairs for the teacher"
+msgstr "ملأتها مصلحة شؤون الأساتذة نيابة عن الأستاذ"

@@ -427,6 +427,41 @@ class TestRenewalPortal(RenewalMixin, ContractMixin, InterviewMixin, HisAcadCase
         self.assertIn(semester.with_context(lang="fr_FR").display_name, page)
         self.assertNotIn(semester.with_context(lang="en_US").display_name, page)
 
+    def test_faculty_affairs_fill_in_for_a_teacher(self):
+        # L'enseignant apporte sa reponse sur papier : les Affaires professorales la saisissent, a leur nom.
+        clerk = self.users["hr"]
+        clerk.password = password = f"Clerk-Renew-{clerk.id}"
+        action = self.my_renewal.with_user(clerk).action_his_answer_for()
+        self.assertEqual(action["url"], f"/my/teaching/renewal/{self.my_renewal.id}")
+        self.authenticate(clerk.login, password)
+        page = self.url_open(action["url"])
+        self.assertEqual(page.status_code, 200)
+        self.assertIn("Moi Enseignant", page.text)
+        values = {k: v for k, v in profile(self.env).items() if k not in ("faculty_id",)}
+        self.url_open(
+            action["url"],
+            data={**values, "csrf_token": self._csrf(action["url"]), "continue_wish": "no"},
+        )
+        self.assertEqual((self.my_renewal.state, self.my_renewal.continue_wish), ("answered", "no"))
+        step = self.my_renewal.his_step_ids.filtered(lambda s: s.step == "Survey answered")
+        self.assertEqual(step.user_id, clerk)
+        self.assertIn("for the teacher", step.reason or "")
+
+    def test_only_faculty_affairs_fill_in_for_a_teacher(self):
+        head = self.users["pedagogy"]
+        head.password = password = f"Head-Renew-{head.id}"
+        with self.assertRaises(AccessError):
+            self.my_renewal.with_user(head).action_his_answer_for()
+        self.authenticate(head.login, password)
+        self.assertEqual(self.url_open(f"/my/teaching/renewal/{self.my_renewal.id}").status_code, 404)
+
+    def test_teacher_answer_is_not_marked_as_filled_in(self):
+        self._login()
+        url = f"/my/teaching/renewal/{self.my_renewal.id}"
+        self.url_open(url, data={**profile(self.env), "csrf_token": self._csrf(url), "continue_wish": "no"})
+        step = self.my_renewal.his_step_ids.filtered(lambda s: s.step == "Survey answered")
+        self.assertFalse(step.reason)
+
     def test_portal_renewal_of_another_teacher_is_404(self):
         self._login()
         url = f"/my/teaching/renewal/{self.other_renewal.id}"
