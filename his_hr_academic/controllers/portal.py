@@ -78,7 +78,13 @@ class TeacherPortal(CustomerPortal):
             target = "/my/teaching"  # rien de plus a y faire
         if later:
             request.session["his_password_later"] = user.id
-        if later or not user.his_password_temporary:
+        if later:
+            return request.redirect(target)
+        if not user.his_password_temporary:
+            typed = (post.get("new1") or "").strip()
+            if typed:  # envoye deux fois : le meme, ou un autre apres « retour » (celui-la n'est pas garde)
+                kept = "password" if self._his_is_password(typed) else "password_kept"
+                return request.redirect(f"/my/teaching?message={kept}")
             return request.redirect(target)
         self._his_teacher_lang()
         ask_old = time() - request.session.get("his_password_typed_at", 0) > JUST_TYPED
@@ -112,6 +118,8 @@ class TeacherPortal(CustomerPortal):
         user = request.env.user
         new = (post.get("new1") or "").strip()
         length = self._his_password_length()
+        if ask_old and "old" not in post:
+            return _("Type the temporary password too. It is in the message from HIS.")
         if ask_old and not self._his_is_password((post.get("old") or "").strip()):
             return _("The temporary password is not right. It is in the message from HIS.")
         if not new:

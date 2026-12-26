@@ -7368,6 +7368,14 @@ msgstr ""
 #. module: his_hr_academic
 #. odoo-python
 #: code:addons/his_hr_academic/controllers/portal.py:0
+msgid "Type the temporary password too. It is in the message from HIS."
+msgstr ""
+"Écrivez aussi le mot de passe provisoire. Il se trouve dans le message de "
+"HIS."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/controllers/portal.py:0
 msgid "Type your new password twice."
 msgstr "Écrivez deux fois votre nouveau mot de passe."
 
@@ -7933,6 +7941,14 @@ msgstr "Votre nouveau mot de passe doit avoir au moins %(length)s caractères."
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_teaching
 msgid "Your password is changed. Use it next time."
 msgstr "Votre mot de passe est changé. Utilisez-le la prochaine fois."
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_teaching
+msgid ""
+"Your password was already changed. The last one you typed was not saved."
+msgstr ""
+"Votre mot de passe était déjà changé. Le dernier que vous avez écrit n'a pas"
+" été enregistré."
 
 #. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.profile_fields

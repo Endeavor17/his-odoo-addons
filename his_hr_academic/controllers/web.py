@@ -32,6 +32,8 @@ class HisTeacherHome(Home):
                 return request.redirect(self._login_redirect(request.env.uid, redirect=redirect))
             redirect = None
             request.params.pop("redirect", None)  # auth_signup le relit la
+        if request.params.get("password"):  # copie du message, avec une espace
+            request.params["password"] = request.params["password"].strip()
         response = super().web_login(redirect=redirect, **kw)
         if request.params.get("login_success"):
             request.session["his_password_typed_at"] = time()

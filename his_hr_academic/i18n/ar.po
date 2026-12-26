@@ -7235,6 +7235,12 @@ msgstr "أدخل تاريخ ميلاد الأستاذ(ة) قبل التحقق م
 #. module: his_hr_academic
 #. odoo-python
 #: code:addons/his_hr_academic/controllers/portal.py:0
+msgid "Type the temporary password too. It is in the message from HIS."
+msgstr "اكتبوا أيضاً كلمة المرور المؤقتة. تجدونها في رسالة المعهد."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/controllers/portal.py:0
 msgid "Type your new password twice."
 msgstr "اكتبوا كلمة المرور الجديدة مرتين."
 
@@ -7784,6 +7790,12 @@ msgstr "يجب أن تتكون كلمة المرور الجديدة من %(lengt
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_teaching
 msgid "Your password is changed. Use it next time."
 msgstr "تم تغيير كلمة المرور. استعملوا الكلمة الجديدة في المرة القادمة."
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_teaching
+msgid ""
+"Your password was already changed. The last one you typed was not saved."
+msgstr "سبق أن غيّرتم كلمة المرور. لم يتم حفظ الكلمة الأخيرة التي كتبتموها."
 
 #. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.profile_fields
