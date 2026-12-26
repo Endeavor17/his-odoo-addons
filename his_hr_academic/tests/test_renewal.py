@@ -653,6 +653,7 @@ class TestTeacherLanding(RenewalMixin, ContractMixin, InterviewMixin, HisAcadCas
                 }
             )
         )
+        cls.user.his_password_temporary = False  # a teacher who chose their own password
         cls.env["his.acad.renewal"].sudo().create(
             {"person_id": cls.person.id, "semester_id": cls.semester.id, "next_semester_id": cls.next_semester.id}
         )

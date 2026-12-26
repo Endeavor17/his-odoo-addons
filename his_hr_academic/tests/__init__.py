@@ -14,6 +14,7 @@ from . import (
     test_contract_file,
     test_contract_signing,
     test_cv_pool,
+    test_first_password,
     test_flp,
     test_form_v2,
     test_import,

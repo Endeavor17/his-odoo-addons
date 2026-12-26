@@ -100,12 +100,51 @@
         </section>
     </template>
 
+    <!-- Le mot de passe vient de HIS : le sien d'abord, ou plus tard. Marche sans JavaScript, sauf « Montrer ». -->
+    <template id="portal_first_password" name="Teacher First Password">
+        <t t-call="portal.portal_layout">
+            <t t-set="his_first_password_title">Choose your password</t>
+            <t t-set="his_page_title" t-value="his_first_password_title"/>
+            <section class="his-card o_his_first_password mt-3 mx-auto" style="max-width: 480px">
+                <p>HIS gave you a temporary password. Choose your own: only you will know it.</p>
+                <div t-if="error" class="alert alert-danger rounded-0" role="alert" t-out="error"/>
+                <form action="/my/password" method="post">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <input type="hidden" name="redirect" t-att-value="target"/>
+                    <!-- Pour que le telephone enregistre le mot de passe avec le bon compte. -->
+                    <input type="text" class="d-none" autocomplete="username" t-att-value="request.env.user.login" aria-hidden="true" tabindex="-1" readonly="readonly"/>
+                    <div t-if="ask_old" class="mb-3">
+                        <label for="his_pw_old" class="form-label fw-bold">Temporary password</label>
+                        <input type="password" name="old" id="his_pw_old" dir="ltr" class="form-control rounded-0" required="required" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="current-password"/>
+                    </div>
+                    <div class="mb-3">
+                        <label for="his_pw_new1" class="form-label fw-bold">New password</label>
+                        <input type="password" name="new1" id="his_pw_new1" dir="ltr" class="form-control rounded-0" required="required" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="new-password" aria-describedby="his_pw_help"/>
+                        <div t-if="length_help" id="his_pw_help" class="form-text" t-out="length_help"/>
+                    </div>
+                    <div class="mb-3">
+                        <label for="his_pw_new2" class="form-label fw-bold">The same password again</label>
+                        <input type="password" name="new2" id="his_pw_new2" dir="ltr" class="form-control rounded-0" required="required" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="new-password"/>
+                    </div>
+                    <div class="form-check mb-4">
+                        <input type="checkbox" id="his_pw_show" class="form-check-input" onchange="for (const i of this.form.querySelectorAll('[name=old],[name=new1],[name=new2]')) i.type = this.checked ? 'text' : 'password'"/>
+                        <label for="his_pw_show" class="form-check-label">Show the password</label>
+                    </div>
+                    <button type="submit" class="btn btn-primary rounded-0 w-100">Save and continue</button>
+                    <div class="text-center mt-3"><a t-att-href="later_url">Later</a></div>
+                </form>
+            </section>
+        </t>
+    </template>
+
     <template id="portal_teaching" name="My Teaching">
         <t t-call="portal.portal_layout">
             <t t-set="his_teaching_title">My teaching</t>
             <t t-set="his_page_title" t-value="his_teaching_title"/>
             <t t-set="his_page_text" t-value="person and person.name"/>
             <div class="o_his_portal_teaching d-grid gap-4 mt-3">
+                <div t-if="message == 'password'" class="alert alert-success rounded-0 mb-0">Your password is changed. Use it next time.</div>
+                <div t-if="message == 'password_kept'" class="alert alert-warning rounded-0 mb-0">Your password was already changed. The last one you typed was not saved.</div>
                 <div t-if="message == 'uploaded'" class="alert alert-success rounded-0 mb-0">Thank you: Faculty Affairs will check your piece.</div>
                 <div t-if="message == 'bad_file'" class="alert alert-danger rounded-0 mb-0">This file was not accepted: send a PDF, JPEG or PNG of 5 MB at most.</div>
                 <div t-if="not person" class="alert alert-info rounded-0 mb-0">No teaching file is linked to your account yet.</div>
