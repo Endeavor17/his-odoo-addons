@@ -16,6 +16,7 @@ class ResUsers(models.Model):
         # « mot de passe oublie » (visiteur public) : definitif.
         by_his = self.env.user._is_internal()
         given = self.filtered(lambda u: by_his and u.password and u != self.env.user)
-        super()._set_password()
+        result = super()._set_password()
         given.sudo().his_password_temporary = True
         (self - given).sudo().his_password_temporary = False
+        return result

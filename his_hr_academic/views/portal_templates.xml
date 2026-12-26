@@ -120,7 +120,7 @@
                     <div class="mb-3">
                         <label for="his_pw_new1" class="form-label fw-bold">New password</label>
                         <input type="password" name="new1" id="his_pw_new1" dir="ltr" class="form-control rounded-0" required="required" autocomplete="new-password" aria-describedby="his_pw_help"/>
-                        <div t-if="minlength" id="his_pw_help" class="form-text">At least <span t-out="minlength"/> characters.</div>
+                        <div t-if="length_help" id="his_pw_help" class="form-text" t-out="length_help"/>
                     </div>
                     <div class="mb-3">
                         <label for="his_pw_new2" class="form-label fw-bold">The same password again</label>

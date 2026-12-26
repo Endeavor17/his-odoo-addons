@@ -87,6 +87,7 @@ class TeacherPortal(CustomerPortal):
             error = self._his_choose_password(post, ask_old)
             if not error:
                 return request.redirect("/my/teaching?message=password" if target == "/my/teaching" else target)
+        length = self._his_password_length()
         values = self._prepare_portal_layout_values()
         values.update(
             {
@@ -94,7 +95,7 @@ class TeacherPortal(CustomerPortal):
                 "target": target,
                 "later_url": "/my/password?" + urlencode({"later": 1, "redirect": target}),
                 "ask_old": ask_old,
-                "minlength": self._his_password_length(),
+                "length_help": length and _("At least %(length)s characters.", length=length),
                 "error": error,
             }
         )

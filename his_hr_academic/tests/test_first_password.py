@@ -161,13 +161,34 @@ class TestFirstPassword(HisAcadCase, HttpCase):
         later = time.time() + 3600
         with patch("odoo.addons.his_hr_academic.controllers.portal.time", return_value=later):
             self.assertIn('name="old"', self.url_open("/my/password").text)
-            for old in ({}, {"old": "Pas-Le-Bon-Mot"}):
-                response = self._choose(**old)
-                self.assertEqual(response.status_code, 200)
-                self.assertIn("The temporary password is not right", response.text)
+            response = self._choose(old="Pas-Le-Bon-Mot")
+            self.assertEqual(response.status_code, 200)
+            self.assertIn("The temporary password is not right", response.text)
             self.assertTrue(self._temporary())
             self.assertIn("/my/teaching", self._choose(old=GIVEN).headers["Location"])
         self.assertFalse(self._temporary())
+
+    def test_time_ran_out_while_the_page_was_open(self):
+        self._sign_in()
+        csrf = self._csrf(self.url_open("/my/password").text)
+        with patch("odoo.addons.his_hr_academic.controllers.portal.time", return_value=time.time() + 3600):
+            page = self.url_open("/my/password", data={"csrf_token": csrf, "new1": CHOSEN, "new2": CHOSEN}).text
+        self.assertIn("Type the temporary password too", page)
+        self.assertIn('name="old"', page)
+
+    def test_second_password_after_back_is_not_dropped_in_silence(self):
+        self._sign_in()
+        csrf = self._csrf(self.url_open("/my/password").text)
+        self._choose()
+        for typed, message in ((CHOSEN, "password"), ("Un-Autre-Mot-2", "password_kept")):
+            data = {"csrf_token": csrf, "new1": typed, "new2": typed}
+            response = self.url_open("/my/password", data=data, allow_redirects=False)
+            self.assertTrue(response.headers["Location"].endswith(f"/my/teaching?message={message}"), message)
+        page = self.url_open("/my/teaching?message=password_kept").text
+        self.assertIn("The last one you typed was not saved", page)
+
+    def test_password_pasted_with_a_space(self):
+        self.assertIn("/my/password", self._sign_in(password=f" {GIVEN} "))
 
     def test_only_teachers(self):
         self._account("Un Etudiant", "etudiant@example.dz", "etudiant")
@@ -187,3 +208,4 @@ class TestFirstPassword(HisAcadCase, HttpCase):
         self._sign_in()
         page = self.url_open("/my/password").text
         self.assertIn("اختاروا كلمة المرور", page)
+        self.assertIn("12 رمزاً على الأقل.", page)

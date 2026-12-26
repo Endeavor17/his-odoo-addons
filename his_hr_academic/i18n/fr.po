@@ -1439,9 +1439,10 @@ msgid "Assignments: %s"
 msgstr "Affectations : %s"
 
 #. module: his_hr_academic
-#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_first_password
-msgid "At least <span t-out=\"minlength\"/> characters."
-msgstr "Au moins <span t-out=\"minlength\"/> caractères."
+#. odoo-python
+#: code:addons/his_hr_academic/controllers/portal.py:0
+msgid "At least %(length)s characters."
+msgstr "Au moins %(length)s caractères."
 
 #. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_pay_run_form
