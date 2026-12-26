@@ -1,8 +1,11 @@
 import base64
 import re
+from time import time
+from urllib.parse import urlencode
 
-from odoo import http
+from odoo import _, http
 from odoo.addons.portal.controllers.portal import CustomerPortal
+from odoo.exceptions import AccessDenied, UserError
 from odoo.http import request
 from odoo.modules.module import Manifest
 
@@ -19,6 +22,8 @@ SIGNATURES = {b"%PDF": ("pdf",), b"\xff\xd8\xff": ("jpg", "jpeg"), b"\x89PNG\r\n
 # The teacher sees a contract once Faculty Affairs sent it (R5-14).
 VISIBLE_STATES = ("documents", "complete", "generated", "convened", "signing", "signed", "copies", "notified", "handed")
 UPLOAD_STATES = ("missing", "rejected")
+# Typed at login less than this ago (seconds), the temporary password is not asked again.
+JUST_TYPED = 30 * 60
 
 
 def western_digits(text):
@@ -61,6 +66,77 @@ class TeacherPortal(CustomerPortal):
             request.lang = request.env["res.lang"]._get_data(code=code)
             request.update_context(lang=code)
             request.future_response.set_cookie("frontend_lang", code)
+
+    @http.route("/my/password", type="http", auth="user", methods=["GET", "POST"], website=True, multilang=False)
+    def his_first_password(self, redirect=None, later=None, **post):
+        """The password came from HIS: the teacher chooses their own, or later. Closed once it is theirs."""
+        user = request.env.user
+        if not HisTeacherHome._his_is_teacher(user.id):
+            return request.redirect("/my")
+        target = redirect or "/my/teaching"
+        if target.partition("?")[0].rstrip("/").endswith(("/my/security", "/my/password")):
+            target = "/my/teaching"  # rien de plus a y faire
+        if later:
+            request.session["his_password_later"] = user.id
+        if later or not user.his_password_temporary:
+            return request.redirect(target)
+        self._his_teacher_lang()
+        ask_old = time() - request.session.get("his_password_typed_at", 0) > JUST_TYPED
+        error = None
+        if request.httprequest.method == "POST":
+            error = self._his_choose_password(post, ask_old)
+            if not error:
+                return request.redirect("/my/teaching?message=password" if target == "/my/teaching" else target)
+        values = self._prepare_portal_layout_values()
+        values.update(
+            {
+                "page_name": "first_password",
+                "target": target,
+                "later_url": "/my/password?" + urlencode({"later": 1, "redirect": target}),
+                "ask_old": ask_old,
+                "minlength": self._his_password_length(),
+                "error": error,
+            }
+        )
+        return request.render(
+            "his_hr_academic.portal_first_password", values, headers={"X-Frame-Options": "SAMEORIGIN"}
+        )
+
+    @staticmethod
+    def _his_password_length():
+        return int(request.env["ir.config_parameter"].sudo().get_param("auth_password_policy.minlength") or 0)
+
+    def _his_choose_password(self, post, ask_old):
+        """Set the teacher's own password; the sentence to show when it is refused."""
+        user = request.env.user
+        new = (post.get("new1") or "").strip()
+        length = self._his_password_length()
+        if ask_old and not self._his_is_password((post.get("old") or "").strip()):
+            return _("The temporary password is not right. It is in the message from HIS.")
+        if not new:
+            return _("Type your new password twice.")
+        if new != (post.get("new2") or "").strip():
+            return _("The two passwords are different. Type them again.")
+        if len(new) < length:
+            return _("Your new password must have at least %(length)s characters.", length=length)
+        if self._his_is_password(new):
+            return _("Choose a password different from the temporary one.")
+        try:
+            user._change_password(new)
+        except UserError as e:
+            return str(e)
+        # Comme Odoo : la visite continue avec le nouveau mot de passe.
+        request.session.session_token = user._compute_session_token(request.session.sid)
+        return None
+
+    @staticmethod
+    def _his_is_password(text):
+        """Is it the password of the person logged in?"""
+        credential = {"login": request.env.user.login, "password": text, "type": "password"}
+        try:
+            return bool(text and request.env["res.users"]._check_credentials(credential, {"interactive": True}))
+        except AccessDenied:
+            return False
 
     def _his_person(self):
         user = request.env.user

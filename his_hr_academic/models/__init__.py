@@ -31,4 +31,5 @@ from . import (  # isort: skip
     ir_default,
     res_company,
     res_config_settings,
+    res_users,
 )

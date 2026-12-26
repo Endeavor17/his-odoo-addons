@@ -1439,6 +1439,11 @@ msgid "Assignments: %s"
 msgstr "Affectations : %s"
 
 #. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_first_password
+msgid "At least <span t-out=\"minlength\"/> characters."
+msgstr "Au moins <span t-out=\"minlength\"/> caractères."
+
+#. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.view_his_acad_pay_run_form
 msgid "Attach the Pieces"
 msgstr "Joindre les pièces"
@@ -1796,6 +1801,12 @@ msgstr "Choix"
 
 #. module: his_hr_academic
 #. odoo-python
+#: code:addons/his_hr_academic/controllers/portal.py:0
+msgid "Choose a password different from the temporary one."
+msgstr "Choisissez un mot de passe différent du provisoire."
+
+#. module: his_hr_academic
+#. odoo-python
 #: code:addons/his_hr_academic/wizards/his_acad_resolve_wizard.py:0
 msgid "Choose a teacher."
 msgstr "Choisissez un enseignant."
@@ -1831,6 +1842,11 @@ msgstr "Choisir l'enseignant d'une ligne FLP"
 #: code:addons/his_hr_academic/models/his_acad_renewal.py:0
 msgid "Choose the department you wish to teach in."
 msgstr "Choisissez le département où vous souhaitez enseigner."
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_first_password
+msgid "Choose your password"
+msgstr "Choisissez votre mot de passe"
 
 #. module: his_hr_academic
 #: model:survey.question,title:his_hr_academic.survey_acad_interview_q_class
@@ -2501,6 +2517,7 @@ msgstr "Abandonner"
 #: model:ir.model.fields,field_description:his_hr_academic.field_ir_default__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_res_company__display_name
 #: model:ir.model.fields,field_description:his_hr_academic.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:his_hr_academic.field_res_users__display_name
 msgid "Display Name"
 msgstr "Intitulé"
 
@@ -3208,6 +3225,14 @@ msgid "HIS decision"
 msgstr "Décision de HIS"
 
 #. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_first_password
+msgid ""
+"HIS gave you a temporary password. Choose your own: only you will know it."
+msgstr ""
+"HIS vous a donné un mot de passe provisoire. Choisissez le vôtre : personne "
+"d'autre ne le connaîtra."
+
+#. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_path
 msgid "HIS has confirmed that you will teach in this semester."
 msgstr "HIS a confirmé que vous enseignerez durant ce semestre."
@@ -3547,6 +3572,7 @@ msgstr "Je ne la parle pas"
 #: model:ir.model.fields,field_description:his_hr_academic.field_ir_default__id
 #: model:ir.model.fields,field_description:his_hr_academic.field_res_company__id
 #: model:ir.model.fields,field_description:his_hr_academic.field_res_config_settings__id
+#: model:ir.model.fields,field_description:his_hr_academic.field_res_users__id
 msgid "ID"
 msgstr "ID"
 
@@ -3957,6 +3983,11 @@ msgstr ""
 #: model:survey.question.answer,value:his_hr_academic.survey_acad_interview_q_attendance_a2
 msgid "Late"
 msgstr "En retard"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_first_password
+msgid "Later"
+msgstr "Plus tard"
 
 #. module: his_hr_academic
 #: model:his.acad.digital.tool,name:his_hr_academic.tool_lms
@@ -4424,6 +4455,11 @@ msgid ""
 msgstr ""
 "Nouvelles lignes ou nouveaux écarts depuis le dernier calcul : vérifiez-les,"
 " puis générez le tableau."
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_first_password
+msgid "New password"
+msgstr "Nouveau mot de passe"
 
 #. module: his_hr_academic
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_attestation__activity_calendar_event_id
@@ -4961,6 +4997,11 @@ msgstr "Libellé de la date du contrat principal"
 #: model:ir.model.fields,field_description:his_hr_academic.field_his_acad_contract__parent_kind_label
 msgid "Parent Kind Label"
 msgstr "Libellé du contrat principal"
+
+#. module: his_hr_academic
+#: model:ir.model.fields,field_description:his_hr_academic.field_res_users__his_password_temporary
+msgid "Password Given by HIS"
+msgstr "Mot de passe donné par HIS"
 
 #. module: his_hr_academic
 #. odoo-python
@@ -5707,6 +5748,11 @@ msgid "Save"
 msgstr "Enregistrer"
 
 #. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_first_password
+msgid "Save and continue"
+msgstr "Enregistrer et continuer"
+
+#. module: his_hr_academic
 #. odoo-python
 #: code:addons/his_hr_academic/models/his_acad_renewal.py:0
 msgid "Say whether you wish to continue."
@@ -5918,6 +5964,11 @@ msgstr "Présélectionner sur le besoin"
 #: model:ir.model.fields.selection,name:his_hr_academic.selection__hr_applicant__his_acad_state__shortlisted
 msgid "Shortlisted"
 msgstr "Présélectionné"
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_first_password
+msgid "Show the password"
+msgstr "Afficher le mot de passe"
 
 #. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.res_config_settings_view_form_teacher_contact
@@ -6710,6 +6761,11 @@ msgid "Teaching style"
 msgstr "Style d'enseignement"
 
 #. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_first_password
+msgid "Temporary password"
+msgstr "Mot de passe provisoire"
+
+#. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.offer_page
 msgid "Thank you for your answer. Faculty Affairs have been told."
 msgstr "Merci de votre réponse. Les Affaires professorales sont prévenues."
@@ -6857,6 +6913,15 @@ msgstr ""
 "contactez les Affaires professorales."
 
 #. module: his_hr_academic
+#: model:ir.model.fields,help:his_hr_academic.field_res_users__his_password_temporary
+msgid ""
+"The password was set by somebody else. A teacher is asked for their own at "
+"login."
+msgstr ""
+"Le mot de passe a été choisi par quelqu'un d'autre. Un enseignant doit "
+"choisir le sien à la connexion."
+
+#. module: his_hr_academic
 #. odoo-python
 #: code:addons/his_hr_academic/models/his_acad_mission.py:0
 msgid ""
@@ -6898,6 +6963,11 @@ msgstr ""
 #: code:addons/his_hr_academic/models/his_acad_attestation.py:0
 msgid "The rows change only before the attestation is checked."
 msgstr "Les lignes ne changent qu’avant la vérification de l’attestation."
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_first_password
+msgid "The same password again"
+msgstr "Le même mot de passe, encore une fois"
 
 #. module: his_hr_academic
 #. odoo-python
@@ -6969,6 +7039,20 @@ msgstr ""
 "Les modules souhaités par l'enseignant sont cochés. Une fiche technique "
 "brouillon du semestre suivant est établie avec eux ; complétez-la, puis "
 "envoyez-la."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/controllers/portal.py:0
+msgid "The temporary password is not right. It is in the message from HIS."
+msgstr ""
+"Le mot de passe provisoire n'est pas le bon. Il se trouve dans le message de"
+" HIS."
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/controllers/portal.py:0
+msgid "The two passwords are different. Type them again."
+msgstr "Les deux mots de passe sont différents. Écrivez-les à nouveau."
 
 #. module: his_hr_academic
 #. odoo-python
@@ -7281,6 +7365,12 @@ msgstr ""
 "l’attestation."
 
 #. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/controllers/portal.py:0
+msgid "Type your new password twice."
+msgstr "Écrivez deux fois votre nouveau mot de passe."
+
+#. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.his_academic_course_view_search_assigned
 msgid "Unassigned"
 msgstr "Non affectés"
@@ -7304,6 +7394,11 @@ msgid ""
 msgstr ""
 "Trois au plus, votre premier choix d'abord. Répondez aux questions sous "
 "chaque module choisi."
+
+#. module: his_hr_academic
+#: model:ir.model,name:his_hr_academic.model_res_users
+msgid "User"
+msgstr "Utilisateur"
 
 #. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.hr_applicant_view_form_his_academic
@@ -7826,6 +7921,17 @@ msgstr "Votre niveau dans chaque langue"
 msgid "Your main concerns about digital teaching platforms"
 msgstr ""
 "Vos principales craintes sur les plateformes d'enseignement numériques"
+
+#. module: his_hr_academic
+#. odoo-python
+#: code:addons/his_hr_academic/controllers/portal.py:0
+msgid "Your new password must have at least %(length)s characters."
+msgstr "Votre nouveau mot de passe doit avoir au moins %(length)s caractères."
+
+#. module: his_hr_academic
+#: model_terms:ir.ui.view,arch_db:his_hr_academic.portal_teaching
+msgid "Your password is changed. Use it next time."
+msgstr "Votre mot de passe est changé. Utilisez-le la prochaine fois."
 
 #. module: his_hr_academic
 #: model_terms:ir.ui.view,arch_db:his_hr_academic.profile_fields
